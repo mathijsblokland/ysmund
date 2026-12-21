@@ -245,8 +245,8 @@
         { t: 'Begin the journey', go: 'chapter_end' },
         { t: 'Not yet, stay a while', go: 'aftermath' }
       ] },
-    chapter_end: { art: 'scene_road_pass', title: 'End of Chapter 1', end: true,
-      text: () => '<p>Your story continues in <b>Chapter 2: The Hollow Below</b>. Everything you are, everything you carry and everyone you helped will come with you.</p>' }
+    chapter_end: { art: 'scene_road_pass', title: 'End of Chapter 1', end: true, next: 'world',
+      text: () => '<p>Your story continues in <b>Chapter 2: The Hollow Below</b>. Until then the roads of the Rimewild are open: Hvitmark, Greyhold, Saltmere and whatever lies between. Everything you are, everything you carry and everyone you helped comes with you.</p>' }
   };
   Object.assign(C.scenes, add);
 

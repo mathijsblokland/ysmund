@@ -176,7 +176,16 @@ function newHero(slot, name, race, bg, cls, extra) {
 
 
 // ---------- scenes ----------
-function chapter() { return window.CHAPTERS[S.chapter]; }
+function chapter() { return S && S.world ? window.CHAPTERS.world : window.CHAPTERS[S.chapter]; }
+
+// ---------- time of day (the open world, between chapters) ----------
+// A day has four parts. Things you do take parts of the day; travel takes whole days.
+const PHASES = ['morning', 'afternoon', 'evening', 'night'];
+function passTime(S_, parts) { S_.time = S_.time || { day: 1, phase: 0 }; const p = S_.time.phase + parts; S_.time.day += Math.floor(p / 4); S_.time.phase = p % 4; }
+const isNight = (S_ = S) => !!(S_ && S_.world && S_.time && S_.time.phase === 3);
+H.passTime = passTime; H.isNight = S_ => isNight(S_);
+H.untilMorning = S_ => { if (S_.time.phase > 0) { S_.time.day += 1; S_.time.phase = 0; } };
+const timeLabel = () => `${ui('dayN', { n: S.time.day })} · ${ui('ph_' + PHASES[S.time.phase])}`;
 function go(id) {
   CH = chapter(); const sc = CH.scenes[id];
   if (!sc) { console.error('Unknown scene', id); return; }
@@ -220,7 +229,8 @@ function visibleChoices(sc) {
   });
   return out;
 }
-const meets = c => !c.need || c.need(S);
+// A choice marked day: true is closed at night (shops, offices, the abbey).
+const meets = c => (!c.need || c.need(S)) && !(c.day && isNight());
 function snapshot() { return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
 function changes(a) {
   const out = [];
@@ -244,6 +254,7 @@ function choose(i) {
   if (c._i != null && remembers(c)) S.mem[memKey(S.scene, c._i)] = 1;
   S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
   if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
+  if (c.time && S.world) passTime(S, c.time);
   if (c.check) { const bonus = c.bonus ? c.bonus(S) : 0; showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; resolve(ok ? c.ok : c.fail, before); }); }
   else { S.lastCheck = null; resolve(c, before); }
 }
@@ -268,6 +279,7 @@ function resolve(o, before) {
     if (o.fight) return startFight(o.fight);
     let dest = val(o.go, S) || S.scene;
     if (dest === '@after') dest = S.after || hub();
+    if (dest === '@map') { save(); return openView('map'); }
     if (o.event) { const ev = drawEvent(o.event, dest); if (ev) dest = ev; }
     go(dest);
   };
@@ -531,12 +543,12 @@ function hud(variant) {
     <div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:5px"><div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-family:var(--fell);font-size:18px;line-height:1;color:#F3EBDA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(S.name)}</span><span class="lab" style="font-size:10px;color:#9FB0BC;white-space:nowrap">${ui('lv')} ${S.level} ${esc(L().classes[S.cls].name)}</span></div>
       <div style="display:flex;gap:10px;align-items:center"><div style="flex:1 1 0;display:flex;align-items:center;gap:5px;color:#F0A592">${ico('heart', 13, '#F0A592')}<div style="flex-grow:1;display:flex;gap:2px">${segs}</div><span class="num">${hp}</span></div>
       <div style="flex:1 1 0;display:flex;align-items:center;gap:5px;color:#F2C46E">${ico('star', 13, '#F2C46E')}<span class="bar"><span style="width:${pct}%;background:#E0A040"></span></span><span class="num">${S.xp}</span></div></div></div>
-    <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px">${darkChip(String(S.gold), '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', 'coin')}${S.act === 2 ? darkChip(ui('nightsLeft', { n: Math.max(0, left) }), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', 'moon') : darkChip(ui('dayN', { n: S.day || 1 }), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', 'sun')}</div></div>
+    <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px">${darkChip(String(S.gold), '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', 'coin')}${S.world ? darkChip(timeLabel(), isNight() ? '#B9A6D6' : '#C9D6DE', 'rgba(14,19,26,0.6)', isNight() ? '#5E4C8E' : '#3A4856', isNight() ? 'moon' : 'sun') : S.act === 2 ? darkChip(ui('nightsLeft', { n: Math.max(0, left) }), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', 'moon') : darkChip(ui('dayN', { n: S.day || 1 }), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', 'sun')}</div></div>
     ${conds ? `<div style="display:flex;gap:6px;overflow-x:auto">${conds}</div>` : ''}</header>`;
 }
 let VIEW = 'story';
 function nav() {
-  const items = [['story', 'book', ui('story2')], ['quests', 'quests', ui('quests')], ['hero', 'hero', ui('hero2')], ['skills', 'skills', ui('skills2')], ['deck', 'deck', ui('deck2')]];
+  const items = [['story', 'book', ui('story2')], ...(S.world ? [['map', 'map', ui('map')]] : []), ['quests', 'quests', ui('quests')], ['hero', 'hero', ui('hero2')], ['skills', 'skills', ui('skills2')], ['deck', 'deck', ui('deck2')]];
   return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id; const col = on ? '#F2C46E' : '#9FB0BC';
     const badge = id === 'skills' && S.talentPts ? S.talentPts : id === 'hero' && S.abilityPts ? S.abilityPts : 0;
     return `<button class="navb" data-nav="${id}" style="color:${col}" ${on ? 'aria-current="page"' : ''}>${on ? '<span class="navdia"></span>' : ''}${badge ? `<span class="navbadge">${badge}</span>` : ''}${ico(icon, 23, col)}<span class="navl">${label}</span></button>`; }).join('')}</nav>`;
@@ -544,7 +556,7 @@ function nav() {
 function openView(v) {
   SEL = null;
   if (v === 'story') { VIEW = 'story'; return RESUME ? RESUME() : render(); }
-  VIEW = v; ({ quests: questsView, hero: heroView, skills: treeView, deck: deckView })[v]();
+  VIEW = v; ({ map: mapView, quests: questsView, hero: heroView, skills: treeView, deck: deckView })[v]();
 }
 function bindChrome() {
   document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => openView(b.dataset.nav));
@@ -558,8 +570,9 @@ function choiceParts(c) {
   if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + (c.bonus ? c.bonus(S) : 0), d: c.check[1] }), 'skill:' + c.check[0], 'deck'));
   if (c.fight) chips.push(chip(ui('fight'), 'bad', 'swords'));
   if (c.cost) chips.push(chip(S.act === 2 ? (c.cost === 1 ? ui('oneNight') : ui('nightsN', { n: c.cost })) : (c.cost === 1 ? ui('oneDay') : ui('daysN', { n: c.cost })), 'cost', S.act === 2 ? 'moon' : 'sun'));
+  if (c.time && S.world) chips.push(chip(c.time === 1 ? ui('onePart') : ui('nParts', { n: c.time }), 'cost', 'clock'));
   if (c.main) chips.push(chip(ui('mainStory'), 'gold', 'star'));
-  if (!ok) chips.push(chip(c.needTxt || ui('locked'), 'lock', 'lock'));
+  if (!ok) chips.push(chip(c.day && isNight() && (!c.need || c.need(S)) ? ui('closedNight') : c.needTxt || ui('locked'), 'lock', c.day && isNight() ? 'moon' : 'lock'));
   return { ok, chips: chips.join('') };
 }
 function proseHtml(html, dropcap) {
@@ -577,7 +590,7 @@ function render() {
   if (kind !== 'scene') return renderEvent(sc, kind);
   if (sc.end) return renderEnd(sc);
   const list = visibleChoices(sc);
-  const when = S.act === 2 ? ui('nightN', { n: S.nights + 1 }) : ui('dayN', { n: S.day || 1 });
+  const when = S.world ? timeLabel() : S.act === 2 ? ui('nightN', { n: S.nights + 1 }) : ui('dayN', { n: S.day || 1 });
   const choices = list.map((c, i) => { const { ok, chips } = choiceParts(c); const sk = c.check ? SKILL_STYLE[c.check[0]] : null;
     const badge = ok && isBack(c) ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${i + 1}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
     const lab = c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
@@ -587,7 +600,7 @@ function render() {
     <section id="scenebox" style="position:absolute;left:0;right:0;top:260px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
       <div style="position:relative;flex-grow:1;min-height:0;background:#EFE6D2;color:#2B2118;box-shadow:inset 0 0 60px rgba(150,110,50,0.28)">${grain(0.4)}
         <div id="scroll" style="position:relative;height:100%;overflow-y:auto;padding:4px 18px 30px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
-          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#8A5A1A">${ui('chapterLabel', { n: roman(S.chapter), t: when })}</span><h1 class="h1" style="font-size:27px;color:#231A12">${esc(sc.title)}</h1>${divider(150, '#B08A4E')}</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#8A5A1A">${S.world ? ui('worldLabel', { t: when }) : ui('chapterLabel', { n: roman(S.chapter), t: when })}</span><h1 class="h1" style="font-size:27px;color:#231A12">${esc(sc.title)}</h1>${divider(150, '#B08A4E')}</div>
           <div class="prose">${proseHtml(val(sc.text, S), true)}</div>
           ${choices}
         </div><div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(180deg,rgba(239,230,210,0) 0%,#EFE6D2 90%);pointer-events:none"></div></div></section>${nav()}`);
@@ -708,8 +721,9 @@ function renderEnd(sc) {
       <span class="lab" style="color:#8A5A1A">${ui('rewards')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chip(ui('levelN', { n: S.level }), 'reward', 'star')}${chip(ui('tasksDone', { n: done }), 'reward', 'scroll')}${S.flags.rurik_friend ? chip(L().items.brass_compass[0], 'reward', 'compass') : ''}${S.items.watch_badge ? chip(iname('watch_badge'), 'reward', 'shield') : ''}</div>
       <span class="lab" style="color:#8A5A1A">${ui('reputation')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${R.factions.map(f => chip(`${L().ui.factions[f]}: ${repLabel(S.rep[f])}`, S.rep[f] < 0 ? 'bad' : S.rep[f] >= 2 ? 'good' : 'reward')).join('')}</div>`, 'padding:14px 16px')}
     <div class="prose dark">${val(sc.text, S)}</div>
-    <p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('endingsHint')}</p><div style="margin-top:auto">${goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
-  $('#restart').onclick = () => { wipe(S.slot); S = null; title(); };
+    ${sc.next === 'world' ? '' : `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('endingsHint')}</p>`}<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${sc.next === 'world' ? goldBtn(ui('intoWorld'), 'toworld', 'map') : ''}${sc.next === 'world' ? '' : goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
+  const rs = $('#restart'); if (rs) rs.onclick = () => { wipe(S.slot); S = null; title(); };
+  const tw = $('#toworld'); if (tw) tw.onclick = enterWorld;
   bindChrome();
 }
 
@@ -894,6 +908,81 @@ function treeView() {
   const lv = $('#tlevels'); if (lv) { const box = lv.getBoundingClientRect(); R.branches[cls.branches[0]].forEach((id, i) => { const orb = document.querySelector(`[data-sel="perk:${id}"] .orb`), lab = lv.querySelector(`[data-tier="${i + 1}"]`); if (orb && lab && orb.offsetHeight) { const o = orb.getBoundingClientRect(); lab.style.top = (o.top - box.top + o.height / 2 - lab.offsetHeight / 2) + 'px'; } }); }
   const l = $('#learn'); if (l) l.onclick = () => { learn(S, SEL.slice(5)); treeView(); };
   bindSel(treeView); bindChrome();
+}
+
+// ---------- the open world: map and travel ----------
+// Between chapters you travel the Rimewild. Places and roads live in data/world.js.
+function enterWorld() {
+  S.world = true; S.act = 4; S.time = { day: 1, phase: 0 }; S.place = 'ysmund';
+  S.known = Object.assign({}, window.WORLD.startKnown);
+  window.CHAPTERS.world.init(S);
+  RESUME = null; VIEW = 'story'; save();
+  go(window.WORLD.places.ysmund.hub);
+}
+const W = () => window.WORLD;
+function knownRoutes() { return W().routes.filter(r => S.known[r.a] && S.known[r.b]); }
+// Shortest way by days over roads you know.
+function findRoute(from, to) {
+  const dist = { [from]: 0 }, prev = {}, todo = new Set(Object.keys(S.known));
+  while (todo.size) {
+    let u = null; todo.forEach(p => { if (dist[p] != null && (u === null || dist[p] < dist[u])) u = p; });
+    if (u === null) break; todo.delete(u); if (u === to) break;
+    knownRoutes().filter(r => r.a === u || r.b === u).forEach(r => { const v = r.a === u ? r.b : r.a; const d = dist[u] + r.days; if (dist[v] == null || d < dist[v]) { dist[v] = d; prev[v] = { from: u, r }; } });
+  }
+  if (dist[to] == null) return null;
+  const legs = []; for (let p = to; p !== from; p = prev[p].from) legs.unshift(prev[p].r);
+  return { days: dist[to], legs, danger: Math.max(...legs.map(l => l.danger)) };
+}
+const DANGER = ['low', 'moderate', 'high'];
+function travel(to) {
+  const route = findRoute(S.place, to); if (!route) return;
+  const night = S.time.phase >= 2;
+  const from = S.place;
+  passTime(S, route.days * 4);
+  S.place = to; S.pendingCity = true; S.known[to] = 1;
+  const chance = [0.35, 0.6, 0.85][route.danger] + (night ? 0.25 : 0);
+  const decks = [...(night ? ['night'] : []), ...route.legs.map(l => l.deck).filter(Boolean), 'road'];
+  let ev = null;
+  if (Math.random() < chance) for (const d of decks) { ev = drawEvent(d, W().places[to].hub); if (ev) break; }
+  VIEW = 'story'; SEL = null;
+  S.scene = 'w_travel'; S.lastCheck = null; S.interChanges = [];
+  S.inter = ui(night ? 'travelNight' : 'travelDay', { a: W().places[from].name, b: W().places[to].name, n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord'), p: ui('ph_' + PHASES[S.time.phase]).toLowerCase() });
+  save();
+  renderInter(() => go(ev || W().places[to].hub));
+}
+function mapView() {
+  SCREEN = 'map';
+  VIEW = 'map';
+  const P = W().places;
+  const ids = Object.keys(P).filter(id => S.known[id] || P[id].rumour && P[id].rumour(S));
+  if (!SEL || !SEL.startsWith('place:')) SEL = 'place:' + S.place;
+  const selId = SEL.slice(6), sp = P[selId];
+  const lines = knownRoutes().map(r => { const a = P[r.a], b = P[r.b], on = r.a === S.place || r.b === S.place;
+    const mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.12, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.12;
+    return `<path d="M${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" stroke="${on ? '#E0A040' : '#C9D6DE'}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${on ? 3 : 2}" stroke-dasharray="1 8" stroke-linecap="round" fill="none"></path>`; }).join('');
+  const pins = ids.map(id => { const p = P[id], sel = id === selId, here = id === S.place, known = !!S.known[id], left = p.x > 250;
+    return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="left:${left ? p.x - 160 + 22 : p.x - 22}px;top:${p.y - 22}px;flex-direction:${left ? 'row-reverse' : 'row'}"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}"><span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? ' ★' : ''}</span></button>`; }).join('');
+  const route = selId !== S.place && S.known[selId] ? findRoute(S.place, selId) : null;
+  const travelTxt = selId === S.place ? ui('youAreHere') : route ? (route.days === 1 ? ui('oneDayW') : ui('daysN', { n: route.days })) : ui('unknownW');
+  const dangerTxt = selId === S.place ? '—' : route ? ui('danger_' + DANGER[route.danger]) : '?';
+  let via = '';
+  if (route && route.legs.length > 1) { let cur = S.place; const stops = []; route.legs.slice(0, -1).forEach(l => { cur = l.a === cur ? l.b : l.a; stops.push(P[cur].name); }); via = `<span style="position:relative;font-size:13px;color:#6A5440;font-style:italic">${ui('via', { p: stops.join(', ') })}</span>`; }
+  const cta = selId === S.place ? goldBtn(ui('enterX', { p: sp.name }), 'mapgo', 'arrow') : route ? goldBtn(ui('travelN', { n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'mapgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`;
+  const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${ico('moon', 13, '#8E3524')} ${ui('nightRoad')}</span>` : '';
+  $('#app').innerHTML = screen(`${hud('solid')}<div class="mapwrap">${slot('map_rimewild', 'position:absolute;inset:0;background:#22303C;justify-content:flex-start;padding:24px 0 0 18px', ui('mapPh'))}
+      <div style="position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(8,11,15,0.75);pointer-events:none"></div>
+      <svg width="390" height="520" viewBox="0 0 390 520" style="position:absolute;left:50%;margin-left:-195px;top:0;pointer-events:none" aria-hidden="true">${lines}</svg>
+      <div style="position:absolute;right:16px;top:16px;width:52px;height:52px;border-radius:50%;background:rgba(12,17,23,0.75);border:1px solid rgba(201,154,74,0.5);display:flex;align-items:center;justify-content:center" aria-hidden="true">${ico('compass', 28, '#C99A4A')}<span style="position:absolute;top:-2px;font-family:var(--sc);font-weight:800;font-size:10px;color:#F2C46E">N</span></div>
+      <div class="mpins">${pins}</div></div>
+    <section class="mapsheet"><div style="filter:drop-shadow(0 -10px 18px rgba(0,0,0,0.5))">${TORN}</div>
+      <div style="position:relative;background:#EFE6D2;color:#2B2118;padding:4px 20px 16px;box-shadow:inset 0 0 50px rgba(150,110,50,0.25);display:flex;flex-direction:column;gap:9px">${grain()}
+        <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
+          <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('clock', 14, '#8A5A1A')}${travelTxt}</span><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8A5A1A')}${dangerTxt}</span></div></div>
+        <p style="position:relative;margin:0;font-size:15px;line-height:1.5;color:#3A2C1E">${esc(sp.desc)}</p>${via}${nightNote}
+        ${sp.goods && sp.goods.length ? `<div style="position:relative;display:flex;flex-direction:column;gap:6px"><span class="lab" style="font-size:11px;color:#8A5A1A">${ui('knownFor')}</span><div style="display:flex;gap:8px;flex-wrap:wrap">${sp.goods.map(g => `<span style="padding:6px 10px;border-radius:8px;background:rgba(214,196,158,0.5);border:1px solid rgba(140,105,55,0.28);font-size:14px;color:#2B2118">${esc(g)}</span>`).join('')}</div></div>` : ''}
+        <div style="position:relative">${cta}</div></div></section>${nav()}`);
+  const g = $('#mapgo'); if (g) g.onclick = () => { if (selId === S.place) { VIEW = 'story'; SEL = null; go(sp.hub); } else travel(selId); };
+  bindSel(mapView); bindChrome();
 }
 
 // ---------- fate deck ----------

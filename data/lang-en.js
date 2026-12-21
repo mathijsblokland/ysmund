@@ -3,6 +3,20 @@ window.LANG = window.LANG || {};
 window.LANG.en = {
   skillDesc: { arms: 'Weapons, strength and nerve', arcana: 'Runes, magic and the unseen', stealth: 'Sneaking, hiding, quick fingers', deceit: 'Lies, tricks and false faces', persuasion: 'Charm, bargaining and trust', intimidation: 'Threats and a hard stare', lore: 'Old stories and learning', survival: 'Tracks, cold and the wild', craft: 'Tools, brews and repairs' },
   ui: {
+    // trade (B2)
+    buy: 'Buy', sell: 'Sell', orders: 'Orders', goodsW: 'Trade goods', madeIn: 'Made in', wantedIn: 'Wanted in',
+    cargoN: '{k} · {a}{p} / {b} crates', cart_handcart: 'Handcart', cart_cart: 'Cart',
+    inStock: '{n} in stock', soldOut: 'Sold out', inCart: '{n} in your cart',
+    fetchesIn: 'Fetches {n} in {p}', noBuyerKnown: 'No better buyer known yet', boughtFor: 'You paid {n} · {d} each', noCostKnown: 'A gift of the road',
+    friendsOnly: 'They only sell these to friends', wantedHere: 'Wanted here', inTheNews: 'In the news',
+    less: 'One less', more: 'One more', totalN: 'Total · {n} crates', totalOne: 'Total · 1 crate', buyFor: 'Buy for {n} crowns', sellFor: 'Sell for {n} crowns',
+    pickToBuy: 'Choose what to buy', pickToSell: 'Choose what to sell', boughtDeal: 'Bought {g} for {n} crowns.', soldDeal: 'Sold {g} for {n} crowns.',
+    cartEmpty: 'Your cart is empty. They pay well here for {g}.', marketNews: 'Market news', leaveMarket: 'Leave the market',
+    repShort: '{f}: {r}', jobOffer: 'A job', carryX: 'Carry {n} {g} to {p}', jobFrom: '{w} gives you the crates. {n} crowns when they arrive, by day {d}. The road takes {t}.',
+    takeJob: 'Take the job', noRoom: 'Not enough room in your cart', noJobs: 'Nobody here needs a carrier today. Come back in a day or two.',
+    yourOrders: 'Your orders', noOrders: 'You are not carrying anything for anyone.', jobDue: 'Deliver by day {d} · {n} crowns', jobLate: 'Late · now only {n} crowns',
+    deliver: 'Deliver', jobTaken: 'The crates are in your cart.', delivered: 'Delivered. +{n} crowns.', nothing: 'nothing',
+    pricesFrom: 'Prices on day {n}', theySell: 'Sells', theyPay: 'Pays well', ordersHere: 'Deliveries here',
     title: 'Ysmund', subtitle: 'The Dark Beacon', tagline: 'A watercolour tale · Chapter 1',
     intro: 'The light that holds back the Pale Silence has gone out. You have six nights. Every choice counts.',
     newGame: 'New hero', continue: 'Continue', slot: 'Slot', empty: 'Empty slot', delete: 'Delete', confirmDelete: 'Delete this hero for good?', yes: 'Yes', no: 'No', back: 'Back',
@@ -27,7 +41,7 @@ window.LANG.en = {
     lastStand: 'You refuse to fall, and stand with 1 health!',
     endOf: 'End of chapter 1', newTale: 'New tale', endingsHint: 'There are five endings. Try another path, or another hero.',
     rep: { '-2': 'Hostile', '-1': 'Wary', '0': 'Neutral', '1': 'Friendly', '2': 'Devoted' },
-    factions: { watch: 'The Ysmund Watch', quay: 'The Sunken Quay', rimeborn: 'The Rimeborn Clans' },
+    factions: { watch: 'The Ysmund Watch', quay: 'The Sunken Quay', rimeborn: 'The Rimeborn Clans', guild: 'The Greyhold Guild', merchants: 'The Saltmere Merchants' },
     factionDesc: { watch: 'Commander Hedda Holm and her guards keep order in Ysmund.', quay: 'Mira Saltfinger’s smugglers, under the old pier.', rimeborn: 'The clans of Hvitmark, beyond the Icewood.' },
     lv: 'Lv', gained: 'Gained', lost: 'Lost', newClue: 'New clue', questDone: 'Task done', questNew: 'New task', card: 'card', test: 'test',
     grownStronger: 'You have grown stronger', skillPoint: 'skill point', talentPoint: 'talent point', raise: 'Raise {s}', nightsLeft: '{n} nights',
@@ -52,7 +66,7 @@ window.LANG.en = {
     intro_skip: 'Skip',
     ph_morning: 'Morning', ph_afternoon: 'Afternoon', ph_evening: 'Evening', ph_night: 'Night', worldLabel: 'The Rimewild · {t}', onePart: '1 part of the day', nParts: '{n} parts of the day', closedNight: 'Closed at night',
     map: 'Map', intoWorld: 'Into the Rimewild', youAreHere: 'You are here', oneDayW: '1 day', unknownW: 'Unknown', danger_low: 'Low danger', danger_moderate: 'Moderate danger', danger_high: 'High danger',
-    via: 'By way of {p}', enterX: 'Enter {p}', travelN: 'Travel · {n} {d}', daysWord: 'days', askAround: 'Ask around first', nightRoad: 'You would set off in the dark. Roads are more dangerous at night.', knownFor: 'Known for (trade comes later)', mapPh: 'Watercolour map of the Rimewild coast',
+    via: 'By way of {p}', enterX: 'Enter {p}', travelN: 'Travel · {n} {d}', daysWord: 'days', askAround: 'Ask around first', nightRoad: 'You would set off in the dark. Roads are more dangerous at night.', knownFor: 'Known for', mapPh: 'Watercolour map of the Rimewild coast',
     travelDay: 'You leave {a} behind and walk for {n} {d}. You reach {b} in the {p}.', travelNight: 'You set off from {a} in the dark, and the road is long and cold. After {n} {d} you reach {b} in the {p}.', fullBody: 'Full-body watercolour of {n}', sideQuest: 'Side quest', anyOrder: 'any order', ptShort: 'pt', ptsShort: 'pts', extraPoint: '+1 ability point', extraTalent: '+1 talent point', intro_next: 'Continue', intro_begin: 'Create your hero', cured: 'The heat thaws you: {c} is gone.', returnTo: 'Return to {t}', equipped: 'Equipped',
     result: 'Result', missed: 'Miss', tapCard: 'Tap the card to draw from your Fate Deck.', testOf: 'Test of', yourSkill: 'Your {s}', drawCard: 'Draw a card', difficulty: 'Difficulty',
     discardNote: '{c} goes to the discard pile.',
@@ -230,6 +244,19 @@ window.LANG.en = {
   },
   actions: {
     attack: 'Strike with your weapon', climb: 'Fight your way up to the bowl', intimidate: 'Intimidate them into fleeing', flee: 'Run for it'
+  },
+  goods: {
+    whale_oil: ['Whale oil', 'Thick, stinking and precious. Every lamp in the north burns it.'],
+    salted_fish: ['Salted fish', 'Cod and herring packed in salt. It keeps for months and tastes of it.'],
+    furs: ['Furs', 'White fox, seal and bear, cured by the clans. Warmer than anything you can weave.'],
+    frost_crystals: ['Frost crystals', 'Blue crystals from the ice fields. They never melt. Alchemists pay well for them.'],
+    whalebone: ['Whalebone', 'Carved and uncarved bone, for combs, needles, ribs of boats.'],
+    iron_ore: ['Iron ore', 'Heavy, red-black rock from the Greyhold seams.'],
+    tools: ['Tools', 'Picks, axes, knives and needles from the Greyhold forges.'],
+    wine: ['Wine', 'Southern red in small casks. It warms you better than any fire, for a while.'],
+    spices: ['Spices', 'Pepper, clove and saffron from ships that sail far south.'],
+    cloth: ['Cloth', 'Dyed wool and linen from the Saltmere looms.'],
+    salt: ['Salt', 'Grey sea salt from the Saltmere pans. Nobody keeps fish through winter without it.']
   },
   items: {
     healing_draught: ['Healing Draught', 'Restores 7 health.'], smokebomb: ['Smokebomb', 'Escape any fight that is not a final battle.'],

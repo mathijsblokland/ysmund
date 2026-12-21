@@ -7,7 +7,7 @@ let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' + fs.readFileSync(path.join(root, src), 'utf8') + '</script>');
 html = html.replace(/<link[^>]+fonts[^>]*>/g, '');
 const RUNS = +process.argv[2] || 40;
-const errors = [], endings = {}, steps = [], world = { runs: 0, places: {}, days: [] };
+const errors = [], endings = {}, steps = [], world = { runs: 0, places: {}, days: [], profit: [], deals: 0, jobs: 0 };
 const WORLD_STEPS = 400;   // clicks spent in the open world after chapter 1
 // Half of the runs start in the open world right away (few random runs reach the end of chapter 1).
 for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
@@ -29,10 +29,20 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
     let n = 0, inWorld = 0;
     while (n++ < 3000) {
       if (q('#toworld')) { if (!worldRun) { endings['Into the Rimewild'] = (endings['Into the Rimewild'] || 0) + 1; steps.push(n); } q('#toworld').click(); world.runs++; inWorld = 1; continue; }
-      if (inWorld && inWorld++ > WORLD_STEPS) { const S = w.__ysmund.S; Object.keys(S.visited || {}).forEach(p => world.places[p] = (world.places[p] || 0) + 1); world.days.push(S.time.day); break; }
+      if (inWorld && inWorld++ > WORLD_STEPS) { const S = w.__ysmund.S; Object.keys(S.visited || {}).forEach(p => world.places[p] = (world.places[p] || 0) + 1); world.days.push(S.time.day); world.profit.push((S.stats || {}).tradeProfit || 0); break; }
       if (q('.mapsheet')) { // on the map: pick a place and go
         if (Math.random() < 0.7) rnd(all('[data-sel^="place:"]')).click();
         const go = q('#mapgo'); if (go) go.click(); else q('[data-nav=story]').click(); continue;
+      }
+      if (q('#mktleave')) { // at a market: browse, buy or sell, take or deliver a job, then leave
+        const r = Math.random();
+        if (r < 0.15) rnd(all('[data-mtab]')).click();
+        else if (r < 0.55) { const b = all('[data-mq]:not([disabled])'); if (b.length) rnd(b).click(); }
+        else if (r < 0.7 && q('#mktok') && !q('#mktok').disabled) { q('#mktok').click(); world.deals++; }
+        else if (r < 0.75 && q('#takejob') && !q('#takejob').disabled) q('#takejob').click();
+        else if (r < 0.8 && q('[data-deliver]')) { q('[data-deliver]').click(); world.jobs++; }
+        else q('#mktleave').click();
+        continue;
       }
       if (q('#flipcard') && !q('#ckgo')) { q('#flipcard').click(); continue; }
       if (q('#ckgo')) { q('#ckgo').click(); continue; }
@@ -58,6 +68,8 @@ console.log('Endings:', endings);
 console.log('Median clicks per playthrough:', steps[steps.length >> 1]);
 world.days.sort((a, b) => a - b);
 console.log(`Open world: ${world.runs} runs, places visited:`, world.places, 'median days:', world.days[world.days.length >> 1]);
+world.profit.sort((a, b) => a - b);
+console.log(`Trade: ${world.deals} deals, ${world.jobs} deliveries, median trading profit per run: ${world.profit[world.profit.length >> 1]} crowns`);
 const unique = [...new Set(errors)];
 console.log(unique.length ? 'ERRORS:\n' + unique.slice(0, 15).join('\n') : 'No errors');
 process.exit(unique.length ? 1 : 0);

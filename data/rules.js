@@ -222,5 +222,5 @@ window.RULES = {
     inspired: { next: 1 }
   },
 
-  factions: ['watch', 'quay', 'rimeborn']
+  factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants']
 };

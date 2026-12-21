@@ -1,5 +1,8 @@
 // Icons and ornaments taken from the Ysmund UI design study.
 const ICON_PATH = {
+  up: 'M7 14l5-5 5 5',
+  down: 'M7 10l5 5 5-5',
+  hammer: 'M14.5 4.5l5 5-2.5 2.5-5-5zM12 7l-9 9 3 3 9-9',
   heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
   star: 'M12 2l2.6 6.9L22 9.3l-5.6 4.6L18.2 21 12 17.2 5.8 21l1.8-7.1L2 9.3l7.4-.4z',
   coin: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4',

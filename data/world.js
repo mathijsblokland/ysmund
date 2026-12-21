@@ -58,6 +58,8 @@
         { t: 'Go to the harbour', go: 'w_ys_harbour' },
         { t: 'Climb to the beacon', go: 'w_ys_beacon' },
         { t: 'Visit the Watchtower', day: true, go: 'w_ys_watch' },
+        { t: 'Trade at the harbour market', day: true, need: S => !H.tradeClosed(S, 'ysmund'), needTxt: 'They will not trade with you', go: '@market' },
+        { t: 'Visit the wainwright', day: true, go: 'w_ys_wright' },
         leave
       ] },
     w_ys_kettle: { art: 'scene_frozen_kettle', title: 'The Frozen Kettle',
@@ -87,6 +89,14 @@
         { t: 'Wait here until nightfall', show: S => !night(S), repeat: true, txt: 'You find a sheltered corner and watch the sun sink into the sea. When it is dark, the beacon door opens.', fx: S => { S.time.phase = 3; }, go: 'w_ys_beacon' },
         { t: 'Back to the square', go: 'w_ysmund' }
       ] },
+    w_ys_wright: { art: 'scene_harbour', title: 'The Wainwright',
+      text: S => `<p>Old Hallvard builds carts and sleds in a shed that smells of tar and pine shavings. ${S.cart && S.cart.kind === 'cart' ? 'He pats the side of your cart. "Still rolling? Good. Bring it back if it squeaks."' : 'He looks at your handcart and shakes his head. "Six crates and your back breaks. You want a real cart. Twelve crates, iron on the wheels."'}</p>`,
+      choices: [
+        { t: 'Buy a proper cart (40 crowns)', show: S => !S.cart || S.cart.kind !== 'cart', need: S => S.gold >= 40, needTxt: 'Needs 40 crowns',
+          txt: 'Hallvard spits on his hand before he shakes yours. Your new cart holds <b>12 crates</b>.', fx: S => { S.gold -= 40; H.upgradeCart(S); }, go: 'w_ys_wright' },
+        { t: 'Ask him how trade works up here', time: 1, txt: '"Buy where a thing is made, sell where it is missing. Furs go south, wine comes north, fish goes up the mountain. And do not sell twenty crates in one town, lad, or you will be paying them to take it."', go: 'w_ys_wright' },
+        { t: 'Back to the square', go: 'w_ysmund' }
+      ] },
     w_ys_watch: { art: 'scene_watchtower', title: 'The Watchtower',
       text: () => '<p>Commander Hedda Holm looks up from a map of the coast. "If you\'re travelling, keep your eyes open. Rovers on the pass, wolves on the plain. Report what you see."</p>',
       choices: [
@@ -101,6 +111,7 @@
       choices: [
         { t: "Go to the elder's tent", go: 'w_camp_elder' },
         { t: "Sit at the hunters' fire", go: 'w_camp_fire' },
+        { t: 'Trade at the clan fires', day: true, need: S => !H.tradeClosed(S, 'camp'), needTxt: 'The clans will not trade with you', go: '@market' },
         { t: 'Sleep by the fire until morning', repeat: true, need: S => S.rep.rimeborn >= 0, needTxt: 'The clans do not trust you', txt: 'You sleep between strangers wrapped in furs. Nobody robs you. In the morning someone has left you a cup of hot broth.', fx: S => { H.rest(S); H.untilMorning(S); }, go: 'w_camp' },
         leave
       ] },
@@ -143,6 +154,7 @@
         { t: 'Go to the Lamp and Pick', go: 'w_gh_inn' },
         { t: 'Go to the mine', go: 'w_gh_mine' },
         { t: 'Visit the forge', day: true, go: 'w_gh_forge' },
+        { t: 'Trade at the Guild market', day: true, need: S => !H.tradeClosed(S, 'greyhold'), needTxt: 'The Guild will not trade with you', go: '@market' },
         leave
       ] },
     w_gh_inn: { art: 'scene_greyhold_inn', title: 'The Lamp and Pick',
@@ -185,6 +197,7 @@
       text: S => `<p>After the north, Saltmere feels almost warm. Merchant houses painted yellow and blue lean over the harbour, and somebody is always singing.</p><p>${night(S) ? 'The market stalls are shuttered. Music drifts from the taverns along the quay.' : 'The market is loud with spices, cloth and arguments.'}</p>`,
       choices: [
         { t: 'Walk through the market', day: true, go: 'w_sm_market' },
+        { t: 'Trade at the Salt Exchange', day: true, need: S => !H.tradeClosed(S, 'saltmere'), needTxt: 'The merchants will not trade with you', go: '@market' },
         { t: 'Visit Saltmere Abbey', day: true, go: 'w_sm_abbey' },
         { t: 'Go to the Striped Sail tavern', go: 'w_sm_tavern' },
         leave
@@ -308,6 +321,9 @@
       road('wv_rd_shrine', 'A Wayside Shrine', 'scene_ice_shrine', 'A small shrine to the Hearth stands by the road, its candle long gone out.', [
         { t: 'Light the candle', txt: 'The flame catches at once, though the wind is strong. You feel watched over. <b>+1 Blessing card.</b>', fx: S => { H.addCard(S, 'blessing'); }, go: A },
         { t: 'Walk on', go: A }]),
+      road('wv_rd_axle', 'A Cracked Axle', 'scene_road_coast', 'Halfway up a hill your cart lurches, and something cracks underneath. The crates shift.', [
+        { t: 'Splint the axle', check: ['craft', 2], ok: { txt: 'A branch, some rope and a lot of patience. It holds.', go: A }, fail: { txt: S => `It holds, just. But one crate tumbles into the ditch and splits open. <b>Lost: ${S.flags.lost_cargo}.</b>`, fx: S => { S.flags.lost_cargo = H.loseCargo(S, 1); }, go: A } },
+        { t: 'Lighten the load and push on', txt: S => `You leave a crate by the road for whoever finds it. <b>Lost: ${S.flags.lost_cargo}.</b>`, fx: S => { S.flags.lost_cargo = H.loseCargo(S, 1); }, go: A }]),
       road('wv_rd_cart', 'A Broken Wheel', 'scene_road_coast', 'A merchant\'s cart lies tilted in the ditch. The merchant is sitting on it, looking at the sky.', [
         { t: 'Help fix the wheel', check: ['craft', 2], ok: { txt: 'With a rope and some swearing, the cart rolls again. <b>+6 crowns.</b>', fx: S => { S.gold += 6; }, xp: 2, go: A }, fail: { txt: 'The wheel falls off again. You both laugh about it, eventually.', go: A } },
         { t: 'Wish him luck', go: A }]),
@@ -380,5 +396,7 @@
     init: S => { S.decks = S.decks || {}; for (const k in decks) S.decks[k] = shuffle(decks[k].slice()); S.visited = { ysmund: 1 }; }
   };
   // Mark places as visited when you arrive.
+  // Only a loaded cart can lose a crate.
+  scenes.wv_rd_axle.req = S => H.cargo(S) > 0;
   for (const id in window.WORLD.places) { const h = scenes[window.WORLD.places[id].hub]; const r = h.redirect; h.enter = S => { S.visited = S.visited || {}; S.visited[id] = 1; }; h.redirect = r; }
 })();

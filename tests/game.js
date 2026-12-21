@@ -21,14 +21,15 @@ function game(saves) {
     // Start a new hero. Options: race, cls, bg
     start(o = {}) {
       q('[data-new]').click();
-      if (o.race) q(`[data-r="${o.race}"]`).click();
-      if (o.bg) q(`[data-b="${o.bg}"]`).click();
-      if (o.cls) q(`[data-c="${o.cls}"]`).click();
-      q('#nm').value = 'Tester'; q('#nm').dispatchEvent(new w.Event('input'));
-      q('#go').click(); g.settle(); return g;
+      q('#iskip').click();                                   // skip the story intro
+      if (o.race) q(`[data-r="${o.race}"]`).click(); q('#cnext').click();
+      if (o.bg) q(`[data-b="${o.bg}"]`).click(); q('#cnext').click();
+      if (o.cls) q(`[data-c="${o.cls}"]`).click(); q('#cnext').click();
+      g.type(o.name || 'Tester'); q('#go').click(); g.settle(); return g;
     },
+    type(text) { const nm = q('#nm'); nm.value = text; nm.dispatchEvent(new w.Event('input')); return g; },
     // Jump to a scene, as if you just walked in.
-    at(scene, setup) { if (setup) setup(g.S); g.S.scene = scene; q('[data-nav=hero]').click(); q('[data-nav=hero]').click(); return g; },
+    at(scene, setup) { if (setup) setup(g.S); g.S.scene = scene; q('[data-nav=hero]').click(); q('[data-nav=story]').click(); return g; },
     // Make the next card(s) drawn from the Fate Deck known.
     nextCards(...cards) { g.S.pile = cards.slice().reverse(); g.S.needShuffle = false; return g; },
     // The texts of the choices on screen.

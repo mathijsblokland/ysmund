@@ -398,17 +398,21 @@ function flee() { S.fight = null; S.via = null; S.inter = ui('escaped'); S.inter
 
 
 // ---------- design tokens per skill ----------
+// One colour per skill. Used for the shield on a choice, its test chip, the label above it,
+// the test screen and the ability circles. Documented in docs/ui-colours.md.
 const SKILL_STYLE = {
-  arms: { badge: '#3F7778', label: '#2E6566', orb: '#3F7778' },
-  arcana: { badge: '#5E4C8E', label: '#4A3C7A', orb: '#5E4C8E' },
-  stealth: { badge: '#B8752A', label: '#8A5A1A', orb: '#B8752A' },
-  deceit: { badge: '#A8432F', label: '#8E3524', orb: '#A8432F' },
-  persuasion: { badge: '#6E5C9E', label: '#5A4A8A', orb: '#6E5C9E' },
-  intimidation: { badge: '#8E3524', label: '#7A2A1A', orb: '#8E3524' },
-  lore: { badge: '#5B6E7C', label: '#3E4E5A', orb: '#5B6E7C' },
-  survival: { badge: '#5A6B2E', label: '#4A5A24', orb: '#5A6B2E' },
-  craft: { badge: '#7A5A2A', label: '#6A4A1A', orb: '#7A5A2A' }
+  arms: { badge: '#3F7778', label: '#2E6566', orb: '#3F7778' },          // teal
+  arcana: { badge: '#335C8C', label: '#244A75', orb: '#335C8C' },        // blue
+  stealth: { badge: '#B8752A', label: '#8A5A1A', orb: '#B8752A' },       // amber
+  deceit: { badge: '#A8432F', label: '#8E3524', orb: '#A8432F' },        // brick red
+  persuasion: { badge: '#6E5C9E', label: '#5A4A8A', orb: '#6E5C9E' },    // purple
+  intimidation: { badge: '#7A2E4A', label: '#651F3A', orb: '#7A2E4A' },  // wine
+  lore: { badge: '#5B6E7C', label: '#3E4E5A', orb: '#5B6E7C' },          // slate
+  survival: { badge: '#5A6B2E', label: '#4A5A24', orb: '#5A6B2E' },      // moss green
+  craft: { badge: '#7A5A2A', label: '#6A4A1A', orb: '#7A5A2A' }          // bronze
 };
+const FIGHT_COLOUR = '#5E1F1A';   // dark maroon: a choice that starts a fight
+const PLAIN_COLOUR = '#2B2118';   // ink: a choice without a test
 const COND_STYLE = { wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'] };
 
 // ---------- pictures: real image, or its description in a placeholder ----------
@@ -428,7 +432,7 @@ function chip(text, kind, icon) {
     test: ['#3F7778', '#3F7778', '#FFFFFF'], cost: ['rgba(224,160,64,0.25)', 'rgba(138,90,26,0.45)', '#5A3A10'], bad: ['rgba(176,74,52,0.12)', 'rgba(142,53,36,0.4)', '#8E3524'],
     good: ['rgba(94,154,155,0.18)', 'rgba(46,101,102,0.4)', '#2E6566'], lock: ['#6B6257', '#6B6257', '#FFFFFF'], gold: ['rgba(224,160,64,0.25)', 'rgba(138,90,26,0.45)', '#5A3A10'],
     reward: ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#5A3A10'], link: ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#2E6566']
-  }[kind] || ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#5A3A10'];
+  }[kind] || (String(kind).startsWith('skill:') ? [SKILL_STYLE[kind.slice(6)].badge, SKILL_STYLE[kind.slice(6)].badge, '#FFFFFF'] : ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#5A3A10']);
   return `<span class="chip" style="background:${K[0]};border:1px solid ${K[1]};color:${K[2]}">${icon ? ico(icon, 13, K[2]) : ''}<span class="ct">${esc(text)}</span></span>`;
 }
 function darkChip(text, colour, bg, border, icon, size) { return `<span class="chip" style="background:${bg};border:1px solid ${border};color:${colour};font-size:${size || 12}px">${icon ? ico(icon, 13, colour) : ''}<span class="ct">${esc(text)}</span></span>`; }
@@ -532,11 +536,16 @@ function hud(variant) {
 }
 let VIEW = 'story';
 function nav() {
-  const items = [['hero', 'hero', ui('character')], ['skills', 'skills', ui('skillTree')], ['deck', 'deck', ui('deck')]];
+  const items = [['story', 'book', ui('story2')], ['quests', 'quests', ui('quests')], ['hero', 'hero', ui('hero2')], ['skills', 'skills', ui('skills2')], ['deck', 'deck', ui('deck2')]];
   return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id; const col = on ? '#F2C46E' : '#9FB0BC';
-    return `<button class="navb" data-nav="${id}" style="color:${col}" ${on ? 'aria-current="page"' : ''}>${on ? '<span class="navdia"></span>' : ''}${id === 'skills' && S.talentPts ? `<span class="navbadge">${S.talentPts}</span>` : ''}${ico(icon, 23, col)}<span class="navl">${label}</span></button>`; }).join('')}</nav>`;
+    const badge = id === 'skills' && S.talentPts ? S.talentPts : id === 'hero' && S.abilityPts ? S.abilityPts : 0;
+    return `<button class="navb" data-nav="${id}" style="color:${col}" ${on ? 'aria-current="page"' : ''}>${on ? '<span class="navdia"></span>' : ''}${badge ? `<span class="navbadge">${badge}</span>` : ''}${ico(icon, 23, col)}<span class="navl">${label}</span></button>`; }).join('')}</nav>`;
 }
-function openView(v) { if (VIEW === v || v === 'story') { VIEW = 'story'; return RESUME ? RESUME() : render(); } VIEW = v; if (v === 'hero') heroView(); if (v === 'skills') treeView(); if (v === 'deck') deckView(); }
+function openView(v) {
+  SEL = null;
+  if (v === 'story') { VIEW = 'story'; return RESUME ? RESUME() : render(); }
+  VIEW = v; ({ quests: questsView, hero: heroView, skills: treeView, deck: deckView })[v]();
+}
 function bindChrome() {
   document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => openView(b.dataset.nav));
   const av = $('#hAvatar'); if (av) av.onclick = () => openView('hero');
@@ -546,7 +555,7 @@ function bindChrome() {
 function sceneKind(id, sc) { if (id.startsWith('ev_')) return sc.title.startsWith('Road') ? 'road' : 'city'; return 'scene'; }
 function choiceParts(c) {
   const ok = meets(c); const chips = [];
-  if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + (c.bonus ? c.bonus(S) : 0), d: c.check[1] }), 'test', 'deck'));
+  if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + (c.bonus ? c.bonus(S) : 0), d: c.check[1] }), 'skill:' + c.check[0], 'deck'));
   if (c.fight) chips.push(chip(ui('fight'), 'bad', 'swords'));
   if (c.cost) chips.push(chip(S.act === 2 ? (c.cost === 1 ? ui('oneNight') : ui('nightsN', { n: c.cost })) : (c.cost === 1 ? ui('oneDay') : ui('daysN', { n: c.cost })), 'cost', S.act === 2 ? 'moon' : 'sun'));
   if (c.main) chips.push(chip(ui('mainStory'), 'gold', 'star'));
@@ -570,12 +579,12 @@ function render() {
   const list = visibleChoices(sc);
   const when = S.act === 2 ? ui('nightN', { n: S.nights + 1 }) : ui('dayN', { n: S.day || 1 });
   const choices = list.map((c, i) => { const { ok, chips } = choiceParts(c); const sk = c.check ? SKILL_STYLE[c.check[0]] : null;
-    const badge = ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? '#A8432F' : '#7A5A2A')}<span class="shn">${i + 1}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
+    const badge = ok && isBack(c) ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${i + 1}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
     const lab = c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
     return `<button class="choice ${ok ? '' : 'locked'}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
-  $('#app').innerHTML = screen(`<div style="position:absolute;left:0;right:0;top:0;height:330px">${slot(sc.art, `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 140 : 100}px`)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
+  $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:330px;overflow:hidden">${slot(sc.art, `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 140 : 100}px`)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
     ${hud('over')}
-    <section style="position:absolute;left:0;right:0;top:296px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
+    <section id="scenebox" style="position:absolute;left:0;right:0;top:296px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
       <div style="position:relative;flex-grow:1;min-height:0;background:#EFE6D2;color:#2B2118;box-shadow:inset 0 0 60px rgba(150,110,50,0.28)">${grain(0.4)}
         <div id="scroll" style="position:relative;height:100%;overflow-y:auto;padding:4px 18px 30px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#8A5A1A">${ui('chapterLabel', { n: roman(S.chapter), t: when })}</span><h1 class="h1" style="font-size:27px;color:#231A12">${esc(sc.title)}</h1>${divider(150, '#B08A4E')}</div>
@@ -584,7 +593,32 @@ function render() {
         </div><div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(180deg,rgba(239,230,210,0) 0%,#EFE6D2 90%);pointer-events:none"></div></div></section>${nav()}`);
   document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choose(+b.dataset.c));
   bindChrome();
+  shrinkArtOnScroll($('#scroll'), $('#sceneart'), $('#scenebox'), 330, 296);
   if (S.pendingLevel > 0) showLevelUp(render);
+}
+// When you scroll the story text down, the picture above it shrinks, so the text gets more room.
+// It never shrinks past the top bar. Scrolling back up brings the picture back.
+function shrinkArtOnScroll(scroller, art, box, artH, top) {
+  if (!scroller || !art || !box) return;
+  const hudEl = document.querySelector('.hud');
+  const minTop = hudEl ? hudEl.offsetHeight + 6 : 130;
+  const most = Math.max(0, top - minTop);
+  const apply = () => {
+    const shift = Math.min(scroller.scrollTop, most);
+    art.style.height = (artH - shift) + 'px';
+    box.style.top = (top - shift) + 'px';
+    const ph = art.querySelector('.ph'); if (ph) ph.style.opacity = String(Math.max(0, 1 - shift / (most || 1) * 1.4));
+  };
+  scroller.addEventListener('scroll', apply, { passive: true });
+  apply();
+}
+function isBack(c) {
+  if (c.check || c.fight) return false;
+  if (c._back) return true;
+  const t = typeof c.t === 'string' ? c.t : '';
+  if (/^(Leave|Back|Return|Go back|Head back)\b/.test(t)) return true;
+  const hubScene = chapter().hub && chapter().hub(S);
+  return !!hubScene && hubScene !== S.scene && successDest(c) === hubScene && !c.txt && !c.cost;
 }
 function roman(n) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n] || String(n); }
 function renderEvent(sc, kind) {
@@ -611,9 +645,9 @@ function renderInter(next) {
   const sc = chapter().scenes[S.scene]; const lc = S.lastCheck; const ch = S.interChanges || [];
   const title = sc.title.replace(/^(City|Road) Event: /, '');
   const chipsHtml = ch.map(([t, s]) => chip(s, t === 'bad' ? 'bad' : 'good')).join('');
-  $('#app').innerHTML = screen(`<div style="position:absolute;left:0;right:0;top:0;height:360px">${slot(sc.art, `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 145 : 110}px`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,34,0) 40%,#141A22 100%)"></div></div>
+  $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:360px;overflow:hidden">${slot(sc.art, `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 145 : 110}px`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,34,0) 40%,#141A22 100%)"></div></div>
     ${hud('over')}
-    <div style="position:absolute;left:16px;right:16px;top:250px;bottom:100px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px">
+    <div id="outbox" style="position:absolute;left:16px;right:16px;top:250px;bottom:100px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px">
       ${lc ? `<div style="align-self:center;position:relative;z-index:2;margin-bottom:-34px;flex-shrink:0">${sealOk(lc.ok)}</div>` : ''}
       ${parchment(`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:${lc ? 26 : 4}px;text-align:center">${lc ? `<span class="lab" style="color:${lc.ok ? '#2E6566' : '#8E3524'}">${esc(sname(lc.skill))} ${ui('test')} · ${lc.ok ? ui('success').toLowerCase() : ui('failure').toLowerCase()}</span>` : ''}<h1 class="h1" style="font-size:28px;color:#231A12">${esc(title)}</h1>${divider(150, '#B08A4E')}</div>
         <div class="prose out"><p>${S.inter}</p></div>
@@ -622,6 +656,7 @@ function renderInter(next) {
     <div style="position:absolute;left:16px;right:16px;bottom:100px">${goldBtn(ui('continueBtn'), 'cont')}</div>${nav()}`);
   $('#cont').onclick = () => { RESUME = null; S.inter = null; S.lastCheck = null; levelGate(next); };
   bindChrome();
+  shrinkArtOnScroll($('#outbox'), $('#outart'), $('#outbox'), 360, 250);
 }
 function renderFight() {
   SCREEN = 'fight:' + S.fight.key;
@@ -666,105 +701,189 @@ function renderEnd(sc) {
   bindChrome();
 }
 
-// ---------- hero sheet ----------
-function section(label, inner, extra) { return `<section style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px"><span class="lab" style="color:#C9A56A">${label}</span><span style="flex-grow:1;height:1px;background:linear-gradient(90deg,rgba(201,154,74,0.5),rgba(201,154,74,0))"></span>${extra || ''}</div>${inner}</section>`; }
-let heroSel = null;
-function heroView() {
-  SCREEN = 'hero';
-  VIEW = 'hero';
-  const mh = maxhp(S), need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);
-  const pct = S.level >= R.maxLevel ? 100 : (S.xp - prev) / (need - prev) * 100;
-  const abil = R.skills.map(k => `<button class="abil" data-ab="${k}" ${S.abilityPts > 0 && S.skills[k] < R.maxSkill ? '' : 'tabindex="-1"'}><span class="orb50" style="background:radial-gradient(circle at 50% 35%,${SKILL_STYLE[k].orb} 0%,#141A22 95%)">${skill(S, k)}${S.abilityPts > 0 && S.skills[k] < R.maxSkill ? '<span class="abplus">+</span>' : ''}</span><span style="font-family:var(--sc);font-weight:700;font-size:11px;color:#9FB0BC">${esc(sname(k))}</span></button>`).join('');
-  const conds = Object.keys(S.conditions).map(c => { const [col, icon] = COND_STYLE[c] || ['#9FB0BC', 'star']; return `<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#18212A;border:1px solid ${col}55">${ico(icon, 20, col)}<span style="flex-grow:1;display:flex;flex-direction:column"><span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;color:${col}">${esc((L().conditions[c] || [c])[0])}</span><span style="font-size:13.5px;color:#B9C6CF">${esc((L().conditions[c] || ['', ''])[1])}</span></span><span class="lab" style="font-size:10px;color:#7D8C97">${c === 'inspired' ? ui('nextTest') : ui('untilRest')}</span></div>`; }).join('');
-  const slots = [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['light', 'lantern'], ['feet', 'boot'], ['hands', 'glove'], ['neck', 'amulet'], ['trinket', 'gem'], ['belt', 'belt'], ['off', 'shield']];
-  const gear = slots.map(([s, icon]) => { const id = S.gear[s]; return id ? `<button class="tile58 ${heroSel === 'gear:' + id ? 'sel' : ''}" data-item="gear:${id}" aria-expanded="${heroSel === 'gear:' + id}" style="border:1.5px solid #E0A040;box-shadow:inset 0 0 12px #E0A04040">${ico(icon, 26, '#EDE3CC')}<span class="tdia" style="background:#E0A040"></span></button>` : `<span class="tile58 empty">${ico(icon, 24, '#4A5A68')}</span>`; }).join('');
-  const inv = Object.keys(S.items).filter(k => S.items[k] > 0);
-  const icFor = k => { const it = R.items[k] || {}; return it.kind === 'use' ? (k === 'healing_draught' || k === 'antidote' ? 'flask' : k === 'smokebomb' ? 'run' : 'flame') : it.kind === 'gear' ? (it.slot === 'body' ? 'armour' : 'sword') : ({ black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' }[k] || 'scroll'); };
-  const colFor = k => { const it = R.items[k] || {}; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; };
-  const pack = inv.map(k => `<button class="tile52 ${heroSel === 'pack:' + k ? 'sel' : ''}" data-item="pack:${k}" aria-expanded="${heroSel === 'pack:' + k}" style="border:1.5px solid ${colFor(k)};box-shadow:inset 0 0 12px ${colFor(k)}40">${ico(icFor(k), 26, '#EDE3CC')}<span class="tdia" style="background:${colFor(k)}"></span>${S.items[k] > 1 ? `<span class="tcnt">${S.items[k]}</span>` : ''}</button>`).join('') || `<span style="font-size:14px;color:#7D8C97;font-style:italic">${ui('none')}</span>`;
-  const [selWhere, selId] = (heroSel || ':').split(':');
-  const selOk = selId && (selWhere === 'gear' ? Object.values(S.gear).includes(selId) : S.items[selId] > 0);
-  if (!selOk) heroSel = null;
-  const pop = where => { if (!heroSel || selWhere !== where) return ''; const k = selId, it = R.items[k] || {};
-    const btn = where === 'pack' && it.kind === 'use' && it.heal && S.hp < mh ? `<button class="btn-dark" id="useit">${ui('use')}</button>` : where === 'pack' && it.kind === 'gear' && S.gear[it.slot] !== k ? `<button class="btn-dark" id="equipit">${ui('equip')}</button>` : '';
-    return `<div class="itempop" id="itempop" role="dialog" aria-label="${esc(iname(k))}"><span class="itemarrow" id="itemarrow"></span>${parchment(`<div style="display:flex;align-items:center;gap:12px"><div style="display:flex;flex-direction:column;gap:2px;flex-grow:1;min-width:0"><span class="lab" style="font-size:10px;color:#8A5A1A">${esc(where === 'gear' ? ui('equipped') : ui('kind_' + (it.kind || 'key')))}${S.items[k] > 1 && where === 'pack' ? ' · ×' + S.items[k] : ''}</span><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(iname(k))}</span><span style="font-size:13.5px;line-height:1.35;color:#5A4632">${esc(idesc(k))}</span></div>${btn}<button id="popclose" aria-label="${ui('close')}" style="align-self:flex-start;width:30px;height:30px;border:0;background:none;color:#8A5A1A;font-size:15px;flex-shrink:0">✕</button></div>`, 'padding:12px 12px 12px 14px')}</div>`; };
-  const Q = chapter().quests || {}; const qs = Object.keys(S.quests || {}).filter(k => Q[k]);
-  const active = qs.filter(k => S.quests[k] === 'active'), doneQ = qs.filter(k => S.quests[k] === 'done');
-  const journal = parchment(`<span class="lab" style="font-size:10px;color:#8A5A1A">${ui('mainQuest', { t: CH.title })}</span><span style="font-size:15px;line-height:1.5">${esc(mainQuestText())}</span>
-    ${active.map(k => `<div style="height:1px;background:#D9C9A3"></div><span class="lab" style="font-size:10px;color:#8A5A1A">${esc(Q[k].title)}</span><span style="font-size:15px;line-height:1.5">${esc(val(Q[k].text, S))}</span>`).join('')}
-    ${doneQ.map(k => `<div style="height:1px;background:#D9C9A3"></div><span class="lab" style="font-size:10px;color:#6A5440">✓ ${esc(Q[k].title)}</span><span style="font-size:15px;line-height:1.5;font-style:italic;color:#5A4632">${esc(val(Q[k].text, S))}</span>`).join('')}`, 'padding:14px 16px');
-  const rep = R.factions.map(f => { const v = S.rep[f]; const lbl = repLabel(v); const col = v <= -3 ? '#F0A592' : v < 0 ? '#F0A592' : v < 2 ? '#B9C6CF' : '#A9D6D2'; const pos = Math.max(4, Math.min(96, 50 + v * 8));
-    return `<div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:var(--fell);font-size:16px;color:#F3EBDA">${esc(L().ui.factions[f])}</span><span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${lbl}</span></div><span style="position:relative;display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#8E3524 0%,#3A4856 50%,#3F7778 100%)"><span style="position:absolute;left:50%;top:-2px;width:1px;height:12px;background:#C9D6DE"></span><span style="position:absolute;left:calc(${pos}% - 7px);top:-4px;width:14px;height:14px;transform:rotate(45deg);background:#F3EBDA;border:2px solid #141A22;box-sizing:border-box"></span></span></div>`; }).join('');
-  const clues = (chapter().clues || []).filter(k => S.flags[k]);
-  const clueHtml = clues.length ? clues.map(k => `<div class="parch" style="border-radius:10px;padding:10px 12px">${grain()}<div class="pin"><div style="display:flex;gap:10px;align-items:flex-start">${ico('eye', 20, '#8A5A1A')}<div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;line-height:1.4;color:#231A12">${esc(L().clues[k] || k)}</span><span style="font-size:12.5px;color:#6A5440;font-style:italic">${esc(CH.title)}</span></div></div></div></div>`).join('') : `<span style="font-size:14px;color:#7D8C97;font-style:italic">${ui('nothingYet')}</span>`;
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="padding:16px;gap:22px;overflow-y:auto">
-    <div style="display:flex;gap:14px;align-items:center"><div style="flex-shrink:0;width:104px;height:132px;padding:4px;box-sizing:border-box;border-radius:52px 52px 10px 10px;background:linear-gradient(180deg,#C99A4A,#7A5A2A)">${slot('race_' + S.race, 'width:100%;height:100%;border-radius:48px 48px 7px 7px;background:#2C3A47;font-size:11px;padding:8px', 'Portrait')}</div>
-      <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><h1 class="h1" style="font-size:26px;color:#F3EBDA">${esc(S.name)}</h1><span style="font-size:14px;color:#B9C6CF">${esc(L().races[S.race].name.replace(' (Northfolk)', ''))} · ${esc(L().classes[S.cls].name)} · ${esc(L().backgrounds[S.bg].name)}</span>
-      <div style="display:flex;align-items:center;gap:6px"><span class="lab" style="color:#F2C46E">${ui('lv')} ${S.level}</span><span class="bar"><span style="width:${pct}%;background:#E0A040"></span></span><span class="lab" style="font-size:10px;color:#9FB0BC">${S.xp}/${need} xp</span></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">${darkChip(`${Math.max(0, S.hp)}/${mh} ${ui('health')}`, '#F0A592', 'rgba(176,74,52,0.12)', '#B04A3466', 'heart', 11)}${darkChip(`${S.gold} ${ui('crownsW').toLowerCase()}`, '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', 'coin', 11)}</div></div></div>
-    ${section(ui('abilities'), `<div class="abgrid">${abil}</div>`, S.abilityPts ? darkChip(ui('pointsToSpend', { n: S.abilityPts }), '#1B1208', '#E0A040', '#E0A040', null, 11) : '')}
-    ${conds ? section(ui('conditions'), conds) : ''}
-    ${section(ui('equipment'), `<div style="position:relative"><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-items:center">${gear}</div>${pop('gear')}</div>`)}
-    ${section(ui('packN', { n: inv.length, m: 12 }), `<div style="position:relative"><div style="display:flex;gap:8px;flex-wrap:wrap">${pack}</div>${pop('pack')}</div>`)}
-    ${section(ui('journal'), journal)}
-    ${section(ui('reputation'), `<div style="display:flex;flex-direction:column;gap:14px">${rep}</div>`)}
-    ${section(ui('cluesN', { n: clues.length }), clueHtml)}
-    </main>${nav()}`);
-  document.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { const k = b.dataset.ab; if (S.abilityPts > 0 && S.skills[k] < R.maxSkill) { S.skills[k]++; S.abilityPts--; save(); heroView(); } });
-  placeItemPop();
-  document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { heroSel = heroSel === b.dataset.item ? null : b.dataset.item; heroView(); });
-  const pc = $('#popclose'); if (pc) pc.onclick = () => { heroSel = null; heroView(); };
-  const u = $('#useit'); if (u) u.onclick = () => { H.take(S, selId); S.hp = Math.min(maxhp(S), S.hp + R.items[selId].heal + (passive(S, 'potentBrews') ? 3 : 0)); reconcile(S); save(); heroView(); };
-  const eq = $('#equipit'); if (eq) eq.onclick = () => { const k = selId, s = R.items[k].slot; const old = S.gear[s]; S.gear[s] = k; H.take(S, k); if (old) H.give(S, old); heroSel = 'gear:' + k; reconcile(S); save(); heroView(); };
-  bindChrome();
+// ---------- tooltips ----------
+// Anything you can select that has more to tell (items, skills, abilities, cards) opens a card
+// right under it, with a small arrow pointing at it. Tap again or ✕ to close.
+let SEL = null;                       // what is selected on this screen, e.g. 'pack:healing_draught'
+function tipCard(inner, label) {
+  return `<div class="itempop" id="pop" role="dialog" aria-label="${esc(label || '')}"><span class="itemarrow" id="poparrow"></span>${parchment(`<div style="display:flex;align-items:flex-start;gap:10px"><div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:4px">${inner}</div><button id="popclose" aria-label="${ui('close')}" style="width:30px;height:30px;border:0;background:none;color:#8A5A1A;font-size:15px;flex-shrink:0">✕</button></div>`, 'padding:12px 12px 12px 14px')}</div>`;
 }
-// The item card hangs directly under the tapped item, with a small arrow pointing at it.
-function placeItemPop() {
-  const pop = $('#itempop'); if (!pop || !heroSel) return;
-  const tile = document.querySelector(`[data-item="${heroSel}"]`); if (!tile) return;
-  const box = pop.parentElement.getBoundingClientRect(), t = tile.getBoundingClientRect();
+function placePop() {
+  const pop = $('#pop'); if (!pop || !SEL) return;
+  const anchor = document.querySelector(`[data-sel="${SEL}"]`); if (!anchor) return;
+  const box = pop.parentElement.getBoundingClientRect(), t = anchor.getBoundingClientRect();
   pop.style.top = (t.bottom - box.top + 10) + 'px';
-  $('#itemarrow').style.left = (t.left - box.left + t.width / 2 - 8) + 'px';
-  const main = $('.main'), pb = pop.getBoundingClientRect(), mb = main.getBoundingClientRect();
+  $('#poparrow').style.left = Math.max(10, Math.min(box.width - 26, t.left - box.left + t.width / 2 - 8)) + 'px';
+  const main = $('.main'); if (!main) return;
+  const pb = pop.getBoundingClientRect(), mb = main.getBoundingClientRect();
   if (pb.bottom > mb.bottom) main.scrollTop += pb.bottom - mb.bottom + 12;
 }
-function mainQuestText() {
-  if (S.act === 1) return ui('mq1');
-  if (S.act === 3) return ui('mq3');
-  if (S.items.sparkstone || S.flags.sparkrune_learned) return ui('mq2b');
-  return S.flags.confession ? ui('mq2c') : ui('mq2a');
+function bindSel(redraw) {
+  document.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { SEL = SEL === b.dataset.sel ? null : b.dataset.sel; redraw(); });
+  const c = $('#popclose'); if (c) c.onclick = () => { SEL = null; redraw(); };
+  placePop();
+}
+const tipLab = (t, colour) => `<span class="lab" style="font-size:10px;color:${colour || '#8A5A1A'}">${t}</span>`;
+const tipName = t => `<span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#231A12">${t}</span>`;
+const tipText = t => `<span style="font-size:13.5px;line-height:1.4;color:#5A4632">${t}</span>`;
+function tabs(list, current, attr) {
+  return `<div role="tablist" class="tabs">${list.map(([id, label, extra, icon]) => { const on = id === current;
+    return `<button role="tab" aria-selected="${on}" data-${attr}="${id}" class="tab ${on ? 'on' : ''}">${icon ? ico(icon, 16, on ? '#1B1208' : '#B9C6CF') : ''}${label}${extra != null ? `<span class="tabcount">${extra}</span>` : ''}</button>`; }).join('')}</div>`;
+}
+
+function section(label, inner, extra) { return `<section style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px"><span class="lab" style="color:#C9A56A">${label}</span><span style="flex-grow:1;height:1px;background:linear-gradient(90deg,rgba(201,154,74,0.5),rgba(201,154,74,0))"></span>${extra || ''}</div>${inner}</section>`; }
+
+// ---------- hero: Gear and Pack ----------
+let heroTab = 'gear', packFilter = 'all';
+const GEAR_SLOTS = { left: [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['hands', 'glove']], right: [['neck', 'amulet'], ['trinket', 'gem'], ['off', 'shield'], ['feet', 'boot']] };
+function itemIcon(k) { const it = R.items[k] || {}; return it.kind === 'use' ? (k === 'healing_draught' || k === 'antidote' ? 'flask' : k === 'smokebomb' ? 'run' : 'flame') : it.kind === 'gear' ? (it.slot === 'body' ? 'armour' : 'sword') : ({ black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' }[k] || 'scroll'); }
+function itemColour(k) { const it = R.items[k] || {}; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; }
+const itemKind = k => ui('kind_' + ((R.items[k] || {}).kind || 'key'));
+function heroView() {
+  SCREEN = 'hero:' + heroTab;
+  VIEW = 'hero';
+  const head = tabs([['gear', ui('gear'), null, 'armour'], ['pack', ui('pack'), null, 'pack']], heroTab, 'htab');
+  const body = heroTab === 'gear' ? gearTab() : packTab();
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${body}</main>${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
+  document.querySelectorAll('[data-htab]').forEach(b => b.onclick = () => { heroTab = b.dataset.htab; SEL = null; heroView(); });
+  document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { packFilter = b.dataset.pf; SEL = null; heroView(); });
+  const act = $('#tipact'); if (act) act.onclick = () => itemAction(act.dataset.act);
+  bindSel(heroView); bindChrome();
+}
+function itemAction(a) {
+  const [where, k] = SEL.split(':'); const it = R.items[k] || {};
+  if (a === 'use') { H.take(S, k); S.hp = Math.min(maxhp(S), S.hp + (it.heal || 0) + (passive(S, 'potentBrews') ? 3 : 0)); if (!S.items[k]) SEL = null; }
+  if (a === 'equip') { const old = S.gear[it.slot]; S.gear[it.slot] = k; H.take(S, k); if (old) H.give(S, old); SEL = null; }
+  if (a === 'unequip') { const s = where.replace('gear', '') || Object.keys(S.gear).find(x => S.gear[x] === k); delete S.gear[s]; H.give(S, k); SEL = null; }
+  if (a === 'raise') { if (S.abilityPts > 0 && S.skills[k] < R.maxSkill) { S.skills[k]++; S.abilityPts--; } }
+  if (a === 'openpack') { heroTab = 'pack'; SEL = null; }
+  reconcile(S); save(); heroView();
+}
+function gearTab() {
+  const slotBtn = ([s, icon]) => { const id = S.gear[s]; const key = 'gear' + s + ':' + (id || '');
+    const sel = SEL === key; const c = id ? '#E0A040' : '#3A4856';
+    return `<button class="gslot ${id ? '' : 'empty'}" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(ui('slot_' + s))}: ${esc(id ? iname(id) : ui('emptySlot'))}" style="${id ? `border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40` : ''}${sel ? ';outline:2px solid #F3EBDA;outline-offset:3px' : ''}">${ico(icon, 24, id ? '#EDE3CC' : '#4A5A68')}${id ? `<span class="tdia" style="background:${c}"></span>` : ''}</button>`; };
+  const abil = R.skills.map(k => { const key = 'abil:' + k, sel = SEL === key, can = S.abilityPts > 0 && S.skills[k] < R.maxSkill;
+    return `<button class="abil" data-sel="${key}" aria-expanded="${sel}"><span class="orb44" style="background:radial-gradient(circle at 50% 35%,${SKILL_STYLE[k].orb} 0%,#141A22 95%)${sel ? ';outline:2px solid #F3EBDA;outline-offset:3px' : ''}">${skill(S, k)}${can ? '<span class="abplus">+</span>' : ''}</span><span style="font-family:var(--sc);font-weight:700;font-size:11px;color:#9FB0BC">${esc(sname(k))}</span></button>`; }).join('');
+  const conds = Object.keys(S.conditions).map(c => { const [col, icon] = COND_STYLE[c] || ['#9FB0BC', 'star']; return `<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#18212A;border:1px solid ${col}55">${ico(icon, 20, col)}<span style="flex-grow:1;display:flex;flex-direction:column"><span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;color:${col}">${esc((L().conditions[c] || [c])[0])}</span><span style="font-size:13.5px;color:#B9C6CF">${esc((L().conditions[c] || ['', ''])[1])}</span></span><span class="lab" style="font-size:10px;color:#7D8C97">${c === 'inspired' ? ui('nextTest') : ui('untilRest')}</span></div>`; }).join('');
+  let tip = '';
+  if (SEL && SEL.startsWith('gear')) { const [w, k] = SEL.split(':'); const s = w.replace('gear', '');
+    tip = k ? tipCard(`${tipLab(`${itemKind(k)} · ${ui('slot_' + s)}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}<div style="margin-top:4px"><button class="btn-dark" id="tipact" data-act="unequip">${ui('unequip')}</button></div>`, iname(k))
+      : tipCard(`${tipLab(ui('slot_' + s), '#5A4F45')}${tipName(ui('emptySlot'))}${tipText(ui('emptyHelp'))}<div style="margin-top:4px"><button class="btn-dark" id="tipact" data-act="openpack">${ui('pack')}</button></div>`, ui('emptySlot')); }
+  let abTip = '';
+  if (SEL && SEL.startsWith('abil:')) { const k = SEL.slice(5), can = S.abilityPts > 0 && S.skills[k] < R.maxSkill;
+    abTip = tipCard(`${tipLab(ui('abilities'), SKILL_STYLE[k].label)}${tipName(`${esc(sname(k))} · ${skill(S, k)}`)}${tipText(esc((L().skillDesc || {})[k] || ''))}${tipText(ui('abilityTip', { s: esc(sname(k)) }))}${can ? `<div style="margin-top:4px"><button class="btn-dark" id="tipact" data-act="raise">${ui('raise1')}</button></div>` : ''}`, sname(k)); }
+  const mh = maxhp(S), need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);
+  const pct = S.level >= R.maxLevel ? 100 : (S.xp - prev) / (need - prev) * 100;
+  return `<div style="position:relative"><div style="display:flex;justify-content:center;align-items:flex-start;gap:12px">
+      <div style="display:flex;flex-direction:column;gap:9px">${GEAR_SLOTS.left.map(slotBtn).join('')}</div>
+      <div style="position:relative;width:196px;height:251px;flex-shrink:0;padding:5px;border-radius:98px 98px 14px 14px;background:linear-gradient(180deg,#C99A4A,#7A5A2A);box-shadow:0 12px 30px rgba(0,0,0,0.5)">
+        ${slot('race_' + S.race, 'width:100%;height:100%;border-radius:93px 93px 10px 10px;background:#2C3A47;align-items:center;padding:16px;box-shadow:inset 0 0 0 2px #0E131A', ui('fullBody', { n: S.name }))}
+        <span style="position:absolute;left:50%;top:-9px;width:18px;height:18px;margin-left:-9px;transform:rotate(45deg);background:#E0A040;border:2px solid #0E131A;box-shadow:0 0 12px rgba(224,160,64,0.6)"></span></div>
+      <div style="display:flex;flex-direction:column;gap:9px">${GEAR_SLOTS.right.map(slotBtn).join('')}</div></div>${tip}</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><div style="font-family:var(--fell);font-size:24px;line-height:1;color:#F3EBDA">${esc(S.name)}</div><div class="lab" style="font-size:11px;letter-spacing:0.1em;color:#C9A56A">${esc(L().races[S.race].name.replace(' (Northfolk)', ''))} · ${esc(L().classes[S.cls].name)} · ${esc(L().backgrounds[S.bg].name)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px">${darkChip(`${Math.max(0, S.hp)}/${mh} ${ui('health')}`, '#F0A592', 'rgba(176,74,52,0.12)', '#B04A3466', 'heart', 11)}${darkChip(`${ui('lv')} ${S.level} · ${S.xp}/${need} xp`, '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', 'star', 11)}</div></div>
+    ${section(ui('abilities'), `<div style="position:relative"><div class="abgrid">${abil}</div>${abTip}</div>`, S.abilityPts ? darkChip(ui('pointsToSpend', { n: S.abilityPts }), '#1B1208', '#E0A040', '#E0A040', null, 11) : '')}
+    ${conds ? section(ui('conditions'), conds) : ''}`;
+}
+function packTab() {
+  const inv = Object.keys(S.items).filter(k => S.items[k] > 0);
+  const cat = k => { const kind = (R.items[k] || {}).kind; return kind === 'gear' ? 'gear' : kind === 'use' ? 'use' : 'keep'; };
+  const shown = inv.filter(k => packFilter === 'all' || cat(k) === packFilter);
+  const used = inv.reduce((n, k) => n + S.items[k], 0), cap = R.packSize || 24;
+  const cells = Math.max(15, Math.ceil(shown.length / 5) * 5);
+  const grid = Array.from({ length: cells }, (_, i) => { const k = shown[i];
+    if (!k) return `<span class="pcell empty" aria-hidden="true"></span>`;
+    const key = 'pack:' + k, sel = SEL === key, c = itemColour(k);
+    return `<button class="pcell" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${S.items[k] > 1 ? ' ×' + S.items[k] : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${S.items[k] > 1 ? `<span class="pqty">${S.items[k]}</span>` : ''}</button>`; }).join('');
+  let tip = '';
+  if (SEL && SEL.startsWith('pack:')) { const k = SEL.slice(5), it = R.items[k] || {};
+    const btn = it.kind === 'use' && it.heal ? `<button class="btn-dark" id="tipact" data-act="use" ${S.hp >= maxhp(S) ? 'disabled style="opacity:0.5"' : ''}>${ui('drink')}</button>` : it.kind === 'gear' && S.gear[it.slot] !== k ? `<button class="btn-dark" id="tipact" data-act="equip">${ui('equip')}</button>` : '';
+    tip = tipCard(`${tipLab(`${itemKind(k)}${S.items[k] > 1 ? ' · ×' + S.items[k] : ''}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}${btn ? `<div style="margin-top:4px">${btn}</div>` : ''}`, iname(k)); }
+  const filters = [['all', ui('all')], ['gear', ui('fGear')], ['use', ui('fUse')], ['keep', ui('fKeep')]];
+  return `<div class="filters">${filters.map(([id, l]) => `<button class="filt ${packFilter === id ? 'on' : ''}" aria-pressed="${packFilter === id}" data-pf="${id}">${l}</button>`).join('')}</div>
+    <div style="display:flex;align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#A9D6D2">${ico('pack', 14, '#A9D6D2')}${ui('packCap', { a: used, b: cap })}</span><span class="bar" style="height:6px"><span style="width:${Math.min(100, used / cap * 100)}%;background:#5E9A9B"></span></span></div>
+    <div style="position:relative"><div class="pgrid">${grid}</div>${tip}</div>`;
+}
+
+// ---------- quest journal ----------
+let questTab = 'active', questOpen = 'main';
+function questsView() {
+  SCREEN = 'quests:' + questTab;
+  VIEW = 'quests';
+  const C = chapter(), Q = C.quests || {}, ids = Object.keys(S.quests || {}).filter(k => Q[k]);
+  const active = ids.filter(k => S.quests[k] === 'active'), doneQ = ids.filter(k => S.quests[k] === 'done');
+  const clues = (C.clues || []).filter(k => S.flags[k]);
+  const head = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('questJournal')}</h1>${divider(160, '#C99A4A')}</div>
+    ${tabs([['active', ui('tabActive'), active.length + 1], ['done', ui('tabDone'), doneQ.length], ['rep', ui('tabRep')], ['clues', ui('tabClues'), clues.length]], questTab, 'qtab')}`;
+  let body = '';
+  if (questTab === 'active') body = [questCard('main', C.main), ...active.map(k => questCard(k, Q[k]))].join('');
+  if (questTab === 'done') body = doneQ.length ? doneQ.map(k => questCard(k, Q[k], true)).join('') : `<p class="empty-note">${ui('noQuests')}</p>`;
+  if (questTab === 'rep') body = `<div style="display:flex;flex-direction:column;gap:16px;padding:4px 2px">${R.factions.map(f => { const v = S.rep[f]; const lbl = repLabel(v); const col = v < 0 ? '#F0A592' : v < 2 ? '#B9C6CF' : '#A9D6D2'; const pos = Math.max(4, Math.min(96, 50 + v * 8));
+    return `<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:var(--fell);font-size:18px;color:#F3EBDA">${esc(L().ui.factions[f])}</span><span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${lbl}</span></div><span style="position:relative;display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#8E3524 0%,#3A4856 50%,#3F7778 100%)"><span style="position:absolute;left:50%;top:-2px;width:1px;height:12px;background:#C9D6DE"></span><span style="position:absolute;left:calc(${pos}% - 7px);top:-4px;width:14px;height:14px;transform:rotate(45deg);background:#F3EBDA;border:2px solid #141A22;box-sizing:border-box"></span></span><span style="font-size:13.5px;color:#9FB0BC">${esc((L().ui.factionDesc || {})[f] || '')}</span></div>`; }).join('')}</div>`;
+  if (questTab === 'clues') body = clues.length ? clues.map(k => `<div class="parch" style="border-radius:10px;padding:10px 12px;flex-shrink:0">${grain()}<div class="pin"><div style="display:flex;gap:10px;align-items:flex-start">${ico('eye', 20, '#8A5A1A')}<span style="font-size:15px;line-height:1.4;color:#231A12">${esc(L().clues[k] || k)}</span></div></div></div>`).join('') : `<p class="empty-note">${ui('nothingYet')}</p>`;
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px">${head}${body}</main>${nav()}`, 'radial-gradient(ellipse at 50% 0%,#1E2A35 0%,#141A22 55%)');
+  document.querySelectorAll('[data-qtab]').forEach(b => b.onclick = () => { questTab = b.dataset.qtab; questsView(); });
+  document.querySelectorAll('[data-qopen]').forEach(b => b.onclick = () => { questOpen = questOpen === b.dataset.qopen ? null : b.dataset.qopen; questsView(); });
+  bindChrome();
+}
+function questCard(id, q, isDone) {
+  const open = questOpen === id;
+  const steps = (q.steps || []).map(([t, f]) => [t, !!f(S)]);
+  const shown = []; for (const st of steps) { shown.push(st); if (!st[1]) break; }
+  const nDone = steps.filter(s => s[1]).length;
+  const choices = (q.choices || []).filter(([w]) => w(S));
+  const colour = q.colour || '#3F7778';
+  const seal = `<span style="position:relative;flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.35))"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" style="position:absolute;inset:0"><path d="${SEAL_PATH}" fill="${isDone ? '#5B6E7C' : colour}"></path></svg><span style="position:relative;font-family:var(--fell);font-size:20px;color:#FFF4DE">${isDone ? '✓' : esc(q.glyph || q.title.charAt(0))}</span></span>`;
+  const inner = `<button data-qopen="${id}" aria-expanded="${open}" style="position:relative;width:100%;display:flex;align-items:center;gap:12px;padding:0;background:none;border:0;text-align:left;min-height:52px">${seal}
+      <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:11px;letter-spacing:0.12em;color:${open ? '#8A5A1A' : '#C9A56A'}">${esc(q.type || ui('sideQuest'))}</span><span style="font-family:var(--fell);font-size:20px;line-height:1.1;color:${open ? '#231A12' : '#F3EBDA'}">${esc(q.title)}</span><span style="font-size:13.5px;color:${open ? '#5A4632' : '#9FB0BC'}">${esc(q.where || '')}${steps.length ? ` · ${nDone}/${steps.length}` : ''}</span></span>
+      <span style="flex-shrink:0;display:flex;transform:rotate(${open ? 90 : 0}deg)">${ico('chev', 18, open ? '#8A5A1A' : '#8FA3B0')}</span></button>
+    ${open ? `<div style="position:relative;display:flex;flex-direction:column;gap:12px;padding-top:12px">
+      <p style="margin:0;font-size:15px;line-height:1.55;color:#3A2C1E">${esc(val(q.text, S))}</p>
+      ${shown.length ? `<div style="display:flex;flex-direction:column;gap:8px">${shown.map(([t, d]) => `<div style="display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4"><span style="flex-shrink:0;width:20px;height:20px;margin-top:1px;border-radius:5px;display:flex;align-items:center;justify-content:center;border:1.5px solid #8A5A1A;background:${d ? '#8A5A1A' : 'transparent'}">${d ? ico('check', 13, '#FFF4DE', 2.4) : ''}</span><span style="${d ? 'color:#7A6A58;text-decoration:line-through;text-decoration-color:rgba(138,90,26,0.6)' : 'color:#2B2118'}">${esc(t)}</span></div>`).join('')}</div>` : ''}
+      <div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:8px;background:rgba(214,196,158,0.45);border:1px dashed rgba(140,105,55,0.45)"><span class="lab" style="font-size:11px;letter-spacing:0.14em;color:#8A5A1A">${ui('shaped')}</span>${choices.length ? choices.map(([, t, e]) => `<span style="font-size:14px;line-height:1.4;color:#3A2C1E"><i>${esc(t)}</i> <span style="font-family:var(--sc);font-weight:800;font-size:12px;color:#8A5A1A">${esc(e)}</span></span>`).join('') : `<span style="font-size:14px;color:#6A5440"><i>${ui('noChoicesYet')}</i></span>`}</div>
+      ${q.reward ? `<span style="font-size:13.5px;line-height:1.35;color:#5A4632"><b class="lab" style="font-size:11px;letter-spacing:0.1em;color:#8A5A1A">${ui('reward')}</b><br>${esc(q.reward)}</span>` : ''}</div>` : ''}`;
+  return open ? `<article class="qcard open">${grain()}${corners()}${inner}</article>` : `<article class="qcard">${inner}</article>`;
 }
 
 // ---------- skill tree ----------
-let treeSel = null;
-function nodeHtml(id, size, accent) {
-  const own = S.perks.includes(id); const c = canLearn(S, id); const sel = treeSel === id;
-  const ring = own ? `background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,${accent} 70%);border:2px solid #C99A4A;box-shadow:0 0 0 3px #141A22,0 0 14px ${accent}80` : c.ok ? `background:#18212A;border:2px solid ${accent};box-shadow:0 0 0 3px #141A22,0 0 16px 2px ${accent}90` : 'background:#141A22;border:1.5px dashed #3A4856';
-  const icon = own ? ico(perkIcon(id), size === 40 ? 18 : 17, '#141A22', 1.7) : c.ok ? ico(perkIcon(id), size === 40 ? 18 : 17, '#F3EBDA', 1.7) : ico('lock', size === 40 ? 18 : 17, '#5B6E7C', 1.7);
-  return `<button class="node" data-p="${id}"><span class="orb" style="width:${size}px;height:${size}px;${ring};${sel ? 'outline:2px solid #F3EBDA;outline-offset:3px' : ''}">${icon}</span><span style="font-family:var(--sc);font-weight:700;font-size:${size === 40 ? 11.5 : 11}px;line-height:1.1;color:${own || c.ok ? '#E7ECEF' : '#8FA3B0'};text-align:center">${esc(pname(id))}</span></button>`;
-}
+let treeTab = null;
 function treeView() {
-  SCREEN = 'skills';
   VIEW = 'skills';
   const cls = R.classes[S.cls];
-  const col = b => `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center"><div style="display:flex;flex-direction:column;align-items:center;gap:1px;margin-bottom:8px"><span class="lab" style="font-size:9px;color:#7D8C97">${ui('branch')}</span><span style="font-family:var(--fell);font-size:17px;color:#F3EBDA">${esc(L().branches[b])}</span></div>${R.branches[b].map((id, i) => (i ? `<span style="width:0;height:9px;${S.perks.includes(R.branches[b][i - 1]) ? 'border-left:3px solid #E0A040' : 'border-left:2px dashed #3A4856'}"></span>` : '') + nodeHtml(id, 40, '#E0A040')).join('')}</div>`;
-  const rb = R.races[S.race].branch; const owned = rb.filter(id => S.perks.includes(id)).length;
-  const race = rb.map((id, i) => (i ? `<span style="flex-grow:1;height:0;margin-top:18px;${S.perks.includes(rb[i - 1]) && S.perks.includes(id) ? 'border-top:3px solid #5E9A9B' : 'border-top:2px dashed #3A4856'}"></span>` : '') + `<div style="width:70px;display:flex;justify-content:center">${nodeHtml(id, 38, '#5E9A9B')}</div>`).join('');
-  const shown = treeSel || R.backgrounds[S.bg].perk;
-  const [where, wcol] = perkWhere(shown); const own = S.perks.includes(shown); const c = canLearn(S, shown); const src = perkSource(S, shown);
-  const isBg = shown === R.backgrounds[S.bg].perk;
-  const detail = parchment(`<div style="display:flex;align-items:center;gap:12px"><span class="orb" style="width:46px;height:46px;background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,${own ? '#8C7BB8' : '#B9A47C'} 70%);border:2px solid #C99A4A;box-shadow:0 0 0 3px #141A22,0 0 14px #8C7BB880">${ico(isBg ? 'map' : perkIcon(shown), 21, '#141A22', 1.7)}</span>
-    <div style="display:flex;flex-direction:column;gap:2px;flex-grow:1;min-width:0"><span class="lab" style="font-size:10px;color:#5A4A8A">${isBg ? ui('originSkillOf', { b: L().backgrounds[S.bg].name }) : esc(where) + (src && src.kind === 'class' ? ` · ${ui('tier')} ${['I', 'II', 'III', 'IV'][src.tier - 1]}` : '')}</span><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(pname(shown))}</span><span style="font-size:13.5px;line-height:1.35;color:#5A4632">${esc(pdesc(shown))}</span></div>
-    ${own ? '' : c.ok ? `<button class="btn-dark" id="learn">${ui('learn', { n: perkCost(src) })}</button>` : `<span style="font-family:var(--sc);font-weight:800;font-size:11px;color:#8E3524;max-width:90px;text-align:right">${esc(c.why)}</span>`}</div>`, 'padding:12px 14px');
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="overflow-y:auto">
-    <div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="color:#C9A56A">${ui('classTree')}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${esc(L().classes[S.cls].name)}</h1></div><span style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(224,160,64,0.14);border:1px solid rgba(224,160,64,0.55);font-family:var(--sc);font-weight:800;font-size:13px;color:#F2C46E;box-shadow:0 0 16px rgba(224,160,64,0.25)"><span style="width:8px;height:8px;transform:rotate(45deg);background:#E0A040"></span>${S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: S.talentPts })}</span></div>
-    <div style="display:flex;gap:4px;padding:12px 6px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440;flex-shrink:0">${cls.branches.map(col).join('')}</div>
-    <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between"><span class="lab" style="color:#A9D6D2">${ui('racialBranch')} · ${esc(L().races[S.race].name.replace(' (Northfolk)', ''))}</span><span class="lab" style="font-size:10px;color:#7D8C97">${ui('ofN', { a: owned, b: rb.length })}</span></div>
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:10px 8px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440">${race}</div></div>
-    ${detail}</main>${nav()}`);
-  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { treeSel = b.dataset.p; treeView(); });
-  const l = $('#learn'); if (l) l.onclick = () => { learn(S, shown); treeView(); };
-  bindChrome();
+  const tabList = [...cls.branches.map(b => [b, L().branches[b], ui('branch'), '#E0A040']), ['race', L().races[S.race].name.replace(' (Northfolk)', ''), ui('race2'), '#5E9A9B']];
+  if (!tabList.some(t => t[0] === treeTab)) treeTab = tabList[0][0];
+  SCREEN = 'skills:' + treeTab;
+  const tint = treeTab === 'race' ? '#5E9A9B' : '#E0A040';
+  const tabHtml = `<div role="tablist" class="tabs">${tabList.map(([id, label, kind, c]) => { const on = id === treeTab;
+    return `<button role="tab" aria-selected="${on}" data-ttab="${id}" class="ttab" style="${on ? `background:#22303C;color:#F3EBDA;box-shadow:inset 0 0 0 1px ${c},0 0 14px ${c}40` : ''}"><span class="lab" style="font-size:9.5px;color:${on ? c : '#7D8C97'}">${kind}</span><span style="font-family:var(--fell);font-size:15px;line-height:1.1">${esc(label)}</span></button>`; }).join('')}</div>`;
+  const status = id => S.perks.includes(id) ? 'own' : canLearn(S, id).ok ? 'can' : 'lock';
+  const node = (id, big) => { const st = status(id), sel = SEL === 'perk:' + id, size = big ? 52 : 46;
+    const ring = st === 'own' ? `background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,${tint} 70%);border:2px solid #C99A4A;box-shadow:0 0 0 3px #141A22,0 0 14px ${tint}80` : st === 'can' ? `background:#18212A;border:2px solid ${tint};box-shadow:0 0 0 3px #141A22,0 0 18px 2px ${tint}90` : 'background:#141A22;border:1.5px dashed #3A4856';
+    return `<button class="tnode" data-sel="perk:${id}" aria-expanded="${sel}" aria-label="${esc(pname(id))}, ${st === 'own' ? ui('learned') : st === 'can' ? ui('canLearn') : ui('lockedW')}"><span class="orb" style="width:${size}px;height:${size}px;${ring}${sel ? ';outline:2px solid #F3EBDA;outline-offset:4px' : ''}">${ico(st === 'lock' ? 'lock' : perkIcon(id), 20, st === 'own' ? '#141A22' : st === 'can' ? '#F3EBDA' : '#5B6E7C', 1.7)}</span><span class="tlabel" style="color:${st === 'lock' ? '#8FA3B0' : '#E7ECEF'}">${esc(pname(id))}</span></button>`; };
+  let tree;
+  if (treeTab === 'race') {
+    const rb = R.races[S.race].branch;
+    tree = `<div class="treebox"><div style="display:flex;justify-content:space-between"><span class="lab" style="font-size:11px;letter-spacing:0;color:#8FA3B0">${ui('lv')} 1</span><span class="lab" style="font-size:11px;letter-spacing:0;color:#8FA3B0">${ui('anyOrder')}</span></div>
+      <div style="display:flex;justify-content:space-around;align-items:flex-start;padding:10px 0 4px">${rb.map(id => node(id)).join('')}</div></div>`;
+  } else {
+    const list = R.branches[treeTab];
+    tree = `<div class="treebox">${list.map((id, i) => { const t = R.tiers[i + 1]; const lit = i > 0 && S.perks.includes(list[i - 1]);
+      return `${i ? `<span class="tline" style="${lit ? `border-left:3px solid ${tint}` : 'border-left:2px dashed #3A4856'}"></span>` : ''}<div class="trow"><span class="tlv">${ui('lv')} ${t.level}</span>${node(id, i === list.length - 1)}<span class="tcost">${t.cost} ${t.cost === 1 ? ui('ptShort') : ui('ptsShort')}</span></div>`; }).join('')}</div>`;
+  }
+  let tip = '';
+  if (SEL && SEL.startsWith('perk:')) { const id = SEL.slice(5), st = status(id), c = canLearn(S, id), src = perkSource(S, id);
+    const pill = { own: [ui('learned'), '#2E6566'], can: [ui('canLearn'), '#8A5A1A'], lock: [ui('lockedW'), '#5A4F45'] }[st];
+    const cost = src ? perkCost(src) : 1;
+    tip = tipCard(`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${tipLab(esc(ui('type_' + ((R.perks[id] || {}).type || 'passive'))))}<span style="font-family:var(--sc);font-weight:800;font-size:11px;letter-spacing:0.08em;color:#FFFFFF;background:${pill[1]};padding:2px 8px;border-radius:4px">${pill[0]}</span></div>${tipName(esc(pname(id)))}${tipText(esc(pdesc(id)))}${st === 'can' ? `<div style="margin-top:4px"><button class="btn-dark" id="learn">${ui(cost === 1 ? 'learnCost' : 'learnCosts', { n: cost })}</button></div>` : st === 'lock' ? `<span style="font-family:var(--sc);font-weight:800;font-size:12px;color:#8E3524">${esc(c.why)}</span>` : ''}`, pname(id)); }
+  const originId = R.backgrounds[S.bg].perk;
+  const origin = `<div style="position:relative"><button class="originrow" data-sel="origin:${originId}" aria-expanded="${SEL === 'origin:' + originId}"><span class="orb" style="width:34px;height:34px;background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,#8C7BB8 70%);border:2px solid #C99A4A">${ico('map', 16, '#141A22', 1.7)}</span><span style="display:flex;flex-direction:column;align-items:flex-start"><span class="lab" style="font-size:9.5px;color:#B9A6D6">${ui('origin')} · ${esc(L().backgrounds[S.bg].name)}</span><span style="font-family:var(--fell);font-size:16px;color:#F3EBDA">${esc(pname(originId))}</span></span><span style="margin-left:auto">${ico('info', 18, '#7D8C97')}</span></button>${SEL === 'origin:' + originId ? tipCard(`${tipLab(ui('originSkillOf', { b: L().backgrounds[S.bg].name }), '#5A4A8A')}${tipName(esc(pname(originId)))}${tipText(esc(pdesc(originId)))}`, pname(originId)) : ''}</div>`;
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between"><h1 class="h1" style="font-size:28px;color:#F3EBDA">${ui('skills2')}</h1><span class="ptspill"><span style="width:8px;height:8px;transform:rotate(45deg);background:#E0A040;box-shadow:0 0 8px #E0A040"></span>${S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: S.talentPts })}</span></div>
+    ${tabHtml}<div style="position:relative">${tree}${tip}</div>${origin}</main>${nav()}`);
+  document.querySelectorAll('[data-ttab]').forEach(b => b.onclick = () => { treeTab = b.dataset.ttab; SEL = null; treeView(); });
+  const l = $('#learn'); if (l) l.onclick = () => { learn(S, SEL.slice(5)); treeView(); };
+  bindSel(treeView); bindChrome();
 }
 
 // ---------- fate deck ----------
@@ -776,16 +895,18 @@ function deckView() {
   const order = ['0', '+1', '+2', '-1', '-2', 'x2', 'miss', 'blessing', 'curse'];
   const cardPerks = [...R.classes[S.cls].branches.flatMap(b => R.branches[b]), ...R.races[S.race].branch].filter(id => (R.perks[id] || {}).type === 'card');
   const back = `<span class="card" style="width:38px;height:54px;border-radius:6px;background:repeating-linear-gradient(45deg,#1B2530 0 6px,#22303C 6px 12px)">${cardEmblem(22)}</span>`;
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
+  const cards = order.filter(c => counts[c]).map(c => `<button class="dcard" data-sel="card:${c}" aria-expanded="${SEL === 'card:' + c}" aria-label="${esc(L().cards[c] || c)} ×${counts[c]}" style="${SEL === 'card:' + c ? 'outline:2px solid #F3EBDA;outline-offset:3px;border-radius:8px' : ''}"><span style="position:relative">${cardFaceSmall(c)}<span class="cnt">×${counts[c]}</span></span></button>`).join('');
+  const tip = SEL && SEL.startsWith('card:') ? (c => tipCard(`${tipLab(ui('card'))}${tipName(esc(L().cards[c] || c))}${tipText(ui('cardTip_' + c))}${tipText(ui('inDeck', { n: counts[c] || 0 }))}`, L().cards[c]))(SEL.slice(5)) : '';
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px">
     <div style="display:flex;align-items:flex-end;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="color:#C9A56A">${ui('yourFate')}</span><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('deck')}</h1></div>
       <div style="display:flex;align-items:center;gap:6px"><span style="position:relative;width:44px;height:60px"><span style="position:absolute;left:6px;top:0">${back}</span><span style="position:absolute;left:0;top:4px">${back}</span></span><span style="display:flex;flex-direction:column"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#F3EBDA">${S.pile.length}</span><span class="lab" style="font-size:9px;color:#9FB0BC">${ui('toDraw')}</span></span><span style="width:1px;height:34px;background:#2A3440;margin:0 4px"></span><span style="display:flex;flex-direction:column"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#9FB0BC">${discarded}</span><span class="lab" style="font-size:9px;color:#7D8C97">${ui('discarded')}</span></span></div></div>
-    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;justify-items:center;padding:14px 8px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440;flex-shrink:0">${order.filter(c => counts[c]).map(c => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="position:relative">${cardFaceSmall(c)}<span class="cnt">×${counts[c]}</span></span></div>`).join('')}</div>
+    <div style="position:relative"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;justify-items:center;padding:14px 8px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440">${cards}</div>${tip}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${darkChip('★ ' + ui('blessHelp'), '#F2C46E', 'rgba(224,160,64,0.1)', 'rgba(224,160,64,0.35)', null, 11)}${darkChip(ui('shuffleHelp'), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', null, 11)}</div>
     ${parchment(`<span style="font-size:14.5px;line-height:1.45;color:#5A4632">${ui('deckHelp')}</span>${S.needShuffle ? `<span style="font-size:13.5px;color:#8E3524;font-style:italic">${ui('reshuffle')}</span>` : ''}`, 'padding:14px 16px')}
     ${parchment(`<div style="display:flex;justify-content:space-between"><span class="lab" style="color:#8A5A1A">${ui('cardTalents')}</span><span class="lab" style="font-size:10px;color:#6A5440">${ui('fromTree')}</span></div>
       ${cardPerks.length ? cardPerks.map(id => { const own = S.perks.includes(id); return `<div style="display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.35"><span style="flex-shrink:0;width:20px;height:20px;border-radius:5px;border:1.5px solid #8A5A1A;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:${own ? '#8A5A1A' : 'transparent'}">${own ? ico('check', 13, '#FFF4DE', 2.4) : ''}</span><span style="${own ? 'color:#7A6A58;text-decoration:line-through' : 'color:#2B2118'}">${esc(pname(id))}: ${esc(pdesc(id))}</span></div>`; }).join('') : `<span style="font-size:14.5px;color:#5A4632">${ui('none')}</span>`}`, 'padding:14px 16px')}
     </main>${nav()}`);
-  bindChrome();
+  bindSel(deckView); bindChrome();
 }
 
 // ---------- title ----------
@@ -804,47 +925,93 @@ function title() {
       ${free > -1 ? `<button class="newj" data-new="${free}">${ico('plus', 20, '#F2C46E')}${ui('beginNew')}</button>` : ''}
       <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { n: nFree })}</div></div></div>`;
   document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { S = fixup(load(+b.dataset.load)); S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); });
-  document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => create(+b.dataset.new));
+  document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => intro(+b.dataset.new, 0));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; const ov = $('#overlay');
     ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span><div style="display:flex;gap:8px;margin-top:6px"><button class="btn-line" id="dn">${ui('no')}</button><button class="btn-dark" id="dy" style="flex:1">${ui('yes')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
     $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { wipe(i); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
 }
 
-// ---------- character creation ----------
-function bonusTxt(sk, hp) { const parts = Object.entries(sk || {}).map(([k, v]) => `${sname(k)} +${v}`); if (hp) parts.push(`${ui('health')} +${hp}`); return parts.length ? parts.join(', ') + ' · ' : ''; }
+// ---------- story intro ----------
+// A few screens about the world before you create your hero. Skip goes straight to creation.
+function intro(slotN, page) {
+  SCREEN = 'intro:' + page;
+  const pages = L().intro || []; const p = pages[page];
+  if (!p) return create(slotN);
+  const last = page === pages.length - 1;
+  $('#app').innerHTML = `<div class="screen" style="background:#0E131A">
+    <div style="position:relative;flex-shrink:0;height:42%">${slot(p.art, 'position:absolute;inset:0;background:#1B2530;align-items:center')}<div style="position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,rgba(14,19,26,0) 0%,#0E131A 100%)"></div>
+      <button id="iskip" class="btn-line sm" style="position:absolute;right:16px;top:52px;flex:none;background:rgba(14,19,26,0.7)">${ui('intro_skip')}</button></div>
+    <main class="main" style="padding:4px 22px 18px;gap:14px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><span class="lab" style="color:#C9A56A">${esc(p.eyebrow)}</span><h1 class="h1" style="font-size:34px;color:#F3EBDA">${esc(p.title)}</h1>${divider(160, '#C99A4A')}</div>
+      ${p.text.map(t => `<p style="margin:0;font-size:17px;line-height:1.6;color:#D7DEE3">${esc(t)}</p>`).join('')}
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:14px;padding-top:8px"><div class="dots" aria-label="${ui('stepOf', { a: page + 1, b: pages.length })}">${pages.map((_, i) => `<span class="${i === page ? 'on' : ''}"></span>`).join('')}</div>
+        ${goldBtn(last ? ui('intro_begin') : ui('intro_next'), 'inext', last ? 'hero' : 'arrow')}</div></main></div>`;
+  $('#inext').onclick = () => intro(slotN, page + 1);
+  $('#iskip').onclick = () => create(slotN);
+}
+
+// ---------- character creation: folk, origin, class, then name and points ----------
 const NAME_POOL = { human: ['Ylva Snowdaughter', 'Hakon Grey', 'Brenna Holt'], rimeborn: ['Ilvi Frostmere', 'Saevar Pale', 'Siv Hollow'], frogfolk: ['Boorum Reedwater', 'Ooma Glub', 'Mossgullet'], felari: ['Sarisha Velo', 'Mirren Quill', 'Velo Ashtail'], drakkin: ['Korrath Ember', 'Vashka Draeg', 'Draeg Ironscale'] };
+const validName = n => n.trim().length >= 2;
+function bonusChips(sk, hp, gold) {
+  const out = Object.entries(sk || {}).map(([k, v]) => chip(`${sname(k)} +${v}`, 'skill:' + k));
+  if (hp) out.push(chip(`${ui('health')} ${hp > 10 ? hp : '+' + hp}`, 'bad', 'heart'));
+  if (gold) out.push(chip(`${gold} ${ui('crownsW').toLowerCase()}`, 'cost', 'coin'));
+  return out.join('');
+}
 function create(slotN) {
-  SCREEN = 'create';
-  let name = '', race = 'human', bg = 'sailor', cls = 'fighter', extra = {};
-  const free = () => R.freePoints + (R.races[race].freePoints || 0);
-  const used = () => Object.values(extra).reduce((a, b) => a + b, 0);
+  const st = { step: 1, name: '', race: 'human', bg: 'sailor', cls: 'fighter', extra: {}, nameErr: '' };
+  const free = () => R.freePoints + (R.races[st.race].freePoints || 0);
+  const used = () => Object.values(st.extra).reduce((a, b) => a + b, 0);
+  const titles = [ui('chooseFolk'), ui('chooseOrigin'), ui('chooseClass'), ui('nameYou')];
+  const detail = (lang, chipsHtml, extraLine) => parchment(`
+      <span class="lab" style="color:#8A5A1A">${ui('lore')}</span><p style="margin:0;font-size:15px;line-height:1.5;color:#2B2118">${esc(lang.lore)}</p>
+      <span class="lab" style="color:#8A5A1A">${ui('howPlays')}</span><p style="margin:0;font-size:15px;line-height:1.5;color:#2B2118">${esc(lang.play)}</p>
+      <span class="lab" style="color:#8A5A1A">${ui('bonuses')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chipsHtml}</div>${extraLine || ''}
+      <span class="lab" style="color:#8A5A1A">${ui('inStory')}</span><p style="margin:0;font-size:15px;line-height:1.5;color:#5A4632;font-style:italic">${esc(lang.story)}</p>`, 'padding:14px 16px');
+  const card = (attr, id, label, short, on, art) => `<button class="pickcard ${on ? 'on' : ''}" data-${attr}="${id}" aria-pressed="${on}">${slot(art, 'width:52px;height:52px;border-radius:50%;background:#2C3A47;font-size:9px;padding:4px;align-items:center;flex-shrink:0', label)}<span style="display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left"><span style="font-family:var(--fell);font-size:18px;line-height:1.1;color:${on ? '#231A12' : '#F3EBDA'}">${esc(label)}</span><span style="font-size:13px;line-height:1.3;color:${on ? '#5A4632' : '#9FB0BC'}">${esc(short)}</span></span>${on ? `<span style="margin-left:auto;flex-shrink:0">${ico('check', 20, '#2E6566', 2.4)}</span>` : ''}</button>`;
   const paint = () => {
-    while (used() > free()) { const k = Object.keys(extra)[0]; extra[k]--; if (!extra[k]) delete extra[k]; }
-    const sk = {}; R.skills.forEach(k => sk[k] = (R.classes[cls].skills[k] || 0) + (R.races[race].skills[k] || 0) + (R.backgrounds[bg].skills[k] || 0) + (extra[k] || 0));
-    const step = name.trim() ? 4 : 3;
-    const raceCard = id => { const sel = id === race; return `<button class="racecard" data-r="${id}" style="${sel ? 'background:#FBF5E8;border:1px solid #C99A4A;box-shadow:0 0 0 3px rgba(224,160,64,0.28)' : 'background:rgba(214,196,158,0.45);border:1px solid rgba(140,105,55,0.28)'}"><span style="width:52px;height:52px;border-radius:50%;background:#2C3A47;color:#8FA3B0;font-size:9px;display:flex;align-items:center;justify-content:center">${esc(L().races[id].name.replace(' (Northfolk)', ''))}</span><span style="font-family:var(--fell);font-size:16px;line-height:1.1;color:#231A12">${esc(L().races[id].name.replace(' (Northfolk)', ''))}</span><span style="font-size:12px;line-height:1.25;color:#5A4632">${esc(L().races[id].desc)}</span></button>`; };
-    const pill = (attr, id, label, sel) => `<button class="pillopt" data-${attr}="${id}" style="${sel ? 'background:#2B2118;color:#F3EBDA;border:1px solid #2B2118' : 'background:rgba(214,196,158,0.5);color:#3A2C1E;border:1px solid rgba(140,105,55,0.3)'}">${esc(label)}</button>`;
-    const rowAb = k => { const v = sk[k]; return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #D9C9A3"><span style="flex-grow:1;display:flex;flex-direction:column;min-width:0"><span style="font-size:16px;color:#231A12">${esc(sname(k))}</span><span style="font-size:12px;color:#6A5440">${esc((L().skillDesc || {})[k] || '')}</span></span><span style="display:flex;gap:6px;padding:0 4px">${Array.from({ length: R.createMax }, (_, i) => `<span style="width:10px;height:10px;transform:rotate(45deg);${i < v ? 'background:#8A5A1A' : 'border:1.5px solid #B9A47C;box-sizing:border-box'}"></span>`).join('')}</span><button data-m="${k}" aria-label="${ui('lower')} ${esc(sname(k))}" ${!extra[k] ? 'disabled' : ''} style="width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;border:1px solid #B9A47C">${ico('minus', 16, '#8A5A1A')}</button><button data-p="${k}" aria-label="${ui('raiseL')} ${esc(sname(k))}" ${used() >= free() || v >= R.createMax ? 'disabled' : ''} style="width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#2B2118;border:0">${ico('plus', 16, '#F2C46E')}</button></div>`; };
+    SCREEN = 'create:' + st.step;
+    while (used() > free()) { const k = Object.keys(st.extra)[0]; st.extra[k]--; if (!st.extra[k]) delete st.extra[k]; }
+    let body = '';
+    if (st.step === 1) { const r = R.races[st.race], l = L().races[st.race];
+      body = `<div class="picklist">${Object.keys(R.races).map(id => card('r', id, L().races[id].name.replace(' (Northfolk)', ''), L().races[id].desc, id === st.race, 'race_' + id)).join('')}</div>
+        ${detail(l, bonusChips(r.skills, r.hp) + (r.freePoints ? chip(ui('extraPoint'), 'gold', 'star') : '') + (r.treePoints ? chip(ui('extraTalent'), 'gold', 'star') : ''), `<span class="lab" style="color:#8A5A1A">${ui('racialBranch')}</span><p style="margin:0;font-size:14px;line-height:1.45;color:#3A2C1E">${r.branch.map(id => `<b>${esc(pname(id))}</b>: ${esc(pdesc(id))}`).join('<br>')}</p>`)}`; }
+    if (st.step === 2) { const b = R.backgrounds[st.bg], l = L().backgrounds[st.bg];
+      body = `<div class="picklist">${Object.keys(R.backgrounds).map(id => card('b', id, L().backgrounds[id].name, L().backgrounds[id].desc, id === st.bg, 'origin_' + id)).join('')}</div>
+        ${detail(l, bonusChips(b.skills, 0, b.gold) + Object.keys(b.items || {}).map(k => chip(iname(k), 'reward', itemIcon(k))).join(''), `<span class="lab" style="color:#8A5A1A">${ui('originSkill')}</span><p style="margin:0;font-size:14px;line-height:1.45;color:#3A2C1E"><b>${esc(pname(b.perk))}</b>: ${esc(pdesc(b.perk))}</p>`)}`; }
+    if (st.step === 3) { const c = R.classes[st.cls], l = L().classes[st.cls];
+      body = `<div class="picklist">${Object.keys(R.classes).map(id => card('c', id, L().classes[id].name, L().classes[id].desc, id === st.cls, 'class_' + id)).join('')}</div>
+        ${detail(l, bonusChips(c.skills, c.hp) + [...Object.values(c.gear), ...Object.keys(c.items)].map(k => chip(iname(k), 'reward', itemIcon(k))).join(''), `<span class="lab" style="color:#8A5A1A">${ui('branches')}</span><p style="margin:0;font-size:14px;line-height:1.45;color:#3A2C1E">${c.branches.map(b => `<b>${esc(L().branches[b])}</b>: ${R.branches[b].map(pname).join(' → ')}`).join('<br>')}</p>`)}`; }
+    if (st.step === 4) {
+      const sk = {}; R.skills.forEach(k => sk[k] = (R.classes[st.cls].skills[k] || 0) + (R.races[st.race].skills[k] || 0) + (R.backgrounds[st.bg].skills[k] || 0) + (st.extra[k] || 0));
+      const rowAb = k => { const v = sk[k]; return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #D9C9A3"><span style="flex-grow:1;display:flex;flex-direction:column;min-width:0"><span style="font-size:16px;color:#231A12">${esc(sname(k))}</span><span style="font-size:12px;color:#6A5440">${esc((L().skillDesc || {})[k] || '')}</span></span><span style="display:flex;gap:6px;padding:0 4px">${Array.from({ length: R.createMax }, (_, i) => `<span style="width:10px;height:10px;transform:rotate(45deg);${i < v ? 'background:#8A5A1A' : 'border:1.5px solid #B9A47C;box-sizing:border-box'}"></span>`).join('')}</span><button data-m="${k}" aria-label="${ui('lower')} ${esc(sname(k))}" ${!st.extra[k] ? 'disabled' : ''} class="pmbtn" style="background:transparent;border:1px solid #B9A47C">${ico('minus', 16, '#8A5A1A')}</button><button data-p="${k}" aria-label="${ui('raiseL')} ${esc(sname(k))}" ${used() >= free() || v >= R.createMax ? 'disabled' : ''} class="pmbtn" style="background:#2B2118;border:0">${ico('plus', 16, '#F2C46E')}</button></div>`; };
+      body = `<div style="display:flex;gap:14px;align-items:center"><div style="position:relative;flex-shrink:0;width:120px;height:150px;padding:4px;border-radius:60px 60px 10px 10px;background:linear-gradient(180deg,#C99A4A,#7A5A2A)">${slot('race_' + st.race, 'width:100%;height:100%;border-radius:56px 56px 7px 7px;background:#2C3A47;font-size:11px;padding:8px;align-items:center', 'Portrait')}</div>
+          <div style="flex-grow:1;display:flex;flex-direction:column;gap:8px;min-width:0"><label for="nm" class="lab" style="color:#C9A56A">${ui('name')}</label><input id="nm" value="${esc(st.name)}" placeholder="${ui('namePh')}" autocomplete="off" maxlength="30" aria-invalid="${!!st.nameErr}" aria-describedby="nmerr" style="min-height:46px;padding:0 12px;border-radius:10px;border:1px solid ${st.nameErr ? '#E0806A' : '#C99A4A'};background:#0E131A;color:#F3EBDA;font-family:var(--fell);font-size:20px;width:100%">
+            <span id="nmerr" role="alert" style="font-size:13px;color:#F0A592;min-height:16px">${esc(st.nameErr)}</span>
+            <button class="btn-line sm" id="rname" style="flex:none">${ico('star', 18, '#C9D6DE')}${ui('random')}</button></div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">${darkChip(L().races[st.race].name.replace(' (Northfolk)', ''), '#A9D6D2', 'rgba(94,154,155,0.12)', '#5E9A9B66', null, 12)}${darkChip(L().backgrounds[st.bg].name, '#C4B8E6', 'rgba(140,123,184,0.12)', '#8C7BB866', null, 12)}${darkChip(L().classes[st.cls].name, '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', null, 12)}</div>
+        ${parchment(`<div style="display:flex;justify-content:space-between;align-items:center"><span class="lab" style="color:#8A5A1A">${ui('abilityPoints')}</span>${darkChip(ui('nLeft', { n: free() - used() }), '#1B1208', '#E0A040', '#E0A040')}</div>${R.skills.map(rowAb).join('')}`, 'padding:14px 16px')}`;
+    }
+    const ready = st.step < 4 || validName(st.name);
     $('#app').innerHTML = `<div class="screen">
-      <header style="position:relative;flex-shrink:0;z-index:3;padding:52px 16px 12px;display:flex;align-items:center;gap:12px;background:#0E131A;border-bottom:1px solid #2A2418"><button id="cback" aria-label="${ui('back')}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #3A4856;background:none">${ico('back', 20, '#C9D6DE')}</button><div style="flex-grow:1;display:flex;flex-direction:column;gap:4px"><h1 class="h1" style="font-size:22px;color:#F3EBDA">${ui('createHero')}</h1><div style="display:flex;gap:6px">${[1, 2, 3, 4].map(i => `<span style="flex:1 1 0;height:3px;border-radius:2px;background:${i <= step ? '#E0A040' : '#3A4856'}"></span>`).join('')}</div></div><span class="lab" style="color:#9FB0BC">${step} / 4</span></header>
-      <main class="main" style="padding:16px;gap:14px;overflow-y:auto">
-        <div style="display:flex;gap:14px;align-items:center"><div style="position:relative;flex-shrink:0;width:120px;height:150px;padding:4px;box-sizing:border-box;border-radius:60px 60px 10px 10px;background:linear-gradient(180deg,#C99A4A,#7A5A2A)">${slot('race_' + race, 'width:100%;height:100%;border-radius:56px 56px 7px 7px;background:#2C3A47;font-size:11px;padding:8px', 'Portrait')}</div>
-          <div style="flex-grow:1;display:flex;flex-direction:column;gap:8px;min-width:0"><label for="nm" class="lab" style="color:#C9A56A">${ui('name')}</label><input id="nm" value="${esc(name)}" placeholder="${ui('namePh')}" autocomplete="off" style="min-height:46px;padding:0 12px;border-radius:10px;border:1px solid #C99A4A;background:#0E131A;color:#F3EBDA;font-family:var(--fell);font-size:20px;box-sizing:border-box;width:100%"><div style="display:flex;gap:8px"><button class="btn-line sm" id="rname">${ico('star', 18, '#C9D6DE')}${ui('random')}</button></div></div></div>
-        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('race')}</span><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${Object.keys(R.races).map(raceCard).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${esc(bonusTxt(R.races[race].skills, R.races[race].hp))}${ui('racialBranch')}: ${R.races[race].branch.map(pname).join(', ')}</p>`, 'padding:14px 16px')}
-        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('background')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(R.backgrounds).map(id => pill('b', id, L().backgrounds[id].name, id === bg)).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${esc(L().backgrounds[bg].desc)} ${esc(bonusTxt(R.backgrounds[bg].skills))}${R.backgrounds[bg].gold} ${ui('crownsW').toLowerCase()}</p><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632">${ui('originSkill')}: <b>${esc(pname(R.backgrounds[bg].perk))}</b>. ${esc(pdesc(R.backgrounds[bg].perk))}</p>`, 'padding:14px 16px')}
-        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('cls')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(R.classes).map(id => pill('c', id, L().classes[id].name, id === cls)).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632">${esc(L().classes[cls].desc)} ${ui('branches')}: ${R.classes[cls].branches.map(x => L().branches[x]).join(', ')}.</p><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${R.classes[cls].hp} ${ui('health')} · ${ui('startsWith')}: ${[...Object.values(R.classes[cls].gear), ...Object.keys(R.classes[cls].items), ...Object.keys(R.backgrounds[bg].items || {})].map(iname).join(', ')}</p>`, 'padding:14px 16px')}
-        ${parchment(`<div style="display:flex;justify-content:space-between;align-items:center"><span class="lab" style="color:#8A5A1A">${ui('abilityPoints')}</span>${darkChip(ui('nLeft', { n: free() - used() }), '#1B1208', '#E0A040', '#E0A040')}</div>${R.skills.map(rowAb).join('')}`, 'padding:14px 16px')}
-      </main>
-      <div style="position:relative;flex-shrink:0;padding:12px 16px 28px;background:#0C1117;border-top:1px solid #3A2E1C">${goldBtn(ui('beginJourney'), 'go')}</div></div>`;
-    const nm = $('#nm'); nm.oninput = () => { name = nm.value; };
-    $('#rname').onclick = () => { const p = NAME_POOL[race]; name = p[Math.floor(Math.random() * p.length)]; paint(); };
-    document.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { race = x.dataset.r; paint(); });
-    document.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { bg = x.dataset.b; paint(); });
-    document.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { cls = x.dataset.c; paint(); });
-    document.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { extra[x.dataset.p] = (extra[x.dataset.p] || 0) + 1; paint(); });
-    document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { extra[x.dataset.m]--; if (!extra[x.dataset.m]) delete extra[x.dataset.m]; paint(); });
-    $('#cback').onclick = title;
-    $('#go').onclick = () => { if (!name.trim()) { const p = NAME_POOL[race]; name = p[0]; } S = newHero(slotN, name.trim(), race, bg, cls, extra); S.stats = { tests: 0, passed: 0, goldStart: S.gold }; S.sessionStart = Date.now(); go(chapter().start); };
+      <header style="position:relative;flex-shrink:0;z-index:3;padding:52px 16px 12px;display:flex;align-items:center;gap:12px;background:#0E131A;border-bottom:1px solid #2A2418"><button id="cback" aria-label="${ui('back')}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #3A4856;background:none">${ico('back', 20, '#C9D6DE')}</button><div style="flex-grow:1;display:flex;flex-direction:column;gap:4px"><h1 class="h1" style="font-size:22px;color:#F3EBDA">${titles[st.step - 1]}</h1><div style="display:flex;gap:6px">${[1, 2, 3, 4].map(i => `<span style="flex:1 1 0;height:3px;border-radius:2px;background:${i <= st.step ? '#E0A040' : '#3A4856'}"></span>`).join('')}</div></div><span class="lab" style="color:#9FB0BC">${st.step} / 4</span></header>
+      <main class="main" style="padding:16px;gap:14px">${body}</main>
+      <div style="position:relative;flex-shrink:0;padding:12px 16px 28px;background:#0C1117;border-top:1px solid #3A2E1C">${st.step < 4 ? goldBtn(ui('continueTo', { t: titles[st.step] }), 'cnext') : `<button class="btn-gold" id="go" aria-disabled="${!ready}" style="${ready ? '' : 'opacity:0.55'}">${ico('arrow', 18, '#1B1208')}${ui('beginJourney')}</button>`}</div></div>`;
+    document.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { st.race = x.dataset.r; paint(); });
+    document.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { st.bg = x.dataset.b; paint(); });
+    document.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { st.cls = x.dataset.c; paint(); });
+    document.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { st.extra[x.dataset.p] = (st.extra[x.dataset.p] || 0) + 1; paint(); });
+    document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { st.extra[x.dataset.m]--; if (!st.extra[x.dataset.m]) delete st.extra[x.dataset.m]; paint(); });
+    $('#cback').onclick = () => { if (st.step > 1) { st.step--; paint(); } else title(); };
+    const nx = $('#cnext'); if (nx) nx.onclick = () => { st.step++; paint(); };
+    const nm = $('#nm');
+    if (nm) nm.oninput = () => { st.name = nm.value; const ok = validName(st.name); const g = $('#go'); g.setAttribute('aria-disabled', !ok); g.style.opacity = ok ? '' : '0.55'; if (ok && st.nameErr) { st.nameErr = ''; $('#nmerr').textContent = ''; nm.style.borderColor = '#C99A4A'; nm.setAttribute('aria-invalid', 'false'); } };
+    const rn = $('#rname'); if (rn) rn.onclick = () => { const p = NAME_POOL[st.race]; st.name = p[Math.floor(Math.random() * p.length)]; st.nameErr = ''; paint(); };
+    const g = $('#go'); if (g) g.onclick = () => {
+      if (!validName(st.name)) { st.nameErr = st.name.trim() ? ui('nameShort') : ui('needName'); paint(); $('#nm').focus(); return; }
+      S = newHero(slotN, st.name.trim(), st.race, st.bg, st.cls, st.extra); S.stats = { tests: 0, passed: 0, goldStart: S.gold }; S.sessionStart = Date.now(); go(chapter().start);
+    };
   };
   paint();
 }

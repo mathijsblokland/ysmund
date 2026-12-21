@@ -25,5 +25,9 @@ window.PICTURE_TEXT = {
   ending_frost_lord: 'Watercolour scene: a hooded figure holding a blazing blue crystal',
   ending_silence: 'Watercolour scene: the harbour swallowed by white fog',
   intro: 'Watercolour scene: a small ship in the pack ice, the dark beacon on the cliff',
-  title: 'Watercolour key art: the dark lighthouse over Ysmund'
+  title: 'Watercolour key art: the dark lighthouse over Ysmund',
+  intro_frostsea: 'Watercolour scene: the Frostsea in deep winter, black cliffs and drifting ice',
+  intro_silence: 'Watercolour scene: a white mist rolling into an empty fishing village',
+  intro_beacon: 'Watercolour scene: the beacon of Ysmund on its cliff, its flame flickering',
+  intro_late_gull: 'Watercolour scene: a hooded traveller at the bow of the Late Gull'
 };

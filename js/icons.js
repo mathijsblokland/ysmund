@@ -44,7 +44,12 @@ const ICON_PATH = {
   diamondgem: 'M6 3h12l4 6-10 13L2 9zM2 9h20M9 3l3 6 3-6M12 9v13',
   flame: 'M12 21c4 0 6.5-2.6 6.5-6.2 0-3.6-2.8-5.5-3.6-8.8-1.9 1.4-2.6 3.4-2.6 5-1.2-.7-2-2.2-2-3.8C7.8 9 5.5 11.8 5.5 15c0 3.6 2.5 6 6.5 6z',
   frost: 'M12 2v20M4 6l16 12M20 6L4 18M9 3l3 3 3-3M9 21l3-3 3 3',
-  bolt: 'M13 2L4 14h7l-1 8 9-12h-7z'
+  bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  book: 'M3 5.5C3 4.7 3.7 4 4.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zM21 5.5c0-.8-.7-1.5-1.5-1.5H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z',
+  quests: 'M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6M6 3a2 2 0 0 0-2 2v1h4V5a2 2 0 0 0-2-2zM9 9h7M9 13h7M9 17h4',
+  goback: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+  pack: 'M6 8h12l1 13H5zM9 8V6a3 3 0 0 1 6 0v2M9 13h6',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01'
 };
 function ico(name, size, stroke, sw) { return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw || 1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATH[name] || ICON_PATH.star}"/></svg>`; }
 let GRAIN_N = 0;

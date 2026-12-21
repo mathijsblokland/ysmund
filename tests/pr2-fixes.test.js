@@ -88,15 +88,15 @@ test('memory: Mira greets you differently when you come back', () => {
 test('effects: learning Ember Breath thaws Frostbitten at once', () => {
   const g = game().start({ race: 'drakkin' }).at('town', S => { S.conditions.frostbitten = true; S.talentPts = 3; });
   assert.match(g.q('.hud').textContent, /Frostbitten/);
-  g.q('[data-nav=skills]').click();
-  g.q('[data-p=ember_breath]').click(); g.q('#learn').click();
+  g.q('[data-nav=skills]').click(); g.q('[data-ttab=race]').click();
+  g.q('[data-sel="perk:ember_breath"]').click(); g.q('#learn').click();
   assert.equal(g.S.conditions.frostbitten, undefined);
   assert.doesNotMatch(g.q('.hud').textContent, /Frostbitten/);
 });
 
 test('effects: Frostblood makes a Rimeborn immune to Frostbitten', () => {
   const g = game().start({ race: 'rimeborn' }).at('town', S => { S.talentPts = 3; });
-  g.q('[data-nav=skills]').click(); g.q('[data-p=frostblood]').click(); g.q('#learn').click();
+  g.q('[data-nav=skills]').click(); g.q('[data-ttab=race]').click(); g.q('[data-sel="perk:frostblood"]').click(); g.q('#learn').click();
   g.w.H.addCondition(g.S, 'frostbitten');
   assert.equal(g.S.conditions.frostbitten, undefined);
 });
@@ -122,23 +122,23 @@ test('memory: survives closing and reopening the game', () => {
 
 test('items: the card opens right under the tapped item, not at the bottom of the screen', () => {
   const g = game().start().at('town', S => { S.items.black_shell = 1; });
-  g.q('[data-nav=hero]').click();
-  g.q('[data-item="pack:black_shell"]').click();
-  const pop = g.q('#itempop'), tile = g.q('[data-item="pack:black_shell"]');
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click();
+  g.q('[data-sel="pack:black_shell"]').click();
+  const pop = g.q('#pop'), tile = g.q('[data-sel="pack:black_shell"]');
   assert.ok(pop, 'card is shown');
   assert.match(pop.textContent, /Black Shell/);
   assert.equal(pop.parentElement, tile.parentElement.parentElement, 'card hangs in the same block as the item');
   assert.equal(tile.getAttribute('aria-expanded'), 'true');
   g.q('#popclose').click();
-  assert.equal(g.q('#itempop'), null, 'closes with the ✕');
+  assert.equal(g.q('#pop'), null, 'closes with the ✕');
 });
 
-test('items: equipment opens its card under the equipment, not under the pack', () => {
+test('items: equipment opens its card under the equipment', () => {
   const g = game().start({ cls: 'fighter' }).at('town');
   g.q('[data-nav=hero]').click();
-  const tile = g.q('[data-item^="gear:"]'); tile.click();
-  const again = g.q(`[data-item="${tile.dataset.item}"]`);
-  assert.equal(g.q('#itempop').parentElement, again.parentElement.parentElement);
+  const key = g.q('[data-sel^="gearmain:"]').dataset.sel; g.q(`[data-sel="${key}"]`).click();
+  const again = g.q(`[data-sel="${key}"]`);
+  assert.ok(again.closest('div[style*="position:relative"]').contains(g.q('#pop')));
 });
 
 test('no errors in the console during these tests', () => {

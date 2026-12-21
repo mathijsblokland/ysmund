@@ -15,9 +15,12 @@ for (let run = 0; run < RUNS; run++) {
   w.addEventListener('error', e => errors.push(String((e.error && e.error.stack) || e.message)));
   const d = w.document, q = s => d.querySelector(s), all = s => [...d.querySelectorAll(s)], rnd = a => a[Math.floor(Math.random() * a.length)];
   try {
-    q('[data-new]').click();
-    all('[data-r]')[run % 5].click(); all('[data-b]')[Math.floor(run / 5) % 6].click(); all('[data-c]')[(run * 7) % 5].click();
+    q('[data-new]').click(); q('#iskip').click();
+    all('[data-r]')[run % 5].click(); q('#cnext').click();
+    all('[data-b]')[Math.floor(run / 5) % 6].click(); q('#cnext').click();
+    all('[data-c]')[(run * 7) % 5].click(); q('#cnext').click();
     for (let p = 0; p < 3; p++) { const ps = all('[data-p]:not([disabled])'); if (ps.length) rnd(ps).click(); }
+    const nm = q('#nm'); nm.value = 'Bot ' + run; nm.dispatchEvent(new w.Event('input'));
     q('#go').click();
     let n = 0;
     while (n++ < 3000) {
@@ -28,9 +31,9 @@ for (let run = 0; run < RUNS; run++) {
       if (q('#cont')) { q('#cont').click(); continue; }
       if (Math.random() < 0.04) { // visit a tab, poke around, come back
         rnd(all('[data-nav]')).click();
-        if (q('[data-ab]') && Math.random() < 0.5) rnd(all('[data-ab]')).click();
-        if (q('[data-p]') && Math.random() < 0.6) { rnd(all('[data-p]')).click(); if (q('#learn')) q('#learn').click(); }
-        const on = q('[aria-current=page]'); if (on) on.click(); continue;
+        if (q('[data-sel]') && Math.random() < 0.6) { rnd(all('[data-sel]')).click(); const a = q('#learn') || q('#tipact'); if (a && Math.random() < 0.5) a.click(); }
+        for (const t of ['[data-qtab]', '[data-htab]', '[data-ttab]', '[data-qopen]']) if (q(t) && Math.random() < 0.3) rnd(all(t)).click();
+        q('[data-nav=story]').click(); continue;
       }
       const bs = all('#app [data-c]:not([disabled]),#app [data-f]');
       if (!bs.length) { errors.push('No choices at: ' + (q('h1') || {}).textContent); break; }

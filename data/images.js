@@ -18,6 +18,17 @@ window.IMAGES = {
   scene_ysmund_square: 'images/scene_ysmund_square.webp',
   title: 'images/title.webp',
 };
+// Where the head sits in each full-body race picture, for the round portraits.
+// All in % of the picture's width: x = middle of the head, y = top edge of the crop, size = width of the crop.
+// Smaller size = zoomed in further. A race without a line here uses the default.
+window.FACES = {
+  default: { x: 50, y: -2, size: 33 },
+  race_human: { x: 49.4, y: -2, size: 31 },
+  race_rimeborn: { x: 49.7, y: -2, size: 32 },
+  race_frogfolk: { x: 48.6, y: 0, size: 33 },
+  race_felari: { x: 51.4, y: -2, size: 32 },
+  race_drakkin: { x: 50.4, y: -2, size: 31 },
+};
 window.PICTURE_TEXT = {
   scene_beacon_keeper: 'Watercolour scene: the beacon burning at night, the old keeper feeding the fire',
   scene_greyhold_inn: 'Watercolour scene: a low stone inn full of miners, soot and lamplight',

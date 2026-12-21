@@ -1,0 +1,24 @@
+# Runs all checks on every pull request and on every push to develop and main.
+# The result shows up as a green tick or a red cross on the pull request.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Syntax check
+        run: npm run check
+      - name: Regression tests
+        run: npm test
+      - name: Playtest (60 random playthroughs)
+        run: npm run playtest -- 60

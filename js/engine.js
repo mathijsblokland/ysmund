@@ -17,7 +17,7 @@ const sname = k => L().skills[k];
 
 let S = null;            // the hero being played
 let CH = null;           // current chapter
-let RESUME = null;
+let RESUME = null;       // a screen the story is waiting on (test, outcome, level up)
 // The screen on show. When the same screen is drawn again (you picked a folk, flipped a card,
 // learned a skill...), the scroll position stays where it was. Only a new screen starts at the top.
 let SCREEN = '';
@@ -36,8 +36,14 @@ function keepScrollOnRedraw(app) {
       last = SCREEN;
     }
   });
-}       // a screen the story is waiting on (test, outcome, level up)
-function fixup(s) { if (s.abilityPts == null) s.abilityPts = s.skillPts || 0; return s; }
+}
+function fixup(s) {
+  if (s.abilityPts == null) s.abilityPts = s.skillPts || 0;
+  // Skills that cure something do so once, when learned. Saves from before a cure existed get it now, once.
+  s.cured = s.cured || [];
+  s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
+  return reconcile(s);
+}
 
 // ---------- saving ----------
 const slotKey = i => 'ysmund_slot_' + i;
@@ -59,7 +65,16 @@ function skill(S, k, inFight) {
   for (const slot in S.gear) { const it = R.items[S.gear[slot]]; if (!it) continue; if (k === 'stealth' && it.stealth) v += it.stealth; if (inFight && k === 'arcana' && it.arcana) v += it.arcana; }
   return Math.max(0, v);
 }
-function clamp() { S.hp = Math.min(S.hp, maxhp(S)); S.gold = Math.max(0, S.gold); }
+// One place where effects are squared with each other. Runs after every change to the hero:
+// story effects, fights, learning a skill, loading a save.
+function immuneTo(S, c) { return perkFx(S).some(fx => (fx.immune || []).includes(c)); }
+function reconcile(S) {
+  for (const c in S.conditions) if (!R.conditions[c] || immuneTo(S, c)) delete S.conditions[c];
+  S.hp = Math.min(S.hp, maxhp(S)); S.gold = Math.max(0, S.gold);
+  for (const k in S.skills) S.skills[k] = Math.max(0, Math.min(R.maxSkill, S.skills[k]));
+  return S;
+}
+function clamp() { reconcile(S); }
 
 // ---------- Fate Deck ----------
 function baseDeck(S) {
@@ -124,6 +139,8 @@ function applyPerk(S, id) {
   if (fx.tree) S.talentPts += fx.tree;
   if (fx.rep) for (const k in fx.rep) S.rep[k] = (S.rep[k] || 0) + fx.rep[k];
   if (fx.deck) reshuffle(S);
+  if (fx.cures) { fx.cures.forEach(c => delete S.conditions[c]); S.cured = S.cured || []; if (!S.cured.includes(id)) S.cured.push(id); }
+  reconcile(S);
 }
 function learn(S, id) { const c = canLearn(S, id); if (!c.ok) return false; S.talentPts -= perkCost(perkSource(S, id)); S.perks.push(id); applyPerk(S, id); save(); return true; }
 
@@ -133,7 +150,7 @@ const H = window.H = {
   give(S, item, n = 1) { S.items[item] = (S.items[item] || 0) + n; },
   take(S, item, n = 1) { S.items[item] = Math.max(0, (S.items[item] || 0) - n); if (!S.items[item]) delete S.items[item]; },
   addCard, addXp,
-  addCondition(S, c) { if (c === 'frostbitten' && passive(S, 'frostImmune')) return; S.conditions[c] = true; clamp(); },
+  addCondition(S, c) { if (immuneTo(S, c)) return; S.conditions[c] = true; reconcile(S); },
   removeCondition(S, c) { delete S.conditions[c]; },
   rest(S) { ['wounded', 'exhausted', 'frostbitten', 'poisoned'].forEach(c => delete S.conditions[c]); S.hp = maxhp(S); }
 };
@@ -164,11 +181,45 @@ function go(id) {
   CH = chapter(); const sc = CH.scenes[id];
   if (!sc) { console.error('Unknown scene', id); return; }
   if (sc.redirect) { const r = sc.redirect(S); if (r) return go(r); }
+  if (S.via && S.via.dest === id && S.via.scene !== id) { S.mem = S.mem || {}; S.mem['reach|' + S.via.scene + '|' + id] = 1; }
+  if (S.via && S.via.scene !== id) S.via = null;
   S.scene = id; S.fight = null; S.inter = null;
   if (sc.enter) sc.enter(S);
   clamp(); save(); levelGate(render);
 }
-function visibleChoices(sc) { return (sc.choices || []).filter(c => (!c.show || c.show(S)) && !(c.once && S.flags[c.once])); }
+// ---------- story memory ----------
+// The world remembers what you did, for every choice in every scene (S.mem):
+// 1. A choice that does something (a test, a conversation, a reward) is taken once.
+//    It is not offered again, success or failure. Mark a choice repeat: true to allow it again (shops, rest, gambling).
+// 2. Choices that are different ways to reach the same place (charm, threaten, sneak, fight...) are approaches.
+//    Once you got there, the approaches disappear and a plain way back takes their place.
+//    Give a choice again: 'Go inside' to set the text of that way back.
+const memKey = (scene, i) => scene + '#' + i;
+function successDest(c) {
+  const d = c.check ? val(c.ok && c.ok.go, S) : c.fight ? val(chapter().encounters[c.fight].win, S) : val(c.go, S);
+  return d && d !== '@after' ? d : null;
+}
+const isApproach = c => !c.repeat && !c.cost && !c.event && !!(c.check || c.fight || c.need || c.txt);
+const remembers = c => !c.repeat && !c.fight && !!(c.check || c.txt);
+function visibleChoices(sc) {
+  S.mem = S.mem || {};
+  const id = S.scene, out = [], back = {};
+  (sc.choices || []).forEach((c, i) => {
+    if (c.show && !c.show(S)) return;
+    if (c.once && S.flags[c.once]) return;
+    if (remembers(c) && S.mem[memKey(id, i)]) return;
+    if (isApproach(c)) { const d = successDest(c); if (d && d !== id && S.mem['reach|' + id + '|' + d]) { if (!back[d]) back[d] = c.again || null; return; } }
+    out.push(Object.assign({ _i: i }, c));
+  });
+  Object.keys(back).forEach(d => {
+    if (out.some(c => !isApproach(c) && successDest(c) === d)) return;
+    const title = (chapter().scenes[d] || {}).title || d;
+    const leave = out.findIndex(c => /^(Leave|Back)\b/.test(typeof c.t === 'string' ? c.t : ''));
+    const way = { t: back[d] || ui('returnTo', { t: title }), go: d, _back: true };
+    if (leave > -1) out.splice(leave, 0, way); else out.push(way);
+  });
+  return out;
+}
 const meets = c => !c.need || c.need(S);
 function snapshot() { return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
 function changes(a) {
@@ -189,6 +240,9 @@ function choose(i) {
   const sc = chapter().scenes[S.scene]; const c = visibleChoices(sc)[i]; if (!c || !meets(c)) return;
   const before = snapshot();
   if (c.once) S.flags[c.once] = true;
+  S.mem = S.mem || {};
+  if (c._i != null && remembers(c)) S.mem[memKey(S.scene, c._i)] = 1;
+  S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
   if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
   if (c.check) { const bonus = c.bonus ? c.bonus(S) : 0; showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; resolve(ok ? c.ok : c.fail, before); }); }
   else { S.lastCheck = null; resolve(c, before); }
@@ -303,6 +357,7 @@ function fightAct(i) {
     render();
   };
   if (a.uses) F.uses[a.id] = (F.uses[a.id] || 0) + 1;
+  (a.cures || []).forEach(c => { if (S.conditions[c]) { delete S.conditions[c]; log(ui('cured', { c: (L().conditions[c] || [c])[0] }), 'good'); } });
   if (a.item) {
     H.take(S, a.item); const it = R.items[a.item];
     if (it.heal) { const h = it.heal + (passive(S, 'potentBrews') ? 3 : 0); S.hp = Math.min(maxhp(S), S.hp + h); log(ui('healed', { n: h }), 'good'); }
@@ -338,8 +393,8 @@ function fightAct(i) {
   });
 }
 function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; S.fight = null; save(); levelGate(() => go(val(enc.win, S))); }
-function lose() { const enc = chapter().encounters[S.fight.key]; S.fight = null; go(val(enc.lose, S) || 'ko'); }
-function flee() { S.fight = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
+function lose() { const enc = chapter().encounters[S.fight.key]; S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
+function flee() { S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
 
 
 // ---------- design tokens per skill ----------
@@ -374,9 +429,9 @@ function chip(text, kind, icon) {
     good: ['rgba(94,154,155,0.18)', 'rgba(46,101,102,0.4)', '#2E6566'], lock: ['#6B6257', '#6B6257', '#FFFFFF'], gold: ['rgba(224,160,64,0.25)', 'rgba(138,90,26,0.45)', '#5A3A10'],
     reward: ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#5A3A10'], link: ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#2E6566']
   }[kind] || ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#5A3A10'];
-  return `<span class="chip" style="background:${K[0]};border:1px solid ${K[1]};color:${K[2]}">${icon ? ico(icon, 13, K[2]) : ''}${esc(text)}</span>`;
+  return `<span class="chip" style="background:${K[0]};border:1px solid ${K[1]};color:${K[2]}">${icon ? ico(icon, 13, K[2]) : ''}<span class="ct">${esc(text)}</span></span>`;
 }
-function darkChip(text, colour, bg, border, icon, size) { return `<span class="chip" style="background:${bg};border:1px solid ${border};color:${colour};font-size:${size || 12}px">${icon ? ico(icon, 13, colour) : ''}${esc(text)}</span>`; }
+function darkChip(text, colour, bg, border, icon, size) { return `<span class="chip" style="background:${bg};border:1px solid ${border};color:${colour};font-size:${size || 12}px">${icon ? ico(icon, 13, colour) : ''}<span class="ct">${esc(text)}</span></span>`; }
 function parchment(inner, extra) { return `<div class="parch" style="${extra || ''}">${grain()}${corners()}<div class="pin">${inner}</div></div>`; }
 function goldBtn(label, id, icon) { return `<button class="btn-gold" id="${id}">${ico(icon || 'arrow', 18, '#1B1208')}${esc(label)}</button>`; }
 
@@ -622,14 +677,17 @@ function heroView() {
   const abil = R.skills.map(k => `<button class="abil" data-ab="${k}" ${S.abilityPts > 0 && S.skills[k] < R.maxSkill ? '' : 'tabindex="-1"'}><span class="orb50" style="background:radial-gradient(circle at 50% 35%,${SKILL_STYLE[k].orb} 0%,#141A22 95%)">${skill(S, k)}${S.abilityPts > 0 && S.skills[k] < R.maxSkill ? '<span class="abplus">+</span>' : ''}</span><span style="font-family:var(--sc);font-weight:700;font-size:11px;color:#9FB0BC">${esc(sname(k))}</span></button>`).join('');
   const conds = Object.keys(S.conditions).map(c => { const [col, icon] = COND_STYLE[c] || ['#9FB0BC', 'star']; return `<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#18212A;border:1px solid ${col}55">${ico(icon, 20, col)}<span style="flex-grow:1;display:flex;flex-direction:column"><span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;color:${col}">${esc((L().conditions[c] || [c])[0])}</span><span style="font-size:13.5px;color:#B9C6CF">${esc((L().conditions[c] || ['', ''])[1])}</span></span><span class="lab" style="font-size:10px;color:#7D8C97">${c === 'inspired' ? ui('nextTest') : ui('untilRest')}</span></div>`; }).join('');
   const slots = [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['light', 'lantern'], ['feet', 'boot'], ['hands', 'glove'], ['neck', 'amulet'], ['trinket', 'gem'], ['belt', 'belt'], ['off', 'shield']];
-  const gear = slots.map(([s, icon]) => { const id = S.gear[s]; return id ? `<button class="tile58" data-item="${id}" style="border:1.5px solid #E0A040;box-shadow:inset 0 0 12px #E0A04040">${ico(icon, 26, '#EDE3CC')}<span class="tdia" style="background:#E0A040"></span></button>` : `<span class="tile58 empty">${ico(icon, 24, '#4A5A68')}</span>`; }).join('');
+  const gear = slots.map(([s, icon]) => { const id = S.gear[s]; return id ? `<button class="tile58 ${heroSel === 'gear:' + id ? 'sel' : ''}" data-item="gear:${id}" aria-expanded="${heroSel === 'gear:' + id}" style="border:1.5px solid #E0A040;box-shadow:inset 0 0 12px #E0A04040">${ico(icon, 26, '#EDE3CC')}<span class="tdia" style="background:#E0A040"></span></button>` : `<span class="tile58 empty">${ico(icon, 24, '#4A5A68')}</span>`; }).join('');
   const inv = Object.keys(S.items).filter(k => S.items[k] > 0);
   const icFor = k => { const it = R.items[k] || {}; return it.kind === 'use' ? (k === 'healing_draught' || k === 'antidote' ? 'flask' : k === 'smokebomb' ? 'run' : 'flame') : it.kind === 'gear' ? (it.slot === 'body' ? 'armour' : 'sword') : ({ black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' }[k] || 'scroll'); };
   const colFor = k => { const it = R.items[k] || {}; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; };
-  const pack = inv.map(k => `<button class="tile52" data-item="${k}" style="border:1.5px solid ${colFor(k)};box-shadow:inset 0 0 12px ${colFor(k)}40">${ico(icFor(k), 26, '#EDE3CC')}<span class="tdia" style="background:${colFor(k)}"></span>${S.items[k] > 1 ? `<span class="tcnt">${S.items[k]}</span>` : ''}</button>`).join('') || `<span style="font-size:14px;color:#7D8C97;font-style:italic">${ui('none')}</span>`;
-  const selCard = heroSel && (S.items[heroSel] || Object.values(S.gear).includes(heroSel)) ? (() => { const k = heroSel, it = R.items[k] || {};
-    const btn = it.kind === 'use' && it.heal && S.hp < mh ? `<button class="btn-dark" id="useit">${ui('use')}</button>` : it.kind === 'gear' && S.gear[it.slot] !== k && S.items[k] ? `<button class="btn-dark" id="equipit">${ui('equip')}</button>` : '';
-    return parchment(`<div style="display:flex;align-items:center;gap:12px"><div style="display:flex;flex-direction:column;gap:2px;flex-grow:1"><span class="lab" style="font-size:10px;color:#8A5A1A">${esc(ui('kind_' + (it.kind || 'key')))}</span><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(iname(k))}</span><span style="font-size:13.5px;line-height:1.35;color:#5A4632">${esc(idesc(k))}</span></div>${btn}</div>`, 'padding:12px 14px'); })() : '';
+  const pack = inv.map(k => `<button class="tile52 ${heroSel === 'pack:' + k ? 'sel' : ''}" data-item="pack:${k}" aria-expanded="${heroSel === 'pack:' + k}" style="border:1.5px solid ${colFor(k)};box-shadow:inset 0 0 12px ${colFor(k)}40">${ico(icFor(k), 26, '#EDE3CC')}<span class="tdia" style="background:${colFor(k)}"></span>${S.items[k] > 1 ? `<span class="tcnt">${S.items[k]}</span>` : ''}</button>`).join('') || `<span style="font-size:14px;color:#7D8C97;font-style:italic">${ui('none')}</span>`;
+  const [selWhere, selId] = (heroSel || ':').split(':');
+  const selOk = selId && (selWhere === 'gear' ? Object.values(S.gear).includes(selId) : S.items[selId] > 0);
+  if (!selOk) heroSel = null;
+  const pop = where => { if (!heroSel || selWhere !== where) return ''; const k = selId, it = R.items[k] || {};
+    const btn = where === 'pack' && it.kind === 'use' && it.heal && S.hp < mh ? `<button class="btn-dark" id="useit">${ui('use')}</button>` : where === 'pack' && it.kind === 'gear' && S.gear[it.slot] !== k ? `<button class="btn-dark" id="equipit">${ui('equip')}</button>` : '';
+    return `<div class="itempop" id="itempop" role="dialog" aria-label="${esc(iname(k))}"><span class="itemarrow" id="itemarrow"></span>${parchment(`<div style="display:flex;align-items:center;gap:12px"><div style="display:flex;flex-direction:column;gap:2px;flex-grow:1;min-width:0"><span class="lab" style="font-size:10px;color:#8A5A1A">${esc(where === 'gear' ? ui('equipped') : ui('kind_' + (it.kind || 'key')))}${S.items[k] > 1 && where === 'pack' ? ' · ×' + S.items[k] : ''}</span><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(iname(k))}</span><span style="font-size:13.5px;line-height:1.35;color:#5A4632">${esc(idesc(k))}</span></div>${btn}<button id="popclose" aria-label="${ui('close')}" style="align-self:flex-start;width:30px;height:30px;border:0;background:none;color:#8A5A1A;font-size:15px;flex-shrink:0">✕</button></div>`, 'padding:12px 12px 12px 14px')}</div>`; };
   const Q = chapter().quests || {}; const qs = Object.keys(S.quests || {}).filter(k => Q[k]);
   const active = qs.filter(k => S.quests[k] === 'active'), doneQ = qs.filter(k => S.quests[k] === 'done');
   const journal = parchment(`<span class="lab" style="font-size:10px;color:#8A5A1A">${ui('mainQuest', { t: CH.title })}</span><span style="font-size:15px;line-height:1.5">${esc(mainQuestText())}</span>
@@ -646,17 +704,29 @@ function heroView() {
       <div style="display:flex;gap:6px;flex-wrap:wrap">${darkChip(`${Math.max(0, S.hp)}/${mh} ${ui('health')}`, '#F0A592', 'rgba(176,74,52,0.12)', '#B04A3466', 'heart', 11)}${darkChip(`${S.gold} ${ui('crownsW').toLowerCase()}`, '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', 'coin', 11)}</div></div></div>
     ${section(ui('abilities'), `<div class="abgrid">${abil}</div>`, S.abilityPts ? darkChip(ui('pointsToSpend', { n: S.abilityPts }), '#1B1208', '#E0A040', '#E0A040', null, 11) : '')}
     ${conds ? section(ui('conditions'), conds) : ''}
-    ${section(ui('equipment'), `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-items:center">${gear}</div>`)}
-    ${section(ui('packN', { n: inv.length, m: 12 }), `<div style="display:flex;gap:8px;flex-wrap:wrap">${pack}</div>${selCard}`)}
+    ${section(ui('equipment'), `<div style="position:relative"><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-items:center">${gear}</div>${pop('gear')}</div>`)}
+    ${section(ui('packN', { n: inv.length, m: 12 }), `<div style="position:relative"><div style="display:flex;gap:8px;flex-wrap:wrap">${pack}</div>${pop('pack')}</div>`)}
     ${section(ui('journal'), journal)}
     ${section(ui('reputation'), `<div style="display:flex;flex-direction:column;gap:14px">${rep}</div>`)}
     ${section(ui('cluesN', { n: clues.length }), clueHtml)}
     </main>${nav()}`);
   document.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { const k = b.dataset.ab; if (S.abilityPts > 0 && S.skills[k] < R.maxSkill) { S.skills[k]++; S.abilityPts--; save(); heroView(); } });
+  placeItemPop();
   document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { heroSel = heroSel === b.dataset.item ? null : b.dataset.item; heroView(); });
-  const u = $('#useit'); if (u) u.onclick = () => { H.take(S, heroSel); S.hp = Math.min(maxhp(S), S.hp + R.items[heroSel].heal + (passive(S, 'potentBrews') ? 3 : 0)); save(); heroView(); };
-  const eq = $('#equipit'); if (eq) eq.onclick = () => { const k = heroSel, s = R.items[k].slot; const old = S.gear[s]; S.gear[s] = k; H.take(S, k); if (old) H.give(S, old); save(); heroView(); };
+  const pc = $('#popclose'); if (pc) pc.onclick = () => { heroSel = null; heroView(); };
+  const u = $('#useit'); if (u) u.onclick = () => { H.take(S, selId); S.hp = Math.min(maxhp(S), S.hp + R.items[selId].heal + (passive(S, 'potentBrews') ? 3 : 0)); reconcile(S); save(); heroView(); };
+  const eq = $('#equipit'); if (eq) eq.onclick = () => { const k = selId, s = R.items[k].slot; const old = S.gear[s]; S.gear[s] = k; H.take(S, k); if (old) H.give(S, old); heroSel = 'gear:' + k; reconcile(S); save(); heroView(); };
   bindChrome();
+}
+// The item card hangs directly under the tapped item, with a small arrow pointing at it.
+function placeItemPop() {
+  const pop = $('#itempop'); if (!pop || !heroSel) return;
+  const tile = document.querySelector(`[data-item="${heroSel}"]`); if (!tile) return;
+  const box = pop.parentElement.getBoundingClientRect(), t = tile.getBoundingClientRect();
+  pop.style.top = (t.bottom - box.top + 10) + 'px';
+  $('#itemarrow').style.left = (t.left - box.left + t.width / 2 - 8) + 'px';
+  const main = $('.main'), pb = pop.getBoundingClientRect(), mb = main.getBoundingClientRect();
+  if (pb.bottom > mb.bottom) main.scrollTop += pb.bottom - mb.bottom + 12;
 }
 function mainQuestText() {
   if (S.act === 1) return ui('mq1');

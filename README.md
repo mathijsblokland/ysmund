@@ -18,8 +18,11 @@ Open `index.html` in a browser. Progress is saved in `localStorage` (3 journals)
 ```
 npm install
 npm run check      # syntax check of all scripts
+npm test           # regression tests (tests/*.test.js), one per fixed bug
 npm run playtest   # plays the game 40 times with random choices (npm run playtest -- 100 for more)
 ```
+Every pull request runs all three automatically (`.github/workflows/tests.yml`).
+To add a test for a fix, copy a test from `tests/pr2-fixes.test.js`. `tests/game.js` starts the real game and lets you jump to a scene, set the next Fate Deck cards and pick choices by their text.
 
 ## Working on changes
 Every change goes through a pull request. The template in `.github/pull_request_template.md` asks what changed, where to test it, and which checks were run.

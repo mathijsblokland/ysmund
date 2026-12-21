@@ -1,0 +1,58 @@
+// Test helper: loads the real game (index.html with all scripts) in a fake browser.
+const { JSDOM } = require('jsdom');
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..');
+let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' + fs.readFileSync(path.join(root, src), 'utf8') + '</script>');
+html = html.replace(/<link[^>]+fonts[^>]*>/g, '');
+const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
+
+// saves: optional journals to put in storage before the game starts, e.g. { 0: heroObject }
+function game(saves) {
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/',
+    beforeParse(win) { for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
+  const w = dom.window; w.scrollTo = () => {}; w.setTimeout = f => f();
+  const errors = []; w.console.error = (...a) => errors.push(a.join(' '));
+  w.addEventListener('error', e => errors.push(String(e.message)));
+  const d = w.document, q = s => d.querySelector(s), all = s => [...d.querySelectorAll(s)];
+  const g = {
+    w, d, q, all, errors,
+    get S() { return w.__ysmund.S; },
+    // Start a new hero. Options: race, cls, bg
+    start(o = {}) {
+      q('[data-new]').click();
+      if (o.race) q(`[data-r="${o.race}"]`).click();
+      if (o.bg) q(`[data-b="${o.bg}"]`).click();
+      if (o.cls) q(`[data-c="${o.cls}"]`).click();
+      q('#nm').value = 'Tester'; q('#nm').dispatchEvent(new w.Event('input'));
+      q('#go').click(); g.settle(); return g;
+    },
+    // Jump to a scene, as if you just walked in.
+    at(scene, setup) { if (setup) setup(g.S); g.S.scene = scene; q('[data-nav=hero]').click(); q('[data-nav=hero]').click(); return g; },
+    // Make the next card(s) drawn from the Fate Deck known.
+    nextCards(...cards) { g.S.pile = cards.slice().reverse(); g.S.needShuffle = false; return g; },
+    // The texts of the choices on screen.
+    choices() { return all('#app .choice, #app .evopt').map(b => b.textContent.replace(/\s+/g, ' ').trim()); },
+    has(text) { return g.choices().some(c => c.includes(text)); },
+    // Pick a choice by (part of) its text, then click through test, outcome and level up.
+    pick(text) {
+      const b = all('#app .choice, #app .evopt').find(x => x.textContent.includes(text));
+      if (!b) throw new Error(`No choice "${text}". On screen: ${g.choices().join(' | ')}`);
+      b.click(); g.settle(); return g;
+    },
+    settle() {
+      for (let i = 0; i < 10; i++) {
+        if (q('#flipcard') && !q('#ckgo')) { q('#flipcard').click(); continue; }
+        if (q('#ckgo')) { q('#ckgo').click(); continue; }
+        if (q('#cont')) { q('#cont').click(); continue; }
+        if (q('#lvok')) { q('#lvok').click(); continue; }
+        break;
+      }
+      return g;
+    },
+    // Close and reopen the game, then load journal 0 from the title screen.
+    reload() { const g2 = game({ 0: JSON.parse(JSON.stringify(g.S)) }); g2.q('[data-load="0"]').click(); return g2.settle(); }
+  };
+  return g;
+}
+module.exports = { game, css };

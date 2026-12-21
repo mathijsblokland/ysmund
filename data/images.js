@@ -1,12 +1,21 @@
 // Real images. Add a line per finished image: id: 'images/<file>.webp'.
 // Until an image exists, the game shows its description in a placeholder, as in the UI design study.
 window.IMAGES = {
+  ending_true_light: 'images/ending_true_light.webp',
   intro_beacon: 'images/intro_beacon.webp',
   intro_frostsea: 'images/intro_frostsea.webp',
   intro_late_gull: 'images/intro_late_gull.webp',
   intro_silence: 'images/intro_silence.webp',
+  race_drakkin: 'images/race_drakkin.webp',
+  race_felari: 'images/race_felari.webp',
+  race_frogfolk: 'images/race_frogfolk.webp',
+  race_human: 'images/race_human.webp',
   scene_arrival: 'images/scene_arrival.webp',
+  scene_beacon_dark: 'images/scene_beacon_dark.webp',
   scene_frozen_kettle: 'images/scene_frozen_kettle.webp',
+  scene_pale_silence: 'images/scene_pale_silence.webp',
+  scene_watchtower: 'images/scene_watchtower.webp',
+  scene_ysmund_square: 'images/scene_ysmund_square.webp',
   title: 'images/title.webp',
 };
 window.PICTURE_TEXT = {

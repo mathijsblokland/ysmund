@@ -51,21 +51,21 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | ---: | --- | --- | --- | --- | --- | --- |
 | 01 | P1 | `intro_beacon.png` | Intro | 16:9 | In de game | — |
 | 02 | P1 | `scene_arrival.png` | Scène | 16:9 | In de game | 01 |
-| 03 | P1 | `race_human.png` | Volk | 3:4 | Te maken | — |
+| 03 | P1 | `race_human.png` | Volk | 3:4 | In de game | — |
 | 04 | P1 | `title.png` | Titelbeeld | 9:16 | In de game | 02, 01 |
 | 05 | P1 | `intro_frostsea.png` | Intro | 16:9 | In de game | 01 |
 | 06 | P1 | `intro_silence.png` | Intro | 16:9 | In de game | — |
 | 07 | P1 | `intro_late_gull.png` | Intro | 16:9 | In de game | 02 |
-| 08 | P1 | `scene_ysmund_square.png` | Scène | 16:9 | Te maken | 02, 03 |
-| 09 | P1 | `scene_watchtower.png` | Scène | 16:9 | Te maken | 08 |
+| 08 | P1 | `scene_ysmund_square.png` | Scène | 16:9 | In de game | 02, 03 |
+| 09 | P1 | `scene_watchtower.png` | Scène | 16:9 | In de game | 08 |
 | 10 | P1 | `scene_frozen_kettle.png` | Scène | 16:9 | In de game | 08 |
-| 11 | P1 | `scene_beacon_dark.png` | Scène | 16:9 | Te maken | 01, 02, 06 |
-| 12 | P1 | `scene_pale_silence.png` | Scène | 16:9 | Te maken | 06 |
-| 13 | P1 | `ending_true_light.png` | Einde | 16:9 | Te maken | 01, 12 |
+| 11 | P1 | `scene_beacon_dark.png` | Scène | 16:9 | In de game | 01, 02, 06 |
+| 12 | P1 | `scene_pale_silence.png` | Scène | 16:9 | In de game | 06 |
+| 13 | P1 | `ending_true_light.png` | Einde | 16:9 | In de game | 01, 12 |
 | 14 | P1 | `race_rimeborn.png` | Volk | 3:4 | Te maken | 03 |
-| 15 | P1 | `race_frogfolk.png` | Volk | 3:4 | Te maken | 03 |
-| 16 | P1 | `race_felari.png` | Volk | 3:4 | Te maken | 03 |
-| 17 | P1 | `race_drakkin.png` | Volk | 3:4 | Te maken | 03 |
+| 15 | P1 | `race_frogfolk.png` | Volk | 3:4 | In de game | 03 |
+| 16 | P1 | `race_felari.png` | Volk | 3:4 | In de game | 03 |
+| 17 | P1 | `race_drakkin.png` | Volk | 3:4 | In de game | 03 |
 | 18 | P2 | `portrait_hedda.png` | Portret | 3:4 | Te maken | 09 |
 | 19 | P2 | `portrait_mira.png` | Portret | 3:4 | Te maken | — |
 | 20 | P2 | `portrait_jorik.png` | Portret | 3:4 | Te maken | 09 |

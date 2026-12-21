@@ -6,9 +6,11 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `index.html`: the page, including all styles. The UI follows the Ysmund UI design study exactly.
 - `js/engine.js`: the rules and screens (saving, Fate Deck, fights, levelling, rendering).
 - `js/icons.js`: icons and ornaments taken from the design (dividers, corners, shields, seals).
+- `docs/ui-colours.md`: which colour belongs to which skill and kind of choice.
 - `data/rules.js`: folk, backgrounds, classes, skills, talents, items and enemies.
 - `data/lang-en.js`: all English text. To add another language, copy this file.
-- `data/chapter1*.js`: chapter 1 (acts I–III, side quests, scenarios, events).
+- `data/intro-en.js`: the story intro shown before you create your hero.
+- `data/chapter1*.js`: chapter 1 (acts I–III, side quests, scenarios, events). `chapter1-journal.js` holds the quest steps, rewards and "your choices shaped this" for the Quest Journal.
 - `data/images.js`: real images go here. Until an image is added, the game shows its description in a placeholder.
 
 ## Running

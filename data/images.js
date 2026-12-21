@@ -33,7 +33,7 @@ window.PICTURE_TEXT = {
   scene_sunken_quay: 'Watercolour scene: the smugglers’ den beneath the frozen pier',
   scene_icewood: 'Watercolour scene: the silent pines of the Icewood',
   scene_ice_shrine: 'Watercolour scene: the blue ice cave and its single candle',
-  scene_hvitmark: 'Watercolour scene: the Rimeborn camp under the northern lights',
+  scene_hvitmark: 'Watercolour scene: the camp of the Rimeborn ice-folk under the northern lights',
   scene_quartermaster: 'Watercolour scene: the quartermaster’s cold storeroom',
   scene_battle: 'Watercolour scene: a skirmish in the snow at dawn',
   scene_pale_silence: 'Watercolour scene: the pale mist rising over the dark sea',

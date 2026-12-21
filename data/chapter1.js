@@ -66,7 +66,7 @@ window.CHAPTERS = window.CHAPTERS || {};
     watch: { art: 'scene_watchtower', title: 'The Watchtower',
       enter: S => { S.flags.watch_visited = true; S.flags.camp_known = true; },
       text: S => S.flags.watch_closed ? '<p>The guards at the door cross their spears. "Not you. Not again."</p>' :
-        `<p>A woman with a tight grey braid looks up from a map. <b>Commander Hedda Holm.</b>${S.flags.rurik ? ' "Rurik says you can work. Good."' : ''}${S.race === 'rimeborn' ? ' Her eyes linger on your pale skin a moment too long.' : ''}</p><p>"The Rimeborn stole the <b>Sparkstone</b>, the heart of the Beacon. They left a claw mark in the ice. In three nights, when the moon is full, we take their camp."</p>`,
+        `<p>A woman with a tight grey braid looks up from a map. <b>Commander Hedda Holm.</b>${S.flags.rurik ? ' "Rurik says you can work. Good."' : ''}${S.race === 'rimeborn' ? ' Her eyes linger on your pointed ears, and the frost on your cheekbones, a moment too long.' : ''}</p><p>"The Rimeborn stole the <b>Sparkstone</b>, the heart of the Beacon. They left a claw mark in the ice. In three nights, when the moon is full, we take their camp."</p>`,
       choices: [
         { t: 'Join the attack', show: S => !S.flags.watch_closed && !S.flags.hedda_ally && !S.flags.raid_done, txt: 'She hands you a grey Watch cloak. "Full moon. The gate. Don\'t be late."', fx: S => { S.flags.hedda_ally = true; S.rep.watch += 2; }, xp: 1, go: 'watch' },
         { t: 'Ask to see the claw mark', once: 'w_proof', show: S => !S.flags.watch_closed, check: ['lore', 3], bonus: S => S.cls === 'ranger' || S.bg === 'hunter' ? 1 : 0,
@@ -172,7 +172,7 @@ window.CHAPTERS = window.CHAPTERS || {};
       ] },
 
     camp: { art: 'scene_hvitmark', title: 'Hvitmark',
-      text: S => `<p>Beneath the northern lights stand tents of whalebone and hide. The <b>Rimeborn</b>, tall and pale with eyes like glacier water, reach for their spears when they see you.</p>${S.race === 'rimeborn' ? '<p>Then one of them sees your face, and lowers her spear a little.</p>' : ''}`,
+      text: S => `<p>Beneath the northern lights stand tents of whalebone and hide. The <b>Rimeborn</b> stand among them, tall and still, with skin like blue ice and long, pointed ears. Frost glitters along their cheekbones. They reach for their spears when they see you.</p>${S.race === 'rimeborn' ? '<p>Then one of them sees your face, and lowers her spear a little.</p>' : ''}`,
       choices: [
         { t: 'Greet them in the old tongue of the clans', show: S => S.race === 'rimeborn' || S.perks.includes('song_of_clans'), txt: 'The words come from somewhere deep in you. The spears drop. An old woman steps forward.', go: 'camp_peace' },
         { t: 'Show the ice feather', need: S => has(S, 'ice_feather'), needTxt: 'Needs a token of peace', txt: 'The spears lower. An old woman steps forward.', go: 'camp_peace' },

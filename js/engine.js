@@ -237,7 +237,7 @@ function visibleChoices(sc) {
     if (leave > -1) out.splice(leave, 0, way); else out.push(way);
   });
   // Craft, trade and travel open other screens: always at the bottom, in that order.
-  const rank = c => ({ '@craft': 1, '@market': 2, '@map': 3 })[c.go] || 0;
+  const rank = c => ({ '@craft': 1, '@market': 2, '@map': 3 })[c.badge || c.go] || 0;
   out.sort((a, b) => rank(a) - rank(b));
   return out;
 }
@@ -609,11 +609,11 @@ function render() {
   const when = S.world ? timeLabel() : S.act === 2 ? ui('nightN', { n: S.nights + 1 }) : ui('dayN', { n: S.day || 1 });
   let shieldN = 0;
   const choices = list.map((c, i) => { const { ok, chips } = choiceParts(c); const sk = c.check ? SKILL_STYLE[c.check[0]] : null;
-    const act = ok && ACTION_BADGE[c.go];
+    const act = ok && ACTION_BADGE[c.badge || c.go];
     const badge = act ? `<span class="backbadge actbadge" aria-hidden="true" style="box-shadow:inset 0 0 0 1.5px ${act[1]}">${ico(act[0], 18, act[1], 1.8)}</span>` : ok && isBack(c) ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${++shieldN}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
     const lab = act ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
     return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
-  $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:294px;overflow:hidden">${slot(sc.art, `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 118 : 88}px`)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
+  $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:294px;overflow:hidden">${slot(val(sc.art, S), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 118 : 88}px`)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
     ${hud('over')}
     <section id="scenebox" style="position:absolute;left:0;right:0;top:260px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
       <div style="position:relative;flex-grow:1;min-height:0;background:#EFE6D2;color:#2B2118;box-shadow:inset 0 0 60px rgba(150,110,50,0.28)">${grain(0.4)}
@@ -676,7 +676,7 @@ function renderEvent(sc, kind) {
     <div style="position:relative;border-radius:18px;padding:10px;background:${P.frame};box-shadow:0 20px 40px rgba(0,0,0,0.6),inset 0 0 0 1px rgba(255,255,255,0.15);flex-shrink:0">
       <div style="position:relative;border-radius:12px;overflow:hidden;background:#EFE6D2;box-shadow:inset 0 0 0 2px ${P.c},inset 0 0 0 5px #EFE6D2,inset 0 0 0 6px ${P.c}">${grain(0.42)}
         <div style="position:relative;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px"><span style="display:flex;align-items:center;gap:8px">${ico(P.icon, 18, P.c)}<span class="lab" style="font-size:12px;color:${P.c}">${ui(kind === 'road' ? 'roadEvent' : 'cityEvent')}</span></span><span style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${P.c};color:#FFF4DE;font-family:var(--fell);font-size:18px;box-shadow:inset 0 0 0 2px rgba(255,255,255,0.35)">${String(S.seenEvents || 1).padStart(2, '0')}</span></div>
-        <div style="position:relative;margin:0 14px;border:2px solid ${P.c};border-radius:6px;overflow:hidden">${slot(sc.art, 'width:100%;height:170px')}</div>
+        <div style="position:relative;margin:0 14px;border:2px solid ${P.c};border-radius:6px;overflow:hidden">${slot(val(sc.art, S), 'width:100%;height:170px')}</div>
         <div style="position:relative;padding:12px 18px 6px;display:flex;flex-direction:column;gap:8px;color:#2B2118"><div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px"><h1 class="h1" style="font-size:24px;color:#231A12">${esc(title)}</h1>${divider(130, '#B08A4E')}</div><div class="prose ev">${val(sc.text, S)}</div></div>
         <div style="position:relative;padding:6px 14px 16px;display:flex;flex-direction:column;gap:8px">${opts}</div></div></div>
     <p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('eventHint')}</p></main>${nav()}`, P.bg);
@@ -689,7 +689,7 @@ function renderInter(next) {
   const sc = chapter().scenes[S.scene]; const lc = S.lastCheck; const ch = S.interChanges || [];
   const title = sc.title.replace(/^(City|Road) Event: /, '');
   const chipsHtml = ch.map(([t, s]) => chip(s, t === 'bad' ? 'bad' : 'good')).join('');
-  $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:324px;overflow:hidden">${slot(sc.art, `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 128 : 98}px`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,34,0) 40%,#141A22 100%)"></div></div>
+  $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:324px;overflow:hidden">${slot(val(sc.art, S), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 128 : 98}px`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,34,0) 40%,#141A22 100%)"></div></div>
     ${hud('over')}
     <div id="outclip" style="position:absolute;left:16px;right:16px;top:214px;bottom:100px;overflow:hidden">
     <div id="outbox" style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px">
@@ -993,7 +993,7 @@ function travel(to) {
   if (Math.random() < chance) for (const d of decks) { ev = drawEvent(d, W().places[to].hub); if (ev) break; }
   VIEW = 'story'; SEL = null;
   S.scene = 'w_travel'; S.lastCheck = null; S.interChanges = [];
-  const found = roadFinds(route.legs);
+  const found = S.flags.craft_open ? roadFinds(route.legs) : '';
   S.inter = ui(night ? 'travelNight' : 'travelDay', { a: W().places[from].name, b: W().places[to].name, n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord'), p: ui('ph_' + PHASES[S.time.phase]).toLowerCase() });
   if (found) S.inter += ' ' + ui('foundOnRoad', { g: found });
   save();
@@ -1268,7 +1268,7 @@ function marketView() {
   const side = mktTab === 'sell' ? 'sell' : 'buy', used = cartUsed();
   const goods = mktTab === 'buy' ? Object.keys(M.makes) : mktTab === 'sell' ? Object.keys(c.goods) : [];
   const basketN = Object.values(BASKET).reduce((a, b) => a + b, 0);
-  const SUP = (window.CRAFT && CR().supplies[place]) || {};
+  const SUP = (window.CRAFT && S.flags.craft_open && CR().supplies[place]) || {};
   const total = mktTab === 'supplies' ? Object.keys(BASKET).reduce((t, m) => t + SUP[m] * BASKET[m], 0) : Object.keys(BASKET).reduce((t, g) => t + dealTotal(place, g, side, BASKET[g]), 0);
   const coinI = (size, col) => ico('coin', size, col || '#8A5A1A');
   const fac = M.faction, rep = repOf(place);
@@ -1359,6 +1359,13 @@ function openMarket() { mktTab = 'buy'; BASKET = {}; DEAL = ''; SEL = null; save
 // in your Pack. Recipes are learned in the story (bought, taught, tasted, found), by taking an item apart, or
 // by experimenting at a station.
 const CR = () => window.CRAFT;
+// The craft quest (data/world.js, q_craft) finishes by itself when all its steps are done.
+function craftQuestCheck(S_) {
+  const q = ((window.CHAPTERS.world || {}).quests || {}).q_craft;
+  if (!q || (S_.quests || {}).q_craft !== 'active' || !q.steps.every(st => st[1](S_))) return '';
+  H.quest(S_, 'q_craft', 'done'); if (q.done) q.done(S_);
+  return q.doneText || '';
+}
 const mname = m => (L().mats[m] || [m, ''])[0];
 const mdesc = m => (L().mats[m] || ['', ''])[1];
 function ensureCraft(S_) {
@@ -1374,7 +1381,7 @@ function giveMat(S_, m, n) {          // as many as fit in the bag; returns how 
 }
 function takeMat(S_, m, n) { ensureCraft(S_); S_.mats[m] = Math.max(0, (S_.mats[m] || 0) - n); if (!S_.mats[m]) delete S_.mats[m]; }
 const knows = (S_, r) => !!ensureCraft(S_).recipes[r];
-function learnRecipe(S_, r) { ensureCraft(S_); if (S_.recipes[r] || !CR().recipes[r]) return false; S_.recipes[r] = 1; return true; }
+function learnRecipe(S_, r) { ensureCraft(S_); if (S_.recipes[r] || !CR().recipes[r]) return false; S_.recipes[r] = 1; if ((S_.quests || {}).q_craft === 'active') S_.flags.craft_learned = true; craftQuestCheck(S_); return true; }
 const recipeName = r => { const R_ = CR().recipes[r]; return R_.makes ? iname(R_.makes) : (L().ui['fx_' + R_.fx] || r); };
 const listMats = got => got.map(([m, n]) => `${n} ${mname(m)}`).join(', ');
 function addMats(S_, picks) { const got = {}; picks.forEach(m => { if (giveMat(S_, m, 1)) got[m] = (got[m] || 0) + 1; }); return Object.entries(got); }
@@ -1388,6 +1395,8 @@ H.gather = (S_, place, ok) => {
   if (ok && (S_.items.hunters_snare || 0) > 0) picks.push(pickOne(G.common));
   if (ok && Math.random() < 0.3) picks.push(pickOne(G.rare));
   const got = addMats(S_, picks);
+  if (got.length) S_.flags.craft_gathered = true;
+  craftQuestCheck(S_);
   return got.length ? listMats(got) : ui('bagFull');
 };
 function roadFinds(legs) {
@@ -1404,7 +1413,9 @@ function useItem(k) {
   if (it.cures) delete S.conditions[it.cures];
   if (it.cond) { if (it.days) H.addTimed(S, it.cond, it.days); else H.addCondition(S, it.cond); }
   if (it.cures && it.cond === 'warm') delete S.conditions.frostbitten;
+  if (it.food) S.flags.craft_ate = true;
   reconcile(S);
+  PACKMSG = craftQuestCheck(S) || PACKMSG;
 }
 
 // ---------- cook & craft screen ----------
@@ -1484,9 +1495,10 @@ function makeRecipe(r) {
       const n = R_.n + (fine ? 1 : 0);
       if (R_.makes) H.give(S, R_.makes, n);
       if (R_.fx === 'harness') { ensureTrade(S); S.cart.cap += CR().harnessBonus; S.cart.harness = true; }
-      S.stats.crafted = (S.stats.crafted || 0) + 1; addXp(S, 1);
+      S.stats.crafted = (S.stats.crafted || 0) + 1; addXp(S, 1); if (R_.craft === 'cooking') S.flags.craft_cooked = true;
       CR_MSG = esc(fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
     } else { S.craftBonus = 1; CR_MSG = esc(ui('craftFailed')); }
+    const qd = craftQuestCheck(S); if (qd) CR_MSG += ' ' + qd;
     save(); levelGate(craftView);
   }, recipeName(r));
 }
@@ -1495,12 +1507,12 @@ function experiment(craft) {
   if (S.world) passTime(S, 1);
   const unknown = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === craft && !knows(S, r));
   const hit = unknown.find(r => Object.keys(CR().recipes[r].needs).sort().join(',') === pick);
-  if (hit) { learnRecipe(S, hit); CR_SEL = hit; addXp(S, 2); CR_MSG = esc(ui('discovered', { r: recipeName(hit) })); }
+  if (hit) { learnRecipe(S, hit); CR_SEL = hit; addXp(S, 2); CR_MSG = esc(ui('discovered', { r: recipeName(hit) })); const qd = craftQuestCheck(S); if (qd) CR_MSG += ' ' + qd; }
   else { const close = unknown.find(r => Object.keys(CR().recipes[r].needs).some(m => pick.split(',').includes(m)));
     CR_MSG = esc(close ? ui('almost', { h: CR().hints[close] }) : ui('nothingCame')); }
   save(); levelGate(craftView);
 }
-function openCraft() { CR_MSG = ''; CR_EXP = []; CR_SEL = null; save(); craftView(); }
+function openCraft() { if (S.scene === 'w_craft_intro') S.scene = hub(); CR_MSG = ''; CR_EXP = []; CR_SEL = null; save(); craftView(); }
 
 // ---------- recipe book ----------
 function recipesView() {

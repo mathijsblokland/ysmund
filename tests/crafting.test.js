@@ -9,6 +9,7 @@ function inWorld(o, gold = 60) {
   const g = game().start(o).at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.gold = gold; });
   g.q('#toworld').click(); g.settle();
   g.w.Math.random = () => 0.99; g.S.pendingCity = false;
+  if (!(o && o.closed)) { g.S.flags.craft_open = true; g.at('w_ysmund'); }     // the tests below start after the craft quest opened it
   return g;
 }
 const H = g => g.w.H;
@@ -170,4 +171,32 @@ test('crafting survives a reload', () => {
   const r = g.reload();
   assert.equal(r.S.mats.cod, 3); assert.equal(H(r).knows(r.S, 'fish_stew'), true);
   assert.deepEqual(r.errors, []);
+});
+
+test('crafting opens with a short quest from the first "Cook and craft"', () => {
+  const g = inWorld({ cls: 'fighter', closed: true });
+  assert.equal(g.has('Fish off the harbour wall'), false, 'no gathering yet');
+  g.pick('Trade at the harbour market');
+  assert.equal(g.q('[data-mtab=supplies]'), null, 'no supplies yet'); g.q('#mktleave').click();
+  const c = g.all('#app .choice').find(b => b.textContent.includes('Cook and craft'));
+  assert.ok(c.querySelector('.actbadge'), 'it has the craft badge');
+  g.pick('Cook and craft');
+  assert.equal(g.q('h1').textContent, 'Living off the Land');
+  assert.match(g.q('#app').textContent, /Cooking and crafting are open/);
+  assert.equal(g.S.quests.q_craft, 'active');
+  assert.equal(H(g).knows(g.S, 'fish_stew'), true);
+  assert.deepEqual({ ...g.S.mats }, { salt: 1, cod: 1 });
+  g.pick('Later');
+  assert.ok(g.has('Fish off the harbour wall'));
+  // the quest: gather, cook, eat, learn
+  g.nextCards('+2').pick('Fish off the harbour wall');
+  g.S.mats.cod = 2; g.S.mats.salt = 1;
+  g.pick('Cook and craft'); assert.ok(g.q('#crleave'), 'straight to Cook & Craft now');
+  g.S.skills.survival = 2; g.nextCards('+1'); g.q('#crgo').click(); g.settle();
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:fish_stew"]').click(); g.q('#tipact').click();
+  assert.equal(g.S.quests.q_craft, 'active');
+  const gold = g.S.gold;
+  H(g).learn(g.S, 'mulled_wine');
+  assert.equal(g.S.quests.q_craft, 'done');
+  assert.equal(g.S.gold, gold + 10); assert.equal(g.S.items.hunters_snare, 1);
 });

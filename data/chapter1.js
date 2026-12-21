@@ -89,7 +89,7 @@ window.CHAPTERS = window.CHAPTERS || {};
         { t: "Brew a draught on Greta's stove", once: 'k_brew', show: S => S.cls === 'alchemist' || S.skills.craft >= 2, check: ['craft', 3],
           ok: { txt: 'Bog herbs, snowberries and a splash of Greta\'s worst ale. It works. <b>+1 Healing Draught.</b>', fx: S => { H.give(S, 'healing_draught'); }, go: 'kettle' },
           fail: { txt: 'The pot boils over. Greta has opinions about this, loudly.', go: 'kettle' } },
-        { t: 'Arm-wrestle the smith (10 crowns)', repeat: true, need: S => S.gold >= 10, needTxt: 'Needs 10 crowns', check: ['arms', 3], bonus: S => S.race === 'drakkin' ? 1 : 0,
+        { t: 'Arm-wrestle the smith (10 crowns)', cooldown: 7, need: S => S.gold >= 10, needTxt: 'Needs 10 crowns', check: ['arms', 3], bonus: S => S.race === 'drakkin' ? 1 : 0,
           ok: { txt: 'His arm slams onto the table. The inn roars. <b>+10 crowns.</b>', fx: S => { S.gold += 10; }, go: 'kettle' },
           fail: { txt: 'The smith grins and sweeps up your coins. <b>−10 crowns.</b>', fx: S => { S.gold -= 10; }, go: 'kettle' } },
         { t: 'Play knucklebones with a smuggler and bluff', once: 'k_bones', check: ['deceit', 3],

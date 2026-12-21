@@ -217,8 +217,8 @@ function successDest(c) {
   const d = c.check ? val(c.ok && c.ok.go, S) : c.fight ? val(chapter().encounters[c.fight].win, S) : val(c.go, S);
   return d && d !== '@after' ? d : null;
 }
-const isApproach = c => !c.repeat && !c.cost && !c.event && !!(c.check || c.fight || c.need || c.txt);
-const remembers = c => !c.repeat && !c.fight && !!(c.check || c.txt);
+const isApproach = c => !c.repeat && !c.cooldown && !c.cost && !c.event && !!(c.check || c.fight || c.need || c.txt);
+const remembers = c => !c.repeat && !c.cooldown && !c.fight && !!(c.check || c.txt);
 function visibleChoices(sc) {
   S.mem = S.mem || {};
   const id = S.scene, out = [], back = {};
@@ -242,7 +242,12 @@ function visibleChoices(sc) {
   return out;
 }
 // A choice marked day: true is closed at night (shops, offices, the abbey).
-const meets = c => (!c.need || c.need(S)) && !(c.day && isNight());
+const meets = c => (!c.need || c.need(S)) && !(c.day && isNight()) && !cooling(c);
+// Choices with cooldown: n can only be taken again after n days (arm-wrestling, dice). Keeps gold farms out.
+const coolKey = c => memKey(S.scene, c, c._i);
+const cooling = c => !!(c.cooldown && S.cool && S.cool[coolKey(c)] > (S.time ? S.time.day : (S.day || 1)));
+// Tests you can repeat (repeat or cooldown) are practice: they give no test experience. New things do.
+let PRACTICE = false;
 function snapshot() { return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
 function changes(a) {
   const out = [];
@@ -262,12 +267,13 @@ function choose(i) {
   const sc = chapter().scenes[S.scene]; const c = visibleChoices(sc)[i]; if (!c || !meets(c)) return;
   const before = snapshot();
   if (c.once) S.flags[c.once] = true;
+  if (c.cooldown) { S.cool = S.cool || {}; S.cool[coolKey(c)] = (S.time ? S.time.day : (S.day || 1)) + c.cooldown; }
   S.mem = S.mem || {};
   if (c._i != null && remembers(c)) S.mem[memKey(S.scene, c, c._i)] = 1;
   S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
   if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
   if (c.time && S.world) passTime(S, c.time);
-  if (c.check) { const bonus = c.bonus ? c.bonus(S) : 0; showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; resolve(ok ? c.ok : c.fail, before); }); }
+  if (c.check) { const bonus = c.bonus ? c.bonus(S) : 0; PRACTICE = !!(c.repeat || c.cooldown); showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; resolve(ok ? c.ok : c.fail, before); }); }
   else { S.lastCheck = null; resolve(c, before); }
 }
 function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
@@ -469,7 +475,7 @@ function goldBtn(label, id, icon) { return `<button class="btn-gold" id="${id}">
 // ---------- the test screen ----------
 function showCheck(k, dc, bonus, inFight, cb, label) {
   SCREEN = 'test';
-  const r = doCheck(S, k, dc, bonus, inFight); addXp(S, r.ok ? 2 : 1);
+  const r = doCheck(S, k, dc, bonus, inFight); if (!PRACTICE) addXp(S, r.ok ? 2 : 1); PRACTICE = false;
   S.stats = S.stats || { tests: 0, passed: 0 }; S.stats.tests++; if (r.ok) S.stats.passed++;
   save();
   const st = SKILL_STYLE[k];
@@ -587,7 +593,7 @@ function choiceParts(c) {
   if (c.cost) chips.push(chip(S.act === 2 ? (c.cost === 1 ? ui('oneNight') : ui('nightsN', { n: c.cost })) : (c.cost === 1 ? ui('oneDay') : ui('daysN', { n: c.cost })), 'cost', S.act === 2 ? 'moon' : 'sun'));
   if (c.time && S.world) chips.push(chip(c.time === 1 ? ui('onePart') : ui('nParts', { n: c.time }), 'cost', 'clock'));
   if (c.main) chips.push(chip(ui('mainStory'), 'gold', 'star'));
-  if (!ok) chips.push(chip(c.day && isNight() && (!c.need || c.need(S)) ? ui('closedNight') : c.needTxt || ui('locked'), 'lock', c.day && isNight() ? 'moon' : 'lock'));
+  if (!ok) chips.push(cooling(c) ? chip(ui('againOnDay', { n: S.cool[coolKey(c)] }), 'lock', 'clock') : chip(c.day && isNight() && (!c.need || c.need(S)) ? ui('closedNight') : c.needTxt || ui('locked'), 'lock', c.day && isNight() ? 'moon' : 'lock'));
   return { ok, chips: chips.join('') };
 }
 function proseHtml(html, dropcap) {
@@ -1164,7 +1170,12 @@ function repAdj(place, side) { const r = Math.max(-2, Math.min(4, repOf(place)))
 // One crate, after n crates already in the same deal.
 function unitPrice(place, g, side, n) {
   const x = midPrice(place, g, side === 'buy' ? (n || 0) : -(n || 0)) * repAdj(place, side);
-  return side === 'buy' ? Math.max(1, Math.ceil(x * (1 + T().spread))) : Math.max(1, Math.floor(x * (1 - T().spread)));
+  if (side === 'buy') return Math.max(1, Math.ceil(x * (1 + T().spread)));
+  let sell = Math.max(1, Math.floor(x * (1 - T().spread)));
+  // Where a good is made, the market never pays more for a crate than it asked for the crate before it,
+  // so buying and selling back in the same place can never make money.
+  if (T().markets[place].makes[g] != null) sell = Math.min(sell, unitPrice(place, g, 'buy', -(n || 0) - 1) - 1);
+  return Math.max(1, sell);
 }
 function dealTotal(place, g, side, qty) { let t = 0; for (let i = 0; i < qty; i++) t += unitPrice(place, g, side, i); return t; }
 function cartUsed() { const c = ensureTrade(S); return Object.values(c.goods).reduce((a, b) => a + b, 0) + c.orders.reduce((a, o) => a + o.qty, 0); }
@@ -1487,6 +1498,7 @@ function craftView() {
 function makeRecipe(r) {
   const R_ = CR().recipes[r], sk = CR().crafts[R_.craft].skill;
   if (missingFor(r).length) return;
+  S.made = S.made || {}; PRACTICE = !!S.made[r];
   showCheck(sk, R_.dc, S.craftBonus || 0, false, (ok, res) => {
     for (const m in R_.needs) takeMat(S, m, R_.needs[m]);
     if (S.world) passTime(S, 1);
@@ -1496,7 +1508,7 @@ function makeRecipe(r) {
       const n = R_.n + (fine ? 1 : 0);
       if (R_.makes) H.give(S, R_.makes, n);
       if (R_.fx === 'harness') { ensureTrade(S); S.cart.cap += CR().harnessBonus; S.cart.harness = true; }
-      S.stats.crafted = (S.stats.crafted || 0) + 1; addXp(S, 1); if (R_.craft === 'cooking') S.flags.craft_cooked = true;
+      S.stats.crafted = (S.stats.crafted || 0) + 1; if (!S.made[r]) addXp(S, 1); S.made[r] = (S.made[r] || 0) + 1; if (R_.craft === 'cooking') S.flags.craft_cooked = true;
       CR_MSG = esc(fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
     } else { S.craftBonus = Math.min(3, (S.craftBonus || 0) + 1); CR_MSG = esc(ui('craftFailed', { n: S.craftBonus })); }
     const qd = craftQuestCheck(S); if (qd) CR_MSG += ' ' + qd;

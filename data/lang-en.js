@@ -15,6 +15,7 @@ window.LANG.en = {
     compassOff: 'Compass: tap to follow your phone', compassOn: 'Compass follows your phone',
     actTravel: 'Travel', actTrade: 'Trade',
     drop: 'Throw away', dropSure: 'Throw away for good?', needKeep: 'A story item. Keep it, it will matter later.', needQuest: 'Someone here still needs this.', needNone: 'Nothing here needs this any more.',
+    againOnDay: 'Again on day {n}',
     repShort: '{f}: {r}',
     // cook & craft (B3)
     actCraft: 'Craft', cookCraft: 'Cook & Craft', recipesW: 'Recipes', recipeBook: 'Recipe Book', leaveCraft: 'Put your tools away', materials: 'Materials',

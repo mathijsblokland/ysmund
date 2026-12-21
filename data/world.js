@@ -282,7 +282,7 @@
       text: () => '<p>Lanterns, music and the smell of grilled fish. Sailors from five countries argue in four languages.</p>',
       choices: [
         { t: 'Take a room until morning (8 crowns)', repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: 'Clean sheets. A window over the sea. You almost forget the north.', fx: S => { S.gold -= 8; H.rest(S); H.untilMorning(S); }, go: 'w_sm_tavern' },
-        { t: 'Join a game of dice (5 crowns)', repeat: true, need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', check: ['deceit', 3], ok: { txt: 'The dice love you tonight. <b>+5 crowns.</b>', fx: S => { S.gold += 5; }, go: 'w_sm_tavern' }, fail: { txt: 'The dice hate you tonight. <b>−5 crowns.</b>', fx: S => { S.gold -= 5; }, go: 'w_sm_tavern' } },
+        { t: 'Join a game of dice (5 crowns)', cooldown: 1, need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', check: ['deceit', 3], ok: { txt: 'The dice love you tonight. <b>+5 crowns.</b>', fx: S => { S.gold += 5; }, go: 'w_sm_tavern' }, fail: { txt: 'The dice hate you tonight. <b>−5 crowns.</b>', fx: S => { S.gold -= 5; }, go: 'w_sm_tavern' } },
         { t: 'Back to the harbour', go: 'w_saltmere' }
       ] },
 

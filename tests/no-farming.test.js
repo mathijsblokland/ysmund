@@ -1,0 +1,78 @@
+// No endless gold or experience: repeatable choices are limited, practice gives no test experience,
+// and a market never buys back for more than it sells. Run: npm test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { game } = require('./game');
+
+// Every choice you can take again and again that gives something, with the reason it cannot be farmed.
+// A new one must be added here on purpose; the test below fails otherwise.
+const ALLOWED = {
+  'kettle|Arm-wrestle the smith (10 crowns)': 'once a week (cooldown 7)',
+  'kettle|Buy a healing draught (8 crowns)': 'costs gold',
+  'store_a1|Buy a healing draught (8 crowns)': 'costs gold',
+  'store_a1|Buy a smokebomb (10 crowns)': 'costs gold',
+  'store_a1|Buy a firepot (12 crowns)': 'costs gold',
+  'w_sm_market|Haggle for a healing draught (6 crowns)': 'costs gold',
+  'w_sm_tavern|Join a game of dice (5 crowns)': 'once a day (cooldown 1), even odds',
+  'w_ysmund|Fish off the harbour wall': 'materials only (not sellable), half a day, no test experience',
+  'w_camp|Hunt and forage on the white plain': 'materials only (not sellable), half a day, no test experience',
+  'w_greyhold|Dig through the spoil heaps': 'materials only (not sellable), half a day, no test experience',
+  'w_saltmere|Comb the salt flats at low tide': 'materials only (not sellable), half a day, no test experience',
+  'w_ys_kettle|Ask about the old ruin on the sea stack': 'gone once it worked',
+  'w_sm_abbey|Study the star-charts': 'gone once it worked',
+  'w_spire_in|Force open the rusted chest under the stairs': 'gone once it worked',
+  "w_ys_harbour|Give Rurik his brother's compass": 'takes the compass'
+};
+
+test('every repeatable choice that gives gold, items, materials or experience is known and limited', () => {
+  const g = game(); const C = g.w.CHAPTERS, found = [];
+  for (const ch in C) for (const id in C[ch].scenes) (C[ch].scenes[id].choices || []).forEach(c => {
+    if (!c.repeat && !c.cooldown) return;
+    const parts = [c, c.ok, c.fail].filter(Boolean);
+    if (parts.some(o => /gold\s*\+=|H\.give\(|addXp|giveMat|H\.gather/.test(String(o.fx || '')) || o.xp)) found.push(`${id}|${typeof c.t === 'string' ? c.t : '?'}`);
+  });
+  const unknown = found.filter(k => !ALLOWED[k]);
+  assert.deepEqual(unknown, [], 'add these to ALLOWED with a reason, or limit them');
+});
+
+function hero(o) { return game().start(o); }
+
+test('arm-wrestling the smith: once a week', () => {
+  const g = hero({ cls: 'fighter' }).at('kettle', S => { S.gold = 50; });
+  g.nextCards('+2').pick('Arm-wrestle the smith');
+  assert.equal(g.S.gold, 60);
+  const c = g.choices().find(t => t.includes('Arm-wrestle'));
+  assert.match(c, /Again on day 8/);
+  g.S.day = 8; g.at('kettle');
+  assert.doesNotMatch(g.choices().find(t => t.includes('Arm-wrestle')), /Again on day/);
+});
+
+test('practice gives no test experience: repeatable tests and making a known recipe again', () => {
+  const g = hero({ cls: 'fighter' }).at('kettle', S => { S.gold = 50; });
+  const xp = g.S.xp;
+  g.nextCards('+2').pick('Arm-wrestle the smith');
+  assert.equal(g.S.xp, xp, 'no experience for arm-wrestling');
+  g.at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  g.w.Math.random = () => 0.99; g.S.flags.craft_open = true; g.S.skills.survival = 3; g.at('w_ysmund');
+  const x2 = g.S.xp; g.nextCards('+2').pick('Fish off the harbour wall');
+  assert.equal(g.S.xp, x2, 'no experience for gathering');
+  g.w.H.learn(g.S, 'fish_stew'); g.w.H.giveMat(g.S, 'cod', 4); g.w.H.giveMat(g.S, 'salt', 2);
+  g.pick('Cook and craft');
+  const x3 = g.S.xp; g.nextCards('+2'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.xp, x3 + 3, 'the first fish stew: test (2) and making it (1)');
+  g.nextCards('+2'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.xp, x3 + 3, 'the second one: nothing');
+});
+
+test('a market never buys back for more than it just sold, whatever your reputation', () => {
+  const g = hero({ cls: 'fighter' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.gold = 5000; });
+  g.q('#toworld').click(); g.settle(); g.w.Math.random = () => 0.99;
+  const T = g.w.H.trade, TR = g.w.TRADE;
+  for (const place in TR.markets) for (const rep of [-2, 0, 2, 4]) for (const good in TR.markets[place].makes) for (const n of [1, 3, 6]) {
+    const f = TR.markets[place].faction; g.S.rep[f] = rep; g.S.place = place;
+    T.market(place).stock[good] = 20; g.S.cart.cap = 50; g.S.cart.goods = {}; g.S.cart.cost = {};
+    const before = g.S.gold; if (!T.buy(place, good, n)) continue; T.sell(place, good, n);
+    assert.ok(g.S.gold < before, `${place} ${good} ×${n} at rep ${rep}: ${before} → ${g.S.gold}`);
+    T.market(place).p = {};
+  }
+});

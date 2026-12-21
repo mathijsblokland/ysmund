@@ -23,3 +23,14 @@ npm run playtest   # plays the game 40 times with random choices (npm run playte
 
 ## Working on changes
 Every change goes through a pull request. The template in `.github/pull_request_template.md` asks what changed, where to test it, and which checks were run.
+
+## Branches and releases
+- `develop`: the test version. Every pull request goes into `develop`.
+- `main`: the released version. Now and then `develop` is merged into `main` as a release.
+
+Both are on GitHub Pages, built by `.github/workflows/pages.yml`:
+- Release (`main`): https://mathijsblokland.github.io/ysmund/
+- Test (`develop`): https://mathijsblokland.github.io/ysmund/develop/
+
+The test version keeps its own saves, so testing never touches your journals in the release.
+

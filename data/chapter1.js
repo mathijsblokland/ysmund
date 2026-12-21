@@ -89,14 +89,14 @@ window.CHAPTERS = window.CHAPTERS || {};
         { t: "Brew a draught on Greta's stove", once: 'k_brew', show: S => S.cls === 'alchemist' || S.skills.craft >= 2, check: ['craft', 3],
           ok: { txt: 'Bog herbs, snowberries and a splash of Greta\'s worst ale. It works. <b>+1 Healing Draught.</b>', fx: S => { H.give(S, 'healing_draught'); }, go: 'kettle' },
           fail: { txt: 'The pot boils over. Greta has opinions about this, loudly.', go: 'kettle' } },
-        { t: 'Arm-wrestle the smith (10 crowns)', need: S => S.gold >= 10, needTxt: 'Needs 10 crowns', check: ['arms', 3], bonus: S => S.race === 'drakkin' ? 1 : 0,
+        { t: 'Arm-wrestle the smith (10 crowns)', repeat: true, need: S => S.gold >= 10, needTxt: 'Needs 10 crowns', check: ['arms', 3], bonus: S => S.race === 'drakkin' ? 1 : 0,
           ok: { txt: 'His arm slams onto the table. The inn roars. <b>+10 crowns.</b>', fx: S => { S.gold += 10; }, go: 'kettle' },
           fail: { txt: 'The smith grins and sweeps up your coins. <b>−10 crowns.</b>', fx: S => { S.gold -= 10; }, go: 'kettle' } },
         { t: 'Play knucklebones with a smuggler and bluff', once: 'k_bones', check: ['deceit', 3],
           ok: { txt: S => has(S, 'black_shell') ? 'You bluff him bare. <b>+15 crowns.</b>' : 'He cannot pay, so he gives you a <b>black shell</b>. "That gets you into the Quay."', fx: S => { if (has(S, 'black_shell')) S.gold += 15; else H.give(S, 'black_shell'); }, go: 'kettle' },
           fail: { txt: 'He sees straight through you. <b>−5 crowns.</b>', fx: S => { S.gold = Math.max(0, S.gold - 5); }, go: 'kettle' } },
-        { t: 'Rent a bed and rest (5 crowns)', cost: 1, need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', txt: 'You sleep deeply and dream of warm light. You are fully rested, and a <b>Blessing</b> card joins your deck.', fx: S => { S.gold -= 5; H.rest(S); H.addCard(S, 'blessing'); }, go: 'kettle' },
-        { t: 'Buy a healing draught (8 crowns)', need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: 'Greta puts a small bottle of red herb-brew on the bar. "Don\'t drink it all at once. Actually, do."', fx: S => { S.gold -= 8; H.give(S, 'healing_draught'); }, go: 'kettle' },
+        { t: 'Rent a bed and rest (5 crowns)', repeat: true, cost: 1, need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', txt: 'You sleep deeply and dream of warm light. You are fully rested, and a <b>Blessing</b> card joins your deck.', fx: S => { S.gold -= 5; H.rest(S); H.addCard(S, 'blessing'); }, go: 'kettle' },
+        { t: 'Buy a healing draught (8 crowns)', repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: 'Greta puts a small bottle of red herb-brew on the bar. "Don\'t drink it all at once. Actually, do."', fx: S => { S.gold -= 8; H.give(S, 'healing_draught'); }, go: 'kettle' },
         { t: 'Leave the inn', go: hub }
       ] },
 
@@ -118,7 +118,7 @@ window.CHAPTERS = window.CHAPTERS || {};
       choices: [
         { t: 'Go inside', show: S => S.flags.quay_entry && S.flags.quay_entry !== 'sneak', go: S => S.act === 1 ? 'mira_a1' : 'mira' },
         { t: 'Slip in through the melt-hole again', show: S => S.flags.quay_entry === 'sneak', go: S => S.act === 1 ? 'mira_a1' : 'mira' },
-        { t: 'Show the black shell', show: S => !S.flags.quay_entry, need: S => has(S, 'black_shell'), needTxt: 'Needs a black shell', txt: 'The doorman grunts and steps aside.', fx: S => { S.flags.quay_entry = 'shell'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' },
+        { t: 'Show the black shell', again: 'Go inside', show: S => !S.flags.quay_entry, need: S => has(S, 'black_shell'), needTxt: 'Needs a black shell', txt: 'The doorman grunts and steps aside.', fx: S => { S.flags.quay_entry = 'shell'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' },
         { t: 'Swap sea stories with the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell') && S.bg === 'sailor', txt: 'Turns out he sailed the Late Gull too, years ago. After two stories and a rude song, he waves you in.', fx: S => { S.flags.quay_entry = 'talk'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' },
         { t: 'Charm the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), check: ['persuasion', 3], ok: { txt: 'He laughs despite himself and lets you through.', fx: S => { S.flags.quay_entry = 'charm'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: '"Nice try." He cracks his knuckles.', fight: 'doorman' } },
         { t: 'Intimidate the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), check: ['intimidation', 3], bonus: S => S.race === 'drakkin' ? 1 : 0, ok: { txt: 'He swallows and suddenly finds his boots very interesting.', fx: S => { S.flags.quay_entry = 'fear'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: 'He does not care for that at all.', fight: 'doorman' } },

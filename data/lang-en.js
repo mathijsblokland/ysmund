@@ -38,7 +38,7 @@ window.LANG.en = {
     pointsN: '{n} points', pointOne: '1 point', yourFate: 'Your fate', toDraw: 'to draw', blessHelp: 'Blessing: ×2, leaves after use', shuffleHelp: '×2 and MISS reshuffle',
     taleOf: 'A tale of the northern coast', chooseJournal: 'Choose your journal', beginNew: 'Begin a new journey', version: 'Version 0.4 · Chapter 1',
     createHero: 'Create your hero', nextStep: 'Next', racialBranch: 'Racial branch', originSkill: 'Origin skill', branches: 'Branches',
-    close: 'Close', day: 'Day', dayWord: 'day', daysN: '{n} days', mainStory: 'moves the main story on', journal: 'Journal', noQuests: 'No tasks yet.', cured: 'The heat thaws you: {c} is gone.',
+    close: 'Close', day: 'Day', dayWord: 'day', daysN: '{n} days', mainStory: 'moves the main story on', journal: 'Journal', noQuests: 'No tasks yet.', cured: 'The heat thaws you: {c} is gone.', returnTo: 'Return to {t}', equipped: 'Equipped',
     result: 'Result', missed: 'Miss', tapCard: 'Tap the card to draw from your Fate Deck.', testOf: 'Test of', yourSkill: 'Your {s}', drawCard: 'Draw a card', difficulty: 'Difficulty',
     discardNote: '{c} goes to the discard pile.',
     chosen: 'Chosen', levelN: 'Level {n}', plusHealth: '+{n} health', plusAbility: '+1 ability point', chooseSkill: 'Choose one new skill', noSkillNow: 'No new skill to learn yet. Your talent point is saved.',

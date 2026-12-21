@@ -75,9 +75,9 @@
     store_a1: { art: 'scene_quartermaster', title: "The Quartermaster's Store",
       text: () => '<p>Barrels, sacks and lamp oil, all in neat rows. Quartermaster <b>Jorik Flint</b> counts them twice and smiles too much. His nose is red, and not only from the cold.</p>',
       choices: [
-        { t: 'Buy a healing draught (8 crowns)', need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: '"Fine choice, fine choice."', fx: S => { S.gold -= 8; H.give(S, 'healing_draught'); }, go: 'store_a1' },
-        { t: 'Buy a smokebomb (10 crowns)', need: S => S.gold >= 10, needTxt: 'Needs 10 crowns', txt: '"Not that I sell these. Officially."', fx: S => { S.gold -= 10; H.give(S, 'smokebomb'); }, go: 'store_a1' },
-        { t: 'Buy a firepot (12 crowns)', need: S => S.gold >= 12, needTxt: 'Needs 12 crowns', txt: '"Careful. Very careful."', fx: S => { S.gold -= 12; H.give(S, 'firepot'); }, go: 'store_a1' },
+        { t: 'Buy a healing draught (8 crowns)', repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: '"Fine choice, fine choice."', fx: S => { S.gold -= 8; H.give(S, 'healing_draught'); }, go: 'store_a1' },
+        { t: 'Buy a smokebomb (10 crowns)', repeat: true, need: S => S.gold >= 10, needTxt: 'Needs 10 crowns', txt: '"Not that I sell these. Officially."', fx: S => { S.gold -= 10; H.give(S, 'smokebomb'); }, go: 'store_a1' },
+        { t: 'Buy a firepot (12 crowns)', repeat: true, need: S => S.gold >= 12, needTxt: 'Needs 12 crowns', txt: '"Careful. Very careful."', fx: S => { S.gold -= 12; H.give(S, 'firepot'); }, go: 'store_a1' },
         { t: 'Chat with Jorik', once: 'sa_chat', check: ['persuasion', 2],
           ok: { txt: 'After his third "between you and me", he admits he dreams of the south. "Saltmere. Sun on the water. A man could be someone there." He laughs nervously. "Someday."', fx: S => { S.flags.jorik_dream = true; }, xp: 1, go: 'store_a1' },
           fail: { txt: 'He talks a great deal and says absolutely nothing.', go: 'store_a1' } },

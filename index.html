@@ -18,7 +18,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .h1{margin:0;font-family:var(--fell);font-weight:400;line-height:1.05}
 .lab{font-family:var(--sc);font-weight:800;font-size:11px;letter-spacing:0.13em;text-transform:uppercase}
 .ph{display:flex;justify-content:center;align-items:flex-start;text-align:center;background:#22303C;color:#8FA3B0;font-family:var(--body);font-size:13px;line-height:1.35;padding:20px;overflow:hidden}
-.chip{max-width:100%;min-width:0;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-family:var(--sc);font-weight:800;font-size:11px;letter-spacing:0.05em;line-height:1.2;white-space:nowrap}
+.chip{max-width:100%;min-width:0;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:14px;font-family:var(--sc);font-weight:800;font-size:11px;letter-spacing:0.05em;line-height:1.2;white-space:nowrap}
 .parch{position:relative;border-radius:12px;background:#EFE6D2;color:#2B2118;box-shadow:inset 0 0 0 1px rgba(140,105,55,0.35),inset 0 0 40px rgba(150,110,50,0.25),0 10px 24px rgba(0,0,0,0.35);overflow:hidden}
 .parch .pin{position:relative;display:flex;flex-direction:column;gap:10px}
 .prose{font-size:16px;line-height:1.58;color:#2B2118}
@@ -36,7 +36,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .shn{position:relative;font-family:var(--sc);font-weight:800;font-size:14px;color:#FFFFFF;margin-top:-3px}
 .shield[style*="54px"] .shn{font-size:22px}
 .glowbg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(224,160,64,0.14) 0%,rgba(20,26,34,0) 55%);pointer-events:none}
-.chip .ct{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .ct{min-width:0;white-space:normal;overflow-wrap:anywhere}
 .chip svg{flex-shrink:0}
 /* header */
 .gemlv{position:absolute;right:-4px;bottom:-4px;width:21px;height:21px;display:flex;align-items:center;justify-content:center;background:#E0A040;border:2px solid #0E131A;border-radius:5px;transform:rotate(45deg)}
@@ -86,6 +86,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .tile58.empty{background:transparent;border:1.5px dashed #3A4856}
 .tdia{position:absolute;right:5px;top:5px;width:6px;height:6px;transform:rotate(45deg)}
 .tcnt{position:absolute;right:3px;bottom:2px;font-family:var(--sc);font-weight:800;font-size:11px;color:#F3EBDA}
+/* item card under a tapped item */
+.tile58.sel,.tile52.sel{outline:2px solid #F2C46E;outline-offset:2px}
+.itempop{position:absolute;left:0;right:0;z-index:6;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.55))}
+.itemarrow{position:absolute;top:-7px;width:16px;height:16px;transform:rotate(45deg);background:#EFE6D2;z-index:1;border-radius:2px}
 /* title */
 .jslot{width:100%;display:flex;align-items:center;gap:12px;padding:10px 40px 10px 10px;border-radius:12px;background:rgba(14,19,26,0.82);border:1px solid #2A3440;text-align:left;font-family:var(--body)}
 .jslot.first{border-color:#C99A4A;box-shadow:0 0 0 3px rgba(224,160,64,0.2),0 10px 24px rgba(0,0,0,0.5)}

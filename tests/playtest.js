@@ -8,7 +8,22 @@ html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' 
 html = html.replace(/<link[^>]+fonts[^>]*>/g, '');
 const RUNS = +process.argv[2] || 40;
 const errors = [], endings = {}, steps = [], world = { runs: 0, places: {}, days: [], profit: [], deals: 0, jobs: 0, crafts: 0, crew: 0, searches: 0 };
-const WORLD_STEPS = 400;   // clicks spent in the open world after chapter 1
+const WORLD_STEPS = 400;
+// Things that must always hold in the open world. Returns what is wrong, or ''.
+const seen = new Set();
+function broken(w) {
+  const S = w.__ysmund.S, H = w.H; if (!S || !S.world) return '';
+  if (!Number.isInteger(S.gold) || S.gold < 0) return 'gold is ' + S.gold;
+  if (S.hp > H.maxhp(S)) return `health ${S.hp} over max ${H.maxhp(S)}`;
+  if (!(S.time.phase >= 0 && S.time.phase <= 3)) return 'part of the day is ' + S.time.phase;
+  const seats = w.CARAVAN.carts[(S.cart || {}).kind || 'handcart'].seats;
+  if ((S.crew || []).length > seats) return `${S.crew.length} crew on ${seats} seats`;
+  for (const m of S.crew || []) if (!(m.mood >= 0 && m.mood <= 10)) return `${m.name} has mood ${m.mood}`;
+  const slots = Object.values(S.mats || {}).reduce((n, v) => n + Math.ceil(v / w.CRAFT.bag.stack), 0);
+  if (slots > w.CRAFT.bag.slots) return `bag uses ${slots} slots`;
+  for (const k in S.items) if (!(S.items[k] > 0)) return `item ${k} is ${S.items[k]}`;
+  return '';
+}   // clicks spent in the open world after chapter 1
 // Half of the runs start in the open world right away (few random runs reach the end of chapter 1).
 for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
   const worldRun = run >= RUNS;
@@ -67,6 +82,7 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
       const bs = all('#app [data-c]:not([disabled]),#app [data-f]');
       if (!bs.length) { errors.push('No choices at: ' + (q('h1') || {}).textContent); break; }
       rnd(bs).click();
+      if (inWorld) { const bad = broken(w); if (bad && !seen.has(bad)) { seen.add(bad); errors.push(`Rule broken in run ${run} at ${(q('h1') || {}).textContent}: ${bad}`); } }
     }
     if (n >= 3000) errors.push('Endless loop at: ' + (q('h1') || {}).textContent);
   } catch (e) { errors.push(e.stack); }

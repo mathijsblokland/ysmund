@@ -1,0 +1,102 @@
+// Extra checks after reviewing phase C (caravan, crew, search parties, chapter 2).
+// Run: npm test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { game } = require('./game');
+
+function inWorld(gold = 100) {
+  const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.gold = gold; });
+  g.q('#toworld').click(); g.settle();
+  g.w.Math.random = () => 0.99; g.S.pendingCity = false;
+  return g;
+}
+const H = g => g.w.H;
+const caravan = g => { g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); return g.q('main').textContent.replace(/\s+/g, ' '); };
+const toPlace = (g, id) => { g.S.pendingCity = false; g.q('[data-nav=map]').click(); g.q(`[data-sel="place:${id}"]`).click(); g.q('#mapgo').click(); g.settle(); return g; };
+
+test('a save from before the caravan (no crew, the old cart) loads and plays on', () => {
+  const g = inWorld();
+  const old = JSON.parse(JSON.stringify(g.S));
+  delete old.crew; delete old.hires; delete old.notes; delete old.exped; delete old.extraRoutes;
+  old.cart = { kind: 'cart', cap: 12, goods: { furs: 2 } };
+  const g2 = game({ 0: old }); g2.q('[data-load="0"]').click(); g2.settle();
+  assert.deepEqual(g2.errors, []);
+  const t = caravan(g2);
+  assert.match(t, /Mule Cart/); assert.match(t, /2\/12\s*Cargo/, 'the old cart keeps its space');
+  g2.q('[data-nav=story]').click();
+  g2.pick('Go to the Frozen Kettle'); g2.pick('Look for people to hire'); g2.pick('Hire ');
+  assert.equal(g2.S.crew.length, 1); assert.deepEqual(g2.errors, []);
+});
+
+test('two people for hire are two different people: other roles, other mottos', () => {
+  for (let i = 0; i < 10; i++) {
+    const g = inWorld(); g.w.Math.random = Math.random;
+    const [a, b] = H(g).hires(g.S, 'ysmund');
+    assert.notEqual(a.role, b.role); assert.notEqual(a.motto, b.motto);
+  }
+});
+
+test('you cannot part ways with someone who is away on a search party', () => {
+  const g = inWorld(); g.S.flags.spire_done = true; H(g).joinNamed(g.S, 'rurik');
+  H(g).sendParty(g.S, 'grey_tern', ['rurik']);
+  caravan(g); g.q('[data-sel="crew:rurik"]').click();
+  assert.equal(g.q('#cvdismiss'), null);
+});
+
+test('a search party is paid when it leaves, not again on the road', () => {
+  const g = inWorld(100); g.S.flags.spire_done = true; H(g).buyCart(g.S, 'mule_cart');
+  H(g).joinNamed(g.S, 'rurik'); H(g).joinNamed(g.S, 'aslak');
+  H(g).sendParty(g.S, 'grey_tern', ['rurik']);               // Rurik: 2 a day for 2 days
+  assert.equal(g.S.gold, 96);
+  toPlace(g, 'camp');                                         // 1 day: only Aslak (2) is paid
+  assert.equal(g.S.gold, 94);
+});
+
+test('Lies\'s farewell opens a sea route of one day between Ysmund and Saltmere', () => {
+  const g = inWorld(100); H(g).joinNamed(g.S, 'lies');
+  g.S.stats = { tradeProfit: 300 }; H(g).checkGoals(); g.settle();
+  assert.equal((g.S.flags.parted || {}).lies, 'farewell');
+  const day = g.S.time.day; toPlace(g, 'saltmere');
+  assert.equal(g.S.place, 'saltmere'); assert.equal(g.S.time.day, day + 1);
+});
+
+test('chapter 2 survives closing the game half way down', () => {
+  const g = inWorld(); g.S.place = 'greyhold'; g.S.quests.q_hollow = 'active'; g.S.flags.c2_side = 'clan'; g.S.flags.clan = 2;
+  g.at('c2_gallery');
+  const g2 = g.reload();
+  assert.equal(g2.q('h1').textContent, 'The Crystal Gallery');
+  g2.pick('Follow the singing'); assert.equal(g2.q('h1').textContent, 'The Singing Deep');
+  assert.deepEqual(g2.errors, []);
+});
+
+test('every scene in the open world and chapter 2 points only to scenes and fights that exist', () => {
+  const g = inWorld(); const C = g.w.CHAPTERS.world, S = g.S;
+  const bad = [];
+  for (const id in C.scenes) for (const c of C.scenes[id].choices || []) for (const o of [c, c.ok || {}, c.fail || {}]) {
+    if (typeof o.go === 'string' && !o.go.startsWith('@') && !C.scenes[o.go]) bad.push(`${id} → ${o.go}`);
+    if (o.fight && !C.encounters[o.fight]) bad.push(`${id} ⚔ ${o.fight}`);
+  }
+  for (const k in C.encounters) for (const e of C.encounters[k].enemies) if (!g.w.RULES.enemies[e]) bad.push(`enemy ${e}`);
+  assert.deepEqual(bad, []);
+  assert.ok(S);
+});
+
+test('every item, material and enemy the game uses has a name in the language file', () => {
+  const g = inWorld(); const L = g.w.LANG.en, R = g.w.RULES;
+  const missing = [];
+  for (const k in R.items) if (!L.items[k]) missing.push('item ' + k);
+  for (const k in g.w.CRAFT.mats) if (!L.mats[k]) missing.push('mat ' + k);
+  for (const k in R.enemies) if (!L.enemies[k]) missing.push('enemy ' + k);
+  for (const k in g.w.EXPED.sites) if (!L.sites[k]) missing.push('site ' + k);
+  for (const k in g.w.CRAFT.recipes) { const r = g.w.CRAFT.recipes[k]; if (r.makes && !R.items[r.makes]) missing.push('recipe makes ' + r.makes); }
+  assert.deepEqual(missing, []);
+});
+
+test('Hesk tells you about the Hollow once, even if you won her trust later', () => {
+  const g = inWorld(); g.S.place = 'greyhold'; g.S.quests.q_hollow = 'active'; g.S.flags.c2_side = 'guild'; g.S.items.blue_shard = 1;
+  g.S.skills.persuasion = 6; g.nextCards('+2', '+2');
+  g.at('c2_mouth'); g.pick('Ask Hesk what the Hollow really is');
+  assert.ok(g.S.flags.c2_lore);
+  g.pick('Show Hesk the blue shard');
+  assert.ok(!g.choices().some(c => /Ask Hesk what the Hollow/.test(c)));
+});

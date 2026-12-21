@@ -88,7 +88,7 @@ test('memory: Mira greets you differently when you come back', () => {
 test('effects: learning Ember Breath thaws Frostbitten at once', () => {
   const g = game().start({ race: 'drakkin' }).at('town', S => { S.conditions.frostbitten = true; S.talentPts = 3; });
   assert.match(g.q('.hud').textContent, /Frostbitten/);
-  g.q('[data-nav=skills]').click(); g.q('[data-ttab=race]').click();
+  g.q('[data-nav=skills]').click();
   g.q('[data-sel="perk:ember_breath"]').click(); g.q('#learn').click();
   assert.equal(g.S.conditions.frostbitten, undefined);
   assert.doesNotMatch(g.q('.hud').textContent, /Frostbitten/);
@@ -96,7 +96,7 @@ test('effects: learning Ember Breath thaws Frostbitten at once', () => {
 
 test('effects: Frostblood makes a Rimeborn immune to Frostbitten', () => {
   const g = game().start({ race: 'rimeborn' }).at('town', S => { S.talentPts = 3; });
-  g.q('[data-nav=skills]').click(); g.q('[data-ttab=race]').click(); g.q('[data-sel="perk:frostblood"]').click(); g.q('#learn').click();
+  g.q('[data-nav=skills]').click(); g.q('[data-sel="perk:frostblood"]').click(); g.q('#learn').click();
   g.w.H.addCondition(g.S, 'frostbitten');
   assert.equal(g.S.conditions.frostbitten, undefined);
 });

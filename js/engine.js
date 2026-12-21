@@ -581,7 +581,7 @@ function render() {
   const choices = list.map((c, i) => { const { ok, chips } = choiceParts(c); const sk = c.check ? SKILL_STYLE[c.check[0]] : null;
     const badge = ok && isBack(c) ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${i + 1}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
     const lab = c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
-    return `<button class="choice ${ok ? '' : 'locked'}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
+    return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
   $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:294px;overflow:hidden">${slot(sc.art, `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 118 : 88}px`)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
     ${hud('over')}
     <section id="scenebox" style="position:absolute;left:0;right:0;top:260px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
@@ -598,15 +598,26 @@ function render() {
 }
 // When you scroll the story text down, the picture above it shrinks, so the text gets more room.
 // It never shrinks past the top bar. Scrolling back up brings the picture back.
-function shrinkArtOnScroll(scroller, art, box, artH, top) {
+// When you scroll the story text down, the picture above it shrinks, so the text gets more room.
+// It never shrinks past the top bar. Scrolling back up brings the picture back.
+// The text box keeps the same size and only slides (transform). Changing its size while you scroll
+// changed how far you could scroll, which made the page jump back and forth near the bottom.
+function shrinkArtOnScroll(scroller, art, box, artH, top, frame) {
   if (!scroller || !art || !box) return;
+  frame = frame || box;
   const hudEl = document.querySelector('.hud');
-  const minTop = hudEl ? hudEl.offsetHeight + 6 : 130;
+  const minTop = Math.min(top, hudEl ? hudEl.offsetHeight + 6 : 130);
   const most = Math.max(0, top - minTop);
+  frame.style.top = minTop + 'px';
+  // Short texts get just enough room to slide all the way up.
+  const short = most - (scroller.scrollHeight - scroller.clientHeight);
+  if (short > 0) { const sp = document.createElement('div'); sp.setAttribute('aria-hidden', 'true'); sp.style.cssText = `flex-shrink:0;height:${short}px`; scroller.appendChild(sp); }
+  let last = -1;
   const apply = () => {
-    const shift = Math.min(scroller.scrollTop, most);
+    const shift = Math.round(Math.max(0, Math.min(scroller.scrollTop, most)));
+    if (shift === last) return; last = shift;
     art.style.height = (artH - shift) + 'px';
-    box.style.top = (top - shift) + 'px';
+    box.style.transform = `translateY(${most - shift}px)`;
     const ph = art.querySelector('.ph'); if (ph) ph.style.opacity = String(Math.max(0, 1 - shift / (most || 1) * 1.4));
   };
   scroller.addEventListener('scroll', apply, { passive: true });
@@ -627,7 +638,7 @@ function renderEvent(sc, kind) {
   const list = visibleChoices(sc); const letters = 'ABCDE';
   const title = sc.title.replace(/^(City|Road) Event: /, '');
   const opts = list.map((c, i) => { const { ok, chips } = choiceParts(c);
-    return `<button class="evopt" data-c="${i}" ${ok ? '' : 'disabled'} style="${ok ? '' : 'opacity:0.62;border-style:dashed'}"><span class="evl">${letters[i]}</span><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
+    return `<button class="evopt ${chips ? '' : 'plain'}" data-c="${i}" ${ok ? '' : 'disabled'} style="${ok ? '' : 'opacity:0.62;border-style:dashed'}"><span class="evl">${letters[i]}</span><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:10px;overflow-y:auto">
     <div style="position:relative;border-radius:18px;padding:10px;background:${P.frame};box-shadow:0 20px 40px rgba(0,0,0,0.6),inset 0 0 0 1px rgba(255,255,255,0.15);flex-shrink:0">
       <div style="position:relative;border-radius:12px;overflow:hidden;background:#EFE6D2;box-shadow:inset 0 0 0 2px ${P.c},inset 0 0 0 5px #EFE6D2,inset 0 0 0 6px ${P.c}">${grain(0.42)}
@@ -647,16 +658,17 @@ function renderInter(next) {
   const chipsHtml = ch.map(([t, s]) => chip(s, t === 'bad' ? 'bad' : 'good')).join('');
   $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:324px;overflow:hidden">${slot(sc.art, `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 128 : 98}px`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,34,0) 40%,#141A22 100%)"></div></div>
     ${hud('over')}
-    <div id="outbox" style="position:absolute;left:16px;right:16px;top:214px;bottom:100px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px">
+    <div id="outclip" style="position:absolute;left:16px;right:16px;top:214px;bottom:100px;overflow:hidden">
+    <div id="outbox" style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px">
       ${lc ? `<div style="align-self:center;position:relative;z-index:2;margin-bottom:-34px;flex-shrink:0">${sealOk(lc.ok)}</div>` : ''}
       ${parchment(`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:${lc ? 26 : 4}px;text-align:center">${lc ? `<span class="lab" style="color:${lc.ok ? '#2E6566' : '#8E3524'}">${esc(sname(lc.skill))} ${ui('test')} · ${lc.ok ? ui('success').toLowerCase() : ui('failure').toLowerCase()}</span>` : ''}<h1 class="h1" style="font-size:28px;color:#231A12">${esc(title)}</h1>${divider(150, '#B08A4E')}</div>
         <div class="prose out"><p>${S.inter}</p></div>
         ${ch.length ? `<div style="height:1px;background:#D9C9A3;margin:4px 0"></div><span class="lab" style="color:#8A5A1A">${ui('whatChanged')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chipsHtml}</div>` : ''}`, 'padding:14px 18px 18px;flex-shrink:0')}
-    </div>
-    <div style="position:absolute;left:16px;right:16px;bottom:100px">${goldBtn(ui('continueBtn'), 'cont')}</div>${nav()}`);
+    </div></div>
+    <div style="position:absolute;left:16px;right:16px;bottom:100px;z-index:3">${goldBtn(ui('continueBtn'), 'cont')}</div>${nav()}`);
   $('#cont').onclick = () => { RESUME = null; S.inter = null; S.lastCheck = null; levelGate(next); };
   bindChrome();
-  shrinkArtOnScroll($('#outbox'), $('#outart'), $('#outbox'), 324, 214);
+  shrinkArtOnScroll($('#outbox'), $('#outart'), $('#outbox'), 324, 214, $('#outclip'));
 }
 function renderFight() {
   SCREEN = 'fight:' + S.fight.key;
@@ -850,41 +862,36 @@ function questCard(id, q, isDone) {
 }
 
 // ---------- skill tree ----------
-let treeTab = null;
+// One page: the three class branches side by side (level 1 at the top), your folk's branch
+// below them and your origin skill underneath. Tap a skill for its tooltip.
 function treeView() {
   VIEW = 'skills';
+  SCREEN = 'skills';
   const cls = R.classes[S.cls];
-  const tabList = [...cls.branches.map(b => [b, L().branches[b], ui('branch'), '#E0A040']), ['race', L().races[S.race].name.replace(' (Northfolk)', ''), ui('race2'), '#5E9A9B']];
-  if (!tabList.some(t => t[0] === treeTab)) treeTab = tabList[0][0];
-  SCREEN = 'skills:' + treeTab;
-  const tint = treeTab === 'race' ? '#5E9A9B' : '#E0A040';
-  const tabHtml = `<div role="tablist" class="tabs">${tabList.map(([id, label, kind, c]) => { const on = id === treeTab;
-    return `<button role="tab" aria-selected="${on}" data-ttab="${id}" class="ttab" style="${on ? `background:#22303C;color:#F3EBDA;box-shadow:inset 0 0 0 1px ${c},0 0 14px ${c}40` : ''}"><span class="lab" style="font-size:9.5px;color:${on ? c : '#7D8C97'}">${kind}</span><span style="font-family:var(--fell);font-size:15px;line-height:1.1">${esc(label)}</span></button>`; }).join('')}</div>`;
   const status = id => S.perks.includes(id) ? 'own' : canLearn(S, id).ok ? 'can' : 'lock';
-  const node = (id, big) => { const st = status(id), sel = SEL === 'perk:' + id, size = big ? 52 : 46;
-    const ring = st === 'own' ? `background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,${tint} 70%);border:2px solid #C99A4A;box-shadow:0 0 0 3px #141A22,0 0 14px ${tint}80` : st === 'can' ? `background:#18212A;border:2px solid ${tint};box-shadow:0 0 0 3px #141A22,0 0 18px 2px ${tint}90` : 'background:#141A22;border:1.5px dashed #3A4856';
-    return `<button class="tnode" data-sel="perk:${id}" aria-expanded="${sel}" aria-label="${esc(pname(id))}, ${st === 'own' ? ui('learned') : st === 'can' ? ui('canLearn') : ui('lockedW')}"><span class="orb" style="width:${size}px;height:${size}px;${ring}${sel ? ';outline:2px solid #F3EBDA;outline-offset:4px' : ''}">${ico(st === 'lock' ? 'lock' : perkIcon(id), 20, st === 'own' ? '#141A22' : st === 'can' ? '#F3EBDA' : '#5B6E7C', 1.7)}</span><span class="tlabel" style="color:${st === 'lock' ? '#8FA3B0' : '#E7ECEF'}">${esc(pname(id))}</span></button>`; };
-  let tree;
-  if (treeTab === 'race') {
-    const rb = R.races[S.race].branch;
-    tree = `<div class="treebox"><div style="display:flex;justify-content:space-between"><span class="lab" style="font-size:11px;letter-spacing:0;color:#8FA3B0">${ui('lv')} 1</span><span class="lab" style="font-size:11px;letter-spacing:0;color:#8FA3B0">${ui('anyOrder')}</span></div>
-      <div style="display:flex;justify-content:space-around;align-items:flex-start;padding:10px 0 4px">${rb.map(id => node(id)).join('')}</div></div>`;
-  } else {
-    const list = R.branches[treeTab];
-    tree = `<div class="treebox">${list.map((id, i) => { const t = R.tiers[i + 1]; const lit = i > 0 && S.perks.includes(list[i - 1]);
-      return `${i ? `<span class="tline" style="${lit ? `border-left:3px solid ${tint}` : 'border-left:2px dashed #3A4856'}"></span>` : ''}<div class="trow"><span class="tlv">${ui('lv')} ${t.level}</span>${node(id, i === list.length - 1)}<span class="tcost">${t.cost} ${t.cost === 1 ? ui('ptShort') : ui('ptsShort')}</span></div>`; }).join('')}</div>`;
-  }
+  const node = (id, size, tint) => { const st = status(id), sel = SEL === 'perk:' + id;
+    const ring = st === 'own' ? `background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,${tint} 70%);border:2px solid #C99A4A;box-shadow:0 0 0 3px #141A22,0 0 14px ${tint}80` : st === 'can' ? `background:#18212A;border:2px solid ${tint};box-shadow:0 0 0 3px #141A22,0 0 16px 2px ${tint}90` : 'background:#141A22;border:1.5px dashed #3A4856';
+    return `<button class="node" data-sel="perk:${id}" aria-expanded="${sel}" aria-label="${esc(pname(id))}, ${st === 'own' ? ui('learned') : st === 'can' ? ui('canLearn') : ui('lockedW')}"><span class="orb" style="width:${size}px;height:${size}px;${ring}${sel ? ';outline:2px solid #F3EBDA;outline-offset:3px' : ''}">${ico(st === 'lock' ? 'lock' : perkIcon(id), size === 40 ? 18 : 17, st === 'own' ? '#141A22' : st === 'can' ? '#F3EBDA' : '#5B6E7C', 1.7)}</span><span style="font-family:var(--sc);font-weight:700;font-size:${size === 40 ? 11.5 : 11}px;line-height:1.1;color:${st === 'lock' ? '#8FA3B0' : '#E7ECEF'};text-align:center">${esc(pname(id))}</span></button>`; };
+  const col = b => `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center"><div style="display:flex;flex-direction:column;align-items:center;gap:1px;margin-bottom:8px"><span class="lab" style="font-size:9px;color:#7D8C97">${ui('branch')}</span><span style="font-family:var(--fell);font-size:17px;color:#F3EBDA">${esc(L().branches[b])}</span></div>${R.branches[b].map((id, i) => (i ? `<span style="width:0;height:9px;${S.perks.includes(R.branches[b][i - 1]) ? 'border-left:3px solid #E0A040' : 'border-left:2px dashed #3A4856'}"></span>` : '') + node(id, 40, '#E0A040')).join('')}</div>`;
+  const levels = `<div id="tlevels" style="position:relative;flex-shrink:0;width:30px">${[1, 2, 3, 4].map(t => `<span class="lab" data-tier="${t}" style="position:absolute;left:0;top:${30 + (t - 1) * 67}px;font-size:10px;letter-spacing:0;color:#7D8C97">${ui('lv')} ${R.tiers[t].level}</span>`).join('')}</div>`;
+  const rb = R.races[S.race].branch; const owned = rb.filter(id => S.perks.includes(id)).length;
+  const race = rb.map((id, i) => (i ? `<span style="flex-grow:1;height:0;margin-top:18px;${S.perks.includes(rb[i - 1]) && S.perks.includes(id) ? 'border-top:3px solid #5E9A9B' : 'border-top:2px dashed #3A4856'}"></span>` : '') + `<div style="width:78px;display:flex;justify-content:center">${node(id, 38, '#5E9A9B')}</div>`).join('');
   let tip = '';
   if (SEL && SEL.startsWith('perk:')) { const id = SEL.slice(5), st = status(id), c = canLearn(S, id), src = perkSource(S, id);
     const pill = { own: [ui('learned'), '#2E6566'], can: [ui('canLearn'), '#8A5A1A'], lock: [ui('lockedW'), '#5A4F45'] }[st];
-    const cost = src ? perkCost(src) : 1;
-    tip = tipCard(`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${tipLab(esc(ui('type_' + ((R.perks[id] || {}).type || 'passive'))))}<span style="font-family:var(--sc);font-weight:800;font-size:11px;letter-spacing:0.08em;color:#FFFFFF;background:${pill[1]};padding:2px 8px;border-radius:4px">${pill[0]}</span></div>${tipName(esc(pname(id)))}${tipText(esc(pdesc(id)))}${st === 'can' ? `<div style="margin-top:4px"><button class="btn-dark" id="learn">${ui(cost === 1 ? 'learnCost' : 'learnCosts', { n: cost })}</button></div>` : st === 'lock' ? `<span style="font-family:var(--sc);font-weight:800;font-size:12px;color:#8E3524">${esc(c.why)}</span>` : ''}`, pname(id)); }
-  const originId = R.backgrounds[S.bg].perk;
-  const origin = `<div style="position:relative"><button class="originrow" data-sel="origin:${originId}" aria-expanded="${SEL === 'origin:' + originId}"><span class="orb" style="width:34px;height:34px;background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,#8C7BB8 70%);border:2px solid #C99A4A">${ico('map', 16, '#141A22', 1.7)}</span><span style="display:flex;flex-direction:column;align-items:flex-start"><span class="lab" style="font-size:9.5px;color:#B9A6D6">${ui('origin')} · ${esc(L().backgrounds[S.bg].name)}</span><span style="font-family:var(--fell);font-size:16px;color:#F3EBDA">${esc(pname(originId))}</span></span><span style="margin-left:auto">${ico('info', 18, '#7D8C97')}</span></button>${SEL === 'origin:' + originId ? tipCard(`${tipLab(ui('originSkillOf', { b: L().backgrounds[S.bg].name }), '#5A4A8A')}${tipName(esc(pname(originId)))}${tipText(esc(pdesc(originId)))}`, pname(originId)) : ''}</div>`;
+    const cost = src ? perkCost(src) : 1; const [where] = perkWhere(id);
+    tip = tipCard(`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${tipLab(esc(where + (src && src.kind === 'class' ? ` · ${ui('lv')} ${R.tiers[src.tier].level}` : '')))}<span style="font-family:var(--sc);font-weight:800;font-size:11px;letter-spacing:0.08em;color:#FFFFFF;background:${pill[1]};padding:2px 8px;border-radius:4px">${pill[0]}</span></div>${tipName(esc(pname(id)))}${tipText(esc(pdesc(id)))}${tipText(`<i>${esc(ui('type_' + ((R.perks[id] || {}).type || 'passive')))}</i>`)}${st === 'can' ? `<div style="margin-top:4px"><button class="btn-dark" id="learn">${ui(cost === 1 ? 'learnCost' : 'learnCosts', { n: cost })}</button></div>` : st === 'lock' ? `<span style="font-family:var(--sc);font-weight:800;font-size:12px;color:#8E3524">${esc(c.why)}</span>` : ''}`, pname(id)); }
+  const originId = R.backgrounds[S.bg].perk, oSel = SEL === 'origin:' + originId;
+  const origin = `<div style="position:relative"><button class="originrow" data-sel="origin:${originId}" aria-expanded="${oSel}"><span class="orb" style="width:34px;height:34px;background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,#8C7BB8 70%);border:2px solid #C99A4A">${ico('map', 16, '#141A22', 1.7)}</span><span style="display:flex;flex-direction:column;align-items:flex-start"><span class="lab" style="font-size:9.5px;color:#B9A6D6">${ui('origin')} · ${esc(L().backgrounds[S.bg].name)}</span><span style="font-family:var(--fell);font-size:16px;color:#F3EBDA">${esc(pname(originId))}</span></span><span style="margin-left:auto">${ico('info', 18, '#7D8C97')}</span></button>${oSel ? tipCard(`${tipLab(ui('originSkillOf', { b: L().backgrounds[S.bg].name }), '#5A4A8A')}${tipName(esc(pname(originId)))}${tipText(esc(pdesc(originId)))}`, pname(originId)) : ''}</div>`;
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">
-    <div style="display:flex;align-items:center;justify-content:space-between"><h1 class="h1" style="font-size:28px;color:#F3EBDA">${ui('skills2')}</h1><span class="ptspill"><span style="width:8px;height:8px;transform:rotate(45deg);background:#E0A040;box-shadow:0 0 8px #E0A040"></span>${S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: S.talentPts })}</span></div>
-    ${tabHtml}<div style="position:relative">${tree}${tip}</div>${origin}</main>${nav()}`);
-  document.querySelectorAll('[data-ttab]').forEach(b => b.onclick = () => { treeTab = b.dataset.ttab; SEL = null; treeView(); });
+    <div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="color:#C9A56A">${ui('classTree')}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${esc(L().classes[S.cls].name)}</h1></div><span class="ptspill"><span style="width:8px;height:8px;transform:rotate(45deg);background:#E0A040;box-shadow:0 0 8px #E0A040"></span>${S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: S.talentPts })}</span></div>
+    <div style="position:relative;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:2px;padding:12px 6px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440">${levels}${cls.branches.map(col).join('')}</div>
+      <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between"><span class="lab" style="color:#A9D6D2">${ui('racialBranch')} · ${esc(L().races[S.race].name.replace(' (Northfolk)', ''))}</span><span class="lab" style="font-size:10px;color:#7D8C97">${ui('ofN', { a: owned, b: rb.length })}</span></div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:10px 8px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440">${race}</div></div>${tip}</div>
+    ${origin}</main>${nav()}`);
+  // Put each level label level with the skills of that level.
+  const lv = $('#tlevels'); if (lv) { const box = lv.getBoundingClientRect(); R.branches[cls.branches[0]].forEach((id, i) => { const orb = document.querySelector(`[data-sel="perk:${id}"] .orb`), lab = lv.querySelector(`[data-tier="${i + 1}"]`); if (orb && lab && orb.offsetHeight) { const o = orb.getBoundingClientRect(); lab.style.top = (o.top - box.top + o.height / 2 - lab.offsetHeight / 2) + 'px'; } }); }
   const l = $('#learn'); if (l) l.onclick = () => { learn(S, SEL.slice(5)); treeView(); };
   bindSel(treeView); bindChrome();
 }

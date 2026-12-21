@@ -109,13 +109,24 @@ test('tooltips: abilities, skills, the origin skill and fate cards open a card u
   assert.match(g.q('#pop').textContent, /fails/);
 });
 
-test('skill tree: one tab per branch plus your folk, nodes top to bottom by level', () => {
-  const g = game().start({ cls: 'mage', race: 'frogfolk' });
+test('skill tree: one page with the three branches side by side, your folk below and your origin', () => {
+  const g = game().start({ cls: 'mage', race: 'frogfolk', bg: 'acolyte' });
   g.q('[data-nav=skills]').click();
-  assert.deepEqual(g.all('[data-ttab]').map(b => b.dataset.ttab), ['flame', 'frost', 'runelore', 'race']);
-  assert.deepEqual(g.all('.tlv').map(e => e.textContent), ['Lv 1', 'Lv 5', 'Lv 12', 'Lv 18']);
-  g.q('[data-ttab=race]').click();
-  assert.ok(g.q('[data-sel="perk:long_leap"]'));
+  assert.equal(g.q('[data-ttab]'), null, 'no tabs');
+  const t = g.q('.main').textContent;
+  for (const b of ['Flame', 'Frost', 'Runelore']) assert.match(t, new RegExp(b));
+  for (const id of ['firebolt', 'frostbind', 'rune_sight', 'long_leap', 'bog_remedy']) assert.ok(g.q(`[data-sel="perk:${id}"]`), id);
+  assert.ok(g.q('[data-sel^="origin:"]'));
+  g.q('[data-sel="perk:firebolt"]').click(); g.q('#learn').click();
+  assert.ok(g.S.perks.includes('firebolt'));
+});
+
+test('choices: a choice without a label or chips has its text centred next to the shield', () => {
+  const g = game().start().at('town');
+  const plain = g.all('#app .choice').find(b => b.textContent.includes('Go to the Watchtower'));
+  assert.ok(plain.classList.contains('plain'));
+  const withChip = g.all('#app .choice').find(b => b.textContent.includes('Walk the Icewood road'));
+  assert.ok(!withChip.classList.contains('plain'));
 });
 
 test('skill colours: the test chip has the colour of its skill shield', () => {
@@ -141,9 +152,11 @@ test('scene: the picture shrinks when you scroll the story text, and comes back'
   const sc = g.q('#scroll'), art = g.q('#sceneart'), box = g.q('#scenebox');
   Object.defineProperty(sc, 'scrollTop', { configurable: true, writable: true, value: 120 });
   sc.dispatchEvent(new g.w.Event('scroll'));
-  assert.equal(art.style.height, '174px'); assert.equal(box.style.top, '140px');
+  assert.equal(art.style.height, '174px');
+  assert.equal(box.style.top, '6px', 'the box itself never changes size or place');
+  assert.equal(box.style.transform, `translateY(${254 - 120}px)`);
   sc.scrollTop = 0; sc.dispatchEvent(new g.w.Event('scroll'));
-  assert.equal(art.style.height, '294px'); assert.equal(box.style.top, '260px');
+  assert.equal(art.style.height, '294px'); assert.equal(box.style.transform, 'translateY(254px)');
 });
 
 test('top bar: no fixed 50px gap above it, only the device safe area plus a small margin', () => {

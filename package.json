@@ -1,0 +1,12 @@
+{
+  "name": "ysmund",
+  "private": true,
+  "description": "Ysmund: The Dark Beacon, a story-driven fantasy game",
+  "scripts": {
+    "check": "for f in js/*.js data/*.js; do node --check $f || exit 1; done",
+    "playtest": "node tests/playtest.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

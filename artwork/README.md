@@ -20,6 +20,34 @@ De repository is openbaar. De bibliotheek staat los van de game. Pages publiceer
 
 Alleen als een voorbeeld openbaar gedeeld mag worden, kun je in een PR `artwork/previews/<id>.webp` toevoegen bij **Gemaakt** of **Goedgekeurd**. De bibliotheek toont dit als voorbeeld. De game gebruikt het niet. Zodra de spelversie gekoppeld is, krijgt die voorrang. Verwijder dan de oude preview uit de werkmap. Een bestand dat al op GitHub heeft gestaan, blijft zichtbaar in de geschiedenis.
 
+## Met één klik naar een pull request
+
+Heb je één of meer beelden goedgekeurd, dan kan het script `beelden-naar-pr` stap 4 voor je doen.
+
+**Eenmalig in de projectmap:**
+
+1. Installeer [Node.js](https://nodejs.org) en [GitHub CLI](https://cli.github.com).
+2. Log in met `gh auth login`.
+3. Draai `npm install`. Daarmee komt ook *sharp* binnen, dat de WebP-bestanden maakt.
+
+**Daarna, per keer:**
+
+1. Zet de goedgekeurde PNG-originelen in `artwork/inbox/`, met precies de naam uit de productielijst. Die map blijft buiten git.
+2. Start het script. Op een Mac dubbelklik je `artwork/beelden-naar-pr.command`. Op Windows dubbelklik je `artwork/beelden-naar-pr.bat`. In de terminal gebruik je `npm run beelden`.
+3. Het script doet dan het volgende:
+   - Het haalt de nieuwste `develop` op en maakt een branch `art/…`.
+   - Het controleert naam en verhouding van elk beeld.
+   - Het verkleint te grote beelden tot de aanbevolen maat.
+   - Het maakt WebP-bestanden. Verliesvrij is de standaard. Kwaliteit 90 wordt gekozen als die minstens 30% kleiner is, en PNG als die het kleinst is.
+   - Het koppelt de beelden in `data/images.js`, zet de status op *In de game* en draait `sync.mjs` en de tests.
+   - Het commit, pusht en opent een PR naar `develop` met een tabel van de beelden.
+   - Het zet je terug op je eigen branch.
+4. Verwerkte originelen gaan naar `artwork/inbox/verwerkt/`.
+
+Gaat er iets mis voor de commit, dan zet het script alles terug en blijft de inbox staan. Zonder GitHub CLI wordt de branch wel gepusht. Het script toont dan de link om de PR zelf te openen.
+
+Wil je eerst kijken zonder iets te veranderen? Met `npm run beelden:proef` komen de omgezette bestanden in `artwork/inbox/proef/`.
+
 ## PNG en WebP
 
 Begin met een transparante PNG als origineel. Probeer voor de game eerst verliesvrije WebP. Vergelijk bij grote landschappen eventueel ook WebP met kwaliteit 90 en verliesvrije alpha. Vergelijk bij dezelfde afmetingen op lichte en donkere ondergrond, op ware grootte en in de app. Controleer sneeuw, fijne haren, mist en pigmentkorrel. Kies de kleinste versie die de illustratie goed weergeeft. Houd PNG aan als die kleiner is of de gewenste weergave beter bewaart.

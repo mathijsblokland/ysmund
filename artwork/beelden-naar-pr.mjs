@@ -1,0 +1,202 @@
+// Goedgekeurde illustraties van artwork/inbox naar een pull request naar develop.
+//
+//   node artwork/beelden-naar-pr.mjs              alles: omzetten, koppelen, branch, commit, push, PR
+//   node artwork/beelden-naar-pr.mjs --proef      alleen omzetten naar artwork/inbox/proef/ om te bekijken
+//   node artwork/beelden-naar-pr.mjs --zonder-git omzetten en koppelen in de huidige map, zonder git
+//
+// Nodig: Node.js, git en `npm install` in de projectmap (voor sharp). Voor de PR zelf: GitHub CLI (`gh auth login`).
+// Zonder gh pusht het script de branch en toont het de link om de PR te openen.
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync, existsSync, statSync } from 'node:fs';
+import { join, dirname, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const at = (...p) => join(ROOT, ...p);
+const INBOX = at('artwork', 'inbox');
+const args = new Set(process.argv.slice(2));
+const PROEF = args.has('--proef');
+const NO_GIT = args.has('--zonder-git') || PROEF;
+const BASE = 'develop';
+const DONE = 'In de game';
+const MAX = { '16:9': [1920, 1080], '3:4': [1200, 1600], '1:1': [1024, 1024], '4:3': [1600, 1200], '9:16': [1080, 1920] };
+
+const WHERE = { Vijand: 'gevechten met deze vijand', Voorwerp: 'Hero → Pack', Grondstof: 'Hero → Pack', Volk: 'held maken, Hero', Klasse: 'held maken, Skills', Achtergrond: 'held maken', Speelkaart: 'Fate Deck', Titelbeeld: 'titelscherm', Intro: 'het intro na een nieuwe journal', Wereldkaart: 'Map' };
+const say = (...a) => console.log(...a);
+let rollback = () => {};
+const fail = (msg) => { rollback(); console.error('\n✗ ' + msg); process.exit(1); };
+const run = (cmd, a, opts = {}) => execFileSync(cmd, a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
+const has = (cmd) => { try { run(cmd, ['--version']); return true; } catch { return false; } };
+const kb = (n) => (n < 1024 * 1024 ? (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
+
+// ---------- 1. wat ligt er klaar ----------
+mkdirSync(INBOX, { recursive: true });
+const pngs = readdirSync(INBOX).filter((f) => /\.png$/i.test(f) && statSync(join(INBOX, f)).isFile());
+if (!pngs.length) {
+  say('Geen PNG-bestanden in artwork/inbox/. Zet daar de goedgekeurde originelen met de naam uit de productielijst, bijvoorbeeld scene_greyhold.png.');
+  process.exit(0);
+}
+
+let sharp;
+try { sharp = (await import('sharp')).default; } catch { fail('sharp ontbreekt. Draai eenmalig `npm install` in de projectmap.'); }
+
+// ---------- 2. git voorbereiden: nieuwe branch vanaf de nieuwste develop ----------
+let startBranch, branch, gh = false;
+if (!NO_GIT) {
+  if (!has('git')) fail('git is niet gevonden.');
+  const dirty = run('git', ['status', '--porcelain']);
+  if (dirty) fail('Er staan nog niet-opgeslagen wijzigingen in de projectmap. Commit of bewaar die eerst:\n' + dirty);
+  startBranch = run('git', ['rev-parse', '--abbrev-ref', 'HEAD']);
+  say('Nieuwste ' + BASE + ' ophalen…');
+  run('git', ['fetch', 'origin', BASE]);
+  const ids = pngs.map((f) => basename(f, '.png').toLowerCase());
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+  branch = 'art/' + ids[0].replace(/_/g, '-') + (ids.length > 1 ? '-en-' + (ids.length - 1) + '-meer' : '') + '-' + stamp;
+  run('git', ['switch', '-c', branch, 'origin/' + BASE]);
+  // Mislukt er iets voor de commit, dan gaat alles terug zoals het was. De inbox blijft staan.
+  rollback = () => {
+    try { run('git', ['reset', '--hard']); run('git', ['clean', '-fdq', 'images']); run('git', ['switch', startBranch]); run('git', ['branch', '-D', branch]); console.error('Alles is teruggezet. Je staat weer op ' + startBranch + '.'); } catch {}
+    rollback = () => {};
+  };
+  gh = has('gh');
+}
+
+// ---------- 3. productielijst lezen ----------
+const listFile = at('artwork', 'beeldproductie.md');
+const lines = readFileSync(listFile, 'utf8').replace(/\r\n/g, '\n').split('\n');
+const list = {};
+lines.forEach((line, index) => {
+  if (!/^\| \d+ \| P\d+ \|/.test(line)) return;
+  const [nr, prio, file, kind, ratio, state] = line.split('|').slice(1, -1).map((s) => s.trim());
+  list[file.replace(/`/g, '').replace(/\.png$/, '')] = { nr, prio, kind, ratio, state, index };
+});
+
+// ---------- 4. omzetten ----------
+const outDir = PROEF ? join(INBOX, 'proef') : at('images');
+mkdirSync(outDir, { recursive: true });
+const done = [], skipped = [];
+for (const f of pngs) {
+  const id = basename(f, '.png').toLowerCase();
+  const row = list[id];
+  if (!row) { skipped.push([f, 'staat niet in de productielijst']); continue; }
+  const src = join(INBOX, f);
+  const meta = await sharp(src).metadata();
+  const [a, b] = row.ratio.split(':').map(Number);
+  const off = Math.abs(meta.width / meta.height - a / b) / (a / b);
+  if (off > 0.02) { skipped.push([f, `is ${meta.width} × ${meta.height}, de lijst vraagt ${row.ratio}. Voeg transparante ruimte toe, niet uitrekken.`]); continue; }
+  const warn = [];
+  if (!meta.hasAlpha) warn.push('geen transparantie');
+  const [mw, mh] = MAX[row.ratio] || [meta.width, meta.height];
+  const resize = meta.width > mw ? { width: mw, height: mh, fit: 'fill' } : null;
+  const base = () => (resize ? sharp(src).resize(resize) : sharp(src));
+  const lossless = await base().webp({ lossless: true, effort: 6 }).toBuffer();
+  const lossy = await base().webp({ quality: 90, alphaQuality: 100, effort: 6 }).toBuffer();
+  const png = await base().png({ compressionLevel: 9 }).toBuffer();
+  // Verliesvrij tenzij kwaliteit 90 minstens 30% kleiner is (README: kleinste versie die het beeld goed houdt).
+  let pick = lossy.length < lossless.length * 0.7 ? ['webp', lossy, 'WebP kwaliteit 90'] : ['webp', lossless, 'WebP verliesvrij'];
+  if (png.length < pick[1].length) pick = ['png', png, 'PNG (kleiner dan WebP)'];
+  const out = id + '.' + pick[0];
+  writeFileSync(join(outDir, out), pick[1]);
+  const w = resize ? mw : meta.width, h = resize ? mh : meta.height;
+  done.push({ id, row, out, w, h, size: pick[1].length, orig: statSync(src).size, how: pick[2], warn, src: f });
+  say(`✓ ${out.padEnd(32)} ${w} × ${h}  ${kb(statSync(src).size)} → ${kb(pick[1].length)}  (${pick[2]})${warn.length ? '  ⚠ ' + warn.join(', ') : ''}`);
+}
+for (const [f, why] of skipped) say(`– ${f} overgeslagen: ${why}`);
+if (!done.length) {
+  fail('Geen enkel beeld kon worden verwerkt.');
+}
+if (PROEF) { say(`\nProefversies staan in artwork/inbox/proef/. Er is niets gekoppeld of gecommit.`); process.exit(0); }
+
+// ---------- 5. koppelen in de game en status bijwerken ----------
+const imgFile = at('data', 'images.js');
+let js = readFileSync(imgFile, 'utf8');
+const block = /window\.IMAGES = \{\n([\s\S]*?)\};/;
+if (!block.test(js)) fail('window.IMAGES niet gevonden in data/images.js');
+js = js.replace(block, (_, body) => {
+  const keep = body.split('\n').filter((l) => l.trim() && !done.some((d) => new RegExp('^\\s*' + d.id + ':').test(l)));
+  const add = done.map((d) => `  ${d.id}: 'images/${d.out}',`);
+  return 'window.IMAGES = {\n' + [...keep, ...add].sort().join('\n') + '\n};';
+});
+writeFileSync(imgFile, js);
+for (const d of done) lines[d.row.index] = lines[d.row.index].replace('| ' + d.row.state + ' |', '| ' + DONE + ' |');
+writeFileSync(listFile, lines.join('\n'));
+run(process.execPath, ['artwork/sync.mjs']);
+run(process.execPath, ['artwork/sync.mjs', '--check']);
+
+// Waar wordt elk beeld gebruikt? (voor de testinstructies)
+const dataFiles = readdirSync(at('data')).filter((f) => f.endsWith('.js') && f !== 'images.js');
+for (const d of done) {
+  d.used = [];
+  for (const f of dataFiles) {
+    const src = readFileSync(at('data', f), 'utf8');
+    for (const m of src.matchAll(new RegExp("(\\w+): \\{[^\\n]*?'" + d.id + "'", 'g'))) d.used.push(m[1]);
+  }
+}
+
+// ---------- 6. controleren ----------
+const checks = [];
+for (const dir of ['js', 'data']) for (const f of readdirSync(at(dir)).filter((x) => x.endsWith('.js'))) run(process.execPath, ['--check', join(dir, f)]);
+checks.push('- [x] Alle JS-bestanden zijn geldig');
+checks.push('- [x] `node artwork/sync.mjs --check`');
+if (existsSync(at('node_modules', 'jsdom'))) {
+  try { const out = run(process.execPath, ['--test', ...readdirSync(at('tests')).filter((x) => x.endsWith('.test.js')).map((x) => join('tests', x))]); const p = out.match(/# pass (\d+)/); checks.push(`- [x] \`npm test\`: ${p ? p[1] : 'alle'} tests geslaagd`); }
+  catch (e) { say(e.stdout || e.message); fail('De tests falen. Er is niets gecommit.'); }
+}
+say('✓ Controles geslaagd');
+
+// Originelen uit de inbox halen, zodat ze de volgende keer niet opnieuw meegaan.
+const archive = join(INBOX, 'verwerkt');
+mkdirSync(archive, { recursive: true });
+for (const d of done) renameSync(join(INBOX, d.src), join(archive, d.src));
+
+if (NO_GIT) { say('\nKlaar zonder git: images/, data/images.js en de productielijst zijn bijgewerkt.'); process.exit(0); }
+
+// ---------- 7. commit, push en pull request ----------
+const names = done.map((d) => d.id);
+const title = 'Beelden: ' + (names.length <= 3 ? names.join(', ') : names.slice(0, 2).join(', ') + ' en ' + (names.length - 2) + ' andere');
+run('git', ['add', 'images', 'data/images.js', 'artwork/beeldproductie.md', 'artwork/promptboek.html']);
+run('git', ['commit', '-m', title + '\n\n' + done.map((d) => `- ${d.out} (${d.row.nr}, ${d.row.kind}, ${d.w} × ${d.h}, ${kb(d.size)})`).join('\n')]);
+say('Pushen naar GitHub…');
+rollback = () => {};
+run('git', ['push', '-u', 'origin', branch]);
+
+const body = `## Wat verandert er?
+${done.length === 1 ? 'Eén goedgekeurde illustratie gaat' : done.length + ' goedgekeurde illustraties gaan'} de game in. De originelen zijn omgezet met \`artwork/beelden-naar-pr.mjs\`, gekoppeld in \`data/images.js\` en staan in de productielijst op *${DONE}*.
+
+## Soort wijziging
+- [x] Afbeeldingen (\`data/images.js\`)
+
+## Beelden
+| Nr. | Bestand | Soort | Formaat | Origineel → game | Gebruikt in |
+| ---: | --- | --- | --- | --- | --- |
+${done.map((d) => `| ${d.row.nr} | \`images/${d.out}\` | ${d.row.kind} | ${d.w} × ${d.h} | ${kb(d.orig)} → ${kb(d.size)} (${d.how}) | ${d.used.length ? [...new Set(d.used)].map((u) => '`' + u + '`').join(', ') : (WHERE[d.row.kind] || 'nog geen vaste plek')} |`).join('\n')}
+${done.some((d) => d.warn.length) ? '\n**Let op:** ' + done.filter((d) => d.warn.length).map((d) => `\`${d.out}\`: ${d.warn.join(', ')}`).join('; ') + '.\n' : ''}
+## Waar test ik dit?
+1. Open de testversie van deze branch lokaal (\`index.html\`) of na de merge op https://mathijsblokland.github.io/ysmund/develop/.
+2. Ga naar de scènes uit de kolom *Gebruikt in* en bekijk het beeld op telefoonformaat (±390 px breed).
+3. **Verwacht:** het beeld vervangt het tekstvak, de uitsnede houdt het belangrijkste in beeld en de randen lopen netjes uit in de achtergrond.
+
+## Controle
+### Automatisch
+${checks.join('\n')}
+
+### Handmatig
+- [ ] Uitsnede en randen bekeken op telefoonformaat
+- [ ] Geen fouten in de browserconsole
+`;
+const remote = run('git', ['remote', 'get-url', 'origin']).replace(/\.git$/, '').replace(/^git@github\.com:/, 'https://github.com/');
+let url;
+if (gh) {
+  try {
+    const tmp = join(INBOX, 'verwerkt', 'pr-body.md');
+    writeFileSync(tmp, body);
+    url = run('gh', ['pr', 'create', '--base', BASE, '--head', branch, '--title', title, '--body-file', tmp]);
+  } catch (e) { say('gh kon de PR niet maken: ' + (e.stderr || e.message).trim()); }
+}
+run('git', ['switch', startBranch]);
+if (url) say('\n✓ Pull request gemaakt: ' + url);
+else {
+  writeFileSync(join(INBOX, 'verwerkt', 'pr-body.md'), body);
+  say(`\nDe branch staat op GitHub. Open de PR via:\n${remote}/compare/${BASE}...${branch}?expand=1\nDe beschrijving staat klaar in artwork/inbox/verwerkt/pr-body.md.`);
+}
+say('Je staat weer op ' + startBranch + '.');

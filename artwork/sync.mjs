@@ -1,5 +1,6 @@
 // Rebuild the portable book from the Markdown sources. No server or packages required.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
@@ -18,8 +19,8 @@ const parts = [
 ];
 const [mode, path] = process.argv.slice(2);
 assert(
-  !mode || mode === '--check' || (mode === '--status' && path),
-  'Gebruik node artwork/sync.mjs [--check | --status bestand.json]',
+  !mode || mode === '--check' || (['--status', '--publish'].includes(mode) && path),
+  'Gebruik node artwork/sync.mjs [--check | --status bestand.json | --publish doelmap]',
 );
 
 for (const [index, line] of lines.entries()) {
@@ -85,21 +86,56 @@ if (mode === '--status') {
   }
 }
 
+// Read the same mapping as the game, independently of the local status selector.
+const published = mode === '--publish';
+const images = read('../data/images.js').match(/window\.IMAGES\s*=\s*\{([^}]*)\}/);
+assert(images, 'window.IMAGES ontbreekt');
+const paths = new Map();
+for (const [, id, src] of images[1].replace(/\/\/[^\n]*/g, '').matchAll(
+  /(?:^|,)\s*['"]?([\w-]+)['"]?\s*:\s*['"](images\/[\w./-]+\.(?:png|webp))['"]/g,
+)) {
+  assert(!src.includes('..'), 'Ongeldig pad ' + src);
+  paths.set(id, src);
+}
+const assets = {};
+for (const { f, state } of entries) {
+  const id = f.slice(0, -4);
+  const src = paths.get(id);
+  if (src) {
+    assert(existsSync(file('../' + src)), 'Ontbrekend spelbestand ' + src);
+    assets[f] = (published ? '../develop/' : '../') + src;
+  } else if (['Gemaakt', 'Goedgekeurd'].includes(state)) {
+    // Only copy deliberately shared previews for listed work. Never publish the whole folder.
+    const preview = 'previews/' + id + '.webp';
+    if (!existsSync(file(preview))) continue;
+    assets[f] = preview;
+    if (published) {
+      mkdirSync(join(path, 'previews'), { recursive: true });
+      copyFileSync(file(preview), join(path, preview));
+    }
+  }
+}
+
 const js = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
 const markers = /^\/\/ BEGIN synchronisatie\n[\s\S]*?^\/\/ END synchronisatie$/m;
 assert(markers.test(book), 'Geen synchronisatieblok in promptboek.html');
 const output = book.replace(markers, () =>
   [
     '// BEGIN synchronisatie',
+    'const published = ' + published + ';',
+    'const assets = ' + js(assets) + ';',
     'const revision = ' + js(revision()) + ';',
     'const master = ' + js(master) + ';',
     'const data = [',
-    ...entries.map(({ index, ...row }) => '  ' + js(row) + ','),
+    ...entries.map(({ index, ...row }) => '  ' + js(published ? { ...row, line: index + 1 } : row) + ','),
     '];',
     '// END synchronisatie',
   ].join('\n'),
 );
-if (mode === '--check') {
+if (published) {
+  mkdirSync(path, { recursive: true });
+  writeFileSync(join(path, 'index.html'), output);
+} else if (mode === '--check') {
   assert(output === book, 'Draai node artwork/sync.mjs om het promptboek bij te werken');
 } else {
   if (mode === '--status') writeFileSync(file('beeldproductie.md'), lines.join('\n'));

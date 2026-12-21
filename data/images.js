@@ -2,6 +2,11 @@
 // Until an image exists, the game shows its description in a placeholder, as in the UI design study.
 window.IMAGES = {
   intro_beacon: 'images/intro_beacon.webp',
+  intro_frostsea: 'images/intro_frostsea.webp',
+  intro_late_gull: 'images/intro_late_gull.webp',
+  intro_silence: 'images/intro_silence.webp',
+  scene_arrival: 'images/scene_arrival.webp',
+  scene_frozen_kettle: 'images/scene_frozen_kettle.webp',
   title: 'images/title.webp',
 };
 window.PICTURE_TEXT = {

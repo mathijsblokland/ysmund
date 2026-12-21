@@ -50,15 +50,15 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | Nr. | Prio | Bestand | Soort | Ratio | Status | Referenties |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 01 | P1 | `intro_beacon.png` | Intro | 16:9 | In de game | — |
-| 02 | P1 | `scene_arrival.png` | Scène | 16:9 | Te maken | 01 |
+| 02 | P1 | `scene_arrival.png` | Scène | 16:9 | In de game | 01 |
 | 03 | P1 | `race_human.png` | Volk | 3:4 | Te maken | — |
 | 04 | P1 | `title.png` | Titelbeeld | 9:16 | In de game | 02, 01 |
-| 05 | P1 | `intro_frostsea.png` | Intro | 16:9 | Te maken | 01 |
-| 06 | P1 | `intro_silence.png` | Intro | 16:9 | Te maken | — |
-| 07 | P1 | `intro_late_gull.png` | Intro | 16:9 | Te maken | 02 |
+| 05 | P1 | `intro_frostsea.png` | Intro | 16:9 | In de game | 01 |
+| 06 | P1 | `intro_silence.png` | Intro | 16:9 | In de game | — |
+| 07 | P1 | `intro_late_gull.png` | Intro | 16:9 | In de game | 02 |
 | 08 | P1 | `scene_ysmund_square.png` | Scène | 16:9 | Te maken | 02, 03 |
 | 09 | P1 | `scene_watchtower.png` | Scène | 16:9 | Te maken | 08 |
-| 10 | P1 | `scene_frozen_kettle.png` | Scène | 16:9 | Te maken | 08 |
+| 10 | P1 | `scene_frozen_kettle.png` | Scène | 16:9 | In de game | 08 |
 | 11 | P1 | `scene_beacon_dark.png` | Scène | 16:9 | Te maken | 01, 02, 06 |
 | 12 | P1 | `scene_pale_silence.png` | Scène | 16:9 | Te maken | 06 |
 | 13 | P1 | `ending_true_light.png` | Einde | 16:9 | Te maken | 01, 12 |

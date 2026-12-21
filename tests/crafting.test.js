@@ -200,3 +200,23 @@ test('crafting opens with a short quest from the first "Cook and craft"', () => 
   assert.equal(g.S.quests.q_craft, 'done');
   assert.equal(g.S.gold, gold + 10); assert.equal(g.S.items.hunters_snare, 1);
 });
+
+test('the bonus after a failed craft really counts, grows with every miss (up to +3) and is shown', () => {
+  const g = inWorld({ cls: 'fighter' });
+  g.S.skills.survival = 0;
+  H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 8); H(g).giveMat(g.S, 'salt', 4);
+  openCraft(g);
+  assert.match(g.q('#crgo').textContent, /Survival 0 vs 2/);
+  g.nextCards('0'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.craftBonus, 1);
+  assert.match(g.q('#crgo').textContent, /Survival 1 vs 2/);
+  assert.match(main(g), /\+1 from what went wrong before/);
+  g.nextCards('-1'); g.q('#crgo').click();
+  assert.match(g.q('main').textContent, /incl\. \+1 bonus/, 'the test screen shows the bonus');
+  assert.match(g.q('.shield .shn').textContent, /^1$/, 'your skill shield counts it');
+  g.settle();
+  assert.equal(g.S.craftBonus, 2); assert.match(main(g), /\+2 on your next try/);
+  g.nextCards('0'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.items.fish_stew, 2, '0 + 2 bonus + 0 card = 2 makes it');
+  assert.equal(g.S.craftBonus, 0, 'gone after a success');
+});

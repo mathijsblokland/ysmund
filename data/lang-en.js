@@ -25,7 +25,7 @@ window.LANG.en = {
     pickMats: 'Pick materials below', bagEmpty: 'Your bag is empty.', tryIt: 'Try it (1 part of the day)', verb_cooking: 'Cook', verb_alchemy: 'Brew', verb_smithing: 'Forge', verb_leatherwork: 'Stitch', verb_runecraft: 'Carve',
     youNeed: 'You need {g} more.', gatherAt: 'gather it at {p}', buyAt: 'buy it in {p}', onTheRoad: 'find it on the road', orWord: ', or ',
     needsMore: 'Not enough materials', alreadyFitted: 'Your cart already has a harness',
-    madeIt: 'You made {r} ×{n}.', madeFine: 'Fine work! You made {r} ×{n}.', fittedIt: 'Your {r} is fitted.', craftFailed: 'It went wrong and the materials are lost. You learned from it: +1 on your next try.',
+    madeIt: 'You made {r} ×{n}.', madeFine: 'Fine work! You made {r} ×{n}.', fittedIt: 'Your {r} is fitted.', craftFailed: 'It went wrong and the materials are lost. You learned from it: +{n} on your next try.', craftBonusNote: '+{n} from what went wrong before. It counts in the test below and grows with every miss, up to +3.', inclBonus: 'incl. +{n} bonus',
     discovered: 'You discovered a recipe: {r}!', almost: 'Not quite. {h}', nothingCame: 'Nothing useful comes of it.',
     fx_harness: 'Cart Harness', fxd_harness: 'Fitted to your cart: +{n} crates.', unknownRecipe: 'Unknown recipe',
     backToCraft: 'Back to Cook & Craft', backToHero: 'Back to your bag', rareMat: 'Rare material', material: 'Material', foundW: 'Found', usedIn: 'Used in',

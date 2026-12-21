@@ -153,6 +153,17 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .mdot{border-radius:50%;box-sizing:border-box}
 .mlabel{font-family:var(--fell);font-size:16px;white-space:nowrap;padding:2px 8px;border-radius:4px;color:#F3EBDA;background:rgba(12,17,23,0.78)}
 .mapsheet{position:absolute;left:0;right:0;bottom:82px;z-index:3}
+/* cook & craft (B3) */
+.cstation{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;background:#18212A;color:#9FB0BC;border:1px solid #2A3440;font-family:var(--sc);font-weight:800;font-size:12px;letter-spacing:0.05em}
+.cstation.on{background:#22303C;color:#F2C46E;border-color:#E0A040;box-shadow:0 0 14px rgba(224,160,64,0.2)}
+.cslot{position:relative;width:58px;height:58px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2C3A47 0%,#18212A 75%);border:1.5px solid #7D8C97;flex-shrink:0}
+.ccard{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 14px;border-radius:12px;background:#18212A;border:1px solid #2A3440;box-shadow:inset 0 1px 0 rgba(201,154,74,0.12)}
+.cresult{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:#EFE6D2;color:#2B2118;box-shadow:0 0 0 3px rgba(224,160,64,0.25);max-width:100%}
+.chint{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;color:#F0A592}
+.chint svg{flex-shrink:0;margin-top:2px}
+.brow{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #D9C9A3}
+.brow:last-child{border-bottom:0}
+.brow svg{flex-shrink:0;margin-top:3px}
 /* market (B2) */
 .mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #D9C9A3}
 .mgood{flex-shrink:0;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2C3A47 0%,#18212A 75%);border:1.5px solid #5E9A9B;padding:0}
@@ -193,6 +204,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 <script src="data/intro-en.js"></script>
 <script src="data/world.js"></script>
 <script src="data/trade.js"></script>
+<script src="data/crafting.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/engine.js"></script>
 </body></html>

@@ -7,7 +7,7 @@ let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' + fs.readFileSync(path.join(root, src), 'utf8') + '</script>');
 html = html.replace(/<link[^>]+fonts[^>]*>/g, '');
 const RUNS = +process.argv[2] || 40;
-const errors = [], endings = {}, steps = [], world = { runs: 0, places: {}, days: [], profit: [], deals: 0, jobs: 0 };
+const errors = [], endings = {}, steps = [], world = { runs: 0, places: {}, days: [], profit: [], deals: 0, jobs: 0, crafts: 0 };
 const WORLD_STEPS = 400;   // clicks spent in the open world after chapter 1
 // Half of the runs start in the open world right away (few random runs reach the end of chapter 1).
 for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
@@ -34,6 +34,15 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
         if (Math.random() < 0.7) rnd(all('[data-sel^="place:"]')).click();
         const go = q('#mapgo'); if (go) go.click(); else q('[data-nav=story]').click(); continue;
       }
+      if (q('#crleave')) { // cooking and crafting: pick a station or recipe, try things, then leave
+        const r = Math.random();
+        if (r < 0.2) { const b = all('[data-st],[data-rc],[data-xm]'); if (b.length) rnd(b).click(); }
+        else if (r < 0.45 && q('#crgo') && !q('#crgo').disabled) { q('#crgo').click(); world.crafts++; }
+        else if (r < 0.5) q('#crbook').click();
+        else q('#crleave').click();
+        continue;
+      }
+      if (q('#bkback')) { q('#bkback').click(); continue; }
       if (q('#mktleave')) { // at a market: browse, buy or sell, take or deliver a job, then leave
         const r = Math.random();
         if (r < 0.15) rnd(all('[data-mtab]')).click();
@@ -69,6 +78,7 @@ console.log('Median clicks per playthrough:', steps[steps.length >> 1]);
 world.days.sort((a, b) => a - b);
 console.log(`Open world: ${world.runs} runs, places visited:`, world.places, 'median days:', world.days[world.days.length >> 1]);
 world.profit.sort((a, b) => a - b);
+console.log(`Crafting: ${world.crafts} attempts`);
 console.log(`Trade: ${world.deals} deals, ${world.jobs} deliveries, median trading profit per run: ${world.profit[world.profit.length >> 1]} crowns`);
 const unique = [...new Set(errors)];
 console.log(unique.length ? 'ERRORS:\n' + unique.slice(0, 15).join('\n') : 'No errors');

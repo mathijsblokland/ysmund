@@ -15,7 +15,24 @@ window.LANG.en = {
     compassOff: 'Compass: tap to follow your phone', compassOn: 'Compass follows your phone',
     actTravel: 'Travel', actTrade: 'Trade',
     drop: 'Throw away', dropSure: 'Throw away for good?', needKeep: 'A story item. Keep it, it will matter later.', needQuest: 'Someone here still needs this.', needNone: 'Nothing here needs this any more.',
-    repShort: '{f}: {r}', rivalNote: 'Their rivals, {f}, notice who you trade with.', jobOffer: 'A job', carryX: 'Carry {n} {g} to {p}', jobFrom: '{w} gives you the crates. {n} crowns when they arrive, by day {d}. The road takes {t}.',
+    repShort: '{f}: {r}',
+    // cook & craft (B3)
+    actCraft: 'Craft', cookCraft: 'Cook & Craft', recipesW: 'Recipes', recipeBook: 'Recipe Book', leaveCraft: 'Put your tools away', materials: 'Materials',
+    st_campfire: 'Campfire', st_alchemy: 'Alchemy', st_forge: 'Forge', st_workbench: 'Workbench', st_runestone: 'Runestone',
+    craft_cooking: 'Cooking', craft_alchemy: 'Alchemy', craft_smithing: 'Smithing', craft_leatherwork: 'Leatherwork', craft_runecraft: 'Runecraft',
+    stationFor_cooking: 'Any campfire', stationFor_alchemy: 'Saltmere', stationFor_smithing: 'Ysmund, Greyhold', stationFor_leatherwork: 'Ysmund, Hvitmark', stationFor_runecraft: 'The Drowned Spire',
+    recipeX: 'Recipe · {r}', experiment: 'Experiment', experimentAt: 'Experiment · {s}', experimentHelp: 'Put two or three materials together and see what happens. It takes a part of the day; you lose nothing.',
+    pickMats: 'Pick materials below', bagEmpty: 'Your bag is empty.', tryIt: 'Try it (1 part of the day)', verb_cooking: 'Cook', verb_alchemy: 'Brew', verb_smithing: 'Forge', verb_leatherwork: 'Stitch', verb_runecraft: 'Carve',
+    youNeed: 'You need {g} more.', gatherAt: 'gather it at {p}', buyAt: 'buy it in {p}', onTheRoad: 'find it on the road', orWord: ', or ',
+    needsMore: 'Not enough materials', alreadyFitted: 'Your cart already has a harness',
+    madeIt: 'You made {r} ×{n}.', madeFine: 'Fine work! You made {r} ×{n}.', fittedIt: 'Your {r} is fitted.', craftFailed: 'It went wrong and the materials are lost. You learned from it: +{n} on your next try.', craftBonusNote: '+{n} from what went wrong before. It counts in the test below and grows with every miss, up to +3.', inclBonus: 'incl. +{n} bonus',
+    discovered: 'You discovered a recipe: {r}!', almost: 'Not quite. {h}', nothingCame: 'Nothing useful comes of it.',
+    fx_harness: 'Cart Harness', fxd_harness: 'Fitted to your cart: +{n} crates.', unknownRecipe: 'Unknown recipe',
+    backToCraft: 'Back to Cook & Craft', backToHero: 'Back to your bag', rareMat: 'Rare material', material: 'Material', foundW: 'Found', usedIn: 'Used in',
+    bagCap: 'Bag · {a} / {b}', bagEmptyLong: 'Gather in towns, find things on the road, or buy supplies at a market.', bagFull: 'nothing, your bag is full',
+    takeApart: 'Take apart', eat: 'Eat', learnedApart: 'You took it apart and learned how it is made: {r}.', brokeIt: 'The {i} came apart in your hands. You did not learn much.',
+    untilDay: 'until day {n}', foundOnRoad: 'On the way you gathered {g}.',
+    supplies: 'Supplies', inBag: '{n} in your bag', suppliesHelp: 'Loose materials for cooking and crafting. They go in your bag, not on your cart.', totalPieces: 'Total · {n}', rivalNote: 'Their rivals, {f}, notice who you trade with.', jobOffer: 'A job', carryX: 'Carry {n} {g} to {p}', jobFrom: '{w} gives you the crates. {n} crowns when they arrive, by day {d}. The road takes {t}.',
     takeJob: 'Take the job', noRoom: 'Not enough room in your cart', noJobs: 'Nobody here needs a carrier today. Come back in a day or two.',
     yourOrders: 'Your orders', noOrders: 'You are not carrying anything for anyone.', jobDue: 'Deliver by day {d} · {n} crowns', jobLate: 'Late · now only {n} crowns',
     deliver: 'Deliver', jobTaken: 'The crates are in your cart.', delivered: 'Delivered. +{n} crowns.', nothing: 'nothing',
@@ -262,6 +279,14 @@ window.LANG.en = {
     salt: ['Salt', 'Grey sea salt from the Saltmere pans. Nobody keeps fish through winter without it.']
   },
   items: {
+    fish_stew: ['Hearty Fish Stew', 'Heals 4 and makes you Well-fed: +3 maximum health for 3 days.'],
+    smoked_whale: ['Smoked Whale', 'Heals 2. Warm inside for 3 days: the cold cannot frostbite you.'],
+    mulled_wine: ['Mulled Spiced Wine', 'Heals 2 and makes you Inspired: +1 on your next check.'],
+    rune_of_light: ['Rune of Light', 'In a fight: light on every enemy (3), more against the Silence.'],
+    lockpicks: ['Iron Lockpicks', 'Opens simple locks without a test.'],
+    iron_spikes: ['Iron Spikes', 'Strapped to your boots, they bite into ice and wet rock. You cross the Spire causeway safely.'],
+    hunters_snare: ["Hunter's Snare", 'One more find every time you gather successfully.'],
+    frostward_charm: ['Frostward Charm', 'A Vael rune in silver and frost crystal. While you carry it, you cannot be frostbitten. The Rimeborn know this sign.'],
     healing_draught: ['Healing Draught', 'Restores 7 health.'], smokebomb: ['Smokebomb', 'Escape any fight that is not a final battle.'],
     firepot: ['Firepot', 'Fire on every enemy (4).'], antidote: ['Antidote', 'Cures poison.'],
     sword: ['Sword', '+1 weapon damage.'], axe: ['Axe', '+2 weapon damage.'], spear: ['Spear', '+1 weapon damage.'], dagger: ['Dagger', 'Light and hidden.'],
@@ -275,10 +300,21 @@ window.LANG.en = {
     jorik: 'Jorik Flint, knife drawn', road_reaver: 'Road Reaver', drowned_thug: 'Tunnel Smuggler', hollowed: 'Hollowed', pale_silence: 'The Pale Silence',
     ice_bear: 'Great White Bear', deepcrawler: 'Deepcrawler'
   },
+  mats: {
+    cod: ['Cod', 'Fresh from the harbour. It will not stay fresh long.'], kelp: ['Kelp', 'Dark, salty seaweed. Good for ash, broth and not much else.'],
+    salt: ['Salt', 'A pouch of grey sea salt.'], pearl: ['Pearl', 'A pale pearl from a northern oyster. Rare.'],
+    hide: ['Hide', 'A cured seal or reindeer hide.'], whale_fat: ['Whale fat', 'White blubber, wrapped in a hide. Burns and feeds.'],
+    snowberries: ['Snowberries', 'Tart little berries that grow under the snow.'], frost_crystal: ['Frost crystal', 'A shard of blue ice that never melts. Rare.'],
+    pine_resin: ['Pine resin', 'Sticky, golden and smells of the forest.'], frostcap: ['Frostcap', 'A pale blue mushroom from the icewood.'],
+    iron_ore: ['Iron ore', 'A heavy lump of Greyhold ore.'], coal: ['Coal', 'Black and dusty. It burns hot.'],
+    silver: ['Silver', 'A small nugget of silver from deep in the mountain. Rare.'], bog_herb: ['Bog herb', 'Bitter green leaves from the salt marsh.'],
+    whale_oil: ['Whale oil', 'A small jar of lamp oil.'], wine: ['Wine', 'A flask of southern red.'], spices: ['Spices', 'A twist of pepper and clove.']
+  },
   conditions: {
     wounded: ['Wounded', '−2 maximum health. Rest to recover.'], frostbitten: ['Frostbitten', '−1 Arms and Stealth. Warmth cures it.'],
     poisoned: ['Poisoned', 'Lose 1 health every round.'], exhausted: ['Exhausted', '−1 on every check. Rest to recover.'],
-    inspired: ['Inspired', '+1 on your next check.']
+    inspired: ['Inspired', '+1 on your next check.'],
+    well_fed: ['Well-fed', '+3 maximum health.'], warm: ['Warm inside', 'The cold cannot bite: no Frostbitten.']
   },
   clues: {
     rurik: 'Bosun Rurik will vouch for you with the Watch.',

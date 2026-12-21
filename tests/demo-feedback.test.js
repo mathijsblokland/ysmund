@@ -59,7 +59,7 @@ test('navigation: Story, Quests, Hero, Skills and Deck', () => {
   g.q('[data-nav=story]').click(); assert.ok(g.q('#scroll'), 'back in the story');
 });
 
-test('quest journal: main quest, side quests with steps, reputation and clues in tabs', () => {
+test('quest journal: active and done quests in one list, active first; reputation and clues in tabs', () => {
   const g = game().start().at('town', S => { S.quests = { q_wolves: 'active', q_lies: 'done' }; S.flags.wolves_cleared = true; S.flags.rurik = true; });
   g.q('[data-nav=quests]').click();
   assert.match(g.q('.main').textContent, /The Dark Beacon/);
@@ -68,7 +68,10 @@ test('quest journal: main quest, side quests with steps, reputation and clues in
   assert.match(card, /Drive off the frost wolves/);
   assert.match(card, /Report to Commander Hedda/, 'the next step shows once the one before is done');
   assert.match(card, /Your choices shaped this/);
-  g.q('[data-qtab=done]').click(); assert.match(g.q('.main').textContent, /Lies's Debt/);
+  assert.deepEqual(g.all('[data-qtab]').map(b => b.dataset.qtab), ['quests', 'rep', 'clues']);
+  const t = g.q('.main').textContent;
+  assert.ok(t.indexOf('Wolves on the Road') < t.indexOf("Lies's Debt"), 'done quests come after active ones');
+  assert.match(t, /Done · 1/);
   g.q('[data-qtab=rep]').click(); assert.match(g.q('.main').textContent, /The Ysmund Watch[\s\S]*The Sunken Quay[\s\S]*The Rimeborn Clans/);
   g.q('[data-qtab=clues]').click(); assert.ok(g.all('.main .parch').length >= 1);
 });
@@ -138,7 +141,14 @@ test('scene: the picture shrinks when you scroll the story text, and comes back'
   const sc = g.q('#scroll'), art = g.q('#sceneart'), box = g.q('#scenebox');
   Object.defineProperty(sc, 'scrollTop', { configurable: true, writable: true, value: 120 });
   sc.dispatchEvent(new g.w.Event('scroll'));
-  assert.equal(art.style.height, '210px'); assert.equal(box.style.top, '176px');
+  assert.equal(art.style.height, '174px'); assert.equal(box.style.top, '140px');
   sc.scrollTop = 0; sc.dispatchEvent(new g.w.Event('scroll'));
-  assert.equal(art.style.height, '330px'); assert.equal(box.style.top, '296px');
+  assert.equal(art.style.height, '294px'); assert.equal(box.style.top, '260px');
+});
+
+test('top bar: no fixed 50px gap above it, only the device safe area plus a small margin', () => {
+  const g = game().start();
+  const hud = g.q('.hud').getAttribute('style');
+  assert.match(hud, /padding:var\(--top\)/);
+  assert.match(require('./game').css, /--top:calc\(env\(safe-area-inset-top, 0px\) \+ 14px\)/);
 });

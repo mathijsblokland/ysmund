@@ -92,7 +92,7 @@ test('quest: The First Fire, from the keeper at night to the Drowned Spire and b
   g.pick('Ask Edda about the old logbook');
   assert.equal(g.S.quests.q_ruin, 'active');
   openMap(g); assert.ok(g.q('[data-sel="place:ruin"]'), 'the ruin shows as a rumour');
-  g.q('[data-nav=story]').click(); g.pick('Back to the square').pick('Go to the harbour').pick('Ask Rurik where the first beacon stood');
+  g.q('[data-nav=story]').click(); g.pick('Back to the square').pick('Go to the harbour').pick('Ask Rurik about the light on the sea stack');
   assert.equal(g.S.known.ruin, 1);
   g.S.time.phase = 0; toPlace(g, 'ruin');
   g.S.skills.survival = 5; g.S.skills.stealth = 5;

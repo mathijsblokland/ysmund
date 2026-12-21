@@ -24,7 +24,7 @@
       saltmere: { name: 'Saltmere', kind: 'Southern harbour', hub: 'w_saltmere', x: 128, y: 404, colour: '#8C7BB8',
         desc: 'Colourful merchant houses, striped sails and an abbey full of old star-charts.', goods: ['Wine', 'Spices', 'Cloth'] },
       ruin: { name: 'The Drowned Spire', kind: 'Old ruin', hub: 'w_ruin', x: 54, y: 90, colour: '#5B6E7C',
-        desc: 'A half-sunken stone tower on a sea stack, reached only at low tide. The first beacon?', goods: [],
+        desc: 'A half-sunken stone tower on a sea stack, reached only at low tide. Built by the same hands as the beacon?', goods: [],
         rumour: S => active(S, 'q_ruin') || active(S, 'q_letter') }
     },
     // days: travel time. danger: 0 low, 1 moderate, 2 high.
@@ -74,15 +74,15 @@
     w_ys_harbour: { art: 'scene_harbour', title: 'The Harbour',
       text: S => `<p>${S.flags.rurik_friend ? 'Rurik waves a frozen net at you. "Look who it is! Come here!"' : 'Rurik mends a net on an upturned barrel and nods at you.'}</p>`,
       choices: [
-        { t: 'Ask Rurik where the first beacon stood', show: S => active(S, 'q_ruin') && !S.known.ruin, txt: '"The Drowned Spire," he says at once. "North, a day along the cliffs. My grandfather said the first keepers lit a fire on top, before the town was built. Only go at low tide, in daylight. The sea takes the causeway at night." <b>The Drowned Spire is on your map.</b>', fx: S => { S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 2, go: 'w_ys_harbour' },
+        { t: 'Ask Rurik about the light on the sea stack', show: S => active(S, 'q_ruin') && !S.known.ruin, txt: '"The Drowned Spire," he says at once. "North, a day along the cliffs. My grandfather said the Vael built it, same as our beacon. And that there was a fire on top once. Only go at low tide, in daylight. The sea takes the causeway at night." <b>The Drowned Spire is on your map.</b>', fx: S => { S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 2, go: 'w_ys_harbour' },
         { t: 'Help haul the morning catch', day: true, time: 1, check: ['arms', 2], ok: { txt: 'Your arms ache, your boots are full of seawater, and Rurik pays you in coins and fish. <b>+6 crowns.</b>', fx: S => { S.gold += 6; }, go: 'w_ys_harbour' }, fail: { txt: 'You drop half a net of cod back into the sea. Rurik laughs so hard he has to sit down.', go: 'w_ys_harbour' } },
         { t: 'Back to the square', go: 'w_ysmund' }
       ] },
-    w_ys_beacon: { art: 'scene_beacon_dark', title: 'The Beacon',
+    w_ys_beacon: { art: 'scene_beacon_keeper', title: 'The Beacon',
       text: S => night(S) ? '<p>The beacon roars above you. Old Edda, the keeper, feeds the fire with her sleeves rolled up and soot on her face. "Night is when I work," she says. "Day is when I sleep. Talk while I feed it."</p>' : '<p>The beacon door is shut. A sign hangs on it: <i>Keeper asleep. Come back after dark.</i></p>',
       choices: [
-        { t: 'Ask Edda about the old logbook', show: S => night(S) && !q(S, 'q_ruin'), txt: '"The first logbook?" She taps a cracked leather book. "Says the first keepers lit their fire on a sea stack north of here. The Drowned Spire. Then the town grew and they built this tower. Nobody\'s been out there in a hundred years." She looks at you. "Something\'s still out there. I see a light on the stack some nights. Go and look, would you?" <b>New task.</b>', fx: S => { H.quest(S, 'q_ruin', 'active'); }, xp: 1, go: 'w_ys_beacon' },
-        { t: 'Give Edda the letter from Saltmere Abbey', show: S => night(S) && has(S, 'sealed_letter'), txt: 'Edda breaks the seal and reads by the firelight. Twice. "The sisters kept the first keeper\'s star-charts," she says slowly. "They say the first beacon was never meant to burn alone." She writes a reply and seals it. "Take this back to them." <b>You get the keeper\'s reply.</b>', fx: S => { H.take(S, 'sealed_letter'); H.give(S, 'keeper_reply'); if (!q(S, 'q_ruin')) H.quest(S, 'q_ruin', 'active'); }, xp: 2, go: 'w_ys_beacon' },
+        { t: 'Ask Edda about the old logbook', show: S => night(S) && !q(S, 'q_ruin'), txt: '"The first logbook?" She taps a cracked leather book. "When the first settlers came, they found two old towers. This one, and one on a sea stack north of here: the Drowned Spire. They got this one to burn. The other never would. Nobody\'s been out there in a hundred years." She looks at you. "Something\'s still out there. I see a light on the stack some nights. Go and look, would you?" <b>New task.</b>', fx: S => { H.quest(S, 'q_ruin', 'active'); }, xp: 1, go: 'w_ys_beacon' },
+        { t: 'Give Edda the letter from Saltmere Abbey', show: S => night(S) && has(S, 'sealed_letter'), txt: 'Edda breaks the seal and reads by the firelight. Twice. "The sisters kept the star-charts of the first settlers," she says slowly. "They say our beacon was never meant to burn alone." She writes a reply and seals it. "Take this back to them." <b>You get the keeper\'s reply.</b>', fx: S => { H.take(S, 'sealed_letter'); H.give(S, 'keeper_reply'); if (!q(S, 'q_ruin')) H.quest(S, 'q_ruin', 'active'); }, xp: 2, go: 'w_ys_beacon' },
         { t: 'Tell Edda what you found at the Drowned Spire', show: S => night(S) && active(S, 'q_ruin') && S.flags.spire_done, txt: S => `You tell her about the runes, ${has(S, 'keepers_lantern') ? 'and show her the old lantern. She holds it to the fire, and for a moment the flame turns gold all the way through. "Keep it," she says. "It chose you."' : 'and the thing that guarded them.'} "Two fires," she whispers. "One on the land and one on the sea. That is how they kept the Silence away." <b>+20 crowns.</b>`, fx: S => { H.quest(S, 'q_ruin', 'done'); S.gold += 20; S.flags.two_fires = true; }, xp: 5, go: 'w_ys_beacon' },
         { t: 'Wait here until nightfall', show: S => !night(S), repeat: true, txt: 'You find a sheltered corner and watch the sun sink into the sea. When it is dark, the beacon door opens.', fx: S => { S.time.phase = 3; }, go: 'w_ys_beacon' },
         { t: 'Back to the square', go: 'w_ysmund' }
@@ -145,7 +145,7 @@
         { t: 'Visit the forge', day: true, go: 'w_gh_forge' },
         leave
       ] },
-    w_gh_inn: { art: 'scene_frozen_kettle', title: 'The Lamp and Pick',
+    w_gh_inn: { art: 'scene_greyhold_inn', title: 'The Lamp and Pick',
       text: () => '<p>A low inn that smells of coal dust and onion soup. Miners sleep at the tables between shifts.</p>',
       choices: [
         { t: 'Take a room until morning (6 crowns)', repeat: true, need: S => S.gold >= 6, needTxt: 'Needs 6 crowns', txt: 'The bed is hard and the walls shake every time a cart goes by. You sleep anyway.', fx: S => { S.gold -= 6; H.rest(S); H.untilMorning(S); }, go: 'w_gh_inn' },
@@ -173,7 +173,7 @@
       enter: S => { S.flags.mine_done = true; },
       text: () => '<p>Behind a wall of fallen stone sits an ancient Drakkin with a pickaxe and a long white beard. "Took you long enough," he says. "Forty years I\'ve been knocking." He found a seam of blue crystal and refused to leave it. You help him out anyway.</p>',
       choices: [{ t: 'Climb back up', go: 'w_gh_mine' }] },
-    w_gh_forge: { art: 'scene_greyhold', title: 'The Forge',
+    w_gh_forge: { art: 'scene_greyhold_forge', title: 'The Forge',
       text: () => '<p>The smith works with her back to you, hammering a glowing bar. "If you want something made, wait. If you want to work, take a hammer."</p>',
       choices: [
         { t: 'Work the bellows for a day', time: 2, check: ['craft', 2], ok: { txt: 'By evening your arms are on fire and the smith nods at you once. That is a lot, from her. <b>+8 crowns.</b>', fx: S => { S.gold += 8; }, go: 'w_gh_forge' }, fail: { txt: 'You burn your sleeve and nearly the smith. She pays you to leave. <b>+2 crowns.</b>', fx: S => { S.gold += 2; }, go: 'w_gh_forge' } },
@@ -196,7 +196,7 @@
         { t: 'Listen to the merchants', time: 1, txt: '"Northern furs sell for double here," a cloth merchant tells you. "And whale oil. If you ever have a cart, come and see me." <i>Trade arrives in a later update.</i>', go: 'w_sm_market' },
         { t: 'Back to the harbour', go: 'w_saltmere' }
       ] },
-    w_sm_abbey: { art: 'scene_saltmere', title: 'Saltmere Abbey',
+    w_sm_abbey: { art: 'scene_saltmere_abbey', title: 'Saltmere Abbey',
       text: () => '<p>Quiet halls of white stone. Felari sisters in grey robes walk between shelves of rolled star-charts.</p>',
       choices: [
         { t: 'Speak with Sister Ada', show: S => !q(S, 'q_letter'), txt: '"You come from Ysmund?" Sister Ada\'s ears twitch. "Then carry this to the keeper of the beacon. Only the keeper. It is about the first fire." She presses a sealed letter into your hand. <b>New task.</b>', fx: S => { H.quest(S, 'q_letter', 'active'); H.give(S, 'sealed_letter'); }, xp: 1, go: 'w_sm_abbey' },
@@ -204,7 +204,7 @@
         { t: 'Study the star-charts', time: 1, check: ['lore', 3], ok: { txt: 'You find a chart of the northern coast centuries old. The beacon is on it, and another flame, out at sea.', fx: S => { S.flags.saw_charts = true; }, xp: 2, go: 'w_sm_abbey' }, fail: { txt: 'The stars swim together. A sister gently takes the chart away before you drool on it.', go: 'w_sm_abbey' } },
         { t: 'Back to the harbour', go: 'w_saltmere' }
       ] },
-    w_sm_tavern: { art: 'scene_frozen_kettle', title: 'The Striped Sail',
+    w_sm_tavern: { art: 'scene_saltmere_tavern', title: 'The Striped Sail',
       text: () => '<p>Lanterns, music and the smell of grilled fish. Sailors from five countries argue in four languages.</p>',
       choices: [
         { t: 'Take a room until morning (8 crowns)', repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: 'Clean sheets. A window over the sea. You almost forget the north.', fx: S => { S.gold -= 8; H.rest(S); H.untilMorning(S); }, go: 'w_sm_tavern' },
@@ -222,7 +222,7 @@
         { t: 'Make camp on the cliff and wait for low tide', show: S => night(S), repeat: true, txt: 'You wait out the night in a hollow of the cliff, watching a faint light flicker on top of the tower.', fx: S => { H.untilMorning(S); }, go: 'w_ruin' },
         leave
       ] },
-    w_spire_in: { art: 'scene_drowned_spire', title: 'Inside the Spire',
+    w_spire_in: { art: 'scene_spire_stairs', title: 'Inside the Spire',
       text: () => '<p>Stairs spiral up through the inside of the tower. The walls are carved with runes, and some of them still glow faintly.</p>',
       choices: [
         { t: 'Read the runes', check: ['lore', 3], bonus: S => S.flags.saw_charts ? 1 : 0,
@@ -230,7 +230,7 @@
           fail: { txt: 'The runes make no sense to you. You climb on.', go: 'w_spire_top' } },
         { t: 'Climb straight to the top', go: 'w_spire_top' }
       ] },
-    w_spire_top: { art: 'scene_drowned_spire', title: 'The First Fire',
+    w_spire_top: { art: 'scene_spire_top', title: 'The First Fire',
       text: () => '<p>At the top stands a cold stone bowl. Beside it, a pale figure turns towards you: one of the Hollowed, frost on its clothes, guarding a small brass lantern.</p>',
       choices: [
         { t: 'Fight the Hollowed', fight: 'spire_hollow' },
@@ -238,7 +238,7 @@
           ok: { txt: 'You lift the lantern from under its nose. For a moment it flares gold in your hand, and the Hollowed crumbles into mist.', fx: S => { H.give(S, 'keepers_lantern'); S.flags.spire_done = true; }, xp: 4, go: 'w_spire_end' },
           fail: { txt: 'Its head snaps round. Cold fingers reach for you.', fight: 'spire_hollow' } }
       ] },
-    w_spire_won: { art: 'scene_drowned_spire', title: 'The First Fire',
+    w_spire_won: { art: 'scene_spire_top', title: 'The First Fire',
       enter: S => { S.flags.spire_done = true; H.give(S, 'keepers_lantern'); },
       text: () => '<p>The Hollowed falls apart into mist. The brass lantern lies in the stone bowl. When you pick it up, it glows gold all the way through.</p>',
       choices: [{ t: 'Climb down', go: 'w_spire_end' }] },
@@ -349,8 +349,8 @@
 
   const quests = {
     q_ruin: { title: 'The First Fire', type: 'Side quest', glyph: 'F', colour: '#B8752A', where: 'Ysmund · the Drowned Spire',
-      text: S => done(S, 'q_ruin') ? 'Two fires kept the Silence away: one on the land and one on the sea. Edda knows now.' : S.flags.spire_done ? 'You found the first fire. Tell Edda, the beacon keeper. She works at night.' : 'Edda, the beacon keeper, saw a light on the old sea stack where the first beacon stood.',
-      steps: [['Find out where the first beacon stood', S => !!S.known.ruin], ['Search the Drowned Spire at low tide', f('spire_done')], ['Tell Edda what you found, at night', S => done(S, 'q_ruin')]],
+      text: S => done(S, 'q_ruin') ? 'Two fires kept the Silence away: one on the land and one on the sea. Edda knows now.' : S.flags.spire_done ? 'You found the first fire. Tell Edda, the beacon keeper. She works at night.' : 'Edda, the beacon keeper, sees a light on the old sea stack some nights, where the Vael built a second tower.',
+      steps: [['Find out where the light on the sea is', S => !!S.known.ruin], ['Search the Drowned Spire at low tide', f('spire_done')], ['Tell Edda what you found, at night', S => done(S, 'q_ruin')]],
       choices: [[f('spire_runes'), 'Read the runes in the Spire', 'Two fires'], [S => has(S, 'keepers_lantern'), 'Took the brass lantern', 'It glows gold']],
       reward: '20 crowns · the Keeper\'s Lantern' },
     q_hunt: { title: 'The Lost Hunters', type: 'Side quest', glyph: 'H', colour: '#5E9A9B', where: 'Hvitmark Camp',

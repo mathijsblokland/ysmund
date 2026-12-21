@@ -3,6 +3,13 @@
 window.IMAGES = {
 };
 window.PICTURE_TEXT = {
+  scene_beacon_keeper: 'Watercolour scene: the beacon burning at night, the old keeper feeding the fire',
+  scene_greyhold_inn: 'Watercolour scene: a low stone inn full of miners, soot and lamplight',
+  scene_greyhold_forge: 'Watercolour scene: a Drakkin smith at a glowing forge',
+  scene_saltmere_abbey: 'Watercolour scene: white stone halls and shelves of rolled star-charts',
+  scene_saltmere_tavern: 'Watercolour scene: the Striped Sail tavern, music and dice on the quay',
+  scene_spire_stairs: 'Watercolour scene: stairs spiralling up inside the tower, faintly glowing runes',
+  scene_spire_top: 'Watercolour scene: a cold stone fire bowl on top of the drowned tower, a small brass lantern beside it',
   scene_arrival: 'Watercolour scene: a small ship in the pack ice, the dark beacon on the cliff',
   scene_ysmund_square: 'Watercolour scene: the snowy square of Ysmund at dusk',
   scene_watchtower: 'Watercolour scene: the grey Watchtower with red banners',

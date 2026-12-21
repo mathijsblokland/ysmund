@@ -62,7 +62,7 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 11 | P1 | `scene_beacon_dark.png` | Scène | 16:9 | In de game | 01, 02, 06 |
 | 12 | P1 | `scene_pale_silence.png` | Scène | 16:9 | In de game | 06 |
 | 13 | P1 | `ending_true_light.png` | Einde | 16:9 | In de game | 01, 12 |
-| 14 | P1 | `race_rimeborn.png` | Volk | 3:4 | Te maken | 03 |
+| 14 | P1 | `race_rimeborn.png` | Volk | 3:4 | In de game | 03 |
 | 15 | P1 | `race_frogfolk.png` | Volk | 3:4 | In de game | 03 |
 | 16 | P1 | `race_felari.png` | Volk | 3:4 | In de game | 03 |
 | 17 | P1 | `race_drakkin.png` | Volk | 3:4 | In de game | 03 |

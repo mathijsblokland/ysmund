@@ -10,6 +10,7 @@ window.IMAGES = {
   race_felari: 'images/race_felari.webp',
   race_frogfolk: 'images/race_frogfolk.webp',
   race_human: 'images/race_human.webp',
+  race_rimeborn: 'images/race_rimeborn.webp',
   scene_arrival: 'images/scene_arrival.webp',
   scene_beacon_dark: 'images/scene_beacon_dark.webp',
   scene_frozen_kettle: 'images/scene_frozen_kettle.webp',

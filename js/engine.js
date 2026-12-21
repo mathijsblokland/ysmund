@@ -18,7 +18,13 @@ const sname = k => L().skills[k];
 let S = null;            // the hero being played
 let CH = null;           // current chapter
 let RESUME = null;       // a screen the story is waiting on (test, outcome, level up)
-function fixup(s) { if (s.abilityPts == null) s.abilityPts = s.skillPts || 0; return reconcile(s); }
+function fixup(s) {
+  if (s.abilityPts == null) s.abilityPts = s.skillPts || 0;
+  // Skills that cure something do so once, when learned. Saves from before a cure existed get it now, once.
+  s.cured = s.cured || [];
+  s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
+  return reconcile(s);
+}
 
 // ---------- saving ----------
 const slotKey = i => 'ysmund_slot_' + i;
@@ -114,7 +120,7 @@ function applyPerk(S, id) {
   if (fx.tree) S.talentPts += fx.tree;
   if (fx.rep) for (const k in fx.rep) S.rep[k] = (S.rep[k] || 0) + fx.rep[k];
   if (fx.deck) reshuffle(S);
-  (fx.cures || []).forEach(c => delete S.conditions[c]);
+  if (fx.cures) { fx.cures.forEach(c => delete S.conditions[c]); S.cured = S.cured || []; if (!S.cured.includes(id)) S.cured.push(id); }
   reconcile(S);
 }
 function learn(S, id) { const c = canLearn(S, id); if (!c.ok) return false; S.talentPts -= perkCost(perkSource(S, id)); S.perks.push(id); applyPerk(S, id); save(); return true; }

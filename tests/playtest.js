@@ -1,0 +1,48 @@
+// Automatic playtest: plays the game many times with random choices and reports errors and endings.
+// Run: npm install && npm run playtest  (optional: npm run playtest -- 100)
+const { JSDOM } = require('jsdom');
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..');
+let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' + fs.readFileSync(path.join(root, src), 'utf8') + '</script>');
+html = html.replace(/<link[^>]+fonts[^>]*>/g, '');
+const RUNS = +process.argv[2] || 40;
+const errors = [], endings = {}, steps = [];
+for (let run = 0; run < RUNS; run++) {
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/' });
+  const w = dom.window; w.scrollTo = () => {}; w.setTimeout = f => f();
+  w.console.error = (...a) => errors.push(a.join(' '));
+  w.addEventListener('error', e => errors.push(String((e.error && e.error.stack) || e.message)));
+  const d = w.document, q = s => d.querySelector(s), all = s => [...d.querySelectorAll(s)], rnd = a => a[Math.floor(Math.random() * a.length)];
+  try {
+    q('[data-new]').click();
+    all('[data-r]')[run % 5].click(); all('[data-b]')[Math.floor(run / 5) % 6].click(); all('[data-c]')[(run * 7) % 5].click();
+    for (let p = 0; p < 3; p++) { const ps = all('[data-p]:not([disabled])'); if (ps.length) rnd(ps).click(); }
+    q('#go').click();
+    let n = 0;
+    while (n++ < 3000) {
+      if (q('#flipcard') && !q('#ckgo')) { q('#flipcard').click(); continue; }
+      if (q('#ckgo')) { q('#ckgo').click(); continue; }
+      if (q('#lvok')) { const o = all('[data-pk]'); if (o.length) rnd(o).click(); q('#lvok').click(); continue; }
+      if (q('#restart')) { const t = w.__ysmund.S.flags.outcome || '?'; endings[t] = (endings[t] || 0) + 1; steps.push(n); break; }
+      if (q('#cont')) { q('#cont').click(); continue; }
+      if (Math.random() < 0.04) { // visit a tab, poke around, come back
+        rnd(all('[data-nav]')).click();
+        if (q('[data-ab]') && Math.random() < 0.5) rnd(all('[data-ab]')).click();
+        if (q('[data-p]') && Math.random() < 0.6) { rnd(all('[data-p]')).click(); if (q('#learn')) q('#learn').click(); }
+        const on = q('[aria-current=page]'); if (on) on.click(); continue;
+      }
+      const bs = all('#app [data-c]:not([disabled]),#app [data-f]');
+      if (!bs.length) { errors.push('No choices at: ' + (q('h1') || {}).textContent); break; }
+      rnd(bs).click();
+    }
+    if (n >= 3000) errors.push('Endless loop at: ' + (q('h1') || {}).textContent);
+  } catch (e) { errors.push(e.stack); }
+}
+steps.sort((a, b) => a - b);
+console.log(`Runs: ${RUNS}`);
+console.log('Endings:', endings);
+console.log('Median clicks per playthrough:', steps[steps.length >> 1]);
+const unique = [...new Set(errors)];
+console.log(unique.length ? 'ERRORS:\n' + unique.slice(0, 15).join('\n') : 'No errors');
+process.exit(unique.length ? 1 : 0);

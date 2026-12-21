@@ -3,6 +3,7 @@
 // Choice fields: t, show(S), need(S)+needTxt, check:[skill,dc], bonus(S), cost (nights), once, txt, fx(S), xp, go, fight, ok/fail (outcomes).
 window.CHAPTERS = window.CHAPTERS || {};
 (function () {
+  const armStake = S => 10 * Math.pow(2, H.tries(S, 'kettle', 'armwrestle') % 3);   // 10, 20, 40; after the third try it starts again next week
   const MAXN = 6;
   const f = k => S => !!S.flags[k];
   const has = (S, item) => (S.items[item] || 0) > 0;
@@ -89,9 +90,10 @@ window.CHAPTERS = window.CHAPTERS || {};
         { t: "Brew a draught on Greta's stove", once: 'k_brew', show: S => S.cls === 'alchemist' || S.skills.craft >= 2, check: ['craft', 3],
           ok: { txt: 'Bog herbs, snowberries and a splash of Greta\'s worst ale. It works. <b>+1 Healing Draught.</b>', fx: S => { H.give(S, 'healing_draught'); }, go: 'kettle' },
           fail: { txt: 'The pot boils over. Greta has opinions about this, loudly.', go: 'kettle' } },
-        { t: 'Arm-wrestle the smith (10 crowns)', repeat: true, need: S => S.gold >= 10, needTxt: 'Needs 10 crowns', check: ['arms', 3], bonus: S => S.race === 'drakkin' ? 1 : 0,
-          ok: { txt: 'His arm slams onto the table. The inn roars. <b>+10 crowns.</b>', fx: S => { S.gold += 10; }, go: 'kettle' },
-          fail: { txt: 'The smith grins and sweeps up your coins. <b>−10 crowns.</b>', fx: S => { S.gold -= 10; }, go: 'kettle' } },
+        // Three tries a week; the stake doubles every try (10, 20, 40). Then the smith has had enough.
+        { id: 'armwrestle', t: S => `Arm-wrestle the smith (${armStake(S)} crowns)`, cooldown: 7, limit: 3, need: S => S.gold >= armStake(S), needTxt: S => `Needs ${armStake(S)} crowns`, check: ['arms', 3], bonus: S => S.race === 'drakkin' ? 1 : 0,
+          ok: { txt: S => `His arm slams onto the table. The inn roars. <b>+${S.flags.stake} crowns.</b>${H.tries(S, 'kettle', 'armwrestle') < 3 ? ' "Again," he growls. "Double."' : ' He rubs his arm. "Next week."'}`, fx: S => { S.flags.stake = armStake(S); S.gold += S.flags.stake; }, go: 'kettle' },
+          fail: { txt: S => `The smith grins and sweeps up your coins. <b>−${S.flags.stake} crowns.</b>${H.tries(S, 'kettle', 'armwrestle') < 3 ? ' "Double or nothing?"' : ' "Come back next week, if your arm still works."'}`, fx: S => { S.flags.stake = armStake(S); S.gold -= S.flags.stake; }, go: 'kettle' } },
         { t: 'Play knucklebones with a smuggler and bluff', once: 'k_bones', check: ['deceit', 3],
           ok: { txt: S => has(S, 'black_shell') ? 'You bluff him bare. <b>+15 crowns.</b>' : 'He cannot pay, so he gives you a <b>black shell</b>. "That gets you into the Quay."', fx: S => { if (has(S, 'black_shell')) S.gold += 15; else H.give(S, 'black_shell'); }, go: 'kettle' },
           fail: { txt: 'He sees straight through you. <b>−5 crowns.</b>', fx: S => { S.gold = Math.max(0, S.gold - 5); }, go: 'kettle' } },

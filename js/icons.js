@@ -1,5 +1,8 @@
 // Icons and ornaments taken from the Ysmund UI design study.
 const ICON_PATH = {
+  up: 'M7 14l5-5 5 5',
+  down: 'M7 10l5 5 5-5',
+  hammer: 'M14.5 4.5l5 5-2.5 2.5-5-5zM12 7l-9 9 3 3 9-9',
   heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
   star: 'M12 2l2.6 6.9L22 9.3l-5.6 4.6L18.2 21 12 17.2 5.8 21l1.8-7.1L2 9.3l7.4-.4z',
   coin: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4',
@@ -51,6 +54,8 @@ const ICON_PATH = {
   pack: 'M6 8h12l1 13H5zM9 8V6a3 3 0 0 1 6 0v2M9 13h6',
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01'
 };
+// An icon that sits inside a line of text: lined up with the letters, with a little room after it.
+function icoIn(name, size, stroke, sw) { return `<span class="icoin">${ico(name, size, stroke, sw)}</span>`; }
 function ico(name, size, stroke, sw) { return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw || 1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATH[name] || ICON_PATH.star}"/></svg>`; }
 let GRAIN_N = 0;
 function grain(op) { const id = 'gr' + (++GRAIN_N); return `<svg style="position:absolute;inset:0;width:100%;height:100%;opacity:${op || 0.38};mix-blend-mode:multiply;pointer-events:none" aria-hidden="true"><filter id="${id}"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 0.42 0 0 0 0 0.31 0 0 0 0 0.17 0 0 0 0.55 0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#${id})"></rect></svg>`; }

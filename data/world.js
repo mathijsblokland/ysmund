@@ -40,8 +40,9 @@
 
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const arrive = place => S => { if (S.pendingCity) { S.pendingCity = false; if (Math.random() < 0.6) { const e = H.drawEvent(S, 'city_' + place, window.WORLD.places[place].hub); if (e) return e; } } };
-  const leave = { t: 'Take the road (open the map)', go: '@map' };
+  const leave = { t: 'Take the road', go: '@map' };
   const outcome = S => S.flags.outcome || 'The True Light';
+  const exploredAll = S => ['camp', 'greyhold', 'saltmere', 'ruin'].every(p => (S.visited || {})[p]);
 
   const scenes = {
     w_travel: { art: 'scene_road_coast', title: 'On the Road', text: () => '', choices: [] },
@@ -58,6 +59,8 @@
         { t: 'Go to the harbour', go: 'w_ys_harbour' },
         { t: 'Climb to the beacon', go: 'w_ys_beacon' },
         { t: 'Visit the Watchtower', day: true, go: 'w_ys_watch' },
+        { t: 'Trade at the harbour market', day: true, need: S => !H.tradeClosed(S, 'ysmund'), needTxt: 'They will not trade with you', go: '@market' },
+        { t: 'Visit the wainwright', day: true, go: 'w_ys_wright' },
         leave
       ] },
     w_ys_kettle: { art: 'scene_frozen_kettle', title: 'The Frozen Kettle',
@@ -66,7 +69,7 @@
         { t: S => S.flags.free_rooms ? 'Sleep in your free room until morning' : 'Take a room until morning (5 crowns)', repeat: true, need: S => S.flags.free_rooms || S.gold >= 5, needTxt: 'Needs 5 crowns',
           txt: 'You sleep like the dead. In the morning Greta puts porridge in front of you without asking.', fx: S => { if (!S.flags.free_rooms) S.gold -= 5; H.rest(S); H.untilMorning(S); }, go: 'w_ys_kettle' },
         { t: 'Ask Greta what the roads are like', time: 1, txt: '"The coast road to Saltmere is long but safe. Greyhold pass? Rovers, and worse when it snows. And nobody with sense travels at night." She wipes a mug. "You don\'t have sense. Be careful anyway."', go: 'w_ys_kettle' },
-        { t: 'Ask about the old ruin on the sea stack', show: S => active(S, 'q_ruin') && !S.known.ruin, check: ['lore', 3], time: 1,
+        { t: 'Ask about the old ruin on the sea stack', show: S => active(S, 'q_ruin') && !S.known.ruin, repeat: true, check: ['lore', 3], time: 1,
           ok: { txt: 'An old fisherman at the next table snorts. "The Drowned Spire? North along the cliffs, a day\'s walk. You can only cross at low tide, by day." <b>The Drowned Spire is on your map.</b>', fx: S => { S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 2, go: 'w_ys_kettle' },
           fail: { txt: 'Nobody here wants to talk about that place. Maybe someone who knows the water would.', go: 'w_ys_kettle' } },
         { t: 'Back to the square', go: 'w_ysmund' }
@@ -75,6 +78,8 @@
       text: S => `<p>${S.flags.rurik_friend ? 'Rurik waves a frozen net at you. "Look who it is! Come here!"' : 'Rurik mends a net on an upturned barrel and nods at you.'}</p>`,
       choices: [
         { t: 'Ask Rurik about the light on the sea stack', show: S => active(S, 'q_ruin') && !S.known.ruin, txt: '"The Drowned Spire," he says at once. "North, a day along the cliffs. My grandfather said the Vael built it, same as our beacon. And that there was a fire on top once. Only go at low tide, in daylight. The sea takes the causeway at night." <b>The Drowned Spire is on your map.</b>', fx: S => { S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 2, go: 'w_ys_harbour' },
+        { t: "Give Rurik his brother's compass", show: S => has(S, 'brass_compass'), repeat: true, txt: 'Rurik turns the compass over in his big hands and does not say anything for a while. "He would have liked you," he says at last. "Keep your crowns. Next time you need a boat, you have one." <b>+1 Sunken Quay.</b>',
+          fx: S => { H.take(S, 'brass_compass'); H.quest(S, 'q_compass', 'done'); S.flags.rurik_friend = true; S.rep.quay = (S.rep.quay || 0) + 1; }, xp: 2, go: 'w_ys_harbour' },
         { t: 'Help haul the morning catch', day: true, time: 1, check: ['arms', 2], ok: { txt: 'Your arms ache, your boots are full of seawater, and Rurik pays you in coins and fish. <b>+6 crowns.</b>', fx: S => { S.gold += 6; }, go: 'w_ys_harbour' }, fail: { txt: 'You drop half a net of cod back into the sea. Rurik laughs so hard he has to sit down.', go: 'w_ys_harbour' } },
         { t: 'Back to the square', go: 'w_ysmund' }
       ] },
@@ -85,6 +90,14 @@
         { t: 'Give Edda the letter from Saltmere Abbey', show: S => night(S) && has(S, 'sealed_letter'), txt: 'Edda breaks the seal and reads by the firelight. Twice. "The sisters kept the star-charts of the first settlers," she says slowly. "They say our beacon was never meant to burn alone." She writes a reply and seals it. "Take this back to them." <b>You get the keeper\'s reply.</b>', fx: S => { H.take(S, 'sealed_letter'); H.give(S, 'keeper_reply'); if (!q(S, 'q_ruin')) H.quest(S, 'q_ruin', 'active'); }, xp: 2, go: 'w_ys_beacon' },
         { t: 'Tell Edda what you found at the Drowned Spire', show: S => night(S) && active(S, 'q_ruin') && S.flags.spire_done, txt: S => `You tell her about the runes, ${has(S, 'keepers_lantern') ? 'and show her the old lantern. She holds it to the fire, and for a moment the flame turns gold all the way through. "Keep it," she says. "It chose you."' : 'and the thing that guarded them.'} "Two fires," she whispers. "One on the land and one on the sea. That is how they kept the Silence away." <b>+20 crowns.</b>`, fx: S => { H.quest(S, 'q_ruin', 'done'); S.gold += 20; S.flags.two_fires = true; }, xp: 5, go: 'w_ys_beacon' },
         { t: 'Wait here until nightfall', show: S => !night(S), repeat: true, txt: 'You find a sheltered corner and watch the sun sink into the sea. When it is dark, the beacon door opens.', fx: S => { S.time.phase = 3; }, go: 'w_ys_beacon' },
+        { t: 'Back to the square', go: 'w_ysmund' }
+      ] },
+    w_ys_wright: { art: 'scene_harbour', title: 'The Wainwright',
+      text: S => `<p>Old Hallvard builds carts and sleds in a shed that smells of tar and pine shavings. ${S.cart && S.cart.kind === 'cart' ? 'He pats the side of your cart. "Still rolling? Good. Bring it back if it squeaks."' : 'He looks at your handcart and shakes his head. "Six crates and your back breaks. You want a real cart. Twelve crates, iron on the wheels."'}</p>`,
+      choices: [
+        { t: 'Buy a proper cart (40 crowns)', show: S => !S.cart || S.cart.kind !== 'cart', need: S => S.gold >= 40, needTxt: 'Needs 40 crowns',
+          txt: 'Hallvard spits on his hand before he shakes yours. Your new cart holds <b>12 crates</b>.', fx: S => { S.gold -= 40; H.upgradeCart(S); }, go: 'w_ys_wright' },
+        { t: 'Ask him how trade works up here', time: 1, txt: '"Buy where a thing is made, sell where it is missing. Furs go south, wine comes north, fish goes up the mountain. And do not sell twenty crates in one town, lad, or you will be paying them to take it."', go: 'w_ys_wright' },
         { t: 'Back to the square', go: 'w_ysmund' }
       ] },
     w_ys_watch: { art: 'scene_watchtower', title: 'The Watchtower',
@@ -101,6 +114,7 @@
       choices: [
         { t: "Go to the elder's tent", go: 'w_camp_elder' },
         { t: "Sit at the hunters' fire", go: 'w_camp_fire' },
+        { t: 'Trade at the clan fires', day: true, need: S => !H.tradeClosed(S, 'camp'), needTxt: 'The clans will not trade with you', go: '@market' },
         { t: 'Sleep by the fire until morning', repeat: true, need: S => S.rep.rimeborn >= 0, needTxt: 'The clans do not trust you', txt: 'You sleep between strangers wrapped in furs. Nobody robs you. In the morning someone has left you a cup of hot broth.', fx: S => { H.rest(S); H.untilMorning(S); }, go: 'w_camp' },
         leave
       ] },
@@ -143,6 +157,7 @@
         { t: 'Go to the Lamp and Pick', go: 'w_gh_inn' },
         { t: 'Go to the mine', go: 'w_gh_mine' },
         { t: 'Visit the forge', day: true, go: 'w_gh_forge' },
+        { t: 'Trade at the Guild market', day: true, need: S => !H.tradeClosed(S, 'greyhold'), needTxt: 'The Guild will not trade with you', go: '@market' },
         leave
       ] },
     w_gh_inn: { art: 'scene_greyhold_inn', title: 'The Lamp and Pick',
@@ -158,9 +173,14 @@
         { t: 'Ask Brann about the knocking', show: S => !q(S, 'q_mine'), txt: '"So you heard." He sighs. "Three knocks, every night, from a shaft that caved in forty years ago. My men won\'t go down. Will you?" <b>New task.</b> "Only at night. That\'s when it knocks."', fx: S => { H.quest(S, 'q_mine', 'active'); }, xp: 1, go: 'w_gh_mine' },
         { t: 'Go down the old shaft', show: S => active(S, 'q_mine') && !S.flags.mine_done, need: S => night(S), needTxt: 'Only at night', go: 'w_gh_deep' },
         { t: 'Wait at the mine until nightfall', show: S => active(S, 'q_mine') && !night(S), repeat: true, txt: 'You sit on an ore cart and watch the shifts change. When it is dark, Brann hands you a lantern.', fx: S => { S.time.phase = 3; }, go: 'w_gh_mine' },
+        { t: 'Ask Brann about the new seam', show: S => exploredAll(S) && !S.flags.ch2_hook, go: 'w_gh_seam' },
         { t: 'Tell Brann what you found', show: S => active(S, 'q_mine') && S.flags.mine_done, txt: 'Brann listens, then laughs until he coughs. "Old Ottar! Forty years down there, and still too stubborn to die." He pays you double. <b>+25 crowns.</b>', fx: S => { H.quest(S, 'q_mine', 'done'); S.gold += 25; }, xp: 5, go: 'w_gh_mine' },
         { t: 'Back to the street', go: 'w_greyhold' }
       ] },
+    w_gh_seam: { art: 'scene_greyhold_mine', title: 'The New Seam',
+      enter: S => { S.flags.ch2_hook = true; },
+      text: () => '<p>Brann wipes his hands on his apron and lowers his voice. "You have been all over the coast, so you will hear it soon enough. Three days ago the night shift broke into a new seam. Blue crystal, the same as that stone of yours in Ysmund."</p><p>He looks at the dark mouth of the mine. "Since then there is a sound down there. Not knocking. Breathing. The Guild wants to dig on. The old clan wants it sealed. And two of my lads did not come up this morning."</p><p class="ch2note"><b>Chapter 2, The Hollow Below, begins here.</b> It is still being written. Until then the Rimewild is yours: trade, explore, and finish what you started.</p>',
+      choices: [{ t: 'Back to the mine', go: 'w_gh_mine' }] },
     w_gh_deep: { art: 'scene_greyhold_mine', title: 'The Old Shaft',
       text: () => '<p>Your lantern lights rotten beams and fallen rock. Then you hear it: three knocks. And beneath them, the scrabbling of many legs.</p>',
       choices: [
@@ -185,6 +205,7 @@
       text: S => `<p>After the north, Saltmere feels almost warm. Merchant houses painted yellow and blue lean over the harbour, and somebody is always singing.</p><p>${night(S) ? 'The market stalls are shuttered. Music drifts from the taverns along the quay.' : 'The market is loud with spices, cloth and arguments.'}</p>`,
       choices: [
         { t: 'Walk through the market', day: true, go: 'w_sm_market' },
+        { t: 'Trade at the Salt Exchange', day: true, need: S => !H.tradeClosed(S, 'saltmere'), needTxt: 'The merchants will not trade with you', go: '@market' },
         { t: 'Visit Saltmere Abbey', day: true, go: 'w_sm_abbey' },
         { t: 'Go to the Striped Sail tavern', go: 'w_sm_tavern' },
         leave
@@ -200,8 +221,8 @@
       text: () => '<p>Quiet halls of white stone. Felari sisters in grey robes walk between shelves of rolled star-charts.</p>',
       choices: [
         { t: 'Speak with Sister Ada', show: S => !q(S, 'q_letter'), txt: '"You come from Ysmund?" Sister Ada\'s ears twitch. "Then carry this to the keeper of the beacon. Only the keeper. It is about the first fire." She presses a sealed letter into your hand. <b>New task.</b>', fx: S => { H.quest(S, 'q_letter', 'active'); H.give(S, 'sealed_letter'); }, xp: 1, go: 'w_sm_abbey' },
-        { t: "Give Sister Ada the keeper's reply", show: S => active(S, 'q_letter') && has(S, 'keeper_reply'), txt: 'Ada reads the reply and her tail goes very still. "Two fires," she says. "Then the old charts are right." She unrolls a chart for you: a sea stack north of Ysmund, marked with a small flame. <b>+15 crowns.</b>', fx: S => { H.take(S, 'keeper_reply'); H.quest(S, 'q_letter', 'done'); S.gold += 15; S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 4, go: 'w_sm_abbey' },
-        { t: 'Study the star-charts', time: 1, check: ['lore', 3], ok: { txt: 'You find a chart of the northern coast centuries old. The beacon is on it, and another flame, out at sea.', fx: S => { S.flags.saw_charts = true; }, xp: 2, go: 'w_sm_abbey' }, fail: { txt: 'The stars swim together. A sister gently takes the chart away before you drool on it.', go: 'w_sm_abbey' } },
+        { t: "Give Sister Ada the keeper's reply", show: S => active(S, 'q_letter') && has(S, 'keeper_reply'), txt: 'Ada reads the reply and her tail goes very still. "Two fires," she says. "Then the old charts are right." She gives you the chart: a sea stack north of Ysmund, marked with a small flame. <b>+15 crowns, +1 Sea Chart.</b>', fx: S => { H.take(S, 'keeper_reply'); H.quest(S, 'q_letter', 'done'); S.gold += 15; H.give(S, 'sea_chart'); S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 4, go: 'w_sm_abbey' },
+        { t: 'Study the star-charts', show: S => !S.flags.saw_charts, repeat: true, time: 1, check: ['lore', 3], ok: { txt: 'You find a chart of the northern coast centuries old. The beacon is on it, and another flame, out at sea.', fx: S => { S.flags.saw_charts = true; }, xp: 2, go: 'w_sm_abbey' }, fail: { txt: 'The stars swim together. A sister gently takes the chart away before you drool on it.', go: 'w_sm_abbey' } },
         { t: 'Back to the harbour', go: 'w_saltmere' }
       ] },
     w_sm_tavern: { art: 'scene_saltmere_tavern', title: 'The Striped Sail',
@@ -216,16 +237,16 @@
     w_ruin: { art: 'scene_drowned_spire', title: 'The Drowned Spire',
       text: S => `<p>The stone tower rises out of the grey sea on its stack of black rock. ${night(S) ? 'At night the tide is high and the causeway is gone under the waves.' : 'At low tide a causeway of slick stones leads out to it.'}</p>`,
       choices: [
-        { t: 'Cross the causeway', show: S => !S.flags.spire_done, need: S => !night(S), needTxt: 'Only at low tide, by day', check: ['survival', 3],
+        { t: 'Cross the causeway', show: S => !S.flags.spire_done, repeat: true, need: S => !night(S), needTxt: 'Only at low tide, by day', check: ['survival', 3],
           ok: { txt: 'You pick your way across the slick stones and reach the rock dry.', go: 'w_spire_in' },
           fail: { txt: 'A wave knocks you flat. You crawl the last stretch soaked and shaking. <b>−2 health</b>, and you are <b>Frostbitten</b>.', fx: S => { S.hp -= 2; H.addCondition(S, 'frostbitten'); }, go: 'w_spire_in' } },
-        { t: 'Make camp on the cliff and wait for low tide', show: S => night(S), repeat: true, txt: 'You wait out the night in a hollow of the cliff, watching a faint light flicker on top of the tower.', fx: S => { H.untilMorning(S); }, go: 'w_ruin' },
+        { t: 'Make camp on the cliff and wait for low tide', show: S => night(S) && !S.flags.spire_done, repeat: true, txt: 'You wait out the night in a hollow of the cliff, watching a faint light flicker on top of the tower.', fx: S => { H.untilMorning(S); }, go: 'w_ruin' },
         leave
       ] },
     w_spire_in: { art: 'scene_spire_stairs', title: 'Inside the Spire',
       text: () => '<p>Stairs spiral up through the inside of the tower. The walls are carved with runes, and some of them still glow faintly.</p>',
       choices: [
-        { t: 'Read the runes', check: ['lore', 3], bonus: S => S.flags.saw_charts ? 1 : 0,
+        { t: 'Read the runes', check: ['lore', 3], bonus: S => S.flags.saw_charts || has(S, 'sea_chart') ? 1 : 0,
           ok: { txt: '<i>Two fires keep the dark: one on the land, one on the sea.</i> The words are old, but you are sure of them.', fx: S => { S.flags.spire_runes = true; }, xp: 2, go: 'w_spire_top' },
           fail: { txt: 'The runes make no sense to you. You climb on.', go: 'w_spire_top' } },
         { t: 'Climb straight to the top', go: 'w_spire_top' }
@@ -308,6 +329,9 @@
       road('wv_rd_shrine', 'A Wayside Shrine', 'scene_ice_shrine', 'A small shrine to the Hearth stands by the road, its candle long gone out.', [
         { t: 'Light the candle', txt: 'The flame catches at once, though the wind is strong. You feel watched over. <b>+1 Blessing card.</b>', fx: S => { H.addCard(S, 'blessing'); }, go: A },
         { t: 'Walk on', go: A }]),
+      road('wv_rd_axle', 'A Cracked Axle', 'scene_road_coast', 'Halfway up a hill your cart lurches, and something cracks underneath. The crates shift.', [
+        { t: 'Splint the axle', check: ['craft', 2], ok: { txt: 'A branch, some rope and a lot of patience. It holds.', go: A }, fail: { txt: S => `It holds, just. But one crate tumbles into the ditch and splits open. <b>Lost: ${S.flags.lost_cargo}.</b>`, fx: S => { S.flags.lost_cargo = H.loseCargo(S, 1); }, go: A } },
+        { t: 'Lighten the load and push on', txt: S => `You leave a crate by the road for whoever finds it. <b>Lost: ${S.flags.lost_cargo}.</b>`, fx: S => { S.flags.lost_cargo = H.loseCargo(S, 1); }, go: A }]),
       road('wv_rd_cart', 'A Broken Wheel', 'scene_road_coast', 'A merchant\'s cart lies tilted in the ditch. The merchant is sitting on it, looking at the sky.', [
         { t: 'Help fix the wheel', check: ['craft', 2], ok: { txt: 'With a rope and some swearing, the cart rolls again. <b>+6 crowns.</b>', fx: S => { S.gold += 6; }, xp: 2, go: A }, fail: { txt: 'The wheel falls off again. You both laugh about it, eventually.', go: A } },
         { t: 'Wish him luck', go: A }]),
@@ -361,10 +385,14 @@
       text: S => done(S, 'q_mine') ? 'The knocker was old Ottar, stubborn as stone.' : 'Something knocks in the old shaft every night. Foreman Brann wants to know what.',
       steps: [['Go down the old shaft at night', f('mine_done')], ['Tell Foreman Brann', S => done(S, 'q_mine')]],
       choices: [], reward: '25 crowns' },
+    q_compass: { title: "A Brother's Compass", type: 'Side quest', glyph: 'C', colour: '#7D8C97', where: 'Ysmund harbour',
+      text: S => done(S, 'q_compass') ? 'You gave Rurik his brother\'s compass. He has a boat for you, any time.' : 'You still carry the brass compass from the wreck of the Grey Tern. It belonged to Rurik\'s brother.',
+      steps: [['Give the compass to Rurik in Ysmund harbour', S => done(S, 'q_compass')]],
+      choices: [], reward: '+1 Sunken Quay · a friend with a boat' },
     q_letter: { title: 'A Letter for the Keeper', type: 'Side quest', glyph: 'L', colour: '#8C7BB8', where: 'Saltmere Abbey · Ysmund',
       text: S => done(S, 'q_letter') ? 'The sisters and the keeper know about the two fires now.' : 'Sister Ada asked you to bring a sealed letter to the beacon keeper in Ysmund.',
       steps: [['Bring the letter to the beacon keeper in Ysmund, at night', S => !has(S, 'sealed_letter')], ['Bring the reply back to Sister Ada', S => done(S, 'q_letter')]],
-      choices: [], reward: '15 crowns · an old chart' }
+      choices: [], reward: '15 crowns · the Sea Chart' }
   };
 
   window.CHAPTERS.world = {
@@ -372,13 +400,15 @@
     hub: S => window.WORLD.places[S.place || 'ysmund'].hub,
     scenes, encounters, quests,
     main: { title: 'The Rimewild', type: 'Between the chapters', glyph: 'R', colour: '#5E9A9B', where: 'The Rimewild coast',
-      text: () => 'The beacon burns, and the roads are open. Explore the coast until the next chapter calls you.',
-      steps: [['Visit Hvitmark Camp', S => !!(S.visited || {}).camp], ['Visit Greyhold', S => !!(S.visited || {}).greyhold], ['Visit Saltmere', S => !!(S.visited || {}).saltmere], ['Find the Drowned Spire', S => !!(S.visited || {}).ruin]],
-      choices: [[f('two_fires'), 'Learned about the two fires', 'Lore for Chapter 2']], reward: 'Chapter 2: The Hollow Below' },
+      text: S => S.flags.ch2_hook ? 'Something breathes in the new seam at Greyhold. Chapter 2 begins there. It is still being written; until then the Rimewild is yours.' : exploredAll(S) ? 'You know the coast now. Foreman Brann in Greyhold has been asking for you: something has turned up in the mine.' : 'The beacon burns, and the roads are open. Explore the coast until the next chapter calls you.',
+      steps: [['Visit Hvitmark Camp', S => !!(S.visited || {}).camp], ['Visit Greyhold', S => !!(S.visited || {}).greyhold], ['Visit Saltmere', S => !!(S.visited || {}).saltmere], ['Find the Drowned Spire', S => !!(S.visited || {}).ruin], ['Ask Foreman Brann in Greyhold about the new seam', f('ch2_hook')]],
+      choices: [[f('two_fires'), 'Learned about the two fires', 'Lore for Chapter 2']], reward: 'Chapter 2: The Hollow Below · still being written' },
     clues: ['spire_runes', 'two_fires', 'saw_charts'],
     echoes: [],
     init: S => { S.decks = S.decks || {}; for (const k in decks) S.decks[k] = shuffle(decks[k].slice()); S.visited = { ysmund: 1 }; }
   };
   // Mark places as visited when you arrive.
-  for (const id in window.WORLD.places) { const h = scenes[window.WORLD.places[id].hub]; const r = h.redirect; h.enter = S => { S.visited = S.visited || {}; S.visited[id] = 1; }; h.redirect = r; }
+  // Only a loaded cart can lose a crate.
+  scenes.wv_rd_axle.req = S => H.cargo(S) > 0;
+  for (const id in window.WORLD.places) { const h = scenes[window.WORLD.places[id].hub]; const r = h.redirect; h.enter = S => { S.visited = S.visited || {}; S.visited[id] = 1; if (has(S, 'brass_compass') && !done(S, 'q_compass')) H.quest(S, 'q_compass', 'active'); }; h.redirect = r; }
 })();

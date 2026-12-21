@@ -192,12 +192,12 @@ window.RULES = {
     signet_ring: { kind: 'key' },
     black_shell: { kind: 'key' },
     ice_feather: { kind: 'key' },
-    sparkstone: { kind: 'key' },
-    spark_shard: { kind: 'key' },
-    keepers_lantern: { kind: 'key' }, sealed_letter: { kind: 'key' }, keeper_reply: { kind: 'key' },
+    sparkstone: { kind: 'key', keep: true },
+    spark_shard: { kind: 'key', keep: true },
+    keepers_lantern: { kind: 'key', keep: true }, sealed_letter: { kind: 'key' }, keeper_reply: { kind: 'key' }, sea_chart: { kind: 'key' },
     cloudberry_cask: { kind: 'key' },
     brass_compass: { kind: 'key' },
-    watch_badge: { kind: 'key' }
+    watch_badge: { kind: 'key', keep: true }
   },
 
   enemies: {
@@ -222,5 +222,5 @@ window.RULES = {
     inspired: { next: 1 }
   },
 
-  factions: ['watch', 'quay', 'rimeborn']
+  factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants']
 };

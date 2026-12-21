@@ -2,6 +2,7 @@
 // Until an image exists, the game shows its description in a placeholder, as in the UI design study.
 window.IMAGES = {
   intro_beacon: 'images/intro_beacon.webp',
+  title: 'images/title.webp',
 };
 window.PICTURE_TEXT = {
   scene_beacon_keeper: 'Watercolour scene: the beacon burning at night, the old keeper feeding the fire',

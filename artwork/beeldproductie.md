@@ -52,7 +52,7 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 01 | P1 | `intro_beacon.png` | Intro | 16:9 | In de game | — |
 | 02 | P1 | `scene_arrival.png` | Scène | 16:9 | Te maken | 01 |
 | 03 | P1 | `race_human.png` | Volk | 3:4 | Te maken | — |
-| 04 | P1 | `title.png` | Titelbeeld | 9:16 | Te maken | 02, 01 |
+| 04 | P1 | `title.png` | Titelbeeld | 9:16 | In de game | 02, 01 |
 | 05 | P1 | `intro_frostsea.png` | Intro | 16:9 | Te maken | 01 |
 | 06 | P1 | `intro_silence.png` | Intro | 16:9 | Te maken | — |
 | 07 | P1 | `intro_late_gull.png` | Intro | 16:9 | Te maken | 02 |

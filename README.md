@@ -14,6 +14,10 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/world.js`: the Rimewild, the open world after chapter 1: places, roads, day and night, place quests and events.
 - `data/images.js`: real images go here. Until an image is added, the game shows its description in a placeholder.
 
+## Illustrations
+
+[Browse the illustration library](https://mathijsblokland.github.io/ysmund/artwork/) or read the [artwork workflow](artwork/README.md). The library is built from `develop` separately from the game.
+
 ## Running
 Open `index.html` in a browser. Progress is saved in `localStorage` (3 journals).
 

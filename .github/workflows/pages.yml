@@ -1,6 +1,7 @@
 # Publishes the game on GitHub Pages:
 #   main    → https://mathijsblokland.github.io/ysmund/          (release)
 #   develop → https://mathijsblokland.github.io/ysmund/develop/  (test version)
+#   artwork → https://mathijsblokland.github.io/ysmund/artwork/  (library from develop)
 # Runs on every push to main or develop, and can be started by hand under Actions.
 name: GitHub Pages
 
@@ -48,6 +49,8 @@ jobs:
           sed -i "s/'ysmund_slot_'/'ysmund_dev_slot_'/" _site/develop/js/engine.js
           # Show which version you are playing.
           sed -i "s#<title>\(.*\)</title>#<title>[develop] \1</title>#" _site/develop/index.html
+          # Publish the library separately. Reuse the assets already in _site/develop.
+          node develop/artwork/sync.mjs --publish _site/artwork
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

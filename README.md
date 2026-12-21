@@ -15,6 +15,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.
 - `data/crafting.js`: gathering, cooking and crafting: materials, where you find them, stations, recipes and how you learn them.
 - `data/caravan.js`: carts, crew roles, wages and moods, named crew with their life mottos, and people for hire at the inns.
+- `data/expeditions.js`: search parties: the sites your crew can search, how hard they are, what they find and how long a site needs to grow back.
 - `data/images.js`: real images go here. Until an image is added, the game shows its description in a placeholder.
 
 ## Illustrations

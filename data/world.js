@@ -55,6 +55,13 @@
     saltmere: ['An old herb-seller from the market settles next to you with a sigh and a basket of leaves.', '"Dearie, you look like someone who buys their soup. Let me fix that."'],
     ruin: ['You sit down on the cliff, alone with the wind, and go through your pack.', 'Nobody to teach you here, but you remember what the old folk always said.']
   };
+  // Search parties (C2): from a town with a known site nearby, once you have crew.
+  const searchChoice = { t: 'Send out a search party', show: S => !!(S.crew || []).length && H.sitesFrom(S, S.place).length > 0, go: 'w_exped' };
+  const hubArt = S => (scenes[window.WORLD.places[S.place || 'ysmund'].hub] || {}).art || 'scene_frozen_kettle';
+  const partyChoice = ids => ({ repeat: true, t: S => { const p = ids(S); if (!p.length) return ''; const id = S.exSite; return `Send ${p.map(m => m.name).join(' and ')} (${H.partyChance(S, id, p.map(m => m.id))}% chance, ${H.partyCost(S, id, p.map(m => m.id))} crowns wages)`; },
+    show: S => ids(S).length > 0, need: S => S.gold >= H.partyCost(S, S.exSite, ids(S).map(m => m.id)), needTxt: 'Not enough crowns for their wages',
+    txt: S => `${S.lastParty} shoulder their packs and set off for ${H.siteName(S.exSite)}. They will be back in ${window.WORLD.places[S.place].name} on day ${S.time.day + window.EXPED.sites[S.exSite].days}.`,
+    fx: S => { const p = ids(S); S.lastParty = p.map(m => m.name).join(' and '); H.sendParty(S, S.exSite, p.map(m => m.id)); }, go: 'w_exped' });
   const exploredAll = S => ['camp', 'greyhold', 'saltmere', 'ruin'].every(p => (S.visited || {})[p]);
 
   const scenes = {
@@ -75,6 +82,7 @@
         { t: 'Fish off the harbour wall', show: open_, day: true, time: 2, repeat: true, check: ['survival', 3],
           ok: { txt: S => `You spend hours with a line and a basket. The gulls are jealous. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'ysmund', true); }, go: 'w_ysmund' },
           fail: { txt: S => `The fish are smarter than you today. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'ysmund', false); }, go: 'w_ysmund' } },
+        searchChoice,
         ...craftChoice,
         { t: 'Trade at the harbour market', day: true, need: S => !H.tradeClosed(S, 'ysmund'), needTxt: 'They will not trade with you', go: '@market' },
         { t: 'Visit the wainwright', day: true, go: 'w_ys_wright' },
@@ -111,6 +119,7 @@
       text: S => night(S) ? '<p>The beacon roars above you. Old Edda, the keeper, feeds the fire with her sleeves rolled up and soot on her face. "Night is when I work," she says. "Day is when I sleep. Talk while I feed it."</p>' : '<p>The beacon door is shut. A sign hangs on it: <i>Keeper asleep. Come back after dark.</i></p>',
       choices: [
         { t: 'Ask Edda about the old logbook', show: S => night(S) && !q(S, 'q_ruin'), txt: '"The first logbook?" She taps a cracked leather book. "When the first settlers came, they found two old towers. This one, and one on a sea stack north of here: the Drowned Spire. They got this one to burn. The other never would. Nobody\'s been out there in a hundred years." She looks at you. "Something\'s still out there. I see a light on the stack some nights. Go and look, would you?" <b>New task.</b>', fx: S => { H.quest(S, 'q_ruin', 'active'); }, xp: 1, go: 'w_ys_beacon' },
+        { t: "Give Edda the Grey Tern's logbook", show: S => night(S) && has(S, 'tern_logbook'), once: 'edda_logbook', txt: 'Edda reads the last page by the fire. "\'A second light on the sea, north of the stack. We steer for it.\' That was the night they went down." She looks north into the dark for a long while. "Somebody lit that light. Somebody who wanted ships on those rocks." <b>+10 crowns, +1 Ysmund Watch.</b>', fx: S => { S.gold += 10; S.rep.watch = (S.rep.watch || 0) + 1; S.flags.false_light = true; }, xp: 3, go: 'w_ys_beacon' },
         { t: 'Give Edda the letter from Saltmere Abbey', show: S => night(S) && has(S, 'sealed_letter'), txt: 'Edda breaks the seal and reads by the firelight. Twice. "The sisters kept the star-charts of the first settlers," she says slowly. "They say our beacon was never meant to burn alone." She writes a reply and seals it. "Take this back to them." <b>You get the keeper\'s reply.</b>', fx: S => { H.take(S, 'sealed_letter'); H.give(S, 'keeper_reply'); if (!q(S, 'q_ruin')) H.quest(S, 'q_ruin', 'active'); }, xp: 2, go: 'w_ys_beacon' },
         { t: 'Tell Edda what you found at the Drowned Spire', show: S => night(S) && active(S, 'q_ruin') && S.flags.spire_done, txt: S => `You tell her about the runes, ${has(S, 'keepers_lantern') ? 'and show her the old lantern. She holds it to the fire, and for a moment the flame turns gold all the way through. "Keep it," she says. "It chose you."' : 'and the thing that guarded them.'} "Two fires," she whispers. "One on the land and one on the sea. That is how they kept the Silence away." <b>+20 crowns.</b>`, fx: S => { H.quest(S, 'q_ruin', 'done'); S.gold += 20; S.flags.two_fires = true; }, xp: 5, go: 'w_ys_beacon' },
         { t: 'Wait here until nightfall', show: S => !night(S), repeat: true, txt: 'You find a sheltered corner and watch the sun sink into the sea. When it is dark, the beacon door opens.', fx: S => { S.time.phase = 3; }, go: 'w_ys_beacon' },
@@ -145,6 +154,7 @@
         { t: 'Hunt and forage on the white plain', show: open_, day: true, time: 2, repeat: true, check: ['survival', 3],
           ok: { txt: S => `You come back with frost in your eyebrows and a full bag. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'camp', true); }, go: 'w_camp' },
           fail: { txt: S => `The plain is empty and white and laughs at you. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'camp', false); }, go: 'w_camp' } },
+        searchChoice,
         ...craftChoice,
         { t: 'Trade at the clan fires', day: true, need: S => !H.tradeClosed(S, 'camp'), needTxt: 'The clans will not trade with you', go: '@market' },
         { t: 'Sleep by the fire until morning', repeat: true, need: S => S.rep.rimeborn >= 0, needTxt: 'The clans do not trust you', txt: 'You sleep between strangers wrapped in furs. Nobody robs you. In the morning someone has left you a cup of hot broth.', fx: S => { H.rest(S); H.untilMorning(S); }, go: 'w_camp' },
@@ -203,6 +213,7 @@
         { t: 'Dig through the spoil heaps', show: open_, day: true, time: 2, repeat: true, check: ['arms', 3],
           ok: { txt: S => `The miners throw away more than you would think. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'greyhold', true); }, go: 'w_greyhold' },
           fail: { txt: S => `Mostly you find rock. Grey rock. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'greyhold', false); }, go: 'w_greyhold' } },
+        searchChoice,
         ...craftChoice,
         { t: 'Trade at the Guild market', day: true, need: S => !H.tradeClosed(S, 'greyhold'), needTxt: 'The Guild will not trade with you', go: '@market' },
         leave
@@ -223,6 +234,7 @@
         { t: 'Go down the old shaft', show: S => active(S, 'q_mine') && !S.flags.mine_done, need: S => night(S), needTxt: 'Only at night', go: 'w_gh_deep' },
         { t: 'Wait at the mine until nightfall', show: S => active(S, 'q_mine') && !night(S), repeat: true, txt: 'You sit on an ore cart and watch the shifts change. When it is dark, Brann hands you a lantern.', fx: S => { S.time.phase = 3; }, go: 'w_gh_mine' },
         { t: 'Ask Brann about the new seam', show: S => exploredAll(S) && !S.flags.ch2_hook, go: 'w_gh_seam' },
+        { t: 'Show Brann the blue shard from the Seventh Shaft', show: S => has(S, 'blue_shard'), once: 'brann_shard', txt: 'Brann turns the shard over and goes very quiet. "The same blue as the new seam," he says. "And it was down there forty years ago. Then this did not start with us." He closes your fingers round it. "Keep it. You will want it, when you go down." <b>+1 Greyhold Guild.</b>', fx: S => { S.rep.guild = (S.rep.guild || 0) + 1; S.flags.shard_shown = true; }, xp: 3, go: 'w_gh_mine' },
         { t: 'Tell Brann what you found', show: S => active(S, 'q_mine') && S.flags.mine_done, txt: 'Brann listens, then laughs until he coughs. "Old Ottar! Forty years down there, and still too stubborn to die." He pays you double. <b>+25 crowns.</b>', fx: S => { H.quest(S, 'q_mine', 'done'); S.gold += 25; }, xp: 5, go: 'w_gh_mine' },
         { t: 'Back to the street', go: 'w_greyhold' }
       ] },
@@ -242,6 +254,20 @@
       choices: [0, 1].map(i => ({ t: S => { const m = H.hires(S, S.place)[i]; return m ? `Hire ${m.name} (${H.roleName(m.role)}, ${m.wage} crowns a day)` : ''; }, show: S => !!H.hires(S, S.place)[i], repeat: true,
         need: S => H.seatFree(S), needTxt: 'No seat left on your cart', txt: S => `${S.lastHire} throws a bag on your cart. <b>${S.lastHire} joins your crew.</b> Wages are paid at the end of every journey.`,
         fx: S => { S.lastHire = H.hires(S, S.place)[i].name; H.hire(S, i); }, go: 'w_hire' })).concat([{ t: 'Back', go: S => S.hireBack || 'w_ysmund' }]) },
+    w_exped: { art: hubArt, title: 'Search Parties',
+      text: S => { const ids = H.sitesFrom(S, S.place), away = H.awayFrom(S, S.place);
+        return `<p>Your crew gathers round. There are places near ${window.WORLD.places[S.place].name} where nobody goes any more, and that is exactly why there may be something left to find.</p>${ids.map(id => `<p><b>${H.siteName(id)}</b> (${window.EXPED.sites[id].days} ${window.EXPED.sites[id].days === 1 ? 'day' : 'days'}). ${H.siteDesc(id)}${H.partyAt(S, id).length ? ` <i>${H.partyAt(S, id).map(m => m.name).join(' and ')} ${H.partyAt(S, id).length > 1 ? 'are' : 'is'} out there now.</i>` : H.pickedClean(S, id) ? ` <i>Picked clean until day ${H.cleanUntil(S, id)}.</i>` : ''}</p>`).join('')}${away.length ? '' : H.present(S).length ? '' : '<p>Everyone in your crew is already out searching.</p>'}`; },
+      choices: [0, 1, 2, 3].map(i => ({ repeat: true, t: S => { const id = H.sitesFrom(S, S.place)[i]; return id ? `Plan a search of ${H.siteName(id)}` : ''; },
+        show: S => { const id = H.sitesFrom(S, S.place)[i]; return !!id && !H.partyAt(S, id).length && !H.pickedClean(S, id); }, need: S => H.present(S).length > 0, needTxt: 'Everyone is away',
+        fx: S => { S.exSite = H.sitesFrom(S, S.place)[i]; }, go: 'w_exped_site' })).concat([
+        { t: S => `Wait in town until the search party is back (day ${Math.min(...H.awayFrom(S, S.place).map(m => m.away.back))})`, show: S => H.awayFrom(S, S.place).length > 0, repeat: true,
+          txt: 'You rest, mend your gear and watch the road.', fx: S => { H.waitForParty(S, S.place); }, go: S => window.WORLD.places[S.place].hub },
+        { t: 'Back', go: S => window.WORLD.places[S.place].hub }]) },
+    w_exped_site: { art: hubArt, title: 'Planning the Search',
+      text: S => { const X = window.EXPED, site = X.sites[S.exSite];
+        return `<p><b>${H.siteName(S.exSite)}.</b> ${H.siteDesc(S.exSite)}</p><p>The search takes ${site.days} ${site.days === 1 ? 'day' : 'days'} there and back. It needs ${({ survival: 'Survival', arms: 'Arms', lore: 'Lore' })[site.skill] || site.skill}. A ${site.roles.map(r => H.roleName(r).toLowerCase()).join(' or ')} helps, and so does every extra pair of hands. While they are gone, they do not help you on the road.</p>`; },
+      choices: [0, 1, 2].map(i => partyChoice(S => { const p = H.present(S)[i]; return p ? [p] : []; }))
+        .concat([partyChoice(S => H.present(S).length > 1 ? H.present(S) : []), { t: 'Back', go: 'w_exped' }]) },
     w_gh_seam: { art: 'scene_greyhold_mine', title: 'The New Seam',
       enter: S => { S.flags.ch2_hook = true; },
       text: () => '<p>Brann wipes his hands on his apron and lowers his voice. "You have been all over the coast, so you will hear it soon enough. Three days ago the night shift broke into a new seam. Blue crystal, the same as that stone of yours in Ysmund."</p><p>He looks at the dark mouth of the mine. "Since then there is a sound down there. Not knocking. Breathing. The Guild wants to dig on. The old clan wants it sealed. And two of my lads did not come up this morning."</p><p class="ch2note"><b>Chapter 2, The Hollow Below, begins here.</b> It is still being written. Until then the Rimewild is yours: trade, explore, and finish what you started.</p>',
@@ -276,6 +302,7 @@
         { t: 'Comb the salt flats at low tide', show: open_, day: true, time: 2, repeat: true, check: ['survival', 3],
           ok: { txt: S => `Mud to your knees, salt in your hair, and something to show for it. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'saltmere', true); }, go: 'w_saltmere' },
           fail: { txt: S => `The tide comes in faster than you thought. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'saltmere', false); }, go: 'w_saltmere' } },
+        searchChoice,
         ...craftChoice,
         { t: 'Trade at the Salt Exchange', day: true, need: S => !H.tradeClosed(S, 'saltmere'), needTxt: 'The merchants will not trade with you', go: '@market' },
         { t: 'Visit Saltmere Abbey', day: true, go: 'w_sm_abbey' },

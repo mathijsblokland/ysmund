@@ -1,8 +1,16 @@
-// Real images. Add a line per finished image: id: 'images/<file>.png'.
+// Real images. Add a line per finished image: id: 'images/<file>.webp'.
 // Until an image exists, the game shows its description in a placeholder, as in the UI design study.
 window.IMAGES = {
+  intro_beacon: 'images/intro_beacon.webp',
 };
 window.PICTURE_TEXT = {
+  scene_beacon_keeper: 'Watercolour scene: the beacon burning at night, the old keeper feeding the fire',
+  scene_greyhold_inn: 'Watercolour scene: a low stone inn full of miners, soot and lamplight',
+  scene_greyhold_forge: 'Watercolour scene: a Drakkin smith at a glowing forge',
+  scene_saltmere_abbey: 'Watercolour scene: white stone halls and shelves of rolled star-charts',
+  scene_saltmere_tavern: 'Watercolour scene: the Striped Sail tavern, music and dice on the quay',
+  scene_spire_stairs: 'Watercolour scene: stairs spiralling up inside the tower, faintly glowing runes',
+  scene_spire_top: 'Watercolour scene: a cold stone fire bowl on top of the drowned tower, a small brass lantern beside it',
   scene_arrival: 'Watercolour scene: a small ship in the pack ice, the dark beacon on the cliff',
   scene_ysmund_square: 'Watercolour scene: the snowy square of Ysmund at dusk',
   scene_watchtower: 'Watercolour scene: the grey Watchtower with red banners',
@@ -26,6 +34,12 @@ window.PICTURE_TEXT = {
   ending_silence: 'Watercolour scene: the harbour swallowed by white fog',
   intro: 'Watercolour scene: a small ship in the pack ice, the dark beacon on the cliff',
   title: 'Watercolour key art: the dark lighthouse over Ysmund',
+  scene_greyhold: 'Watercolour scene: the mining town of Greyhold on its grey mountainside',
+  scene_greyhold_mine: 'Watercolour scene: deep in the mine, a faint blue glow in the rock',
+  scene_saltmere: 'Watercolour scene: the southern harbour of Saltmere at golden hour',
+  scene_drowned_spire: 'Watercolour scene: a half-sunken stone tower on a sea stack',
+  scene_road_coast: 'Watercolour scene: a snowy coastal road at dawn',
+  map_rimewild: 'Watercolour map of the Rimewild coast',
   intro_frostsea: 'Watercolour scene: the Frostsea in deep winter, black cliffs and drifting ice',
   intro_silence: 'Watercolour scene: a white mist rolling into an empty fishing village',
   intro_beacon: 'Watercolour scene: the beacon of Ysmund on its cliff, its flame flickering',

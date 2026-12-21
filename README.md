@@ -11,7 +11,12 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/lang-en.js`: all English text. To add another language, copy this file.
 - `data/intro-en.js`: the story intro shown before you create your hero.
 - `data/chapter1*.js`: chapter 1 (acts I–III, side quests, scenarios, events). `chapter1-journal.js` holds the quest steps, rewards and "your choices shaped this" for the Quest Journal.
+- `data/world.js`: the Rimewild, the open world after chapter 1: places, roads, day and night, place quests and events.
 - `data/images.js`: real images go here. Until an image is added, the game shows its description in a placeholder.
+
+## Illustrations
+
+[Browse the illustration library](https://mathijsblokland.github.io/ysmund/artwork/) or read the [artwork workflow](artwork/README.md). The library is built from `develop` separately from the game.
 
 ## Running
 Open `index.html` in a browser. Progress is saved in `localStorage` (3 journals).

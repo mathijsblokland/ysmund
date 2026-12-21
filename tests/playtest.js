@@ -7,8 +7,11 @@ let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' + fs.readFileSync(path.join(root, src), 'utf8') + '</script>');
 html = html.replace(/<link[^>]+fonts[^>]*>/g, '');
 const RUNS = +process.argv[2] || 40;
-const errors = [], endings = {}, steps = [];
-for (let run = 0; run < RUNS; run++) {
+const errors = [], endings = {}, steps = [], world = { runs: 0, places: {}, days: [] };
+const WORLD_STEPS = 400;   // clicks spent in the open world after chapter 1
+// Half of the runs start in the open world right away (few random runs reach the end of chapter 1).
+for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
+  const worldRun = run >= RUNS;
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/' });
   const w = dom.window; w.scrollTo = () => {}; w.setTimeout = f => f();
   w.console.error = (...a) => errors.push(a.join(' '));
@@ -22,8 +25,15 @@ for (let run = 0; run < RUNS; run++) {
     for (let p = 0; p < 3; p++) { const ps = all('[data-p]:not([disabled])'); if (ps.length) rnd(ps).click(); }
     const nm = q('#nm'); nm.value = 'Bot ' + run; nm.dispatchEvent(new w.Event('input'));
     q('#go').click();
-    let n = 0;
+    if (worldRun) { const S = w.__ysmund.S; S.scene = 'chapter_end'; S.flags.outcome = 'The True Light'; q('[data-nav=hero]').click(); q('[data-nav=story]').click(); }
+    let n = 0, inWorld = 0;
     while (n++ < 3000) {
+      if (q('#toworld')) { if (!worldRun) { endings['Into the Rimewild'] = (endings['Into the Rimewild'] || 0) + 1; steps.push(n); } q('#toworld').click(); world.runs++; inWorld = 1; continue; }
+      if (inWorld && inWorld++ > WORLD_STEPS) { const S = w.__ysmund.S; Object.keys(S.visited || {}).forEach(p => world.places[p] = (world.places[p] || 0) + 1); world.days.push(S.time.day); break; }
+      if (q('.mapsheet')) { // on the map: pick a place and go
+        if (Math.random() < 0.7) rnd(all('[data-sel^="place:"]')).click();
+        const go = q('#mapgo'); if (go) go.click(); else q('[data-nav=story]').click(); continue;
+      }
       if (q('#flipcard') && !q('#ckgo')) { q('#flipcard').click(); continue; }
       if (q('#ckgo')) { q('#ckgo').click(); continue; }
       if (q('#lvok')) { const o = all('[data-pk]'); if (o.length) rnd(o).click(); q('#lvok').click(); continue; }
@@ -46,6 +56,8 @@ steps.sort((a, b) => a - b);
 console.log(`Runs: ${RUNS}`);
 console.log('Endings:', endings);
 console.log('Median clicks per playthrough:', steps[steps.length >> 1]);
+world.days.sort((a, b) => a - b);
+console.log(`Open world: ${world.runs} runs, places visited:`, world.places, 'median days:', world.days[world.days.length >> 1]);
 const unique = [...new Set(errors)];
 console.log(unique.length ? 'ERRORS:\n' + unique.slice(0, 15).join('\n') : 'No errors');
 process.exit(unique.length ? 1 : 0);

@@ -1,6 +1,8 @@
 # Illustraties voor Ysmund
 
-**Begin met [het promptboek](promptboek.html)**. Download het HTML-bestand via *Download raw file* op GitHub of open het vanuit je lokale checkout. Het werkt offline. Je kunt ook direct een bestandsnaam aan ChatGPT geven als die toegang heeft tot de actuele branch en de benodigde referenties.
+**[Open de illustratiebibliotheek](https://mathijsblokland.github.io/ysmund/artwork/)** of ga direct naar [01 · Het laatste flakkeren](https://mathijsblokland.github.io/ysmund/artwork/#intro_beacon). Kies bij **Status** de optie **Met afbeelding**. Op mobiel open je de lijst via **Beelden**. Selecteer een miniatuur voor de opdracht, wissel tussen een lichte en donkere achtergrond of open het beeld op ware grootte. De adresbalk geeft de link naar de geselecteerde opdracht.
+
+Gebruik online **Wijzig op GitHub** voor een statuswijziging. Bewerk de statuskolom van de juiste rij en open een PR naar `develop`. Je kunt de wijziging ook in ChatGPT doorgeven met het nummer van de illustratie. Na de merge bouwt GitHub Pages de pagina opnieuw uit de Markdown. Vernieuw de pagina na de publicatie. Er is geen lokale export nodig voor de online weergave.
 
 De [productielijst](beeldproductie.md) in `develop` is het gedeelde overzicht van alle 93 illustraties. De [masterprompt](masterprompt.md) bevat de stijl en vaste wereldregels. Het boek combineert deze bronnen. De illustratie zelf maak je in een gesprek met beeldgeneratie.
 
@@ -12,7 +14,11 @@ De [productielijst](beeldproductie.md) in `develop` is het gedeelde overzicht va
 4. **Maak een aparte PR** op basis van de nieuwste `develop`. Neem alleen de gekozen spelversie in `images/` op. Koppel de ID in [data/images.js](../data/images.js) en werk de status in de productielijst bij. Neem het gewijzigde promptboek mee. Voeg de schermlocatie, bestandsgroottes en testuitkomsten toe aan de PR.
 5. **Controleer de PR**. Voor het eerste beeld kies je een nieuw journaal en ga je twee keer verder naar *The Beacon of Ysmund*. Kijk vooral naar de vuurschaal en de haven bij 390 px breedte. Na de merge en een geslaagde Pages-build kun je het resultaat in de [testversie](https://mathijsblokland.github.io/ysmund/develop/) zien. De release op `main` volgt apart.
 
-De repository is openbaar. De huidige Pages-workflow kopieert alleen `index.html`, `js/`, `data/` en eventueel `images/`. De inhoud van `artwork/` is wel zichtbaar op GitHub. Bewaar ruwe generaties, externe voorbeeldbeelden en afgekeurde varianten buiten de repository.
+De repository is openbaar. De bibliotheek staat los van de game. Pages publiceert de opdrachten, inclusief mogelijke spoilers, met verwijzingen naar dezelfde beelden als de testversie. Het origineel en de spelversie mogen een andere extensie hebben. Bewaar ruwe generaties, externe voorbeeldbeelden en afgekeurde varianten buiten de repository.
+
+### Voorbeelden vóór opname in de game
+
+Alleen als een voorbeeld openbaar gedeeld mag worden, kun je in een PR `artwork/previews/<id>.webp` toevoegen bij **Gemaakt** of **Goedgekeurd**. De bibliotheek toont dit als voorbeeld. De game gebruikt het niet. Zodra de spelversie gekoppeld is, krijgt die voorrang. Verwijder dan de oude preview uit de werkmap. Een bestand dat al op GitHub heeft gestaan, blijft zichtbaar in de geschiedenis.
 
 ## Met één klik naar een pull request
 
@@ -70,7 +76,9 @@ De naam van de PNG in de productielijst blijft gelijk. De engine gebruikt voor s
 | Goedgekeurd | De illustratie is akkoord en kan worden toegevoegd als het scherm beschikbaar is. |
 | In de game | De spelversie en de koppeling zitten in dezelfde branch en zijn getest. Op `develop` geldt dit na de merge. |
 
-Wijzigingen in het HTML-bestand blijven lokaal. Gebruik **Status exporteren** voor je van versie of apparaat wisselt. Geef het JSON-bestand aan de persoon of assistent die de PR maakt, of geef de bestandsnaam en nieuwe status door. De export bevat alleen statussen en een versiekenmerk. Er is geen toegangstoken of automatische push.
+### Optioneel offline werken
+
+Open [promptboek.html](promptboek.html) vanuit de lokale projectmap. De illustraties worden uit de naastgelegen bestanden geladen. Een losse download bevat alleen het boek. Wijzigingen in deze offline versie blijven lokaal. Gebruik **Status exporteren** voor je van versie of apparaat wisselt. Geef het JSON-bestand aan de persoon of assistent die de PR maakt, of geef de bestandsnaam en nieuwe status door. De export bevat alleen statussen en een versiekenmerk. Er is geen toegangstoken of automatische push.
 
 ### Voor wie de PR maakt
 
@@ -87,5 +95,7 @@ node artwork/sync.mjs --status ~/Downloads/Ysmund-status.json
 node artwork/sync.mjs --check
 git diff -- artwork/
 ```
+
+De Pages-workflow maakt met `node develop/artwork/sync.mjs --publish _site/artwork` een losse online editie met de actuele statussen en verwijzingen naar `../develop/images/`. Hiervoor wordt de bronmap niet gewijzigd. Houd bij wijzigingen ook het offline boek actueel met bovenstaande commando’s.
 
 De synchronisatie vervangt alleen het gemarkeerde gegevensblok in `promptboek.html` en bij een import ook de statussen in de tabel. Een verouderde export wordt geweigerd. Vergelijk dan alleen de afgesproken wijzigingen met de actuele lijst. Controleer de gewijzigde rijen in de PR. Het label *Plek in de game* beschrijft de huidige schermen op basis van categorie en prioriteit. Pas die indeling in `sync.mjs` aan als nieuwe schermen beschikbaar komen.

@@ -62,6 +62,9 @@
     show: S => ids(S).length > 0, need: S => S.gold >= H.partyCost(S, S.exSite, ids(S).map(m => m.id)), needTxt: 'Not enough crowns for their wages',
     txt: S => `${S.lastParty} shoulder their packs and set off for ${H.siteName(S.exSite)}. They will be back in ${window.WORLD.places[S.place].name} on day ${S.time.day + window.EXPED.sites[S.exSite].days}.`,
     fx: S => { const p = ids(S); S.lastParty = p.map(m => m.name).join(' and '); H.sendParty(S, S.exSite, p.map(m => m.id)); }, go: 'w_exped' });
+  // Selling what you made: a stall in every town, by day.
+  const sellChoice = { t: 'Sell what you made', day: true, show: S => H.sellable(S).length > 0, go: 'w_sellmade' };
+  const BUYERS = { ysmund: 'A fishwife with a barrow and a sharp eye for a bargain', camp: 'A Rimeborn trader with a sled full of furs', greyhold: 'The quartermaster of the Guild, who feeds and equips the miners', saltmere: 'A Felari dealer in curiosities, who sells to ships going south' };
   const exploredAll = S => ['camp', 'greyhold', 'saltmere', 'ruin'].every(p => (S.visited || {})[p]);
 
   const scenes = {
@@ -84,6 +87,7 @@
           fail: { txt: S => `The fish are smarter than you today. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'ysmund', false); }, go: 'w_ysmund' } },
         searchChoice,
         ...craftChoice,
+        sellChoice,
         { t: 'Trade at the harbour market', day: true, need: S => !H.tradeClosed(S, 'ysmund'), needTxt: 'They will not trade with you', go: '@market' },
         { t: 'Visit the wainwright', day: true, go: 'w_ys_wright' },
         leave
@@ -156,6 +160,7 @@
           fail: { txt: S => `The plain is empty and white and laughs at you. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'camp', false); }, go: 'w_camp' } },
         searchChoice,
         ...craftChoice,
+        sellChoice,
         { t: 'Trade at the clan fires', day: true, need: S => !H.tradeClosed(S, 'camp'), needTxt: 'The clans will not trade with you', go: '@market' },
         { t: 'Sleep by the fire until morning', repeat: true, need: S => S.rep.rimeborn >= 0, needTxt: 'The clans do not trust you', txt: 'You sleep between strangers wrapped in furs. Nobody robs you. In the morning someone has left you a cup of hot broth.', fx: S => { H.rest(S); H.untilMorning(S); }, go: 'w_camp' },
         leave
@@ -215,6 +220,7 @@
           fail: { txt: S => `Mostly you find rock. Grey rock. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'greyhold', false); }, go: 'w_greyhold' } },
         searchChoice,
         ...craftChoice,
+        sellChoice,
         { t: 'Trade at the Guild market', day: true, need: S => !H.tradeClosed(S, 'greyhold'), needTxt: 'The Guild will not trade with you', go: '@market' },
         leave
       ] },
@@ -267,6 +273,10 @@
         return `<p><b>${H.siteName(S.exSite)}.</b> ${H.siteDesc(S.exSite)}</p><p>The search takes ${site.days} ${site.days === 1 ? 'day' : 'days'} there and back. It needs ${({ survival: 'Survival', arms: 'Arms', lore: 'Lore' })[site.skill] || site.skill}. A ${site.roles.map(r => H.roleName(r).toLowerCase()).join(' or ')} helps, and so does every extra pair of hands. While they are gone, they do not help you on the road.</p>`; },
       choices: [0, 1, 2].map(i => partyChoice(S => { const p = H.present(S)[i]; return p ? [p] : []; }))
         .concat([partyChoice(S => H.present(S).length > 1 ? H.present(S) : []), { t: 'Back', go: 'w_exped' }]) },
+    w_sellmade: { art: hubArt, title: 'Sell What You Made',
+      text: S => `<p>${BUYERS[S.place] || 'A buyer'} looks over what you have. "Things people make with their own hands," they say. "That sells. Not for much, mind, and less the more of it you bring."</p><p><i>Things this town especially wants fetch half again as much.</i></p>`,
+      choices: [0, 1, 2, 3, 4, 5].map(i => ({ repeat: true, t: S => { const k = H.sellable(S)[i]; return k ? `Sell ${H.iname(k)} for ${H.makePrice(S, k)} crowns${H.likedHere(S, k) ? ' (wanted here)' : ''}${S.items[k] > 1 ? ` · you have ${S.items[k]}` : ''}` : ''; },
+        show: S => !!H.sellable(S)[i], txt: S => `Sold, for ${S.lastSale} crowns.`, fx: S => { S.lastSale = H.sellMade(S, H.sellable(S)[i]); }, go: 'w_sellmade' })).concat([{ t: 'Back', go: S => window.WORLD.places[S.place].hub }]) },
     w_gh_seam: { art: 'scene_greyhold_mine', title: 'The New Seam',
       enter: S => { S.flags.ch2_hook = true; },
       text: () => '<p>Brann wipes his hands on his apron and lowers his voice. "You have been all over the coast, so you will hear it soon enough. Three days ago the night shift broke into a new seam. Blue crystal, the same as that stone of yours in Ysmund."</p><p>He looks at the dark mouth of the mine. "Since then there is a sound down there. Not knocking. Breathing. The Guild wants to dig on. The old clan wants it sealed. And two of my lads did not come up this morning."</p><p class="ch2note"><b>Chapter 2, The Hollow Below, begins here.</b> It is still being written. Until then the Rimewild is yours: trade, explore, and finish what you started.</p>',
@@ -303,6 +313,7 @@
           fail: { txt: S => `The tide comes in faster than you thought. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'saltmere', false); }, go: 'w_saltmere' } },
         searchChoice,
         ...craftChoice,
+        sellChoice,
         { t: 'Trade at the Salt Exchange', day: true, need: S => !H.tradeClosed(S, 'saltmere'), needTxt: 'The merchants will not trade with you', go: '@market' },
         { t: 'Visit Saltmere Abbey', day: true, go: 'w_sm_abbey' },
         { t: 'Go to the Striped Sail tavern', go: 'w_sm_tavern' },
@@ -533,6 +544,18 @@
     echoes: [],
     init: S => { S.decks = S.decks || {}; for (const k in decks) S.decks[k] = shuffle(decks[k].slice()); S.visited = { ysmund: 1 }; }
   };
+  // Where you learn the recipes of phase C (data/crafting.js). Each goes just before the scene's way back.
+  const learnAt = (id, ...ch) => scenes[id].choices.splice(scenes[id].choices.length - 1, 0, ...ch);
+  learnAt('w_gh_inn', { t: "Eat a miner's pie (4 crowns)", show: S => !H.knows(S, 'miners_pie'), repeat: true, need: S => S.gold >= 4, needTxt: 'Needs 4 crowns', check: ['survival', 3],
+    ok: { txt: "Cod, whale fat and something earthy under a crust as thick as a boot. Frostcap, you realise: it keeps for days. <b>+4 health. New recipe: Miner's Pie.</b>", fx: S => { S.gold -= 4; S.hp = Math.min(H.maxhp(S), S.hp + 4); H.learn(S, 'miners_pie'); }, go: 'w_gh_inn' },
+    fail: { txt: 'It is good, and it is gone, and you have no idea how they made it. <b>+4 health.</b>', fx: S => { S.gold -= 4; S.hp = Math.min(H.maxhp(S), S.hp + 4); }, go: 'w_gh_inn' } });
+  learnAt('w_ys_harbour', { t: 'Help salt the catch on the quay', show: S => open_(S) && !H.knows(S, 'salted_crate'), day: true, time: 2, txt: 'Barrels, brine, and kelp packed between the layers so the fish do not touch. By evening you smell like the sea and know how it is done. <b>+4 crowns. New recipe: a crate of salted fish.</b>', fx: S => { S.gold += 4; H.learn(S, 'salted_crate'); }, xp: 1, go: 'w_ys_harbour' },
+    { t: 'Buy a smoke trick from a smuggler (10 crowns)', show: S => night(S) && !H.knows(S, 'smokebomb'), need: S => S.gold >= 10 && (S.rep.quay || 0) >= 0, needTxt: S => (S.rep.quay || 0) < 0 ? 'The Quay does not trust you' : 'Needs 10 crowns', txt: 'A hooded woman shows you behind a crate: coal dust, resin, a pinch of salt, and a quick twist of cloth. "You did not learn this from me." <b>New recipe: Smokebomb.</b>', fx: S => { S.gold -= 10; H.learn(S, 'smokebomb'); }, go: 'w_ys_harbour' });
+  learnAt('w_sm_market', { t: 'Buy the recipe for a warming tonic (8 crowns)', show: S => !H.knows(S, 'warming_tonic'), need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: '"Snowberries and spice, dearie. Sailors going north buy it by the crate." <b>New recipe: Warming Tonic.</b> Brew it at an alchemist\'s table.', fx: S => { S.gold -= 8; H.learn(S, 'warming_tonic'); }, go: 'w_sm_market' });
+  learnAt('w_gh_forge', { t: 'Ask the smith to teach you a silver blade (25 crowns)', show: S => !H.knows(S, 'silver_blade'), need: S => S.gold >= 25 && (S.rep.guild || 0) >= 1, needTxt: S => (S.rep.guild || 0) < 1 ? 'Only for friends of the Guild' : 'Needs 25 crowns', txt: '"Silver on the edge, iron in the heart," the smith says. "The hollowed hate it. Do not ask me how I know." <b>New recipe: Silver Blade.</b>', fx: S => { S.gold -= 25; H.learn(S, 'silver_blade'); }, go: 'w_gh_forge' });
+  learnAt('w_camp_fire', { t: 'Help the hunters bundle their furs', show: S => open_(S) && !H.knows(S, 'fur_bundle'), day: true, time: 1, txt: 'Three hides to a bundle, tied tight, for the traders in the south. <b>New recipe: a crate of furs.</b>', fx: S => { H.learn(S, 'fur_bundle'); }, xp: 1, go: 'w_camp_fire' },
+    { t: 'Ask how the clans make their cloaks', show: S => !H.knows(S, 'fur_cloak') && (S.rep.rimeborn || 0) >= 2, txt: 'An old hunter shows you: two hides, worked supple with fat, sealed with resin against the wet. "Now the cold has to ask before it comes in." <b>New recipe: Rimeborn Fur Cloak.</b>', fx: S => { H.learn(S, 'fur_cloak'); }, xp: 2, go: 'w_camp_fire' });
+  learnAt('w_sm_abbey', { t: 'Ask Sister Ada about the tide amulet in the old book', show: S => done(S, 'q_letter') && !H.knows(S, 'tide_amulet'), day: true, txt: 'Ada turns to a page with a drawing of a pearl set in silver. "The Vael wore these at sea. It made the sailors listen, and remember." <b>New recipe: Tide Amulet.</b> Carve it at a runestone.', fx: S => { H.learn(S, 'tide_amulet'); }, xp: 2, go: 'w_sm_abbey' });
   // Mark places as visited when you arrive.
   // Only a loaded cart can lose a crate.
   scenes.wv_rd_axle.req = S => H.cargo(S) > 0;

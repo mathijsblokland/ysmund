@@ -1,1 +1,15 @@
-# ysmund
+# Ysmund: The Dark Beacon
+
+A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a hero (folk, background and class) and make choices that steer the story. Checks are resolved with a Fate Deck, and your hero grows through a skill tree. The game also has city and road events.
+
+## Structure
+- `index.html`: the page, including all styles. The UI follows the Ysmund UI design study exactly.
+- `js/engine.js`: the rules and screens (saving, Fate Deck, fights, levelling, rendering).
+- `js/icons.js`: icons and ornaments taken from the design (dividers, corners, shields, seals).
+- `data/rules.js`: folk, backgrounds, classes, skills, talents, items and enemies.
+- `data/lang-en.js`: all English text. To add another language, copy this file.
+- `data/chapter1*.js`: chapter 1 (acts I–III, side quests, scenarios, events).
+- `data/images.js`: real images go here. Until an image is added, the game shows its description in a placeholder.
+
+## Running
+Open `index.html` in a browser. Progress is saved in `localStorage` (3 journals).

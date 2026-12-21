@@ -1,0 +1,750 @@
+// Ysmund game engine. Content lives in data/*.js; this file only knows rules and screens.
+{
+const R = window.RULES;
+let LANG = 'en';
+const L = () => window.LANG[LANG] || window.LANG.en;
+const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o && o[k] != null ? o[k] : '');
+const ui = (k, o) => fmt(L().ui[k] != null ? L().ui[k] : k, o);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const val = (v, s) => typeof v === 'function' ? v(s) : v;
+const $ = q => document.querySelector(q);
+const pname = id => (L().perks[id] || [id, ''])[0];
+const pdesc = id => (L().perks[id] || ['', ''])[1];
+const iname = id => (L().items[id] || [id, ''])[0];
+const idesc = id => (L().items[id] || ['', ''])[1];
+const ename = id => L().enemies[id] || id;
+const sname = k => L().skills[k];
+
+let S = null;            // the hero being played
+let CH = null;           // current chapter
+let afterModal = null;
+
+// ---------- saving ----------
+const slotKey = i => 'ysmund_slot_' + i;
+function save() { if (!S) return; try { localStorage.setItem(slotKey(S.slot), JSON.stringify(S)); } catch (e) {} }
+function load(i) { try { const t = localStorage.getItem(slotKey(i)); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+function wipe(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} }
+
+// ---------- derived stats ----------
+function perkFx(S) { return S.perks.map(p => (R.perks[p] || {}).fx || {}); }
+function passive(S, k) {
+  let v = 0, any = false;
+  perkFx(S).forEach(fx => { if (fx.passive && fx.passive[k] != null) { any = true; v = typeof fx.passive[k] === 'number' ? v + fx.passive[k] : true; } });
+  return any ? v : 0;
+}
+function maxhp(S) { let m = S.baseHp; perkFx(S).forEach(fx => { if (fx.maxhp) m += fx.maxhp; }); if (S.conditions.wounded) m -= 2; return Math.max(1, m); }
+function skill(S, k, inFight) {
+  let v = S.skills[k] || 0;
+  for (const c in S.conditions) { const C = R.conditions[c]; if (!C) continue; if (C.skills && C.skills[k]) v += C.skills[k]; if (C.all) v += C.all; }
+  for (const slot in S.gear) { const it = R.items[S.gear[slot]]; if (!it) continue; if (k === 'stealth' && it.stealth) v += it.stealth; if (inFight && k === 'arcana' && it.arcana) v += it.arcana; }
+  return Math.max(0, v);
+}
+function clamp() { S.hp = Math.min(S.hp, maxhp(S)); S.gold = Math.max(0, S.gold); }
+
+// ---------- Fate Deck ----------
+function baseDeck(S) {
+  const d = R.deck.slice();
+  perkFx(S).forEach(fx => {
+    if (!fx.deck) return;
+    if (fx.deck.remove) { const i = d.indexOf(fx.deck.remove); if (i > -1) d.splice(i, 1); }
+    if (fx.deck.add) d.push(...fx.deck.add);
+    if (fx.deck.replace) { const i = d.indexOf(fx.deck.replace[0]); if (i > -1) d[i] = fx.deck.replace[1]; }
+  });
+  return d;
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function reshuffle(S) { S.pile = shuffle(baseDeck(S).concat(S.extra || [])); S.needShuffle = false; }
+function addCard(S, c) { S.extra = S.extra || []; S.extra.push(c); S.pile.push(c); shuffle(S.pile); }
+function draw(S) {
+  if (S.needShuffle || !S.pile.length) reshuffle(S);
+  const c = S.pile.pop();
+  if (c === 'miss' || c === 'x2') S.needShuffle = true;
+  if ((c === 'blessing' || c === 'curse') && S.extra) { const i = S.extra.indexOf(c); if (i > -1) S.extra.splice(i, 1); }
+  return c;
+}
+function cardTotal(c, base) {
+  if (c === 'miss' || c === 'curse') return null;
+  if (c === 'x2' || c === 'blessing') return Math.max(base * 2, base + 2);
+  return base + parseInt(c, 10);
+}
+function doCheck(S, k, dc, bonus, inFight) {
+  let insp = 0; if (S.conditions.inspired) { insp = 1; delete S.conditions.inspired; }
+  const base = skill(S, k, inFight) + (bonus || 0) + insp;
+  const card = draw(S); const total = cardTotal(card, base); const ok = total !== null && total >= dc;
+  return { card, total, ok, base, bonus: (bonus || 0) + insp };
+}
+
+// ---------- experience & talents ----------
+function xpForLevel(lv) { let t = 0; for (let i = 1; i < lv; i++) t += R.xpToNext(i); return t; }
+function addXp(S, n) {
+  S.xp += n;
+  while (S.level < R.maxLevel && S.xp >= xpForLevel(S.level + 1)) { S.level++; S.abilityPts = (S.abilityPts || 0) + 1; S.baseHp += 2; S.hp += 2; S.talentPts++; S.pendingLevel = (S.pendingLevel || 0) + 1; }
+}
+function perkSource(S, id) {
+  for (const b of R.classes[S.cls].branches) { const i = R.branches[b].indexOf(id); if (i > -1) return { kind: 'class', branch: b, tier: i + 1 }; }
+  if (R.races[S.race].branch.includes(id)) return { kind: 'race', tier: 1 };
+  return null;
+}
+function perkCost(src) { return src.kind === 'race' ? 1 : R.tiers[src.tier].cost; }
+function canLearn(S, id) {
+  if (S.perks.includes(id)) return { ok: false, why: ui('owned') };
+  const src = perkSource(S, id); if (!src) return { ok: false, why: ui('locked') };
+  if (src.kind === 'class') {
+    const need = R.tiers[src.tier].level;
+    if (S.level < need) return { ok: false, why: ui('needLevel', { n: need }) };
+    if (src.tier > 1 && !S.perks.includes(R.branches[src.branch][src.tier - 2])) return { ok: false, why: ui('needPrev') };
+  }
+  if (S.talentPts < perkCost(src)) return { ok: false, why: ui('notEnough') };
+  return { ok: true };
+}
+function applyPerk(S, id) {
+  const fx = (R.perks[id] || {}).fx || {};
+  if (fx.skill) for (const k in fx.skill) S.skills[k] = Math.min(R.maxSkill, (S.skills[k] || 0) + fx.skill[k]);
+  if (fx.maxhp) S.hp += fx.maxhp;
+  if (fx.tree) S.talentPts += fx.tree;
+  if (fx.rep) for (const k in fx.rep) S.rep[k] = (S.rep[k] || 0) + fx.rep[k];
+  if (fx.deck) reshuffle(S);
+}
+function learn(S, id) { const c = canLearn(S, id); if (!c.ok) return false; S.talentPts -= perkCost(perkSource(S, id)); S.perks.push(id); applyPerk(S, id); save(); return true; }
+
+// ---------- helpers for story files ----------
+const H = window.H = {
+  esc, maxhp,
+  give(S, item, n = 1) { S.items[item] = (S.items[item] || 0) + n; },
+  take(S, item, n = 1) { S.items[item] = Math.max(0, (S.items[item] || 0) - n); if (!S.items[item]) delete S.items[item]; },
+  addCard, addXp,
+  addCondition(S, c) { if (c === 'frostbitten' && passive(S, 'frostImmune')) return; S.conditions[c] = true; clamp(); },
+  removeCondition(S, c) { delete S.conditions[c]; },
+  rest(S) { ['wounded', 'exhausted', 'frostbitten', 'poisoned'].forEach(c => delete S.conditions[c]); S.hp = maxhp(S); }
+};
+
+// ---------- new hero ----------
+function newHero(slot, name, race, bg, cls, extra) {
+  const sk = {}; R.skills.forEach(k => sk[k] = 0);
+  const add = o => { for (const k in o) sk[k] += o[k]; };
+  add(R.classes[cls].skills); add(R.races[race].skills); add(R.backgrounds[bg].skills); add(extra);
+  const hp = R.classes[cls].hp + (R.races[race].hp || 0);
+  const s = { v: 3, slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
+    xp: 0, level: 1, abilityPts: 0, talentPts: 1 + (R.races[race].treePoints || 0), pendingLevel: 0,
+    perks: [R.backgrounds[bg].perk], items: {}, gear: Object.assign({}, R.classes[cls].gear), conditions: {}, flags: {},
+    rep: { watch: 0, quay: 0, rimeborn: 0 }, nights: 0, pile: [], extra: [], needShuffle: false, fight: null, inter: null };
+  const addItems = o => { for (const k in o) s.items[k] = (s.items[k] || 0) + o[k]; };
+  addItems(R.classes[cls].items); addItems(R.backgrounds[bg].items);
+  if (s.items.bow && s.gear.main !== 'bow' && cls === 'ranger') delete s.items.bow;
+  reshuffle(s);
+  s.act = 1; s.day = 1; s.quests = {}; s.decks = {};
+  const ch = window.CHAPTERS[1]; if (ch.init) ch.init(s);
+  return s;
+}
+
+
+// ---------- scenes ----------
+function chapter() { return window.CHAPTERS[S.chapter]; }
+function go(id) {
+  CH = chapter(); const sc = CH.scenes[id];
+  if (!sc) { console.error('Unknown scene', id); return; }
+  if (sc.redirect) { const r = sc.redirect(S); if (r) return go(r); }
+  S.scene = id; S.fight = null; S.inter = null;
+  if (sc.enter) sc.enter(S);
+  clamp(); save(); levelGate(render);
+}
+function visibleChoices(sc) { return (sc.choices || []).filter(c => (!c.show || c.show(S)) && !(c.once && S.flags[c.once])); }
+const meets = c => !c.need || c.need(S);
+function snapshot() { return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
+function changes(a) {
+  const out = [];
+  if (S.gold !== a.gold) out.push([S.gold > a.gold ? 'good' : 'bad', `${S.gold > a.gold ? '+' : '−'}${Math.abs(S.gold - a.gold)} ${ui('gold').toLowerCase()}`]);
+  if (S.hp < a.hp) out.push(['bad', `−${a.hp - S.hp} ${ui('hp').toLowerCase()}`]);
+  if (S.hp > a.hp) out.push(['good', `+${S.hp - a.hp} ${ui('hp').toLowerCase()}`]);
+  R.factions.forEach(f => { const d = S.rep[f] - a.rep[f]; if (d) out.push([d > 0 ? 'good' : 'bad', `${d > 0 ? '+' : '−'} ${L().ui.factions[f]}`]); });
+  Object.keys(S.items).forEach(k => { const d = (S.items[k] || 0) - (a.items[k] || 0); if (d > 0) out.push(['gain', `${ui('gained')}: ${iname(k)}`]); });
+  Object.keys(a.items).forEach(k => { if ((S.items[k] || 0) < a.items[k]) out.push(['bad', `${ui('lost')}: ${iname(k)}`]); });
+  (chapter().clues || []).forEach(k => { if (S.flags[k] && !a.flags[k]) out.push(['clue', `${ui('newClue')}: ${L().clues[k] || k}`]); });
+  Object.keys(S.quests || {}).forEach(k => { if (S.quests[k] !== a.quests[k]) out.push(['clue', `${S.quests[k] === 'done' ? ui('questDone') : ui('questNew')}: ${(chapter().quests[k] || {}).title || k}`]); });
+  Object.keys(S.conditions).forEach(k => { if (!a.conds[k]) out.push([k === 'inspired' ? 'good' : 'bad', (L().conditions[k] || [k])[0]]); });
+  const nb = (S.extra || []).length - a.extra.length; if (nb > 0) { const c = S.extra[S.extra.length - 1]; out.push([c === 'blessing' ? 'good' : 'bad', `+ ${L().cards[c]} ${ui('card')}`]); }
+  return out;
+}
+function choose(i) {
+  const sc = chapter().scenes[S.scene]; const c = visibleChoices(sc)[i]; if (!c || !meets(c)) return;
+  const before = snapshot();
+  if (c.once) S.flags[c.once] = true;
+  if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
+  if (c.check) { const bonus = c.bonus ? c.bonus(S) : 0; showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; resolve(ok ? c.ok : c.fail, before); }); }
+  else { S.lastCheck = null; resolve(c, before); }
+}
+function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
+function drawEvent(deck, after) {
+  const d = (S.decks || {})[deck]; if (!d || !d.length) return null;
+  const sc = chapter().scenes;
+  for (let i = d.length - 1; i >= 0; i--) {
+    const id = d[i], ev = sc[id];
+    if (!ev || (ev.req && !ev.req(S))) continue;
+    d.splice(i, 1); S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; return id;
+  }
+  return null;
+}
+H.drawEvent = (S_, deck, after) => drawEvent(deck, after);
+H.deckAdd = (S_, deck, id) => { S_.decks = S_.decks || {}; S_.decks[deck] = S_.decks[deck] || []; if (!S_.decks[deck].includes(id)) { S_.decks[deck].push(id); shuffle(S_.decks[deck]); } };
+H.quest = (S_, id, state) => { S_.quests = S_.quests || {}; S_.quests[id] = state; };
+function resolve(o, before) {
+  if (o.fx) o.fx(S); if (o.xp) addXp(S, o.xp); clamp(); save();
+  const after = () => {
+    if (S.hp <= 0 && !o.fight) return go('ko');
+    if (o.fight) return startFight(o.fight);
+    let dest = val(o.go, S) || S.scene;
+    if (dest === '@after') dest = S.after || hub();
+    if (o.event) { const ev = drawEvent(o.event, dest); if (ev) dest = ev; }
+    go(dest);
+  };
+  if (o.txt) { S.inter = val(o.txt, S); S.interChanges = before ? changes(before) : []; save(); levelGate(() => renderInter(after)); }
+  else levelGate(after);
+}
+
+
+// ---------- fights ----------
+function startFight(key) {
+  const enc = chapter().encounters[key];
+  S.fight = { key, enemies: enc.enemies.map((id, i) => ({ id, n: i, hp: R.enemies[id].hp, max: R.enemies[id].hp, stun: false })), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false };
+  if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= r.dmg; S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
+  S.inter = null; save(); levelGate(render);
+}
+const living = () => S.fight.enemies.filter(e => e.hp > 0);
+function isBoss() { return !!chapter().encounters[S.fight.key].boss; }
+function fightActions() {
+  const F = S.fight, acts = [];
+  const add = (id, extra) => acts.push(Object.assign({ id }, R.actions[id] || {}, extra || {}));
+  add('attack');
+  S.perks.forEach(p => { const a = ((R.perks[p] || {}).fx || {}).action; if (a && R.actions[a]) add(a, { perk: p }); });
+  if (isBoss()) { const best = R.actions.climb.best.reduce((a, b) => skill(S, b, true) > skill(S, a, true) ? b : a); add('climb', { skill: best }); }
+  const allSilence = living().every(e => R.enemies[e.id].type === 'silence');
+  if (!isBoss() && !allSilence) add('intimidate');
+  if (!isBoss()) add('flee', { auto: !!passive(S, 'fleeAuto') });
+  if (S.items.healing_draught) acts.push({ id: 'item_healing_draught', item: 'healing_draught', auto: true });
+  if (S.items.firepot) acts.push({ id: 'item_firepot', item: 'firepot', auto: true });
+  if (S.items.smokebomb && !isBoss()) acts.push({ id: 'item_smokebomb', item: 'smokebomb', auto: true });
+  return acts.filter(a => {
+    if (a.needs === 'bow' && !(R.items[S.gear.main] || {}).bow) return false;
+    if (a.uses && (F.uses[a.id] || 0) >= a.uses) return false;
+    if (a.firstRound && F.round > 1) return false;
+    if ((a.escape) && isBoss()) return false;
+    return true;
+  });
+}
+function actionLabel(a) {
+  if (a.item) return iname(a.item);
+  if (a.perk) return pname(a.perk);
+  return L().actions[a.id] || a.id;
+}
+function actionSub(a) {
+  const F = S.fight;
+  if (a.item) return `${ui('item')} ×${S.items[a.item]}`;
+  if (a.id === 'flee' && a.auto) return ui('always');
+  if (a.auto) return a.uses ? ui('usesLeft', { n: a.uses - (F.uses[a.id] || 0) }) : '';
+  let s = `${sname(a.skill)} ${skill(S, a.skill, true)} vs ${actionDc(a)}`;
+  if (a.hpCost) s += ` · −${a.hpCost}♥`;
+  if (a.uses) s += ` · ${a.uses - (F.uses[a.id] || 0)}×`;
+  return s;
+}
+function actionDc(a) {
+  const t = living()[0]; const base = t ? R.enemies[t.id].dc : 3;
+  if (a.id === 'intimidate') return Math.max(...living().map(e => R.enemies[e.id].dc)) + 2;
+  if (a.id === 'flee') return Math.max(...living().map(e => R.enemies[e.id].dc)) - 1;
+  if (a.guard || a.inspire || a.heal) return a.dc != null && a.dc > 0 ? a.dc : 2;
+  return base;
+}
+function log(t, k) { S.fight.log.unshift({ r: S.fight.round, t, k: k || '' }); }
+function damage(e, d) {
+  e.hp -= d; log(ui('youHit', { e: ename(e.id), n: d }), 'good');
+  if (e.hp <= 0) { log(ui('defeated', { e: ename(e.id) }), 'good'); const ph = passive(S, 'healOnKill'); if (ph) { S.hp = Math.min(maxhp(S), S.hp + ph); log(ui('healed', { n: ph }), 'good'); } }
+}
+function enemiesHit() {
+  const F = S.fight; const live = living();
+  const active = live.filter(e => { if (e.stun) { e.stun = false; log(ui('stunned', { e: ename(e.id) })); return false; } return true; });
+  if (!active.length) return;
+  const top = active.reduce((a, b) => R.enemies[a.id].dmg >= R.enemies[b.id].dmg ? a : b);
+  let d = R.enemies[top.id].dmg + (active.length - 1);
+  let red = passive(S, 'dmgReduce') || 0; for (const slot in S.gear) red += (R.items[S.gear[slot]] || {}).armour || 0;
+  if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) red += 1;
+  d = Math.max(1, d - red);
+  if (F.guard) { d = Math.max(1, Math.floor(d / 2)); F.guard = false; }
+  S.hp -= d; log(ui('hitsYou', { e: ename(top.id), n: d }), 'bad');
+  const hit = R.enemies[top.id].hit; if (hit) H.addCondition(S, hit);
+  const rip = passive(S, 'riposte'); if (rip && living()[0]) damage(living()[0], rip);
+}
+function fightAct(i) {
+  const a = fightActions()[i]; if (!a) return; const F = S.fight;
+  const end = () => {
+    if (S.conditions.poisoned) { S.hp -= 1; }
+    if (S.hp <= 0 && passive(S, 'lastStand') && !F.lastStand) { F.lastStand = true; S.hp = 1; log(ui('lastStand'), 'bad'); }
+    F.round++; clamp(); save();
+    if (S.hp <= 0) return lose();
+    if (!living().length) return win();
+    render();
+  };
+  if (a.uses) F.uses[a.id] = (F.uses[a.id] || 0) + 1;
+  if (a.item) {
+    H.take(S, a.item); const it = R.items[a.item];
+    if (it.heal) { const h = it.heal + (passive(S, 'potentBrews') ? 3 : 0); S.hp = Math.min(maxhp(S), S.hp + h); log(ui('healed', { n: h }), 'good'); }
+    if (it.escape) return flee();
+    if (it.dmg) living().forEach(e => damage(e, it.dmg + (it.fire && R.enemies[e.id].type === 'silence' ? 2 : 0)));
+    return end();
+  }
+  if (a.id === 'flee' && a.auto) return flee();
+  if (a.escape) return flee();
+  if (a.auto) { const t = living()[0]; if (a.dmg && t) damage(t, a.dmg); return end(); }
+  if (a.hpCost) S.hp -= a.hpCost;
+  const dc = actionDc(a);
+  showCheck(a.skill, dc, 0, true, (ok, r) => {
+    if (a.id === 'flee') { if (ok) return flee(); log(ui('stumbled'), 'bad'); enemiesHit(); return end(); }
+    if (a.id === 'intimidate') { if (ok) { living().forEach(e => { log(ui('flees', { e: ename(e.id) }), 'good'); e.hp = 0; }); return end(); } log(ui('laughed'), 'bad'); enemiesHit(); return end(); }
+    if (!ok) { log(ui('youMiss'), 'bad'); if (!a.safe) enemiesHit(); return end(); }
+    if (a.guard) { F.guard = true; log(ui('guard'), 'good'); return end(); }
+    if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
+    if (a.heal) { S.hp = Math.min(maxhp(S), S.hp + a.heal); log(ui('healed', { n: a.heal }), 'good'); return end(); }
+    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc));
+    const targets = a.aoe ? living() : [living()[0]];
+    targets.forEach(t => {
+      if (!t) return;
+      if (a.execute) { damage(t, t.hp <= a.execute ? t.hp : 2); return; }
+      let d = (a.dmg || 0) + extra;
+      if (a.weapon) d += ((R.items[S.gear.main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0);
+      if (a.fire && R.enemies[t.id].type === 'silence') d += 2;
+      if (d > 0) damage(t, d);
+      if (a.stun && t.hp > 0) { t.stun = true; log(ui('stunned', { e: ename(t.id) })); }
+    });
+    const comp = passive(S, 'companion'); if (comp && living()[0]) damage(living()[0], comp);
+    end();
+  });
+}
+function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; S.fight = null; save(); levelGate(() => go(val(enc.win, S))); }
+function lose() { const enc = chapter().encounters[S.fight.key]; S.fight = null; go(val(enc.lose, S) || 'ko'); }
+function flee() { S.fight = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
+
+
+// ---------- design tokens per skill ----------
+const SKILL_STYLE = {
+  arms: { badge: '#3F7778', label: '#2E6566', orb: '#3F7778' },
+  arcana: { badge: '#5E4C8E', label: '#4A3C7A', orb: '#5E4C8E' },
+  stealth: { badge: '#B8752A', label: '#8A5A1A', orb: '#B8752A' },
+  deceit: { badge: '#A8432F', label: '#8E3524', orb: '#A8432F' },
+  persuasion: { badge: '#6E5C9E', label: '#5A4A8A', orb: '#6E5C9E' },
+  intimidation: { badge: '#8E3524', label: '#7A2A1A', orb: '#8E3524' },
+  lore: { badge: '#5B6E7C', label: '#3E4E5A', orb: '#5B6E7C' },
+  survival: { badge: '#5A6B2E', label: '#4A5A24', orb: '#5A6B2E' },
+  craft: { badge: '#7A5A2A', label: '#6A4A1A', orb: '#7A5A2A' }
+};
+const COND_STYLE = { wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'] };
+
+// ---------- pictures: real image, or its description in a placeholder ----------
+function slot(id, extraStyle, text) {
+  const src = (window.IMAGES || {})[id];
+  if (src) return `<div class="ph" style="${extraStyle || ''};padding:0"><img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit"></div>`;
+  const t = text || (window.PICTURE_TEXT || {})[id] || 'Watercolour scene';
+  return `<div class="ph" style="${extraStyle || ''}">${esc(t)}</div>`;
+}
+function portraitSlot(size, fs, label, ring) {
+  const id = 'race_' + S.race; const src = (window.IMAGES || {})[id];
+  const base = `width:${size}px;height:${size}px;border-radius:50%;background:#2C3A47;color:#8FA3B0;font-size:${fs}px;display:flex;align-items:center;justify-content:center;overflow:hidden;${ring ? 'box-shadow:0 0 0 2px #0E131A,0 0 0 3px #C99A4A' : ''}`;
+  return src ? `<span style="${base}"><img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover"></span>` : `<span style="${base}">${esc(label || 'Portrait')}</span>`;
+}
+function chip(text, kind, icon) {
+  const K = {
+    test: ['#3F7778', '#3F7778', '#FFFFFF'], cost: ['rgba(224,160,64,0.25)', 'rgba(138,90,26,0.45)', '#5A3A10'], bad: ['rgba(176,74,52,0.12)', 'rgba(142,53,36,0.4)', '#8E3524'],
+    good: ['rgba(94,154,155,0.18)', 'rgba(46,101,102,0.4)', '#2E6566'], lock: ['#6B6257', '#6B6257', '#FFFFFF'], gold: ['rgba(224,160,64,0.25)', 'rgba(138,90,26,0.45)', '#5A3A10'],
+    reward: ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#5A3A10'], link: ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#2E6566']
+  }[kind] || ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#5A3A10'];
+  return `<span class="chip" style="background:${K[0]};border:1px solid ${K[1]};color:${K[2]}">${icon ? ico(icon, 13, K[2]) : ''}${esc(text)}</span>`;
+}
+function darkChip(text, colour, bg, border, icon, size) { return `<span class="chip" style="background:${bg};border:1px solid ${border};color:${colour};font-size:${size || 12}px">${icon ? ico(icon, 13, colour) : ''}${esc(text)}</span>`; }
+function parchment(inner, extra) { return `<div class="parch" style="${extra || ''}">${grain()}${corners()}<div class="pin">${inner}</div></div>`; }
+function goldBtn(label, id, icon) { return `<button class="btn-gold" id="${id}">${ico(icon || 'arrow', 18, '#1B1208')}${esc(label)}</button>`; }
+
+// ---------- the test screen ----------
+function showCheck(k, dc, bonus, inFight, cb, label) {
+  const r = doCheck(S, k, dc, bonus, inFight); addXp(S, r.ok ? 2 : 1);
+  S.stats = S.stats || { tests: 0, passed: 0 }; S.stats.tests++; if (r.ok) S.stats.passed++;
+  save();
+  const st = SKILL_STYLE[k];
+  const face = cardFaceBig(r.card);
+  let flipped = false;
+  const paint = () => {
+    const result = flipped ? parchment(`<div style="display:flex;align-items:center;justify-content:space-between"><span class="lab" style="color:#8A5A1A">${ui('result')}</span>${darkChip(r.ok ? ui('success') : ui('failure'), '#FFFFFF', r.ok ? '#3F7778' : '#A8432F', r.ok ? '#3F7778' : '#A8432F', r.ok ? 'check' : 'minus')}</div>
+      <div style="display:flex;align-items:baseline;justify-content:center;gap:10px;font-family:var(--fell);color:#231A12"><span style="font-size:30px">${r.total === null ? ui('missed') : `${r.base} ${cardSign(r.card)} = ${r.total}`}</span><span style="font-size:20px;color:#6A5440">${r.ok ? '≥' : '<'} ${dc}</span></div>
+      <p style="margin:0;font-size:14px;line-height:1.45;color:#5A4632;text-align:center">${ui(r.card === 'miss' || r.card === 'x2' ? 'reshuffle' : r.card === 'blessing' || r.card === 'curse' ? 'tempGone' : 'discardNote', { c: L().cards[r.card] })}</p>`, 'padding:14px 16px')
+      : `<p style="margin:0;text-align:center;font-size:15px;color:#B9C6CF">${ui('tapCard')}</p>`;
+    $('#app').innerHTML = screen(`${hud('solid')}<div class="glowbg"></div><main class="main" style="gap:16px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#C9A56A">${ui('testOf')}</span><h1 class="h1" style="font-size:34px;color:#F3EBDA">${esc(sname(k))}</h1>${divider(150, '#C99A4A')}${label ? `<p style="margin:4px 0 0;font-size:15px;line-height:1.45;color:#B9C6CF;max-width:300px">${esc(label)}</p>` : ''}</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="shield" style="width:54px;height:60px">${shieldBadge(54, 60, st.badge)}<span class="shn">${r.base}</span></span><span class="lab" style="font-size:10px;color:#C4B8E6">${ui('yourSkill', { s: sname(k) })}</span></div>
+        <span style="font-family:var(--fell);font-size:30px;color:#C99A4A">+</span>
+        <button id="flipcard" aria-label="${ui('drawCard')}" style="position:relative;width:108px;height:156px;padding:0;border:0;background:none;cursor:pointer;perspective:800px"><span class="flipper ${flipped ? 'on' : ''}"><span class="face"><span class="card" style="width:108px;height:156px;border-radius:13px;background:repeating-linear-gradient(45deg,#1B2530 0 6px,#22303C 6px 12px)">${cardEmblem(64)}</span></span><span class="face back">${face}</span></span></button>
+        <span style="font-family:var(--fell);font-size:30px;color:#C99A4A">vs</span>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="shield" style="width:54px;height:60px">${shieldBadge(54, 60, '#2B2118')}<span class="shn">${dc}</span></span><span class="lab" style="font-size:10px;color:#9FB0BC">${ui('difficulty')}</span></div>
+      </div>${result}
+      <div style="margin-top:auto;display:flex;gap:8px">${flipped ? goldBtn(ui('continueBtn'), 'ckgo') : ''}</div></main>${nav()}`);
+    $('#flipcard').onclick = () => { if (!flipped) { flipped = true; paint(); } };
+    const g = $('#ckgo'); if (g) g.onclick = () => cb(r.ok, r);
+    bindChrome();
+  };
+  paint();
+}
+function cardSign(c) { return c === 'x2' || c === 'blessing' ? '×2' : c.startsWith('-') ? '− ' + c.slice(1) : '+ ' + c.replace('+', ''); }
+const CARD_STYLE = {
+  '0': ['#5B6E7C', '#EEF2F4', '+0'], '+1': ['#3F7778', '#EAF4F2', '+1'], '+2': ['#3F7778', '#EAF4F2', '+2'], '-1': ['#8E3524', '#FBEDE8', '−1'], '-2': ['#8E3524', '#FBEDE8', '−2'],
+  x2: ['#B8752A', '#FFF4DE', '×2'], miss: ['#2B2118', '#F3EBDA', '✕'], blessing: ['#C99A4A', '#FFF4DE', '★'], curse: ['#4A1A14', '#F3EBDA', '✕']
+};
+function cardFaceBig(c) { const s = CARD_STYLE[c]; return `<span class="card" style="width:108px;height:156px;border-radius:13px;background:radial-gradient(circle at 50% 40%,${s[0]} 0%,#141A22 140%)"><span style="font-family:var(--fell);font-size:56px;line-height:1;color:${s[1]};text-shadow:0 2px 6px rgba(0,0,0,0.4)">${s[2]}</span><span class="cd t"></span><span class="cd b"></span></span>`; }
+function cardFaceSmall(c) { const s = CARD_STYLE[c]; return `<span class="card" style="width:66px;height:94px;border-radius:8px;background:radial-gradient(circle at 50% 40%,${s[0]} 0%,#141A22 140%)"><span style="font-family:var(--fell);font-size:33px;line-height:1;color:${s[1]};text-shadow:0 2px 6px rgba(0,0,0,0.4)">${s[2]}</span><span class="cd t"></span><span class="cd b"></span></span>`; }
+
+// ---------- level up ----------
+function levelGate(next) { if (S.pendingLevel > 0) showLevelUp(next); else next(); }
+function levelChoices() {
+  const out = [];
+  R.classes[S.cls].branches.forEach(b => R.branches[b].forEach(id => { if (canLearn(S, id).ok) out.push(id); }));
+  R.races[S.race].branch.forEach(id => { if (canLearn(S, id).ok) out.push(id); });
+  return out.slice(0, 3);
+}
+function perkWhere(id) {
+  const src = perkSource(S, id); if (!src) return [L().backgrounds[S.bg].name, '#8C7BB8'];
+  if (src.kind === 'race') return [L().races[S.race].name.replace(' (Northfolk)', ''), '#5E9A9B'];
+  return [`${L().classes[S.cls].name} · ${L().branches[src.branch]}`, '#E0A040'];
+}
+function perkIcon(id) { const t = (R.perks[id] || {}).type; return { action: 'swords', card: 'deck', stat: 'star', key: 'compass', passive: 'shield' }[t] || 'gem'; }
+function showLevelUp(next) {
+  const lv = S.level - S.pendingLevel + 1; const opts = levelChoices(); let pick = opts[0] || null;
+  const paint = () => {
+    const rays = Array.from({ length: 16 }, (_, i) => `<span style="position:absolute;left:50%;top:50%;width:2px;height:120px;margin-left:-1px;margin-top:-120px;transform-origin:50% 100%;transform:rotate(${Math.round(i * 22.5)}deg);background:linear-gradient(180deg,rgba(224,160,64,0) 0%,rgba(224,160,64,0.35) 100%)"></span>`).join('');
+    const card = id => { const sel = id === pick; const [where, col] = perkWhere(id);
+      return `<button class="lvopt" data-pk="${id}" style="${sel ? 'background:#EFE6D2;border:1px solid #C99A4A;box-shadow:0 0 0 3px rgba(224,160,64,0.35),0 12px 26px rgba(0,0,0,0.45)' : 'background:#18212A;border:1px solid #2A3440'}">
+        <span class="orb" style="width:52px;height:52px;${sel ? 'background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,#E0A040 70%);border:2px solid #C99A4A;box-shadow:0 0 0 3px #141A22,0 0 14px #E0A04080' : `background:#18212A;border:2px solid ${col};box-shadow:0 0 0 3px #141A22,0 0 16px 2px ${col}90`}">${ico(perkIcon(id), 23, sel ? '#141A22' : '#F3EBDA', 1.7)}</span>
+        <span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:10px;color:${sel ? '#8A5A1A' : col}">${esc(where)}</span><span style="font-family:var(--fell);font-size:20px;line-height:1.1;color:${sel ? '#231A12' : '#F3EBDA'}">${esc(pname(id))}</span><span style="font-size:14px;line-height:1.4;color:${sel ? '#3A2C1E' : '#B9C6CF'}">${esc(pdesc(id))}</span></span>
+        ${sel ? `<span style="position:absolute;right:10px;top:10px">${darkChip(ui('chosen'), '#FFFFFF', '#3F7778', '#3F7778', 'check', 10)}</span>` : ''}</button>`; };
+    $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="overflow-y:auto">
+      <div style="position:relative;height:170px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="position:absolute;left:50%;top:50%;width:0;height:0" aria-hidden="true">${rays}</div>
+        <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('grownStronger')}</span><span style="font-family:var(--fell);font-size:64px;line-height:1;color:#F3EBDA;text-shadow:0 0 30px rgba(224,160,64,0.55)">${ui('levelN', { n: lv })}</span>
+        <div style="display:flex;gap:6px">${darkChip(ui('plusHealth', { n: 2 }), '#F0A592', 'rgba(176,74,52,0.15)', '#B04A3488', 'heart')}${darkChip(ui('plusAbility'), '#F2C46E', 'rgba(224,160,64,0.14)', 'rgba(224,160,64,0.45)')}</div></div></div>
+      <span class="lab" style="color:#C9A56A;text-align:center">${opts.length ? ui('chooseSkill') : ui('noSkillNow')}</span>
+      ${opts.map(card).join('')}
+      <div style="margin-top:auto">${goldBtn(pick ? ui('learnX', { s: pname(pick) }) : ui('continueBtn'), 'lvok', pick ? 'check' : 'arrow')}</div></main>${nav()}`);
+    document.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { pick = b.dataset.pk; paint(); });
+    $('#lvok').onclick = () => { if (pick) learn(S, pick); S.pendingLevel--; save(); if (S.pendingLevel > 0) showLevelUp(next); else next(); };
+    bindChrome();
+  };
+  paint();
+}
+
+// ---------- chrome ----------
+function screen(inner, bg) { return `<div class="screen" style="${bg ? 'background:' + bg : ''}">${inner}</div>`; }
+function hud(variant) {
+  const left = (CH ? CH.maxNights : 6) - S.nights, need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);
+  const pct = S.level >= R.maxLevel ? 100 : Math.max(0, Math.min(100, (S.xp - prev) / (need - prev) * 100));
+  const mh = maxhp(S), hp = Math.max(0, S.hp), per = mh / 6;
+  const segs = Array.from({ length: 6 }, (_, i) => `<span class="seg"><span style="width:${Math.max(0, Math.min(1, (hp - i * per) / per)) * 100}%"></span></span>`).join('');
+  const conds = Object.keys(S.conditions).map(c => { const [col, icon] = COND_STYLE[c] || ['#9FB0BC', 'star']; return `<span class="chip" style="background:rgba(14,19,26,0.7);border:1px solid ${col}88;color:${col};font-size:11px">${ico(icon, 13, col)}${esc((L().conditions[c] || [c])[0])}</span>`; }).join('');
+  const style = variant === 'over' ? 'position:absolute;left:0;right:0;top:0;z-index:4;padding:50px 16px 20px;background:linear-gradient(180deg,rgba(10,14,19,0.94) 0%,rgba(10,14,19,0.6) 75%,rgba(10,14,19,0) 100%)' : 'position:relative;flex-shrink:0;z-index:4;padding:50px 16px 10px;background:#0E131A;border-bottom:1px solid #2A2418;box-shadow:0 6px 18px rgba(0,0,0,0.35)';
+  return `<header class="hud" style="${style}"><div style="display:flex;align-items:center;gap:12px">
+    <button id="hAvatar" aria-label="${ui('openHero')}" style="position:relative;flex-shrink:0;padding:0;border:0;background:none">${portraitSlot(46, 9, 'Portrait', true)}<span class="gemlv"><span>${S.level}</span></span></button>
+    <div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:5px"><div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-family:var(--fell);font-size:18px;line-height:1;color:#F3EBDA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(S.name)}</span><span class="lab" style="font-size:10px;color:#9FB0BC;white-space:nowrap">${ui('lv')} ${S.level} ${esc(L().classes[S.cls].name)}</span></div>
+      <div style="display:flex;gap:10px;align-items:center"><div style="flex:1 1 0;display:flex;align-items:center;gap:5px;color:#F0A592">${ico('heart', 13, '#F0A592')}<div style="flex-grow:1;display:flex;gap:2px">${segs}</div><span class="num">${hp}</span></div>
+      <div style="flex:1 1 0;display:flex;align-items:center;gap:5px;color:#F2C46E">${ico('star', 13, '#F2C46E')}<span class="bar"><span style="width:${pct}%;background:#E0A040"></span></span><span class="num">${S.xp}</span></div></div></div>
+    <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px">${darkChip(String(S.gold), '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', 'coin')}${S.act === 2 ? darkChip(ui('nightsLeft', { n: Math.max(0, left) }), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', 'moon') : darkChip(ui('dayN', { n: S.day || 1 }), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', 'sun')}</div></div>
+    ${conds ? `<div style="display:flex;gap:6px;overflow-x:auto">${conds}</div>` : ''}</header>`;
+}
+let VIEW = 'story';
+function nav() {
+  const items = [['hero', 'hero', ui('character')], ['skills', 'skills', ui('skillTree')], ['deck', 'deck', ui('deck')]];
+  return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id; const col = on ? '#F2C46E' : '#9FB0BC';
+    return `<button class="navb" data-nav="${id}" style="color:${col}" ${on ? 'aria-current="page"' : ''}>${on ? '<span class="navdia"></span>' : ''}${id === 'skills' && S.talentPts ? `<span class="navbadge">${S.talentPts}</span>` : ''}${ico(icon, 23, col)}<span class="navl">${label}</span></button>`; }).join('')}</nav>`;
+}
+function openView(v) { if (VIEW === v || v === 'story') { VIEW = 'story'; return render(); } VIEW = v; if (v === 'hero') heroView(); if (v === 'skills') treeView(); if (v === 'deck') deckView(); }
+function bindChrome() {
+  document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => openView(b.dataset.nav));
+  const av = $('#hAvatar'); if (av) av.onclick = () => openView('hero');
+}
+
+// ---------- story screens ----------
+function sceneKind(id, sc) { if (id.startsWith('ev_')) return sc.title.startsWith('Road') ? 'road' : 'city'; return 'scene'; }
+function choiceParts(c) {
+  const ok = meets(c); const chips = [];
+  if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), d: c.check[1] }), 'test', 'deck'));
+  if (c.fight) chips.push(chip(ui('fight'), 'bad', 'swords'));
+  if (c.cost) chips.push(chip(S.act === 2 ? (c.cost === 1 ? ui('oneNight') : ui('nightsN', { n: c.cost })) : (c.cost === 1 ? ui('oneDay') : ui('daysN', { n: c.cost })), 'cost', S.act === 2 ? 'moon' : 'sun'));
+  if (c.main) chips.push(chip(ui('mainStory'), 'gold', 'star'));
+  if (!ok) chips.push(chip(c.needTxt || ui('locked'), 'lock', 'lock'));
+  return { ok, chips: chips.join('') };
+}
+function proseHtml(html, dropcap) {
+  const div = document.createElement('div'); div.innerHTML = html;
+  const ps = [...div.querySelectorAll('p')];
+  if (dropcap && ps[0]) { const p = ps[0]; const tn = (function f(n) { for (const ch of n.childNodes) { if (ch.nodeType === 3 && ch.textContent.trim()) return ch; const r = ch.nodeType === 1 ? f(ch) : null; if (r) return r; } return null; })(p);
+    if (tn) { const t = tn.textContent; const i = t.search(/\S/); const letter = t.charAt(i); tn.textContent = t.slice(i + 1); const span = document.createElement('span'); span.className = 'dropcap'; span.textContent = letter; if (tn.parentNode === p) p.insertBefore(span, tn); else tn.parentNode.insertBefore(span, tn); } }
+  return div.innerHTML;
+}
+function render() {
+  CH = chapter(); VIEW = 'story';
+  if (S.fight) return renderFight();
+  const sc = CH.scenes[S.scene]; const kind = sceneKind(S.scene, sc);
+  if (kind !== 'scene') return renderEvent(sc, kind);
+  if (sc.end) return renderEnd(sc);
+  const list = visibleChoices(sc);
+  const when = S.act === 2 ? ui('nightN', { n: S.nights + 1 }) : ui('dayN', { n: S.day || 1 });
+  const choices = list.map((c, i) => { const { ok, chips } = choiceParts(c); const sk = c.check ? SKILL_STYLE[c.check[0]] : null;
+    const badge = ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? '#A8432F' : '#7A5A2A')}<span class="shn">${i + 1}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
+    const lab = c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
+    return `<button class="choice ${ok ? '' : 'locked'}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
+  $('#app').innerHTML = screen(`<div style="position:absolute;left:0;right:0;top:0;height:330px">${slot(sc.art, `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 140 : 100}px`)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
+    ${hud('over')}
+    <section style="position:absolute;left:0;right:0;top:296px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
+      <div style="position:relative;flex-grow:1;min-height:0;background:#EFE6D2;color:#2B2118;box-shadow:inset 0 0 60px rgba(150,110,50,0.28)">${grain(0.4)}
+        <div id="scroll" style="position:relative;height:100%;overflow-y:auto;padding:4px 18px 30px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#8A5A1A">${ui('chapterLabel', { n: roman(S.chapter), t: when })}</span><h1 class="h1" style="font-size:27px;color:#231A12">${esc(sc.title)}</h1>${divider(150, '#B08A4E')}</div>
+          <div class="prose">${proseHtml(val(sc.text, S), true)}</div>
+          ${choices}
+        </div><div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(180deg,rgba(239,230,210,0) 0%,#EFE6D2 90%);pointer-events:none"></div></div></section>${nav()}`);
+  document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choose(+b.dataset.c));
+  bindChrome();
+  if (S.pendingLevel > 0) showLevelUp(render);
+}
+function roman(n) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n] || String(n); }
+function renderEvent(sc, kind) {
+  const P = kind === 'road' ? { bg: 'radial-gradient(ellipse at 50% 30%,#2E3424 0%,#141A22 65%)', frame: 'linear-gradient(160deg,#5A4A2E 0%,#3A3020 60%,#4A3C26 100%)', c: '#5A6B2E', icon: 'map' } : { bg: 'radial-gradient(ellipse at 50% 30%,#23364A 0%,#141A22 65%)', frame: 'linear-gradient(160deg,#3A4A5C 0%,#1E2A35 60%,#2C3A47 100%)', c: '#2E4A66', icon: 'flag' };
+  const list = visibleChoices(sc); const letters = 'ABCDE';
+  const title = sc.title.replace(/^(City|Road) Event: /, '');
+  const opts = list.map((c, i) => { const { ok, chips } = choiceParts(c);
+    return `<button class="evopt" data-c="${i}" ${ok ? '' : 'disabled'} style="${ok ? '' : 'opacity:0.62;border-style:dashed'}"><span class="evl">${letters[i]}</span><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:10px;overflow-y:auto">
+    <div style="position:relative;border-radius:18px;padding:10px;background:${P.frame};box-shadow:0 20px 40px rgba(0,0,0,0.6),inset 0 0 0 1px rgba(255,255,255,0.15);flex-shrink:0">
+      <div style="position:relative;border-radius:12px;overflow:hidden;background:#EFE6D2;box-shadow:inset 0 0 0 2px ${P.c},inset 0 0 0 5px #EFE6D2,inset 0 0 0 6px ${P.c}">${grain(0.42)}
+        <div style="position:relative;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px"><span style="display:flex;align-items:center;gap:8px">${ico(P.icon, 18, P.c)}<span class="lab" style="font-size:12px;color:${P.c}">${ui(kind === 'road' ? 'roadEvent' : 'cityEvent')}</span></span><span style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${P.c};color:#FFF4DE;font-family:var(--fell);font-size:18px;box-shadow:inset 0 0 0 2px rgba(255,255,255,0.35)">${String(S.seenEvents || 1).padStart(2, '0')}</span></div>
+        <div style="position:relative;margin:0 14px;border:2px solid ${P.c};border-radius:6px;overflow:hidden">${slot(sc.art, 'width:100%;height:170px')}</div>
+        <div style="position:relative;padding:12px 18px 6px;display:flex;flex-direction:column;gap:8px;color:#2B2118"><div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px"><h1 class="h1" style="font-size:24px;color:#231A12">${esc(title)}</h1>${divider(130, '#B08A4E')}</div><div class="prose ev">${val(sc.text, S)}</div></div>
+        <div style="position:relative;padding:6px 14px 16px;display:flex;flex-direction:column;gap:8px">${opts}</div></div></div>
+    <p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('eventHint')}</p></main>${nav()}`, P.bg);
+  document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choose(+b.dataset.c));
+  bindChrome();
+}
+function renderInter(next) {
+  VIEW = 'story';
+  const sc = chapter().scenes[S.scene]; const lc = S.lastCheck; const ch = S.interChanges || [];
+  const title = sc.title.replace(/^(City|Road) Event: /, '');
+  const chipsHtml = ch.map(([t, s]) => chip(s, t === 'bad' ? 'bad' : 'good')).join('');
+  $('#app').innerHTML = screen(`<div style="position:absolute;left:0;right:0;top:0;height:360px">${slot(sc.art, `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 145 : 110}px`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,34,0) 40%,#141A22 100%)"></div></div>
+    ${hud('over')}
+    <div style="position:absolute;left:16px;right:16px;top:250px;bottom:100px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px">
+      ${lc ? `<div style="align-self:center;position:relative;z-index:2;margin-bottom:-34px;flex-shrink:0">${sealOk(lc.ok)}</div>` : ''}
+      ${parchment(`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:${lc ? 26 : 4}px;text-align:center">${lc ? `<span class="lab" style="color:${lc.ok ? '#2E6566' : '#8E3524'}">${esc(sname(lc.skill))} ${ui('test')} · ${lc.ok ? ui('success').toLowerCase() : ui('failure').toLowerCase()}</span>` : ''}<h1 class="h1" style="font-size:28px;color:#231A12">${esc(title)}</h1>${divider(150, '#B08A4E')}</div>
+        <div class="prose out"><p>${S.inter}</p></div>
+        ${ch.length ? `<div style="height:1px;background:#D9C9A3;margin:4px 0"></div><span class="lab" style="color:#8A5A1A">${ui('whatChanged')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chipsHtml}</div>` : ''}`, 'padding:14px 18px 18px;flex-shrink:0')}
+    </div>
+    <div style="position:absolute;left:16px;right:16px;bottom:100px">${goldBtn(ui('continueBtn'), 'cont')}</div>${nav()}`);
+  $('#cont').onclick = () => { S.inter = null; S.lastCheck = null; levelGate(next); };
+  bindChrome();
+}
+function renderFight() {
+  const F = S.fight;
+  const enc = chapter().encounters[F.key];
+  const title = enc.title || (isBoss() ? ename(F.enemies[0].id) : F.enemies.length > 1 ? `${ename(F.enemies[0].id)} ×${F.enemies.length}` : ename(F.enemies[0].id));
+  const foes = F.enemies.map(e => { const E = R.enemies[e.id]; const tag = e.hp <= 0 ? darkChip(ui('down'), '#9FB0BC', 'rgba(14,19,26,0.85)', '#3A4856', null, 11) : e.stun ? darkChip(ui('frozen'), '#A9D6D2', 'rgba(14,19,26,0.85)', '#5E9A9B88', 'drop', 11) : darkChip(`${(L().attacks || {})[e.id] || ui('attack')} · ${E.dmg}`, '#F0A592', 'rgba(14,19,26,0.85)', '#B04A3488', 'swords', 11);
+    return `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:#18212A;border:1px solid #2A3440;${e.hp <= 0 ? 'opacity:0.45' : ''}"><div style="position:relative">${slot('enemy_' + e.id, `width:100%;height:${F.enemies.length > 2 ? 96 : 120}px;border-radius:8px;font-size:11px;padding:36px 8px 8px`, ui('enemyArt', { e: ename(e.id) }))}<span style="position:absolute;left:6px;top:6px">${tag}</span></div>
+      <span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(ename(e.id))}</span>
+      <div style="display:flex;align-items:center;gap:6px">${ico('heart', 13, '#F0A592')}<span class="bar" style="height:7px"><span style="width:${Math.max(0, e.hp) / e.max * 100}%;background:#B04A34"></span></span><span class="lab" style="font-size:12px;letter-spacing:0;color:#F0A592">${Math.max(0, e.hp)}/${e.max}</span></div></div>`; }).join('');
+  const rounds = []; F.log.slice(0, 6).forEach(l => { if (!rounds.length || rounds[rounds.length - 1].r !== l.r) rounds.push({ r: l.r, items: [] }); rounds[rounds.length - 1].items.push(l); });
+  const logHtml = rounds.map(g => `<span class="lab" style="font-size:12px;letter-spacing:0.1em;color:#C9A56A">${ui('roundN', { n: g.r })}</span>${g.items.map(l => `<span style="font-size:14px;line-height:1.35;color:${l.k === 'bad' ? '#F0A592' : l.k === 'good' ? '#A9D6D2' : '#B9C6CF'}">${esc(l.t)}</span>`).join('')}`).join('');
+  const acts = fightActions().map((a, i) => { const primary = i === 0; const icon = a.item ? (a.item === 'healing_draught' ? 'flask' : a.item === 'smokebomb' ? 'run' : 'flame') : ACTION_ICON[a.id] || 'bolt';
+    return `<button class="act" data-f="${i}" style="${primary ? 'background:#E0A040;color:#1B1208;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,200,0.55),inset 0 0 0 4px #E0A040,inset 0 0 0 5px rgba(122,74,16,0.45)' : 'background:#18212A;color:#E7ECEF;border:1px solid #3A4856'}">${ico(icon, 20, primary ? '#1B1208' : '#F2C46E')}<span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;line-height:1.1">${esc(actionLabel(a))}</span><span style="font-size:11.5px;opacity:0.85;line-height:1.2">${esc(actionSub(a))}</span></button>`; }).join('');
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 class="h1" style="font-size:22px;color:#F3EBDA">${esc(title)}</h1>${darkChip(ui('roundN', { n: F.round }), '#F2C46E', 'rgba(224,160,64,0.14)', 'rgba(224,160,64,0.45)')}</div>
+    <div style="display:flex;gap:10px">${foes}</div>
+    <div style="position:relative;border-radius:12px;padding:12px 14px;background:#18212A;border:1px solid #2A3440;box-shadow:inset 0 1px 0 rgba(201,154,74,0.12);max-height:150px;overflow-y:auto;flex-shrink:0"><div style="display:flex;justify-content:space-between"><span class="lab" style="color:#C9A56A">${ui('battleLog')}</span><span class="lab" style="font-size:10px;color:#7D8C97">${ui('deckLeft', { n: S.pile.length })}</span></div><div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">${logHtml}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${acts}</div></main>${nav()}`);
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => fightAct(+b.dataset.f));
+  bindChrome();
+}
+const ACTION_ICON = { attack: 'swords', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield' };
+function repLabel(v) { const k = v <= -3 ? '-2' : v < 0 ? '-1' : v < 2 ? '0' : v < 4 ? '1' : '2'; return L().ui.rep[k]; }
+function renderEnd(sc) {
+  const st = S.stats || {}; const out = S.flags.outcome || sc.title;
+  const stars = { 'The True Light': 4, 'Light Without Answers': 3, 'A Bitter Flame': 2, 'The Frost Lord': 2, 'The Pale Silence': 1 }[out] || 2;
+  const echoes = (chapter().echoes || []).filter(e => e.when(S)).slice(0, 4);
+  const gained = S.gold - (st.goldStart != null ? st.goldStart : S.gold);
+  const done = Object.keys(S.quests || {}).filter(k => S.quests[k] === 'done').length;
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(S.chapter) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(CH.title || sc.title)}</h1>${divider(170, '#C99A4A')}</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(out.replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(out)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(i => ico('star', 18, i <= stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
+    ${parchment(`<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${[[S.day || 1, ui('days')], [(gained >= 0 ? '+' : '') + gained, ui('crownsW')], [`${st.passed || 0}/${st.tests || 0}`, ui('tests')], [(chapter().clues || []).filter(k => S.flags[k]).length, ui('cluesWord')]].map(([v, l]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:10px;background:rgba(214,196,158,0.45)"><span style="font-family:var(--fell);font-size:24px;line-height:1;color:#231A12">${esc(String(v))}</span><span class="lab" style="font-size:9px;color:#6A5440">${l}</span></div>`).join('')}</div>
+      ${echoes.length ? `<span class="lab" style="color:#8A5A1A">${ui('echoes')}</span>${echoes.map(e => `<span style="font-size:14.5px;line-height:1.4"><span style="color:#8A5A1A">◆</span> ${esc(e.text)}</span>`).join('')}` : ''}
+      <span class="lab" style="color:#8A5A1A">${ui('rewards')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chip(ui('levelN', { n: S.level }), 'reward', 'star')}${chip(ui('tasksDone', { n: done }), 'reward', 'scroll')}${S.flags.rurik_friend ? chip(L().items.brass_compass[0], 'reward', 'compass') : ''}${S.items.watch_badge ? chip(iname('watch_badge'), 'reward', 'shield') : ''}</div>`, 'padding:14px 16px')}
+    <div class="prose dark">${val(sc.text, S)}</div>
+    <div style="margin-top:auto">${goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
+  $('#restart').onclick = () => { wipe(S.slot); S = null; title(); };
+  bindChrome();
+}
+
+// ---------- hero sheet ----------
+function section(label, inner, extra) { return `<section style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px"><span class="lab" style="color:#C9A56A">${label}</span><span style="flex-grow:1;height:1px;background:linear-gradient(90deg,rgba(201,154,74,0.5),rgba(201,154,74,0))"></span>${extra || ''}</div>${inner}</section>`; }
+let heroSel = null;
+function heroView() {
+  VIEW = 'hero';
+  const mh = maxhp(S), need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);
+  const pct = S.level >= R.maxLevel ? 100 : (S.xp - prev) / (need - prev) * 100;
+  const abil = R.skills.map(k => `<button class="abil" data-ab="${k}" ${S.abilityPts > 0 && S.skills[k] < R.maxSkill ? '' : 'tabindex="-1"'}><span class="orb50" style="background:radial-gradient(circle at 50% 35%,${SKILL_STYLE[k].orb} 0%,#141A22 95%)">${skill(S, k)}${S.abilityPts > 0 && S.skills[k] < R.maxSkill ? '<span class="abplus">+</span>' : ''}</span><span style="font-family:var(--sc);font-weight:700;font-size:11px;color:#9FB0BC">${esc(sname(k))}</span></button>`).join('');
+  const conds = Object.keys(S.conditions).map(c => { const [col, icon] = COND_STYLE[c] || ['#9FB0BC', 'star']; return `<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#18212A;border:1px solid ${col}55">${ico(icon, 20, col)}<span style="flex-grow:1;display:flex;flex-direction:column"><span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;color:${col}">${esc((L().conditions[c] || [c])[0])}</span><span style="font-size:13.5px;color:#B9C6CF">${esc((L().conditions[c] || ['', ''])[1])}</span></span><span class="lab" style="font-size:10px;color:#7D8C97">${c === 'inspired' ? ui('nextTest') : ui('untilRest')}</span></div>`; }).join('');
+  const slots = [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['light', 'lantern'], ['feet', 'boot'], ['hands', 'glove'], ['neck', 'amulet'], ['trinket', 'gem'], ['belt', 'belt'], ['off', 'shield']];
+  const gear = slots.map(([s, icon]) => { const id = S.gear[s]; return id ? `<button class="tile58" data-item="${id}" style="border:1.5px solid #E0A040;box-shadow:inset 0 0 12px #E0A04040">${ico(icon, 26, '#EDE3CC')}<span class="tdia" style="background:#E0A040"></span></button>` : `<span class="tile58 empty">${ico(icon, 24, '#4A5A68')}</span>`; }).join('');
+  const inv = Object.keys(S.items).filter(k => S.items[k] > 0);
+  const icFor = k => { const it = R.items[k] || {}; return it.kind === 'use' ? (k === 'healing_draught' || k === 'antidote' ? 'flask' : k === 'smokebomb' ? 'run' : 'flame') : it.kind === 'gear' ? (it.slot === 'body' ? 'armour' : 'sword') : ({ black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' }[k] || 'scroll'); };
+  const colFor = k => { const it = R.items[k] || {}; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; };
+  const pack = inv.map(k => `<button class="tile52" data-item="${k}" style="border:1.5px solid ${colFor(k)};box-shadow:inset 0 0 12px ${colFor(k)}40">${ico(icFor(k), 26, '#EDE3CC')}<span class="tdia" style="background:${colFor(k)}"></span>${S.items[k] > 1 ? `<span class="tcnt">${S.items[k]}</span>` : ''}</button>`).join('') || `<span style="font-size:14px;color:#7D8C97;font-style:italic">${ui('none')}</span>`;
+  const selCard = heroSel && (S.items[heroSel] || Object.values(S.gear).includes(heroSel)) ? (() => { const k = heroSel, it = R.items[k] || {};
+    const btn = it.kind === 'use' && it.heal && S.hp < mh ? `<button class="btn-dark" id="useit">${ui('use')}</button>` : it.kind === 'gear' && S.gear[it.slot] !== k && S.items[k] ? `<button class="btn-dark" id="equipit">${ui('equip')}</button>` : '';
+    return parchment(`<div style="display:flex;align-items:center;gap:12px"><div style="display:flex;flex-direction:column;gap:2px;flex-grow:1"><span class="lab" style="font-size:10px;color:#8A5A1A">${esc(ui('kind_' + (it.kind || 'key')))}</span><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(iname(k))}</span><span style="font-size:13.5px;line-height:1.35;color:#5A4632">${esc(idesc(k))}</span></div>${btn}</div>`, 'padding:12px 14px'); })() : '';
+  const Q = chapter().quests || {}; const qs = Object.keys(S.quests || {}).filter(k => Q[k]);
+  const active = qs.filter(k => S.quests[k] === 'active'), doneQ = qs.filter(k => S.quests[k] === 'done');
+  const journal = parchment(`<span class="lab" style="font-size:10px;color:#8A5A1A">${ui('mainQuest', { t: CH.title })}</span><span style="font-size:15px;line-height:1.5">${esc(mainQuestText())}</span>
+    ${active.map(k => `<div style="height:1px;background:#D9C9A3"></div><span class="lab" style="font-size:10px;color:#8A5A1A">${esc(Q[k].title)}</span><span style="font-size:15px;line-height:1.5">${esc(val(Q[k].text, S))}</span>`).join('')}
+    ${doneQ.map(k => `<div style="height:1px;background:#D9C9A3"></div><span class="lab" style="font-size:10px;color:#6A5440">✓ ${esc(Q[k].title)}</span><span style="font-size:15px;line-height:1.5;font-style:italic;color:#5A4632">${esc(val(Q[k].text, S))}</span>`).join('')}`, 'padding:14px 16px');
+  const rep = R.factions.map(f => { const v = S.rep[f]; const lbl = repLabel(v); const col = v <= -3 ? '#F0A592' : v < 0 ? '#F0A592' : v < 2 ? '#B9C6CF' : '#A9D6D2'; const pos = Math.max(4, Math.min(96, 50 + v * 8));
+    return `<div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:var(--fell);font-size:16px;color:#F3EBDA">${esc(L().ui.factions[f])}</span><span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${lbl}</span></div><span style="position:relative;display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#8E3524 0%,#3A4856 50%,#3F7778 100%)"><span style="position:absolute;left:50%;top:-2px;width:1px;height:12px;background:#C9D6DE"></span><span style="position:absolute;left:calc(${pos}% - 7px);top:-4px;width:14px;height:14px;transform:rotate(45deg);background:#F3EBDA;border:2px solid #141A22;box-sizing:border-box"></span></span></div>`; }).join('');
+  const clues = (chapter().clues || []).filter(k => S.flags[k]);
+  const clueHtml = clues.length ? clues.map(k => `<div class="parch" style="border-radius:10px;padding:10px 12px">${grain()}<div class="pin"><div style="display:flex;gap:10px;align-items:flex-start">${ico('eye', 20, '#8A5A1A')}<div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;line-height:1.4;color:#231A12">${esc(L().clues[k] || k)}</span><span style="font-size:12.5px;color:#6A5440;font-style:italic">${esc(CH.title)}</span></div></div></div></div>`).join('') : `<span style="font-size:14px;color:#7D8C97;font-style:italic">${ui('nothingYet')}</span>`;
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="padding:16px;gap:22px;overflow-y:auto">
+    <div style="display:flex;gap:14px;align-items:center"><div style="flex-shrink:0;width:104px;height:132px;padding:4px;box-sizing:border-box;border-radius:52px 52px 10px 10px;background:linear-gradient(180deg,#C99A4A,#7A5A2A)">${slot('race_' + S.race, 'width:100%;height:100%;border-radius:48px 48px 7px 7px;background:#2C3A47;font-size:11px;padding:8px', 'Portrait')}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><h1 class="h1" style="font-size:26px;color:#F3EBDA">${esc(S.name)}</h1><span style="font-size:14px;color:#B9C6CF">${esc(L().races[S.race].name.replace(' (Northfolk)', ''))} · ${esc(L().classes[S.cls].name)} · ${esc(L().backgrounds[S.bg].name)}</span>
+      <div style="display:flex;align-items:center;gap:6px"><span class="lab" style="color:#F2C46E">${ui('lv')} ${S.level}</span><span class="bar"><span style="width:${pct}%;background:#E0A040"></span></span><span class="lab" style="font-size:10px;color:#9FB0BC">${S.xp}/${need} xp</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${darkChip(`${Math.max(0, S.hp)}/${mh} ${ui('health')}`, '#F0A592', 'rgba(176,74,52,0.12)', '#B04A3466', 'heart', 11)}${darkChip(`${S.gold} ${ui('crownsW').toLowerCase()}`, '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', 'coin', 11)}</div></div></div>
+    ${section(ui('abilities'), `<div class="abgrid">${abil}</div>`, S.abilityPts ? darkChip(ui('pointsToSpend', { n: S.abilityPts }), '#1B1208', '#E0A040', '#E0A040', null, 11) : '')}
+    ${conds ? section(ui('conditions'), conds) : ''}
+    ${section(ui('equipment'), `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-items:center">${gear}</div>`)}
+    ${section(ui('packN', { n: inv.length, m: 12 }), `<div style="display:flex;gap:8px;flex-wrap:wrap">${pack}</div>${selCard}`)}
+    ${section(ui('journal'), journal)}
+    ${section(ui('reputation'), `<div style="display:flex;flex-direction:column;gap:14px">${rep}</div>`)}
+    ${section(ui('cluesN', { n: clues.length }), clueHtml)}
+    </main>${nav()}`);
+  document.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { const k = b.dataset.ab; if (S.abilityPts > 0 && S.skills[k] < R.maxSkill) { S.skills[k]++; S.abilityPts--; save(); heroView(); } });
+  document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { heroSel = heroSel === b.dataset.item ? null : b.dataset.item; heroView(); });
+  const u = $('#useit'); if (u) u.onclick = () => { H.take(S, heroSel); S.hp = Math.min(maxhp(S), S.hp + R.items[heroSel].heal + (passive(S, 'potentBrews') ? 3 : 0)); save(); heroView(); };
+  const eq = $('#equipit'); if (eq) eq.onclick = () => { const k = heroSel, s = R.items[k].slot; const old = S.gear[s]; S.gear[s] = k; H.take(S, k); if (old) H.give(S, old); save(); heroView(); };
+  bindChrome();
+}
+function mainQuestText() {
+  if (S.act === 1) return ui('mq1');
+  if (S.act === 3) return ui('mq3');
+  if (S.items.sparkstone || S.flags.sparkrune_learned) return ui('mq2b');
+  return S.flags.confession ? ui('mq2c') : ui('mq2a');
+}
+
+// ---------- skill tree ----------
+let treeSel = null;
+function nodeHtml(id, size, accent) {
+  const own = S.perks.includes(id); const c = canLearn(S, id); const sel = treeSel === id;
+  const ring = own ? `background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,${accent} 70%);border:2px solid #C99A4A;box-shadow:0 0 0 3px #141A22,0 0 14px ${accent}80` : c.ok ? `background:#18212A;border:2px solid ${accent};box-shadow:0 0 0 3px #141A22,0 0 16px 2px ${accent}90` : 'background:#141A22;border:1.5px dashed #3A4856';
+  const icon = own ? ico(perkIcon(id), size === 40 ? 18 : 17, '#141A22', 1.7) : c.ok ? ico(perkIcon(id), size === 40 ? 18 : 17, '#F3EBDA', 1.7) : ico('lock', size === 40 ? 18 : 17, '#5B6E7C', 1.7);
+  return `<button class="node" data-p="${id}"><span class="orb" style="width:${size}px;height:${size}px;${ring};${sel ? 'outline:2px solid #F3EBDA;outline-offset:3px' : ''}">${icon}</span><span style="font-family:var(--sc);font-weight:700;font-size:${size === 40 ? 11.5 : 11}px;line-height:1.1;color:${own || c.ok ? '#E7ECEF' : '#8FA3B0'};text-align:center">${esc(pname(id))}</span></button>`;
+}
+function treeView() {
+  VIEW = 'skills';
+  const cls = R.classes[S.cls];
+  const col = b => `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center"><div style="display:flex;flex-direction:column;align-items:center;gap:1px;margin-bottom:8px"><span class="lab" style="font-size:9px;color:#7D8C97">${ui('branch')}</span><span style="font-family:var(--fell);font-size:17px;color:#F3EBDA">${esc(L().branches[b])}</span></div>${R.branches[b].map((id, i) => (i ? `<span style="width:0;height:9px;${S.perks.includes(R.branches[b][i - 1]) ? 'border-left:3px solid #E0A040' : 'border-left:2px dashed #3A4856'}"></span>` : '') + nodeHtml(id, 40, '#E0A040')).join('')}</div>`;
+  const rb = R.races[S.race].branch; const owned = rb.filter(id => S.perks.includes(id)).length;
+  const race = rb.map((id, i) => (i ? `<span style="flex-grow:1;height:0;margin-top:18px;${S.perks.includes(rb[i - 1]) && S.perks.includes(id) ? 'border-top:3px solid #5E9A9B' : 'border-top:2px dashed #3A4856'}"></span>` : '') + `<div style="width:70px;display:flex;justify-content:center">${nodeHtml(id, 38, '#5E9A9B')}</div>`).join('');
+  const shown = treeSel || R.backgrounds[S.bg].perk;
+  const [where, wcol] = perkWhere(shown); const own = S.perks.includes(shown); const c = canLearn(S, shown); const src = perkSource(S, shown);
+  const isBg = shown === R.backgrounds[S.bg].perk;
+  const detail = parchment(`<div style="display:flex;align-items:center;gap:12px"><span class="orb" style="width:46px;height:46px;background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,${own ? '#8C7BB8' : '#B9A47C'} 70%);border:2px solid #C99A4A;box-shadow:0 0 0 3px #141A22,0 0 14px #8C7BB880">${ico(isBg ? 'map' : perkIcon(shown), 21, '#141A22', 1.7)}</span>
+    <div style="display:flex;flex-direction:column;gap:2px;flex-grow:1;min-width:0"><span class="lab" style="font-size:10px;color:#5A4A8A">${isBg ? ui('originSkillOf', { b: L().backgrounds[S.bg].name }) : esc(where) + (src && src.kind === 'class' ? ` · ${ui('tier')} ${['I', 'II', 'III', 'IV'][src.tier - 1]}` : '')}</span><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(pname(shown))}</span><span style="font-size:13.5px;line-height:1.35;color:#5A4632">${esc(pdesc(shown))}</span></div>
+    ${own ? '' : c.ok ? `<button class="btn-dark" id="learn">${ui('learn', { n: perkCost(src) })}</button>` : `<span style="font-family:var(--sc);font-weight:800;font-size:11px;color:#8E3524;max-width:90px;text-align:right">${esc(c.why)}</span>`}</div>`, 'padding:12px 14px');
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="overflow-y:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="color:#C9A56A">${ui('classTree')}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${esc(L().classes[S.cls].name)}</h1></div><span style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(224,160,64,0.14);border:1px solid rgba(224,160,64,0.55);font-family:var(--sc);font-weight:800;font-size:13px;color:#F2C46E;box-shadow:0 0 16px rgba(224,160,64,0.25)"><span style="width:8px;height:8px;transform:rotate(45deg);background:#E0A040"></span>${S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: S.talentPts })}</span></div>
+    <div style="display:flex;gap:4px;padding:12px 6px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440;flex-shrink:0">${cls.branches.map(col).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between"><span class="lab" style="color:#A9D6D2">${ui('racialBranch')} · ${esc(L().races[S.race].name.replace(' (Northfolk)', ''))}</span><span class="lab" style="font-size:10px;color:#7D8C97">${ui('ofN', { a: owned, b: rb.length })}</span></div>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:10px 8px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440">${race}</div></div>
+    ${detail}</main>${nav()}`);
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { treeSel = b.dataset.p; treeView(); });
+  const l = $('#learn'); if (l) l.onclick = () => { learn(S, shown); treeView(); };
+  bindChrome();
+}
+
+// ---------- fate deck ----------
+function deckView() {
+  VIEW = 'deck';
+  const counts = {}; S.pile.forEach(c => counts[c] = (counts[c] || 0) + 1);
+  const total = baseDeck(S).length + (S.extra || []).length; const discarded = Math.max(0, total - S.pile.length);
+  const order = ['0', '+1', '+2', '-1', '-2', 'x2', 'miss', 'blessing', 'curse'];
+  const cardPerks = [...R.classes[S.cls].branches.flatMap(b => R.branches[b]), ...R.races[S.race].branch].filter(id => (R.perks[id] || {}).type === 'card');
+  const back = `<span class="card" style="width:38px;height:54px;border-radius:6px;background:repeating-linear-gradient(45deg,#1B2530 0 6px,#22303C 6px 12px)">${cardEmblem(22)}</span>`;
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="color:#C9A56A">${ui('yourFate')}</span><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('deck')}</h1></div>
+      <div style="display:flex;align-items:center;gap:6px"><span style="position:relative;width:44px;height:60px"><span style="position:absolute;left:6px;top:0">${back}</span><span style="position:absolute;left:0;top:4px">${back}</span></span><span style="display:flex;flex-direction:column"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#F3EBDA">${S.pile.length}</span><span class="lab" style="font-size:9px;color:#9FB0BC">${ui('toDraw')}</span></span><span style="width:1px;height:34px;background:#2A3440;margin:0 4px"></span><span style="display:flex;flex-direction:column"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#9FB0BC">${discarded}</span><span class="lab" style="font-size:9px;color:#7D8C97">${ui('discarded')}</span></span></div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;justify-items:center;padding:14px 8px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440;flex-shrink:0">${order.filter(c => counts[c]).map(c => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="position:relative">${cardFaceSmall(c)}<span class="cnt">×${counts[c]}</span></span></div>`).join('')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${darkChip('★ ' + ui('blessHelp'), '#F2C46E', 'rgba(224,160,64,0.1)', 'rgba(224,160,64,0.35)', null, 11)}${darkChip(ui('shuffleHelp'), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', null, 11)}</div>
+    ${parchment(`<div style="display:flex;justify-content:space-between"><span class="lab" style="color:#8A5A1A">${ui('cardTalents')}</span><span class="lab" style="font-size:10px;color:#6A5440">${ui('fromTree')}</span></div>
+      ${cardPerks.length ? cardPerks.map(id => { const own = S.perks.includes(id); return `<div style="display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.35"><span style="flex-shrink:0;width:20px;height:20px;border-radius:5px;border:1.5px solid #8A5A1A;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:${own ? '#8A5A1A' : 'transparent'}">${own ? ico('check', 13, '#FFF4DE', 2.4) : ''}</span><span style="${own ? 'color:#7A6A58;text-decoration:line-through' : 'color:#2B2118'}">${esc(pname(id))}: ${esc(pdesc(id))}</span></div>`; }).join('') : `<span style="font-size:14.5px;color:#5A4632">${ui('deckHelp')}</span>`}`, 'padding:14px 16px')}
+    </main>${nav()}`);
+  bindChrome();
+}
+
+// ---------- title ----------
+function title() {
+  S = null; CH = null; VIEW = 'story';
+  const slots = []; for (let i = 0; i < R.saveSlots; i++) { const s = load(i); if (s && s.v !== 3) wipe(i); slots.push(s && s.v === 3 ? s : null); }
+  const free = slots.findIndex(s => !s); const nFree = slots.filter(s => !s).length;
+  const ph = (n, colour) => `<span style="flex-shrink:0;width:52px;height:52px;border-radius:50%;background:#2C3A47;color:#8FA3B0;font-size:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #0E131A,0 0 0 3px #C99A4A;overflow:hidden">${(window.IMAGES || {})['race_' + n.race] ? `<img src="${esc(window.IMAGES['race_' + n.race])}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(n.name.split(' ')[0])}</span>`;
+  const hours = s => { const m = Math.round((s.played || 0) / 60000); return m < 60 ? ui('minPlayed', { n: m }) : ui('hPlayed', { n: Math.round(m / 60) }); };
+  const list = slots.map((s, i) => s ? `<div style="position:relative"><button class="jslot ${i === slots.findIndex(x => x) ? 'first' : ''}" data-load="${i}">${ph(s)}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#F3EBDA">${esc(s.name)}</span><span class="lab" style="font-size:10px;color:#C9A56A">${ui('lv')} ${s.level} · ${esc(L().classes[s.cls].name)} · ${esc(L().races[s.race].name.replace(' (Northfolk)', ''))}</span><span style="font-size:13.5px;color:#9FB0BC">${ui('chapterShort', { n: roman(s.chapter) })} · ${esc(window.CHAPTERS[s.chapter].place)}</span></span><span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="lab" style="font-size:10px;color:#7D8C97">${hours(s)}</span>${ico('chev', 18, i === slots.findIndex(x => x) ? '#C99A4A' : '#5B6E7C')}</span></button><button class="jdel" data-del="${i}" aria-label="${ui('delete')} ${esc(s.name)}">✕</button></div>` : '').join('');
+  $('#app').innerHTML = `<div class="screen" style="background:#0E131A">${slot('title', 'position:absolute;inset:0;background:#1B2530;align-items:flex-start;padding-top:380px')}
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 22%,rgba(224,160,64,0.16) 0%,rgba(20,26,34,0) 45%),linear-gradient(180deg,rgba(14,19,26,0.2) 0%,rgba(14,19,26,0.1) 40%,rgba(14,19,26,0.92) 70%);pointer-events:none"></div>
+    <div style="position:absolute;left:0;right:0;top:150px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center"><span class="lab" style="color:#FFE2A6;text-shadow:0 1px 6px rgba(0,0,0,0.9)">${ui('taleOf')}</span><h1 class="h1" style="font-size:76px;line-height:0.9;color:#F3EBDA;text-shadow:0 4px 24px rgba(0,0,0,0.6),0 0 40px rgba(224,160,64,0.25)">${ui('title')}</h1>${divider(200, '#C99A4A')}<div style="font-family:var(--fell);font-style:italic;font-size:24px;color:#E9D9B6">${ui('subtitle')}</div></div>
+    <div style="position:absolute;left:16px;right:16px;bottom:34px;display:flex;flex-direction:column;gap:10px">${list ? `<span class="lab" style="color:#C9A56A;text-align:center">${ui('chooseJournal')}</span>${list}` : ''}
+      ${free > -1 ? `<button class="newj" data-new="${free}">${ico('plus', 20, '#F2C46E')}${ui('beginNew')}</button>` : ''}
+      <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { n: nFree })}</div></div></div>`;
+  document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { S = load(+b.dataset.load); S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); });
+  document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => create(+b.dataset.new));
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; const ov = $('#overlay');
+    ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span><div style="display:flex;gap:8px;margin-top:6px"><button class="btn-line" id="dn">${ui('no')}</button><button class="btn-dark" id="dy" style="flex:1">${ui('yes')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
+    $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { wipe(i); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
+}
+
+// ---------- character creation ----------
+const NAME_POOL = { human: ['Ylva Snowdaughter', 'Hakon Grey', 'Brenna Holt'], rimeborn: ['Ilvi Frostmere', 'Saevar Pale', 'Siv Hollow'], frogfolk: ['Boorum Reedwater', 'Ooma Glub', 'Mossgullet'], felari: ['Sarisha Velo', 'Mirren Quill', 'Velo Ashtail'], drakkin: ['Korrath Ember', 'Vashka Draeg', 'Draeg Ironscale'] };
+function create(slotN) {
+  let name = '', race = 'human', bg = 'sailor', cls = 'fighter', extra = {};
+  const free = () => R.freePoints + (R.races[race].freePoints || 0);
+  const used = () => Object.values(extra).reduce((a, b) => a + b, 0);
+  const paint = () => {
+    while (used() > free()) { const k = Object.keys(extra)[0]; extra[k]--; if (!extra[k]) delete extra[k]; }
+    const sk = {}; R.skills.forEach(k => sk[k] = (R.classes[cls].skills[k] || 0) + (R.races[race].skills[k] || 0) + (R.backgrounds[bg].skills[k] || 0) + (extra[k] || 0));
+    const step = name.trim() ? 4 : 3;
+    const raceCard = id => { const sel = id === race; return `<button class="racecard" data-r="${id}" style="${sel ? 'background:#FBF5E8;border:1px solid #C99A4A;box-shadow:0 0 0 3px rgba(224,160,64,0.28)' : 'background:rgba(214,196,158,0.45);border:1px solid rgba(140,105,55,0.28)'}"><span style="width:52px;height:52px;border-radius:50%;background:#2C3A47;color:#8FA3B0;font-size:9px;display:flex;align-items:center;justify-content:center">${esc(L().races[id].name.replace(' (Northfolk)', ''))}</span><span style="font-family:var(--fell);font-size:16px;line-height:1.1;color:#231A12">${esc(L().races[id].name.replace(' (Northfolk)', ''))}</span><span style="font-size:12px;line-height:1.25;color:#5A4632">${esc(L().races[id].desc)}</span></button>`; };
+    const pill = (attr, id, label, sel) => `<button class="pillopt" data-${attr}="${id}" style="${sel ? 'background:#2B2118;color:#F3EBDA;border:1px solid #2B2118' : 'background:rgba(214,196,158,0.5);color:#3A2C1E;border:1px solid rgba(140,105,55,0.3)'}">${esc(label)}</button>`;
+    const rowAb = k => { const v = sk[k]; return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #D9C9A3"><span style="flex-grow:1;display:flex;flex-direction:column;min-width:0"><span style="font-size:16px;color:#231A12">${esc(sname(k))}</span><span style="font-size:12px;color:#6A5440">${esc((L().skillDesc || {})[k] || '')}</span></span><span style="display:flex;gap:6px;padding:0 4px">${Array.from({ length: R.createMax }, (_, i) => `<span style="width:10px;height:10px;transform:rotate(45deg);${i < v ? 'background:#8A5A1A' : 'border:1.5px solid #B9A47C;box-sizing:border-box'}"></span>`).join('')}</span><button data-m="${k}" aria-label="${ui('lower')} ${esc(sname(k))}" ${!extra[k] ? 'disabled' : ''} style="width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;border:1px solid #B9A47C">${ico('minus', 16, '#8A5A1A')}</button><button data-p="${k}" aria-label="${ui('raiseL')} ${esc(sname(k))}" ${used() >= free() || v >= R.createMax ? 'disabled' : ''} style="width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#2B2118;border:0">${ico('plus', 16, '#F2C46E')}</button></div>`; };
+    $('#app').innerHTML = `<div class="screen">
+      <header style="position:relative;flex-shrink:0;z-index:3;padding:52px 16px 12px;display:flex;align-items:center;gap:12px;background:#0E131A;border-bottom:1px solid #2A2418"><button id="cback" aria-label="${ui('back')}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #3A4856;background:none">${ico('back', 20, '#C9D6DE')}</button><div style="flex-grow:1;display:flex;flex-direction:column;gap:4px"><h1 class="h1" style="font-size:22px;color:#F3EBDA">${ui('createHero')}</h1><div style="display:flex;gap:6px">${[1, 2, 3, 4].map(i => `<span style="flex:1 1 0;height:3px;border-radius:2px;background:${i <= step ? '#E0A040' : '#3A4856'}"></span>`).join('')}</div></div><span class="lab" style="color:#9FB0BC">${step} / 4</span></header>
+      <main class="main" style="padding:16px;gap:14px;overflow-y:auto">
+        <div style="display:flex;gap:14px;align-items:center"><div style="position:relative;flex-shrink:0;width:120px;height:150px;padding:4px;box-sizing:border-box;border-radius:60px 60px 10px 10px;background:linear-gradient(180deg,#C99A4A,#7A5A2A)">${slot('race_' + race, 'width:100%;height:100%;border-radius:56px 56px 7px 7px;background:#2C3A47;font-size:11px;padding:8px', 'Portrait')}</div>
+          <div style="flex-grow:1;display:flex;flex-direction:column;gap:8px;min-width:0"><label for="nm" class="lab" style="color:#C9A56A">${ui('name')}</label><input id="nm" value="${esc(name)}" placeholder="${ui('namePh')}" autocomplete="off" style="min-height:46px;padding:0 12px;border-radius:10px;border:1px solid #C99A4A;background:#0E131A;color:#F3EBDA;font-family:var(--fell);font-size:20px;box-sizing:border-box;width:100%"><div style="display:flex;gap:8px"><button class="btn-line sm" id="rname">${ico('star', 18, '#C9D6DE')}${ui('random')}</button></div></div></div>
+        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('race')}</span><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${Object.keys(R.races).map(raceCard).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${ui('racialBranch')}: ${R.races[race].branch.map(pname).join(', ')}</p>`, 'padding:14px 16px')}
+        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('background')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(R.backgrounds).map(id => pill('b', id, L().backgrounds[id].name, id === bg)).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632">${ui('originSkill')}: <b>${esc(pname(R.backgrounds[bg].perk))}</b>. ${esc(pdesc(R.backgrounds[bg].perk))}</p>`, 'padding:14px 16px')}
+        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('cls')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(R.classes).map(id => pill('c', id, L().classes[id].name, id === cls)).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632">${esc(L().classes[cls].desc)} ${ui('branches')}: ${R.classes[cls].branches.map(x => L().branches[x]).join(', ')}.</p>`, 'padding:14px 16px')}
+        ${parchment(`<div style="display:flex;justify-content:space-between;align-items:center"><span class="lab" style="color:#8A5A1A">${ui('abilityPoints')}</span>${darkChip(ui('nLeft', { n: free() - used() }), '#1B1208', '#E0A040', '#E0A040')}</div>${R.skills.map(rowAb).join('')}`, 'padding:14px 16px')}
+      </main>
+      <div style="position:relative;flex-shrink:0;padding:12px 16px 28px;background:#0C1117;border-top:1px solid #3A2E1C">${goldBtn(ui('beginJourney'), 'go')}</div></div>`;
+    const nm = $('#nm'); nm.oninput = () => { name = nm.value; };
+    $('#rname').onclick = () => { const p = NAME_POOL[race]; name = p[Math.floor(Math.random() * p.length)]; paint(); };
+    document.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { race = x.dataset.r; paint(); });
+    document.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { bg = x.dataset.b; paint(); });
+    document.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { cls = x.dataset.c; paint(); });
+    document.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { extra[x.dataset.p] = (extra[x.dataset.p] || 0) + 1; paint(); });
+    document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { extra[x.dataset.m]--; if (!extra[x.dataset.m]) delete extra[x.dataset.m]; paint(); });
+    $('#cback').onclick = title;
+    $('#go').onclick = () => { if (!name.trim()) { const p = NAME_POOL[race]; name = p[0]; } S = newHero(slotN, name.trim(), race, bg, cls, extra); S.stats = { tests: 0, passed: 0, goldStart: S.gold }; S.sessionStart = Date.now(); go(chapter().start); };
+  };
+  paint();
+}
+
+// keep the game across page updates
+try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({ slot: S ? S.slot : null })); } catch (e) {}
+const boot = d => { if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = s; S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; if (S.fight) return render(); return go(S.scene); } } title(); };
+try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {}); } catch (e) { title(); }
+window.__ysmund = { get S() { return S; } };
+}

@@ -1,0 +1,222 @@
+// Game rules: language-neutral ids and numbers. Names and descriptions live in the language files.
+window.RULES = {
+  skills: ['arms', 'arcana', 'stealth', 'deceit', 'persuasion', 'intimidation', 'lore', 'survival', 'craft'],
+  maxSkill: 10,
+  createMax: 4,
+  freePoints: 2,
+  maxLevel: 30,
+  xpToNext: L => 12 + 8 * L,          // xp needed to go from level L to L+1
+  tiers: { 1: { level: 1, cost: 1 }, 2: { level: 5, cost: 1 }, 3: { level: 12, cost: 2 }, 4: { level: 18, cost: 2 } },
+  saveSlots: 3,
+
+  deck: ['0', '0', '0', '0', '0', '0', '+1', '+1', '+1', '+1', '+1', '-1', '-1', '-1', '-1', '-1', '-2', '+2', 'miss', 'x2'],
+
+  races: {
+    human:    { skills: {}, hp: 0, freePoints: 1, treePoints: 1, branch: ['adaptable', 'stubborn', 'common_tongue'], colour: '#8a6b58' },
+    rimeborn: { skills: { survival: 1, lore: 1 }, hp: 0, branch: ['frostblood', 'iceglass_eyes', 'song_of_clans'], colour: '#7f9fc0' },
+    frogfolk: { skills: { stealth: 1, survival: 1 }, hp: 0, branch: ['long_leap', 'bog_remedy', 'deep_croak'], colour: '#5f7a45' },
+    felari:   { skills: { stealth: 1, persuasion: 1 }, hp: 0, branch: ['nine_lives', 'cats_grace', 'velvet_purse'], colour: '#b08a5a' },
+    drakkin:  { skills: { arms: 1, intimidation: 1 }, hp: 3, branch: ['ember_breath', 'scaled_hide', 'clan_oath'], colour: '#a5462e' }
+  },
+
+  backgrounds: {
+    sailor:   { skills: { survival: 1, arms: 1 }, gold: 25, items: {}, perk: 'sea_legs' },
+    merchant: { skills: { persuasion: 1, lore: 1 }, gold: 60, items: {}, perk: 'ledger_mind' },
+    hunter:   { skills: { survival: 1, stealth: 1 }, gold: 20, items: { bow: 1 }, perk: 'tracker' },
+    acolyte:  { skills: { lore: 1, arcana: 1 }, gold: 15, items: { healing_draught: 2 }, perk: 'minor_mending' },
+    thief:    { skills: { stealth: 1, deceit: 1 }, gold: 15, items: { smokebomb: 1 }, perk: 'light_fingers' },
+    noble:    { skills: { persuasion: 1, intimidation: 1 }, gold: 40, items: { signet_ring: 1 }, perk: 'old_blood' }
+  },
+
+  classes: {
+    fighter:   { skills: { arms: 3, intimidation: 1 }, hp: 16, gear: { main: 'sword', body: 'chain_mail' }, items: { healing_draught: 1 }, branches: ['blade', 'shield', 'warlord'], colour: '#8a3b34' },
+    mage:      { skills: { arcana: 3, lore: 1 }, hp: 11, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
+    rogue:     { skills: { deceit: 2, persuasion: 2, stealth: 1 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
+    ranger:    { skills: { survival: 3, arms: 1, stealth: 1 }, hp: 13, gear: { main: 'bow', body: 'leather_armour' }, items: { healing_draught: 1 }, branches: ['archery', 'beastbond', 'wayfinding'], colour: '#4f6b3a' },
+    alchemist: { skills: { craft: 3, lore: 1, arcana: 1 }, hp: 11, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
+  },
+
+  branches: {
+    blade: ['keen_edge', 'steady_hand', 'riposte', 'whirlwind'],
+    shield: ['bulwark', 'brace', 'unbroken', 'last_stand'],
+    warlord: ['battle_cry', 'rally', 'hold_the_line', 'iron_reputation'],
+    flame: ['firebolt', 'kindle', 'firestorm', 'phoenix_heart'],
+    frost: ['frostbind', 'ice_ward', 'shatter', 'winters_grasp'],
+    runelore: ['rune_sight', 'warding_glyph', 'sparkrune', 'runesmith'],
+    shadow: ['shadowstep', 'backstab', 'vanish', 'assassins_mark'],
+    silvertongue: ['silver_tongue', 'warm_smile', 'haggler', 'masterful_lie'],
+    trickery: ['smoke_and_mirrors', 'lucky_coin', 'loaded_dice', 'grand_scheme'],
+    archery: ['aimed_shot', 'quick_draw', 'volley', 'heartseeker'],
+    beastbond: ['animal_companion', 'calm_the_wild', 'pack_leader', 'spirit_of_the_wild'],
+    wayfinding: ['pathfinder', 'forager', 'weatherwise', 'secret_roads'],
+    brewing: ['brew_healing', 'potent_brews', 'elixir_of_fate', 'panacea'],
+    bombs: ['firepot_toss', 'smoke_craft', 'frost_flask', 'grand_detonation'],
+    transmutation: ['assay', 'refine', 'silver_from_lead', 'philosophers_spark']
+  },
+
+  // fx: skill (+n), maxhp, deck {remove|add|replace}, action (combat), key (story/trade flag), passive {...}, tree (+points)
+  perks: {
+    // Fighter
+    keen_edge: { type: 'passive', fx: { passive: { weaponDmg: 2 } } },
+    steady_hand: { type: 'card', fx: { deck: { remove: '-1' } } },
+    riposte: { type: 'passive', fx: { passive: { riposte: 2 } } },
+    whirlwind: { type: 'action', fx: { action: 'whirlwind' } },
+    bulwark: { type: 'stat', fx: { maxhp: 5 } },
+    brace: { type: 'action', fx: { action: 'brace' } },
+    unbroken: { type: 'card', fx: { deck: { remove: '-2' } } },
+    last_stand: { type: 'passive', fx: { passive: { lastStand: true } } },
+    battle_cry: { type: 'stat', fx: { skill: { intimidation: 1 } } },
+    rally: { type: 'action', fx: { action: 'rally' } },
+    hold_the_line: { type: 'key', fx: { key: 'hold_the_line' } },
+    iron_reputation: { type: 'key', fx: { key: 'iron_reputation' } },
+    // Mage
+    firebolt: { type: 'action', fx: { action: 'firebolt' } },
+    kindle: { type: 'card', fx: { deck: { add: ['+1', '+1'] } } },
+    firestorm: { type: 'action', fx: { action: 'firestorm' } },
+    phoenix_heart: { type: 'passive', fx: { passive: { healOnKill: 3 } } },
+    frostbind: { type: 'action', fx: { action: 'frostbind' } },
+    ice_ward: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
+    shatter: { type: 'action', fx: { action: 'shatter' } },
+    winters_grasp: { type: 'action', fx: { action: 'winters_grasp' } },
+    rune_sight: { type: 'stat', fx: { skill: { lore: 1 }, key: 'rune_sight' } },
+    warding_glyph: { type: 'key', fx: { key: 'warding_glyph' } },
+    sparkrune: { type: 'key', fx: { key: 'sparkrune' } },
+    runesmith: { type: 'key', fx: { key: 'runesmith' } },
+    // Rogue
+    shadowstep: { type: 'stat', fx: { skill: { stealth: 1 }, passive: { fleeAuto: true } } },
+    backstab: { type: 'action', fx: { action: 'backstab' } },
+    vanish: { type: 'key', fx: { key: 'vanish' } },
+    assassins_mark: { type: 'action', fx: { action: 'assassins_mark' } },
+    silver_tongue: { type: 'stat', fx: { skill: { deceit: 1 } } },
+    warm_smile: { type: 'stat', fx: { skill: { persuasion: 1 } } },
+    haggler: { type: 'key', fx: { key: 'haggler' } },
+    masterful_lie: { type: 'key', fx: { key: 'masterful_lie' } },
+    smoke_and_mirrors: { type: 'action', fx: { action: 'smoke_and_mirrors' } },
+    lucky_coin: { type: 'card', fx: { deck: { add: ['blessing'] } } },
+    loaded_dice: { type: 'card', fx: { deck: { replace: ['miss', '0'] } } },
+    grand_scheme: { type: 'key', fx: { key: 'grand_scheme' } },
+    // Ranger
+    aimed_shot: { type: 'action', fx: { action: 'aimed_shot' } },
+    quick_draw: { type: 'card', fx: { deck: { remove: '-1' } } },
+    volley: { type: 'action', fx: { action: 'volley' } },
+    heartseeker: { type: 'action', fx: { action: 'heartseeker' } },
+    animal_companion: { type: 'passive', fx: { passive: { companion: 2 } } },
+    calm_the_wild: { type: 'key', fx: { key: 'calm_the_wild' } },
+    pack_leader: { type: 'passive', fx: { passive: { companion: 2 } } },
+    spirit_of_the_wild: { type: 'key', fx: { key: 'spirit_of_the_wild' } },
+    pathfinder: { type: 'key', fx: { key: 'pathfinder' } },
+    forager: { type: 'key', fx: { key: 'forager' } },
+    weatherwise: { type: 'key', fx: { key: 'weatherwise' } },
+    secret_roads: { type: 'key', fx: { key: 'secret_roads' } },
+    // Alchemist
+    brew_healing: { type: 'key', fx: { key: 'brew_healing' } },
+    potent_brews: { type: 'passive', fx: { passive: { potentBrews: true } } },
+    elixir_of_fate: { type: 'card', fx: { deck: { add: ['blessing'] } } },
+    panacea: { type: 'key', fx: { key: 'panacea' } },
+    firepot_toss: { type: 'action', fx: { action: 'firepot_toss' } },
+    smoke_craft: { type: 'key', fx: { key: 'smoke_craft' } },
+    frost_flask: { type: 'action', fx: { action: 'frost_flask' } },
+    grand_detonation: { type: 'action', fx: { action: 'grand_detonation' } },
+    assay: { type: 'stat', fx: { skill: { lore: 1 }, key: 'assay' } },
+    refine: { type: 'key', fx: { key: 'refine' } },
+    silver_from_lead: { type: 'key', fx: { key: 'silver_from_lead' } },
+    philosophers_spark: { type: 'key', fx: { key: 'philosophers_spark' } },
+    // Racial
+    adaptable: { type: 'stat', fx: { tree: 1 } },
+    stubborn: { type: 'passive', fx: { passive: { stubborn: true } } },
+    common_tongue: { type: 'key', fx: { key: 'common_tongue' } },
+    frostblood: { type: 'passive', fx: { passive: { frostImmune: true } } },
+    iceglass_eyes: { type: 'key', fx: { key: 'iceglass_eyes' } },
+    song_of_clans: { type: 'key', fx: { key: 'song_of_clans', rep: { rimeborn: 2 } } },
+    long_leap: { type: 'passive', fx: { passive: { fleeAuto: true } } },
+    bog_remedy: { type: 'key', fx: { key: 'bog_remedy' } },
+    deep_croak: { type: 'stat', fx: { skill: { intimidation: 1 } } },
+    nine_lives: { type: 'passive', fx: { passive: { lastStand: true } } },
+    cats_grace: { type: 'card', fx: { deck: { add: ['+1'] } } },
+    velvet_purse: { type: 'key', fx: { key: 'velvet_purse' } },
+    ember_breath: { type: 'action', fx: { action: 'ember_breath' } },
+    scaled_hide: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
+    clan_oath: { type: 'key', fx: { key: 'clan_oath' } },
+    // Background (free)
+    sea_legs: { type: 'key', fx: { key: 'sea_legs' } },
+    ledger_mind: { type: 'key', fx: { key: 'ledger_mind' } },
+    tracker: { type: 'key', fx: { key: 'tracker' } },
+    minor_mending: { type: 'action', fx: { action: 'minor_mending' } },
+    light_fingers: { type: 'key', fx: { key: 'light_fingers' } },
+    old_blood: { type: 'key', fx: { key: 'old_blood' } }
+  },
+
+  // Combat actions. skill: check skill. dmg: base damage (+ up to 2 for a strong success). aoe: hits all.
+  // stun: enemy loses its next hit. safe: no counter-hit on a miss. uses: per fight. hpCost: costs hp.
+  actions: {
+    attack: { skill: 'arms', dmg: 3, weapon: true },
+    whirlwind: { skill: 'arms', dmg: 3, aoe: true, weapon: true, uses: 1 },
+    brace: { skill: 'arms', guard: true, dc: -1 },
+    rally: { skill: 'intimidation', inspire: true, dc: -1 },
+    firebolt: { skill: 'arcana', dmg: 4, fire: true },
+    firestorm: { skill: 'arcana', dmg: 3, aoe: true, fire: true, hpCost: 2 },
+    frostbind: { skill: 'arcana', dmg: 1, stun: true },
+    shatter: { skill: 'arcana', dmg: 6, hpCost: 2 },
+    winters_grasp: { skill: 'arcana', dmg: 1, stun: true, aoe: true, hpCost: 2 },
+    backstab: { skill: 'stealth', dmg: 6, firstRound: true },
+    assassins_mark: { skill: 'stealth', execute: 5 },
+    smoke_and_mirrors: { auto: true, escape: true, uses: 1 },
+    aimed_shot: { skill: 'arms', dmg: 4, safe: true, needs: 'bow' },
+    volley: { skill: 'arms', dmg: 2, aoe: true, safe: true, needs: 'bow' },
+    heartseeker: { auto: true, dmg: 7, uses: 1 },
+    firepot_toss: { skill: 'craft', dmg: 3, aoe: true, fire: true, uses: 1 },
+    frost_flask: { skill: 'craft', dmg: 1, stun: true, aoe: true, uses: 1 },
+    grand_detonation: { skill: 'craft', dmg: 6, aoe: true, fire: true, uses: 1 },
+    ember_breath: { skill: 'arms', dmg: 3, fire: true, uses: 2 },
+    minor_mending: { skill: 'arcana', heal: 4, dc: 2, uses: 2 },
+    climb: { skill: 'stealth', dmg: 3, best: ['stealth', 'survival', 'deceit', 'persuasion'] },
+    intimidate: { skill: 'intimidation', scare: true },
+    flee: { skill: 'stealth', flee: true }
+  },
+
+  items: {
+    healing_draught: { kind: 'use', heal: 7, price: 8 },
+    smokebomb: { kind: 'use', escape: true, price: 10 },
+    firepot: { kind: 'use', dmg: 4, aoe: true, fire: true, price: 12 },
+    antidote: { kind: 'use', cures: 'poisoned', price: 10 },
+    sword: { kind: 'gear', slot: 'main', weaponDmg: 1 },
+    axe: { kind: 'gear', slot: 'main', weaponDmg: 2 },
+    spear: { kind: 'gear', slot: 'main', weaponDmg: 1 },
+    dagger: { kind: 'gear', slot: 'main', weaponDmg: 0 },
+    bow: { kind: 'gear', slot: 'main', weaponDmg: 1, bow: true },
+    staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1 },
+    wool_robes: { kind: 'gear', slot: 'body', armour: 0 },
+    leather_armour: { kind: 'gear', slot: 'body', armour: 0 },
+    chain_mail: { kind: 'gear', slot: 'body', armour: 1, stealth: -1 },
+    signet_ring: { kind: 'key' },
+    black_shell: { kind: 'key' },
+    ice_feather: { kind: 'key' },
+    sparkstone: { kind: 'key' },
+    spark_shard: { kind: 'key' },
+    cloudberry_cask: { kind: 'key' },
+    brass_compass: { kind: 'key' },
+    watch_badge: { kind: 'key' }
+  },
+
+  enemies: {
+    frost_wolf:  { type: 'beast', hp: 4, dmg: 2, dc: 3 },
+    quay_thug:   { type: 'human', hp: 7, dmg: 2, dc: 3 },
+    mira_crew:   { type: 'human', hp: 6, dmg: 2, dc: 3 },
+    rimeborn_spear: { type: 'human', hp: 6, dmg: 3, dc: 4 },
+    jorik:       { type: 'human', hp: 6, dmg: 2, dc: 2 },
+    road_reaver: { type: 'human', hp: 7, dmg: 2, dc: 3 },
+    drowned_thug:{ type: 'human', hp: 6, dmg: 2, dc: 3 },
+    hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
+    pale_silence:{ type: 'silence', hp: 14, dmg: 3, dc: 3, boss: true, hit: 'frostbitten' }
+  },
+
+  conditions: {
+    wounded: { maxhp: -2 },
+    frostbitten: { skills: { arms: -1, stealth: -1 } },
+    poisoned: { tick: 1 },
+    exhausted: { all: -1 },
+    inspired: { next: 1 }
+  },
+
+  factions: ['watch', 'quay', 'rimeborn']
+};

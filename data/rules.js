@@ -194,6 +194,7 @@ window.RULES = {
     ice_feather: { kind: 'key' },
     sparkstone: { kind: 'key' },
     spark_shard: { kind: 'key' },
+    keepers_lantern: { kind: 'key' }, sealed_letter: { kind: 'key' }, keeper_reply: { kind: 'key' },
     cloudberry_cask: { kind: 'key' },
     brass_compass: { kind: 'key' },
     watch_badge: { kind: 'key' }
@@ -208,7 +209,9 @@ window.RULES = {
     road_reaver: { type: 'human', hp: 7, dmg: 2, dc: 3 },
     drowned_thug:{ type: 'human', hp: 6, dmg: 2, dc: 3 },
     hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
-    pale_silence:{ type: 'silence', hp: 14, dmg: 3, dc: 3, boss: true, hit: 'frostbitten' }
+    pale_silence:{ type: 'silence', hp: 14, dmg: 3, dc: 3, boss: true, hit: 'frostbitten' },
+    ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
+    deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' }
   },
 
   conditions: {

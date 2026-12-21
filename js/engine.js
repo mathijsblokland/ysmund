@@ -18,6 +18,25 @@ const sname = k => L().skills[k];
 let S = null;            // the hero being played
 let CH = null;           // current chapter
 let RESUME = null;       // a screen the story is waiting on (test, outcome, level up)
+// The screen on show. When the same screen is drawn again (you picked a folk, flipped a card,
+// learned a skill...), the scroll position stays where it was. Only a new screen starts at the top.
+let SCREEN = '';
+function keepScrollOnRedraw(app) {
+  const html = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  const scrollers = ['.main', '#scroll'];
+  let last = null;
+  Object.defineProperty(app, 'innerHTML', {
+    configurable: true,
+    get() { return html.get.call(this); },
+    set(v) {
+      const same = SCREEN && SCREEN === last;
+      const pos = same ? scrollers.map(q => { const e = this.querySelector(q); return e ? e.scrollTop : 0; }) : null;
+      html.set.call(this, v);
+      if (pos) scrollers.forEach((q, i) => { const e = this.querySelector(q); if (e) e.scrollTop = pos[i]; });
+      last = SCREEN;
+    }
+  });
+}
 function fixup(s) {
   if (s.abilityPts == null) s.abilityPts = s.skillPts || 0;
   // Skills that cure something do so once, when learned. Saves from before a cure existed get it now, once.
@@ -418,6 +437,7 @@ function goldBtn(label, id, icon) { return `<button class="btn-gold" id="${id}">
 
 // ---------- the test screen ----------
 function showCheck(k, dc, bonus, inFight, cb, label) {
+  SCREEN = 'test';
   const r = doCheck(S, k, dc, bonus, inFight); addXp(S, r.ok ? 2 : 1);
   S.stats = S.stats || { tests: 0, passed: 0 }; S.stats.tests++; if (r.ok) S.stats.passed++;
   save();
@@ -469,6 +489,7 @@ function perkWhere(id) {
 }
 function perkIcon(id) { const t = (R.perks[id] || {}).type; return { action: 'swords', card: 'deck', stat: 'star', key: 'compass', passive: 'shield' }[t] || 'gem'; }
 function showLevelUp(next) {
+  SCREEN = 'levelup';
   const lv = S.level - S.pendingLevel + 1; const opts = levelChoices(); let pick = opts[0] || null;
   const paint = () => {
     VIEW = 'story'; RESUME = paint;
@@ -540,6 +561,7 @@ function proseHtml(html, dropcap) {
   return div.innerHTML;
 }
 function render() {
+  SCREEN = 'scene:' + S.scene;
   CH = chapter(); VIEW = 'story';
   if (S.fight) return renderFight();
   const sc = CH.scenes[S.scene]; const kind = sceneKind(S.scene, sc);
@@ -566,6 +588,7 @@ function render() {
 }
 function roman(n) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n] || String(n); }
 function renderEvent(sc, kind) {
+  SCREEN = 'event:' + S.scene;
   const P = kind === 'road' ? { bg: 'radial-gradient(ellipse at 50% 30%,#2E3424 0%,#141A22 65%)', frame: 'linear-gradient(160deg,#5A4A2E 0%,#3A3020 60%,#4A3C26 100%)', c: '#5A6B2E', icon: 'map' } : { bg: 'radial-gradient(ellipse at 50% 30%,#23364A 0%,#141A22 65%)', frame: 'linear-gradient(160deg,#3A4A5C 0%,#1E2A35 60%,#2C3A47 100%)', c: '#2E4A66', icon: 'flag' };
   const list = visibleChoices(sc); const letters = 'ABCDE';
   const title = sc.title.replace(/^(City|Road) Event: /, '');
@@ -583,6 +606,7 @@ function renderEvent(sc, kind) {
   bindChrome();
 }
 function renderInter(next) {
+  SCREEN = 'outcome:' + S.scene;
   VIEW = 'story'; RESUME = () => renderInter(next);
   const sc = chapter().scenes[S.scene]; const lc = S.lastCheck; const ch = S.interChanges || [];
   const title = sc.title.replace(/^(City|Road) Event: /, '');
@@ -600,6 +624,7 @@ function renderInter(next) {
   bindChrome();
 }
 function renderFight() {
+  SCREEN = 'fight:' + S.fight.key;
   const F = S.fight;
   const enc = chapter().encounters[F.key];
   const title = enc.title || (isBoss() ? ename(F.enemies[0].id) : F.enemies.length > 1 ? `${ename(F.enemies[0].id)} ×${F.enemies.length}` : ename(F.enemies[0].id));
@@ -622,6 +647,7 @@ function renderFight() {
 const ACTION_ICON = { attack: 'swords', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield' };
 function repLabel(v) { const k = v <= -3 ? '-2' : v < 0 ? '-1' : v < 2 ? '0' : v < 4 ? '1' : '2'; return L().ui.rep[k]; }
 function renderEnd(sc) {
+  SCREEN = 'end:' + S.scene;
   const st = S.stats || {}; const out = S.flags.outcome || sc.title;
   const stars = { 'The True Light': 4, 'Light Without Answers': 3, 'A Bitter Flame': 2, 'The Frost Lord': 2, 'The Pale Silence': 1 }[out] || 2;
   const echoes = (chapter().echoes || []).filter(e => e.when(S)).slice(0, 4);
@@ -644,7 +670,7 @@ function renderEnd(sc) {
 function section(label, inner, extra) { return `<section style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px"><span class="lab" style="color:#C9A56A">${label}</span><span style="flex-grow:1;height:1px;background:linear-gradient(90deg,rgba(201,154,74,0.5),rgba(201,154,74,0))"></span>${extra || ''}</div>${inner}</section>`; }
 let heroSel = null;
 function heroView() {
-  const keep = VIEW === 'hero' && $('.main') ? $('.main').scrollTop : 0;
+  SCREEN = 'hero';
   VIEW = 'hero';
   const mh = maxhp(S), need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);
   const pct = S.level >= R.maxLevel ? 100 : (S.xp - prev) / (need - prev) * 100;
@@ -685,7 +711,6 @@ function heroView() {
     ${section(ui('cluesN', { n: clues.length }), clueHtml)}
     </main>${nav()}`);
   document.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { const k = b.dataset.ab; if (S.abilityPts > 0 && S.skills[k] < R.maxSkill) { S.skills[k]++; S.abilityPts--; save(); heroView(); } });
-  $('.main').scrollTop = keep;
   placeItemPop();
   document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { heroSel = heroSel === b.dataset.item ? null : b.dataset.item; heroView(); });
   const pc = $('#popclose'); if (pc) pc.onclick = () => { heroSel = null; heroView(); };
@@ -719,6 +744,7 @@ function nodeHtml(id, size, accent) {
   return `<button class="node" data-p="${id}"><span class="orb" style="width:${size}px;height:${size}px;${ring};${sel ? 'outline:2px solid #F3EBDA;outline-offset:3px' : ''}">${icon}</span><span style="font-family:var(--sc);font-weight:700;font-size:${size === 40 ? 11.5 : 11}px;line-height:1.1;color:${own || c.ok ? '#E7ECEF' : '#8FA3B0'};text-align:center">${esc(pname(id))}</span></button>`;
 }
 function treeView() {
+  SCREEN = 'skills';
   VIEW = 'skills';
   const cls = R.classes[S.cls];
   const col = b => `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center"><div style="display:flex;flex-direction:column;align-items:center;gap:1px;margin-bottom:8px"><span class="lab" style="font-size:9px;color:#7D8C97">${ui('branch')}</span><span style="font-family:var(--fell);font-size:17px;color:#F3EBDA">${esc(L().branches[b])}</span></div>${R.branches[b].map((id, i) => (i ? `<span style="width:0;height:9px;${S.perks.includes(R.branches[b][i - 1]) ? 'border-left:3px solid #E0A040' : 'border-left:2px dashed #3A4856'}"></span>` : '') + nodeHtml(id, 40, '#E0A040')).join('')}</div>`;
@@ -743,6 +769,7 @@ function treeView() {
 
 // ---------- fate deck ----------
 function deckView() {
+  SCREEN = 'deck';
   VIEW = 'deck';
   const counts = {}; S.pile.forEach(c => counts[c] = (counts[c] || 0) + 1);
   const total = baseDeck(S).length + (S.extra || []).length; const discarded = Math.max(0, total - S.pile.length);
@@ -763,6 +790,7 @@ function deckView() {
 
 // ---------- title ----------
 function title() {
+  SCREEN = 'title';
   S = null; CH = null; VIEW = 'story'; RESUME = null;
   const slots = []; for (let i = 0; i < R.saveSlots; i++) { const s = load(i); if (s && s.v !== 3) wipe(i); slots.push(s && s.v === 3 ? s : null); }
   const free = slots.findIndex(s => !s); const nFree = slots.filter(s => !s).length;
@@ -786,6 +814,7 @@ function title() {
 function bonusTxt(sk, hp) { const parts = Object.entries(sk || {}).map(([k, v]) => `${sname(k)} +${v}`); if (hp) parts.push(`${ui('health')} +${hp}`); return parts.length ? parts.join(', ') + ' · ' : ''; }
 const NAME_POOL = { human: ['Ylva Snowdaughter', 'Hakon Grey', 'Brenna Holt'], rimeborn: ['Ilvi Frostmere', 'Saevar Pale', 'Siv Hollow'], frogfolk: ['Boorum Reedwater', 'Ooma Glub', 'Mossgullet'], felari: ['Sarisha Velo', 'Mirren Quill', 'Velo Ashtail'], drakkin: ['Korrath Ember', 'Vashka Draeg', 'Draeg Ironscale'] };
 function create(slotN) {
+  SCREEN = 'create';
   let name = '', race = 'human', bg = 'sailor', cls = 'fighter', extra = {};
   const free = () => R.freePoints + (R.races[race].freePoints || 0);
   const used = () => Object.values(extra).reduce((a, b) => a + b, 0);
@@ -820,6 +849,7 @@ function create(slotN) {
   paint();
 }
 
+keepScrollOnRedraw($('#app'));
 // keep the game across page updates
 try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({ slot: S ? S.slot : null })); } catch (e) {}
 const boot = d => { if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = fixup(s); S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; if (S.fight) return render(); return go(S.scene); } } title(); };

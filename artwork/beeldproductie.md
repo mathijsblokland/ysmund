@@ -66,37 +66,37 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 15 | P1 | `race_frogfolk.png` | Volk | 3:4 | In de game | 03 |
 | 16 | P1 | `race_felari.png` | Volk | 3:4 | In de game | 03 |
 | 17 | P1 | `race_drakkin.png` | Volk | 3:4 | In de game | 03 |
-| 18 | P2 | `portrait_hedda.png` | Portret | 3:4 | Te maken | 09 |
-| 19 | P2 | `portrait_mira.png` | Portret | 3:4 | Te maken | — |
-| 20 | P2 | `portrait_jorik.png` | Portret | 3:4 | Te maken | 09 |
-| 21 | P2 | `portrait_rurik.png` | Portret | 3:4 | Te maken | — |
-| 22 | P2 | `portrait_ottelien.png` | Portret | 3:4 | Te maken | — |
-| 23 | P2 | `portrait_siv.png` | Portret | 3:4 | Te maken | 14 |
-| 24 | P2 | `portrait_greta.png` | Portret | 3:4 | Te maken | 10 |
-| 25 | P2 | `portrait_lies.png` | Portret | 3:4 | Te maken | — |
-| 26 | P2 | `enemy_frost_wolf.png` | Vijand | 3:4 | Te maken | — |
-| 27 | P2 | `enemy_road_reaver.png` | Vijand | 3:4 | Te maken | — |
-| 28 | P2 | `enemy_quay_thug.png` | Vijand | 3:4 | Te maken | — |
-| 29 | P2 | `enemy_rimeborn_spear.png` | Vijand | 3:4 | Te maken | 14 |
-| 30 | P2 | `enemy_hollowed.png` | Vijand | 3:4 | Te maken | 06 |
-| 31 | P2 | `enemy_mira_crew.png` | Vijand | 3:4 | Te maken | — |
-| 32 | P2 | `enemy_jorik.png` | Vijand | 3:4 | Te maken | 20 |
-| 33 | P2 | `enemy_drowned_thug.png` | Vijand | 3:4 | Te maken | — |
-| 34 | P2 | `enemy_pale_silence.png` | Vijand | 3:4 | Te maken | 12 |
-| 35 | P2 | `scene_sunken_quay.png` | Scène | 16:9 | Te maken | 28, 31 |
-| 36 | P2 | `scene_icewood.png` | Scène | 16:9 | Te maken | 26 |
-| 37 | P2 | `scene_ice_shrine.png` | Scène | 16:9 | Te maken | 22 |
-| 38 | P2 | `scene_hvitmark.png` | Scène | 16:9 | Te maken | 29, 14 |
-| 39 | P2 | `scene_quartermaster.png` | Scène | 16:9 | Te maken | 20 |
-| 40 | P2 | `scene_battle.png` | Scène | 16:9 | Te maken | — |
-| 41 | P2 | `scene_road_pass.png` | Scène | 16:9 | Te maken | — |
-| 42 | P2 | `scene_wreck.png` | Scène | 16:9 | Te maken | — |
-| 43 | P2 | `scene_harbour.png` | Scène | 16:9 | Te maken | 21, 42 |
-| 44 | P2 | `scene_cellar.png` | Scène | 16:9 | Te maken | 39 |
-| 45 | P2 | `scene_lantern_night.png` | Scène | 16:9 | Te maken | 11, 01 |
-| 46 | P2 | `ending_bitter_flame.png` | Einde | 16:9 | Te maken | 01, 38 |
-| 47 | P2 | `ending_frost_lord.png` | Einde | 16:9 | Te maken | 11, 12 |
-| 48 | P2 | `ending_silence.png` | Einde | 16:9 | Te maken | 02, 12 |
+| 18 | P2 | `portrait_hedda.png` | Portret | 3:4 | In de game | 09 |
+| 19 | P2 | `portrait_mira.png` | Portret | 3:4 | In de game | — |
+| 20 | P2 | `portrait_jorik.png` | Portret | 3:4 | In de game | 09 |
+| 21 | P2 | `portrait_rurik.png` | Portret | 3:4 | In de game | — |
+| 22 | P2 | `portrait_ottelien.png` | Portret | 3:4 | In de game | — |
+| 23 | P2 | `portrait_siv.png` | Portret | 3:4 | In de game | 14 |
+| 24 | P2 | `portrait_greta.png` | Portret | 3:4 | In de game | 10 |
+| 25 | P2 | `portrait_lies.png` | Portret | 3:4 | In de game | — |
+| 26 | P2 | `enemy_frost_wolf.png` | Vijand | 3:4 | In de game | — |
+| 27 | P2 | `enemy_road_reaver.png` | Vijand | 3:4 | In de game | — |
+| 28 | P2 | `enemy_quay_thug.png` | Vijand | 3:4 | In de game | — |
+| 29 | P2 | `enemy_rimeborn_spear.png` | Vijand | 3:4 | In de game | 14 |
+| 30 | P2 | `enemy_hollowed.png` | Vijand | 3:4 | In de game | 06 |
+| 31 | P2 | `enemy_mira_crew.png` | Vijand | 3:4 | In de game | — |
+| 32 | P2 | `enemy_jorik.png` | Vijand | 3:4 | In de game | 20 |
+| 33 | P2 | `enemy_drowned_thug.png` | Vijand | 3:4 | In de game | — |
+| 34 | P2 | `enemy_pale_silence.png` | Vijand | 3:4 | In de game | 12 |
+| 35 | P2 | `scene_sunken_quay.png` | Scène | 16:9 | In de game | 28, 31 |
+| 36 | P2 | `scene_icewood.png` | Scène | 16:9 | In de game | 26 |
+| 37 | P2 | `scene_ice_shrine.png` | Scène | 16:9 | In de game | 22 |
+| 38 | P2 | `scene_hvitmark.png` | Scène | 16:9 | In de game | 29, 14 |
+| 39 | P2 | `scene_quartermaster.png` | Scène | 16:9 | In de game | 20 |
+| 40 | P2 | `scene_battle.png` | Scène | 16:9 | In de game | — |
+| 41 | P2 | `scene_road_pass.png` | Scène | 16:9 | In de game | — |
+| 42 | P2 | `scene_wreck.png` | Scène | 16:9 | In de game | — |
+| 43 | P2 | `scene_harbour.png` | Scène | 16:9 | In de game | 21, 42 |
+| 44 | P2 | `scene_cellar.png` | Scène | 16:9 | In de game | 39 |
+| 45 | P2 | `scene_lantern_night.png` | Scène | 16:9 | In de game | 11, 01 |
+| 46 | P2 | `ending_bitter_flame.png` | Einde | 16:9 | In de game | 01, 38 |
+| 47 | P2 | `ending_frost_lord.png` | Einde | 16:9 | In de game | 11, 12 |
+| 48 | P2 | `ending_silence.png` | Einde | 16:9 | In de game | 02, 12 |
 | 49 | P3 | `class_fighter.png` | Klasse | 1:1 | Te maken | — |
 | 50 | P3 | `class_mage.png` | Klasse | 1:1 | Te maken | 49 |
 | 51 | P3 | `class_rogue.png` | Klasse | 1:1 | Te maken | 49 |

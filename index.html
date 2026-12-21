@@ -131,6 +131,11 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .dots span{width:8px;height:8px;transform:rotate(45deg);border:1.5px solid #C99A4A}
 .dots span.on{background:#E0A040;border-color:#E0A040;box-shadow:0 0 8px rgba(224,160,64,0.6)}
 /* creation */
+.lorebox{display:flow-root}
+.lorebox .lab{display:block;margin-bottom:10px}
+.lorebox p+.lab{margin-top:10px}
+.lorebox .folkfig~.lab+p~p{clear:right}
+.folkfig{float:right;width:43%;max-width:158px;height:auto;margin:0 0 6px 8px;transform:scaleX(-1)}
 .picklist{display:flex;flex-direction:column;gap:8px}
 .pickcard{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:12px;background:#18212A;border:1px solid #2A3440;text-align:left}
 .pickcard.on{background:#FBF5E8;border-color:#C99A4A;box-shadow:0 0 0 3px rgba(224,160,64,0.28)}

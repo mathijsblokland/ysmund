@@ -97,7 +97,7 @@
 
     // ---------------- HVITMARK CAMP ----------------
     w_camp: { art: 'scene_hvitmark', title: 'Hvitmark Camp', redirect: arrive('camp'),
-      text: S => `<p>${S.rep.rimeborn >= 2 ? 'The guards lower their spears when they see you. A child runs ahead to tell the elder.' : S.rep.rimeborn < 0 ? 'Spears come up. Nobody smiles. They let you in, but they watch every step.' : 'Tall, pale figures look up from their fires as you walk in.'} ${night(S) ? 'Green and violet lights ripple across the sky.' : 'Furs dry on racks of whalebone in the cold sun.'}</p>`,
+      text: S => `<p>${S.rep.rimeborn >= 2 ? 'The guards lower their spears when they see you. A child runs ahead to tell the elder.' : S.rep.rimeborn < 0 ? 'Spears come up. Nobody smiles. They let you in, but they watch every step.' : 'Tall figures look up from their fires as you walk in, the light shining faintly through the tips of their long ears.'} ${night(S) ? 'Green and violet lights ripple across the sky.' : 'Furs dry on racks of whalebone in the cold sun.'}</p>`,
       choices: [
         { t: "Go to the elder's tent", go: 'w_camp_elder' },
         { t: "Sit at the hunters' fire", go: 'w_camp_fire' },
@@ -105,7 +105,7 @@
         leave
       ] },
     w_camp_elder: { art: 'scene_hvitmark', title: "The Elder's Tent",
-      text: () => '<p>Elder Siv sits by a small fire, wrapped in white fur, her eyes the colour of glacier water.</p>',
+      text: () => '<p>Elder Siv sits a little way back from a small fire, wrapped in white fur. Age has made her skin as clear as old ice, and the frost on her face has grown into a whole forest of ferns. Her eyes are the colour of glacier water.</p>',
       choices: [
         { t: 'Ask why the camp is so quiet', show: S => !q(S, 'q_hunt'), txt: '"Five hunters went out three days ago, after the great white bear. They should be back. My grandson is with them." Her voice does not shake, but her hands do. "Follow their trail. Bring them home." <b>New task.</b>', fx: S => { H.quest(S, 'q_hunt', 'active'); }, xp: 1, go: 'w_camp_elder' },
         { t: 'Tell Siv her hunters are safe', show: S => active(S, 'q_hunt') && S.flags.hunters_found, txt: 'Siv closes her eyes and breathes out for a long time. Then she presses a bone charm into your hand. "From now on, you have a place at our fires." <b>+15 crowns, +2 Rimeborn.</b>', fx: S => { H.quest(S, 'q_hunt', 'done'); S.gold += 15; S.rep.rimeborn += 2; }, xp: 5, go: 'w_camp_elder' },

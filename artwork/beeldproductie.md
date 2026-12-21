@@ -302,7 +302,7 @@ Volk · 3:4 · 1200 × 1600 px aanbevolen
 ```text
 race_rimeborn.png · 3:4 · transparent PNG
 
-One tall, pale Rimeborn adventurer stands at ease. Separate frost-white hair from the fur collar with cool blue shadow. Clear glacier-blue eyes and a few worn bone fastenings give the face and clothing their character. Keep the stance open, hands lowered and feet fully shown. The pale hair and fur must remain solid against a dark background.
+One tall, slender Rimeborn adventurer stands at ease: one of the ice-folk, with an elven cast. Long, pointed ears taper like icicles and show clearly outside the hair. The face is narrow with high cheekbones and clear glacier-blue eyes. Skin is pale ice blue, turning slightly translucent at the ear tips and fingertips. Fern-shaped frost grows along the cheekbones and the edges of the ears. Straight frost-white hair ends in fine ice crystals. Separate it from the fur collar with cool blue shadow. Dress the figure in worn, practical hide and grey-white fur with a few bone fastenings. This is a living person, calm and alert. No glow, crown, gems or ornate armour. Keep the stance open, hands lowered, bare fingers visible and feet fully shown. The pale skin, hair and fur must remain solid against a dark background.
 
 If supplied, use these references only for the indicated details. race_human.png — figure scale and baseline only.
 ```
@@ -407,9 +407,9 @@ Portret · 3:4 · 1200 × 1600 px aanbevolen
 ```text
 portrait_siv.png · 3:4 · transparent PNG
 
-Siv, an old Rimeborn elder, holds a tall, still posture under a heavy fur mantle. Frame a deeply lined pale face with frost-white hair. Keep glacier-blue eyes clear and attentive. A necklace of worn bone rests against the fur. Render its irregular pieces with a few ochre touches. No crown or weapon.
+Siv, an old Rimeborn elder, holds a tall, still posture under a heavy fur mantle. Frame a narrow, deeply lined face with high cheekbones and long, pointed ears. Her ice-blue skin has grown clear with age, like old ice. Dense fern-shaped frost spreads from her cheekbones to her temples and ears. Her frost-white hair ends in fine ice crystals. Keep glacier-blue eyes clear and attentive. A necklace of worn bone rests against the fur. Render its irregular pieces with a few ochre touches. No crown or weapon.
 
-If supplied, use these references only for the indicated details. race_rimeborn.png — Rimeborn features and materials.
+If supplied, use these references only for the indicated details. race_rimeborn.png — Rimeborn ears, skin, frost patterns and materials.
 ```
 
 ### 24 · Greta
@@ -471,7 +471,7 @@ Vijand · 3:4 · 1200 × 1600 px aanbevolen
 ```text
 enemy_rimeborn_spear.png · 3:4 · transparent PNG
 
-One tall, pale Rimeborn warrior with frost-white hair and glacier-blue eyes braces in a defensive stance. Bone armour overlaps a fur lining. Hold one long spear almost upright, its full point and butt visible. Keep the spear clear of the face and both hands gripping the same shaft.
+One tall, slender Rimeborn warrior braces in a defensive stance. Long, pointed ears taper like icicles beside frost-white hair, tied back. The narrow face has pale ice-blue skin, glacier-blue eyes and fern-shaped frost along high cheekbones. Bone armour overlaps a fur lining, with a thin rime of frost on its edges. Hold one long spear almost upright, its full point and butt visible. Keep the spear clear of the face and both hands gripping the same shaft.
 
 If supplied, use these references only for the indicated details. race_rimeborn.png — Rimeborn anatomy and clothing.
 ```
@@ -575,7 +575,7 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 scene_hvitmark.png · 16:9 · transparent PNG
 
-At night on Hvitmark’s white plain, whalebone ribs curve over hide tents. Tall pale Rimeborn figures holding spears gather near a low campfire. Green and violet northern lights flow in broad, watery strokes above them. Frame an intact tent and campfire together. Leave the outer snowfield spacious and still.
+At night on Hvitmark’s white plain, whalebone ribs curve over hide tents. Tall, slender Rimeborn figures holding spears stand a little back from a low campfire. Their long, pointed ears and frost-white hair read clearly in silhouette, and their ice-blue skin catches a little of the firelight. Green and violet northern lights flow in broad, watery strokes above them. Frame an intact tent and campfire together. Leave the outer snowfield spacious and still.
 
 If supplied, use these references only for the indicated details. enemy_rimeborn_spear.png — spear design. race_rimeborn.png — Rimeborn silhouettes.
 ```

@@ -19,7 +19,7 @@ Use only what belongs to this moment. The specific request determines the fire, 
 ## Peoples
 
 - Northfolk — weathered northern humans in wool, fur and leather
-- Rimeborn — tall, pale people with frost-white hair and glacier-blue eyes, bone and fur clothing
+- Rimeborn — tall, slender ice-folk with an elven cast: long, pointed ears that taper like icicles, high cheekbones and a fine, narrow face. Skin is pale ice blue, slightly translucent at the ear tips and fingertips. Fern-shaped frost grows along the cheekbones and ears. Straight frost-white hair ends in fine ice crystals. Glacier-blue eyes, bone and fur clothing. They are living, breathing people. Never paint them as ghosts, undead, ice statues or part of the Pale Silence. No glowing eyes, crowns, gems or polished elven armour
 - Frogfolk — upright, calm frog people with mottled green-brown skin and wide golden eyes, reed cloaks
 - Felari — lithe cat people with soft fur and expressive ears, travelling merchant clothes
 - Drakkin — tall, broad dragon people with ember-coloured scales and small horns, heavy smith’s leathers

@@ -83,6 +83,7 @@
     w_ys_kettle: { art: 'scene_frozen_kettle', title: 'The Frozen Kettle',
       text: S => `<p>Greta looks up from the bar. "Back again? Sit. Eat. You look like the road chewed on you."</p>`,
       choices: [
+        { t: 'Look for people to hire', fx: S => { S.hireBack = 'w_ys_kettle'; }, go: 'w_hire' },
         { t: "Eat a bowl of Greta's fish stew (3 crowns)", show: S => !H.knows(S, 'fish_stew'), repeat: true, need: S => S.gold >= 3, needTxt: 'Needs 3 crowns', check: ['survival', 3],
           ok: { txt: 'You eat slowly and taste every spoonful: cod, salt, a breath of smoke. You could make this. <b>+3 health. New recipe: Hearty Fish Stew.</b>', fx: S => { S.gold -= 3; S.hp = Math.min(H.maxhp(S), S.hp + 3); H.learn(S, 'fish_stew'); }, go: 'w_ys_kettle' },
           fail: { txt: 'Delicious. You have no idea what is in it. <b>+3 health.</b>', fx: S => { S.gold -= 3; S.hp = Math.min(H.maxhp(S), S.hp + 3); }, go: 'w_ys_kettle' } },
@@ -98,6 +99,8 @@
     w_ys_harbour: { art: 'scene_harbour', title: 'The Harbour',
       text: S => `<p>${S.flags.rurik_friend ? 'Rurik waves a frozen net at you. "Look who it is! Come here!"' : 'Rurik mends a net on an upturned barrel and nods at you.'}</p>`,
       choices: [
+        { t: 'Ask Rurik to come with you', show: S => (done(S, 'q_compass') || S.flags.rurik_friend) && !H.inCrew(S, 'rurik') && ((S.flags.parted || {}).rurik !== 'farewell'), need: S => H.seatFree(S), needTxt: 'No seat left on your cart',
+          txt: 'Rurik looks at the sea for a long time. "The harbour can freeze without me for a while." He throws a bag on your cart. <b>Rurik joins your crew (Guard).</b>', fx: S => { H.joinNamed(S, 'rurik'); }, go: 'w_ys_harbour' },
         { t: 'Ask Rurik about the light on the sea stack', show: S => active(S, 'q_ruin') && !S.known.ruin, txt: '"The Drowned Spire," he says at once. "North, a day along the cliffs. My grandfather said the Vael built it, same as our beacon. And that there was a fire on top once. Only go at low tide, in daylight. The sea takes the causeway at night." <b>The Drowned Spire is on your map.</b>', fx: S => { S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 2, go: 'w_ys_harbour' },
         { t: "Give Rurik his brother's compass", show: S => has(S, 'brass_compass'), repeat: true, txt: 'Rurik turns the compass over in his big hands and does not say anything for a while. "He would have liked you," he says at last. "Keep your crowns. Next time you need a boat, you have one." <b>+1 Sunken Quay.</b>',
           fx: S => { H.take(S, 'brass_compass'); H.quest(S, 'q_compass', 'done'); S.flags.rurik_friend = true; S.rep.quay = (S.rep.quay || 0) + 1; }, xp: 2, go: 'w_ys_harbour' },
@@ -114,11 +117,14 @@
         { t: 'Back to the square', go: 'w_ysmund' }
       ] },
     w_ys_wright: { art: 'scene_harbour', title: 'The Wainwright',
-      text: S => `<p>Old Hallvard builds carts and sleds in a shed that smells of tar and pine shavings. ${S.cart && S.cart.kind === 'cart' ? 'He pats the side of your cart. "Still rolling? Good. Bring it back if it squeaks."' : 'He looks at your handcart and shakes his head. "Six crates and your back breaks. You want a real cart. Twelve crates, iron on the wheels."'}</p>`,
+      text: S => `<p>Old Hallvard builds carts and sleds in a shed that smells of tar and pine shavings. ${H.cartDamaged(S) ? 'He crouches by your cart and whistles. "Who did this to her? Give me an hour."' : S.cart && S.cart.kind !== 'handcart' ? 'He pats the side of your cart. "Still rolling? Good. Bring it back if it squeaks."' : 'He looks at your handcart and shakes his head. "Six crates and your back breaks. You want a mule cart. Or a covered wagon, if you are rich."'}</p>`,
       choices: [
         { t: 'Pay Hallvard to teach you a cart harness (10 crowns)', show: S => !H.knows(S, 'cart_harness'), need: S => S.gold >= 10, needTxt: 'Needs 10 crowns', txt: '"Three hides, a bit of resin to keep it supple, and you pull two crates more without breaking your back." <b>New recipe: Cart Harness.</b> Make it at a workbench.', fx: S => { S.gold -= 10; H.learn(S, 'cart_harness'); }, go: 'w_ys_wright' },
-        { t: 'Buy a proper cart (40 crowns)', show: S => !S.cart || S.cart.kind !== 'cart', need: S => S.gold >= 40, needTxt: 'Needs 40 crowns',
-          txt: 'Hallvard spits on his hand before he shakes yours. Your new cart holds <b>12 crates</b>.', fx: S => { S.gold -= 40; H.upgradeCart(S); }, go: 'w_ys_wright' },
+        { t: 'Have Hallvard repair your cart (10 crowns)', show: S => H.cartDamaged(S), need: S => S.gold >= 10, needTxt: 'Needs 10 crowns', repeat: true, time: 1, txt: 'An hour of hammering and swearing later, your cart rolls like new. <b>Repaired.</b>', fx: S => { S.gold -= 10; H.repairCart(S); }, go: 'w_ys_wright' },
+        { t: 'Buy a mule cart (40 crowns)', show: S => S.cart && S.cart.kind === 'handcart', need: S => S.gold >= 40, needTxt: 'Needs 40 crowns',
+          txt: 'Hallvard spits on his hand before he shakes yours. A stubborn grey mule comes with it. <b>Mule Cart: 10 crates, 2 seats for crew.</b> Your goods move over.', fx: S => { S.gold -= 40; H.buyCart(S, 'mule_cart'); }, go: 'w_ys_wright' },
+        { t: 'Buy a covered wagon (120 crowns)', show: S => S.cart && S.cart.kind !== 'covered_wagon', need: S => S.gold >= 120, needTxt: 'Needs 120 crowns',
+          txt: 'A real wagon, with oiled canvas and two mules who hate each other. <b>Covered Wagon: 14 crates, 3 seats for crew, and the weather cannot spoil your load.</b>', fx: S => { S.gold -= 120; H.buyCart(S, 'covered_wagon'); }, go: 'w_ys_wright' },
         { t: 'Ask him how trade works up here', time: 1, txt: '"Buy where a thing is made, sell where it is missing. Furs go south, wine comes north, fish goes up the mountain. And do not sell twenty crates in one town, lad, or you will be paying them to take it."', go: 'w_ys_wright' },
         { t: 'Back to the square', go: 'w_ysmund' }
       ] },
@@ -156,6 +162,9 @@
     w_camp_fire: { art: 'scene_hvitmark', title: "The Hunters' Fire",
       text: () => '<p>Old hunters mend spears and argue about the weather in a language that sounds like cracking ice.</p>',
       choices: [
+        { t: 'Ask Aslak to scout for you', show: S => (S.rep.rimeborn || 0) >= 1 && !H.inCrew(S, 'aslak') && ((S.flags.parted || {}).aslak !== 'farewell'), need: S => H.seatFree(S), needTxt: 'No seat left on your cart',
+          txt: 'Aslak is on his feet before you finish. "My mother\'s clan went east when I was small. If I travel with you, maybe I find them." <b>Aslak joins your crew (Scout).</b>', fx: S => { H.joinNamed(S, 'aslak'); }, go: 'w_camp_fire' },
+        { t: 'Look for people to hire', fx: S => { S.hireBack = 'w_camp_fire'; }, go: 'w_hire' },
         { t: 'Share smoked whale with the hunters', show: S => !H.knows(S, 'smoked_whale'), repeat: true, time: 1, check: ['survival', 3],
           ok: { txt: 'It tastes of fat, smoke and pine. You watch how they hang it over the fire and remember. <b>New recipe: Smoked Whale.</b>', fx: S => { H.learn(S, 'smoked_whale'); }, go: 'w_camp_fire' },
           fail: { txt: 'Chewy, smoky, strangely good. You are too busy chewing to pay attention.', go: 'w_camp_fire' } },
@@ -169,6 +178,9 @@
       text: () => '<p>Five hunters are trapped on a ledge. Below them, a white bear the size of a cart paces back and forth, waiting.</p>',
       choices: [
         { t: 'Fight the bear', fight: 'ice_bear' },
+        { t: S => `Let ${H.crewName(S, 'scout')} lead the bear away`, crew: 'scout', check: ['survival', 4],
+          ok: { txt: S => `${H.crewName(S, 'scout')} drags a bloody hide along the ridge and whistles. The bear follows. The hunters climb down.`, fx: S => { S.flags.hunters_found = true; }, xp: 3, go: 'w_camp_saved' },
+          fail: { txt: 'The bear is not fooled for long. It turns back towards you.', fight: 'ice_bear' } },
         { t: 'Make yourself huge and roar', check: ['intimidation', 4], bonus: S => S.race === 'drakkin' ? 2 : 0,
           ok: { txt: 'The bear stares at you. You stare back. It decides you are not worth it and lumbers away.', fx: S => { S.flags.hunters_found = true; }, xp: 3, go: 'w_camp_saved' },
           fail: { txt: 'The bear is not impressed. It turns towards you.', fight: 'ice_bear' } },
@@ -198,6 +210,7 @@
     w_gh_inn: { art: 'scene_greyhold_inn', title: 'The Lamp and Pick',
       text: () => '<p>A low inn that smells of coal dust and onion soup. Miners sleep at the tables between shifts.</p>',
       choices: [
+        { t: 'Look for people to hire', fx: S => { S.hireBack = 'w_gh_inn'; }, go: 'w_hire' },
         { t: 'Buy a lockpick blueprint from the Guild clerk (12 crowns)', show: S => !H.knows(S, 'lockpicks'), need: S => S.gold >= 12, needTxt: 'Needs 12 crowns', txt: 'The clerk looks left, looks right, and slides a folded paper across the table. "For opening your own chests, of course." <b>New recipe: Iron Lockpicks.</b>', fx: S => { S.gold -= 12; H.learn(S, 'lockpicks'); }, go: 'w_gh_inn' },
         { t: 'Take a room until morning (6 crowns)', repeat: true, need: S => S.gold >= 6, needTxt: 'Needs 6 crowns', txt: 'The bed is hard and the walls shake every time a cart goes by. You sleep anyway.', fx: S => { S.gold -= 6; H.rest(S); H.untilMorning(S); }, go: 'w_gh_inn' },
         { t: 'Listen to the miners', time: 1, txt: '"There\'s knocking in the old shaft," a miner mutters. "Every night. Three knocks, then nothing. Foreman Brann won\'t let anyone near it." The others shush him.', fx: S => { S.flags.heard_knocking = true; }, go: 'w_gh_inn' },
@@ -224,6 +237,11 @@
         <li>Learn <b>recipes</b> from people, by tasting food, by buying them, by taking things apart, by finding them, or by <b>experimenting</b>.</li></ul>
         <p>You get a recipe to start with, a pinch of salt and one cod. <b>New quest: Living off the Land.</b></p>`; },
       choices: [{ t: 'Open Cook & Craft', badge: '@craft', go: '@craft' }, { t: 'Later', go: S => window.WORLD.places[S.place || 'ysmund'].hub }] },
+    w_hire: { art: S => (scenes[S.hireBack] || {}).art || 'scene_frozen_kettle', title: 'Looking for Hands',
+      text: S => { const h = H.hires(S, S.place); return `<p>${h.length ? 'Word gets round that you are hiring. ' + (h.length === 1 ? 'Someone comes over to your table.' : 'Two people come over to your table.') : 'Nobody here is looking for work right now. Try again in a few days.'}</p>${h.map(m => `<p><b>${m.name}</b>, ${H.roleName(m.role)}, level ${m.lv}. ${m.motto}</p>`).join('')}`; },
+      choices: [0, 1].map(i => ({ t: S => { const m = H.hires(S, S.place)[i]; return m ? `Hire ${m.name} (${H.roleName(m.role)}, ${m.wage} crowns a day)` : ''; }, show: S => !!H.hires(S, S.place)[i], repeat: true,
+        need: S => H.seatFree(S), needTxt: 'No seat left on your cart', txt: S => `${S.lastHire} throws a bag on your cart. <b>${S.lastHire} joins your crew.</b> Wages are paid at the end of every journey.`,
+        fx: S => { S.lastHire = H.hires(S, S.place)[i].name; H.hire(S, i); }, go: 'w_hire' })).concat([{ t: 'Back', go: S => S.hireBack || 'w_ysmund' }]) },
     w_gh_seam: { art: 'scene_greyhold_mine', title: 'The New Seam',
       enter: S => { S.flags.ch2_hook = true; },
       text: () => '<p>Brann wipes his hands on his apron and lowers his voice. "You have been all over the coast, so you will hear it soon enough. Three days ago the night shift broke into a new seam. Blue crystal, the same as that stone of yours in Ysmund."</p><p>He looks at the dark mouth of the mine. "Since then there is a sound down there. Not knocking. Breathing. The Guild wants to dig on. The old clan wants it sealed. And two of my lads did not come up this morning."</p><p class="ch2note"><b>Chapter 2, The Hollow Below, begins here.</b> It is still being written. Until then the Rimewild is yours: trade, explore, and finish what you started.</p>',
@@ -232,6 +250,9 @@
       text: () => '<p>Your lantern lights rotten beams and fallen rock. Then you hear it: three knocks. And beneath them, the scrabbling of many legs.</p>',
       choices: [
         { t: 'Fight your way through', fight: 'crawlers' },
+        { t: S => `Let ${H.crewName(S, 'guard')} hold them off`, crew: 'guard', check: ['arms', 4],
+          ok: { txt: S => `${H.crewName(S, 'guard')} plants their feet in the tunnel and swings at anything with too many legs. You slip through behind.`, go: 'w_gh_ottar' },
+          fail: { txt: 'There are too many of them. They come for you both.', fight: 'crawlers' } },
         { t: 'Shield your lantern and sneak past', check: ['stealth', 3],
           ok: { txt: 'Pale, eyeless things crawl over the rocks around you. Not one of them notices.', go: 'w_gh_ottar' },
           fail: { txt: 'A stone rolls under your boot. Every head turns.', fight: 'crawlers' } }
@@ -282,6 +303,9 @@
     w_sm_tavern: { art: 'scene_saltmere_tavern', title: 'The Striped Sail',
       text: () => '<p>Lanterns, music and the smell of grilled fish. Sailors from five countries argue in four languages.</p>',
       choices: [
+        { t: 'Sit down with Lies', show: S => !H.inCrew(S, 'lies') && ((S.flags.parted || {}).lies !== 'farewell'), need: S => H.seatFree(S), needTxt: 'No seat left on your cart',
+          txt: 'A familiar laugh: Lies, from the boat to Ysmund, with a pile of other people\'s coins in front of her. "You again! Still dragging crates up and down the coast? Take me along. I know every price on this sea." <b>Lies joins your crew (Trader).</b>', fx: S => { H.joinNamed(S, 'lies'); }, go: 'w_sm_tavern' },
+        { t: 'Look for people to hire', fx: S => { S.hireBack = 'w_sm_tavern'; }, go: 'w_hire' },
         { t: 'Take a room until morning (8 crowns)', repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: 'Clean sheets. A window over the sea. You almost forget the north.', fx: S => { S.gold -= 8; H.rest(S); H.untilMorning(S); }, go: 'w_sm_tavern' },
         { id: 'dice', t: S => `Join a game of dice (${diceStake(S)} crowns)`, cooldown: 1, limit: 3, need: S => S.gold >= diceStake(S), needTxt: S => `Needs ${diceStake(S)} crowns`, check: ['deceit', 3],
           ok: { txt: S => `The dice love you tonight. <b>+${S.flags.stake} crowns.</b>${H.tries(S, 'w_sm_tavern', 'dice') < 3 ? ' The table raises the stakes.' : ' The table breaks up for the night.'}`, fx: S => { S.flags.stake = diceStake(S); S.gold += S.flags.stake; }, go: 'w_sm_tavern' },
@@ -293,6 +317,8 @@
     w_ruin: { art: 'scene_drowned_spire', title: 'The Drowned Spire',
       text: S => `<p>The stone tower rises out of the grey sea on its stack of black rock. ${night(S) ? 'At night the tide is high and the causeway is gone under the waves.' : 'At low tide a causeway of slick stones leads out to it.'}</p>`,
       choices: [
+        { t: S => `Let ${H.crewName(S, 'scout')} find a safe way across`, crew: 'scout', show: S => !S.flags.spire_done, repeat: true, need: S => !night(S), needTxt: 'Only at low tide, by day', check: ['survival', 3],
+          ok: { txt: S => `${H.crewName(S, 'scout')} reads the stones like a book. You cross with dry boots.`, go: 'w_spire_in' }, fail: { txt: 'A wave catches you both. You reach the rock soaked. <b>−1 health.</b>', fx: S => { S.hp -= 1; }, go: 'w_spire_in' } },
         { t: 'Cross the causeway', show: S => !S.flags.spire_done, repeat: true, need: S => !night(S), needTxt: 'Only at low tide, by day', check: ['survival', 3],
           ok: { txt: 'You pick your way across the slick stones and reach the rock dry.', go: 'w_spire_in' },
           fail: { txt: 'A wave knocks you flat. You crawl the last stretch soaked and shaking. <b>−2 health</b>, and you are <b>Frostbitten</b>.', fx: S => { S.hp -= 2; H.addCondition(S, 'frostbitten'); }, go: 'w_spire_in' } },
@@ -305,6 +331,8 @@
       text: () => '<p>Stairs spiral up through the inside of the tower. The walls are carved with runes, and some of them still glow faintly.</p>',
       choices: [
         { t: 'Pick the lock of the rusted chest', show: S => !S.flags.spire_chest && has(S, 'lockpicks'), txt: CHEST, fx: chestFx, go: 'w_spire_in' },
+        { id: 'guardchest', t: S => `Let ${H.crewName(S, 'guard')} force the chest`, crew: 'guard', show: S => !S.flags.spire_chest, repeat: true, check: ['arms', 4],
+          ok: { txt: S => `${H.crewName(S, 'guard')} grunts once and the lid gives. ` + CHEST, fx: chestFx, go: 'w_spire_in' }, fail: { txt: 'Not even a creak.', go: 'w_spire_in' } },
         { t: 'Force open the rusted chest under the stairs', show: S => !S.flags.spire_chest, repeat: true, check: ['arms', 4],
           ok: { txt: CHEST, fx: chestFx, go: 'w_spire_in' }, fail: { txt: 'The lid will not move, and your fingers will not forget it. <b>−1 health.</b>', fx: S => { S.hp -= 1; }, go: 'w_spire_in' } },
         { t: 'Read the runes', check: ['lore', 3], bonus: S => S.flags.saw_charts || has(S, 'sea_chart') ? 1 : 0,
@@ -391,8 +419,11 @@
         { t: 'Light the candle', txt: 'The flame catches at once, though the wind is strong. You feel watched over. <b>+1 Blessing card.</b>', fx: S => { H.addCard(S, 'blessing'); }, go: A },
         { t: 'Walk on', go: A }]),
       road('wv_rd_axle', 'A Cracked Axle', 'scene_road_coast', 'Halfway up a hill your cart lurches, and something cracks underneath. The crates shift.', [
-        { t: 'Splint the axle', check: ['craft', 2], ok: { txt: 'A branch, some rope and a lot of patience. It holds.', go: A }, fail: { txt: S => `It holds, just. But one crate tumbles into the ditch and splits open. <b>Lost: ${S.flags.lost_cargo}.</b>`, fx: S => { S.flags.lost_cargo = H.loseCargo(S, 1); }, go: A } },
+        { t: 'Splint the axle', check: ['craft', 2], ok: { txt: 'A branch, some rope and a lot of patience. It holds.', go: A }, fail: { txt: S => `It holds, just. But one crate tumbles into the ditch and splits open, and the axle is not what it was. <b>Lost: ${S.flags.lost_cargo}. Your cart is damaged.</b>`, fx: S => { S.flags.lost_cargo = H.loseCargo(S, 1); H.damageCart(S); }, go: A } },
         { t: 'Lighten the load and push on', txt: S => `You leave a crate by the road for whoever finds it. <b>Lost: ${S.flags.lost_cargo}.</b>`, fx: S => { S.flags.lost_cargo = H.loseCargo(S, 1); }, go: A }]),
+      road('wv_rd_rain', 'Freezing Rain', 'scene_road_coast', 'Rain turns to ice as it falls. It drips through every gap in your load.', [
+        { t: 'Push on and hope', txt: S => H.covered(S) ? 'Your wagon\'s canvas holds. Underneath, everything stays dry.' : `Water gets into one crate and ruins it. <b>Lost: ${S.flags.lost_cargo}.</b>`, fx: S => { if (!H.covered(S)) S.flags.lost_cargo = H.loseCargo(S, 1); }, go: A },
+        { t: 'Shelter under the trees for a day', txt: 'You lose a day, but not a crate.', fx: S => { H.passTime(S, 4); }, go: A }]),
       road('wv_rd_scrap', 'A Burnt-out Camp', 'scene_road_coast', 'The remains of a camp by the road: a cold fire, a torn pack, and a tin box half buried in the ash.', [
         { t: 'Open the tin box', txt: S => S.lastFind, fx: S => { const r = H.unknownRecipe(S, ['fish_stew', 'healing_draught', 'firepot', 'hunters_snare', 'mulled_wine']); if (r) { H.learn(S, r); S.lastFind = `A recipe, written in a careful hand. <b>New recipe: ${H.recipeName(r)}.</b>`; } else { H.giveMat(S, 'salt', 2); S.lastFind = 'Only salt. Someone was saving it. <b>+2 Salt.</b>'; } }, go: A },
         { t: 'Leave it alone', go: A }]),
@@ -479,5 +510,6 @@
   // Mark places as visited when you arrive.
   // Only a loaded cart can lose a crate.
   scenes.wv_rd_axle.req = S => H.cargo(S) > 0;
+  scenes.wv_rd_rain.req = S => H.cargo(S) > 0;
   for (const id in window.WORLD.places) { const h = scenes[window.WORLD.places[id].hub]; const r = h.redirect; h.enter = S => { S.visited = S.visited || {}; S.visited[id] = 1; if (has(S, 'brass_compass') && !done(S, 'q_compass')) H.quest(S, 'q_compass', 'active'); }; h.redirect = r; }
 })();

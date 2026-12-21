@@ -54,6 +54,8 @@ const ICON_PATH = {
   pack: 'M6 8h12l1 13H5zM9 8V6a3 3 0 0 1 6 0v2M9 13h6',
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01'
 };
+// An icon that sits inside a line of text: lined up with the letters, with a little room after it.
+function icoIn(name, size, stroke, sw) { return `<span class="icoin">${ico(name, size, stroke, sw)}</span>`; }
 function ico(name, size, stroke, sw) { return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw || 1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATH[name] || ICON_PATH.star}"/></svg>`; }
 let GRAIN_N = 0;
 function grain(op) { const id = 'gr' + (++GRAIN_N); return `<svg style="position:absolute;inset:0;width:100%;height:100%;opacity:${op || 0.38};mix-blend-mode:multiply;pointer-events:none" aria-hidden="true"><filter id="${id}"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 0.42 0 0 0 0 0.31 0 0 0 0 0.17 0 0 0 0.55 0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#${id})"></rect></svg>`; }

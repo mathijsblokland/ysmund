@@ -13,11 +13,13 @@ window.LANG.en = {
     pickToBuy: 'Choose what to buy', pickToSell: 'Choose what to sell', boughtDeal: 'Bought {g} for {n} crowns.', soldDeal: 'Sold {g} for {n} crowns.',
     cartEmpty: 'Your cart is empty. They pay well here for {g}.', marketNews: 'Market news', leaveMarket: 'Leave the market',
     compassOff: 'Compass: tap to follow your phone', compassOn: 'Compass follows your phone',
+    actTravel: 'Travel', actTrade: 'Trade',
+    drop: 'Throw away', dropSure: 'Throw away for good?', needKeep: 'A story item. Keep it, it will matter later.', needQuest: 'Someone here still needs this.', needNone: 'Nothing here needs this any more.',
     repShort: '{f}: {r}', rivalNote: 'Their rivals, {f}, notice who you trade with.', jobOffer: 'A job', carryX: 'Carry {n} {g} to {p}', jobFrom: '{w} gives you the crates. {n} crowns when they arrive, by day {d}. The road takes {t}.',
     takeJob: 'Take the job', noRoom: 'Not enough room in your cart', noJobs: 'Nobody here needs a carrier today. Come back in a day or two.',
     yourOrders: 'Your orders', noOrders: 'You are not carrying anything for anyone.', jobDue: 'Deliver by day {d} · {n} crowns', jobLate: 'Late · now only {n} crowns',
     deliver: 'Deliver', jobTaken: 'The crates are in your cart.', delivered: 'Delivered. +{n} crowns.', nothing: 'nothing',
-    pricesFrom: 'Crowns per crate · seen on day {n}', theySell: 'Buy here', theyPay: 'Sell here', jobShort: '{n} {g} by day {d}', ordersHere: 'Deliveries here',
+    pricesFrom: 'Crowns per crate · seen on day {n}', theySell: 'Buy here', theyPay: 'Sell here', jobShort: '{n} {g} by day {d}', ordersHere: 'Deliver',
     title: 'Ysmund', subtitle: 'The Dark Beacon', tagline: 'A watercolour tale · Chapter 1',
     intro: 'The light that holds back the Pale Silence has gone out. You have six nights. Every choice counts.',
     newGame: 'New hero', continue: 'Continue', slot: 'Slot', empty: 'Empty slot', delete: 'Delete', confirmDelete: 'Delete this hero for good?', yes: 'Yes', no: 'No', back: 'Back',
@@ -266,7 +268,7 @@ window.LANG.en = {
     bow: ['Bow', '+1 weapon damage. Needed for Aimed Shot and Volley.'], staff: ['Staff', '+1 Arcana in fights.'],
     wool_robes: ['Wool Robes', 'Warm, but no protection.'], leather_armour: ['Leather Armour', 'Light and quiet.'], chain_mail: ['Chain Mail', '−1 damage per hit, −1 Stealth.'],
     signet_ring: ['Signet Ring', 'The crest of a house that disowned you.'], black_shell: ['Black Shell', 'Opens the door of the Sunken Quay.'],
-    ice_feather: ['Ice Feather', 'A sign of peace from the Seer.'], keepers_lantern: ["The Keeper's Lantern", 'A small brass lantern from the Drowned Spire, made by the Vael. It glows gold near the Silence.'], sealed_letter: ['Sealed Letter', 'From Sister Ada of Saltmere Abbey, for the beacon keeper of Ysmund.'], keeper_reply: ["The Keeper's Reply", 'Edda\'s answer, sealed with soot. For Sister Ada.'], sparkstone: ['The Sparkstone', 'The blue heart of the Beacon.'], spark_shard: ['Sparkstone Shard', 'A warm splinter of blue crystal. Helps with the Sparkrune.'], cloudberry_cask: ['Cask of Cloudberry Wine', "Greta's good one."], brass_compass: ['Brass Compass', "Rurik's brother's compass. It still points north."], watch_badge: ['Watch Badge', 'The iron crest of the Ysmund Watch. Opens doors along the coast.']
+    ice_feather: ['Ice Feather', 'A sign of peace from the Seer.'], sea_chart: ['Sea Chart', 'Sister Ada\'s chart of the northern coast, with a small flame on a sea stack north of Ysmund. +1 on Lore tests in the Drowned Spire.'], keepers_lantern: ["The Keeper's Lantern", 'A small brass lantern from the Drowned Spire, made by the Vael. It glows gold near the Silence.'], sealed_letter: ['Sealed Letter', 'From Sister Ada of Saltmere Abbey, for the beacon keeper of Ysmund.'], keeper_reply: ["The Keeper's Reply", 'Edda\'s answer, sealed with soot. For Sister Ada.'], sparkstone: ['The Sparkstone', 'The blue heart of the Beacon.'], spark_shard: ['Sparkstone Shard', 'A warm splinter of blue crystal. Helps with the Sparkrune.'], cloudberry_cask: ['Cask of Cloudberry Wine', "Greta's good one."], brass_compass: ['Brass Compass', "Rurik's brother's compass. It still points north."], watch_badge: ['Watch Badge', 'The iron crest of the Ysmund Watch. Opens doors along the coast.']
   },
   enemies: {
     frost_wolf: 'Frost Wolf', quay_thug: 'The Doorman', mira_crew: "Mira's Crew", rimeborn_spear: 'Rimeborn Spear',
@@ -292,6 +294,9 @@ window.LANG.en = {
     saw_jorik: 'On Lantern Night you saw Jorik sneak behind the Beacon with a sack.',
     jorik_ticket: "You found Jorik's ticket for a ship to Saltmere.",
     jorik_dream: 'Jorik dreams of the warm south.',
-    ysa_hint: 'Something sleeps beneath the sea, and wants its light back.'
+    ysa_hint: 'Something sleeps beneath the sea, and wants its light back.',
+    spire_runes: 'The runes in the Drowned Spire say: "Two fires keep the dark: one on the land, one on the sea."',
+    two_fires: 'Edda and the sisters agree: the Vael built two beacons, and only one of them burns.',
+    saw_charts: 'An old star-chart in Saltmere Abbey shows a second flame, out at sea north of Ysmund.'
   }
 };

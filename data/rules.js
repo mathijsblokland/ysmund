@@ -180,6 +180,13 @@ window.RULES = {
     smokebomb: { kind: 'use', escape: true, price: 10 },
     firepot: { kind: 'use', dmg: 4, aoe: true, fire: true, price: 12 },
     antidote: { kind: 'use', cures: 'poisoned', price: 10 },
+    // made by cooking and crafting (data/crafting.js)
+    fish_stew: { kind: 'use', food: true, heal: 4, cond: 'well_fed', days: 3 },
+    smoked_whale: { kind: 'use', food: true, heal: 2, cond: 'warm', days: 3, cures: 'frostbitten' },
+    mulled_wine: { kind: 'use', food: true, heal: 2, cond: 'inspired' },
+    rune_of_light: { kind: 'use', dmg: 3, aoe: true, fire: true },
+    lockpicks: { kind: 'key' }, iron_spikes: { kind: 'key' }, hunters_snare: { kind: 'key' },
+    frostward_charm: { kind: 'key', immune: ['frostbitten'] },
     sword: { kind: 'gear', slot: 'main', weaponDmg: 1 },
     axe: { kind: 'gear', slot: 'main', weaponDmg: 2 },
     spear: { kind: 'gear', slot: 'main', weaponDmg: 1 },
@@ -219,7 +226,9 @@ window.RULES = {
     frostbitten: { skills: { arms: -1, stealth: -1 } },
     poisoned: { tick: 1 },
     exhausted: { all: -1 },
-    inspired: { next: 1 }
+    inspired: { next: 1 },
+    well_fed: { maxhp: 3 },
+    warm: { immune: ['frostbitten'] }
   },
 
   factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants']

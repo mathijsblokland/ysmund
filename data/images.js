@@ -1,6 +1,7 @@
-// Real images. Add a line per finished image: id: 'images/<file>.png'.
+// Real images. Add a line per finished image: id: 'images/<file>.webp'.
 // Until an image exists, the game shows its description in a placeholder, as in the UI design study.
 window.IMAGES = {
+  intro_beacon: 'images/intro_beacon.webp',
 };
 window.PICTURE_TEXT = {
   scene_beacon_keeper: 'Watercolour scene: the beacon burning at night, the old keeper feeding the fire',

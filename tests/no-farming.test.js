@@ -7,13 +7,13 @@ const { game } = require('./game');
 // Every choice you can take again and again that gives something, with the reason it cannot be farmed.
 // A new one must be added here on purpose; the test below fails otherwise.
 const ALLOWED = {
-  'kettle|Arm-wrestle the smith (10 crowns)': 'once a week (cooldown 7)',
+  'kettle|armwrestle': 'three tries a week, the stake doubles each try (10, 20, 40)',
   'kettle|Buy a healing draught (8 crowns)': 'costs gold',
   'store_a1|Buy a healing draught (8 crowns)': 'costs gold',
   'store_a1|Buy a smokebomb (10 crowns)': 'costs gold',
   'store_a1|Buy a firepot (12 crowns)': 'costs gold',
   'w_sm_market|Haggle for a healing draught (6 crowns)': 'costs gold',
-  'w_sm_tavern|Join a game of dice (5 crowns)': 'once a day (cooldown 1), even odds',
+  'w_sm_tavern|dice': 'three games a day, the stake doubles each game (5, 10, 20)',
   'w_ysmund|Fish off the harbour wall': 'materials only (not sellable), half a day, no test experience',
   'w_camp|Hunt and forage on the white plain': 'materials only (not sellable), half a day, no test experience',
   'w_greyhold|Dig through the spoil heaps': 'materials only (not sellable), half a day, no test experience',
@@ -29,7 +29,7 @@ test('every repeatable choice that gives gold, items, materials or experience is
   for (const ch in C) for (const id in C[ch].scenes) (C[ch].scenes[id].choices || []).forEach(c => {
     if (!c.repeat && !c.cooldown) return;
     const parts = [c, c.ok, c.fail].filter(Boolean);
-    if (parts.some(o => /gold\s*\+=|H\.give\(|addXp|giveMat|H\.gather/.test(String(o.fx || '')) || o.xp)) found.push(`${id}|${typeof c.t === 'string' ? c.t : '?'}`);
+    if (parts.some(o => /gold\s*\+=|H\.give\(|addXp|giveMat|H\.gather/.test(String(o.fx || '')) || o.xp)) found.push(`${id}|${c.id || (typeof c.t === 'string' ? c.t : '?')}`);
   });
   const unknown = found.filter(k => !ALLOWED[k]);
   assert.deepEqual(unknown, [], 'add these to ALLOWED with a reason, or limit them');
@@ -37,14 +37,29 @@ test('every repeatable choice that gives gold, items, materials or experience is
 
 function hero(o) { return game().start(o); }
 
-test('arm-wrestling the smith: once a week', () => {
-  const g = hero({ cls: 'fighter' }).at('kettle', S => { S.gold = 50; });
+test('arm-wrestling the smith: three tries a week, the stake doubles each try', () => {
+  const g = hero({ cls: 'fighter' }).at('kettle', S => { S.gold = 200; });
+  const wrestle = () => g.choices().find(t => t.includes('Arm-wrestle'));
+  assert.match(wrestle(), /\(10 crowns\)/); assert.match(wrestle(), /Try 1 of 3/);
   g.nextCards('+2').pick('Arm-wrestle the smith');
-  assert.equal(g.S.gold, 60);
-  const c = g.choices().find(t => t.includes('Arm-wrestle'));
-  assert.match(c, /Again on day 8/);
+  assert.equal(g.S.gold, 210);
+  assert.match(wrestle(), /\(20 crowns\)/); assert.match(wrestle(), /Try 2 of 3/);
+  g.nextCards('miss').pick('Arm-wrestle the smith');
+  assert.equal(g.S.gold, 190);
+  assert.match(wrestle(), /\(40 crowns\)/);
+  g.nextCards('+2').pick('Arm-wrestle the smith');
+  assert.equal(g.S.gold, 230);
+  assert.match(wrestle(), /Again on day 8/);
+  assert.match(wrestle(), /\(10 crowns\)/, 'next week the stake starts low again');
   g.S.day = 8; g.at('kettle');
-  assert.doesNotMatch(g.choices().find(t => t.includes('Arm-wrestle')), /Again on day/);
+  assert.doesNotMatch(wrestle(), /Again on day/);
+  assert.match(wrestle(), /Try 1 of 3/);
+});
+
+test('you cannot bet what you do not have', () => {
+  const g = hero({ cls: 'fighter' }).at('kettle', S => { S.gold = 25; });
+  g.nextCards('miss').pick('Arm-wrestle the smith');
+  assert.match(g.choices().find(t => t.includes('Arm-wrestle')), /Needs 20 crowns/);
 });
 
 test('practice gives no test experience: repeatable tests and making a known recipe again', () => {

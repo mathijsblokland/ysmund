@@ -243,9 +243,19 @@ function visibleChoices(sc) {
 }
 // A choice marked day: true is closed at night (shops, offices, the abbey).
 const meets = c => (!c.need || c.need(S)) && !(c.day && isNight()) && !cooling(c);
-// Choices with cooldown: n can only be taken again after n days (arm-wrestling, dice). Keeps gold farms out.
-const coolKey = c => memKey(S.scene, c, c._i);
-const cooling = c => !!(c.cooldown && S.cool && S.cool[coolKey(c)] > (S.time ? S.time.day : (S.day || 1)));
+// Choices with a cooldown can be taken `limit` times (default 1); then they rest for `cooldown` days.
+// The days count from the first try. Keeps gold farms out (arm-wrestling, dice). A choice with an id is
+// counted by its id, so its text can change (a rising stake).
+const nowDay = () => S.time ? S.time.day : (S.day || 1);
+const coolKey = c => c.id ? S.scene + '#' + c.id : memKey(S.scene, c, c._i);
+function coolState(key) {
+  const v = (S.cool || {})[key]; if (v == null) return { n: 0, until: 0 };
+  const st = typeof v === 'number' ? { n: 99, until: v } : v;     // older saves stored only the day
+  return st.until <= nowDay() ? { n: 0, until: 0 } : st;
+}
+const cooling = c => !!(c.cooldown && coolState(coolKey(c)).n >= (c.limit || 1));
+// How many times a choice was taken in its current period (for stakes that rise each try).
+H.tries = (S_, scene, id) => coolState(scene + '#' + id).n;
 // Tests you can repeat (repeat or cooldown) are practice: they give no test experience. New things do.
 let PRACTICE = false;
 function snapshot() { return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
@@ -267,7 +277,7 @@ function choose(i) {
   const sc = chapter().scenes[S.scene]; const c = visibleChoices(sc)[i]; if (!c || !meets(c)) return;
   const before = snapshot();
   if (c.once) S.flags[c.once] = true;
-  if (c.cooldown) { S.cool = S.cool || {}; S.cool[coolKey(c)] = (S.time ? S.time.day : (S.day || 1)) + c.cooldown; }
+  if (c.cooldown) S.pendingCool = { key: coolKey(c), days: c.cooldown };   // counted once the outcome is in
   S.mem = S.mem || {};
   if (c._i != null && remembers(c)) S.mem[memKey(S.scene, c, c._i)] = 1;
   S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
@@ -291,7 +301,8 @@ H.drawEvent = (S_, deck, after) => drawEvent(deck, after);
 H.deckAdd = (S_, deck, id) => { S_.decks = S_.decks || {}; S_.decks[deck] = S_.decks[deck] || []; if (!S_.decks[deck].includes(id)) { S_.decks[deck].push(id); shuffle(S_.decks[deck]); } };
 H.quest = (S_, id, state) => { S_.quests = S_.quests || {}; S_.quests[id] = state; };
 function resolve(o, before) {
-  if (o.fx) o.fx(S); if (o.xp) addXp(S, o.xp); clamp(); save();
+  if (o.fx) o.fx(S);
+  if (S.pendingCool) { const { key, days } = S.pendingCool, st = coolState(key); S.cool = S.cool || {}; S.cool[key] = { n: st.n + 1, until: st.until || nowDay() + days }; S.pendingCool = null; } if (o.xp) addXp(S, o.xp); clamp(); save();
   const after = () => {
     if (S.hp <= 0 && !o.fight) return go('ko');
     if (o.fight) return startFight(o.fight);
@@ -593,7 +604,8 @@ function choiceParts(c) {
   if (c.cost) chips.push(chip(S.act === 2 ? (c.cost === 1 ? ui('oneNight') : ui('nightsN', { n: c.cost })) : (c.cost === 1 ? ui('oneDay') : ui('daysN', { n: c.cost })), 'cost', S.act === 2 ? 'moon' : 'sun'));
   if (c.time && S.world) chips.push(chip(c.time === 1 ? ui('onePart') : ui('nParts', { n: c.time }), 'cost', 'clock'));
   if (c.main) chips.push(chip(ui('mainStory'), 'gold', 'star'));
-  if (!ok) chips.push(cooling(c) ? chip(ui('againOnDay', { n: S.cool[coolKey(c)] }), 'lock', 'clock') : chip(c.day && isNight() && (!c.need || c.need(S)) ? ui('closedNight') : c.needTxt || ui('locked'), 'lock', c.day && isNight() ? 'moon' : 'lock'));
+  if (c.cooldown && (c.limit || 1) > 1 && ok) chips.push(chip(ui('tryNofM', { n: coolState(coolKey(c)).n + 1, m: c.limit }), 'cost', 'clock'));
+  if (!ok) chips.push(cooling(c) ? chip(ui('againOnDay', { n: coolState(coolKey(c)).until }), 'lock', 'clock') : chip(c.day && isNight() && (!c.need || c.need(S)) ? ui('closedNight') : val(c.needTxt, S) || ui('locked'), 'lock', c.day && isNight() ? 'moon' : 'lock'));
   return { ok, chips: chips.join('') };
 }
 function proseHtml(html, dropcap) {

@@ -45,6 +45,7 @@
   const CHEST = 'Inside, wrapped in oilcloth, lies a small stone tablet: a rune carved into silver and frost crystal, step by step. Beside it, a nugget of silver and a blue shard. <b>New recipe: Frostward Charm. +1 Silver, +1 Frost crystal, +5 crowns.</b>';
   const chestFx = S => { S.flags.spire_chest = true; H.learn(S, 'frostward_charm'); H.giveMat(S, 'silver', 1); H.giveMat(S, 'frost_crystal', 1); S.gold += 5; };
   // Cooking, crafting and gathering open with a short quest (q_craft), started from the first "Cook and craft".
+  const diceStake = S => 5 * Math.pow(2, H.tries(S, 'w_sm_tavern', 'dice') % 3);   // 5, 10, 20
   const open_ = S => !!S.flags.craft_open;
   const craftChoice = [{ t: 'Cook and craft', show: open_, go: '@craft' }, { t: 'Cook and craft', badge: '@craft', show: S => !open_(S), go: 'w_craft_intro' }];
   const MENTOR = {
@@ -282,7 +283,9 @@
       text: () => '<p>Lanterns, music and the smell of grilled fish. Sailors from five countries argue in four languages.</p>',
       choices: [
         { t: 'Take a room until morning (8 crowns)', repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: 'Clean sheets. A window over the sea. You almost forget the north.', fx: S => { S.gold -= 8; H.rest(S); H.untilMorning(S); }, go: 'w_sm_tavern' },
-        { t: 'Join a game of dice (5 crowns)', cooldown: 1, need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', check: ['deceit', 3], ok: { txt: 'The dice love you tonight. <b>+5 crowns.</b>', fx: S => { S.gold += 5; }, go: 'w_sm_tavern' }, fail: { txt: 'The dice hate you tonight. <b>−5 crowns.</b>', fx: S => { S.gold -= 5; }, go: 'w_sm_tavern' } },
+        { id: 'dice', t: S => `Join a game of dice (${diceStake(S)} crowns)`, cooldown: 1, limit: 3, need: S => S.gold >= diceStake(S), needTxt: S => `Needs ${diceStake(S)} crowns`, check: ['deceit', 3],
+          ok: { txt: S => `The dice love you tonight. <b>+${S.flags.stake} crowns.</b>${H.tries(S, 'w_sm_tavern', 'dice') < 3 ? ' The table raises the stakes.' : ' The table breaks up for the night.'}`, fx: S => { S.flags.stake = diceStake(S); S.gold += S.flags.stake; }, go: 'w_sm_tavern' },
+          fail: { txt: S => `The dice hate you tonight. <b>−${S.flags.stake} crowns.</b>${H.tries(S, 'w_sm_tavern', 'dice') < 3 ? ' "Double to win it back?"' : ' "Tomorrow, friend."'}`, fx: S => { S.flags.stake = diceStake(S); S.gold -= S.flags.stake; }, go: 'w_sm_tavern' } },
         { t: 'Back to the harbour', go: 'w_saltmere' }
       ] },
 

@@ -18,7 +18,7 @@ const sname = k => L().skills[k];
 let S = null;            // the hero being played
 let CH = null;           // current chapter
 let RESUME = null;       // a screen the story is waiting on (test, outcome, level up)
-function fixup(s) { if (s.abilityPts == null) s.abilityPts = s.skillPts || 0; return s; }
+function fixup(s) { if (s.abilityPts == null) s.abilityPts = s.skillPts || 0; return reconcile(s); }
 
 // ---------- saving ----------
 const slotKey = i => 'ysmund_slot_' + i;
@@ -40,7 +40,16 @@ function skill(S, k, inFight) {
   for (const slot in S.gear) { const it = R.items[S.gear[slot]]; if (!it) continue; if (k === 'stealth' && it.stealth) v += it.stealth; if (inFight && k === 'arcana' && it.arcana) v += it.arcana; }
   return Math.max(0, v);
 }
-function clamp() { S.hp = Math.min(S.hp, maxhp(S)); S.gold = Math.max(0, S.gold); }
+// One place where effects are squared with each other. Runs after every change to the hero:
+// story effects, fights, learning a skill, loading a save.
+function immuneTo(S, c) { return perkFx(S).some(fx => (fx.immune || []).includes(c)); }
+function reconcile(S) {
+  for (const c in S.conditions) if (!R.conditions[c] || immuneTo(S, c)) delete S.conditions[c];
+  S.hp = Math.min(S.hp, maxhp(S)); S.gold = Math.max(0, S.gold);
+  for (const k in S.skills) S.skills[k] = Math.max(0, Math.min(R.maxSkill, S.skills[k]));
+  return S;
+}
+function clamp() { reconcile(S); }
 
 // ---------- Fate Deck ----------
 function baseDeck(S) {
@@ -105,6 +114,8 @@ function applyPerk(S, id) {
   if (fx.tree) S.talentPts += fx.tree;
   if (fx.rep) for (const k in fx.rep) S.rep[k] = (S.rep[k] || 0) + fx.rep[k];
   if (fx.deck) reshuffle(S);
+  (fx.cures || []).forEach(c => delete S.conditions[c]);
+  reconcile(S);
 }
 function learn(S, id) { const c = canLearn(S, id); if (!c.ok) return false; S.talentPts -= perkCost(perkSource(S, id)); S.perks.push(id); applyPerk(S, id); save(); return true; }
 
@@ -114,7 +125,7 @@ const H = window.H = {
   give(S, item, n = 1) { S.items[item] = (S.items[item] || 0) + n; },
   take(S, item, n = 1) { S.items[item] = Math.max(0, (S.items[item] || 0) - n); if (!S.items[item]) delete S.items[item]; },
   addCard, addXp,
-  addCondition(S, c) { if (c === 'frostbitten' && passive(S, 'frostImmune')) return; S.conditions[c] = true; clamp(); },
+  addCondition(S, c) { if (immuneTo(S, c)) return; S.conditions[c] = true; reconcile(S); },
   removeCondition(S, c) { delete S.conditions[c]; },
   rest(S) { ['wounded', 'exhausted', 'frostbitten', 'poisoned'].forEach(c => delete S.conditions[c]); S.hp = maxhp(S); }
 };
@@ -284,6 +295,7 @@ function fightAct(i) {
     render();
   };
   if (a.uses) F.uses[a.id] = (F.uses[a.id] || 0) + 1;
+  (a.cures || []).forEach(c => { if (S.conditions[c]) { delete S.conditions[c]; log(ui('cured', { c: (L().conditions[c] || [c])[0] }), 'good'); } });
   if (a.item) {
     H.take(S, a.item); const it = R.items[a.item];
     if (it.heal) { const h = it.heal + (passive(S, 'potentBrews') ? 3 : 0); S.hp = Math.min(maxhp(S), S.hp + h); log(ui('healed', { n: h }), 'good'); }
@@ -355,9 +367,9 @@ function chip(text, kind, icon) {
     good: ['rgba(94,154,155,0.18)', 'rgba(46,101,102,0.4)', '#2E6566'], lock: ['#6B6257', '#6B6257', '#FFFFFF'], gold: ['rgba(224,160,64,0.25)', 'rgba(138,90,26,0.45)', '#5A3A10'],
     reward: ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#5A3A10'], link: ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#2E6566']
   }[kind] || ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#5A3A10'];
-  return `<span class="chip" style="background:${K[0]};border:1px solid ${K[1]};color:${K[2]}">${icon ? ico(icon, 13, K[2]) : ''}${esc(text)}</span>`;
+  return `<span class="chip" style="background:${K[0]};border:1px solid ${K[1]};color:${K[2]}">${icon ? ico(icon, 13, K[2]) : ''}<span class="ct">${esc(text)}</span></span>`;
 }
-function darkChip(text, colour, bg, border, icon, size) { return `<span class="chip" style="background:${bg};border:1px solid ${border};color:${colour};font-size:${size || 12}px">${icon ? ico(icon, 13, colour) : ''}${esc(text)}</span>`; }
+function darkChip(text, colour, bg, border, icon, size) { return `<span class="chip" style="background:${bg};border:1px solid ${border};color:${colour};font-size:${size || 12}px">${icon ? ico(icon, 13, colour) : ''}<span class="ct">${esc(text)}</span></span>`; }
 function parchment(inner, extra) { return `<div class="parch" style="${extra || ''}">${grain()}${corners()}<div class="pin">${inner}</div></div>`; }
 function goldBtn(label, id, icon) { return `<button class="btn-gold" id="${id}">${ico(icon || 'arrow', 18, '#1B1208')}${esc(label)}</button>`; }
 

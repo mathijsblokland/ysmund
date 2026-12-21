@@ -10,7 +10,7 @@ window.CHAPTERS = window.CHAPTERS || {};
   const hub = S => S.act === 1 ? 'town' : S.act === 3 ? 'aftermath' : 'square';
 
   const encounters = {
-    doorman: { enemies: ['quay_thug'], win: S => S.act === 1 ? 'mira_a1' : 'mira', winFx: S => { S.rep.quay -= 1; } },
+    doorman: { enemies: ['quay_thug'], win: S => S.act === 1 ? 'mira_a1' : 'mira', winFx: S => { S.rep.quay -= 1; S.flags.quay_entry = 'fight'; } },
     crew: { enemies: ['mira_crew', 'mira_crew'], win: 'mira_loot', winFx: S => { S.rep.quay -= 3; H.give(S, 'sparkstone'); S.flags.quay_done = true; } },
     wolves: { enemies: ['frost_wolf', 'frost_wolf', 'frost_wolf'], win: S => S.act === 1 ? 'shrine_a1' : 'shrine', winFx: S => { S.flags.fought_wolves = true; S.flags.wolves_cleared = true; } },
     spears: { enemies: ['rimeborn_spear', 'rimeborn_spear'], win: 'camp_after', winFx: S => { S.rep.rimeborn -= 4; S.flags.camp_done = true; } },
@@ -100,15 +100,30 @@ window.CHAPTERS = window.CHAPTERS || {};
         { t: 'Leave the inn', go: hub }
       ] },
 
+    // The doorman remembers how you got in (flags.quay_entry): once in, the way stays open.
     quay: { art: 'scene_sunken_quay', title: 'The Sunken Quay',
-      text: () => '<p>Beneath the old pier, half swallowed by ice, lies the <b>Sunken Quay</b>: the smugglers\' den. Green lanterns sway. A doorman the size of a wardrobe blocks the way.</p>',
+      text: S => {
+        const e = S.flags.quay_entry;
+        const base = '<p>Beneath the old pier, half swallowed by ice, lies the <b>Sunken Quay</b>: the smugglers\' den. Green lanterns sway.';
+        if (!e) return base + ' A doorman the size of a wardrobe blocks the way.</p>';
+        return base + ' ' + ({
+          shell: 'The doorman sees you coming, glances at your pocket where the black shell sits, and steps aside.',
+          talk: 'The doorman grins and hums the first line of your rude song. "In you go, shipmate."',
+          charm: 'The doorman pretends not to smile when he sees you, and opens the door.',
+          fear: 'The doorman spots you, goes a shade paler and suddenly has somewhere else to look.',
+          fight: 'The doorman, still nursing his bruises, gives you a wide and sullen berth.',
+          sneak: 'The doorman has never seen you. The melt-hole round the back is still there.'
+        }[e] || 'The doorman lets you pass.') + '</p>';
+      },
       choices: [
-        { t: 'Show the black shell', need: S => has(S, 'black_shell'), needTxt: 'Needs a black shell', txt: 'The doorman grunts and steps aside.', go: S => S.act === 1 ? 'mira_a1' : 'mira' },
-        { t: 'Swap sea stories with the doorman', show: S => S.bg === 'sailor', txt: 'Turns out he sailed the Late Gull too, years ago. After two stories and a rude song, he waves you in.', go: S => S.act === 1 ? 'mira_a1' : 'mira' },
-        { t: 'Charm the doorman', check: ['persuasion', 3], ok: { txt: 'He laughs despite himself and lets you through.', go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: '"Nice try." He cracks his knuckles.', fight: 'doorman' } },
-        { t: 'Intimidate the doorman', check: ['intimidation', 3], bonus: S => S.race === 'drakkin' ? 1 : 0, ok: { txt: 'He swallows and suddenly finds his boots very interesting.', go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: 'He does not care for that at all.', fight: 'doorman' } },
-        { t: 'Sneak in round the back', check: ['stealth', 3], ok: { txt: 'You slip in through a melt-hole. Inside, you hear Mira say she wears "the blue stone" at her throat.', fx: S => { S.flags.mira_overheard = true; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: 'You knock over an empty barrel. It booms through the whole quay.', fight: 'doorman' } },
-        { t: 'Fight your way in', fight: 'doorman' },
+        { t: 'Go inside', show: S => S.flags.quay_entry && S.flags.quay_entry !== 'sneak', go: S => S.act === 1 ? 'mira_a1' : 'mira' },
+        { t: 'Slip in through the melt-hole again', show: S => S.flags.quay_entry === 'sneak', go: S => S.act === 1 ? 'mira_a1' : 'mira' },
+        { t: 'Show the black shell', show: S => !S.flags.quay_entry, need: S => has(S, 'black_shell'), needTxt: 'Needs a black shell', txt: 'The doorman grunts and steps aside.', fx: S => { S.flags.quay_entry = 'shell'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' },
+        { t: 'Swap sea stories with the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell') && S.bg === 'sailor', txt: 'Turns out he sailed the Late Gull too, years ago. After two stories and a rude song, he waves you in.', fx: S => { S.flags.quay_entry = 'talk'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' },
+        { t: 'Charm the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), check: ['persuasion', 3], ok: { txt: 'He laughs despite himself and lets you through.', fx: S => { S.flags.quay_entry = 'charm'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: '"Nice try." He cracks his knuckles.', fight: 'doorman' } },
+        { t: 'Intimidate the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), check: ['intimidation', 3], bonus: S => S.race === 'drakkin' ? 1 : 0, ok: { txt: 'He swallows and suddenly finds his boots very interesting.', fx: S => { S.flags.quay_entry = 'fear'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: 'He does not care for that at all.', fight: 'doorman' } },
+        { t: 'Sneak in round the back', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), check: ['stealth', 3], ok: { txt: 'You slip in through a melt-hole. Inside, you hear Mira say she wears "the blue stone" at her throat.', fx: S => { S.flags.mira_overheard = true; S.flags.quay_entry = 'sneak'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: 'You knock over an empty barrel. It booms through the whole quay.', fight: 'doorman' } },
+        { t: 'Fight your way in', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), fight: 'doorman' },
         { t: 'Leave', go: hub }
       ] },
 

@@ -54,6 +54,7 @@ window.RULES = {
     transmutation: ['assay', 'refine', 'silver_from_lead', 'philosophers_spark']
   },
 
+  // fx: immune [conditions you can never get], cures [conditions removed when learned]
   // fx: skill (+n), maxhp, deck {remove|add|replace}, action (combat), key (story/trade flag), passive {...}, tree (+points)
   perks: {
     // Fighter
@@ -125,7 +126,7 @@ window.RULES = {
     adaptable: { type: 'stat', fx: { tree: 1 } },
     stubborn: { type: 'passive', fx: { passive: { stubborn: true } } },
     common_tongue: { type: 'key', fx: { key: 'common_tongue' } },
-    frostblood: { type: 'passive', fx: { passive: { frostImmune: true } } },
+    frostblood: { type: 'passive', fx: { immune: ['frostbitten'] } },
     iceglass_eyes: { type: 'key', fx: { key: 'iceglass_eyes' } },
     song_of_clans: { type: 'key', fx: { key: 'song_of_clans', rep: { rimeborn: 2 } } },
     long_leap: { type: 'passive', fx: { passive: { fleeAuto: true } } },
@@ -134,7 +135,7 @@ window.RULES = {
     nine_lives: { type: 'passive', fx: { passive: { lastStand: true } } },
     cats_grace: { type: 'card', fx: { deck: { add: ['+1'] } } },
     velvet_purse: { type: 'key', fx: { key: 'velvet_purse' } },
-    ember_breath: { type: 'action', fx: { action: 'ember_breath' } },
+    ember_breath: { type: 'action', fx: { action: 'ember_breath', cures: ['frostbitten'] } },
     scaled_hide: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
     clan_oath: { type: 'key', fx: { key: 'clan_oath' } },
     // Background (free)
@@ -167,7 +168,7 @@ window.RULES = {
     firepot_toss: { skill: 'craft', dmg: 3, aoe: true, fire: true, uses: 1 },
     frost_flask: { skill: 'craft', dmg: 1, stun: true, aoe: true, uses: 1 },
     grand_detonation: { skill: 'craft', dmg: 6, aoe: true, fire: true, uses: 1 },
-    ember_breath: { skill: 'arms', dmg: 3, fire: true, uses: 2 },
+    ember_breath: { skill: 'arms', dmg: 3, fire: true, uses: 2, cures: ['frostbitten'] },
     minor_mending: { skill: 'arcana', heal: 4, dc: 2, uses: 2 },
     climb: { skill: 'stealth', dmg: 3, best: ['stealth', 'survival', 'deceit', 'persuasion'] },
     intimidate: { skill: 'intimidation', scare: true },

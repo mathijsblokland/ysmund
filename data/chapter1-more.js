@@ -85,7 +85,7 @@
       ] },
 
     mira_a1: { art: 'scene_sunken_quay', title: 'Mira Saltfinger',
-      text: S => `<p>Mira sits on a throne of barrels, smiling like a knife. "A new face. Lovely. What are you after, love?"</p><p>In the corner, ${S.flags.met_lies || has(S, 'black_shell') ? 'Lies, the woman from the ship,' : 'a young hooded woman'} is scrubbing tankards with the face of someone who very much does not want to be scrubbing tankards.</p>`,
+      text: S => `<p>Mira sits on a throne of barrels, smiling like a knife. ${S.flags.met_mira ? '"Back again, love? Careful, people will think we\'re friends."' : '"A new face. Lovely. What are you after, love?"'}</p><p>In the corner, ${S.flags.met_lies || has(S, 'black_shell') ? 'Lies, the woman from the ship,' : 'a young hooded woman'} is scrubbing tankards with the face of someone who very much does not want to be scrubbing tankards.</p>`,
       choices: [
         { t: 'Ask about the woman in the corner', show: S => !q(S, 'q_lies'), txt: '"Lies? She owes me thirty crowns, love. She works until she doesn\'t." Later, Lies whispers to you: "If you could get me out of this, I\'d owe you. Properly." <b>New task.</b>', fx: S => { H.quest(S, 'q_lies', 'active'); S.flags.met_lies = true; }, go: 'mira_a1' },
         { t: "Pay Lies's debt (30 crowns)", show: S => active(S, 'q_lies'), need: S => S.gold >= 30, needTxt: 'Needs 30 crowns', txt: 'Mira counts the coins. "Generous. Suspicious, but generous." Lies hugs you so hard your ribs creak.', fx: S => { S.gold -= 30; H.quest(S, 'q_lies', 'done'); S.flags.lies_friend = true; S.rep.quay += 1; }, xp: 4, go: 'lies_free' },
@@ -95,11 +95,11 @@
         { t: 'Steal the IOU from her ledger', show: S => active(S, 'q_lies'), once: 'ma_iou', check: ['stealth', 4], bonus: S => S.perks.includes('light_fingers') ? 1 : 0,
           ok: { txt: 'One page torn out, folded, gone. Lies burns it in a lantern with shaking hands. Mira will notice eventually. Eventually is later.', fx: S => { H.quest(S, 'q_lies', 'done'); S.flags.lies_friend = true; S.rep.quay -= 1; }, xp: 4, go: 'lies_free' },
           fail: { txt: '"Looking for something, love?" Mira\'s smile does not reach her eyes.', fx: S => { S.rep.quay -= 1; }, go: 'mira_a1' } },
-        { t: 'Leave the Quay', go: 'town' }
+        { t: 'Leave the Quay', fx: S => { S.flags.met_mira = true; }, go: 'town' }
       ] },
     lies_free: { art: 'scene_sunken_quay', title: 'Lies',
       text: S => `<p>Outside, Lies breathes the cold air like it's wine. "I owe you. I know things in this town, and I know people. Whatever you need, ask."</p>${has(S, 'black_shell') ? '' : '<p>She presses a <b>black shell</b> into your palm. "So the doorman lets you in. Always."</p>'}`,
-      enter: S => { if (!has(S, 'black_shell')) H.give(S, 'black_shell'); },
+      enter: S => { S.flags.met_mira = true; if (!has(S, 'black_shell')) H.give(S, 'black_shell'); },
       choices: [{ t: 'Continue', go: hub }] },
 
     shrine_a1: { art: 'scene_ice_shrine', title: 'The Ice Shrine',

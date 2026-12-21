@@ -67,7 +67,7 @@
         { t: 'Tell him you cannot help right now', txt: 'He nods, and lets go. You feel his eyes on your back all the way down the street.', fx: S => { H.deckAdd(S, 'city', 'ev_oskar'); }, go: A }
       ] },
     ev_fishwife: { art: 'scene_harbour', title: 'City Event: "Thief!"',
-      text: () => '<p>A fishwife has a Rimeborn boy by the ear. "Stole a herring! I saw him!" The boy says nothing. His hands are empty and blue with cold.</p>',
+      text: () => '<p>A fishwife has a Rimeborn boy by the ear. "Stole a herring! I saw him!" It is a long ear, and a good handle. The boy says nothing. The frost on his cheeks has gone dull with fright, and his hands are empty.</p>',
       choices: [
         { t: 'Speak up for the boy', check: ['persuasion', 3], bonus: S => S.race === 'rimeborn' ? 2 : 0, ok: { txt: 'You point out the herring is still in her own basket, under the others. She lets go, red-faced. The boy vanishes, but you saw him nod.', fx: S => { S.rep.rimeborn += 1; }, xp: 1, go: A }, fail: { txt: '"Mind your own business!" A guard drags the boy off. Nobody looks happy.', go: A } },
         { t: 'Pay for the herring (1 crown)', need: S => S.gold >= 1, needTxt: 'Needs 1 crown', txt: 'She takes the coin and lets go. The boy stares at you, then runs. Later, a carved bone seal is left on your windowsill.', fx: S => { S.gold -= 1; S.rep.rimeborn += 1; }, go: A },

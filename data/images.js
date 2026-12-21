@@ -1,8 +1,43 @@
-// Real images. Add a line per finished image: id: 'images/<file>.png'.
+// Real images. Add a line per finished image: id: 'images/<file>.webp'.
 // Until an image exists, the game shows its description in a placeholder, as in the UI design study.
 window.IMAGES = {
+  ending_true_light: 'images/ending_true_light.webp',
+  intro_beacon: 'images/intro_beacon.webp',
+  intro_frostsea: 'images/intro_frostsea.webp',
+  intro_late_gull: 'images/intro_late_gull.webp',
+  intro_silence: 'images/intro_silence.webp',
+  race_drakkin: 'images/race_drakkin.webp',
+  race_felari: 'images/race_felari.webp',
+  race_frogfolk: 'images/race_frogfolk.webp',
+  race_human: 'images/race_human.webp',
+  race_rimeborn: 'images/race_rimeborn.webp',
+  scene_arrival: 'images/scene_arrival.webp',
+  scene_beacon_dark: 'images/scene_beacon_dark.webp',
+  scene_frozen_kettle: 'images/scene_frozen_kettle.webp',
+  scene_pale_silence: 'images/scene_pale_silence.webp',
+  scene_watchtower: 'images/scene_watchtower.webp',
+  scene_ysmund_square: 'images/scene_ysmund_square.webp',
+  title: 'images/title.webp',
+};
+// Where the head sits in each full-body race picture, for the round portraits.
+// All in % of the picture's width: x = middle of the head, y = top edge of the crop, size = width of the crop.
+// Smaller size = zoomed in further. A race without a line here uses the default.
+window.FACES = {
+  default: { x: 50, y: -2, size: 33 },
+  race_human: { x: 49.4, y: -2, size: 31 },
+  race_rimeborn: { x: 49.7, y: -2, size: 32 },
+  race_frogfolk: { x: 48.6, y: 0, size: 33 },
+  race_felari: { x: 51.4, y: -2, size: 32 },
+  race_drakkin: { x: 50.4, y: -2, size: 31 },
 };
 window.PICTURE_TEXT = {
+  scene_beacon_keeper: 'Watercolour scene: the beacon burning at night, the old keeper feeding the fire',
+  scene_greyhold_inn: 'Watercolour scene: a low stone inn full of miners, soot and lamplight',
+  scene_greyhold_forge: 'Watercolour scene: a Drakkin smith at a glowing forge',
+  scene_saltmere_abbey: 'Watercolour scene: white stone halls and shelves of rolled star-charts',
+  scene_saltmere_tavern: 'Watercolour scene: the Striped Sail tavern, music and dice on the quay',
+  scene_spire_stairs: 'Watercolour scene: stairs spiralling up inside the tower, faintly glowing runes',
+  scene_spire_top: 'Watercolour scene: a cold stone fire bowl on top of the drowned tower, a small brass lantern beside it',
   scene_arrival: 'Watercolour scene: a small ship in the pack ice, the dark beacon on the cliff',
   scene_ysmund_square: 'Watercolour scene: the snowy square of Ysmund at dusk',
   scene_watchtower: 'Watercolour scene: the grey Watchtower with red banners',
@@ -10,7 +45,7 @@ window.PICTURE_TEXT = {
   scene_sunken_quay: 'Watercolour scene: the smugglers’ den beneath the frozen pier',
   scene_icewood: 'Watercolour scene: the silent pines of the Icewood',
   scene_ice_shrine: 'Watercolour scene: the blue ice cave and its single candle',
-  scene_hvitmark: 'Watercolour scene: the Rimeborn camp under the northern lights',
+  scene_hvitmark: 'Watercolour scene: the camp of the Rimeborn ice-folk under the northern lights',
   scene_quartermaster: 'Watercolour scene: the quartermaster’s cold storeroom',
   scene_battle: 'Watercolour scene: a skirmish in the snow at dawn',
   scene_pale_silence: 'Watercolour scene: the pale mist rising over the dark sea',
@@ -25,5 +60,15 @@ window.PICTURE_TEXT = {
   ending_frost_lord: 'Watercolour scene: a hooded figure holding a blazing blue crystal',
   ending_silence: 'Watercolour scene: the harbour swallowed by white fog',
   intro: 'Watercolour scene: a small ship in the pack ice, the dark beacon on the cliff',
-  title: 'Watercolour key art: the dark lighthouse over Ysmund'
+  title: 'Watercolour key art: the dark lighthouse over Ysmund',
+  scene_greyhold: 'Watercolour scene: the mining town of Greyhold on its grey mountainside',
+  scene_greyhold_mine: 'Watercolour scene: deep in the mine, a faint blue glow in the rock',
+  scene_saltmere: 'Watercolour scene: the southern harbour of Saltmere at golden hour',
+  scene_drowned_spire: 'Watercolour scene: a half-sunken stone tower on a sea stack',
+  scene_road_coast: 'Watercolour scene: a snowy coastal road at dawn',
+  map_rimewild: 'Watercolour map of the Rimewild coast',
+  intro_frostsea: 'Watercolour scene: the Frostsea in deep winter, black cliffs and drifting ice',
+  intro_silence: 'Watercolour scene: a white mist rolling into an empty fishing village',
+  intro_beacon: 'Watercolour scene: the beacon of Ysmund on its cliff, its flame flickering',
+  intro_late_gull: 'Watercolour scene: a hooded traveller at the bow of the Late Gull'
 };

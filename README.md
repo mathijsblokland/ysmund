@@ -6,10 +6,19 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `index.html`: the page, including all styles. The UI follows the Ysmund UI design study exactly.
 - `js/engine.js`: the rules and screens (saving, Fate Deck, fights, levelling, rendering).
 - `js/icons.js`: icons and ornaments taken from the design (dividers, corners, shields, seals).
+- `docs/ui-colours.md`: which colour belongs to which skill and kind of choice.
 - `data/rules.js`: folk, backgrounds, classes, skills, talents, items and enemies.
 - `data/lang-en.js`: all English text. To add another language, copy this file.
-- `data/chapter1*.js`: chapter 1 (acts I–III, side quests, scenarios, events).
+- `data/intro-en.js`: the story intro shown before you create your hero.
+- `data/chapter1*.js`: chapter 1 (acts I–III, side quests, scenarios, events). `chapter1-journal.js` holds the quest steps, rewards and "your choices shaped this" for the Quest Journal.
+- `data/world.js`: the Rimewild, the open world after chapter 1: places, roads, day and night, place quests and events.
+- `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.
+- `data/crafting.js`: gathering, cooking and crafting: materials, where you find them, stations, recipes and how you learn them.
 - `data/images.js`: real images go here. Until an image is added, the game shows its description in a placeholder.
+
+## Illustrations
+
+[Browse the illustration library](https://mathijsblokland.github.io/ysmund/artwork/) or read the [artwork workflow](artwork/README.md). The library is built from `develop` separately from the game.
 
 ## Running
 Open `index.html` in a browser. Progress is saved in `localStorage` (3 journals).
@@ -18,8 +27,22 @@ Open `index.html` in a browser. Progress is saved in `localStorage` (3 journals)
 ```
 npm install
 npm run check      # syntax check of all scripts
+npm test           # regression tests (tests/*.test.js), one per fixed bug
 npm run playtest   # plays the game 40 times with random choices (npm run playtest -- 100 for more)
 ```
+Every pull request runs all three automatically (`.github/workflows/tests.yml`).
+To add a test for a fix, copy a test from `tests/pr2-fixes.test.js`. `tests/game.js` starts the real game and lets you jump to a scene, set the next Fate Deck cards and pick choices by their text.
 
 ## Working on changes
 Every change goes through a pull request. The template in `.github/pull_request_template.md` asks what changed, where to test it, and which checks were run.
+
+## Branches and releases
+- `develop`: the test version. Every pull request goes into `develop`.
+- `main`: the released version. Now and then `develop` is merged into `main` as a release.
+
+Both are on GitHub Pages, built by `.github/workflows/pages.yml`:
+- Release (`main`): https://mathijsblokland.github.io/ysmund/
+- Test (`develop`): https://mathijsblokland.github.io/ysmund/develop/
+
+The test version keeps its own saves, so testing never touches your journals in the release.
+

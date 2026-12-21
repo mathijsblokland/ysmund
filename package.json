@@ -4,9 +4,13 @@
   "description": "Ysmund: The Dark Beacon, a story-driven fantasy game",
   "scripts": {
     "check": "for f in js/*.js data/*.js; do node --check $f || exit 1; done",
-    "playtest": "node tests/playtest.js"
+    "test": "node --test tests/*.test.js",
+    "playtest": "node tests/playtest.js",
+    "beelden": "node artwork/beelden-naar-pr.mjs",
+    "beelden:proef": "node artwork/beelden-naar-pr.mjs --proef"
   },
   "devDependencies": {
-    "jsdom": "^24.0.0"
+    "jsdom": "^24.0.0",
+    "sharp": "^0.35.0"
   }
 }

@@ -1,0 +1,60 @@
+# Publishes the game on GitHub Pages:
+#   main    → https://mathijsblokland.github.io/ysmund/          (release)
+#   develop → https://mathijsblokland.github.io/ysmund/develop/  (test version)
+#   artwork → https://mathijsblokland.github.io/ysmund/artwork/  (library from develop)
+# Runs on every push to main or develop, and can be started by hand under Actions.
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Get develop
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+          path: develop
+      - name: Build the site
+        run: |
+          mkdir -p _site/develop
+          for src in main develop; do
+            dest=_site; [ "$src" = develop ] && dest=_site/develop
+            cp "$src/index.html" "$dest/"
+            cp -r "$src/js" "$src/data" "$dest/"
+            [ -d "$src/images" ] && cp -r "$src/images" "$dest/" || true
+          done
+          # Separate saves for the test version, so testing develop never touches your main journals.
+          sed -i "s/'ysmund_slot_'/'ysmund_dev_slot_'/" _site/develop/js/engine.js
+          # Show which version you are playing.
+          sed -i "s#<title>\(.*\)</title>#<title>[develop] \1</title>#" _site/develop/index.html
+          # Publish the library separately. Reuse the assets already in _site/develop.
+          node develop/artwork/sync.mjs --publish _site/artwork
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

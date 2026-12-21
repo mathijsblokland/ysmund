@@ -1,0 +1,222 @@
+// Phase B3: gathering, cooking and crafting. Materials bag, recipes, stations, experiments,
+// taking things apart, and crafted items that open choices in the story.
+// Run: npm test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { game } = require('./game');
+
+function inWorld(o, gold = 60) {
+  const g = game().start(o).at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.gold = gold; });
+  g.q('#toworld').click(); g.settle();
+  g.w.Math.random = () => 0.99; g.S.pendingCity = false;
+  if (!(o && o.closed)) { g.S.flags.craft_open = true; g.at('w_ysmund'); }     // the tests below start after the craft quest opened it
+  return g;
+}
+const H = g => g.w.H;
+const openCraft = g => { g.pick('Cook and craft'); return g; };
+const main = g => g.q('main').textContent.replace(/\s+/g, ' ');
+
+test('the Materials tab in Hero is its own bag, empty at first', () => {
+  const g = inWorld({ cls: 'fighter' });
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=mats]').click();
+  assert.match(main(g), /Bag · 0 \/ 12/);
+  assert.match(main(g), /Gather in towns/);
+  H(g).giveMat(g.S, 'cod', 12);
+  g.q('[data-htab=mats]').click();
+  assert.match(main(g), /Bag · 2 \/ 12/, 'stacks of 10');
+  assert.equal(g.all('.pgrid .pcell:not(.empty)').length, 2);
+});
+
+test('the bag holds 12 stacks and no more', () => {
+  const g = inWorld({ cls: 'fighter' });
+  assert.equal(H(g).giveMat(g.S, 'salt', 130), 120);
+  assert.equal(H(g).giveMat(g.S, 'cod', 1), 0);
+});
+
+test('gathering in a place takes time and fills the bag', () => {
+  const g = inWorld({ cls: 'fighter' });
+  g.nextCards('+2').pick('Fish off the harbour wall');
+  assert.equal(g.S.time.phase, 2);
+  const n = Object.values(g.S.mats).reduce((a, b) => a + b, 0);
+  assert.equal(n, 3);
+  assert.ok(Object.keys(g.S.mats).every(m => ['cod', 'kelp', 'salt'].includes(m)));
+});
+
+test('travelling finds materials along the road', () => {
+  const g = inWorld({ cls: 'ranger' });                  // Survival 3: one extra find per leg
+  g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click(); g.q('#mapgo').click();
+  assert.match(g.S.inter, /On the way you gathered 2 /);
+  g.settle();
+  assert.equal(Object.values(g.S.mats).reduce((a, b) => a + b, 0), 2);
+});
+
+test('the market sells loose supplies that go in the bag', () => {
+  const g = inWorld({ cls: 'fighter' });
+  g.pick('Trade at the harbour market'); g.q('[data-mtab=supplies]').click();
+  g.q('[data-mq="cod"][data-d="1"]').click(); g.q('[data-mq="cod"][data-d="1"]').click(); g.q('[data-mq="salt"][data-d="1"]').click();
+  const gold = g.S.gold; g.q('#mktok').click();
+  assert.deepEqual({ ...g.S.mats }, { cod: 2, salt: 1 });
+  assert.equal(g.S.gold, gold - 6);
+  assert.equal(g.S.cart.goods.cod, undefined, 'not on the cart');
+});
+
+test('cook & craft: stations of the place, a recipe card with what you have and what you miss', () => {
+  const g = inWorld({ cls: 'fighter' });
+  openCraft(g);
+  assert.deepEqual(g.all('[data-st]').map(b => b.dataset.st), ['campfire', 'forge', 'workbench']);
+  H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 1);
+  g.q('[data-st=campfire]').click();
+  assert.match(main(g), /Recipe · Hearty Fish Stew/);
+  assert.match(main(g), /Cod\s*1 \/ 2/); assert.match(main(g), /Salt\s*0 \/ 1/);
+  assert.match(main(g), /You need 1 Cod, 1 Salt more\. Gather it at Ysmund/);
+  assert.equal(g.q('#crgo'), null, 'no cook button while something is missing');
+});
+
+test('cooking makes food; eating it makes you Well-fed for three days', () => {
+  const g = inWorld({ cls: 'fighter' });
+  H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 2); H(g).giveMat(g.S, 'salt', 1);
+  openCraft(g); g.nextCards('+1'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.items.fish_stew, 2); assert.deepEqual({ ...g.S.mats }, {});
+  assert.match(main(g), /You made Hearty Fish Stew ×2/);
+  const max = H(g).maxhp(g.S);
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:fish_stew"]').click();
+  assert.match(g.q('#tipact').textContent, /Eat/); g.q('#tipact').click();
+  assert.ok(g.S.conditions.well_fed); assert.equal(H(g).maxhp(g.S), max + 3);
+  g.S.time.day += 4; g.q('[data-nav=story]').click();
+  assert.equal(g.S.conditions.well_fed, undefined, 'gone after three days');
+});
+
+test('a failed craft loses the materials but gives +1 next time; a great draw makes a Fine extra', () => {
+  const g = inWorld({ cls: 'fighter' });
+  H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 4); H(g).giveMat(g.S, 'salt', 2);
+  openCraft(g); g.nextCards('miss'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.items.fish_stew, undefined); assert.equal(g.S.mats.cod, 2); assert.equal(g.S.craftBonus, 1);
+  assert.match(main(g), /\+1 on your next try/);
+  g.nextCards('x2'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.items.fish_stew, 3); assert.match(main(g), /Fine work/);
+});
+
+test('experimenting discovers a recipe, or gives a hint', () => {
+  const g = inWorld({ cls: 'fighter' });
+  H(g).giveMat(g.S, 'whale_fat', 1); H(g).giveMat(g.S, 'pine_resin', 1); H(g).giveMat(g.S, 'kelp', 1);
+  openCraft(g); g.q('[data-rc=exp]').click();
+  g.q('[data-xm=whale_fat]').click(); g.q('[data-xm=kelp]').click(); g.q('#crgo').click();
+  assert.match(main(g), /Not quite\. Fat alone is not enough/);
+  g.q('[data-rc=exp]').click(); g.q('[data-xm=whale_fat]').click(); g.q('[data-xm=pine_resin]').click(); g.q('#crgo').click();
+  assert.equal(H(g).knows(g.S, 'smoked_whale'), true);
+  assert.match(main(g), /You discovered a recipe: Smoked Whale/);
+  assert.equal(g.S.mats.whale_fat, 1, 'experiments cost time, not materials');
+});
+
+test('recipe book: known recipes with ingredients, unknown ones with how to learn them', () => {
+  const g = inWorld({ cls: 'alchemist' });
+  openCraft(g); g.q('#crbook').click();
+  const t = main(g);
+  assert.match(t, /Alchemy · 2 \/ 3/, 'alchemists start with two');
+  assert.match(t, /Healing Draught\s*1 Bog herb · 1 Snowberries/);
+  assert.match(t, /Unknown recipe\s*Greta at the Frozen Kettle/);
+  g.q('#bkback').click(); assert.ok(g.q('#crleave'));
+});
+
+test('alchemists can brew anywhere; others need the alchemy table in Saltmere', () => {
+  const a = inWorld({ cls: 'alchemist' }); openCraft(a);
+  assert.ok(a.all('[data-st]').some(b => b.dataset.st === 'alchemy'));
+  const f = inWorld({ cls: 'fighter' }); openCraft(f);
+  assert.equal(f.all('[data-st]').some(b => b.dataset.st === 'alchemy'), false);
+});
+
+test('taking a firepot apart teaches you to make one', () => {
+  const g = inWorld({ cls: 'fighter' }); g.S.items.firepot = 1; g.S.skills.craft = 2;
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:firepot"]').click();
+  g.nextCards('+2'); g.q('#tipapart').click(); g.settle();
+  assert.equal(g.S.items.firepot, undefined); assert.equal(H(g).knows(g.S, 'firepot'), true);
+  assert.match(main(g), /learned how it is made: Firepot/);
+});
+
+test('learning in the story: tasting Greta\'s stew, buying a blueprint', () => {
+  const g = inWorld({ cls: 'fighter' });
+  g.pick('Go to the Frozen Kettle'); g.nextCards('+2').pick("Eat a bowl of Greta's fish stew");
+  assert.equal(H(g).knows(g.S, 'fish_stew'), true);
+  assert.equal(g.has("Eat a bowl of Greta's fish stew"), false);
+  g.S.place = 'greyhold'; g.at('w_gh_inn'); g.pick('Buy a lockpick blueprint');
+  assert.equal(H(g).knows(g.S, 'lockpicks'), true);
+});
+
+test('crafted items open story choices: spikes on the causeway, lockpicks on the Spire chest, the charm for Siv', () => {
+  const g = inWorld({ cls: 'fighter' });
+  g.S.known.ruin = 1; g.S.items.iron_spikes = 1; g.S.items.lockpicks = 1; g.S.place = 'ruin';
+  g.at('w_ruin'); g.pick('Cross with iron spikes on your boots');
+  assert.equal(g.q('h1').textContent, 'Inside the Spire');
+  g.pick('Pick the lock of the rusted chest');
+  assert.equal(H(g).knows(g.S, 'frostward_charm'), true);
+  assert.equal(g.S.mats.silver, 1);
+  g.S.items.frostward_charm = 1; const rep = g.S.rep.rimeborn;
+  g.S.place = 'camp'; g.at('w_camp_elder'); g.pick('Show Siv your frostward charm');
+  assert.equal(g.S.rep.rimeborn, rep + 1);
+  H(g).addCondition(g.S, 'frostbitten');
+  assert.equal(g.S.conditions.frostbitten, undefined, 'the charm keeps the cold out');
+});
+
+test('a cart harness gives two more crates', () => {
+  const g = inWorld({ cls: 'fighter' });
+  g.S.skills.craft = 2; H(g).learn(g.S, 'cart_harness'); H(g).giveMat(g.S, 'hide', 3); H(g).giveMat(g.S, 'pine_resin', 1);
+  openCraft(g); g.q('[data-st=workbench]').click(); g.nextCards('+2'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.cart.cap, 8);
+  assert.match(main(g), /already has a harness/);
+});
+
+test('crafting survives a reload', () => {
+  const g = inWorld({ cls: 'fighter' });
+  H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 3);
+  const r = g.reload();
+  assert.equal(r.S.mats.cod, 3); assert.equal(H(r).knows(r.S, 'fish_stew'), true);
+  assert.deepEqual(r.errors, []);
+});
+
+test('crafting opens with a short quest from the first "Cook and craft"', () => {
+  const g = inWorld({ cls: 'fighter', closed: true });
+  assert.equal(g.has('Fish off the harbour wall'), false, 'no gathering yet');
+  g.pick('Trade at the harbour market');
+  assert.equal(g.q('[data-mtab=supplies]'), null, 'no supplies yet'); g.q('#mktleave').click();
+  const c = g.all('#app .choice').find(b => b.textContent.includes('Cook and craft'));
+  assert.ok(c.querySelector('.actbadge'), 'it has the craft badge');
+  g.pick('Cook and craft');
+  assert.equal(g.q('h1').textContent, 'Living off the Land');
+  assert.match(g.q('#app').textContent, /Cooking and crafting are open/);
+  assert.equal(g.S.quests.q_craft, 'active');
+  assert.equal(H(g).knows(g.S, 'fish_stew'), true);
+  assert.deepEqual({ ...g.S.mats }, { salt: 1, cod: 1 });
+  g.pick('Later');
+  assert.ok(g.has('Fish off the harbour wall'));
+  // the quest: gather, cook, eat, learn
+  g.nextCards('+2').pick('Fish off the harbour wall');
+  g.S.mats.cod = 2; g.S.mats.salt = 1;
+  g.pick('Cook and craft'); assert.ok(g.q('#crleave'), 'straight to Cook & Craft now');
+  g.S.skills.survival = 2; g.nextCards('+1'); g.q('#crgo').click(); g.settle();
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:fish_stew"]').click(); g.q('#tipact').click();
+  assert.equal(g.S.quests.q_craft, 'active');
+  const gold = g.S.gold;
+  H(g).learn(g.S, 'mulled_wine');
+  assert.equal(g.S.quests.q_craft, 'done');
+  assert.equal(g.S.gold, gold + 10); assert.equal(g.S.items.hunters_snare, 1);
+});
+
+test('the bonus after a failed craft really counts, grows with every miss (up to +3) and is shown', () => {
+  const g = inWorld({ cls: 'fighter' });
+  g.S.skills.survival = 0;
+  H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 8); H(g).giveMat(g.S, 'salt', 4);
+  openCraft(g);
+  assert.match(g.q('#crgo').textContent, /Survival 0 vs 2/);
+  g.nextCards('0'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.craftBonus, 1);
+  assert.match(g.q('#crgo').textContent, /Survival 1 vs 2/);
+  assert.match(main(g), /\+1 from what went wrong before/);
+  g.nextCards('-1'); g.q('#crgo').click();
+  assert.match(g.q('main').textContent, /incl\. \+1 bonus/, 'the test screen shows the bonus');
+  assert.match(g.q('.shield .shn').textContent, /^1$/, 'your skill shield counts it');
+  g.settle();
+  assert.equal(g.S.craftBonus, 2); assert.match(main(g), /\+2 on your next try/);
+  g.nextCards('0'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.items.fish_stew, 2, '0 + 2 bonus + 0 card = 2 makes it');
+  assert.equal(g.S.craftBonus, 0, 'gone after a success');
+});

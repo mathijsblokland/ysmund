@@ -54,6 +54,7 @@ window.RULES = {
     transmutation: ['assay', 'refine', 'silver_from_lead', 'philosophers_spark']
   },
 
+  // fx: immune [conditions you can never get], cures [conditions removed when learned]
   // fx: skill (+n), maxhp, deck {remove|add|replace}, action (combat), key (story/trade flag), passive {...}, tree (+points)
   perks: {
     // Fighter
@@ -125,7 +126,7 @@ window.RULES = {
     adaptable: { type: 'stat', fx: { tree: 1 } },
     stubborn: { type: 'passive', fx: { passive: { stubborn: true } } },
     common_tongue: { type: 'key', fx: { key: 'common_tongue' } },
-    frostblood: { type: 'passive', fx: { passive: { frostImmune: true } } },
+    frostblood: { type: 'passive', fx: { immune: ['frostbitten'] } },
     iceglass_eyes: { type: 'key', fx: { key: 'iceglass_eyes' } },
     song_of_clans: { type: 'key', fx: { key: 'song_of_clans', rep: { rimeborn: 2 } } },
     long_leap: { type: 'passive', fx: { passive: { fleeAuto: true } } },
@@ -134,7 +135,7 @@ window.RULES = {
     nine_lives: { type: 'passive', fx: { passive: { lastStand: true } } },
     cats_grace: { type: 'card', fx: { deck: { add: ['+1'] } } },
     velvet_purse: { type: 'key', fx: { key: 'velvet_purse' } },
-    ember_breath: { type: 'action', fx: { action: 'ember_breath' } },
+    ember_breath: { type: 'action', fx: { action: 'ember_breath', cures: ['frostbitten'] } },
     scaled_hide: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
     clan_oath: { type: 'key', fx: { key: 'clan_oath' } },
     // Background (free)
@@ -167,7 +168,7 @@ window.RULES = {
     firepot_toss: { skill: 'craft', dmg: 3, aoe: true, fire: true, uses: 1 },
     frost_flask: { skill: 'craft', dmg: 1, stun: true, aoe: true, uses: 1 },
     grand_detonation: { skill: 'craft', dmg: 6, aoe: true, fire: true, uses: 1 },
-    ember_breath: { skill: 'arms', dmg: 3, fire: true, uses: 2 },
+    ember_breath: { skill: 'arms', dmg: 3, fire: true, uses: 2, cures: ['frostbitten'] },
     minor_mending: { skill: 'arcana', heal: 4, dc: 2, uses: 2 },
     climb: { skill: 'stealth', dmg: 3, best: ['stealth', 'survival', 'deceit', 'persuasion'] },
     intimidate: { skill: 'intimidation', scare: true },
@@ -179,6 +180,13 @@ window.RULES = {
     smokebomb: { kind: 'use', escape: true, price: 10 },
     firepot: { kind: 'use', dmg: 4, aoe: true, fire: true, price: 12 },
     antidote: { kind: 'use', cures: 'poisoned', price: 10 },
+    // made by cooking and crafting (data/crafting.js)
+    fish_stew: { kind: 'use', food: true, heal: 4, cond: 'well_fed', days: 3 },
+    smoked_whale: { kind: 'use', food: true, heal: 2, cond: 'warm', days: 3, cures: 'frostbitten' },
+    mulled_wine: { kind: 'use', food: true, heal: 2, cond: 'inspired' },
+    rune_of_light: { kind: 'use', dmg: 3, aoe: true, fire: true },
+    lockpicks: { kind: 'key' }, iron_spikes: { kind: 'key' }, hunters_snare: { kind: 'key' },
+    frostward_charm: { kind: 'key', immune: ['frostbitten'] },
     sword: { kind: 'gear', slot: 'main', weaponDmg: 1 },
     axe: { kind: 'gear', slot: 'main', weaponDmg: 2 },
     spear: { kind: 'gear', slot: 'main', weaponDmg: 1 },
@@ -191,11 +199,12 @@ window.RULES = {
     signet_ring: { kind: 'key' },
     black_shell: { kind: 'key' },
     ice_feather: { kind: 'key' },
-    sparkstone: { kind: 'key' },
-    spark_shard: { kind: 'key' },
+    sparkstone: { kind: 'key', keep: true },
+    spark_shard: { kind: 'key', keep: true },
+    keepers_lantern: { kind: 'key', keep: true }, sealed_letter: { kind: 'key' }, keeper_reply: { kind: 'key' }, sea_chart: { kind: 'key' },
     cloudberry_cask: { kind: 'key' },
     brass_compass: { kind: 'key' },
-    watch_badge: { kind: 'key' }
+    watch_badge: { kind: 'key', keep: true }
   },
 
   enemies: {
@@ -207,7 +216,9 @@ window.RULES = {
     road_reaver: { type: 'human', hp: 7, dmg: 2, dc: 3 },
     drowned_thug:{ type: 'human', hp: 6, dmg: 2, dc: 3 },
     hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
-    pale_silence:{ type: 'silence', hp: 14, dmg: 3, dc: 3, boss: true, hit: 'frostbitten' }
+    pale_silence:{ type: 'silence', hp: 14, dmg: 3, dc: 3, boss: true, hit: 'frostbitten' },
+    ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
+    deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' }
   },
 
   conditions: {
@@ -215,8 +226,10 @@ window.RULES = {
     frostbitten: { skills: { arms: -1, stealth: -1 } },
     poisoned: { tick: 1 },
     exhausted: { all: -1 },
-    inspired: { next: 1 }
+    inspired: { next: 1 },
+    well_fed: { maxhp: 3 },
+    warm: { immune: ['frostbitten'] }
   },
 
-  factions: ['watch', 'quay', 'rimeborn']
+  factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants']
 };

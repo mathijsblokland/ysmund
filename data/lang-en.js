@@ -31,7 +31,7 @@ window.LANG.en = {
     lv: 'Lv', gained: 'Gained', lost: 'Lost', newClue: 'New clue', questDone: 'Task done', questNew: 'New task', card: 'card', test: 'test',
     grownStronger: 'You have grown stronger', skillPoint: 'skill point', talentPoint: 'talent point', raise: 'Raise {s}', nightsLeft: '{n} nights',
     story: 'Story', roadEvent: 'Road event', cityEvent: 'City event', eventHint: 'Choose one. What happens next depends on who you are.',
-    testChip: 'Test · {s} vs {d}', nightN: 'Night {n}', dayN: 'Day {n}', chapterLabel: 'Chapter {n} · {t}', whatDo: 'What do you do?', whatChanged: 'What changed',
+    testChip: 'Test · {s} {v} vs {d}', nightN: 'Night {n}', dayN: 'Day {n}', chapterLabel: 'Chapter {n} · {t}', whatDo: 'What do you do?', whatChanged: 'What changed',
     round: 'Round {n}', frozen: 'Frozen', battleLog: 'Battle log', deckLeft: 'Fate Deck {n} left', item: 'Item',
     chapterComplete: 'Chapter {n} complete', yourVerdict: 'Your verdict', days: 'Days', tests: 'Tests', cluesWord: 'Clues', echoes: 'Choices that echo',
     gearTab: 'Gear', recordTab: 'Record', tasks: 'Tasks', doneWord: 'Done', activeWord: 'Active', branch: 'Branch', treeHint: 'Tap a skill to see what it does.',

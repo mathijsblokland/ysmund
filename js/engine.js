@@ -17,11 +17,12 @@ const sname = k => L().skills[k];
 
 let S = null;            // the hero being played
 let CH = null;           // current chapter
-let afterModal = null;
+let RESUME = null;       // a screen the story is waiting on (test, outcome, level up)
+function fixup(s) { if (s.abilityPts == null) s.abilityPts = s.skillPts || 0; return s; }
 
 // ---------- saving ----------
 const slotKey = i => 'ysmund_slot_' + i;
-function save() { if (!S) return; try { localStorage.setItem(slotKey(S.slot), JSON.stringify(S)); } catch (e) {} }
+function save() { if (!S) return; if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; } try { localStorage.setItem(slotKey(S.slot), JSON.stringify(S)); } catch (e) {} }
 function load(i) { try { const t = localStorage.getItem(slotKey(i)); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
 function wipe(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} }
 
@@ -369,6 +370,7 @@ function showCheck(k, dc, bonus, inFight, cb, label) {
   const face = cardFaceBig(r.card);
   let flipped = false;
   const paint = () => {
+    VIEW = 'story'; RESUME = paint;
     const result = flipped ? parchment(`<div style="display:flex;align-items:center;justify-content:space-between"><span class="lab" style="color:#8A5A1A">${ui('result')}</span>${darkChip(r.ok ? ui('success') : ui('failure'), '#FFFFFF', r.ok ? '#3F7778' : '#A8432F', r.ok ? '#3F7778' : '#A8432F', r.ok ? 'check' : 'minus')}</div>
       <div style="display:flex;align-items:baseline;justify-content:center;gap:10px;font-family:var(--fell);color:#231A12"><span style="font-size:30px">${r.total === null ? ui('missed') : `${r.base} ${cardSign(r.card)} = ${r.total}`}</span><span style="font-size:20px;color:#6A5440">${r.ok ? '≥' : '<'} ${dc}</span></div>
       <p style="margin:0;font-size:14px;line-height:1.45;color:#5A4632;text-align:center">${ui(r.card === 'miss' || r.card === 'x2' ? 'reshuffle' : r.card === 'blessing' || r.card === 'curse' ? 'tempGone' : 'discardNote', { c: L().cards[r.card] })}</p>`, 'padding:14px 16px')
@@ -384,7 +386,7 @@ function showCheck(k, dc, bonus, inFight, cb, label) {
       </div>${result}
       <div style="margin-top:auto;display:flex;gap:8px">${flipped ? goldBtn(ui('continueBtn'), 'ckgo') : ''}</div></main>${nav()}`);
     $('#flipcard').onclick = () => { if (!flipped) { flipped = true; paint(); } };
-    const g = $('#ckgo'); if (g) g.onclick = () => cb(r.ok, r);
+    const g = $('#ckgo'); if (g) g.onclick = () => { RESUME = null; cb(r.ok, r); };
     bindChrome();
   };
   paint();
@@ -414,6 +416,7 @@ function perkIcon(id) { const t = (R.perks[id] || {}).type; return { action: 'sw
 function showLevelUp(next) {
   const lv = S.level - S.pendingLevel + 1; const opts = levelChoices(); let pick = opts[0] || null;
   const paint = () => {
+    VIEW = 'story'; RESUME = paint;
     const rays = Array.from({ length: 16 }, (_, i) => `<span style="position:absolute;left:50%;top:50%;width:2px;height:120px;margin-left:-1px;margin-top:-120px;transform-origin:50% 100%;transform:rotate(${Math.round(i * 22.5)}deg);background:linear-gradient(180deg,rgba(224,160,64,0) 0%,rgba(224,160,64,0.35) 100%)"></span>`).join('');
     const card = id => { const sel = id === pick; const [where, col] = perkWhere(id);
       return `<button class="lvopt" data-pk="${id}" style="${sel ? 'background:#EFE6D2;border:1px solid #C99A4A;box-shadow:0 0 0 3px rgba(224,160,64,0.35),0 12px 26px rgba(0,0,0,0.45)' : 'background:#18212A;border:1px solid #2A3440'}">
@@ -428,7 +431,7 @@ function showLevelUp(next) {
       ${opts.map(card).join('')}
       <div style="margin-top:auto">${goldBtn(pick ? ui('learnX', { s: pname(pick) }) : ui('continueBtn'), 'lvok', pick ? 'check' : 'arrow')}</div></main>${nav()}`);
     document.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { pick = b.dataset.pk; paint(); });
-    $('#lvok').onclick = () => { if (pick) learn(S, pick); S.pendingLevel--; save(); if (S.pendingLevel > 0) showLevelUp(next); else next(); };
+    $('#lvok').onclick = () => { RESUME = null; if (pick) learn(S, pick); S.pendingLevel--; save(); if (S.pendingLevel > 0) showLevelUp(next); else next(); };
     bindChrome();
   };
   paint();
@@ -457,7 +460,7 @@ function nav() {
   return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id; const col = on ? '#F2C46E' : '#9FB0BC';
     return `<button class="navb" data-nav="${id}" style="color:${col}" ${on ? 'aria-current="page"' : ''}>${on ? '<span class="navdia"></span>' : ''}${id === 'skills' && S.talentPts ? `<span class="navbadge">${S.talentPts}</span>` : ''}${ico(icon, 23, col)}<span class="navl">${label}</span></button>`; }).join('')}</nav>`;
 }
-function openView(v) { if (VIEW === v || v === 'story') { VIEW = 'story'; return render(); } VIEW = v; if (v === 'hero') heroView(); if (v === 'skills') treeView(); if (v === 'deck') deckView(); }
+function openView(v) { if (VIEW === v || v === 'story') { VIEW = 'story'; return RESUME ? RESUME() : render(); } VIEW = v; if (v === 'hero') heroView(); if (v === 'skills') treeView(); if (v === 'deck') deckView(); }
 function bindChrome() {
   document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => openView(b.dataset.nav));
   const av = $('#hAvatar'); if (av) av.onclick = () => openView('hero');
@@ -467,7 +470,7 @@ function bindChrome() {
 function sceneKind(id, sc) { if (id.startsWith('ev_')) return sc.title.startsWith('Road') ? 'road' : 'city'; return 'scene'; }
 function choiceParts(c) {
   const ok = meets(c); const chips = [];
-  if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), d: c.check[1] }), 'test', 'deck'));
+  if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + (c.bonus ? c.bonus(S) : 0), d: c.check[1] }), 'test', 'deck'));
   if (c.fight) chips.push(chip(ui('fight'), 'bad', 'swords'));
   if (c.cost) chips.push(chip(S.act === 2 ? (c.cost === 1 ? ui('oneNight') : ui('nightsN', { n: c.cost })) : (c.cost === 1 ? ui('oneDay') : ui('daysN', { n: c.cost })), 'cost', S.act === 2 ? 'moon' : 'sun'));
   if (c.main) chips.push(chip(ui('mainStory'), 'gold', 'star'));
@@ -525,7 +528,7 @@ function renderEvent(sc, kind) {
   bindChrome();
 }
 function renderInter(next) {
-  VIEW = 'story';
+  VIEW = 'story'; RESUME = () => renderInter(next);
   const sc = chapter().scenes[S.scene]; const lc = S.lastCheck; const ch = S.interChanges || [];
   const title = sc.title.replace(/^(City|Road) Event: /, '');
   const chipsHtml = ch.map(([t, s]) => chip(s, t === 'bad' ? 'bad' : 'good')).join('');
@@ -538,7 +541,7 @@ function renderInter(next) {
         ${ch.length ? `<div style="height:1px;background:#D9C9A3;margin:4px 0"></div><span class="lab" style="color:#8A5A1A">${ui('whatChanged')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chipsHtml}</div>` : ''}`, 'padding:14px 18px 18px;flex-shrink:0')}
     </div>
     <div style="position:absolute;left:16px;right:16px;bottom:100px">${goldBtn(ui('continueBtn'), 'cont')}</div>${nav()}`);
-  $('#cont').onclick = () => { S.inter = null; S.lastCheck = null; levelGate(next); };
+  $('#cont').onclick = () => { RESUME = null; S.inter = null; S.lastCheck = null; levelGate(next); };
   bindChrome();
 }
 function renderFight() {
@@ -574,9 +577,10 @@ function renderEnd(sc) {
     <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(out.replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(out)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(i => ico('star', 18, i <= stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
     ${parchment(`<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${[[S.day || 1, ui('days')], [(gained >= 0 ? '+' : '') + gained, ui('crownsW')], [`${st.passed || 0}/${st.tests || 0}`, ui('tests')], [(chapter().clues || []).filter(k => S.flags[k]).length, ui('cluesWord')]].map(([v, l]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:10px;background:rgba(214,196,158,0.45)"><span style="font-family:var(--fell);font-size:24px;line-height:1;color:#231A12">${esc(String(v))}</span><span class="lab" style="font-size:9px;color:#6A5440">${l}</span></div>`).join('')}</div>
       ${echoes.length ? `<span class="lab" style="color:#8A5A1A">${ui('echoes')}</span>${echoes.map(e => `<span style="font-size:14.5px;line-height:1.4"><span style="color:#8A5A1A">◆</span> ${esc(e.text)}</span>`).join('')}` : ''}
-      <span class="lab" style="color:#8A5A1A">${ui('rewards')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chip(ui('levelN', { n: S.level }), 'reward', 'star')}${chip(ui('tasksDone', { n: done }), 'reward', 'scroll')}${S.flags.rurik_friend ? chip(L().items.brass_compass[0], 'reward', 'compass') : ''}${S.items.watch_badge ? chip(iname('watch_badge'), 'reward', 'shield') : ''}</div>`, 'padding:14px 16px')}
+      <span class="lab" style="color:#8A5A1A">${ui('rewards')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chip(ui('levelN', { n: S.level }), 'reward', 'star')}${chip(ui('tasksDone', { n: done }), 'reward', 'scroll')}${S.flags.rurik_friend ? chip(L().items.brass_compass[0], 'reward', 'compass') : ''}${S.items.watch_badge ? chip(iname('watch_badge'), 'reward', 'shield') : ''}</div>
+      <span class="lab" style="color:#8A5A1A">${ui('reputation')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${R.factions.map(f => chip(`${L().ui.factions[f]}: ${repLabel(S.rep[f])}`, S.rep[f] < 0 ? 'bad' : S.rep[f] >= 2 ? 'good' : 'reward')).join('')}</div>`, 'padding:14px 16px')}
     <div class="prose dark">${val(sc.text, S)}</div>
-    <div style="margin-top:auto">${goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
+    <p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('endingsHint')}</p><div style="margin-top:auto">${goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
   $('#restart').onclick = () => { wipe(S.slot); S = null; title(); };
   bindChrome();
 }
@@ -678,15 +682,16 @@ function deckView() {
       <div style="display:flex;align-items:center;gap:6px"><span style="position:relative;width:44px;height:60px"><span style="position:absolute;left:6px;top:0">${back}</span><span style="position:absolute;left:0;top:4px">${back}</span></span><span style="display:flex;flex-direction:column"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#F3EBDA">${S.pile.length}</span><span class="lab" style="font-size:9px;color:#9FB0BC">${ui('toDraw')}</span></span><span style="width:1px;height:34px;background:#2A3440;margin:0 4px"></span><span style="display:flex;flex-direction:column"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#9FB0BC">${discarded}</span><span class="lab" style="font-size:9px;color:#7D8C97">${ui('discarded')}</span></span></div></div>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;justify-items:center;padding:14px 8px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440;flex-shrink:0">${order.filter(c => counts[c]).map(c => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="position:relative">${cardFaceSmall(c)}<span class="cnt">×${counts[c]}</span></span></div>`).join('')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${darkChip('★ ' + ui('blessHelp'), '#F2C46E', 'rgba(224,160,64,0.1)', 'rgba(224,160,64,0.35)', null, 11)}${darkChip(ui('shuffleHelp'), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', null, 11)}</div>
+    ${parchment(`<span style="font-size:14.5px;line-height:1.45;color:#5A4632">${ui('deckHelp')}</span>${S.needShuffle ? `<span style="font-size:13.5px;color:#8E3524;font-style:italic">${ui('reshuffle')}</span>` : ''}`, 'padding:14px 16px')}
     ${parchment(`<div style="display:flex;justify-content:space-between"><span class="lab" style="color:#8A5A1A">${ui('cardTalents')}</span><span class="lab" style="font-size:10px;color:#6A5440">${ui('fromTree')}</span></div>
-      ${cardPerks.length ? cardPerks.map(id => { const own = S.perks.includes(id); return `<div style="display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.35"><span style="flex-shrink:0;width:20px;height:20px;border-radius:5px;border:1.5px solid #8A5A1A;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:${own ? '#8A5A1A' : 'transparent'}">${own ? ico('check', 13, '#FFF4DE', 2.4) : ''}</span><span style="${own ? 'color:#7A6A58;text-decoration:line-through' : 'color:#2B2118'}">${esc(pname(id))}: ${esc(pdesc(id))}</span></div>`; }).join('') : `<span style="font-size:14.5px;color:#5A4632">${ui('deckHelp')}</span>`}`, 'padding:14px 16px')}
+      ${cardPerks.length ? cardPerks.map(id => { const own = S.perks.includes(id); return `<div style="display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.35"><span style="flex-shrink:0;width:20px;height:20px;border-radius:5px;border:1.5px solid #8A5A1A;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:${own ? '#8A5A1A' : 'transparent'}">${own ? ico('check', 13, '#FFF4DE', 2.4) : ''}</span><span style="${own ? 'color:#7A6A58;text-decoration:line-through' : 'color:#2B2118'}">${esc(pname(id))}: ${esc(pdesc(id))}</span></div>`; }).join('') : `<span style="font-size:14.5px;color:#5A4632">${ui('none')}</span>`}`, 'padding:14px 16px')}
     </main>${nav()}`);
   bindChrome();
 }
 
 // ---------- title ----------
 function title() {
-  S = null; CH = null; VIEW = 'story';
+  S = null; CH = null; VIEW = 'story'; RESUME = null;
   const slots = []; for (let i = 0; i < R.saveSlots; i++) { const s = load(i); if (s && s.v !== 3) wipe(i); slots.push(s && s.v === 3 ? s : null); }
   const free = slots.findIndex(s => !s); const nFree = slots.filter(s => !s).length;
   const ph = (n, colour) => `<span style="flex-shrink:0;width:52px;height:52px;border-radius:50%;background:#2C3A47;color:#8FA3B0;font-size:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #0E131A,0 0 0 3px #C99A4A;overflow:hidden">${(window.IMAGES || {})['race_' + n.race] ? `<img src="${esc(window.IMAGES['race_' + n.race])}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(n.name.split(' ')[0])}</span>`;
@@ -698,7 +703,7 @@ function title() {
     <div style="position:absolute;left:16px;right:16px;bottom:34px;display:flex;flex-direction:column;gap:10px">${list ? `<span class="lab" style="color:#C9A56A;text-align:center">${ui('chooseJournal')}</span>${list}` : ''}
       ${free > -1 ? `<button class="newj" data-new="${free}">${ico('plus', 20, '#F2C46E')}${ui('beginNew')}</button>` : ''}
       <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { n: nFree })}</div></div></div>`;
-  document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { S = load(+b.dataset.load); S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); });
+  document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { S = fixup(load(+b.dataset.load)); S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); });
   document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => create(+b.dataset.new));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; const ov = $('#overlay');
     ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span><div style="display:flex;gap:8px;margin-top:6px"><button class="btn-line" id="dn">${ui('no')}</button><button class="btn-dark" id="dy" style="flex:1">${ui('yes')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
@@ -706,6 +711,7 @@ function title() {
 }
 
 // ---------- character creation ----------
+function bonusTxt(sk, hp) { const parts = Object.entries(sk || {}).map(([k, v]) => `${sname(k)} +${v}`); if (hp) parts.push(`${ui('health')} +${hp}`); return parts.length ? parts.join(', ') + ' · ' : ''; }
 const NAME_POOL = { human: ['Ylva Snowdaughter', 'Hakon Grey', 'Brenna Holt'], rimeborn: ['Ilvi Frostmere', 'Saevar Pale', 'Siv Hollow'], frogfolk: ['Boorum Reedwater', 'Ooma Glub', 'Mossgullet'], felari: ['Sarisha Velo', 'Mirren Quill', 'Velo Ashtail'], drakkin: ['Korrath Ember', 'Vashka Draeg', 'Draeg Ironscale'] };
 function create(slotN) {
   let name = '', race = 'human', bg = 'sailor', cls = 'fighter', extra = {};
@@ -723,9 +729,9 @@ function create(slotN) {
       <main class="main" style="padding:16px;gap:14px;overflow-y:auto">
         <div style="display:flex;gap:14px;align-items:center"><div style="position:relative;flex-shrink:0;width:120px;height:150px;padding:4px;box-sizing:border-box;border-radius:60px 60px 10px 10px;background:linear-gradient(180deg,#C99A4A,#7A5A2A)">${slot('race_' + race, 'width:100%;height:100%;border-radius:56px 56px 7px 7px;background:#2C3A47;font-size:11px;padding:8px', 'Portrait')}</div>
           <div style="flex-grow:1;display:flex;flex-direction:column;gap:8px;min-width:0"><label for="nm" class="lab" style="color:#C9A56A">${ui('name')}</label><input id="nm" value="${esc(name)}" placeholder="${ui('namePh')}" autocomplete="off" style="min-height:46px;padding:0 12px;border-radius:10px;border:1px solid #C99A4A;background:#0E131A;color:#F3EBDA;font-family:var(--fell);font-size:20px;box-sizing:border-box;width:100%"><div style="display:flex;gap:8px"><button class="btn-line sm" id="rname">${ico('star', 18, '#C9D6DE')}${ui('random')}</button></div></div></div>
-        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('race')}</span><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${Object.keys(R.races).map(raceCard).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${ui('racialBranch')}: ${R.races[race].branch.map(pname).join(', ')}</p>`, 'padding:14px 16px')}
-        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('background')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(R.backgrounds).map(id => pill('b', id, L().backgrounds[id].name, id === bg)).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632">${ui('originSkill')}: <b>${esc(pname(R.backgrounds[bg].perk))}</b>. ${esc(pdesc(R.backgrounds[bg].perk))}</p>`, 'padding:14px 16px')}
-        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('cls')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(R.classes).map(id => pill('c', id, L().classes[id].name, id === cls)).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632">${esc(L().classes[cls].desc)} ${ui('branches')}: ${R.classes[cls].branches.map(x => L().branches[x]).join(', ')}.</p>`, 'padding:14px 16px')}
+        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('race')}</span><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${Object.keys(R.races).map(raceCard).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${esc(bonusTxt(R.races[race].skills, R.races[race].hp))}${ui('racialBranch')}: ${R.races[race].branch.map(pname).join(', ')}</p>`, 'padding:14px 16px')}
+        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('background')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(R.backgrounds).map(id => pill('b', id, L().backgrounds[id].name, id === bg)).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${esc(L().backgrounds[bg].desc)} ${esc(bonusTxt(R.backgrounds[bg].skills))}${R.backgrounds[bg].gold} ${ui('crownsW').toLowerCase()}</p><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632">${ui('originSkill')}: <b>${esc(pname(R.backgrounds[bg].perk))}</b>. ${esc(pdesc(R.backgrounds[bg].perk))}</p>`, 'padding:14px 16px')}
+        ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('cls')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(R.classes).map(id => pill('c', id, L().classes[id].name, id === cls)).join('')}</div><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632">${esc(L().classes[cls].desc)} ${ui('branches')}: ${R.classes[cls].branches.map(x => L().branches[x]).join(', ')}.</p><p style="margin:0;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${R.classes[cls].hp} ${ui('health')} · ${ui('startsWith')}: ${[...Object.values(R.classes[cls].gear), ...Object.keys(R.classes[cls].items), ...Object.keys(R.backgrounds[bg].items || {})].map(iname).join(', ')}</p>`, 'padding:14px 16px')}
         ${parchment(`<div style="display:flex;justify-content:space-between;align-items:center"><span class="lab" style="color:#8A5A1A">${ui('abilityPoints')}</span>${darkChip(ui('nLeft', { n: free() - used() }), '#1B1208', '#E0A040', '#E0A040')}</div>${R.skills.map(rowAb).join('')}`, 'padding:14px 16px')}
       </main>
       <div style="position:relative;flex-shrink:0;padding:12px 16px 28px;background:#0C1117;border-top:1px solid #3A2E1C">${goldBtn(ui('beginJourney'), 'go')}</div></div>`;
@@ -744,7 +750,7 @@ function create(slotN) {
 
 // keep the game across page updates
 try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({ slot: S ? S.slot : null })); } catch (e) {}
-const boot = d => { if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = s; S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; if (S.fight) return render(); return go(S.scene); } } title(); };
+const boot = d => { if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = fixup(s); S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; if (S.fight) return render(); return go(S.scene); } } title(); };
 try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {}); } catch (e) { title(); }
 window.__ysmund = { get S() { return S; } };
 }

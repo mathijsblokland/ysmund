@@ -96,8 +96,8 @@ test('prices you saw are remembered on the map and in the market', () => {
   const row = g.all('.mrow').find(r => r.querySelector('[data-mq="wine"]'));
   assert.match(row.textContent, /Fetches \d+ in Ysmund/);
   g.q('[data-nav=map]').click(); g.q('[data-sel="place:ysmund"]').click();
-  assert.match(g.q('.mapsheet').textContent, /Prices on day 1/);
-  assert.match(g.q('.mapsheet').textContent, /Sells.*Whale oil/);
+  assert.match(g.q('.mapsheet').textContent, /Crowns per crate · seen on day 1/);
+  assert.match(g.q('.mapsheet').textContent, /Buy here.*Whale oil/);
   g.q('[data-sel="place:greyhold"]').click();
   assert.match(g.q('.mapsheet').textContent, /Known for\s*Iron ore · Tools/);
 });
@@ -178,4 +178,29 @@ test('trade survives a reload', () => {
   assert.equal(r.S.cart.goods.whale_oil, 2);
   assert.ok(r.S.seen.ysmund);
   assert.deepEqual(r.errors, []);
+});
+
+test('rivals: making friends at one market costs trust with its rival, but trade alone never makes them Hostile', () => {
+  const g = inWorld(); g.S.rep.merchants = 0; g.S.rep.quay = 0;
+  toPlace(g, 'saltmere');
+  g.S.cart.goods.frost_crystals = 3; T(g).sell('saltmere', 'frost_crystals', 3);
+  assert.deepEqual([g.S.rep.merchants, g.S.rep.quay], [1, -1]);
+  g.S.rep.merchants = 0; g.S.rep.quay = -2;
+  g.S.cart.goods.frost_crystals = 3; T(g).sell('saltmere', 'frost_crystals', 3);
+  assert.equal(g.S.rep.quay, -2, 'not below Wary through trade');
+  openMarket(g);
+  assert.match(g.q('main').textContent, /Their rivals, The Sunken Quay, notice who you trade with/);
+  g.S.cart.goods.furs = 6; g.S.markets.saltmere.vol = 79; g.S.rep.merchants = 0; g.S.rep.quay = 0;
+  tab(g, 'sell'); plus(g, 'furs'); confirm(g);
+  assert.match(g.q('.mdeal').textContent, /\+1 Saltmere Merchants, −1 Sunken Quay/);
+});
+
+test('map: prices carry a crown sign, and the compass can be tapped without a sensor', () => {
+  const g = inWorld(); openMarket(g); g.q('#mktleave').click();
+  g.q('[data-nav=map]').click();
+  assert.ok(g.q('.mapsheet svg path'), 'coin icons');
+  assert.match(g.q('.mapsheet').textContent, /Buy here\s*Whale oil\s*\d+/);
+  g.q('#mcompass').click();
+  assert.ok(g.q('#mlayer'), 'map layer still there');
+  assert.deepEqual(g.errors, []);
 });

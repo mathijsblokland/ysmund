@@ -962,10 +962,11 @@ function mapTrade(id, sp) {
   ensureTrade(S);
   const seen = S.seen[id], jobs = S.cart.orders.filter(o => o.to === id);
   const line = (label, items) => `<div style="position:relative;display:flex;gap:8px;align-items:baseline">${lab(label)}<span style="font-size:14.5px;line-height:1.35;color:#2B2118">${items}</span></div>`;
-  const jobsHtml = jobs.length ? line(ui('ordersHere'), jobs.map(o => esc(`${o.qty} ${gname(o.good)} · ${ui('jobDue', { d: o.due, n: o.pay })}`)).join('<br>')) : '';
+  const coin = n => `<span style="white-space:nowrap">${ico('coin', 13, '#8A5A1A')}<b>${n}</b></span>`;
+  const jobsHtml = jobs.length ? line(ui('ordersHere'), jobs.map(o => `${esc(ui('jobShort', { n: o.qty, g: gname(o.good), d: o.due }))} · ${coin(o.pay)}`).join('<br>')) : '';
   // Before you have traded here: the description and what the place is known for. After: the prices you saw.
   if (!seen) return desc + line(ui('knownFor'), esc(Object.keys(M.makes).map(gname).join(' · '))) + jobsHtml;
-  const pr = (g, v) => `${esc(gname(g))}&nbsp;<b>${v}</b>`;
+  const pr = (g, v) => `${esc(gname(g))}&nbsp;${coin(v)}`;
   const pays = Object.keys(seen.p).filter(g => M.makes[g] == null).sort((a, b) => seen.p[b].sell - seen.p[a].sell).slice(0, 3);
   return `<span class="lab" style="position:relative;font-size:11px;color:#6A5440">${ico('coin', 12, '#6A5440')} ${ui('pricesFrom', { n: seen.day })}</span>`
     + line(ui('theySell'), Object.keys(M.makes).map(g => pr(g, seen.p[g].buy)).join(' · ')) + line(ui('theyPay'), pays.map(g => pr(g, seen.p[g].sell)).join(' · ')) + jobsHtml;
@@ -989,11 +990,12 @@ function mapView() {
   if (route && route.legs.length > 1) { let cur = S.place; const stops = []; route.legs.slice(0, -1).forEach(l => { cur = l.a === cur ? l.b : l.a; stops.push(P[cur].name); }); via = `<span style="position:relative;font-size:13px;color:#6A5440;font-style:italic">${ui('via', { p: stops.join(', ') })}</span>`; }
   const cta = selId === S.place ? goldBtn(ui('enterX', { p: sp.name }), 'mapgo', 'arrow') : route ? goldBtn(ui('travelN', { n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'mapgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`;
   const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${ico('moon', 13, '#8E3524')} ${ui('nightRoad')}</span>` : '';
-  $('#app').innerHTML = screen(`${hud('solid')}<div class="mapwrap">${slot('map_rimewild', 'position:absolute;inset:0;background:#22303C;justify-content:flex-start;padding:24px 0 0 18px', ui('mapPh'))}
+  $('#app').innerHTML = screen(`${hud('solid')}<div class="mapwrap">
+      <div class="mlayer" id="mlayer">${slot('map_rimewild', 'position:absolute;inset:0;background:#22303C;justify-content:flex-start;padding:24px 0 0 18px', ui('mapPh'))}
+        <svg width="390" height="520" viewBox="0 0 390 520" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true">${lines}</svg>
+        <div class="mpins">${pins}</div></div>
       <div style="position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(8,11,15,0.75);pointer-events:none"></div>
-      <svg width="390" height="520" viewBox="0 0 390 520" style="position:absolute;left:50%;margin-left:-195px;top:0;pointer-events:none" aria-hidden="true">${lines}</svg>
-      <div style="position:absolute;right:16px;top:16px;width:52px;height:52px;border-radius:50%;background:rgba(12,17,23,0.75);border:1px solid rgba(201,154,74,0.5);display:flex;align-items:center;justify-content:center" aria-hidden="true">${ico('compass', 28, '#C99A4A')}<span style="position:absolute;top:-2px;font-family:var(--sc);font-weight:800;font-size:10px;color:#F2C46E">N</span></div>
-      <div class="mpins">${pins}</div></div>
+      <button id="mcompass" class="mcompass ${COMPASS_ON ? 'on' : ''}" aria-label="${ui(COMPASS_ON ? 'compassOn' : 'compassOff')}" title="${ui(COMPASS_ON ? 'compassOn' : 'compassOff')}"><span id="mrose" class="mrose" style="transform:rotate(${HEADING == null ? 0 : -HEADING}deg)">${ico('compass', 28, '#C99A4A')}<span class="mnorth">N</span></span></button></div>
     <section class="mapsheet"><div style="filter:drop-shadow(0 -10px 18px rgba(0,0,0,0.5))">${TORN}</div>
       <div style="position:relative;background:#EFE6D2;color:#2B2118;padding:4px 20px 16px;box-shadow:inset 0 0 50px rgba(150,110,50,0.25);display:flex;flex-direction:column;gap:9px">${grain()}
         <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
@@ -1001,7 +1003,76 @@ function mapView() {
         ${mapTrade(selId, sp)}${via}${nightNote}
         <div style="position:relative">${cta}</div></div></section>${nav()}`);
   const g = $('#mapgo'); if (g) g.onclick = () => { if (selId === S.place) { VIEW = 'story'; SEL = null; go(sp.hub); } else travel(selId); };
-  bindSel(mapView); bindChrome();
+  bindSel(mapView); bindChrome(); bindMapGestures(selId);
+  const cmp = $('#mcompass'); if (cmp) cmp.onclick = () => startCompass();
+}
+
+// ---------- map: move with your fingers, live compass ----------
+// The map is a 390 × 520 sheet you can drag and pinch (1× to 2.5×). Double-tap to put it back.
+// The part under the place card counts as hidden, so you can always pull a place into view.
+let MAPT = { x: 0, y: 0, s: 1 }, MAP_DRAGGED = false;
+function mapBox() {
+  const wrap = $('.mapwrap'), sheet = $('.mapsheet'), r = wrap.getBoundingClientRect();
+  const top = sheet ? sheet.getBoundingClientRect().top - r.top + 14 : r.height;
+  return { r, w: r.width, vis: Math.max(120, Math.min(r.height, top || r.height)), base: r.width / 2 - 195 };
+}
+function clampMap(b) {
+  const w = 390 * MAPT.s, h = 520 * MAPT.s, m = 40;
+  const L = Math.max(Math.min(0, b.w - w) - m, Math.min(Math.max(0, b.w - w) + m, b.base + MAPT.x));
+  MAPT.x = L - b.base;
+  MAPT.y = Math.max(Math.min(0, b.vis - h) - m, Math.min(Math.max(0, b.vis - h) + m, MAPT.y));
+}
+function bindMapGestures(selId) {
+  const wrap = $('.mapwrap'), layer = $('#mlayer'); if (!wrap || !layer) return;
+  const apply = () => { clampMap(mapBox()); layer.style.transform = `translate(${MAPT.x}px,${MAPT.y}px) scale(${MAPT.s})`; };
+  // Bring the chosen place into view when it is under the place card or off the edge.
+  const p = W().places[selId], b = mapBox();
+  if (p && b.w) {
+    const py = p.y * MAPT.s + MAPT.y, px = b.base + p.x * MAPT.s + MAPT.x;
+    if (py > b.vis - 50 || py < 40) MAPT.y = Math.round(b.vis / 2 - p.y * MAPT.s);
+    if (px > b.w - 60 || px < 30) MAPT.x = Math.round(b.w / 2 - b.base - p.x * MAPT.s);
+  }
+  apply();
+  const pts = new Map(); let start = null, moved = 0;
+  const centre = () => { const a = [...pts.values()]; return a.length > 1 ? { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) } : { x: a[0].x, y: a[0].y, d: 0 }; };
+  const begin = () => { start = { c: centre(), t: Object.assign({}, MAPT) }; };
+  const zoomTo = (s, fx, fy, from, c) => {           // keep the spot under the fingers under the fingers
+    const bx = mapBox(); const ox = from.x - bx.r.left - bx.base, oy = from.y - bx.r.top;
+    const cx = (ox - start.t.x) / start.t.s, cy = (oy - start.t.y) / start.t.s;
+    MAPT.s = s; MAPT.x = fx - bx.r.left - bx.base - cx * s; MAPT.y = fy - bx.r.top - cy * s;
+  };
+  wrap.onpointerdown = e => { if (e.target.closest('#mcompass')) return; MAP_DRAGGED = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; begin(); };
+  wrap.onpointermove = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const now = centre();
+    const s = pts.size > 1 && start.c.d ? Math.max(1, Math.min(2.5, start.t.s * now.d / start.c.d)) : start.t.s;
+    zoomTo(s, now.x, now.y, start.c);
+    moved = Math.max(moved, Math.hypot(now.x - start.c.x, now.y - start.c.y));
+    if (moved > 6 && !wrap.hasPointerCapture(e.pointerId)) try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+    apply();
+  };
+  const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (moved > 6) MAP_DRAGGED = true; if (pts.size) begin(); };
+  wrap.onpointerup = up; wrap.onpointercancel = up;
+  wrap.addEventListener('click', e => { if (MAP_DRAGGED) { MAP_DRAGGED = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  wrap.addEventListener('wheel', e => { e.preventDefault(); start = { c: { x: e.clientX, y: e.clientY }, t: Object.assign({}, MAPT) };
+    zoomTo(Math.max(1, Math.min(2.5, MAPT.s * Math.exp(-e.deltaY * 0.002))), e.clientX, e.clientY, start.c); apply(); }, { passive: false });
+  wrap.ondblclick = e => { if (e.target.closest('#mcompass')) return; MAPT = { x: 0, y: 0, s: 1 }; apply(); };
+}
+// The compass turns with your phone. iPhone asks for permission once, after a tap.
+let HEADING = null, COMPASS_ON = false;
+function onOrientation(e) {
+  let h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null;
+  if (h == null) return;
+  h = (h + ((screen.orientation && screen.orientation.angle) || 0)) % 360;
+  HEADING = h; const r = $('#mrose'); if (r) r.style.transform = `rotate(${-h}deg)`;
+}
+function startCompass() {
+  const D = window.DeviceOrientationEvent;
+  if (COMPASS_ON || !D) return;
+  const on = () => { COMPASS_ON = true; window.addEventListener('deviceorientationabsolute', onOrientation); window.addEventListener('deviceorientation', onOrientation); if (VIEW === 'map') mapView(); };
+  if (typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') on(); }).catch(() => {});
+  else on();
 }
 
 // ---------- trade (phase B2) ----------
@@ -1077,6 +1148,15 @@ function buyGoods(place, g, qty) {
   c.goods[g] = had + qty; m.stock[g] -= qty; m.p[g] = (m.p[g] || 0) + qty;
   remember(place); return total;
 }
+// Winning a friend: +1 with a faction (up to Friendly), and its rival trusts you a little less.
+let REPNOTE = [];
+function befriend(f) {
+  if (!f || (S.rep[f] || 0) >= 2) return;
+  S.rep[f] = (S.rep[f] || 0) + 1; REPNOTE.push([f, 1]);
+  const r = T().rivals[f];
+  if (r && (S.rep[r] || 0) > T().rivalFloor) { S.rep[r] = (S.rep[r] || 0) - 1; REPNOTE.push([r, -1]); }
+}
+const repNoteText = () => REPNOTE.map(([f, d]) => `${d > 0 ? '+' : '−'}1 ${L().ui.factions[f].replace(/^The /, '')}`).join(', ');
 function sellGoods(place, g, qty) {
   const m = market(place), c = ensureTrade(S);
   qty = Math.min(qty, c.goods[g] || 0); if (qty <= 0 || tradeClosed(place)) return 0;
@@ -1089,7 +1169,7 @@ function sellGoods(place, g, qty) {
   if (profit > 0) { S.tradeXp = (S.tradeXp || 0) + profit; const n = Math.floor(S.tradeXp / T().xpPerProfit); if (n) { S.tradeXp -= n * T().xpPerProfit; addXp(S, n); } }
   const f = T().markets[place].faction;            // steady trade makes friends, up to Friendly
   m.vol = (m.vol || 0) + total;
-  while (f && m.vol >= 80) { m.vol -= 80; if ((S.rep[f] || 0) < 2) S.rep[f] = (S.rep[f] || 0) + 1; }
+  while (f && m.vol >= 80) { m.vol -= 80; befriend(f); }
   remember(place); return total;
 }
 // Delivery jobs: someone gives you crates to carry to another market and pays when they arrive.
@@ -1118,7 +1198,7 @@ function deliverOrder(i) {
   const late = today(S) > o.due, pay = late ? Math.floor(o.pay / 2) : o.pay, f = T().markets[o.from].faction;
   S.gold += pay; S.cart.orders.splice(i, 1);
   if (late) { if (f) S.rep[f] = (S.rep[f] || 0) + T().orders.lateRep; }
-  else { if (f && (S.rep[f] || 0) < 2) S.rep[f] = (S.rep[f] || 0) + 1; addXp(S, T().orders.xp); }
+  else { befriend(f); addXp(S, T().orders.xp); }
   S.stats.orders = (S.stats.orders || 0) + 1; return pay;
 }
 // For story files: losing crates on the road, a bigger cart.
@@ -1132,6 +1212,7 @@ H.trade = { market, unitPrice, dealTotal, buy: buyGoods, sell: sellGoods, cartUs
 
 // ---------- market screen ----------
 let mktTab = 'buy', BASKET = {}, DEAL = '';
+function goodPic(g, size) { const src = (window.IMAGES || {})[T().goods[g].img]; return src ? `<img src="${esc(src)}" alt="" style="width:86%;height:86%;object-fit:contain">` : ico(T().goods[g].icon, size || 22, '#EDE3CC'); }
 function marketView() {
   const place = S.place, M = T().markets[place];
   if (!M) { VIEW = 'story'; return render(); }
@@ -1157,7 +1238,7 @@ function marketView() {
     const ev = evOf(place), hot = ev && ev.good === g;
     const sub = side === 'buy' ? ((m.stock[g] || 0) ? ui('inStock', { n: m.stock[g] }) : ui('soldOut')) : ui('inCart', { n: c.goods[g] });
     const tags = [M.wants.includes(g) && side === 'sell' ? `<span class="mtag">${ui('wantedHere')}</span>` : '', hot ? `<span class="mtag hot">${ui('inTheNews')}</span>` : ''].join('');
-    return `<div class="mrow"><button class="mgood" data-sel="good:${g}" aria-label="${esc(gname(g))}" style="border-color:${M.wants.includes(g) ? '#E0A040' : '#5E9A9B'}${SEL === 'good:' + g ? ';outline:2px solid #231A12;outline-offset:2px' : ''}">${ico(T().goods[g].icon, 22, '#EDE3CC')}</button>
+    return `<div class="mrow"><button class="mgood" data-sel="good:${g}" aria-label="${esc(gname(g))}" style="border-color:${M.wants.includes(g) ? '#E0A040' : '#5E9A9B'}${SEL === 'good:' + g ? ';outline:2px solid #231A12;outline-offset:2px' : ''}">${goodPic(g)}</button>
       <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(gname(g))}</span>${tags}</span>
         <span style="display:flex;align-items:center;gap:4px;font-size:12.5px;color:${col}">${arrow ? ico(arrow, 14, col, 2) : ''}${esc(line)}</span><span style="font-size:12px;color:#6A5440">${esc(sub)}</span></span>
       <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${price}</span>
@@ -1191,6 +1272,7 @@ function marketView() {
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:10px">
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(W().places[place].name)}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${esc(M.name)}</h1></div>
         ${fac ? darkChip(`${ui('repShort', { f: L().ui.factions[fac].replace(/^The /, ''), r: repLabel(rep) })}`, '#B9C6CF', 'rgba(14,19,26,0.6)', '#3A4856', 'talk', 11) : ''}</div>
+      ${fac && T().rivals[fac] ? `<span style="margin-top:-4px;font-size:13px;line-height:1.35;color:#9FB0BC;font-style:italic">${esc(ui('rivalNote', { f: L().ui.factions[T().rivals[fac]] }))}</span>` : ''}
       ${DEAL ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(DEAL)}</span></div>` : ''}${news}
       ${tabs([['buy', ui('buy')], ['sell', ui('sell'), Object.keys(c.goods).length || null], ['orders', ui('orders'), c.orders.length || null]], mktTab, 'mtab')}
       <div style="display:flex;align-items:center;gap:8px">${ico('cart', 16, '#A9D6D2')}<span class="lab" style="font-size:11px;color:#A9D6D2">${ui('cargoN', { a: used, p: pend ? ' + ' + pend : '', b: c.cap, k: ui('cart_' + c.kind) })}</span><span style="flex-grow:1;height:8px;border-radius:4px;background:#26313B;overflow:hidden;display:flex"><span style="width:${used / c.cap * 100}%;background:#5E9A9B"></span><span style="width:${pend / c.cap * 100}%;background:repeating-linear-gradient(45deg,#E0A040 0 3px,#B8752A 3px 6px)"></span></span></div>
@@ -1199,13 +1281,13 @@ function marketView() {
   document.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { mktTab = b.dataset.mtab; BASKET = {}; SEL = null; DEAL = ''; marketView(); });
   document.querySelectorAll('[data-mq]').forEach(b => b.onclick = () => { const g = b.dataset.mq; BASKET[g] = Math.max(0, (BASKET[g] || 0) + Number(b.dataset.d)); if (!BASKET[g]) delete BASKET[g]; DEAL = ''; marketView(); });
   const ok = $('#mktok'); if (ok) ok.onclick = () => {
-    let n = 0, sum = 0; const names = [];
+    let n = 0, sum = 0; const names = []; REPNOTE = [];
     for (const g in BASKET) { const q = BASKET[g], t = side === 'buy' ? buyGoods(place, g, q) : sellGoods(place, g, q); if (t) { n += q; sum += t; names.push(`${q} ${gname(g)}`); } }
-    BASKET = {}; DEAL = n ? ui(side === 'buy' ? 'boughtDeal' : 'soldDeal', { g: names.join(', '), n: sum }) : '';
+    BASKET = {}; DEAL = n ? ui(side === 'buy' ? 'boughtDeal' : 'soldDeal', { g: names.join(', '), n: sum }) + (REPNOTE.length ? ' ' + repNoteText() + '.' : '') : '';
     save(); levelGate(marketView);
   };
   const tj = $('#takejob'); if (tj) tj.onclick = () => { if (takeOrder(place)) DEAL = ui('jobTaken'); save(); marketView(); };
-  document.querySelectorAll('[data-deliver]').forEach(b => b.onclick = () => { const pay = deliverOrder(Number(b.dataset.deliver)); if (pay) DEAL = ui('delivered', { n: pay }); save(); levelGate(marketView); });
+  document.querySelectorAll('[data-deliver]').forEach(b => b.onclick = () => { REPNOTE = []; const pay = deliverOrder(Number(b.dataset.deliver)); if (pay) DEAL = ui('delivered', { n: pay }) + (REPNOTE.length ? ' ' + repNoteText() + '.' : ''); save(); levelGate(marketView); });
   $('#mktleave').onclick = () => { BASKET = {}; DEAL = ''; SEL = null; VIEW = 'story'; render(); };
   bindSel(marketView); bindChrome();
 }

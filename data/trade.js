@@ -4,18 +4,18 @@
 // Names and descriptions of goods are in the language file (goods).
 (function () {
   window.TRADE = {
-    // base: a fair price in crowns. icon: from js/icons.js.
+    // base: a fair price in crowns. icon: from js/icons.js, shown until the picture img exists (artwork/).
     goods: {
-      whale_oil: { base: 10, icon: 'lantern' },
-      salted_fish: { base: 6, icon: 'fish' },
-      furs: { base: 14, icon: 'hood' },
-      frost_crystals: { base: 24, icon: 'diamondgem' },
-      whalebone: { base: 9, icon: 'amulet' },
-      iron_ore: { base: 7, icon: 'gem' },
-      tools: { base: 16, icon: 'hammer' },
-      wine: { base: 12, icon: 'flask' },
-      spices: { base: 20, icon: 'leaf' },
-      cloth: { base: 11, icon: 'scroll' },
+      whale_oil: { base: 10, icon: 'lantern', img: 'mat_whale_oil' },
+      salted_fish: { base: 6, icon: 'fish', img: 'mat_salted_fish' },
+      furs: { base: 14, icon: 'hood', img: 'mat_furs' },
+      frost_crystals: { base: 24, icon: 'diamondgem', img: 'mat_frost_crystal' },
+      whalebone: { base: 9, icon: 'amulet', img: 'mat_whalebone' },
+      iron_ore: { base: 7, icon: 'gem', img: 'mat_iron_ore' },
+      tools: { base: 16, icon: 'hammer', img: 'mat_tools' },
+      wine: { base: 12, icon: 'flask', img: 'mat_wine' },
+      spices: { base: 20, icon: 'leaf', img: 'mat_spices' },
+      cloth: { base: 11, icon: 'scroll', img: 'mat_cloth' },
       salt: { base: 5, icon: 'drop' }
     },
 
@@ -28,6 +28,10 @@
       greyhold: { name: 'The Guild Market', faction: 'guild', makes: { iron_ore: 14, tools: 8 }, wants: ['salted_fish', 'furs', 'whale_oil'] },
       saltmere: { name: 'The Salt Exchange', faction: 'merchants', makes: { wine: 10, spices: 6, cloth: 10, salt: 16 }, wants: ['furs', 'whale_oil', 'frost_crystals', 'whalebone'] }
     },
+
+    // Rivals: when trade or a delivery wins you a friend, the rival trusts you a little less (never below Hostile).
+    rivals: { quay: 'watch', watch: 'quay', guild: 'rimeborn', rimeborn: 'guild', merchants: 'quay' },
+    rivalFloor: -2,
 
     made: 0.55,         // goods made here cost this much of the base price
     wanted: 1.5,        // goods wanted here fetch this much

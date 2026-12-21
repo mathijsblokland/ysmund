@@ -107,7 +107,7 @@ test('trade and travel stand at the bottom of the choices, trade first', () => {
   assert.match(c[c.length - 1], /Take the road/);
 });
 
-test('the Rimewild quest leads to Greyhold, where Chapter 2 will begin', () => {
+test('the Rimewild quest leads to Greyhold, where Chapter 2 begins', () => {
   const g = inWorld();
   g.S.visited = { ysmund: 1, camp: 1, greyhold: 1, saltmere: 1, ruin: 1 };
   g.q('[data-nav=quests]').click();
@@ -115,7 +115,7 @@ test('the Rimewild quest leads to Greyhold, where Chapter 2 will begin', () => {
   g.q('[data-nav=story]').click();
   g.S.place = 'greyhold'; g.at('w_gh_mine'); g.pick('Ask Brann about the new seam');
   assert.equal(g.S.flags.ch2_hook, true);
-  assert.match(g.q('#app').textContent, /Chapter 2, The Hollow Below, begins here/);
+  assert.match(g.q('#app').textContent, /Doran and young Pell/);
   g.q('[data-nav=quests]').click();
-  assert.match(g.q('main').textContent, /still being written/);
+  assert.match(g.q('main').textContent, /Promise Foreman Brann to find them, and Chapter 2 begins/);
 });

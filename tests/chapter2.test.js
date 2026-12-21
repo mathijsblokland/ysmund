@@ -1,0 +1,145 @@
+// Chapter 2: The Hollow Below (phase C3), under Greyhold, with your crew.
+// Run: npm test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { game } = require('./game');
+
+// A hero in the open world, in Greyhold, with the coast explored.
+function atSeam(setup) {
+  const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.gold = 100; });
+  g.q('#toworld').click(); g.settle();
+  g.w.Math.random = () => 0.99;
+  Object.assign(g.S, { place: 'greyhold', pendingCity: false });
+  g.S.visited = { ysmund: 1, camp: 1, greyhold: 1, saltmere: 1, ruin: 1 };
+  if (setup) setup(g.S);
+  g.at('w_gh_mine');
+  return g;
+}
+const text = g => g.q('#app').textContent.replace(/\s+/g, ' ');
+const easy = g => { g.S.skills.persuasion = 5; g.S.skills.lore = 5; g.S.skills.survival = 6; g.S.skills.stealth = 5; g.S.skills.arms = 5; g.nextCards('+2', '+2', '+2', '+2', '+2', '+2', '+2', '+2'); };
+
+test('chapter 2 starts at the new seam and is a main quest', () => {
+  const g = atSeam();
+  g.pick('Ask Brann about the new seam');
+  assert.match(text(g), /Doran and young Pell/);
+  assert.doesNotMatch(text(g), /still being written/);
+  g.pick('Promise Brann');
+  assert.equal(g.S.quests.q_hollow, 'active');
+  assert.match(text(g), /Orsa Vane/); assert.match(text(g), /Hesk/);
+});
+
+test('the Guild pays, the clan trusts', () => {
+  const g = atSeam(); g.pick('Ask Brann about the new seam'); g.pick('Promise Brann');
+  const gold = g.S.gold; g.pick('Side with the Guild');
+  assert.equal(g.S.gold, gold + 30); assert.equal(g.S.rep.guild, 1); assert.equal(g.S.flags.c2_side, 'guild');
+  const g2 = atSeam(); g2.pick('Ask Brann about the new seam'); g2.pick('Promise Brann'); g2.pick('Side with the clan');
+  assert.equal(g2.S.flags.clan, 2); assert.equal(g2.S.rep.guild, -1);
+});
+
+test('the Keeper\'s Lantern and the blue shard help at the mouth', () => {
+  const g = atSeam(S => { S.items.keepers_lantern = 1; S.items.blue_shard = 1; });
+  g.pick('Ask Brann about the new seam'); g.pick('Promise Brann'); g.pick('Side with the clan');
+  g.pick('Show Hesk the blue shard'); assert.equal(g.S.flags.clan, 3);
+  g.pick("Light the Keeper's Lantern"); assert.ok(g.S.flags.c2_lamp);
+  g.pick('Go down into the Hollow');
+  g.pick("Follow the lantern's golden line");
+  assert.equal(g.q('h1').textContent, 'The Crystal Gallery');
+});
+
+test('the whole way down to the best ending: the light returned', () => {
+  const g = atSeam(S => { S.items.keepers_lantern = 1; S.items.mulled_wine = 1; S.flags.ysa_hint = true; });
+  easy(g);
+  g.pick('Ask Brann about the new seam'); g.pick('Promise Brann'); g.pick('Side with the clan');
+  g.pick('Go down into the Hollow'); g.pick('Follow the chalk marks');
+  assert.equal(g.q('h1').textContent, 'The Crystal Gallery');
+  g.pick('Give Doran something warm'); assert.ok(g.S.flags.doran_up); assert.ok(!g.S.items.mulled_wine);
+  g.pick('Follow the singing');
+  g.pick('Hold a light up to Pell'); assert.ok(g.S.flags.pell_saved);
+  assert.equal(g.q('h1').textContent, 'The Hollow');
+  g.pick('Run across'); 
+  assert.equal(g.q('h1').textContent, 'The Heartstone');
+  const gold = g.S.gold;
+  g.pick('Give the light back to the Silence');
+  assert.equal(g.S.flags.outcome2, 'The Light Returned'); assert.equal(g.S.quests.q_hollow, 'done');
+  assert.equal(g.S.gold, gold + 40);
+  assert.match(text(g), /Pell walks out of the mine/);
+  g.pick('Climb back up into the light'); assert.ok(g.S.flags.ch2_done);
+  g.pick('Out into Greyhold'); assert.equal(g.q('h1').textContent, 'Greyhold');
+});
+
+test('the choices at the Heartstone depend on chapter 1 and on trust', () => {
+  const g = atSeam(S => { S.flags.outcome = 'A Bitter Flame'; S.flags.ysa_hint = true; });
+  g.S.flags.c2_side = 'guild'; g.S.quests.q_hollow = 'active'; g.at('c2_heart');
+  const c = g.choices();
+  assert.match(c.find(t => /Give the light back/.test(t)), /does not trust you/, 'after a bitter flame the Silence does not trust you');
+  assert.match(c.find(t => /Seal the Hollow/.test(t)), /trust of the old clan/);
+  assert.match(text(g), /You burned the ones who sang to me/);
+  // Without knowing the truth, giving the light back is not even an idea.
+  const g2 = atSeam(); g2.S.quests.q_hollow = 'active'; g2.at('c2_heart');
+  assert.ok(!g2.choices().some(t => /Give the light back/.test(t)));
+  // Rimeborn friends can sing the seal.
+  const g3 = atSeam(S => { S.rep.rimeborn = 2; }); g3.S.quests.q_hollow = 'active'; g3.at('c2_heart');
+  g3.pick('Seal the Hollow'); assert.equal(g3.S.flags.outcome2, 'The Sealed Deep');
+});
+
+test('the Guild gets rich, unless the Silence already hates you: then the Hollow wakes', () => {
+  const g = atSeam(); g.S.quests.q_hollow = 'active'; g.at('c2_heart');
+  const gold = g.S.gold; g.pick('Let the Guild dig');
+  assert.equal(g.S.flags.outcome2, 'The Blue Rush'); assert.equal(g.S.gold, gold + 80); assert.ok(g.S.flags.silence_stirs);
+  const g2 = atSeam(S => { S.flags.outcome = 'A Bitter Flame'; }); g2.S.quests.q_hollow = 'active'; g2.at('c2_heart');
+  g2.pick('Let the Guild dig'); assert.equal(g2.S.flags.outcome2, 'The Hollow Wakes');
+  assert.match(text(g2), /The Silence has found a door/);
+});
+
+test('taking the light yourself ends the story', () => {
+  const g = atSeam(); g.S.quests.q_hollow = 'active'; g.at('c2_heart');
+  g.pick('take its light');
+  assert.equal(g.S.flags.outcome2, 'The Cold Heart');
+  assert.match(text(g), /thief/);
+});
+
+test('a crew member can hold the bridge, with a warning first, and does not come back', () => {
+  const g = atSeam(); g.w.H.joinNamed(g.S, 'rurik'); g.S.quests.q_hollow = 'active'; g.at('c2_vault');
+  assert.match(text(g), /Rurik grips his axe/);
+  g.pick('Let Rurik hold the bridge');
+  assert.match(text(g), /Rurik will not come back/);
+  g.pick('No. Find another way'); assert.equal(g.q('h1').textContent, 'The Hollow'); assert.equal(g.S.crew.length, 1);
+  g.pick('Let Rurik hold the bridge'); g.pick('Yes. Let Rurik hold it');
+  assert.equal(g.S.crew.length, 0); assert.equal(g.S.flags.parted.rurik, 'fell');
+  assert.equal(g.q('h1').textContent, 'The Heartstone');
+  g.pick('Let the Guild dig'); g.pick('Climb back up');
+  assert.match(text(g), /raises a mug to Rurik/);
+  // He is gone for good: no "ask Rurik to come with you".
+  g.S.flags.rurik_friend = true; g.S.place = 'ysmund'; g.at('w_ys_harbour'); assert.ok(!g.choices().some(c => /Ask Rurik to come/.test(c)));
+  assert.match(text(g), /carved his name/);
+});
+
+test('the hollowed: a fight when you cannot sneak or light the way', () => {
+  const g = atSeam(); g.S.quests.q_hollow = 'active'; g.at('c2_deep');
+  g.pick('Fight your way through');
+  assert.ok(g.S.fight); assert.deepEqual(g.S.fight.enemies.map(e => e.id || e.key || e.type).length, 2);
+});
+
+test('random walks through chapter 2 always reach an ending, without errors', () => {
+  const endings = {};
+  for (let run = 0; run < 25; run++) {
+    let seed = run + 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const g = atSeam(S => { if (run % 3 === 0) S.items.keepers_lantern = 1; if (run % 4 === 0) S.flags.ysa_hint = true; if (run % 5 === 0) S.flags.outcome = 'A Bitter Flame'; S.rep.rimeborn = run % 2 ? 2 : 0; });
+    g.w.Math.random = rnd;
+    if (run % 2) g.w.H.joinNamed(g.S, 'rurik');
+    g.pick('Ask Brann about the new seam'); g.pick('Promise Brann');
+    let ko = false;
+    for (let i = 0; i < 200 && !g.S.flags.outcome2; i++) {
+      if (g.S.scene === 'ko') { ko = true; break; }
+      if (g.S.fight) { const a = g.all('#app [data-f]'); if (a.length) a[0].click(); g.settle(); continue; }
+      const btns = g.all('#app .choice:not([disabled])').filter(b => !/Back to Greyhold|Climb back up to Greyhold|Back to the mine|No\. Find|Back to Greyhold for now/.test(b.textContent));
+      if (!btns.length) { g.settle(); if (!g.all('#app .choice:not([disabled])').length) break; continue; }
+      btns[Math.floor(rnd() * btns.length)].click(); g.settle();
+    }
+    if (ko) continue;            // knocked out on the way: you wake up in town, the quest waits
+    assert.ok(g.S.flags.outcome2, `run ${run} ended at ${g.S.scene}`);
+    endings[g.S.flags.outcome2] = (endings[g.S.flags.outcome2] || 0) + 1;
+    assert.deepEqual(g.errors, []);
+  }
+  assert.ok(Object.keys(endings).length >= 3, JSON.stringify(endings));
+});

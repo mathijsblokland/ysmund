@@ -105,9 +105,9 @@
         { t: 'Back to the square', go: 'w_ysmund' }
       ] },
     w_ys_harbour: { art: 'scene_harbour', title: 'The Harbour',
-      text: S => `<p>${S.flags.rurik_friend ? 'Rurik waves a frozen net at you. "Look who it is! Come here!"' : 'Rurik mends a net on an upturned barrel and nods at you.'}</p>`,
+      text: S => (S.flags.parted || {}).rurik === 'fell' ? '<p>Rurik\'s upturned barrel still stands at the end of the quay. Somebody has carved his name into it, and a small axe.</p>' : `<p>${S.flags.rurik_friend ? 'Rurik waves a frozen net at you. "Look who it is! Come here!"' : 'Rurik mends a net on an upturned barrel and nods at you.'}</p>`,
       choices: [
-        { t: 'Ask Rurik to come with you', show: S => (done(S, 'q_compass') || S.flags.rurik_friend) && !H.inCrew(S, 'rurik') && ((S.flags.parted || {}).rurik !== 'farewell'), need: S => H.seatFree(S), needTxt: 'No seat left on your cart',
+        { t: 'Ask Rurik to come with you', show: S => (done(S, 'q_compass') || S.flags.rurik_friend) && !H.inCrew(S, 'rurik') && H.canRejoin(S, 'rurik'), need: S => H.seatFree(S), needTxt: 'No seat left on your cart',
           txt: 'Rurik looks at the sea for a long time. "The harbour can freeze without me for a while." He throws a bag on your cart. <b>Rurik joins your crew (Guard).</b>', fx: S => { H.joinNamed(S, 'rurik'); }, go: 'w_ys_harbour' },
         { t: 'Ask Rurik about the light on the sea stack', show: S => active(S, 'q_ruin') && !S.known.ruin, txt: '"The Drowned Spire," he says at once. "North, a day along the cliffs. My grandfather said the Vael built it, same as our beacon. And that there was a fire on top once. Only go at low tide, in daylight. The sea takes the causeway at night." <b>The Drowned Spire is on your map.</b>', fx: S => { S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 2, go: 'w_ys_harbour' },
         { t: "Give Rurik his brother's compass", show: S => has(S, 'brass_compass'), repeat: true, txt: 'Rurik turns the compass over in his big hands and does not say anything for a while. "He would have liked you," he says at last. "Keep your crowns. Next time you need a boat, you have one." <b>+1 Sunken Quay.</b>',
@@ -172,7 +172,7 @@
     w_camp_fire: { art: 'scene_hvitmark', title: "The Hunters' Fire",
       text: () => '<p>Old hunters mend spears and argue about the weather in a language that sounds like cracking ice.</p>',
       choices: [
-        { t: 'Ask Aslak to scout for you', show: S => (S.rep.rimeborn || 0) >= 1 && !H.inCrew(S, 'aslak') && ((S.flags.parted || {}).aslak !== 'farewell'), need: S => H.seatFree(S), needTxt: 'No seat left on your cart',
+        { t: 'Ask Aslak to scout for you', show: S => (S.rep.rimeborn || 0) >= 1 && !H.inCrew(S, 'aslak') && H.canRejoin(S, 'aslak'), need: S => H.seatFree(S), needTxt: 'No seat left on your cart',
           txt: 'Aslak is on his feet before you finish. "My mother\'s clan went east when I was small. If I travel with you, maybe I find them." <b>Aslak joins your crew (Scout).</b>', fx: S => { H.joinNamed(S, 'aslak'); }, go: 'w_camp_fire' },
         { t: 'Look for people to hire', fx: S => { S.hireBack = 'w_camp_fire'; }, go: 'w_hire' },
         { t: 'Share smoked whale with the hunters', show: S => !H.knows(S, 'smoked_whale'), repeat: true, time: 1, check: ['survival', 3],
@@ -330,7 +330,7 @@
     w_sm_tavern: { art: 'scene_saltmere_tavern', title: 'The Striped Sail',
       text: () => '<p>Lanterns, music and the smell of grilled fish. Sailors from five countries argue in four languages.</p>',
       choices: [
-        { t: 'Sit down with Lies', show: S => !H.inCrew(S, 'lies') && ((S.flags.parted || {}).lies !== 'farewell'), need: S => H.seatFree(S), needTxt: 'No seat left on your cart',
+        { t: 'Sit down with Lies', show: S => !H.inCrew(S, 'lies') && H.canRejoin(S, 'lies'), need: S => H.seatFree(S), needTxt: 'No seat left on your cart',
           txt: 'A familiar laugh: Lies, from the boat to Ysmund, with a pile of other people\'s coins in front of her. "You again! Still dragging crates up and down the coast? Take me along. I know every price on this sea." <b>Lies joins your crew (Trader).</b>', fx: S => { H.joinNamed(S, 'lies'); }, go: 'w_sm_tavern' },
         { t: 'Look for people to hire', fx: S => { S.hireBack = 'w_sm_tavern'; }, go: 'w_hire' },
         { t: 'Take a room until morning (8 crowns)', repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: 'Clean sheets. A window over the sea. You almost forget the north.', fx: S => { S.gold -= 8; H.rest(S); H.untilMorning(S); }, go: 'w_sm_tavern' },

@@ -41,6 +41,10 @@ function fixup(s) {
   if (s.abilityPts == null) s.abilityPts = s.skillPts || 0;
   // Skills that cure something do so once, when learned. Saves from before a cure existed get it now, once.
   s.cured = s.cured || [];
+  // Saves from before choices were remembered by text: move 'scene#3' to 'scene#<text of choice 3>'.
+  if (!s.memV) { const all = {}; for (const k in window.CHAPTERS) Object.assign(all, window.CHAPTERS[k].scenes || {});
+    const m = {}; for (const k in s.mem || {}) { const x = k.match(/^(.*)#(\d+)$/), c = x && all[x[1]] && (all[x[1]].choices || [])[+x[2]];
+      m[c ? memKey(x[1], c, +x[2]) : k] = s.mem[k]; } s.mem = m; s.memV = 2; }
   s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
   return reconcile(s);
 }
@@ -161,7 +165,7 @@ function newHero(slot, name, race, bg, cls, extra) {
   const add = o => { for (const k in o) sk[k] += o[k]; };
   add(R.classes[cls].skills); add(R.races[race].skills); add(R.backgrounds[bg].skills); add(extra);
   const hp = R.classes[cls].hp + (R.races[race].hp || 0);
-  const s = { v: 3, slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
+  const s = { v: 3, memV: 2, slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
     xp: 0, level: 1, abilityPts: 0, talentPts: 1 + (R.races[race].treePoints || 0), pendingLevel: 0,
     perks: [R.backgrounds[bg].perk], items: {}, gear: Object.assign({}, R.classes[cls].gear), conditions: {}, flags: {},
     rep: { watch: 0, quay: 0, rimeborn: 0 }, nights: 0, pile: [], extra: [], needShuffle: false, fight: null, inter: null };
@@ -203,7 +207,9 @@ function go(id) {
 // 2. Choices that are different ways to reach the same place (charm, threaten, sneak, fight...) are approaches.
 //    Once you got there, the approaches disappear and a plain way back takes their place.
 //    Give a choice again: 'Go inside' to set the text of that way back.
-const memKey = (scene, i) => scene + '#' + i;
+// What the story remembers about a choice is keyed by its text, so adding a choice to a scene later
+// does not make the game mix up which choices you already made. (Choices with changing text use their place.)
+const memKey = (scene, c, i) => scene + '#' + (typeof c.t === 'string' ? c.t : i);
 function successDest(c) {
   const d = c.check ? val(c.ok && c.ok.go, S) : c.fight ? val(chapter().encounters[c.fight].win, S) : val(c.go, S);
   return d && d !== '@after' ? d : null;
@@ -216,7 +222,7 @@ function visibleChoices(sc) {
   (sc.choices || []).forEach((c, i) => {
     if (c.show && !c.show(S)) return;
     if (c.once && S.flags[c.once]) return;
-    if (remembers(c) && S.mem[memKey(id, i)]) return;
+    if (remembers(c) && S.mem[memKey(id, c, i)]) return;
     if (isApproach(c)) { const d = successDest(c); if (d && d !== id && S.mem['reach|' + id + '|' + d]) { if (!back[d]) back[d] = c.again || null; return; } }
     out.push(Object.assign({ _i: i }, c));
   });
@@ -227,6 +233,9 @@ function visibleChoices(sc) {
     const way = { t: back[d] || ui('returnTo', { t: title }), go: d, _back: true };
     if (leave > -1) out.splice(leave, 0, way); else out.push(way);
   });
+  // Trade and travel open other screens: always at the bottom, trade first.
+  const rank = c => c.go === '@market' ? 1 : c.go === '@map' ? 2 : 0;
+  out.sort((a, b) => rank(a) - rank(b));
   return out;
 }
 // A choice marked day: true is closed at night (shops, offices, the abbey).
@@ -251,7 +260,7 @@ function choose(i) {
   const before = snapshot();
   if (c.once) S.flags[c.once] = true;
   S.mem = S.mem || {};
-  if (c._i != null && remembers(c)) S.mem[memKey(S.scene, c._i)] = 1;
+  if (c._i != null && remembers(c)) S.mem[memKey(S.scene, c, c._i)] = 1;
   S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
   if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
   if (c.time && S.world) passTime(S, c.time);

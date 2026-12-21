@@ -85,3 +85,37 @@ test('icons inside text sit on the line', () => {
   g.S.time.phase = 2; g.q('[data-nav=map]').click(); g.q('[data-sel="place:saltmere"]').click();
   assert.ok(g.q('.mapsheet .icoin'), 'night warning icon is an inline icon');
 });
+
+test('the compass quest shows in the journal, and an old save that hid the choice still sees it', () => {
+  const g = inWorld(); g.S.items.brass_compass = 1;
+  g.S.mem['w_ys_harbour#1'] = 1;                 // remembered by place, before choices were remembered by text
+  delete g.S.memV;
+  const r = g.reload(); r.w.Math.random = () => 0.99; r.S.pendingCity = false;
+  r.at('w_ysmund');
+  assert.equal(r.S.quests.q_compass, 'active');
+  r.q('[data-nav=quests]').click(); assert.match(r.q('main').textContent, /A Brother's Compass/);
+  r.q('[data-nav=story]').click(); r.pick('Go to the harbour');
+  assert.ok(r.has("Give Rurik his brother's compass"));
+  r.pick("Give Rurik his brother's compass");
+  assert.equal(r.S.quests.q_compass, 'done');
+});
+
+test('trade and travel stand at the bottom of the choices, trade first', () => {
+  const g = inWorld();
+  const c = g.choices();
+  assert.match(c[c.length - 2], /Trade at the harbour market/);
+  assert.match(c[c.length - 1], /Take the road/);
+});
+
+test('the Rimewild quest leads to Greyhold, where Chapter 2 will begin', () => {
+  const g = inWorld();
+  g.S.visited = { ysmund: 1, camp: 1, greyhold: 1, saltmere: 1, ruin: 1 };
+  g.q('[data-nav=quests]').click();
+  assert.match(g.q('main').textContent, /Foreman Brann in Greyhold has been asking for you/);
+  g.q('[data-nav=story]').click();
+  g.S.place = 'greyhold'; g.at('w_gh_mine'); g.pick('Ask Brann about the new seam');
+  assert.equal(g.S.flags.ch2_hook, true);
+  assert.match(g.q('#app').textContent, /Chapter 2, The Hollow Below, begins here/);
+  g.q('[data-nav=quests]').click();
+  assert.match(g.q('main').textContent, /still being written/);
+});

@@ -42,6 +42,7 @@
   const arrive = place => S => { if (S.pendingCity) { S.pendingCity = false; if (Math.random() < 0.6) { const e = H.drawEvent(S, 'city_' + place, window.WORLD.places[place].hub); if (e) return e; } } };
   const leave = { t: 'Take the road', go: '@map' };
   const outcome = S => S.flags.outcome || 'The True Light';
+  const exploredAll = S => ['camp', 'greyhold', 'saltmere', 'ruin'].every(p => (S.visited || {})[p]);
 
   const scenes = {
     w_travel: { art: 'scene_road_coast', title: 'On the Road', text: () => '', choices: [] },
@@ -77,8 +78,8 @@
       text: S => `<p>${S.flags.rurik_friend ? 'Rurik waves a frozen net at you. "Look who it is! Come here!"' : 'Rurik mends a net on an upturned barrel and nods at you.'}</p>`,
       choices: [
         { t: 'Ask Rurik about the light on the sea stack', show: S => active(S, 'q_ruin') && !S.known.ruin, txt: '"The Drowned Spire," he says at once. "North, a day along the cliffs. My grandfather said the Vael built it, same as our beacon. And that there was a fire on top once. Only go at low tide, in daylight. The sea takes the causeway at night." <b>The Drowned Spire is on your map.</b>', fx: S => { S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 2, go: 'w_ys_harbour' },
-        { t: "Give Rurik his brother's compass", show: S => has(S, 'brass_compass'), txt: 'Rurik turns the compass over in his big hands and does not say anything for a while. "He would have liked you," he says at last. "Keep your crowns. Next time you need a boat, you have one." <b>+1 Sunken Quay.</b>',
-          fx: S => { H.take(S, 'brass_compass'); S.flags.rurik_friend = true; S.rep.quay = (S.rep.quay || 0) + 1; }, xp: 2, go: 'w_ys_harbour' },
+        { t: "Give Rurik his brother's compass", show: S => has(S, 'brass_compass'), repeat: true, txt: 'Rurik turns the compass over in his big hands and does not say anything for a while. "He would have liked you," he says at last. "Keep your crowns. Next time you need a boat, you have one." <b>+1 Sunken Quay.</b>',
+          fx: S => { H.take(S, 'brass_compass'); H.quest(S, 'q_compass', 'done'); S.flags.rurik_friend = true; S.rep.quay = (S.rep.quay || 0) + 1; }, xp: 2, go: 'w_ys_harbour' },
         { t: 'Help haul the morning catch', day: true, time: 1, check: ['arms', 2], ok: { txt: 'Your arms ache, your boots are full of seawater, and Rurik pays you in coins and fish. <b>+6 crowns.</b>', fx: S => { S.gold += 6; }, go: 'w_ys_harbour' }, fail: { txt: 'You drop half a net of cod back into the sea. Rurik laughs so hard he has to sit down.', go: 'w_ys_harbour' } },
         { t: 'Back to the square', go: 'w_ysmund' }
       ] },
@@ -172,9 +173,14 @@
         { t: 'Ask Brann about the knocking', show: S => !q(S, 'q_mine'), txt: '"So you heard." He sighs. "Three knocks, every night, from a shaft that caved in forty years ago. My men won\'t go down. Will you?" <b>New task.</b> "Only at night. That\'s when it knocks."', fx: S => { H.quest(S, 'q_mine', 'active'); }, xp: 1, go: 'w_gh_mine' },
         { t: 'Go down the old shaft', show: S => active(S, 'q_mine') && !S.flags.mine_done, need: S => night(S), needTxt: 'Only at night', go: 'w_gh_deep' },
         { t: 'Wait at the mine until nightfall', show: S => active(S, 'q_mine') && !night(S), repeat: true, txt: 'You sit on an ore cart and watch the shifts change. When it is dark, Brann hands you a lantern.', fx: S => { S.time.phase = 3; }, go: 'w_gh_mine' },
+        { t: 'Ask Brann about the new seam', show: S => exploredAll(S) && !S.flags.ch2_hook, go: 'w_gh_seam' },
         { t: 'Tell Brann what you found', show: S => active(S, 'q_mine') && S.flags.mine_done, txt: 'Brann listens, then laughs until he coughs. "Old Ottar! Forty years down there, and still too stubborn to die." He pays you double. <b>+25 crowns.</b>', fx: S => { H.quest(S, 'q_mine', 'done'); S.gold += 25; }, xp: 5, go: 'w_gh_mine' },
         { t: 'Back to the street', go: 'w_greyhold' }
       ] },
+    w_gh_seam: { art: 'scene_greyhold_mine', title: 'The New Seam',
+      enter: S => { S.flags.ch2_hook = true; },
+      text: () => '<p>Brann wipes his hands on his apron and lowers his voice. "You have been all over the coast, so you will hear it soon enough. Three days ago the night shift broke into a new seam. Blue crystal, the same as that stone of yours in Ysmund."</p><p>He looks at the dark mouth of the mine. "Since then there is a sound down there. Not knocking. Breathing. The Guild wants to dig on. The old clan wants it sealed. And two of my lads did not come up this morning."</p><p class="ch2note"><b>Chapter 2, The Hollow Below, begins here.</b> It is still being written. Until then the Rimewild is yours: trade, explore, and finish what you started.</p>',
+      choices: [{ t: 'Back to the mine', go: 'w_gh_mine' }] },
     w_gh_deep: { art: 'scene_greyhold_mine', title: 'The Old Shaft',
       text: () => '<p>Your lantern lights rotten beams and fallen rock. Then you hear it: three knocks. And beneath them, the scrabbling of many legs.</p>',
       choices: [
@@ -379,6 +385,10 @@
       text: S => done(S, 'q_mine') ? 'The knocker was old Ottar, stubborn as stone.' : 'Something knocks in the old shaft every night. Foreman Brann wants to know what.',
       steps: [['Go down the old shaft at night', f('mine_done')], ['Tell Foreman Brann', S => done(S, 'q_mine')]],
       choices: [], reward: '25 crowns' },
+    q_compass: { title: "A Brother's Compass", type: 'Side quest', glyph: 'C', colour: '#7D8C97', where: 'Ysmund harbour',
+      text: S => done(S, 'q_compass') ? 'You gave Rurik his brother\'s compass. He has a boat for you, any time.' : 'You still carry the brass compass from the wreck of the Grey Tern. It belonged to Rurik\'s brother.',
+      steps: [['Give the compass to Rurik in Ysmund harbour', S => done(S, 'q_compass')]],
+      choices: [], reward: '+1 Sunken Quay · a friend with a boat' },
     q_letter: { title: 'A Letter for the Keeper', type: 'Side quest', glyph: 'L', colour: '#8C7BB8', where: 'Saltmere Abbey · Ysmund',
       text: S => done(S, 'q_letter') ? 'The sisters and the keeper know about the two fires now.' : 'Sister Ada asked you to bring a sealed letter to the beacon keeper in Ysmund.',
       steps: [['Bring the letter to the beacon keeper in Ysmund, at night', S => !has(S, 'sealed_letter')], ['Bring the reply back to Sister Ada', S => done(S, 'q_letter')]],
@@ -390,9 +400,9 @@
     hub: S => window.WORLD.places[S.place || 'ysmund'].hub,
     scenes, encounters, quests,
     main: { title: 'The Rimewild', type: 'Between the chapters', glyph: 'R', colour: '#5E9A9B', where: 'The Rimewild coast',
-      text: () => 'The beacon burns, and the roads are open. Explore the coast until the next chapter calls you.',
-      steps: [['Visit Hvitmark Camp', S => !!(S.visited || {}).camp], ['Visit Greyhold', S => !!(S.visited || {}).greyhold], ['Visit Saltmere', S => !!(S.visited || {}).saltmere], ['Find the Drowned Spire', S => !!(S.visited || {}).ruin]],
-      choices: [[f('two_fires'), 'Learned about the two fires', 'Lore for Chapter 2']], reward: 'Chapter 2: The Hollow Below' },
+      text: S => S.flags.ch2_hook ? 'Something breathes in the new seam at Greyhold. Chapter 2 begins there. It is still being written; until then the Rimewild is yours.' : exploredAll(S) ? 'You know the coast now. Foreman Brann in Greyhold has been asking for you: something has turned up in the mine.' : 'The beacon burns, and the roads are open. Explore the coast until the next chapter calls you.',
+      steps: [['Visit Hvitmark Camp', S => !!(S.visited || {}).camp], ['Visit Greyhold', S => !!(S.visited || {}).greyhold], ['Visit Saltmere', S => !!(S.visited || {}).saltmere], ['Find the Drowned Spire', S => !!(S.visited || {}).ruin], ['Ask Foreman Brann in Greyhold about the new seam', f('ch2_hook')]],
+      choices: [[f('two_fires'), 'Learned about the two fires', 'Lore for Chapter 2']], reward: 'Chapter 2: The Hollow Below · still being written' },
     clues: ['spire_runes', 'two_fires', 'saw_charts'],
     echoes: [],
     init: S => { S.decks = S.decks || {}; for (const k in decks) S.decks[k] = shuffle(decks[k].slice()); S.visited = { ysmund: 1 }; }
@@ -400,5 +410,5 @@
   // Mark places as visited when you arrive.
   // Only a loaded cart can lose a crate.
   scenes.wv_rd_axle.req = S => H.cargo(S) > 0;
-  for (const id in window.WORLD.places) { const h = scenes[window.WORLD.places[id].hub]; const r = h.redirect; h.enter = S => { S.visited = S.visited || {}; S.visited[id] = 1; }; h.redirect = r; }
+  for (const id in window.WORLD.places) { const h = scenes[window.WORLD.places[id].hub]; const r = h.redirect; h.enter = S => { S.visited = S.visited || {}; S.visited[id] = 1; if (has(S, 'brass_compass') && !done(S, 'q_compass')) H.quest(S, 'q_compass', 'active'); }; h.redirect = r; }
 })();

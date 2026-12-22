@@ -91,11 +91,17 @@ test('the Guild gets rich, unless the Silence already hates you: then the Hollow
   assert.match(text(g2), /The Silence has found a door/);
 });
 
-test('taking the light yourself ends the story', () => {
+test('taking the light yourself does not end the game: you play on, cursed', () => {
   const g = atSeam(); g.S.quests.q_hollow = 'active'; g.at('c2_heart');
   g.pick('take its light');
-  assert.equal(g.S.flags.outcome2, 'The Cold Heart');
-  assert.match(text(g), /thief/);
+  assert.equal(g.S.flags.outcome2, 'The Cold Heart'); assert.equal(g.S.flags.outcome, 'The True Light', 'chapter 1 still ended as it did');
+  assert.match(text(g), /thief/); assert.equal(g.q('#toworld'), null);
+  g.w.H.addCondition(g.S, 'frostbitten'); assert.ok(!g.S.conditions.frostbitten, 'the cold cannot touch you');
+  g.pick('Walk out into the snow'); assert.match(text(g), /so is the mist/);
+  g.pick('Out into Greyhold'); assert.equal(g.q('h1').textContent, 'Greyhold');
+  g.w.Math.random = () => 0.5;
+  g.S.time.phase = 0; g.q('[data-nav=map]').click(); g.q('[data-sel="place:ysmund"]').click(); g.q('#mapgo').click(); g.settle();
+  assert.match(g.S.scene, /^wv_nt_/, 'the night finds you on the road, even by day');
 });
 
 test('a crew member can hold the bridge, with a warning first, and does not come back', () => {
@@ -136,7 +142,8 @@ test('random walks through chapter 2 always reach an ending, without errors', ()
       if (!btns.length) { g.settle(); if (!g.all('#app .choice:not([disabled])').length) break; continue; }
       btns[Math.floor(rnd() * btns.length)].click(); g.settle();
     }
-    if (ko) continue;            // knocked out on the way: you wake up in town, the quest waits
+    if (ko) continue;
+    assert.ok(g.S.flags.ch2_done || g.S.scene !== 'end', 'no ending stops the game');            // knocked out on the way: you wake up in town, the quest waits
     assert.ok(g.S.flags.outcome2, `run ${run} ended at ${g.S.scene}`);
     endings[g.S.flags.outcome2] = (endings[g.S.flags.outcome2] || 0) + 1;
     assert.deepEqual(g.errors, []);

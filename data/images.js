@@ -72,6 +72,7 @@ window.PICTURE_TEXT = {
   ending_blue_rush: 'Watercolour: wagons loaded with blue crystal leaving a busy mining town',
   ending_hollow_wakes: 'Watercolour: white mist pouring out of a mine over a mountain town at night',
   ending_cold_heart: 'Watercolour: a lone figure walking out of a mine, mist following at their heels',
+  scene_skerry_point: 'Watercolour scene: a ruined signal tower on black rocks in the sea, a lamp of black glass at the top',
   scene_saltmere: 'Watercolour scene: the southern harbour of Saltmere at golden hour',
   scene_drowned_spire: 'Watercolour scene: a half-sunken stone tower on a sea stack',
   scene_road_coast: 'Watercolour scene: a snowy coastal road at dawn',

@@ -262,7 +262,7 @@
         { t: S => `Wait in town until the search party is back (day ${Math.min(...H.awayFrom(S, S.place).map(m => m.away.back))})`, show: S => H.awayFrom(S, S.place).length > 0, repeat: true,
           txt: 'You rest, mend your gear and watch the road.', fx: S => { H.waitForParty(S, S.place); }, go: S => window.WORLD.places[S.place].hub },
         { t: 'Back', go: S => window.WORLD.places[S.place].hub }]) },
-    w_exped_site: { art: hubArt, title: 'Planning the Search',
+    w_exped_site: { art: S => (window.IMAGES || {})['scene_' + S.exSite] ? 'scene_' + S.exSite : hubArt(S), title: 'Planning the Search',
       text: S => { const X = window.EXPED, site = X.sites[S.exSite];
         return `<p><b>${H.siteName(S.exSite)}.</b> ${H.siteDesc(S.exSite)}</p><p>The search takes ${site.days} ${site.days === 1 ? 'day' : 'days'} there and back. It needs ${({ survival: 'Survival', arms: 'Arms', lore: 'Lore' })[site.skill] || site.skill}. A ${site.roles.map(r => H.roleName(r).toLowerCase()).join(' or ')} helps, and so does every extra pair of hands. While they are gone, they do not help you on the road.</p>`; },
       choices: [0, 1, 2].map(i => partyChoice(S => { const p = H.present(S)[i]; return p ? [p] : []; }))

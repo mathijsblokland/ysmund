@@ -218,3 +218,14 @@ test('a picture is still recognised when the host rewrites its src after it is o
   g.q('[data-shop="sell:fish_stew"]').click();
   assert.ok(g.q('#sceneart img') === art, 'the same picture element');
 });
+
+test('a faction shows under Reputation once you have been to its home; the place you are in has a pin, not a star', () => {
+  const g = inWorld(); g.S.rep.merchants = 0; g.S.met = {}; delete g.S.visited.saltmere;
+  g.q('[data-nav=quests]').click(); g.q('[data-qtab=rep]').click();
+  assert.ok(!/The Saltmere Merchants/.test(g.q('.main').textContent));
+  g.S.visited.saltmere = 1; g.q('[data-qtab=quests]').click(); g.q('[data-qtab=rep]').click();
+  assert.match(g.q('.main').textContent, /The Saltmere Merchants/);
+  openMap(g);
+  assert.ok(g.q('[data-sel="place:ysmund"] .mherepin'), 'a pin where you are');
+  assert.ok(!/★/.test(g.q('.mpins').textContent), 'no star');
+});

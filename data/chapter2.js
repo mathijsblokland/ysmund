@@ -20,6 +20,9 @@
   const remark = S => [here(S, 'rurik') ? ' Rurik grips his axe. "I don\'t like a place that breathes."' : '', here(S, 'lies') ? ' Lies is already working out what a crate of that blue would fetch in Saltmere, and hating herself for it.' : '', here(S, 'aslak') ? ' Aslak has gone very quiet. "My grandmother sang about this," he whispers. "I thought it was a story."' : ''].join('');
   const toGreyhold = { t: 'Climb back up to Greyhold', go: 'w_greyhold' };
 
+  // The last mission of the newest chapter is never quite done while the next chapter is still being written:
+  // the Hollow ends, you roam the Rimewild again, and the last step (Brann's hint about what comes next) stays open.
+  const closeHollow = S => { if (H.written(3)) H.quest(S, 'q_hollow', 'done'); };
   const scenes = {
     c2_brief: { art: 'scene_greyhold_mine', title: 'Two Sides',
       enter: S => { if (!(S.quests || {}).q_hollow) H.quest(S, 'q_hollow', 'active'); },
@@ -117,17 +120,17 @@
       ] },
 
     c2_end_light: { art: 'ending_light_returned', title: 'The Light Returned',
-      enter: S => { if (S.flags.outcome2) return; S.flags.outcome2 = 'The Light Returned'; H.quest(S, 'q_hollow', 'done'); S.gold += 40; S.rep.guild = (S.rep.guild || 0) - 1; S.rep.rimeborn = (S.rep.rimeborn || 0) + 1; addClan(S, 2); H.addXp(S, 10); },
+      enter: S => { if (S.flags.outcome2) return; S.flags.outcome2 = 'The Light Returned'; closeHollow(S); S.gold += 40; S.rep.guild = (S.rep.guild || 0) - 1; S.rep.rimeborn = (S.rep.rimeborn || 0) + 1; addClan(S, 2); H.addXp(S, 10); },
       text: S => `<p>You put your hand on the crystal and say it: <i>take it back</i>. The light pours out of the stone like a tide going home, up through the rock, up through the mine, out into the sky over Greyhold. For one moment the whole mountain glows.</p><p>Then the Heartstone is only glass. The breathing stops. Far out over the Frostsea, a white mist that has hung there for a hundred years thins, and parts, and for the first time anyone remembers, the sailors of Ysmund see stars on the northern horizon.</p><p>${S.flags.pell_saved ? 'Pell walks out of the mine holding Brann\'s hand.' : S.flags.doran_left ? 'They never find Pell. Doran, left alone in the gallery, does not come up either. It is the price nobody will mention to you.' : 'Doran tells everyone who will listen. Pell is not found.'} The Guild has nothing left to dig. Orsa will not forgive you soon. Hesk, they say, laughed for the first time in years. <b>+40 crowns, +2 trust with the clan, +1 Rimeborn, −1 Greyhold Guild.</b></p>`,
       choices: [{ t: 'Climb back up into the light', go: 'c2_after' }] },
 
     c2_end_sealed: { art: 'ending_sealed_deep', title: 'The Sealed Deep',
-      enter: S => { if (S.flags.outcome2) return; S.flags.outcome2 = 'The Sealed Deep'; H.quest(S, 'q_hollow', 'done'); S.gold += 30; S.rep.guild = (S.rep.guild || 0) - 2; addClan(S, 2); H.addXp(S, 8); },
+      enter: S => { if (S.flags.outcome2) return; S.flags.outcome2 = 'The Sealed Deep'; closeHollow(S); S.gold += 30; S.rep.guild = (S.rep.guild || 0) - 2; addClan(S, 2); H.addXp(S, 8); },
       text: S => `<p>${clan(S) >= 2 ? 'Hesk taught you the words.' : 'The Rimeborn rune-song comes back to you, the one Siv\'s people sang at the fire.'} You sing them into the stone, and the Vael carvings on the walls wake one by one, blue, then white. The crystal goes still. The breathing slows, and slows, and stops.</p><p>The clan brings down rock and mortar and closes the gallery for good. ${S.flags.pell_saved ? 'Pell is home.' : S.flags.doran_left ? 'Doran is not found in time.' : 'Pell is not found.'} Greyhold is safe, and poorer. The light is still down there, still waiting. Some day, someone will open the jar again. <b>+30 crowns, +2 trust with the clan, −2 Greyhold Guild.</b></p>`,
       choices: [{ t: 'Climb back up', go: 'c2_after' }] },
 
     c2_end_rush: { art: S => S.flags.outcome2 === 'The Hollow Wakes' ? 'ending_hollow_wakes' : 'ending_blue_rush', title: 'The Blue Rush',
-      enter: S => { if (S.flags.outcome2) return; const wakes = outcome(S) === 'A Bitter Flame' && !S.flags.pell_saved; S.flags.outcome2 = wakes ? 'The Hollow Wakes' : 'The Blue Rush'; H.quest(S, 'q_hollow', 'done'); S.gold += wakes ? 20 : 80; S.rep.guild = (S.rep.guild || 0) + 2; addClan(S, -3); S.flags.silence_stirs = true; H.addXp(S, 8); },
+      enter: S => { if (S.flags.outcome2) return; const wakes = outcome(S) === 'A Bitter Flame' && !S.flags.pell_saved; S.flags.outcome2 = wakes ? 'The Hollow Wakes' : 'The Blue Rush'; closeHollow(S); S.gold += wakes ? 20 : 80; S.rep.guild = (S.rep.guild || 0) + 2; addClan(S, -3); S.flags.silence_stirs = true; H.addXp(S, 8); },
       text: S => S.flags.outcome2 === 'The Hollow Wakes'
         ? '<p>The Guild comes down with picks and carts. The first blow on the Heartstone rings like a bell, and the light inside it <i>wakes</i>. The breath of the Hollow becomes a wind. The miners run. Mist comes up out of the mine, thick and white, and settles over Greyhold like snow that will not melt.</p><p>The town is not lost. Not yet. But every night now, the lamps burn lower, and people talk less. The Silence has found a door, and someone left it open. <b>+20 crowns, +2 Greyhold Guild, −3 trust with the clan.</b></p>'
         : `<p>The Guild comes down with picks and carts, and Greyhold gets rich. Blue crystal goes south by the wagonload. Orsa buys a new ring for every finger. ${S.flags.pell_saved ? 'Pell is home, at least.' : 'Pell is never found.'}</p><p>But the miners say the crystal is warm when it comes out of the rock, and cold by the time it reaches the cart. And out on the Frostsea, the fishermen of Ysmund say the mist is a little closer every week. <b>+80 crowns, +2 Greyhold Guild, −3 trust with the clan.</b></p>`,
@@ -135,11 +138,12 @@
 
     // The one ending of this chapter that ends the game, as The Frost Lord does in chapter 1.
     c2_end_cold: { art: 'ending_cold_heart', title: 'Ending: The Cold Heart', end: true, chapterNo: 2, chapterTitle: 'The Hollow Below',
-      enter: S => { S.flags.outcome2 = 'The Cold Heart'; S.flags.outcome = 'The Cold Heart'; H.quest(S, 'q_hollow', 'done'); },
+      next: S => H.written(3) ? null : 'c2_after',   // until chapter 3 exists, even this ending leaves you your hero
+      enter: S => { S.flags.outcome1 = S.flags.outcome1 || S.flags.outcome; S.flags.outcome2 = 'The Cold Heart'; S.flags.outcome = 'The Cold Heart'; closeHollow(S); },
       text: S => `<p>The light comes into you like winter into a lake. You feel the breath of the Hollow become your breath. The voice in the cave says one more word, very softly: <i>thief</i>.</p><p>You walk out of the mine and the mist walks with you. In Greyhold they lower their eyes. In Ysmund the beacon flickers when you pass. ${H.esc(S.name)} has the light of the Silence now, and the Silence will never stop coming for it.</p>` },
 
     c2_after: { art: 'scene_greyhold_mine', title: 'Back in the Light',
-      enter: S => { S.flags.ch2_done = true; H.snapChapter(S, 2, 'The Hollow Below', S.flags.outcome2, { 'The Light Returned': 4, 'The Sealed Deep': 3, 'The Blue Rush': 2, 'The Hollow Wakes': 1 }[S.flags.outcome2] || 2); },
+      enter: S => { S.flags.ch2_done = true; if (S.flags.outcome1) S.flags.outcome = S.flags.outcome1; H.snapChapter(S, 2, 'The Hollow Below', S.flags.outcome2, { 'The Light Returned': 4, 'The Sealed Deep': 3, 'The Blue Rush': 2, 'The Hollow Wakes': 1 }[S.flags.outcome2] || 2); },
       text: S => `<p>Greyhold is loud with the news. ${S.flags.c2_fell ? `In the inn, somebody raises a mug to ${S.flags.c2_fell}, and the whole room stands up.` : 'In the inn, everybody wants to buy you a drink.'} Brann shakes your hand for a long time.</p><p class="ch2note"><b>Chapter 2, The Hollow Below, is done.</b> The Rimewild is yours again. Chapter 3 is still being written.</p>`,
       choices: [{ t: 'Out into Greyhold', go: 'w_greyhold' }] }
   };
@@ -163,6 +167,9 @@
     { t: 'Ask Brann about the new seam', show: S => !(S.quests || {}).q_hollow && !unseen(S).length, badge: '@chapter', go: 'w_gh_seam' },
     { t: 'Ask Brann about the new seam', show: S => !(S.quests || {}).q_hollow && unseen(S).length > 0, repeat: true,
       txt: S => `Brann glances at the dark mouth of the mine and shakes his head. "Not yet. Something has turned up down there, but I need someone who knows this coast. Go and see ${list(unseen(S))} first, then come back to me."` });
+  mine.splice(mine.length - 1, 0, { t: 'Ask Brann what comes next', show: S => !!S.flags.outcome2, repeat: true,
+    txt: S => `Brann looks south, towards the coast. "That buyer of Orsa's paid in old Vael silver, and he came up from Saltmere. And the fishermen talk of a false light on Skerry Point again." He spits. "Whatever is moving, it is not down there any more." <i>Chapter 3 is still being written. Until then, the Rimewild is yours.</i>`,
+    fx: S => { S.flags.c2_next = true; } });
   C.main.steps[C.main.steps.length - 1] = ['Promise Foreman Brann in Greyhold to look into the new seam', S => !!(S.quests || {}).q_hollow];
   seam.choices[0].badge = '@chapter';
 
@@ -176,7 +183,7 @@
 
   C.quests.q_hollow = { title: 'The Hollow Below', type: 'Main quest · Chapter 2', glyph: 'II', colour: '#3F6E8C', where: 'Greyhold · the new seam',
     text: S => S.flags.outcome2 ? `It ended as ${S.flags.outcome2}.` : 'A new seam of blue crystal under Greyhold, a sound like breathing, and two miners who did not come up: Doran and Pell. The Guild wants to dig. The old clan wants it sealed.',
-    steps: [['Hear out the Guild and the clan, in Brann\'s office', S => !!S.flags.c2_side], ['Go down into the Hollow', f('c2_down')], ['Find the missing miners', f('c2_doran')], ['Reach the heart of the Hollow', f('c2_heart')], ['Decide what happens to the Heartstone', S => !!S.flags.outcome2]],
+    steps: [['Hear out the Guild and the clan, in Brann\'s office', S => !!S.flags.c2_side], ['Go down into the Hollow', f('c2_down')], ['Find the missing miners', f('c2_doran')], ['Reach the heart of the Hollow', f('c2_heart')], ['Decide what happens to the Heartstone', S => !!S.flags.outcome2], ['Ask Brann in Greyhold what comes next', S => H.written(3) && !!S.flags.c2_next]],
     choices: [[f('c2_lamp'), "The Keeper's Lantern showed the way", 'A Vael light'], [f('doran_up'), 'Brought Doran out alive', 'Brann owes you'], [f('pell_saved'), 'Woke Pell with a light', 'He went home'], [f('c2_fell'), 'Someone held the bridge', 'Not forgotten']],
     reward: 'Crowns, and how Greyhold remembers you' };
   C.clues.push('c2_lore', 'c2_buyer', 'false_light', 'shaft_clue');

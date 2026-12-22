@@ -24,7 +24,8 @@
       bog_herb: { icon: 'leaf', img: 'mat_bog_herb' },
       whale_oil: { icon: 'lantern', img: 'mat_whale_oil' },
       wine: { icon: 'flask', img: 'mat_wine' },
-      spices: { icon: 'leaf', img: 'mat_spices' }
+      spices: { icon: 'leaf', img: 'mat_spices' },
+      sea_glass: { icon: 'gem', img: 'mat_sea_glass', rare: true }
     },
 
     // Gathering on purpose in a place: one choice per place in data/world.js uses these.
@@ -33,13 +34,13 @@
       ysmund: { skill: 'survival', common: ['cod', 'cod', 'kelp', 'salt'], rare: ['pearl'] },
       camp: { skill: 'survival', common: ['hide', 'whale_fat', 'snowberries', 'snowberries'], rare: ['frost_crystal'] },
       greyhold: { skill: 'arms', common: ['iron_ore', 'iron_ore', 'coal', 'coal'], rare: ['silver'] },
-      saltmere: { skill: 'survival', common: ['salt', 'salt', 'bog_herb', 'kelp'], rare: ['pearl'] }
+      saltmere: { skill: 'survival', common: ['salt', 'salt', 'bog_herb', 'kelp'], rare: ['pearl', 'sea_glass'] }
     },
     // Found along the road while travelling. Survival decides how much.
     roads: {
       snow: ['snowberries', 'hide', 'frostcap', 'pine_resin'],
       pass: ['coal', 'pine_resin', 'frostcap', 'iron_ore'],
-      coast: ['kelp', 'salt', 'cod', 'bog_herb'],
+      coast: ['kelp', 'salt', 'cod', 'bog_herb', 'sea_glass'],
       ruin: ['kelp', 'salt']
     },
     // Loose supplies sold at markets (per piece), next to the crates.
@@ -95,6 +96,11 @@
       fur_bundle: { craft: 'leatherwork', needs: { hide: 3 }, crate: 'furs', n: 1, dc: 2, how: 'The fur dealer on Saltmere market packs crates for the ships going south. Lend a hand.' },
       fur_cloak: { craft: 'leatherwork', level: 3, needs: { hide: 2, pine_resin: 1, whale_fat: 1 }, makes: 'fur_cloak', n: 1, dc: 4, how: 'Elder Siv\'s people wear them on the long hunts. Become a true friend of the clans and ask her.' },
       tide_amulet: { craft: 'runecraft', level: 2, needs: { pearl: 1, silver: 1 }, makes: 'tide_amulet', n: 1, dc: 4, how: 'Sister Ada has seen one in the abbey\'s oldest book. Or try it at a runestone: the sea and a metal that holds a rune.' },
+      // Chapter 3: the coast between Ysmund and Saltmere.
+      spiced_chowder: { craft: 'cooking', needs: { cod: 1, kelp: 1, spices: 1 }, makes: 'spiced_chowder', n: 2, dc: 3, how: 'The cook of the Striped Sail in Saltmere makes it for sailors who come in half-dead. Ask her.' },
+      signal_flare: { craft: 'alchemy', needs: { whale_oil: 1, spices: 1 }, makes: 'signal_flare', n: 2, dc: 3, how: 'The Watch makes them. Commander Hedda shows you, if you are working for her.' },
+      oilskin_coat: { craft: 'leatherwork', level: 2, needs: { hide: 2, whale_oil: 1 }, makes: 'oilskin_coat', n: 1, dc: 3, how: 'The old wreckers of Skerry Point wore them on the flats. Someone in Saltmere still remembers.' },
+      clear_lens: { craft: 'runecraft', level: 2, needs: { sea_glass: 2, silver: 1 }, makes: 'clear_lens', n: 1, dc: 4, how: 'Sister Ada at Saltmere Abbey polishes sea glass into lenses for the star-charts. Bring her sea glass.' },
     },
     // Hints when an experiment comes close: the recipe shares an ingredient with what you tried.
     hints: {
@@ -117,7 +123,11 @@
       silver_blade: 'Good iron and a good fire, and a metal the dark does not like.',
       fur_bundle: 'Only hides. More of them.',
       fur_cloak: 'Hide, made supple, and sealed against the wet.',
-      tide_amulet: 'The sea\'s own gem, set in a metal that holds a rune.'
+      tide_amulet: 'The sea\'s own gem, set in a metal that holds a rune.',
+      spiced_chowder: 'Fish and something green from the sea, and a warmth from the south.',
+      signal_flare: 'Oil that burns, and a powder that burns red.',
+      oilskin_coat: 'Two hides, made to shine with something from a lamp.',
+      clear_lens: 'Glass from the sea, more than one piece, and a metal that holds a rune.'
     },
     // What you know from the start, by class and background.
     start: { alchemist: ['healing_draught', 'firepot'], thief: ['lockpicks'], hunter: ['hunters_snare'], ranger: ['hunters_snare'] },
@@ -135,13 +145,14 @@
     // lowers what it pays there by `drop`; it recovers by `recover` each day.
     sell: {
       value: { fish_stew: 5, smoked_whale: 7, mulled_wine: 7, miners_pie: 8, healing_draught: 9, antidote: 9, firepot: 11, smokebomb: 9,
-        frost_salve: 9, lockpicks: 9, iron_spikes: 11, hunters_snare: 7, frostward_charm: 30, rune_of_light: 26, fur_cloak: 30, silver_blade: 42, tide_amulet: 36 },
+        frost_salve: 9, lockpicks: 9, iron_spikes: 11, hunters_snare: 7, frostward_charm: 30, rune_of_light: 26, fur_cloak: 30, silver_blade: 42, tide_amulet: 36,
+        spiced_chowder: 6, signal_flare: 8, oilskin_coat: 24, clear_lens: 32 },
       share: 0.6, liked: 1.5, drop: 0.12, recover: 0.04, floor: 0.4,
       likes: {
-        ysmund: ['fish_stew', 'iron_spikes', 'rune_of_light', 'silver_blade'],
-        camp: ['mulled_wine', 'healing_draught', 'frost_salve', 'iron_spikes'],
+        ysmund: ['fish_stew', 'iron_spikes', 'rune_of_light', 'silver_blade', 'oilskin_coat'],
+        camp: ['mulled_wine', 'healing_draught', 'frost_salve', 'iron_spikes', 'spiced_chowder'],
         greyhold: ['miners_pie', 'smoked_whale', 'firepot', 'fur_cloak', 'frostward_charm'],
-        saltmere: ['smoked_whale', 'fur_cloak', 'tide_amulet', 'lockpicks', 'frostward_charm']
+        saltmere: ['smoked_whale', 'fur_cloak', 'tide_amulet', 'lockpicks', 'frostward_charm', 'clear_lens']
       }
     }
   };

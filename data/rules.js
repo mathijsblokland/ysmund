@@ -192,6 +192,11 @@ window.RULES = {
     silver_blade: { kind: 'gear', slot: 'main', weaponDmg: 2, silenceDmg: 2 },
     fur_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { survival: 1 } },
     tide_amulet: { kind: 'gear', slot: 'neck', skills: { persuasion: 1, lore: 1 } },
+    // chapter 3: recipes of the coast
+    spiced_chowder: { kind: 'use', food: true, heal: 5, cures: 'exhausted', cond: 'well_fed', days: 2 },
+    signal_flare: { kind: 'use', dmg: 1, stun: true, aoe: true },
+    oilskin_coat: { kind: 'gear', slot: 'body', armour: 0, skills: { survival: 1, stealth: 1 } },
+    clear_lens: { kind: 'gear', slot: 'neck', skills: { lore: 1, arcana: 1 } },
     sword: { kind: 'gear', slot: 'main', weaponDmg: 1 },
     axe: { kind: 'gear', slot: 'main', weaponDmg: 2 },
     spear: { kind: 'gear', slot: 'main', weaponDmg: 1 },
@@ -214,7 +219,7 @@ window.RULES = {
 
   // How strong enemies are (see threat() in the engine). A fight's level is the place's level or your own
   // strength, whichever is higher. Per level above 1: +hp%, and +1 damage / difficulty every few levels.
-  scale: { hp: 0.15, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, startGear: 2, chapter2: 4,
+  scale: { hp: 0.15, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, startGear: 2, chapter2: 4, chapter3: 6,
     places: { ysmund: 1, camp: 2, saltmere: 2, greyhold: 3, ruin: 3 } },
 
   enemies: {
@@ -229,14 +234,17 @@ window.RULES = {
     pale_silence:{ type: 'silence', hp: 30, dmg: 4, dc: 3, boss: true, hit: 'frostbitten', phase: { at: 0.5, heal: 5, dmg: 1 } },
     ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
     deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' },
-    hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' }
+    hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' },
+    // chapter 3: House Corvane's men on Skerry Point, and the keeper of the black lamp
+    lampwarden:  { type: 'human', hp: 6, dmg: 2, dc: 3 },
+    lamplighter: { type: 'human', hp: 20, dmg: 3, dc: 3, boss: true, phase: { at: 0.5, heal: 4, dmg: 1 } }
   },
 
   // Variants: enemies of the same kind are not all alike. Each ordinary enemy has a chance to be a variant
   // of its type (never a boss or a named enemy); two of the same kind in one fight are never the same variant.
   // hp: part of its health added or taken (0.3 = +30%), dmg and dc: added. Bosses and named enemies: unique.
   variantChance: 0.5,
-  unique: ['jorik', 'pale_silence'],
+  unique: ['jorik', 'pale_silence', 'lamplighter'],
   variants: {
     beast:   { young: { hp: -0.3, dmg: -1 }, scarred: { hp: 0.3 }, savage: { dmg: 1 }, alpha: { hp: 0.2, dmg: 1, dc: 1, rare: true } },
     human:   { green: { hp: -0.3, dc: -1 }, veteran: { hp: 0.3, dc: 1 }, brutal: { dmg: 1 } },

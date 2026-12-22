@@ -12,6 +12,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/intro-en.js`: the story intro shown before you create your hero.
 - `data/chapter1*.js`: chapter 1 (acts I–III, side quests, scenarios, events). `chapter1-journal.js` holds the quest steps, rewards and "your choices shaped this" for the Quest Journal.
 - `data/world.js`: the Rimewild, the open world after chapter 1: places, roads, day and night, place quests and events.
+- `data/mapterrain.js` and `js/mapart.js`: the map of the Rimewild, drawn by code instead of one big picture: coast, land, ice, names, little drawings and fog. Change the land in `data/mapterrain.js`; each place gets a small round picture (`place_<id>`) above its pin.
 - `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.
 - `data/crafting.js`: gathering, cooking and crafting: materials, where you find them, stations, recipes and how you learn them.
 - `data/caravan.js`: carts, crew roles, wages and moods, named crew with their life mottos, and people for hire at the inns.

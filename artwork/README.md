@@ -77,6 +77,7 @@ De naam van de PNG in de productielijst blijft gelijk. De engine gebruikt voor s
 | In de game | De spelversie en de koppeling zitten in dezelfde branch en zijn getest. Op `develop` geldt dit na de merge. |
 | Te herzien | Een bestaande illustratie moet opnieuw worden gemaakt of aangepast. |
 | Ter beoordeling | Er is een nieuwe versie om te beoordelen. De spelversie blijft actief. |
+| Vervallen | De game gebruikt dit beeld niet meer. De opdracht blijft in de lijst staan, zodat de nummers kloppen. Maak hem niet meer. |
 
 ### Een nieuwe versie vergelijken
 

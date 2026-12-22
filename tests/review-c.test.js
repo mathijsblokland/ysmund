@@ -169,3 +169,27 @@ test('a fight on the road counts for "Never back down"; a fight in town does not
   assert.equal(g.S.fight, null);
   assert.equal(g.S.crew[0].prog.roadWins, 1);
 });
+
+test('a battle report after a won fight, then the story goes on', () => {
+  const g = inWorld(100); g.S.time.phase = 3; g.at('wv_nt_hollowed'); g.pick('Fight');
+  g.S.fight.enemies.forEach(e => { e.hp = 1; }); g.S.skills.arms = 6;
+  const through = () => { for (let k = 0; k < 6; k++) { const b = g.q('#flipcard:not(.done)') && !g.q('#ckgo') ? g.q('#flipcard') : g.q('#ckgo') || g.q('#cont'); if (!b) break; b.click(); } };
+  for (let i = 0; i < 10 && g.S.fight; i++) { g.nextCards('+2'); const a = g.q('#app [data-f]'); if (!a) break; a.click(); through(); }
+  const t = g.q('#app').textContent.replace(/\s+/g, ' ');
+  assert.match(t, /Battle report/); assert.match(t, /Victory/); assert.match(t, /\+3\s*XP/); assert.match(t, /Defeated/);
+  assert.ok(g.S.report);
+  const r = g.reload(); assert.equal(r.S.report, null, 'the report was clicked through on reload (settle)');
+  g.q('#repgo').click(); g.settle(); assert.equal(g.S.report, null);
+});
+
+test('what is new: once after an update, for players who already have a journal', () => {
+  const first = inWorld();
+  const save = JSON.parse(JSON.stringify(first.S));
+  const { game } = require('./game');
+  const g = game({ 0: save }, { news: 'phase-c' });
+  assert.match(g.q('#app').textContent, /What is new/); assert.match(g.q('#app').textContent, /After the demo/);
+  assert.doesNotMatch(g.q('#app').textContent, /Caravan, crew and Chapter 2/, 'only what came after the last one seen');
+  g.q('#newsgo').click(); assert.ok(g.q('[data-load="0"]'));
+  assert.equal(g.w.localStorage.getItem('ysmund_news'), g.w.NEWS[0].v);
+  const fresh = game({}, { news: null }); assert.equal(fresh.q('#newsgo'), null, 'a new player starts at the title');
+});

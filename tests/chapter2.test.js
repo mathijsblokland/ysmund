@@ -126,7 +126,7 @@ test('random walks through chapter 2 always reach an ending, without errors', ()
   const endings = {};
   for (let run = 0; run < 25; run++) {
     let seed = run + 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-    const g = atSeam(S => { if (run % 3 === 0) S.items.keepers_lantern = 1; if (run % 4 === 0) S.flags.ysa_hint = true; if (run % 5 === 0) S.flags.outcome = 'A Bitter Flame'; S.rep.rimeborn = run % 2 ? 2 : 0; });
+    const g = atSeam(S => { if (run % 3 === 0) S.items.keepers_lantern = 1; if (run % 4 === 0) S.flags.ysa_hint = true; if (run % 5 === 0) S.flags.outcome = 'A Bitter Flame'; S.rep.rimeborn = run % 2 ? 2 : 0; S.level = 6; S.baseHp = 45; S.hp = 45; ['arms', 'survival', 'stealth', 'persuasion', 'lore'].forEach(k => { S.skills[k] = Math.max(S.skills[k] || 0, 5); }); });   // a hero ready for chapter 2
     g.w.Math.random = rnd;
     if (run % 2) g.w.H.joinNamed(g.S, 'rurik');
     g.pick('Ask Brann about the new seam'); g.pick('Promise Brann');
@@ -161,4 +161,32 @@ test('a firepot shows which stones of the bridge still hold', () => {
   const g = atSeam(S => { S.items.firepot = 1; S.items.iron_spikes = 1; }); g.S.quests.q_hollow = 'active'; g.at('c2_vault');
   assert.ok(!g.choices().some(c => /iron spikes/.test(c)), 'iron spikes are for the Spire causeway');
   g.pick('Throw a firepot'); assert.equal(g.q('h1').textContent, 'The Heartstone'); assert.ok(!g.S.items.firepot);
+});
+
+test('the start of chapter 2 stands first, in its own colour', () => {
+  const g = atSeam();
+  assert.match(g.choices()[0], /Ask Brann about the new seam/);
+  assert.ok(g.all('#app .choice')[0].classList.contains('start'));
+  g.pick('Ask Brann about the new seam');
+  assert.match(g.choices()[0], /Promise Brann/);
+  assert.ok(g.all('#app .choice')[0].classList.contains('start'));
+});
+
+test('Brann sends you away until you know the coast, and the step stays open', () => {
+  const g = atSeam(S => { S.visited = { ysmund: 1, greyhold: 1, camp: 1 }; });
+  g.all('#app .choice').find(b => /new seam/.test(b.textContent)).click();
+  assert.match(text(g), /Go and see Saltmere and the Drowned Spire first/);
+  assert.ok(!g.S.flags.ch2_hook);
+  g.settle(); g.at('w_gh_mine');
+  assert.ok(g.has('Ask Brann about the new seam'), 'you can ask him again');
+  assert.equal(g.q('#app .choice.start'), null);
+  g.S.visited.saltmere = 1; g.S.visited.ruin = 1; g.at('w_gh_mine');
+  assert.ok(g.all('#app .choice')[0].classList.contains('start'));
+});
+
+test('an old save that heard about the seam can still start chapter 2', () => {
+  const g = atSeam(S => { S.flags.ch2_hook = true; });
+  assert.ok(g.has('Ask Brann about the new seam'));
+  g.pick('Ask Brann about the new seam'); g.pick('Promise Brann');
+  assert.equal(g.S.quests.q_hollow, 'active');
 });

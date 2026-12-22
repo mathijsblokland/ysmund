@@ -1,0 +1,38 @@
+// What's new: shown once after an update, to players who already have a journal, before the title screen.
+// Newest first. Give every release a new v; players see the entries since the last one they saw.
+window.NEWS = [
+  { v: 'fight-1', date: '2026-12-22', title: 'Fights you can feel',
+    items: [
+      'When an enemy hits you, it lunges, the screen flashes red, your phone shakes and you see how much it took.',
+      'Enemies of the same kind differ now: a Young wolf, a Scarred one, a Brutal reaver.',
+      'Enemy cards are taller, so you see the whole enemy.',
+      'Your talents and folk gifts stand out from the basic moves.',
+      'Dens, camps and beasts show on the map: travel there and hunt them, for a reward.'
+    ] },
+  { v: 'map-2', date: '2026-12-22', title: 'A new map',
+    items: [
+      'The map of the Rimewild is drawn fresh and stays sharp however far you zoom in.',
+      'Zoom in to see the roads with their travel days and a picture of each town. Zoom in further for forests, peaks and waves.',
+      'Land you have not found yet lies under fog.'
+    ] },
+  { v: 'demo-1', date: '2026-12-22', title: 'After the demo',
+    items: [
+      'The start of a new chapter stands first, in its own colour. The map shows New until you open it.',
+      'Pictures sit lower on the screen, so faces are no longer hidden behind the top bar.',
+      'A battle report after every fight you win: who fell, what it cost and what you earned.',
+      'This page: what is new since you last played.',
+      'Enemies grow with your level and with the place. The Pale Silence fights back much harder now.',
+      'Frost and poison show around the screen and get worse each day you leave them.',
+      'Crafting has its own levels. A failed attempt costs the ingredients.',
+      'Achievements and the clues of every quest now live in the Quest Journal, with a look back at each chapter.',
+      'Every inn has a bar: buy above, sell what you carry below, as many as you like with − and +.',
+      'Road events keep coming, and the map shows where your search party comes back.'
+    ] },
+  { v: 'phase-c', date: '2026-12-22', title: 'Caravan, crew and Chapter 2',
+    items: [
+      'Buy a bigger cart in Ysmund and hire crew at the inns. Rurik, Lies and Aslak may join you too.',
+      'Send your crew on search parties to Skerry Point, the Seventh Shaft, the Ice Barrows and the Salt Shoals.',
+      'Chapter 2, The Hollow Below, begins in Greyhold: ask Foreman Brann about the new seam.',
+      'Eight new recipes, crates of trade goods you make yourself, and the game as an app on your phone.'
+    ] }
+];

@@ -39,10 +39,12 @@ test('the Drowned Spire: you can cross again after turning back, and camp only w
 test('Rimewild clues read as sentences in the journal', () => {
   const g = inWorld();
   Object.assign(g.S.flags, { spire_runes: true, two_fires: true, saw_charts: true });
-  g.q('[data-nav=quests]').click(); g.q('[data-qtab=clues]').click();
-  const t = g.q('main').textContent;
+  g.S.quests.q_ruin = 'active'; g.S.quests.q_letter = 'active';
+  g.q('[data-nav=quests]').click(); g.q('[data-qopen=q_ruin]').click();
+  let t = g.q('main').textContent;
   assert.doesNotMatch(t, /spire_runes|saw_charts|two_fires/);
   assert.match(t, /Two fires keep the dark/);
+  g.q('[data-qopen=q_letter]').click(); t = g.q('main').textContent;
   assert.match(t, /second flame/);
 });
 
@@ -100,11 +102,18 @@ test('the compass quest shows in the journal, and an old save that hid the choic
   assert.equal(r.S.quests.q_compass, 'done');
 });
 
-test('trade and travel stand at the bottom of the choices, trade first', () => {
+test('travel stands at the bottom with craft and trade, in the normal colour', () => {
   const g = inWorld();
   const c = g.choices();
-  assert.match(c[c.length - 2], /Trade at the harbour market/);
   assert.match(c[c.length - 1], /Take the road/);
+  assert.equal(g.q('#app .choice.start'), null);
+});
+
+test('the map is new after chapter 1: a New mark until you open it', () => {
+  const g = inWorld();
+  assert.ok(g.q('[data-nav=map] .navnew'));
+  g.q('[data-nav=map]').click(); g.q('[data-nav=story]').click();
+  assert.equal(g.q('[data-nav=map] .navnew'), null);
 });
 
 test('the Rimewild quest leads to Greyhold, where Chapter 2 begins', () => {

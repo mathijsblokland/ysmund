@@ -139,7 +139,7 @@
       text: S => `<p>The light comes into you like winter into a lake. You feel the breath of the Hollow become your breath. The voice in the cave says one more word, very softly: <i>thief</i>.</p><p>You walk out of the mine and the mist walks with you. In Greyhold they lower their eyes. In Ysmund the beacon flickers when you pass. ${H.esc(S.name)} has the light of the Silence now, and the Silence will never stop coming for it.</p>` },
 
     c2_after: { art: 'scene_greyhold_mine', title: 'Back in the Light',
-      enter: S => { S.flags.ch2_done = true; },
+      enter: S => { S.flags.ch2_done = true; H.snapChapter(S, 2, 'The Hollow Below', S.flags.outcome2, { 'The Light Returned': 4, 'The Sealed Deep': 3, 'The Blue Rush': 2, 'The Hollow Wakes': 1 }[S.flags.outcome2] || 2); },
       text: S => `<p>Greyhold is loud with the news. ${S.flags.c2_fell ? `In the inn, somebody raises a mug to ${S.flags.c2_fell}, and the whole room stands up.` : 'In the inn, everybody wants to buy you a drink.'} Brann shakes your hand for a long time.</p><p class="ch2note"><b>Chapter 2, The Hollow Below, is done.</b> The Rimewild is yours again. Chapter 3 is still being written.</p>`,
       choices: [{ t: 'Out into Greyhold', go: 'w_greyhold' }] }
   };
@@ -153,6 +153,19 @@
     { t: 'Go to the mouth of the Hollow', show: S => (S.quests || {}).q_hollow === 'active', go: 'c2_mouth' },
     { t: 'Back to the mine', go: 'w_gh_mine' }
   ];
+  // Brann about the new seam. Until you know the whole coast he tells you to come back, and the step in the
+  // Rimewild quest stays open: it only ticks once you have promised him, and the chapter has begun.
+  const mine = C.scenes.w_gh_mine.choices;
+  const ask = mine.findIndex(c => c.t === 'Ask Brann about the new seam');
+  const unseen = S => ['camp', 'greyhold', 'saltmere', 'ruin'].filter(p => !(S.visited || {})[p]).map(p => window.WORLD.places[p].name.replace(/^The /, 'the '));
+  const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+  mine.splice(ask, 1,
+    { t: 'Ask Brann about the new seam', show: S => !(S.quests || {}).q_hollow && !unseen(S).length, badge: '@chapter', go: 'w_gh_seam' },
+    { t: 'Ask Brann about the new seam', show: S => !(S.quests || {}).q_hollow && unseen(S).length > 0, repeat: true,
+      txt: S => `Brann glances at the dark mouth of the mine and shakes his head. "Not yet. Something has turned up down there, but I need someone who knows this coast. Go and see ${list(unseen(S))} first, then come back to me."` });
+  C.main.steps[C.main.steps.length - 1] = ['Promise Foreman Brann in Greyhold to look into the new seam', S => !!(S.quests || {}).q_hollow];
+  seam.choices[0].badge = '@chapter';
+
   // From the mine, the way back in while the chapter is running.
   C.scenes.w_gh_mine.choices.splice(-1, 0, { t: 'Go down to the new seam', show: S => (S.quests || {}).q_hollow === 'active', go: 'c2_mouth' });
 
@@ -167,6 +180,7 @@
     choices: [[f('c2_lamp'), "The Keeper's Lantern showed the way", 'A Vael light'], [f('doran_up'), 'Brought Doran out alive', 'Brann owes you'], [f('pell_saved'), 'Woke Pell with a light', 'He went home'], [f('c2_fell'), 'Someone held the bridge', 'Not forgotten']],
     reward: 'Crowns, and how Greyhold remembers you' };
   C.clues.push('c2_lore', 'c2_buyer', 'false_light', 'shaft_clue');
+  Object.assign(C.clueQuest = C.clueQuest || {}, { c2_lore: 'q_hollow', c2_buyer: 'q_hollow', shaft_clue: 'q_hollow' });
 
   // The Rimewild main quest after chapter 2 has started.
   const mainText = C.main.text;

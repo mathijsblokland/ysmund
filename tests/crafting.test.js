@@ -112,7 +112,7 @@ test('recipe book: known recipes with ingredients, unknown ones with how to lear
   const g = inWorld({ cls: 'alchemist' });
   openCraft(g); g.q('#crbook').click();
   const t = main(g);
-  assert.match(t, /Alchemy · 2 \/ 5/, 'alchemists start with two');
+  assert.match(t, /Alchemy · level 1 · 2 \/ 5/, 'alchemists start with two');
   assert.match(t, /Healing Draught\s*1 Bog herb · 1 Snowberries/);
   assert.match(t, /Unknown recipe\s*Greta at the Frozen Kettle/);
   g.q('#bkback').click(); assert.ok(g.q('#crleave'));
@@ -185,7 +185,7 @@ test('crafting opens with a short quest from the first "Cook and craft"', () => 
   assert.match(g.q('#app').textContent, /Cooking and crafting are open/);
   assert.equal(g.S.quests.q_craft, 'active');
   assert.equal(H(g).knows(g.S, 'fish_stew'), true);
-  assert.deepEqual({ ...g.S.mats }, { salt: 1, cod: 1 });
+  assert.deepEqual({ ...g.S.mats }, { salt: 1, cod: 2 });
   g.pick('Later');
   assert.ok(g.has('Fish off the harbour wall'));
   // the quest: gather, cook, eat, learn
@@ -219,4 +219,35 @@ test('the bonus after a failed craft really counts, grows with every miss (up to
   g.nextCards('0'); g.q('#crgo').click(); g.settle();
   assert.equal(g.S.items.fish_stew, 2, '0 + 2 bonus + 0 card = 2 makes it');
   assert.equal(g.S.craftBonus, 0, 'gone after a success');
+});
+
+test('the stew you learn first can be made with what the story gives you: two cod', () => {
+  const g = inWorld({ closed: true }); g.S.mats = {};
+  g.pick('Cook and craft'); g.settle();
+  assert.equal(g.S.mats.cod, 2); assert.equal(g.w.CRAFT.recipes.fish_stew.needs.cod, 2);
+  g.S.place = 'ysmund'; g.at('w_ys_harbour'); g.S.skills.arms = 5; g.nextCards('+2'); g.pick('Help haul the morning catch');
+  assert.equal(g.S.mats.cod, 4, 'Rurik pays in fish: two cod');
+});
+
+test('a failed craft costs the ingredients at once, also when you leave the test screen', () => {
+  const g = inWorld({ cls: 'fighter' }); H(g).learn(g.S, 'fish_stew'); g.S.mats = { cod: 2, salt: 1 };
+  openCraft(g); g.nextCards('miss'); g.q('#crgo').click();
+  assert.deepEqual({ ...g.S.mats }, {}, 'gone into the pot before the card is even turned');
+  g.q('[data-nav=story]').click(); assert.deepEqual({ ...g.S.mats }, {});
+});
+
+test('craft levels: experience from making things, +1 from level 3, an extra piece from level 4, recipes that need a level', () => {
+  const g = inWorld({ cls: 'fighter' }); const H = g.w.H; H.learn(g.S, 'fish_stew');
+  assert.equal(H.craftLevel(g.S, 'cooking'), 1);
+  g.S.mats = { cod: 2, salt: 1 }; openCraft(g); g.nextCards('+2'); g.q('#crgo').click(); g.settle();
+  assert.equal(H.craftXp(g.S, 'cooking'), 2, 'the first time counts double');
+  assert.match(g.q('main').textContent, /Cooking level 1/);
+  g.S.craftXp = { cooking: 7 }; assert.equal(H.craftLevel(g.S, 'cooking'), 3);
+  H.learn(g.S, 'miners_pie'); g.S.craftXp = { cooking: 0 };
+  g.q('[data-nav=hero]').click(); g.q('[data-nav=story]').click(); openCraft(g); g.q('[data-rc=miners_pie]').click();
+  assert.match(g.q('main').textContent, /Needs Cooking level 2/);
+  g.S.craftXp = { cooking: 12 }; g.S.mats = { cod: 2, salt: 1 }; g.w.Math.random = () => 0.1;
+  g.q('[data-rc=fish_stew]').click(); assert.match(g.q('#crgo').textContent, new RegExp(`Survival ${H.skill(g.S, 'survival') + 1}`), '+1 on the test at level 3');
+  g.nextCards('0'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.items.fish_stew, 2 + 2 + 1, 'and one extra from level 4');
 });

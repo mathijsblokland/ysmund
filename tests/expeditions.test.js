@@ -97,7 +97,7 @@ test('Rurik at Skerry Point: the Grey Tern was lured onto the rocks; that is his
   assert.doesNotMatch(g.w.LANG.en.ui.find_skerry_point_rurik, /knife|compass/, 'not his brother\'s things again: the compass was chapter 1');
   g.at('w_ys_watch'); g.pick("Show Hedda the wreckers' ledger");
   assert.ok(g.S.flags.false_light); assert.equal(g.S.rep.watch, 2);
-  g.q('[data-nav=quests]').click(); g.q('[data-qtab=clues]').click();
+  g.q('[data-nav=quests]').click();   // the main quest is open at first; its clues are in it
   assert.match(g.q('main').textContent, /A false light on Skerry Point/);
 });
 
@@ -116,4 +116,27 @@ test('the Ice Barrows need Rimeborn trust and teach the Rune of Light', () => {
   g.S.rep.rimeborn = 1; assert.deepEqual(Array.from(H(g).sitesFrom(g.S, 'camp')), ['ice_barrows']);
   H(g).sendParty(g.S, 'ice_barrows', ['aslak']); g.S.time.day += 1; g.at('w_camp'); g.settle();
   assert.ok(H(g).knows(g.S, 'rune_of_light'));
+});
+
+test('the map shows where a search party comes back, and that travelling leaves them waiting', () => {
+  const g = inWorld(100); hireOne(g); g.S.flags.spire_done = true; g.at('w_ysmund');
+  const m = g.S.crew[0];
+  assert.ok(H(g).sendParty(g.S, 'skerry_point', [m.id]));
+  g.q('[data-nav=map]').click();
+  assert.ok(g.q('[data-sel="place:ysmund"] .mparty'), 'a flag on Ysmund');
+  assert.match(g.q('.partynote').textContent, new RegExp(m.name + ' is out on a search party. Back in Ysmund on day'));
+  g.q('[data-sel="place:camp"]').click();
+  assert.match(g.q('.partynote').textContent, /they wait for you in Ysmund/);
+});
+
+test('a road event comes first; the search party meets you when you reach the town', () => {
+  const g = inWorld(100); hireOne(g); g.S.flags.spire_done = true; g.at('w_ysmund');
+  const m = g.S.crew[0];
+  assert.ok(H(g).sendParty(g.S, 'skerry_point', [m.id]));
+  g.S.time.day += 5; g.S.place = 'ysmund'; g.S.after = 'w_ysmund';
+  g.at('wv_rd_traveller');
+  assert.ok(m.away, 'still away during the road event');
+  assert.ok(g.q('.evopt'), 'the road event card');
+  g.at('w_ysmund'); g.settle();
+  assert.ok(!m.away, 'back once you are in town');
 });

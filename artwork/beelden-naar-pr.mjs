@@ -11,6 +11,8 @@ import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
+import { loadSources } from './sources.mjs';
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const at = (...p) => join(ROOT, ...p);
 const INBOX = at('artwork', 'inbox');
@@ -62,14 +64,10 @@ if (!NO_GIT) {
 }
 
 // ---------- 3. productielijst lezen ----------
-const listFile = at('artwork', 'beeldproductie.md');
-const lines = readFileSync(listFile, 'utf8').replace(/\r\n/g, '\n').split('\n');
-const list = {};
-lines.forEach((line, index) => {
-  if (!/^\| \d+ \| P\d+ \|/.test(line)) return;
-  const [nr, prio, file, kind, ratio, state] = line.split('|').slice(1, -1).map((s) => s.trim());
-  list[file.replace(/`/g, '').replace(/\.png$/, '')] = { nr, prio, kind, ratio, state, index };
-});
+let sources;
+try { sources = loadSources(); } catch (error) { fail(error.message); }
+const { rows, save } = sources;
+const list = Object.fromEntries(rows.map(row => [row.f.slice(0, -4), row]));
 
 // ---------- 4. omzetten ----------
 const outDir = PROEF ? join(INBOX, 'proef') : at('images');
@@ -77,6 +75,7 @@ mkdirSync(outDir, { recursive: true });
 const done = [], skipped = [];
 for (const f of pngs) {
   const id = basename(f, '.png').toLowerCase();
+  if (id === 'app_icon') { skipped.push([f, 'app-icoon apart exporteren naar icons/']); continue; }
   const row = list[id];
   if (!row) { skipped.push([f, 'staat niet in de productielijst']); continue; }
   const src = join(INBOX, f);
@@ -118,8 +117,7 @@ js = js.replace(block, (_, body) => {
   return 'window.IMAGES = {\n' + [...keep, ...add].sort().join('\n') + '\n};';
 });
 writeFileSync(imgFile, js);
-for (const d of done) lines[d.row.index] = lines[d.row.index].replace('| ' + d.row.state + ' |', '| ' + DONE + ' |');
-writeFileSync(listFile, lines.join('\n'));
+const changedSources = save(new Map(done.map(d => [d.row.f, DONE])));
 run(process.execPath, ['artwork/sync.mjs']);
 run(process.execPath, ['artwork/sync.mjs', '--check']);
 
@@ -154,7 +152,7 @@ if (NO_GIT) { say('\nKlaar zonder git: images/, data/images.js en de productieli
 // ---------- 7. commit, push en pull request ----------
 const names = done.map((d) => d.id);
 const title = 'Beelden: ' + (names.length <= 3 ? names.join(', ') : names.slice(0, 2).join(', ') + ' en ' + (names.length - 2) + ' andere');
-run('git', ['add', 'images', 'data/images.js', 'artwork/beeldproductie.md', 'artwork/promptboek.html']);
+run('git', ['add', 'images', 'data/images.js', ...changedSources, 'artwork/promptboek.html']);
 run('git', ['commit', '-m', title + '\n\n' + done.map((d) => `- ${d.out} (${d.row.nr}, ${d.row.kind}, ${d.w} × ${d.h}, ${kb(d.size)})`).join('\n')]);
 say('Pushen naar GitHub…');
 rollback = () => {};

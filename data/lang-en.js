@@ -12,8 +12,7 @@ window.LANG.en = {
     less: 'One less', more: 'One more', totalN: 'Total · {n} crates', totalOne: 'Total · 1 crate', buyFor: 'Buy for {n} crowns', sellFor: 'Sell for {n} crowns',
     pickToBuy: 'Choose what to buy', pickToSell: 'Choose what to sell', boughtDeal: 'Bought {g} for {n} crowns.', soldDeal: 'Sold {g} for {n} crowns.',
     cartEmpty: 'Your cart is empty. They pay well here for {g}.', marketNews: 'Market news', leaveMarket: 'Leave the market',
-    compassOff: 'Compass: tap to follow your phone', compassOn: 'Compass follows your phone',
-    actTravel: 'Travel', actTrade: 'Trade',
+    actTravel: 'Travel', actChapter: 'A new chapter', actTrade: 'Trade',
     drop: 'Throw away', dropSure: 'Throw away for good?', needKeep: 'A story item. Keep it, it will matter later.', needQuest: 'Someone here still needs this.', needNone: 'Nothing here needs this any more.',
     againOnDay: 'Again on day {n}', tryNofM: 'Try {n} of {m}',
     // caravan and crew (C1)
@@ -28,6 +27,11 @@ window.LANG.en = {
     roleHelp_cook: 'Cooks for you with their own skill when it is better than yours. Good food keeps the crew happy.',
     mood_content: 'Content', mood_restless: 'Restless', mood_unhappy: 'Unhappy', moodW: 'Mood', wageW: 'Wage', perDay: 'crowns a day',
     paidAbout: 'You paid about {n} crowns a crate.', bestSeen: 'Best price you saw: {n} crowns at {p} (day {d}).', cargoOrders: 'Delivery jobs on board: {n}. See Orders at the market.', cargoEmpty: 'Your cart is empty. Buy goods at a market, or pack a crate yourself when you know how.',
+    newW: 'New', nameBad: 'That name is not allowed here. Choose another one.', actShop: 'Buy and sell', shopBuy: 'Buy', shopSell: 'Sell', yourCrowns: '{n} crowns', buyNFor: 'Buy {q} for {n} crowns', sellNFor: 'Sell {q} for {n} crowns', boughtN: 'Bought {q} × {i} for {n} crowns.', soldN: 'Sold {q} × {i} for {n} crowns.', needsN: 'Needs {n} crowns', packFull: 'Your Pack is full', youHaveN: 'You have {n}.', shopNothing: 'Nothing in your Pack is wanted here. Made things sell best: food, draughts, charms.', shopWanted: 'Wanted here: half again as much.', innNoBuy: 'Nobody at this counter buys this.', soldTo: 'Sold {i} for {n} crowns.',
+    innBuyer_ysmund: 'Greta at the Frozen Kettle', innBuyer_greyhold: 'The cook of the Lamp and Pick', innBuyer_saltmere: 'The landlady of the Striped Sail', innBuyer_camp: 'The hunters at the fire', tabAchieve: 'Achievements', achDone: 'Gold: all done', noChapters: 'Finish a chapter to keep its end page here.', backToJournal: 'Back to the journal', lvW: 'Level',
+    achGroup_battle: 'Battle', achGroup_road: 'The road', achGroup_trade: 'Trade', achGroup_craft: 'Crafts', achGroup_crew: 'Crew', achGroup_story: 'The story', craftLevelN: '{c} level {n}', lvShort: 'level {n}', craftNext: '{n} more to the next level', craftMax: 'Master', craftLevelUp: '{c} level {n}!', skilledExtra: 'Your skill shows: one extra.', needsCraftLevel: 'Needs {c} level {n}. You are level {l}: make other things to get better.', edgeWeapon: '{w}: +{n} damage', edgeDmg: '{s}: +{n} damage', condWorse_frostbitten: 'The frostbite is spreading (day {d}): −{n} health.', condWorse_poisoned: 'The poison is still in your blood (day {d}): −{n} health.', condCure: 'It gets worse every day. Rest at an inn, or take a remedy.', phase_pale_silence: 'The Silence draws the cold of the whole sea into itself. It is stronger now.', foesLevel: 'These enemies are level {n}: tougher, as tough as you are, or as this place is.', newsSince: 'Since you last played', newsTitle: 'What is new', newsGo: 'To your journals',
+    reportW: 'Battle report', reportBoss: 'The battle of the chapter', victory: 'Victory', xpW: 'XP', roundsW: 'Rounds', healthW: 'Health', defeatedW: 'Defeated', edgesW: 'What gave you the edge', foughtW: 'Fought at your side',
+    reportTown: 'Walk into {p}', reportRoad: 'The journey goes on', reportOn: 'Go on',
     noCrew: 'Nobody travels with you yet. Look for people to hire at the inns, or ask the friends you made along the way.',
     crewNote: 'Wages are paid for every day that passes, on the road or in town. A shared meal cheers everyone up. Unhappy crew leave. Fulfil a motto and they part as friends, but never before they have been with you 20 days.',
     partWays: 'Part ways', partSure: 'Part ways for good?', guardStrikes: '{n} strikes first: {d} damage.',
@@ -106,13 +110,13 @@ window.LANG.en = {
     origin: 'Origin', race2: 'Folk', abilityTip: 'Used for {s} tests.', raise1: 'Raise · 1 point', cardTip_0: 'No change to your skill.', 'cardTip_+1': 'Adds 1 to your skill.', 'cardTip_+2': 'Adds 2 to your skill.', 'cardTip_-1': 'Takes 1 from your skill.', 'cardTip_-2': 'Takes 2 from your skill.', cardTip_x2: 'Doubles your skill (at least +2). Reshuffles the deck.', cardTip_miss: 'The test fails, whatever your skill. Reshuffles the deck.', cardTip_blessing: 'Doubles your skill (at least +2), then leaves the deck.', cardTip_curse: 'The test fails, then the curse leaves the deck.', inDeck: '{n} in the deck',
     intro_skip: 'Skip',
     ph_morning: 'Morning', ph_afternoon: 'Afternoon', ph_evening: 'Evening', ph_night: 'Night', worldLabel: 'The Rimewild · {t}', onePart: '1 part of the day', nParts: '{n} parts of the day', closedNight: 'Closed at night',
-    map: 'Map', intoWorld: 'Into the Rimewild', youAreHere: 'You are here', oneDayW: '1 day', unknownW: 'Unknown', danger_low: 'Low danger', danger_moderate: 'Moderate danger', danger_high: 'High danger',
-    via: 'By way of {p}', enterX: 'Enter {p}', travelN: 'Travel · {n} {d}', daysWord: 'days', askAround: 'Ask around first', nightRoad: 'You would set off in the dark. Roads are more dangerous at night.', knownFor: 'Known for', mapPh: 'Watercolour map of the Rimewild coast',
+    map: 'Map', intoWorld: 'Into the Rimewild', youAreHere: 'You are here', oneDayW: '1 day', zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomLevel: 'Zoom level', zoomHome: 'Back to where you are', zoom_world: 'World', zoom_roads: 'Roads', zoom_detail: 'Detail', unknownW: 'Unknown', danger_low: 'Low danger', danger_moderate: 'Moderate danger', danger_high: 'High danger',
+    via: 'By way of {p}', enterX: 'Enter {p}', travelN: 'Travel · {n} {d}', daysWord: 'days', askAround: 'Ask around first', nightRoad: 'You would set off in the dark. Roads are more dangerous at night.', knownFor: 'Known for',
     travelDay: 'You leave {a} behind and walk for {n} {d}. You reach {b} in the {p}.', travelNight: 'You set off from {a} in the dark, and the road is long and cold. After {n} {d} you reach {b} in the {p}.', fullBody: 'Full-body watercolour of {n}', sideQuest: 'Side quest', anyOrder: 'any order', ptShort: 'pt', ptsShort: 'pts', extraPoint: '+1 ability point', extraTalent: '+1 talent point', intro_next: 'Continue', intro_begin: 'Create your hero', cured: 'The heat thaws you: {c} is gone.', returnTo: 'Return to {t}', equipped: 'Equipped',
     result: 'Result', missed: 'Miss', tapCard: 'Tap the card to draw from your Fate Deck.', testOf: 'Test of', yourSkill: 'Your {s}', drawCard: 'Draw a card', difficulty: 'Difficulty',
     discardNote: '{c} goes to the discard pile.',
     chosen: 'Chosen', levelN: 'Level {n}', plusHealth: '+{n} health', plusAbility: '+1 ability point', chooseSkill: 'Choose one new skill', noSkillNow: 'No new skill to learn yet. Your talent point is saved.',
-    learnX: 'Learn {s}', openHero: 'Open your hero', oneNight: '1 night', oneDay: '1 day', down: 'Down', attack: 'Strike', enemyArt: 'Enemy art: {e}', roundN: 'Round {n}',
+    learnX: 'Learn {s}', openHero: 'Open your hero', oneNight: '1 night', oneDay: '1 day', down: 'Down', attack: 'Strike', enemyArt: 'Enemy art: {e}', variantTip: '{v}: {t}', youTake: '−{n}', nearX: 'near {p}', threatFoes: 'Enemies', threatReward: 'Reward', threatGo: 'Go on the hunt · {n} parts of the day', threatGo1: 'Go on the hunt · part of the day', threatTravel: 'Travel to {p} first · {n} {d}', threatQuiet: 'Quiet until day {d}', threatNight: 'Only at night', threatOnlyNight: 'They only come out at night.', threatWins: 'Beaten {n}×', actTalent: 'Talent', actFolk: 'Folk gift', roundN: 'Round {n}',
     crownsW: 'Crowns', rewards: 'Rewards', tasksDone: '{n} tasks done', nextTest: 'next test', untilRest: 'until rest', kind_use: 'Consumable', kind_gear: 'Gear', kind_key: 'Keepsake',
     mainQuest: 'Main quest · {t}', health: 'health', abilities: 'Abilities', pointsToSpend: '{n} to spend', packN: 'Pack · {n} / {m}', cluesN: 'Clues · {n}', originSkillOf: 'Origin skill · {b}',
     ofN: '{a} of {b}', discarded: 'discarded', cardTalents: 'Card talents', fromTree: 'from your tree', minPlayed: '{n} min played', hPlayed: '{n} h played',
@@ -125,6 +129,9 @@ window.LANG.en = {
     // search parties (C2)
     and: 'and', awayAt: 'On a search party at {s}. Back in {p} on day {d}.',
     partyBack: 'Your search party is back from {s}',
+    partyPin: 'Your search party comes back here',
+    partyAway1: '{n} is out on a search party. Back in {p} on day {d}.', partyAwayN: '{n} are out on a search party. Back in {p} on day {d}.',
+    partyLeave: 'If you travel now, they wait for you in {p} and do not help you on the road.',
     party_great: '{n} come back grinning, their packs heavy. A great find.',
     party_ok: '{n} come back cold and tired, with something to show for it.',
     party_failed: '{n} come back with empty hands and a bad temper. Nothing went right out there.',
@@ -137,6 +144,15 @@ window.LANG.en = {
     find_ice_barrows_aslak: 'Aslak will not let anyone dig before he has sung the old grave-song, all of it, in the cold. Inside one barrow, on the wall, a rune of light is carved over the shape of a pearl. When the clans hear that a stranger\'s crew sang for their dead, they speak of you differently. <b>New recipe: Rune of Light. +1 Rimeborn.</b>',
     find_salt_shoals: 'On the sandbank lies a merchant\'s strongbox, wedged between two ribs of an old ship. <b>+30 crowns, +2 Spices.</b>',
     mq3: 'The night is over. Walk through Ysmund and see what your choices have left behind.'
+  },
+  achievements: {
+    slayer: ['Monster Slayer', 'Win {n} fights.'], giant: ['Giant Killer', 'Great foes at the end of a chapter defeated: {n}.'], survivor: ['Survivor', 'Come through {n} road and town events well.'],
+    wanderer: ['Wanderer', 'Make {n} journeys.'], longroad: ['The Long Road', 'Spend {n} days on the road.'], cartographer: ['Cartographer', 'Set foot in {n} places of the Rimewild.'],
+    merchant: ['Merchant', 'Make {n} deals at the markets.'], profiteer: ['Profiteer', 'Earn {n} crowns of trading profit.'], courier: ['Courier', 'Orders delivered: {n}.'], stallholder: ['Stallholder', 'Earn {n} crowns selling what you made.'],
+    cook: ['Cook', 'Reach Cooking level {n}.'], alchemist: ['Alchemist', 'Reach Alchemy level {n}.'], smith: ['Smith', 'Reach Smithing level {n}.'], tanner: ['Tanner', 'Reach Leatherwork level {n}.'], runecarver: ['Runecarver', 'Reach Runecraft level {n}.'],
+    inventor: ['Inventor', 'Know {n} recipes.'], maker: ['Maker', 'Make {n} things.'],
+    captain: ['Captain', 'Crew members hired or taken on: {n}.'], farewells: ['Fond Farewells', 'Crew members who fulfilled their life motto: {n}.'], explorer: ['Explorer', 'Search parties come home: {n}.'],
+    sharp: ['Sharp Mind', 'Pass {n} tests.'], seasoned: ['Seasoned', 'Reach level {n}.'], questor: ['Questor', 'Finish {n} quests.'], sleuth: ['Sleuth', 'Find {n} clues.']
   },
   sites: {
     skerry_point: ['Skerry Point', 'A ruined signal tower on the rocks north of Ysmund. From the top of the Drowned Spire you saw a light there, where no light should be.'],
@@ -341,6 +357,7 @@ window.LANG.en = {
     signet_ring: ['Signet Ring', 'The crest of a house that disowned you.'], black_shell: ['Black Shell', 'Opens the door of the Sunken Quay.'],
     ice_feather: ['Ice Feather', 'A sign of peace from the Seer.'], sea_chart: ['Sea Chart', 'Sister Ada\'s chart of the northern coast, with a small flame on a sea stack north of Ysmund. +1 on Lore tests in the Drowned Spire.'], keepers_lantern: ["The Keeper's Lantern", 'A small brass lantern from the Drowned Spire, made by the Vael. It glows gold near the Silence.'], sealed_letter: ['Sealed Letter', 'From Sister Ada of Saltmere Abbey, for the beacon keeper of Ysmund.'], keeper_reply: ["The Keeper's Reply", 'Edda\'s answer, sealed with soot. For Sister Ada.'], sparkstone: ['The Sparkstone', 'The blue heart of the Beacon.'], spark_shard: ['Sparkstone Shard', 'A warm splinter of blue crystal. Helps with the Sparkrune.'], cloudberry_cask: ['Cask of Cloudberry Wine', "Greta's good one."], brass_compass: ['Brass Compass', "Rurik's brother's compass. It still points north."], watch_badge: ['Watch Badge', 'The iron crest of the Ysmund Watch. Opens doors along the coast.']
   },
+  variants: { young: 'Young', scarred: 'Scarred', savage: 'Savage', alpha: 'Alpha', green: 'Green', veteran: 'Veteran', brutal: 'Brutal', faded: 'Faded', deep: 'Deep-frozen' },
   enemies: {
     frost_wolf: 'Frost Wolf', quay_thug: 'The Doorman', mira_crew: "Mira's Crew", rimeborn_spear: 'Rimeborn Spear',
     jorik: 'Jorik Flint, knife drawn', road_reaver: 'Road Reaver', drowned_thug: 'Tunnel Smuggler', hollowed: 'Hollowed', pale_silence: 'The Pale Silence',
@@ -357,8 +374,8 @@ window.LANG.en = {
     whale_oil: ['Whale oil', 'A small jar of lamp oil.'], wine: ['Wine', 'A flask of southern red.'], spices: ['Spices', 'A twist of pepper and clove.']
   },
   conditions: {
-    wounded: ['Wounded', '−2 maximum health. Rest to recover.'], frostbitten: ['Frostbitten', '−1 Arms and Stealth. Warmth cures it.'],
-    poisoned: ['Poisoned', 'Lose 1 health every round.'], exhausted: ['Exhausted', '−1 on every check. Rest to recover.'],
+    wounded: ['Wounded', '−2 maximum health. Rest to recover.'], frostbitten: ['Frostbitten', '−1 Arms and Stealth, and it gets worse every day: −1, −2, −4, then −6 health a day. Warmth, rest or a remedy cures it.'],
+    poisoned: ['Poisoned', '−1 health every round of a fight, and worse every day: −1, −2, −4, then −6 health a day. An antidote or rest cures it.'], exhausted: ['Exhausted', '−1 on every check. Rest to recover.'],
     inspired: ['Inspired', '+1 on your next check.'],
     well_fed: ['Well-fed', '+3 maximum health.'], warm: ['Warm inside', 'The cold cannot bite: no Frostbitten.']
   },

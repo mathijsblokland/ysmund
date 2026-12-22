@@ -81,7 +81,7 @@ test("Rurik's motto: find out why the Grey Tern sank, at Skerry Point; he become
   assert.equal(H(g).inCrew(g.S, 'rurik'), true);
   assert.match(caravan(g), /Search Skerry Point with Rurik/);
   const T = H(g).trade, before = T.unitPrice('ysmund', 'wine', 'sell', 0);
-  g.S.flags.spire_done = true; g.S.crew[0].lv = 3;
+  g.S.flags.spire_done = true; g.S.crew[0].lv = 3; g.S.crew[0].since -= 10;
   H(g).sendParty(g.S, 'skerry_point', ['rurik']); g.S.time.day += 2; g.at('w_ysmund'); g.settle();   // settle() clicks through the farewell
   assert.equal(H(g).inCrew(g.S, 'rurik'), false);
   assert.equal(g.S.flags.rurik_harbourmaster, true);
@@ -95,6 +95,8 @@ test("Lies's motto: 300 crowns of trading profit opens a sea route", () => {
   H(g).joinNamed(g.S, 'lies');
   g.S.stats.tradeProfit = (g.S.stats.tradeProfit || 0) + 300;
   H(g).checkGoals();
+  assert.equal(H(g).inCrew(g.S, 'lies'), true, 'not before she has been with you 10 days');
+  g.S.crew[0].since -= 10; H(g).checkGoals();
   assert.equal(H(g).inCrew(g.S, 'lies'), false);
   g.at('w_ysmund');
   assert.match(g.q('#app').textContent, /Farewell, Lies/);

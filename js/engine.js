@@ -438,7 +438,7 @@ function fightAct(i) {
     end();
   });
 }
-function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; }); if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; S.fight = null; save(); levelGate(() => go(val(enc.win, S))); }
+function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; S.fight = null; save(); levelGate(() => go(val(enc.win, S))); }
 function lose() { const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
 function flee() { S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
 
@@ -630,6 +630,7 @@ function render() {
   SCREEN = 'scene:' + S.scene;
   CH = chapter(); VIEW = 'story';
   if (S.fight) return renderFight();
+  if (S.world && (S.crew || []).length && S.wagesPaid != null && today(S) > S.wagesPaid) { const w = settleWages(); if (w) S.notes.push(`<p>${esc(w)}</p>`); }
   if (S.world && window.EXPED && (S.crew || []).some(m => m.away)) returnParties();
   if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
   reconcile(S);                       // timed conditions run out
@@ -1607,6 +1608,8 @@ function ensureCaravan(S_) {
   if (c.kind === 'cart') c.kind = 'mule_cart';        // the cart from B2 is a mule cart now, and keeps its space
   if (!c.cond) c.cond = 'intact';
   S_.crew = S_.crew || []; S_.hires = S_.hires || {}; S_.notes = S_.notes || [];
+  // Saves from before goals counted from the day someone joined: count from now.
+  S_.crew.forEach(m => { m.prog = m.prog || {}; if (m.prog.recipes0 == null) m.prog.recipes0 = Object.keys((S_.recipes) || {}).length; if (m.since == null) m.since = (S_.time || {}).day || 1; });
   return S_;
 }
 // Space you can use right now: a damaged cart carries half.
@@ -1620,7 +1623,8 @@ const wages = () => S.crew.reduce((n, m) => n + m.wage, 0);
 function moodAll(d, all) { S.crew.filter(m => all || !m.away).forEach(m => { m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + d)); }); }
 function joinCrew(m) {
   ensureCaravan(S); if (S.crew.length >= seats() || S.crew.some(x => x.id === m.id)) return false;
-  S.crew.push(Object.assign({ mood: CV().mood.start, since: today(S), prog: { profit0: (S.stats || {}).tradeProfit || 0, wins: 0, days: 0, places: {} } }, JSON.parse(JSON.stringify(m))));
+  if (!S.crew.length) S.wagesPaid = today(S);            // wages start counting today
+  S.crew.push(Object.assign({ mood: CV().mood.start, since: today(S), prog: { profit0: (S.stats || {}).tradeProfit || 0, recipes0: Object.keys(ensureCraft(S).recipes || {}).length, wins: 0, roadWins: 0, earned: 0, days: 0, places: {} } }, JSON.parse(JSON.stringify(m))));
   return true;
 }
 function leaveCrew(id) { S.crew = S.crew.filter(m => m.id !== id); }
@@ -1656,9 +1660,12 @@ function goalProgress(m) {
   const g = m.goal, p = m.prog || {};
   if (g.type === 'profit') return [Math.max(0, ((S.stats || {}).tradeProfit || 0) - (p.profit0 || 0)), g.n];
   if (g.type === 'fights') return [p.wins || 0, g.n];
+  if (g.type === 'roadFights') return [p.roadWins || 0, g.n];
+  if (g.type === 'earned') return [p.earned || 0, g.n];
+  if (g.type === 'searches') return [p.goodSearches || 0, g.n];
   if (g.type === 'places') return [Object.keys(p.places || {}).length, g.n];
   if (g.type === 'days') return [p.days || 0, g.n];
-  if (g.type === 'recipes') return [Object.keys(ensureCraft(S).recipes).length, g.n];
+  if (g.type === 'recipes') return [Math.max(0, Object.keys(ensureCraft(S).recipes).length - (p.recipes0 || 0)), g.n];
   if (g.type === 'visit') return [S.place === g.place && (!g.needs || S.flags[g.needs]) ? 1 : 0, 1];
   if (g.type === 'site') return [(p.sites || {})[g.site] ? 1 : 0, 1];   // a good search there, with them in the party
   if (g.type === 'rep') return [(S.rep[g.faction] || 0) >= g.n && S.place === g.place ? 1 : 0, 1];
@@ -1672,7 +1679,7 @@ const FAREWELL = {
 // Check everyone's motto; those who reach it say goodbye (a note on the story screen) and leave a reward.
 function checkGoals() {
   ensureCaravan(S); const out = [];
-  S.crew.slice().forEach(m => { if (m.away) return; const [a, b] = goalProgress(m); if (a < b) return;
+  S.crew.slice().forEach(m => { if (m.away || today(S) - (m.since || 0) < CV().minDays) return; const [a, b] = goalProgress(m); if (a < b) return;
     let gift;
     if (FAREWELL[m.id]) gift = FAREWELL[m.id](S);
     else if (m.reward === 'recipe') { const r = H.unknownRecipe(S, Object.keys(CR().recipes)); if (r) learnRecipe(S, r); gift = r ? ui('giftRecipe', { r: recipeName(r) }) : ui('giftGold', { n: 15 * m.lv }); if (!r) S.gold += 15 * m.lv; }
@@ -1684,14 +1691,24 @@ function checkGoals() {
 }
 H.checkGoals = () => checkGoals();
 // Called at the end of a journey: wages, moods, progress, who leaves.
+// Wages are paid for every day that passes (on the road, at the inn, waiting in town), for the crew who are
+// with you; a search party was paid when it left. Returns what to tell the player ('' when nothing was due).
+function settleWages(where) {
+  ensureCaravan(S); if (!S.crew.length) { S.wagesPaid = null; return ''; }
+  if (S.wagesPaid == null) S.wagesPaid = today(S);
+  const days = today(S) - S.wagesPaid; if (days <= 0) return '';
+  S.wagesPaid = today(S);
+  const here = present(), due = here.reduce((n, m) => n + m.wage, 0) * days, out = [];
+  if (!due) return '';
+  if (S.gold >= due) { S.gold -= due; here.forEach(m => { m.prog.earned = (m.prog.earned || 0) + m.wage * days; }); moodAll(CV().mood.paid); out.push(ui('paidCrew', { n: due, d: days })); }
+  else { const paid = S.gold; S.gold = 0; here.forEach(m => { m.prog.earned = (m.prog.earned || 0) + Math.floor(paid * m.wage / (due / days) / days); }); moodAll(CV().mood.unpaid); out.push(ui('unpaidCrew', { n: paid, d: due })); }
+  S.crew.filter(m => m.mood <= CV().mood.leaves && !m.away).forEach(m => { leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'left'; out.push(ui('crewLeft', { n: m.name, p: W().places[where || S.place].name })); });
+  return out.join(' ');
+}
 function crewTravel(days, to) {
   ensureCaravan(S); if (!S.crew.length) return '';
-  const due = present().reduce((n, m) => n + m.wage, 0) * days, out = [];   // a search party was paid when it left
-  if (S.gold >= due) { S.gold -= due; moodAll(CV().mood.paid, true); out.push(ui('paidCrew', { n: due })); }
-  else { out.push(ui('unpaidCrew', { n: S.gold, d: due })); S.gold = 0; moodAll(CV().mood.unpaid, true); }
   S.crew.filter(m => !m.away).forEach(m => { m.prog.days = (m.prog.days || 0) + days; m.prog.places = m.prog.places || {}; m.prog.places[to] = 1; });
-  S.crew.filter(m => m.mood <= CV().mood.leaves && !m.away).forEach(m => { leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'left'; out.push(ui('crewLeft', { n: m.name, p: W().places[to].name })); });
-  return out.join(' ');
+  return settleWages(to);
 }
 // Crew members do tests for you in some choices (choice.crew = role): the test uses their skill.
 function choiceBonus(c) {
@@ -1813,7 +1830,7 @@ function returnParties() {
       st.n += 1; if (st.n >= X.finds) st.until = today(S) + X.regrow;
       if (!st.unique) { st.unique = true; extra = FIND[site.unique] ? FIND[site.unique](party) : ''; }
     }
-    if (res !== 'failed') party.forEach(m => { m.prog.sites = m.prog.sites || {}; m.prog.sites[id] = 1; });
+    if (res !== 'failed') party.forEach(m => { m.prog.sites = m.prog.sites || {}; m.prog.sites[id] = 1; m.prog.goodSearches = (m.prog.goodSearches || 0) + 1; });
     party.forEach(m => { delete m.away; m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + (res === 'failed' ? X.mood.failed : X.mood.back))); m.prog.searches = (m.prog.searches || 0) + 1; });
     S.stats = S.stats || {}; S.stats.searches = (S.stats.searches || 0) + 1;
     addXp(S, res === 'failed' ? 1 : 2);

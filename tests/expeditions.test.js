@@ -87,7 +87,7 @@ test('they only report in the town they left from', () => {
 
 test('Rurik at Skerry Point: the Grey Tern was lured onto the rocks; that is his life motto, and Hedda wants the ledger', () => {
   const g = inWorld(100); g.S.flags.rurik_friend = true; g.S.flags.spire_done = true;
-  H(g).joinNamed(g.S, 'rurik');
+  H(g).joinNamed(g.S, 'rurik'); g.S.crew[0].since -= 10;
   assert.match(g.S.crew[0].goalTxt || g.w.CARAVAN.named.rurik.goalTxt, /Skerry Point/);
   H(g).sendParty(g.S, 'skerry_point', ['rurik']); g.S.time.day += 2; g.at('w_ysmund');
   assert.match(g.q('#app').textContent, /It was never the sea/);

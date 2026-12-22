@@ -53,7 +53,7 @@ test('a search party is paid when it leaves, not again on the road', () => {
 });
 
 test('Lies\'s farewell opens a sea route of one day between Ysmund and Saltmere', () => {
-  const g = inWorld(100); H(g).joinNamed(g.S, 'lies');
+  const g = inWorld(100); H(g).joinNamed(g.S, 'lies'); g.S.crew[0].since -= 10;
   g.S.stats = { tradeProfit: 300 }; H(g).checkGoals(); g.settle();
   assert.equal((g.S.flags.parted || {}).lies, 'farewell');
   const day = g.S.time.day; toPlace(g, 'saltmere');
@@ -129,4 +129,42 @@ test('the Caravan tab shows your cargo like the bag: a cell per crate, free crat
   assert.match(tip, /Cargo · ×2/); assert.match(tip, /You paid about 8 crowns a crate/);
   assert.match(tip, /Best price you saw: 21 crowns at Saltmere \(day 3\)/); assert.match(tip, /Wanted in: .*Greyhold/);
   const g2 = inWorld(); assert.match(caravan(g2), /Your cart is empty/);
+});
+
+test('wages are paid for every day, also a night at the inn, and the crew earns towards their motto', () => {
+  const g = inWorld(100); H(g).joinNamed(g.S, 'rurik');            // 2 crowns a day
+  g.S.place = 'ysmund'; g.S.time.phase = 2; g.at('w_ys_kettle');
+  const before = g.S.gold;
+  g.pick('Take a room until morning'); g.settle();
+  const inn = before - g.S.gold;
+  assert.equal(inn, 5 + 2, 'the room and one day of wages');
+  assert.equal(g.S.crew[0].prog.earned, 2);
+  const g2 = inWorld(100); H(g2).joinNamed(g2.S, 'rurik'); g2.S.time.day += 3; g2.at('w_ysmund'); g2.settle();
+  assert.equal(g2.S.gold, 94, 'three days, also while you wait in town');
+  assert.match(g2.q('#app').textContent, /./);
+});
+
+test('hireling goals count from the day they join, and nobody leaves within 10 days', () => {
+  const g = inWorld(100);
+  const fen = { id: 'h_fen', name: 'Fen', role: 'cook', lv: 2, wage: 3, motto: 'x', goal: { type: 'recipes', n: 3 }, goalTxt: 'Learn 3 new recipes', reward: 'recipe' };
+  for (const r of ['fish_stew', 'smoked_whale', 'mulled_wine', 'healing_draught', 'antidote', 'firepot', 'lockpicks']) H(g).learn(g.S, r);
+  g.S.crew = g.S.crew || []; g.S.crew.push(Object.assign({ mood: 7, since: g.S.time.day, prog: { recipes0: Object.keys(g.S.recipes).length, wins: 0, places: {} } }, fen));
+  H(g).learn(g.S, 'iron_spikes'); H(g).checkGoals();
+  assert.equal(g.S.crew.length, 1, 'one new recipe is not three');
+  H(g).learn(g.S, 'hunters_snare'); H(g).learn(g.S, 'cart_harness'); H(g).checkGoals();
+  assert.equal(g.S.crew.length, 1, 'three new recipes, but only just joined');
+  g.S.crew[0].since -= 10; H(g).checkGoals();
+  assert.equal(g.S.crew.length, 0, 'now they say goodbye');
+  const mottos = Array.from(g.w.CARAVAN.hire.mottos, m => m.goal.type);
+  assert.deepEqual(mottos.sort(), ['earned', 'places', 'recipes', 'roadFights', 'searches']);
+});
+
+test('a fight on the road counts for "Never back down"; a fight in town does not', () => {
+  const g = inWorld(100); H(g).joinNamed(g.S, 'rurik');
+  g.S.time.phase = 3; g.at('wv_nt_hollowed'); g.pick('Fight');
+  assert.ok(g.S.fight);
+  g.S.fight.enemies.forEach(e => { e.hp = 1; }); g.S.skills.arms = 6;
+  for (let i = 0; i < 10 && g.S.fight; i++) { g.nextCards('+2'); const a = g.q('#app [data-f]'); if (!a) break; a.click(); g.settle(); }
+  assert.equal(g.S.fight, null);
+  assert.equal(g.S.crew[0].prog.roadWins, 1);
 });

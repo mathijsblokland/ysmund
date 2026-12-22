@@ -34,7 +34,7 @@ npm run check      # syntax check of all scripts
 npm test           # regression tests (tests/*.test.js), one per fixed bug
 npm run playtest   # plays the game 40 times with random choices (npm run playtest -- 100 for more)
 ```
-Every pull request runs all three automatically (`.github/workflows/tests.yml`).
+For now these run locally before every pull request. On GitHub they run only by hand (Actions → Tests → Run workflow, `.github/workflows/tests.yml`).
 To add a test for a fix, copy a test from `tests/pr2-fixes.test.js`. `tests/game.js` starts the real game and lets you jump to a scene, set the next Fate Deck cards and pick choices by their text.
 
 ## Working on changes

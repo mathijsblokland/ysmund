@@ -313,13 +313,22 @@ function choose(i) {
   else { S.lastCheck = null; resolve(c, before); }
 }
 function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
+// An empty deck is shuffled again from the chapter's own list (chapter.decks), so the road never goes quiet.
+// The event you saw last comes back last, and a deck of one event skips a turn.
 function drawEvent(deck, after) {
-  const d = (S.decks || {})[deck]; if (!d || !d.length) return null;
+  S.decks = S.decks || {};
+  const base = (chapter().decks || {})[deck];
+  if ((!S.decks[deck] || !S.decks[deck].length) && base && base.length) {
+    const last = (S.lastEv || {})[deck];
+    S.decks[deck] = [...(base.length > 1 && base.includes(last) ? [last] : []), ...shuffle(base.filter(id => id !== last))];
+    if (!S.decks[deck].length) { S.lastEv[deck] = null; return null; }  // a deck of one: not twice in a row
+  }
+  const d = S.decks[deck]; if (!d || !d.length) return null;
   const sc = chapter().scenes;
   for (let i = d.length - 1; i >= 0; i--) {
     const id = d[i], ev = sc[id];
     if (!ev || (ev.req && !ev.req(S))) continue;
-    d.splice(i, 1); S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; return id;
+    d.splice(i, 1); S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
   }
   return null;
 }

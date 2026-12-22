@@ -133,3 +133,22 @@ test('saves and reloads in the world, with time and place', () => {
   assert.equal(g2.S.world, true); assert.equal(g2.S.place, 'camp');
   assert.ok(g2.all('[data-nav=map]').length);
 });
+
+test('the road never runs out of events: an empty deck is shuffled again', () => {
+  const g = inWorld();
+  for (const k in g.S.decks) g.S.decks[k] = [];
+  g.S.lastEv = { road: 'wv_rd_rovers' };
+  g.w.Math.random = () => 0.01;
+  openMap(g); g.q('[data-sel="place:camp"]').click(); g.q('#mapgo').click();
+  g.q('#cont') && g.q('#cont').click();
+  assert.match(g.S.scene, /^wv_/, 'an event on the road');
+  assert.notEqual(g.S.scene, 'wv_rd_rovers', 'not the one you saw last');
+});
+
+test('an event that comes round again has all its choices open again', () => {
+  const g = inWorld();
+  g.S.mem = { 'wv_nt_lights#Run for it': 1 };
+  g.S.decks.night = ['wv_nt_lights'];
+  assert.equal(g.w.H.drawEvent(g.S, 'night', 'w_ysmund'), 'wv_nt_lights');
+  g.at('wv_nt_lights'); assert.ok(g.has('Run for it'));
+});

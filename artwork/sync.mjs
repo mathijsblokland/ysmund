@@ -10,7 +10,7 @@ const read = (name) => readFileSync(file(name), 'utf8').replace(/\r\n/g, '\n');
 const master = read('masterprompt.md').trim();
 const { rows, save } = loadSources();
 const book = read('promptboek.html');
-const states = ['Te maken', 'Gemaakt', 'Goedgekeurd', 'In de game', 'Te herzien', 'Ter beoordeling'];
+const states = ['Te maken', 'Gemaakt', 'Goedgekeurd', 'In de game', 'Te herzien', 'Ter beoordeling', 'Vervallen'];
 const entries = [];
 const [mode, path] = process.argv.slice(2);
 assert(

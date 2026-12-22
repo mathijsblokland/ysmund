@@ -13,7 +13,7 @@ Tot een plaatje er is, toont de game de naam van de plaats in het rondje.
 | Kaart, ingezoomd: Greyhold | `place_greyhold` (206, nieuw) |
 | Kaart, ingezoomd: Saltmere | `place_saltmere` (207, nieuw) |
 | Kaart, ingezoomd: de Drowned Spire | `place_ruin` (208, nieuw) |
-| De kaart zelf | wordt getekend door de code, `map_rimewild` (75) gebruikt de game niet meer |
+| De kaart zelf | wordt getekend door de code; `map_rimewild` (75) staat op *Vervallen* |
 
 ## Waar je op let
 

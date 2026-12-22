@@ -198,12 +198,12 @@ test('rivals: making friends at one market costs trust with its rival, but trade
   assert.match(g.q('.mdeal').textContent, /\+1 Saltmere Merchants, −1 Sunken Quay/);
 });
 
-test('map: prices carry a crown sign, and the compass can be tapped without a sensor', () => {
+test('map: prices carry a crown sign, and the pin brings you back without errors', () => {
   const g = inWorld(); openMarket(g); g.q('#mktleave').click();
   g.q('[data-nav=map]').click();
   assert.ok(g.q('.mapsheet svg path'), 'coin icons');
   assert.match(g.q('.mapsheet').textContent, /Buy here\s*Whale oil\s*\d+/);
-  g.q('#mcompass').click();
+  g.q('#mzhome').click();
   assert.ok(g.q('#mlayer'), 'map layer still there');
   assert.deepEqual(g.errors, []);
 });

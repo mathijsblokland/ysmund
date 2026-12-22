@@ -179,10 +179,6 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 /* map */
 .mapwrap{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#22303C;touch-action:none;user-select:none;-webkit-user-select:none}
 .mlayer{position:absolute;left:50%;top:0;width:390px;height:520px;margin-left:-195px;transform-origin:0 0;will-change:transform}
-.mcompass{position:absolute;right:16px;top:16px;width:52px;height:52px;border-radius:50%;padding:0;background:rgba(12,17,23,0.75);border:1px solid rgba(201,154,74,0.5);display:flex;align-items:center;justify-content:center;z-index:3}
-.mcompass.on{border-color:#F2C46E;box-shadow:0 0 12px rgba(242,196,110,0.45)}
-.mrose{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;transition:transform 0.25s ease-out}
-.mnorth{position:absolute;top:-2px;font-family:var(--sc);font-weight:800;font-size:10px;color:#F2C46E}
 .mpins{position:absolute;inset:0}
 .mpin{position:absolute;width:160px;min-height:44px;display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;z-index:2}
 .mring{position:relative;flex-shrink:0;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
@@ -201,9 +197,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .mdetail,.mnear{opacity:0;transition:opacity 0.3s}
 .mapwrap.z-detail .mdetail{opacity:1}
 .mapwrap.z-roads .mnear{opacity:1}
-.mzoom{position:absolute;left:14px;top:16px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3}
-.mzoom button{width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(12,17,23,0.8);border:1px solid #3A4856}
-.mzlvl{font-family:var(--sc);font-weight:800;font-size:10px;letter-spacing:0.06em;color:#F2C46E;padding:2px 6px;border-radius:6px;background:rgba(12,17,23,0.8)}
+.mzoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3}
+.mzbtn{width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(12,17,23,0.85);border:1px solid #3A4856}
+.mzhome{margin-top:6px}
+.mzlvls{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:5px 4px;border-radius:10px;background:rgba(12,17,23,0.78);border:1px solid #2A3440}
+.mzlvl{min-height:26px;padding:3px 6px;border:0;border-radius:6px;background:none;font-family:var(--sc);font-weight:800;font-size:10px;letter-spacing:0.06em;color:#8FA3B0}
+.mzlvl.on{background:#E0A040;color:#1B1208}
 @media (prefers-reduced-motion:reduce){.mvig,.mday,.mdetail,.mnear{transition:none}}
 /* caravan (C1) */
 .cvstat{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;background:#18212A;border:1px solid #2A3440}

@@ -1,6 +1,13 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'fight-1', date: '2026-12-22', title: 'Fights you can feel',
+    items: [
+      'When an enemy hits you, it lunges, the screen flashes red and you see how much it took.',
+      'Enemies of the same kind differ now: a Young wolf, a Scarred one, a Brutal reaver.',
+      'Enemy cards are taller, so you see the whole enemy.',
+      'Your talents and folk gifts stand out from the basic moves.'
+    ] },
   { v: 'demo-1', date: '2026-12-22', title: 'After the demo',
     items: [
       'The start of a new chapter stands first, in its own colour. The map shows New until you open it.',

@@ -13,6 +13,8 @@ const pdesc = id => (L().perks[id] || ['', ''])[1];
 const iname = id => (L().items[id] || [id, ''])[0];
 const idesc = id => (L().items[id] || ['', ''])[1];
 const ename = id => L().enemies[id] || id;
+// The name of one enemy in a fight, with its variant: "Scarred Frost Wolf".
+const foeName = e => (e.v ? ((L().variants || {})[e.v] || e.v) + ' ' : '') + ename(e.id);
 const sname = k => L().skills[k];
 
 let S = null;            // the hero being played
@@ -358,15 +360,28 @@ function resolve(o, before) {
 // ---------- fights ----------
 function startFight(key) {
   const enc = chapter().encounters[key];
-  const lv = threat(key);
+  const lv = threat(key), seen = {};
   S.fight = { key, lv, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)));
-      return { id, n: i, hp, max: hp, dmg: E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false }; }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false, hp0: S.hp, perks: {} };
+      const e = { id, n: i, hp, max: hp, dmg: E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false };
+      return withVariant(e, enc.enemies.slice(0, i), seen); }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false, hp0: S.hp, perks: {} };
   if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= Math.min(r.dmg, Math.floor(b.max * R.scale.allyCap)); /* allies weaken a boss, never most of it */ S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
   if (lv > 1) S.fight.log.unshift({ r: 1, t: ui('foesLevel', { n: lv }), k: 'bad' });
   const g = window.CARAVAN && S.crew && crewWith(S, 'guard'); if (g) { const b = S.fight.enemies[0]; b.hp -= g.lv; S.fight.log.unshift({ r: 1, t: ui('guardStrikes', { n: g.name, d: g.lv }), k: 'good' }); }
   S.inter = null; save(); levelGate(render);
 }
 const living = () => S.fight.enemies.filter(e => e.hp > 0);
+// Gives an ordinary enemy a random variant of its type (rules: variants), different from the others of its kind.
+function withVariant(e, _before, seen) {
+  const E = R.enemies[e.id]; if (E.boss || (R.unique || []).includes(e.id)) return e;
+  const all = (R.variants || {})[E.type]; if (!all || Math.random() >= (R.variantChance || 0)) return e;
+  const taken = seen[e.id] = seen[e.id] || [];
+  const pool = Object.keys(all).filter(v => !taken.includes(v) && !(all[v].rare && Math.random() < 0.6));
+  if (!pool.length) return e;
+  const v = pool[Math.floor(Math.random() * pool.length)], V = all[v]; taken.push(v);
+  e.v = v; e.hp = e.max = Math.max(2, Math.round(e.max * (1 + (V.hp || 0))));
+  e.dmg = Math.max(1, e.dmg + (V.dmg || 0)); e.dc = Math.max(1, e.dc + (V.dc || 0));
+  return e;
+}
 // How strong the enemies of a fight are: the place you are in (data/rules.js, scale.places; chapter 1 is 1,
 // chapter 2 under Greyhold is 4), or your own strength when that is higher: your level, and half of what
 // your weapon and armour add.
@@ -423,8 +438,9 @@ function actionDc(a) {
 }
 function log(t, k) { S.fight.log.unshift({ r: S.fight.round, t, k: k || '' }); }
 function damage(e, d) {
-  e.hp -= d; log(ui('youHit', { e: ename(e.id), n: d }), 'good');
-  if (e.hp <= 0) { log(ui('defeated', { e: ename(e.id) }), 'good'); const ph = passive(S, 'healOnKill'); if (ph) { S.hp = Math.min(maxhp(S), S.hp + ph); log(ui('healed', { n: ph }), 'good'); passiveFrom(S, 'healOnKill').forEach(edge); } }
+  e.hp -= d; const fx = S.fight.fx = S.fight.fx || { foes: {} }; fx.foes[e.n] = (fx.foes[e.n] || 0) + d;
+  log(ui('youHit', { e: foeName(e), n: d }), 'good');
+  if (e.hp <= 0) { log(ui('defeated', { e: foeName(e) }), 'good'); const ph = passive(S, 'healOnKill'); if (ph) { S.hp = Math.min(maxhp(S), S.hp + ph); log(ui('healed', { n: ph }), 'good'); passiveFrom(S, 'healOnKill').forEach(edge); } }
   bossPhase(e);
 }
 // A boss with a second phase (rules: phase) gathers itself once, at a part of its health: it heals and hits harder.
@@ -434,7 +450,7 @@ function bossPhase(e) {
 }
 function enemiesHit() {
   const F = S.fight; const live = living();
-  const active = live.filter(e => { if (e.stun) { e.stun = false; log(ui('stunned', { e: ename(e.id) })); return false; } return true; });
+  const active = live.filter(e => { if (e.stun) { e.stun = false; log(ui('stunned', { e: foeName(e) })); return false; } return true; });
   if (!active.length) return;
   const top = active.reduce((a, b) => eDmg(a) >= eDmg(b) ? a : b);
   let d = eDmg(top) + (active.length - 1);
@@ -443,7 +459,8 @@ function enemiesHit() {
   if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) { red += 1; passiveFrom(S, 'stubborn').forEach(edge); }
   d = Math.max(1, d - red);
   if (F.guard) { d = Math.max(1, Math.floor(d / 2)); F.guard = false; }
-  S.hp -= d; log(ui('hitsYou', { e: ename(top.id), n: d }), 'bad');
+  S.hp -= d; log(ui('hitsYou', { e: foeName(top), n: d }), 'bad');
+  const fx = F.fx = F.fx || { foes: {} }; fx.hit = (fx.hit || 0) + d; fx.by = top.n;
   const hit = R.enemies[top.id].hit; if (hit) H.addCondition(S, hit);
   const rip = passive(S, 'riposte'); if (rip && living()[0]) { passiveFrom(S, 'riposte').forEach(edge); damage(living()[0], rip); }
 }
@@ -473,7 +490,7 @@ function fightAct(i) {
   const dc = actionDc(a);
   showCheck(a.skill, dc, 0, true, (ok, r) => {
     if (a.id === 'flee') { if (ok) return flee(); log(ui('stumbled'), 'bad'); enemiesHit(); return end(); }
-    if (a.id === 'intimidate') { if (ok) { living().forEach(e => { log(ui('flees', { e: ename(e.id) }), 'good'); e.hp = 0; }); return end(); } log(ui('laughed'), 'bad'); enemiesHit(); return end(); }
+    if (a.id === 'intimidate') { if (ok) { living().forEach(e => { log(ui('flees', { e: foeName(e) }), 'good'); e.hp = 0; }); return end(); } log(ui('laughed'), 'bad'); enemiesHit(); return end(); }
     if (!ok) { log(ui('youMiss'), 'bad'); if (!a.safe) enemiesHit(); return end(); }
     if (a.guard) { F.guard = true; log(ui('guard'), 'good'); return end(); }
     if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
@@ -488,7 +505,7 @@ function fightAct(i) {
       if (a.fire && R.enemies[t.id].type === 'silence') d += 2;
       if (a.weapon && R.enemies[t.id].type === 'silence') d += (R.items[S.gear.main] || {}).silenceDmg || 0;
       if (d > 0) damage(t, d);
-      if (a.stun && t.hp > 0) { t.stun = true; log(ui('stunned', { e: ename(t.id) })); }
+      if (a.stun && t.hp > 0) { t.stun = true; log(ui('stunned', { e: foeName(t) })); }
     });
     const comp = passive(S, 'companion'); if (comp && living()[0]) damage(living()[0], comp);
     end();
@@ -852,20 +869,32 @@ function renderFight() {
   const F = S.fight;
   const enc = chapter().encounters[F.key];
   const title = enc.title || (isBoss() ? ename(F.enemies[0].id) : F.enemies.length > 1 ? `${ename(F.enemies[0].id)} ×${F.enemies.length}` : ename(F.enemies[0].id));
+  // What happened in the last round plays out on screen: your blows on the enemy cards, then (a moment later)
+  // the enemy that hits you lunges, the screen flashes red and the damage shows. The buttons wait until then.
+  const fx = F.fx; F.fx = null;
+  const many = F.enemies.length, artH = many > 2 ? 150 : many === 2 ? 190 : 210;
   const foes = F.enemies.map(e => { const E = R.enemies[e.id]; const tag = e.hp <= 0 ? darkChip(ui('down'), '#9FB0BC', 'rgba(14,19,26,0.85)', '#3A4856', null, 11) : e.stun ? darkChip(ui('frozen'), '#A9D6D2', 'rgba(14,19,26,0.85)', '#5E9A9B88', 'drop', 11) : darkChip(`${(L().attacks || {})[e.id] || ui('attack')} · ${eDmg(e)}`, '#F0A592', 'rgba(14,19,26,0.85)', '#B04A3488', 'swords', 11);
-    return `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:#18212A;border:1px solid #2A3440;${e.hp <= 0 ? 'opacity:0.45' : ''}"><div style="position:relative">${slot('enemy_' + e.id, `width:100%;height:${F.enemies.length > 2 ? 96 : 120}px;border-radius:8px;font-size:11px;padding:36px 8px 8px`, ui('enemyArt', { e: ename(e.id) }))}<span style="position:absolute;left:6px;top:6px">${tag}</span></div>
-      <span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(ename(e.id))}</span>
+    const took = fx && fx.foes[e.n], lunge = fx && fx.hit && fx.by === e.n;
+    const flip = F.enemies.slice(0, e.n).some(o => o.id === e.id) && e.n % 2 === 1;   // a second one of the same kind faces the other way
+    return `<div class="foe ${lunge ? 'lunge' : ''} ${took ? 'struck' : ''}" data-foe="${e.n}" style="${e.hp <= 0 ? 'opacity:0.45' : ''}"><div class="foeart ${flip ? 'flip' : ''}" style="height:${artH}px">${slot('enemy_' + e.id, 'width:100%;height:100%;border-radius:8px;font-size:11px;padding:36px 8px 8px', ui('enemyArt', { e: foeName(e) }))}<span style="position:absolute;left:6px;top:6px">${tag}</span>${took ? `<span class="dmgpop foe">−${took}</span>` : ''}</div>
+      <span style="display:flex;flex-direction:column;gap:1px">${e.v ? `<span class="lab" style="font-size:10px;color:${(R.variants[E.type][e.v] || {}).hp < 0 ? '#9FB0BC' : '#F0A592'}">${esc(L().variants[e.v] || e.v)}</span>` : ''}<span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(ename(e.id))}</span></span>
       <div style="display:flex;align-items:center;gap:6px">${ico('heart', 13, '#F0A592')}<span class="bar" style="height:7px"><span style="width:${Math.max(0, e.hp) / e.max * 100}%;background:#B04A34"></span></span><span class="lab" style="font-size:12px;letter-spacing:0;color:#F0A592">${Math.max(0, e.hp)}/${e.max}</span></div></div>`; }).join('');
   const rounds = []; F.log.slice(0, 6).forEach(l => { if (!rounds.length || rounds[rounds.length - 1].r !== l.r) rounds.push({ r: l.r, items: [] }); rounds[rounds.length - 1].items.push(l); });
   const logHtml = rounds.map(g => `<span class="lab" style="font-size:12px;letter-spacing:0.1em;color:#C9A56A">${ui('roundN', { n: g.r })}</span>${g.items.map(l => `<span style="font-size:14px;line-height:1.35;color:${l.k === 'bad' ? '#F0A592' : l.k === 'good' ? '#A9D6D2' : '#B9C6CF'}">${esc(l.t)}</span>`).join('')}`).join('');
+  // Your own talents (from the skill tree or your folk) look different from the basic moves and from items.
   const acts = fightActions().map((a, i) => { const primary = i === 0; const icon = a.item ? itemIcon(a.item) : ACTION_ICON[a.id] || 'bolt';
-    return `<button class="act" data-f="${i}" style="${primary ? 'background:#E0A040;color:#1B1208;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,200,0.55),inset 0 0 0 4px #E0A040,inset 0 0 0 5px rgba(122,74,16,0.45)' : 'background:#18212A;color:#E7ECEF;border:1px solid #3A4856'}">${ico(icon, 20, primary ? '#1B1208' : '#F2C46E')}<span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;line-height:1.1">${esc(actionLabel(a))}</span><span style="font-size:11.5px;opacity:0.85;line-height:1.2">${esc(actionSub(a))}</span></button>`; }).join('');
+    const folk = a.perk && ((R.races[S.race] || {}).branch || []).includes(a.perk);
+    const kind = primary ? '' : a.perk ? 'talent' : a.item ? 'useitem' : '';
+    const tagTxt = a.perk ? ui(folk ? 'actFolk' : 'actTalent') : '';
+    return `<button class="act ${kind}" data-f="${i}" style="${primary ? 'background:#E0A040;color:#1B1208;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,200,0.55),inset 0 0 0 4px #E0A040,inset 0 0 0 5px rgba(122,74,16,0.45)' : kind ? '' : 'background:#18212A;color:#E7ECEF;border:1px solid #3A4856'}">${tagTxt ? `<span class="acttag">${esc(tagTxt)}</span>` : ''}${ico(icon, 20, primary ? '#1B1208' : a.perk ? '#E9DDFB' : '#F2C46E')}<span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;line-height:1.1">${esc(actionLabel(a))}</span><span style="font-size:11.5px;opacity:0.85;line-height:1.2">${esc(actionSub(a))}</span></button>`; }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 class="h1" style="font-size:22px;color:#F3EBDA">${esc(title)}</h1>${darkChip(ui('roundN', { n: F.round }), '#F2C46E', 'rgba(224,160,64,0.14)', 'rgba(224,160,64,0.45)')}</div>
     <div style="display:flex;gap:10px">${foes}</div>
     <div style="position:relative;border-radius:12px;padding:12px 14px;background:#18212A;border:1px solid #2A3440;box-shadow:inset 0 1px 0 rgba(201,154,74,0.12);max-height:150px;overflow-y:auto;flex-shrink:0"><div style="display:flex;justify-content:space-between"><span class="lab" style="color:#C9A56A">${ui('battleLog')}</span><span class="lab" style="font-size:10px;color:#7D8C97">${ui('deckLeft', { n: S.pile.length })}</span></div><div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">${logHtml}</div></div>
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${acts}</div></main>${nav()}`);
-  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => fightAct(+b.dataset.f));
+    <div class="acts ${fx && fx.hit ? 'busy' : ''}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${acts}</div></main>${nav()}
+    ${fx && fx.hit ? `<div class="hitflash" aria-hidden="true"></div><div class="dmgpop you" role="status" aria-label="${esc(ui('hitsYou', { e: foeName(F.enemies[fx.by]), n: fx.hit }))}">${esc(ui('youTake', { n: fx.hit }))}</div>` : ''}`);
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if ($('.acts.busy')) return; fightAct(+b.dataset.f); });
+  if (fx && fx.hit) { const h = document.querySelector('.hud'); if (h) h.classList.add('hudhit'); setTimeout(() => { const a = $('.acts'); if (a) a.classList.remove('busy'); }, 1500); }
   bindChrome();
 }
 const ACTION_ICON = { attack: 'swords', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield' };

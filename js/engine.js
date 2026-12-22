@@ -1385,8 +1385,10 @@ function mapView() {
         <svg width="390" height="520" viewBox="0 0 390 520" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true">${lines.replace(/stroke-width="(\d)"/g, 'stroke-width="$1" vector-effect="non-scaling-stroke"')}</svg>
         <div class="mpins">${days.join('')}${allPins}</div></div>
       <div style="position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(8,11,15,0.75);pointer-events:none"></div>
-      <button id="mcompass" class="mcompass ${COMPASS_ON ? 'on' : ''}" aria-label="${ui(COMPASS_ON ? 'compassOn' : 'compassOff')}" title="${ui(COMPASS_ON ? 'compassOn' : 'compassOff')}"><span id="mrose" class="mrose" style="transform:rotate(${HEADING == null ? 0 : -HEADING}deg)">${ico('compass', 28, '#C99A4A')}<span class="mnorth">N</span></span></button>
-      <div class="mzoom"><button id="mzin" aria-label="${ui('zoomIn')}">${ico('plus', 20, '#F3EBDA')}</button><span id="mzlvl" class="mzlvl" aria-hidden="true"></span><button id="mzout" aria-label="${ui('zoomOut')}">${ico('minus', 20, '#F3EBDA')}</button></div></div>
+      <div class="mzoom"><button id="mzin" class="mzbtn" aria-label="${ui('zoomIn')}">${ico('plus', 20, '#F3EBDA')}</button>
+        <div class="mzlvls" role="group" aria-label="${ui('zoomLevel')}">${['detail', 'roads', 'world'].map(l => `<button class="mzlvl" data-zl="${l}" aria-pressed="false">${ui('zoom_' + l)}</button>`).join('')}</div>
+        <button id="mzout" class="mzbtn" aria-label="${ui('zoomOut')}">${ico('minus', 20, '#F3EBDA')}</button>
+        <button id="mzhome" class="mzbtn mzhome" aria-label="${ui('zoomHome')}">${ico('pin', 20, '#F2C46E')}</button></div></div>
     <section class="mapsheet"><div style="filter:drop-shadow(0 -10px 18px rgba(0,0,0,0.5))">${TORN}</div>
       <div style="position:relative;background:#EFE6D2;color:#2B2118;padding:4px 20px 16px;box-shadow:inset 0 0 50px rgba(150,110,50,0.25);display:flex;flex-direction:column;gap:9px">${grain()}
         ${thSel ? th.html : placeSheet}</div></section>${nav()}`);
@@ -1394,7 +1396,6 @@ function mapView() {
   if (window.MAP_ART) MAP_ART.mount($('#mterrain'));
   if (th) th.bind();
   bindSel(mapView); bindChrome(); bindMapGestures(thSel ? chapter().threats[thSel] : W().places[selId]);
-  const cmp = $('#mcompass'); if (cmp) cmp.onclick = () => startCompass();
 }
 
 // ---------- threats on the map: dens and camps to fight on purpose (data/threats.js) ----------
@@ -1426,11 +1427,11 @@ function threatSheet(id) {
   return { html: sheet, bind: () => { const g = $('#thgo'); if (g) g.onclick = () => { if (here) { VIEW = 'story'; SEL = null; go('w_th_' + id); } else travel(t.near); }; } };
 }
 
-// ---------- map: move with your fingers, live compass ----------
+// ---------- map: move with your fingers ----------
 // The map is a 390 × 520 sheet you can drag and pinch (1× to 3.5×, see data/mapterrain.js). Double-tap to put it back.
 // Names and pins keep their size while you zoom. From 'roads' the town pictures and travel days show, from 'detail' the drawings on the land.
 // The part under the place card counts as hidden, so you can always pull a place into view.
-let MAPT = { x: 0, y: 0, s: 1 }, MAP_DRAGGED = false;
+let MAPT = { x: 0, y: 0, s: 1 }, MAP_DRAGGED = false, MAP_HOME = false;
 const ZM = () => (window.MAPART || {}).zoom || { min: 1, max: 2.5, roads: 1.5, detail: 2.2 };
 const mapLevel = () => MAPT.s >= ZM().detail ? 'detail' : MAPT.s >= ZM().roads ? 'roads' : 'world';
 function mapBox() {
@@ -1448,8 +1449,7 @@ function bindMapGestures(selId) {
   const wrap = $('.mapwrap'), layer = $('#mlayer'); if (!wrap || !layer) return;
   const apply = () => { clampMap(mapBox()); layer.style.transform = `translate(${MAPT.x}px,${MAPT.y}px) scale(${MAPT.s})`; layer.style.setProperty('--inv', String(1 / MAPT.s));
     const lv = mapLevel(); wrap.classList.toggle('z-roads', lv !== 'world'); wrap.classList.toggle('z-detail', lv === 'detail');
-    const zl = $('#mzlvl'); if (zl) zl.textContent = ui('zoom_' + lv);
-    const zs = $('.mzoom'); if (zs) zs.style.top = Math.max(16, mapBox().vis - 170) + 'px'; };   // just above the place card, over the sea
+    document.querySelectorAll('.mzlvl').forEach(b => { const on = b.dataset.zl === lv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
   const zbtn = (id, f) => { const b = $(id); if (b) b.onclick = e => { e.stopPropagation(); const bx = mapBox(); start = { c: { x: bx.r.left + bx.w / 2, y: bx.r.top + bx.vis / 2 }, t: Object.assign({}, MAPT) }; zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * f)), start.c.x, start.c.y, start.c); apply(); }; };
   // Bring the chosen place into view when it is under the place card or off the edge.
   const p = typeof selId === 'string' ? W().places[selId] : selId, b = mapBox();
@@ -1468,7 +1468,14 @@ function bindMapGestures(selId) {
     MAPT.s = s; MAPT.x = fx - bx.r.left - bx.base - cx * s; MAPT.y = fy - bx.r.top - cy * s;
   };
   zbtn('#mzin', 1.5); zbtn('#mzout', 1 / 1.5);
-  wrap.onpointerdown = e => { if (e.target.closest('#mcompass, .mzoom')) return; MAP_DRAGGED = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; begin(); };
+  // Tap a level to jump to it; the pin takes you back to where you are, at the 'roads' level.
+  const zoomCentre = (s, x, y) => { const bx = mapBox(); MAPT.s = s; MAPT.x = bx.w / 2 - bx.base - x * s; MAPT.y = bx.vis / 2 - y * s; apply(); };
+  document.querySelectorAll('.mzlvl').forEach(b => { b.onclick = e => { e.stopPropagation(); const bx = mapBox(); const cx = (bx.w / 2 - bx.base - MAPT.x) / MAPT.s, cy = (bx.vis / 2 - MAPT.y) / MAPT.s;
+    zoomCentre({ world: ZM().min, roads: ZM().roads, detail: ZM().detail }[b.dataset.zl], cx, cy); }; });
+  const home = $('#mzhome'); if (home) home.onclick = e => { e.stopPropagation(); const p = W().places[S.place]; MAPT = { x: 0, y: 0, s: ZM().roads };
+    if (SEL !== 'place:' + S.place) { SEL = 'place:' + S.place; MAP_HOME = true; return mapView(); } zoomCentre(MAPT.s, p.x, p.y); };
+  if (MAP_HOME) { MAP_HOME = false; const p = W().places[S.place]; zoomCentre(MAPT.s, p.x, p.y); }
+  wrap.onpointerdown = e => { if (e.target.closest('.mzoom')) return; MAP_DRAGGED = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; begin(); };
   wrap.onpointermove = e => {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1484,24 +1491,8 @@ function bindMapGestures(selId) {
   wrap.addEventListener('click', e => { if (MAP_DRAGGED) { MAP_DRAGGED = false; e.stopPropagation(); e.preventDefault(); } }, true);
   wrap.addEventListener('wheel', e => { e.preventDefault(); start = { c: { x: e.clientX, y: e.clientY }, t: Object.assign({}, MAPT) };
     zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * Math.exp(-e.deltaY * 0.002))), e.clientX, e.clientY, start.c); apply(); }, { passive: false });
-  wrap.ondblclick = e => { if (e.target.closest('#mcompass, .mzoom')) return; MAPT = { x: 0, y: 0, s: 1 }; apply(); };
+  wrap.ondblclick = e => { if (e.target.closest('.mzoom')) return; MAPT = { x: 0, y: 0, s: 1 }; apply(); };
 }
-// The compass turns with your phone. iPhone asks for permission once, after a tap.
-let HEADING = null, COMPASS_ON = false;
-function onOrientation(e) {
-  let h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null;
-  if (h == null) return;
-  h = (h + ((screen.orientation && screen.orientation.angle) || 0)) % 360;
-  HEADING = h; const r = $('#mrose'); if (r) r.style.transform = `rotate(${-h}deg)`;
-}
-function startCompass() {
-  const D = window.DeviceOrientationEvent;
-  if (COMPASS_ON || !D) return;
-  const on = () => { COMPASS_ON = true; window.addEventListener('deviceorientationabsolute', onOrientation); window.addEventListener('deviceorientation', onOrientation); if (VIEW === 'map') mapView(); };
-  if (typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') on(); }).catch(() => {});
-  else on();
-}
-
 // ---------- trade (phase B2) ----------
 // Goods, markets and prices live in data/trade.js. A market's prices follow its "pressure" per good:
 // +1 for every crate bought there, −1 for every crate sold. Pressure fades a little each day, stock grows back,

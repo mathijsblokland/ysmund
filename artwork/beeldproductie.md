@@ -133,7 +133,7 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 72 | P4 | `cart_alchemist.png` | Kar of slee | 4:3 | In de game | 66, 53 |
 | 73 | P4 | `cart_cold.png` | Kar of slee | 4:3 | In de game | 66 |
 | 74 | P4 | `scene_road_coast.png` | Scène | 16:9 | In de game | 67, 68 |
-| 75 | P4 | `map_rimewild.png` | Wereldkaart | 3:4 | Te herzien | 02, 61, 63, 64, 65 |
+| 75 | P4 | `map_rimewild.png` | Wereldkaart | 3:4 | Vervallen | 02, 61, 63, 64, 65 |
 | 76 | P4 | `enemy_ice_bear.png` | Vijand | 3:4 | In de game | 26 |
 | 77 | P4 | `enemy_bog_lurker.png` | Vijand | 3:4 | In de game | 64 |
 | 78 | P4 | `enemy_deepcrawler.png` | Vijand | 3:4 | In de game | 62 |

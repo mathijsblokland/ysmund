@@ -44,10 +44,10 @@ test('zooming in shows roads and town pictures, then the drawings on the land', 
   const g = onMap();
   const wrap = g.q('.mapwrap');
   assert.ok(!wrap.classList.contains('z-roads'));
-  assert.equal(g.q('#mzlvl').textContent, 'World');
+  assert.equal(g.q('.mzlvl.on').dataset.zl, 'world');
   g.q('#mzin').click();
   assert.ok(wrap.classList.contains('z-roads') && !wrap.classList.contains('z-detail'));
-  assert.equal(g.q('#mzlvl').textContent, 'Roads');
+  assert.equal(g.q('.mzlvl.on').dataset.zl, 'roads');
   g.q('#mzin').click();
   assert.ok(wrap.classList.contains('z-detail'));
   g.q('#mzout').click(); g.q('#mzout').click(); g.q('#mzout').click();
@@ -69,4 +69,18 @@ test('fog lies over land you have not found: only known places clear it', () => 
   const P = g.w.WORLD.places;
   assert.equal(holes.length, Object.keys(g.S.known).length);
   assert.ok(!holes.includes(P.ruin.x + ',' + P.ruin.y), 'the Drowned Spire is still in the fog');
+});
+
+test('the zoom panel: tap a level to jump there, the pin brings you back to where you are, and no compass', () => {
+  const g = onMap();
+  assert.equal(g.q('#mcompass'), null);
+  assert.deepEqual(g.all('.mzlvl').map(b => b.textContent), ['Detail', 'Roads', 'World']);
+  g.q('[data-zl="detail"]').click();
+  assert.ok(g.q('.mapwrap').classList.contains('z-detail'));
+  assert.equal(g.q('[data-zl="detail"]').getAttribute('aria-pressed'), 'true');
+  g.q('[data-sel="place:saltmere"]').click();
+  assert.match(g.q('.mapsheet').textContent, /Saltmere/);
+  g.q('#mzhome').click();
+  assert.match(g.q('.mapsheet').textContent, new RegExp(g.w.WORLD.places[g.S.place].name));
+  assert.ok(g.q('.mapwrap').classList.contains('z-roads'), 'at least the roads level');
 });

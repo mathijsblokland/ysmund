@@ -24,7 +24,7 @@
       text: "Kelda's sheepfold is a ruin of splinters. The bear stands in the middle of it, as big as a boat, and turns its head towards you.",
       won: 'Kelda presses a pot of honey and some coins into your hands. Her children want to touch the bear.',
       reward: { gold: 10, mats: { whale_fat: 1 }, rep: { merchants: 1 } } },
-    barrow: { name: 'The Restless Barrow', kind: 'Haunted barrow', near: 'ysmund', x: 84, y: 318, art: 'scene_pale_silence',
+    barrow: { name: 'The Restless Barrow', kind: 'Haunted barrow', near: 'ysmund', x: 50, y: 292, art: 'scene_pale_silence',
       enemies: ['hollowed', 'hollowed'], time: 1, respawn: 6, night: true,
       desc: 'An old grave mound south of Ysmund. On dark nights, frost-white figures walk around it.',
       text: 'The barrow is white with frost, though no snow fell tonight. Two figures stand at its foot, perfectly still, waiting.',

@@ -1,6 +1,6 @@
 # Nieuwe beelden voor fase C1 · karavaan en crew
 
-Dit bestand is een **aanvraag**. Het is nog geen onderdeel van de productielijst. Fase C1 voegt karren met crewplekken toe, en crew. De karren en de bekende personages staan al in de lijst:
+Fase C1 voegt karren met crewplekken toe, en crew. De karren en de bekende personages staan al in de lijst:
 
 | In de game | Beeld | Nr. |
 | --- | --- | ---: |
@@ -13,13 +13,6 @@ Dit bestand is een **aanvraag**. Het is nog geen onderdeel van de productielijst
 De kar staat bovenaan de tab **Hero → Caravan**, 170 px hoog, en wordt bijgesneden (4:3 past goed). Een crewlid krijgt een rond portret van 48 px. Zonder beeld toont de game de eerste letter van de naam.
 
 Er is **1 nieuw beeld** nodig: Aslak, de Rimeborn-verkenner die je bij Hvitmark kunt meenemen. Hij legt je ook koken en verzamelen uit (de quest *Living off the Land*). Huurlingen uit herbergen hebben voorlopig geen eigen portret.
-
-## Voor wie dit verwerkt (bijvoorbeeld ChatGPT)
-
-1. Verwerk eerst de aanvragen van B1, B2 en B3 (94–133). Deze gaat verder bij **134**.
-2. Voeg de tabelrij en het opdrachtblok toe in `beeldproductie.md`, bij **P4**.
-3. Draai `node artwork/sync.mjs` en `node artwork/sync.mjs --check`.
-4. Verwijder dit bestand in dezelfde PR.
 
 ## Nieuwe tabelrij
 

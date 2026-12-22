@@ -1,6 +1,6 @@
 # Nieuwe beelden voor fase B2 · handelsgoederen
 
-Dit bestand is een **aanvraag**. Het is nog geen onderdeel van de productielijst. Fase B2 heeft de handel toegevoegd, met 11 handelsgoederen. Op de markt staat elk goed in een vierkant van 44 px, net als voorwerpen in de Pack.
+Fase B2 heeft de handel toegevoegd, met 11 handelsgoederen. Op de markt staat elk goed in een vierkant van 44 px, net als voorwerpen in de Pack.
 
 Vier goederen hebben al een beeld in de lijst, als grondstof. De game gebruikt die gewoon:
 
@@ -12,16 +12,6 @@ Vier goederen hebben al een beeld in de lijst, als grondstof. De game gebruikt d
 | Whale oil | `mat_whale_oil.png` | 91 |
 
 Voor de andere **7 goederen** is een nieuw beeld nodig. Ze staan hieronder als **Grondstof**, net als 86–91, met dezelfde maat en hetzelfde soort opdracht.
-
-## Voor wie dit verwerkt (bijvoorbeeld ChatGPT)
-
-1. Verwerk eerst [nieuwe-beelden-b1.md](nieuwe-beelden-b1.md), die nummers 94–107 vastlegt. Deze aanvraag gaat verder bij **108**. Is B1 nog niet verwerkt, nummer dan door na het hoogste nummer in de lijst. Pas dan ook de verwijzing naar 109 bij opdracht 114 aan.
-2. Voeg de 7 tabelrijen toe aan het **Productieoverzicht** in `beeldproductie.md` en de 7 opdrachtblokken aan het einde van **P4 · Fase B en hoofdstuk 2**.
-3. Werk de aantallen bij: de kop, de tabel **Omvang en formaat** en de rij *Klassen, achtergronden, voorwerpen en grondstoffen* (1:1).
-4. Draai `node artwork/sync.mjs` en daarna `node artwork/sync.mjs --check`.
-5. Verwijder dit bestand in dezelfde PR.
-
-De game kent de namen al. Zodra een beeld met `beelden-naar-pr` gekoppeld is, vervangt het op de markt het icoon.
 
 ## Gezamenlijke stijl
 

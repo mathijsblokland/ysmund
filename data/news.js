@@ -3,7 +3,7 @@
 window.NEWS = [
   { v: 'demo-1', date: '2026-12-22', title: 'After the demo',
     items: [
-      'Take the road now stands first in town, in its own colour. The map shows New until you open it.',
+      'The start of a new chapter stands first, in its own colour. The map shows New until you open it.',
       'Pictures sit lower on the screen, so faces are no longer hidden behind the top bar.',
       'A battle report after every fight you win: who fell, what it cost and what you earned.',
       'This page: what is new since you last played.',
@@ -11,7 +11,8 @@ window.NEWS = [
       'Frost and poison show around the screen and get worse each day you leave them.',
       'Crafting has its own levels. A failed attempt costs the ingredients.',
       'Achievements and the clues of every quest now live in the Quest Journal, with a look back at each chapter.',
-      'Sell what you make to the innkeeper, straight from your pack, in every inn.'
+      'Every inn has a bar: buy above, sell what you carry below, as many as you like with − and +.',
+      'Road events keep coming, and the map shows where your search party comes back.'
     ] },
   { v: 'phase-c', date: '2026-12-22', title: 'Caravan, crew and Chapter 2',
     items: [

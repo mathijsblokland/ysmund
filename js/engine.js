@@ -328,7 +328,8 @@ function drawEvent(deck, after) {
   for (let i = d.length - 1; i >= 0; i--) {
     const id = d[i], ev = sc[id];
     if (!ev || (ev.req && !ev.req(S))) continue;
-    d.splice(i, 1); S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
+    d.splice(i, 1); for (const m in S.mem || {}) if (m.startsWith(id + '#')) delete S.mem[m];   // a new meeting: every choice is open again
+    S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
   }
   return null;
 }
@@ -346,7 +347,6 @@ function resolve(o, before) {
     if (dest === '@map') { save(); return openView('map'); }
     if (dest === '@market') return openMarket();
     if (dest === '@craft') return openCraft();
-    if (dest === '@inn') { INN = { place: S.place, back: S.scene }; heroTab = 'pack'; packFilter = 'all'; SEL = null; save(); return openView('hero'); }
     if (o.event) { const ev = drawEvent(o.event, dest); if (ev) dest = ev; }
     go(dest);
   };
@@ -763,9 +763,11 @@ function render() {
         <div id="scroll" style="position:relative;height:100%;overflow-y:auto;padding:4px 18px 30px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#8A5A1A">${S.world ? ui('worldLabel', { t: when }) : ui('chapterLabel', { n: roman(S.chapter), t: when })}</span><h1 class="h1" style="font-size:27px;color:#231A12">${esc(sc.title)}</h1>${divider(150, '#B08A4E')}</div>
           <div class="prose">${proseHtml(val(sc.text, S), true)}</div>
+          ${sc.shop ? shopPanel(sc) : ''}
           ${choices}
         </div><div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(180deg,rgba(239,230,210,0) 0%,#EFE6D2 90%);pointer-events:none"></div></div></section>${nav()}`);
   document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choose(+b.dataset.c));
+  bindShop(sc);
   bindChrome();
   shrinkArtOnScroll($('#scroll'), $('#sceneart'), $('#scenebox'), 294, 260);
   if (S.pendingLevel > 0) showLevelUp(render);
@@ -796,7 +798,7 @@ function shrinkArtOnScroll(scroller, art, box, artH, top, frame) {
   apply();
 }
 // Choices that open another screen get their own badge instead of a numbered shield.
-const ACTION_BADGE = { '@chapter': ['book', '#A9E0DF', '#A9E0DF', 'actChapter'], '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@inn': ['pack', '#F2C46E', '#8A5A1A', 'actSell'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'] };
+const ACTION_BADGE = { '@chapter': ['book', '#A9E0DF', '#A9E0DF', 'actChapter'], '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@shop': ['coin', '#F2C46E', '#8A5A1A', 'actShop'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'] };
 function isBack(c) {
   if (c.check || c.fight) return false;
   if (c._back) return true;
@@ -923,8 +925,6 @@ function section(label, inner, extra) { return `<section style="display:flex;fle
 
 // ---------- hero: Gear and Pack ----------
 let heroTab = 'gear', packFilter = 'all';
-// Selling to the innkeeper: your Pack, with a price on everything the inn buys (set by the '@inn' choice).
-let INN = null;
 const GEAR_SLOTS = { left: [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['hands', 'glove']], right: [['neck', 'amulet'], ['trinket', 'gem'], ['off', 'shield'], ['feet', 'boot']] };
 const ITEM_ICON = { miners_pie: 'flame', frost_salve: 'flask', silver_blade: 'sword', fur_cloak: 'hood', tide_amulet: 'amulet', wreckers_ledger: 'scroll', blue_shard: 'diamondgem', fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
 function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[k] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'gear' ? (it.slot === 'body' ? 'armour' : 'sword') : 'scroll'); }
@@ -933,7 +933,6 @@ const itemKind = k => ui('kind_' + ((R.items[k] || {}).kind || 'key'));
 function heroView() {
   SCREEN = 'hero:' + heroTab;
   VIEW = 'hero';
-  if (INN && (heroTab !== 'pack' || !S.world || S.place !== INN.place)) INN = null;
   const head = tabs([['gear', ui('gear'), null, 'armour'], ['pack', ui('pack'), null, 'pack'], ['mats', ui('materials'), null, 'bag'], ...(S.world ? [['caravan', ui('caravanW'), null, 'cart']] : [])], heroTab, 'htab');
   const body = heroTab === 'gear' ? gearTab() : heroTab === 'mats' ? matsTab() : heroTab === 'caravan' ? caravanTab() : packTab();
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${body}</main>${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
@@ -942,8 +941,6 @@ function heroView() {
   const act = $('#tipact'); if (act) act.onclick = () => itemAction(act.dataset.act);
   const dr = $('#tipdrop'); if (dr) dr.onclick = () => itemAction('drop');
   const ap = $('#tipapart'); if (ap) ap.onclick = () => takeApart(SEL.slice(5));
-  const sl = $('#tipsell'); if (sl) sl.onclick = () => { const k = SEL.slice(5), n = H.sellMade(S, k); PACKMSG = ui('soldTo', { i: iname(k), n }); if (!(S.items[k] > 0)) SEL = null; save(); heroView(); };
-  const ib = $('#innback'); if (ib) ib.onclick = () => { const b = INN.back; INN = null; VIEW = 'story'; RESUME = null; go(b); };
   bindCaravan();
   const ob = $('#openbook'); if (ob) ob.onclick = () => { CR_FROM = 'hero'; openView('recipes'); };
   bindSel(heroView); bindChrome();
@@ -1010,8 +1007,8 @@ function packTab() {
   const grid = Array.from({ length: cells }, (_, i) => { const k = shown[i];
     if (!k) return `<span class="pcell empty" aria-hidden="true"></span>`;
     const key = 'pack:' + k, sel = SEL === key, c = itemColour(k);
-    const img = (window.IMAGES || {})['item_' + k], price = INN && H.makePrice && CR().sell.value[k] ? H.makePrice(S, k) : 0;
-    return `<button class="pcell ${INN && !price ? 'nosale' : ''}" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${S.items[k] > 1 ? ' ×' + S.items[k] : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${S.items[k] > 1 ? `<span class="pqty">${S.items[k]}</span>` : ''}${price ? `<span class="ptag">${price}</span>` : ''}</button>`; }).join('');
+    const img = (window.IMAGES || {})['item_' + k];
+    return `<button class="pcell" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${S.items[k] > 1 ? ' ×' + S.items[k] : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${S.items[k] > 1 ? `<span class="pqty">${S.items[k]}</span>` : ''}</button>`; }).join('');
   let tip = '';
   if (SEL && SEL.startsWith('pack:')) { const k = SEL.slice(5), it = R.items[k] || {};
     const need = itemNeed(k), drop = `<button class="btn-dark" id="tipdrop" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${DROPPING === k ? ui('dropSure') : ui('drop')}</button>`;
@@ -1019,14 +1016,86 @@ function packTab() {
     const usable = it.kind === 'use' && (it.heal || it.cond || it.cures) && !it.dmg && !it.escape, pointless = it.heal && !it.cond && !it.cures && S.hp >= maxhp(S);
     const apart = CR().dismantle[k] && !knows(S, CR().dismantle[k]) ? `<button class="btn-dark" id="tipapart" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${ui('takeApart')}</button>` : '';
     const btn = (usable ? `<button class="btn-dark" id="tipact" data-act="use" ${pointless ? 'disabled style="opacity:0.5"' : ''}>${ui(it.food ? 'eat' : 'drink')}</button>` : '') + apart + (usable ? '' : it.kind === 'gear' && S.gear[it.slot] !== k ? `<button class="btn-dark" id="tipact" data-act="equip">${ui('equip')}</button>` : '');
-    const sale = INN ? (CR().sell.value[k] ? `<button class="btn-gold" id="tipsell" style="padding:8px 14px">${ico('coin', 16, '#1B1208')}${esc(ui('sellFor', { n: H.makePrice(S, k) }))}</button>${H.likedHere(S, k) ? `<span style="font-size:12.5px;color:#2E6566">${esc(ui('wantedHere'))}</span>` : ''}` : `<span style="font-size:13px;color:#6A5440">${esc(ui('innNoBuy'))}</span>`) : '';
-    tip = tipCard(`${tipLab(`${itemKind(k)}${S.items[k] > 1 ? ' · ×' + S.items[k] : ''}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}${needLine}<div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${INN ? sale : btn + (need ? '' : drop)}</div>`, iname(k)); }
+    tip = tipCard(`${tipLab(`${itemKind(k)}${S.items[k] > 1 ? ' · ×' + S.items[k] : ''}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}${needLine}<div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${btn + (need ? '' : drop)}</div>`, iname(k)); }
   const filters = [['all', ui('all')], ['gear', ui('fGear')], ['use', ui('fUse')], ['keep', ui('fKeep')]];
   const msg = PACKMSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(PACKMSG)}</span></div>` : ''; PACKMSG = '';
-  const innHead = INN ? `<div class="innhead"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(ui('innSelling'))}</span><span style="font-family:var(--fell);font-size:19px;color:#F3EBDA">${esc(ui('innBuyer_' + INN.place))}</span><span style="font-size:12.5px;color:#9FB0BC">${esc(ui('innHow'))}</span></span><button class="btn-dark" id="innback" style="flex-shrink:0">${ico('goback', 16, '#F2C46E')}${esc(ui('backToInn'))}</button></div>` : '';
-  return `${innHead}${msg}<div class="filters">${filters.map(([id, l]) => `<button class="filt ${packFilter === id ? 'on' : ''}" aria-pressed="${packFilter === id}" data-pf="${id}">${l}</button>`).join('')}</div>
+  return `${msg}<div class="filters">${filters.map(([id, l]) => `<button class="filt ${packFilter === id ? 'on' : ''}" aria-pressed="${packFilter === id}" data-pf="${id}">${l}</button>`).join('')}</div>
     <div style="display:flex;align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#A9D6D2">${ico('pack', 14, '#A9D6D2')}${ui('packCap', { a: used, b: cap })}</span><span class="bar" style="height:6px"><span style="width:${Math.min(100, used / cap * 100)}%;background:#5E9A9B"></span></span></div>
     <div style="position:relative"><div class="pgrid">${grid}</div>${tip}</div>`;
+}
+
+// ---------- shops: buy and sell at a counter (scene.shop, data/shops.js) ----------
+// A shop lives in the story, not in your Pack: Buy (light, the keeper's goods) above, Sell (dark, your Pack) below.
+// Tap an item for its card, choose how many with − and +, then buy or sell. Bought things go into your Pack.
+let SHOPSEL = null, SHOPQ = 1, SHOPMSG = '', SHOPAT = null;
+const shopOf = sc => (window.SHOPS || {})[sc.shop];
+const shopPlace = sh => S.world ? S.place : sh.place || 'ysmund';
+const packUsed = () => Object.values(S.items).reduce((n, v) => n + (v > 0 ? v : 0), 0);
+const packCap = () => R.packSize || 24;
+function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
+function shopMax(sh, side, k) {
+  if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / sh.stock[k]), packCap() - packUsed()));
+  return sh.buys && CR().sell.value[k] ? S.items[k] || 0 : 0;
+}
+function shopCell(sh, side, k) {
+  const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})['item_' + k];
+  const price = side === 'buy' ? sh.stock[k] : sh.buys && CR().sell.value[k] ? makePrice(shopPlace(sh), k) : 0;
+  const n = side === 'sell' ? S.items[k] : 0;
+  return `<button class="pcell ${side === 'buy' ? 'scell' : ''} ${side === 'sell' && !price ? 'nosale' : ''}" data-shop="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${n > 1 ? ' ×' + n : ''}${price ? ' · ' + price : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid ' + (side === 'buy' ? '#2B2118' : '#F3EBDA') + ';outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${n > 1 ? `<span class="pqty">${n}</span>` : ''}${price ? `<span class="ptag">${price}</span>` : ''}</button>`;
+}
+function shopTip(sh, side, k) {
+  const max = shopMax(sh, side, k), q = Math.max(1, Math.min(SHOPQ, max || 1)), place = shopPlace(sh);
+  const total = side === 'buy' ? sh.stock[k] * q : sellTotal(place, k, q);
+  const step = max > 1 ? `<span class="mstep"><button id="shopless" aria-label="${ui('less')}" ${q > 1 ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" id="shopmore" aria-label="${ui('more')}" ${q < max ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span>` : '';
+  const why = side === 'buy' ? (S.gold < sh.stock[k] ? ui('needsN', { n: sh.stock[k] }) : ui('packFull')) : ui('innNoBuy');
+  const act = max ? `<button class="btn-gold" id="shopdeal" style="padding:8px 14px">${ico('coin', 16, '#1B1208')}${esc(ui(side === 'buy' ? 'buyNFor' : 'sellNFor', { q, n: total }))}</button>` : `<span style="font-size:13px;color:#6A5440">${esc(why)}</span>`;
+  const liked = side === 'sell' && max && (CR().sell.likes[place] || []).includes(k) ? `<span style="font-size:12.5px;color:#2E6566">${esc(ui('shopWanted'))}</span>` : '';
+  const own = side === 'buy' && S.items[k] ? `<span style="font-size:12.5px;color:#6A5440">${esc(ui('youHaveN', { n: S.items[k] }))}</span>` : '';
+  return tipCard(`${tipLab(`${itemKind(k)}${side === 'sell' && S.items[k] > 1 ? ' · ×' + S.items[k] : ''}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}<div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${step}${act}</div>${liked}${own}`, iname(k));
+}
+function shopPanel(sc) {
+  const sh = shopOf(sc); if (!sh) return '';
+  if (SHOPAT !== S.scene) { SHOPAT = S.scene; SHOPSEL = null; SHOPQ = 1; }
+  const [side, k] = SHOPSEL ? SHOPSEL.split(':') : [];
+  const goods = Object.keys(sh.stock);
+  const buyTip = side === 'buy' && sh.stock[k] ? shopTip(sh, 'buy', k) : '';
+  const buy = `<div class="shopbuy"><div class="shophead"><span class="lab" style="font-size:11px;color:#8A5A1A">${ico('coin', 13, '#8A5A1A')}${esc(ui('shopBuy'))}</span><span class="lab" style="font-size:11px;color:#5A4632">${ui('yourCrowns', { n: S.gold })}</span></div>
+    <div style="position:relative"><div class="pgrid">${goods.map(g => shopCell(sh, 'buy', g)).join('')}</div>${buyTip}</div></div>`;
+  let sell = '';
+  if (sh.buys) {
+    const inv = Object.keys(S.items).filter(x => S.items[x] > 0).sort((a, b) => (CR().sell.value[b] ? 1 : 0) - (CR().sell.value[a] ? 1 : 0));
+    const cells = Math.max(5, Math.ceil(inv.length / 5) * 5);
+    const grid = Array.from({ length: cells }, (_, i) => inv[i] ? shopCell(sh, 'sell', inv[i]) : `<span class="pcell empty" aria-hidden="true"></span>`).join('');
+    const sellTip = side === 'sell' && S.items[k] > 0 ? shopTip(sh, 'sell', k) : '';
+    sell = `<div class="shopsell"><div class="shophead"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#A9D6D2">${ico('pack', 14, '#A9D6D2')}${ui('shopSell')} · ${ui('packCap', { a: packUsed(), b: packCap() })}</span><span class="bar" style="height:6px;flex-grow:1;max-width:120px"><span style="width:${Math.min(100, packUsed() / packCap() * 100)}%;background:#5E9A9B"></span></span></div>
+      ${inv.some(x => CR().sell.value[x]) ? '' : `<span style="font-size:13px;color:#9FB0BC">${esc(ui('shopNothing'))}</span>`}
+      <div style="position:relative"><div class="pgrid">${grid}</div>${sellTip}</div></div>`;
+  }
+  const msg = SHOPMSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(SHOPMSG)}</span></div>` : ''; SHOPMSG = '';
+  return `<div class="shop">${msg}${buy}${sell}</div>`;
+}
+function bindShop(sc) {
+  const sh = shopOf(sc); if (!sh) return;
+  const redraw = () => { const y = $('#scroll') ? $('#scroll').scrollTop : 0; render(); if ($('#scroll')) $('#scroll').scrollTop = y; placeShopPop(); };
+  document.querySelectorAll('[data-shop]').forEach(b => b.onclick = () => { SHOPSEL = SHOPSEL === b.dataset.shop ? null : b.dataset.shop; SHOPQ = 1; redraw(); });
+  const c = $('#popclose'); if (c) c.onclick = () => { SHOPSEL = null; redraw(); };
+  const less = $('#shopless'); if (less) less.onclick = () => { SHOPQ = Math.max(1, SHOPQ - 1); redraw(); };
+  const more = $('#shopmore'); if (more) more.onclick = () => { SHOPQ++; redraw(); };
+  const deal = $('#shopdeal'); if (deal) deal.onclick = () => {
+    const [side, k] = SHOPSEL.split(':'), q = Math.max(1, Math.min(SHOPQ, shopMax(sh, side, k)));
+    if (side === 'buy') { S.gold -= sh.stock[k] * q; H.give(S, k, q); SHOPMSG = ui('boughtN', { q, i: iname(k), n: sh.stock[k] * q }); }
+    else { const place = S.place; if (!S.world) S.place = shopPlace(sh); let n = 0; for (let i = 0; i < q; i++) n += H.sellMade(S, k); if (!S.world) S.place = place; SHOPMSG = ui('soldN', { q, i: iname(k), n }); if (!(S.items[k] > 0)) SHOPSEL = null; }
+    SHOPQ = 1; save(); redraw();
+  };
+  placeShopPop();
+}
+function placeShopPop() {
+  // The card sits under the grid, in the flow of the page; the arrow points at the item, and the card scrolls into view.
+  const pop = $('#pop'); if (!pop || !SHOPSEL) return;
+  const anchor = document.querySelector(`[data-shop="${SHOPSEL}"]`); if (!anchor) return;
+  const box = pop.getBoundingClientRect(), t = anchor.getBoundingClientRect();
+  $('#poparrow').style.left = Math.max(10, Math.min(box.width - 26, t.left - box.left + t.width / 2 - 8)) + 'px';
+  const sc = $('#scroll'), nv = document.querySelector('nav'); if (sc) setTimeout(() => { const low = Math.min(sc.getBoundingClientRect().bottom, nv ? nv.getBoundingClientRect().top : innerHeight); const b = pop.getBoundingClientRect(); if (b.bottom > low) sc.scrollTop += b.bottom - low + 16; }, 0);
 }
 
 // ---------- quest journal ----------
@@ -1630,8 +1699,8 @@ function useItem(k) {
 function soldHere(place) { S.sold = S.sold || {}; const st = S.sold[place] = S.sold[place] || { day: today(S), p: {} }; const SL = CR().sell;
   const days = today(S) - st.day; if (days > 0) { for (const k in st.p) { st.p[k] = Math.max(0, st.p[k] - days * SL.recover / SL.drop); if (!st.p[k]) delete st.p[k]; } st.day = today(S); }
   return st; }
-function makePrice(place, k) { const SL = CR().sell, v = SL.value[k]; if (!v) return 0;
-  const liked = (SL.likes[place] || []).includes(k), p = soldHere(place).p[k] || 0;
+function makePrice(place, k, extra = 0) { const SL = CR().sell, v = SL.value[k]; if (!v) return 0;
+  const liked = (SL.likes[place] || []).includes(k), p = (soldHere(place).p[k] || 0) + extra;
   return Math.max(1, Math.round(v * SL.share * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
 H.iname = k => iname(k);
 H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools

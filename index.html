@@ -77,6 +77,13 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .achmedal{flex-shrink:0;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid;background:#141A22}.achpip{width:9px;height:9px;transform:rotate(45deg);border-radius:2px}
 .ptag{position:absolute;left:3px;bottom:3px;padding:0 5px;border-radius:7px;background:#E0A040;color:#1B1208;font-family:var(--sc);font-weight:800;font-size:10.5px;line-height:16px}
 .pcell.nosale{opacity:0.38}
+.shop{display:flex;flex-direction:column;gap:10px}
+.shophead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shophead .lab{display:inline-flex;align-items:center;gap:5px}
+.shopbuy{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:#E3D4B2;border:1px solid rgba(140,105,55,0.35);box-shadow:inset 0 0 24px rgba(150,110,50,0.18)}
+.shopsell{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:radial-gradient(ellipse at 50% 0%,#22303C 0%,#141A22 75%);border:1px solid #0E131A;box-shadow:0 4px 14px rgba(0,0,0,0.25)}
+.shop .mstep{background:#EFE6D2}
+.shop .itempop{position:relative;top:auto!important;margin-top:12px;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.35))}
 .innhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#18212A;border:1px solid #A9894E}
 .choice.locked{opacity:0.62;background:rgba(214,196,158,0.3);border:1px dashed rgba(107,98,87,0.6)}
 .evopt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:rgba(214,196,158,0.45);border:1px solid rgba(140,105,55,0.28);font-family:var(--body)}
@@ -242,6 +249,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 <script src="data/crafting.js"></script>
 <script src="data/caravan.js"></script>
 <script src="data/expeditions.js"></script>
+<script src="data/shops.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/engine.js"></script>
 <script>/* the game as an app: works offline after the first visit */ try { if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}</script>

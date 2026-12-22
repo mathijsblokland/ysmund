@@ -144,3 +144,11 @@ test('the road never runs out of events: an empty deck is shuffled again', () =>
   assert.match(g.S.scene, /^wv_/, 'an event on the road');
   assert.notEqual(g.S.scene, 'wv_rd_rovers', 'not the one you saw last');
 });
+
+test('an event that comes round again has all its choices open again', () => {
+  const g = inWorld();
+  g.S.mem = { 'wv_nt_lights#Run for it': 1 };
+  g.S.decks.night = ['wv_nt_lights'];
+  assert.equal(g.w.H.drawEvent(g.S, 'night', 'w_ysmund'), 'wv_nt_lights');
+  g.at('wv_nt_lights'); assert.ok(g.has('Run for it'));
+});

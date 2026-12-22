@@ -162,3 +162,31 @@ test('a firepot shows which stones of the bridge still hold', () => {
   assert.ok(!g.choices().some(c => /iron spikes/.test(c)), 'iron spikes are for the Spire causeway');
   g.pick('Throw a firepot'); assert.equal(g.q('h1').textContent, 'The Heartstone'); assert.ok(!g.S.items.firepot);
 });
+
+test('the start of chapter 2 stands first, in its own colour', () => {
+  const g = atSeam();
+  assert.match(g.choices()[0], /Ask Brann about the new seam/);
+  assert.ok(g.all('#app .choice')[0].classList.contains('start'));
+  g.pick('Ask Brann about the new seam');
+  assert.match(g.choices()[0], /Promise Brann/);
+  assert.ok(g.all('#app .choice')[0].classList.contains('start'));
+});
+
+test('Brann sends you away until you know the coast, and the step stays open', () => {
+  const g = atSeam(S => { S.visited = { ysmund: 1, greyhold: 1, camp: 1 }; });
+  g.all('#app .choice').find(b => /new seam/.test(b.textContent)).click();
+  assert.match(text(g), /Go and see Saltmere and the Drowned Spire first/);
+  assert.ok(!g.S.flags.ch2_hook);
+  g.settle(); g.at('w_gh_mine');
+  assert.ok(g.has('Ask Brann about the new seam'), 'you can ask him again');
+  assert.equal(g.q('#app .choice.start'), null);
+  g.S.visited.saltmere = 1; g.S.visited.ruin = 1; g.at('w_gh_mine');
+  assert.ok(g.all('#app .choice')[0].classList.contains('start'));
+});
+
+test('an old save that heard about the seam can still start chapter 2', () => {
+  const g = atSeam(S => { S.flags.ch2_hook = true; });
+  assert.ok(g.has('Ask Brann about the new seam'));
+  g.pick('Ask Brann about the new seam'); g.pick('Promise Brann');
+  assert.equal(g.S.quests.q_hollow, 'active');
+});

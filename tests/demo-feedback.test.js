@@ -59,7 +59,7 @@ test('navigation: Story, Quests, Hero, Skills and Deck', () => {
   g.q('[data-nav=story]').click(); assert.ok(g.q('#scroll'), 'back in the story');
 });
 
-test('quest journal: active and done quests in one list, active first; reputation and clues in tabs', () => {
+test('quest journal: active and done quests in one list, active first; reputation and achievements in tabs; clues in their quest', () => {
   const g = game().start().at('town', S => { S.quests = { q_wolves: 'active', q_lies: 'done' }; S.flags.wolves_cleared = true; S.flags.rurik = true; });
   g.q('[data-nav=quests]').click();
   assert.match(g.q('.main').textContent, /The Dark Beacon/);
@@ -68,12 +68,13 @@ test('quest journal: active and done quests in one list, active first; reputatio
   assert.match(card, /Drive off the frost wolves/);
   assert.match(card, /Report to Commander Hedda/, 'the next step shows once the one before is done');
   assert.match(card, /Your choices shaped this/);
-  assert.deepEqual(g.all('[data-qtab]').map(b => b.dataset.qtab), ['quests', 'rep', 'clues']);
+  assert.deepEqual(g.all('[data-qtab]').map(b => b.dataset.qtab), ['quests', 'rep', 'achieve']);
   const t = g.q('.main').textContent;
   assert.ok(t.indexOf('Wolves on the Road') < t.indexOf("Lies's Debt"), 'done quests come after active ones');
   assert.match(t, /Done · 1/);
   g.q('[data-qtab=rep]').click(); assert.match(g.q('.main').textContent, /The Ysmund Watch[\s\S]*The Sunken Quay[\s\S]*The Rimeborn Clans/);
-  g.q('[data-qtab=clues]').click(); assert.ok(g.all('.main .parch').length >= 1);
+  g.q('[data-qtab=quests]').click(); g.q('[data-qopen=main]').click();
+  assert.match(g.q('.qcard.open').textContent, /Clues · 1/, 'the clue about Rurik sits with the main quest');
 });
 
 test('hero: Gear and Pack tabs; the journal is no longer on the hero page', () => {

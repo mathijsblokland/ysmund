@@ -43,9 +43,11 @@ Use cold blue, slate grey, pale lavender and luminous snow white. Group warm acc
 - **item, mat · 1:1** — Isolate one object or inseparable group. Fill about 80% of the square along its longest axis. Show material and wear with few marks. Keep openings clear and the silhouette legible at 64 px. No tile, scenery or drop shadow.
 - **card · 3:4** — Paint a single upright playing card. The painted card body is opaque. Keep the complete outer contour and a clear margin. Ornament belongs inside the card only. No ranks, lettering or interface.
 - **cart · 4:3** — Show the entire vehicle in side view, front towards image left, on a consistent baseline. Include the harness and draft animals when specified. Keep their legs and the wheels or runners visible. No driver or scenery.
-- **map · 4:3** — A single hand-painted, unlabelled map viewed from above. Keep the full geography visible with clear space between landmarks. Fade the outer sea into alpha. No parchment, compass lettering, legend, route labels or interface.
+- **map · 3:4** — A single hand-painted, unlabelled map viewed from above. Keep the full geography visible with clear space between landmarks. Fade the outer sea into alpha. No parchment, compass lettering, legend, route labels or interface.
 
 ## Output
+
+For app_icon.png only, use an opaque full-bleed square without margins or transparency. For all other assets follow these transparency rules.
 
 Use native transparent output. Deliver one RGBA PNG with the exact requested name and aspect ratio. Leave a small fully transparent margin on every side. Edge washes fade into alpha. Retain partial transparency in mist, hair tips and spray. Keep solid forms, snow, white fur, foam and highlights opaque. No paper background, white fringe, checkerboard, sticker outline, outer frame, lettering, numerals, logos, signatures, watermarks or UI.
 

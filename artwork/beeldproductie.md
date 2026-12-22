@@ -1,5 +1,15 @@
 # Ysmund: The Dark Beacon
-## Productieboek voor 93 illustraties
+## Basislijst voor 93 illustraties
+
+De [illustratiebibliotheek](https://mathijsblokland.github.io/ysmund/artwork/) combineert deze lijst met alle bestanden `nieuwe-beelden-*.md`. Bewerk de status in de oorspronkelijke tabel. De aantallen hieronder gelden voor de basislijst.
+
+- [94–107 · B1](nieuwe-beelden-b1.md)
+- [108–114 · B2](nieuwe-beelden-b2.md)
+- [115–133 · B3](nieuwe-beelden-b3.md)
+- [134 · C1](nieuwe-beelden-c1.md)
+- [135–148 · C3](nieuwe-beelden-c3.md)
+- [149–153 · RECEPTEN](nieuwe-beelden-recepten.md)
+
 
 **Eerste proef · 01** — Kijk bij het flakkerende baken of de open ijzeren schaal herkenbaar blijft, of het vuur klein genoeg is en of de huizen onder de klif nog leesbaar zijn op telefoonformaat. Gebruik dezelfde kustlijn in 02, nu met een nauwelijks zichtbare flakkering. Met 03 bepaal je de hoogte en schilderstijl van de vijf speelbare figuren.
 
@@ -22,16 +32,16 @@
 | Toepassing | Verhouding uit de lijst | Voorgestelde export in px | Aantal |
 | --- | --- | --- | ---: |
 | Intro, scènes en eindes | 16:9 | 1920 × 1080 | 31 |
-| Volken, portretten, vijanden en kaarten | 3:4 | 1200 × 1600 | 29 |
+| Volken, portretten, vijanden en kaarten | 3:4 | 1200 × 1600 | 30 |
 | Klassen, achtergronden, voorwerpen en grondstoffen | 1:1 | 1024 × 1024 | 23 |
-| Wereldkaart en voertuigen | 4:3 | 1600 × 1200 | 9 |
+| Voertuigen | 4:3 | 1600 × 1200 | 8 |
 | Titelbeeld | 9:16 | 1080 × 1920 | 1 |
 
-De verhoudingen en namen liggen vast in de aangeleverde lijst. Pixelmaten, volgorde en details zoals kadrering, slijtage en kijkrichting zijn voorstellen. Voor Rimewild ontbreekt een exacte kaartindeling. Behandel de plaatsing als schets tot de spelgeografie bekend is.
+De verhoudingen en namen liggen vast in de aangeleverde lijst. Pixelmaten, volgorde en details zoals kadrering, slijtage en kijkrichting zijn voorstellen. Gebruik voor Rimewild de vaste posities in opdracht 75.
 
 ### Inpassing in de game
 
-- Op `develop` hebben 57 van deze beelden een plek in de huidige schermen. Dat zijn de eerste 60 behalve acht losse portretten en één kaartachterzijde, aangevuld met de zes rugzakvoorwerpen. De 36 overige beelden zijn gepland. Een plek in de interface zegt niets over de productiestatus.
+- De bibliotheek toont gekoppelde spelbeelden uit `data/images.js` en gedeelde previews. Een plek in de interface zegt niets over de productiestatus.
 - Bij aankomst, op het plein en aan het begin van Lantern Night flakkert het baken volgens de speltekst. De opdrachten volgen hier het verhaal. In `scene_beacon_dark` is de schaal leeg.
 - De vijf speelbare volken zijn volledige figuren. De portretten leggen de nadruk op gezicht en houding. Jorik krijgt in dit voorstel een zittend portret om ook zijn laarzen te tonen.
 - Het titelbeeld houdt bovenin ruimte voor tekst van de app. Op de kaart staan geen namen. Alleen de speelkaarten krijgen een geschilderde sierrand binnen de kaartvorm. Witte mist is geen monster en een gedoofde vuurschaal blijft donker.
@@ -97,51 +107,51 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 46 | P2 | `ending_bitter_flame.png` | Einde | 16:9 | In de game | 01, 38 |
 | 47 | P2 | `ending_frost_lord.png` | Einde | 16:9 | In de game | 11, 12 |
 | 48 | P2 | `ending_silence.png` | Einde | 16:9 | In de game | 02, 12 |
-| 49 | P3 | `class_fighter.png` | Klasse | 1:1 | Te maken | — |
-| 50 | P3 | `class_mage.png` | Klasse | 1:1 | Te maken | 49 |
-| 51 | P3 | `class_rogue.png` | Klasse | 1:1 | Te maken | 49 |
-| 52 | P3 | `class_ranger.png` | Klasse | 1:1 | Te maken | 49 |
-| 53 | P3 | `class_alchemist.png` | Klasse | 1:1 | Te maken | 49 |
-| 54 | P3 | `origin_sailor.png` | Achtergrond | 1:1 | Te maken | 49 |
-| 55 | P3 | `origin_merchant.png` | Achtergrond | 1:1 | Te maken | 49 |
-| 56 | P3 | `origin_hunter.png` | Achtergrond | 1:1 | Te maken | 52 |
-| 57 | P3 | `origin_acolyte.png` | Achtergrond | 1:1 | Te maken | 49 |
-| 58 | P3 | `origin_thief.png` | Achtergrond | 1:1 | Te maken | 51 |
-| 59 | P3 | `origin_noble.png` | Achtergrond | 1:1 | Te maken | 55 |
-| 60 | P3 | `card_back.png` | Speelkaart | 3:4 | Te maken | 50 |
-| 61 | P4 | `scene_greyhold.png` | Scène | 16:9 | Te maken | — |
-| 62 | P4 | `scene_greyhold_mine.png` | Scène | 16:9 | Te maken | 61 |
-| 63 | P4 | `scene_saltmere.png` | Scène | 16:9 | Te maken | — |
-| 64 | P4 | `scene_murkwater.png` | Scène | 16:9 | Te maken | 15 |
-| 65 | P4 | `scene_drowned_spire.png` | Scène | 16:9 | Te maken | — |
-| 66 | P4 | `cart_handcart.png` | Kar of slee | 4:3 | Te maken | — |
-| 67 | P4 | `cart_mule.png` | Kar of slee | 4:3 | Te maken | 66 |
-| 68 | P4 | `cart_covered.png` | Kar of slee | 4:3 | Te maken | 67 |
-| 69 | P4 | `cart_ox.png` | Kar of slee | 4:3 | Te maken | 68 |
-| 70 | P4 | `cart_sledge.png` | Kar of slee | 4:3 | Te maken | 67 |
-| 71 | P4 | `cart_forge.png` | Kar of slee | 4:3 | Te maken | 66 |
-| 72 | P4 | `cart_alchemist.png` | Kar of slee | 4:3 | Te maken | 66, 53 |
-| 73 | P4 | `cart_cold.png` | Kar of slee | 4:3 | Te maken | 66 |
-| 74 | P4 | `scene_road_coast.png` | Scène | 16:9 | Te maken | 67, 68 |
-| 75 | P4 | `map_rimewild.png` | Wereldkaart | 4:3 | Te maken | 02, 61, 63, 64, 65 |
-| 76 | P4 | `enemy_ice_bear.png` | Vijand | 3:4 | Te maken | 26 |
-| 77 | P4 | `enemy_bog_lurker.png` | Vijand | 3:4 | Te maken | 64 |
-| 78 | P4 | `enemy_deepcrawler.png` | Vijand | 3:4 | Te maken | 62 |
-| 79 | P4 | `enemy_silence_wisp.png` | Vijand | 3:4 | Te maken | 34 |
-| 80 | P4 | `item_healing_draught.png` | Voorwerp | 1:1 | Te maken | 53 |
-| 81 | P4 | `item_smokebomb.png` | Voorwerp | 1:1 | Te maken | 80 |
-| 82 | P4 | `item_firepot.png` | Voorwerp | 1:1 | Te maken | 81 |
-| 83 | P4 | `item_sparkstone.png` | Voorwerp | 1:1 | Te maken | 80 |
-| 84 | P4 | `item_black_shell.png` | Voorwerp | 1:1 | Te maken | 25 |
-| 85 | P4 | `item_ice_feather.png` | Voorwerp | 1:1 | Te maken | 83 |
-| 86 | P4 | `mat_salt.png` | Grondstof | 1:1 | Te maken | 80 |
-| 87 | P4 | `mat_frostcap.png` | Grondstof | 1:1 | Te maken | 85 |
-| 88 | P4 | `mat_bog_herb.png` | Grondstof | 1:1 | Te maken | 64 |
-| 89 | P4 | `mat_iron_ore.png` | Grondstof | 1:1 | Te maken | 62 |
-| 90 | P4 | `mat_frost_crystal.png` | Grondstof | 1:1 | Te maken | 85 |
-| 91 | P4 | `mat_whale_oil.png` | Grondstof | 1:1 | Te maken | 82 |
-| 92 | P4 | `card_blessing.png` | Speelkaart | 3:4 | Te maken | 60 |
-| 93 | P4 | `card_curse.png` | Speelkaart | 3:4 | Te maken | 60, 92 |
+| 49 | P3 | `class_fighter.png` | Klasse | 1:1 | In de game | — |
+| 50 | P3 | `class_mage.png` | Klasse | 1:1 | In de game | 49 |
+| 51 | P3 | `class_rogue.png` | Klasse | 1:1 | In de game | 49 |
+| 52 | P3 | `class_ranger.png` | Klasse | 1:1 | In de game | 49 |
+| 53 | P3 | `class_alchemist.png` | Klasse | 1:1 | In de game | 49 |
+| 54 | P3 | `origin_sailor.png` | Achtergrond | 1:1 | In de game | 49 |
+| 55 | P3 | `origin_merchant.png` | Achtergrond | 1:1 | In de game | 49 |
+| 56 | P3 | `origin_hunter.png` | Achtergrond | 1:1 | In de game | 52 |
+| 57 | P3 | `origin_acolyte.png` | Achtergrond | 1:1 | In de game | 49 |
+| 58 | P3 | `origin_thief.png` | Achtergrond | 1:1 | In de game | 51 |
+| 59 | P3 | `origin_noble.png` | Achtergrond | 1:1 | In de game | 55 |
+| 60 | P3 | `card_back.png` | Speelkaart | 3:4 | In de game | 50 |
+| 61 | P4 | `scene_greyhold.png` | Scène | 16:9 | In de game | — |
+| 62 | P4 | `scene_greyhold_mine.png` | Scène | 16:9 | In de game | 61 |
+| 63 | P4 | `scene_saltmere.png` | Scène | 16:9 | In de game | — |
+| 64 | P4 | `scene_murkwater.png` | Scène | 16:9 | In de game | 15 |
+| 65 | P4 | `scene_drowned_spire.png` | Scène | 16:9 | Te herzien | — |
+| 66 | P4 | `cart_handcart.png` | Kar of slee | 4:3 | In de game | — |
+| 67 | P4 | `cart_mule.png` | Kar of slee | 4:3 | In de game | 66 |
+| 68 | P4 | `cart_covered.png` | Kar of slee | 4:3 | In de game | 67 |
+| 69 | P4 | `cart_ox.png` | Kar of slee | 4:3 | In de game | 68 |
+| 70 | P4 | `cart_sledge.png` | Kar of slee | 4:3 | In de game | 67 |
+| 71 | P4 | `cart_forge.png` | Kar of slee | 4:3 | In de game | 66 |
+| 72 | P4 | `cart_alchemist.png` | Kar of slee | 4:3 | In de game | 66, 53 |
+| 73 | P4 | `cart_cold.png` | Kar of slee | 4:3 | In de game | 66 |
+| 74 | P4 | `scene_road_coast.png` | Scène | 16:9 | In de game | 67, 68 |
+| 75 | P4 | `map_rimewild.png` | Wereldkaart | 3:4 | Te herzien | 02, 61, 63, 64, 65 |
+| 76 | P4 | `enemy_ice_bear.png` | Vijand | 3:4 | In de game | 26 |
+| 77 | P4 | `enemy_bog_lurker.png` | Vijand | 3:4 | In de game | 64 |
+| 78 | P4 | `enemy_deepcrawler.png` | Vijand | 3:4 | In de game | 62 |
+| 79 | P4 | `enemy_silence_wisp.png` | Vijand | 3:4 | In de game | 34 |
+| 80 | P4 | `item_healing_draught.png` | Voorwerp | 1:1 | In de game | 53 |
+| 81 | P4 | `item_smokebomb.png` | Voorwerp | 1:1 | In de game | 80 |
+| 82 | P4 | `item_firepot.png` | Voorwerp | 1:1 | In de game | 81 |
+| 83 | P4 | `item_sparkstone.png` | Voorwerp | 1:1 | In de game | 80 |
+| 84 | P4 | `item_black_shell.png` | Voorwerp | 1:1 | In de game | 25 |
+| 85 | P4 | `item_ice_feather.png` | Voorwerp | 1:1 | In de game | 83 |
+| 86 | P4 | `mat_salt.png` | Grondstof | 1:1 | In de game | 80 |
+| 87 | P4 | `mat_frostcap.png` | Grondstof | 1:1 | In de game | 85 |
+| 88 | P4 | `mat_bog_herb.png` | Grondstof | 1:1 | In de game | 64 |
+| 89 | P4 | `mat_iron_ore.png` | Grondstof | 1:1 | In de game | 62 |
+| 90 | P4 | `mat_frost_crystal.png` | Grondstof | 1:1 | In de game | 85 |
+| 91 | P4 | `mat_whale_oil.png` | Grondstof | 1:1 | In de game | 82 |
+| 92 | P4 | `card_blessing.png` | Speelkaart | 3:4 | In de game | 60 |
+| 93 | P4 | `card_curse.png` | Speelkaart | 3:4 | In de game | 60, 92 |
 
 ## P1 · Hoofdpad, titel, intro en held
 
@@ -893,7 +903,7 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 scene_drowned_spire.png · 16:9 · transparent PNG
 
-A half-submerged ancient stone tower rises straight from the grey sea. Water breaks around the masonry. Beneath a broken upper edge, a band of faintly luminous carved marks catches between waves. Keep these runes abstract and non-alphabetic. Show uninterrupted sea at the base. No cliff, fire bowl or harbour buildings.
+An ancient, half-ruined stone tower of the Vael rises from a stack of black rock in the grey sea. At low tide a narrow causeway of slick, weed-covered stones leads from the near shore across the water to its base. Waves break against the stack. Beneath the broken upper edge, a band of faintly luminous carved marks catches the light; on top, the rim of a wide stone fire bowl is just visible, dark and cold. Keep the runes abstract and non-alphabetic. Place the tower and causeway in the central third. No harbour buildings, no fire or glow at the top, and nothing that resembles the iron bowl of the Beacon of Ysmund.
 ```
 
 ### 66 · Handkar
@@ -1004,12 +1014,12 @@ If supplied, use these references only for the indicated details. cart_mule.png 
 
 ### 75 · Kaart van Rimewild
 
-Wereldkaart · 4:3 · 1600 × 1200 px aanbevolen
+Wereldkaart · 3:4 · 1200 × 1600 px aanbevolen
 
 ```text
-map_rimewild.png · 4:3 · transparent PNG
+map_rimewild.png · 3:4 · transparent PNG
 
-Compose a northern coastal map with a frozen sea, Ysmund and its cliff tower, a white inland plain, a ridge with the mining town Greyhold, the coastal marsh of Murkwater, the southern port Saltmere and a half-sunken tower offshore. Reduce each settlement to a distinct miniature silhouette. Keep positions schematic unless a map layout is supplied. No invented borders, roads, text or pins.
+A single hand-painted, unlabelled map of the Rimewild coast viewed from above, in portrait format. The grey Frostsea fills the left edge, with drifting ice in the north. Place the landmarks exactly at these positions, measured from the top-left corner as a percentage of width and height: the half-sunken Drowned Spire on a small rock stack just offshore at 14% / 17%; the Rimeborn camp of hide tents on a white inland plain at 61% / 18%; Ysmund with its cliff and tower on the coast at 24% / 43%; the coastal marsh of Murkwater at 18% / 62%; the mining town Greyhold on a grey mountain ridge at 82% / 60%; the warmer southern port Saltmere on a sheltered bay at 33% / 78%. Reduce each place to a distinct miniature silhouette. Keep the top-right corner calm and empty for an overlay. Let the land grow slightly warmer in colour towards the south. Fade the outer sea into alpha. No roads, borders, text, compass, pins or legend.
 
 If supplied, use these references only for the indicated details. scene_arrival.png — Ysmund. scene_greyhold.png — Greyhold. scene_saltmere.png — Saltmere. scene_murkwater.png — Murkwater. scene_drowned_spire.png — Drowned Spire.
 ```

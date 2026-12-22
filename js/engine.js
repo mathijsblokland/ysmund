@@ -1349,8 +1349,10 @@ function mapView() {
   VIEW = 'map';
   const P = W().places;
   const ids = Object.keys(P).filter(id => S.known[id] || P[id].rumour && P[id].rumour(S));
-  if (!SEL || !SEL.startsWith('place:')) SEL = 'place:' + S.place;
-  const selId = SEL.slice(6), sp = P[selId];
+  const TH = chapter().threats || {}, thIds = Object.keys(TH).filter(id => S.known[TH[id].near]);
+  const thSel = SEL && SEL.startsWith('threat:') && thIds.includes(SEL.slice(7)) ? SEL.slice(7) : null;
+  if (!thSel && (!SEL || !SEL.startsWith('place:'))) SEL = 'place:' + S.place;
+  const selId = thSel ? '' : SEL.slice(6), sp = P[selId] || P[S.place];
   const lines = knownRoutes().map(r => { const a = P[r.a], b = P[r.b], on = r.a === S.place || r.b === S.place;
     const mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.12, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.12;
     return `<path d="M${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" stroke="${on ? '#E0A040' : '#C9D6DE'}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${on ? 3 : 2}" stroke-dasharray="1 8" stroke-linecap="round" fill="none"></path>`; }).join('');
@@ -1360,6 +1362,7 @@ function mapView() {
   out.forEach(m => { partyHome[m.away.from] = true; });
   const pins = ids.map(id => { const p = P[id], sel = id === selId, here = id === S.place, known = !!S.known[id], left = p.x > 250;
     return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="left:${left ? p.x - 160 + 22 : p.x - 22}px;top:${p.y - 22}px;flex-direction:${left ? 'row-reverse' : 'row'}"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}">${partyHome[id] ? `<span class="mparty" title="${esc(ui('partyPin'))}">${ico('party', 12, '#EAF6F5', 2)}</span>` : ''}<span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? ' ★' : ''}</span></button>`; }).join('');
+  const allPins = pins + threatPins(thIds, thSel);
   const route = selId !== S.place && S.known[selId] ? findRoute(S.place, selId) : null;
   const travelTxt = selId === S.place ? ui('youAreHere') : route ? (route.days === 1 ? ui('oneDayW') : ui('daysN', { n: route.days })) : ui('unknownW');
   const dangerTxt = selId === S.place ? '—' : route ? ui('danger_' + DANGER[route.danger]) : '?';
@@ -1369,21 +1372,53 @@ function mapView() {
   const back = Math.min(...out.map(m => m.away.back));
   const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('party', 15, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
   const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
+  const placeSheet = thSel ? '' : `<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
+          <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('clock', 14, '#8A5A1A')}${travelTxt}</span><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8A5A1A')}${dangerTxt}</span></div></div>
+        ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
+        <div style="position:relative">${cta}</div>`;
+  const th = thSel ? threatSheet(thSel) : null;
   $('#app').innerHTML = screen(`${hud('solid')}<div class="mapwrap">
       <div class="mlayer" id="mlayer">${slot('map_rimewild', 'position:absolute;inset:0;background:#22303C;justify-content:flex-start;padding:24px 0 0 18px', ui('mapPh'))}
         <svg width="390" height="520" viewBox="0 0 390 520" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true">${lines}</svg>
-        <div class="mpins">${pins}</div></div>
+        <div class="mpins">${allPins}</div></div>
       <div style="position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(8,11,15,0.75);pointer-events:none"></div>
       <button id="mcompass" class="mcompass ${COMPASS_ON ? 'on' : ''}" aria-label="${ui(COMPASS_ON ? 'compassOn' : 'compassOff')}" title="${ui(COMPASS_ON ? 'compassOn' : 'compassOff')}"><span id="mrose" class="mrose" style="transform:rotate(${HEADING == null ? 0 : -HEADING}deg)">${ico('compass', 28, '#C99A4A')}<span class="mnorth">N</span></span></button></div>
     <section class="mapsheet"><div style="filter:drop-shadow(0 -10px 18px rgba(0,0,0,0.5))">${TORN}</div>
       <div style="position:relative;background:#EFE6D2;color:#2B2118;padding:4px 20px 16px;box-shadow:inset 0 0 50px rgba(150,110,50,0.25);display:flex;flex-direction:column;gap:9px">${grain()}
-        <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
-          <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('clock', 14, '#8A5A1A')}${travelTxt}</span><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8A5A1A')}${dangerTxt}</span></div></div>
-        ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
-        <div style="position:relative">${cta}</div></div></section>${nav()}`);
+        ${thSel ? th.html : placeSheet}</div></section>${nav()}`);
   const g = $('#mapgo'); if (g) g.onclick = () => { if (selId === S.place) { VIEW = 'story'; SEL = null; go(sp.hub); } else travel(selId); };
-  bindSel(mapView); bindChrome(); bindMapGestures(selId);
+  if (th) th.bind();
+  bindSel(mapView); bindChrome(); bindMapGestures(thSel ? chapter().threats[thSel] : W().places[selId]);
   const cmp = $('#mcompass'); if (cmp) cmp.onclick = () => startCompass();
+}
+
+// ---------- threats on the map: dens and camps to fight on purpose (data/threats.js) ----------
+const threatState = id => (S.threats || {})[id] || { n: 0, until: 0 };
+const threatQuiet = id => today(S) < threatState(id).until;
+function threatPins(ids, selTh) {
+  return ids.map(id => { const t = chapter().threats[id], quiet = threatQuiet(id), sel = id === selTh, left = t.x > 250;
+    return `<button class="mpin mthreat ${quiet ? 'quiet' : ''}" data-sel="threat:${id}" aria-pressed="${sel}" aria-label="${esc(t.name)}" style="${left ? `right:${390 - t.x - 18}px` : `left:${t.x - 18}px`};top:${t.y - 18}px;flex-direction:${left ? 'row-reverse' : 'row'}"><span class="mthring ${sel ? 'on' : ''}">${ico(quiet ? 'check' : 'swords', 15, quiet ? '#9FB0BC' : '#FFE1D6', 2)}</span>${sel ? `<span class="mlabel" style="color:#1B1208;background:#F0A592">${esc(t.name)}</span>` : ''}</button>`; }).join('');
+}
+function threatSheet(id) {
+  const P = W().places, C = chapter(), t = C.threats[id], st = threatState(id), quiet = threatQuiet(id), here = S.place === t.near;
+  const night = S.time.phase >= 2, wrongTime = t.night && !night;
+  const foes = {}; t.enemies.forEach(e => foes[e] = (foes[e] || 0) + 1);
+  const r = t.reward, rew = [r.gold ? `${r.gold} ${ui('crownsW').toLowerCase()}` : '', ...Object.keys(r.mats || {}).map(m => `${r.mats[m]} ${mname(m)}`), ...Object.keys(r.rep || {}).map(f => `+${r.rep[f]} ${L().ui.factions[f]}`)].filter(Boolean).join(' · ');
+  const line = (label, v) => `<div style="position:relative;display:flex;gap:8px;align-items:baseline"><span class="lab" style="flex-shrink:0;width:92px;font-size:11px;color:#8A5A1A">${label}</span><span style="font-size:14.5px;line-height:1.35;color:#2B2118">${v}</span></div>`;
+  const lvl = Math.max(R.scale.places[t.near] || 1, S.level);
+  const route = !here && S.known[t.near] ? findRoute(S.place, t.near) : null;
+  const cta = quiet ? `<button class="btn-gold" disabled style="opacity:0.55">${esc(ui('threatQuiet', { d: st.until }))}</button>`
+    : !here ? (route ? goldBtn(ui('threatTravel', { p: P[t.near].name, n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'thgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`)
+    : wrongTime ? `<button class="btn-gold" disabled style="opacity:0.55">${esc(ui('threatNight'))}</button>`
+    : goldBtn(ui(t.time === 1 ? 'threatGo1' : 'threatGo', { n: t.time }), 'thgo', 'swords');
+  const sheet = `<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8E3524">${esc(t.kind)} · ${esc(ui('nearX', { p: P[t.near].name }))}</span><h1 class="h1" style="font-size:24px;color:#231A12">${esc(t.name)}</h1></div>
+      <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8E3524')}${esc(ui('lvW'))} ${lvl}</span>${st.n ? `<span style="display:flex;align-items:center;gap:4px">${ico('check', 14, '#2E6566')}${esc(ui('threatWins', { n: st.n }))}</span>` : ''}</div></div>
+    <p style="position:relative;margin:0;font-size:15px;line-height:1.5;color:#3A2C1E">${esc(t.desc)}</p>
+    ${line(ui('threatFoes'), esc(Object.keys(foes).map(e => `${foes[e] > 1 ? foes[e] + ' × ' : ''}${ename(e)}`).join(', ')))}
+    ${line(ui('threatReward'), esc(rew))}
+    ${t.night ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${esc(ui('threatOnlyNight'))}</span>` : ''}
+    <div style="position:relative">${cta}</div>`;
+  return { html: sheet, bind: () => { const g = $('#thgo'); if (g) g.onclick = () => { if (here) { VIEW = 'story'; SEL = null; go('w_th_' + id); } else travel(t.near); }; } };
 }
 
 // ---------- map: move with your fingers, live compass ----------
@@ -1405,7 +1440,7 @@ function bindMapGestures(selId) {
   const wrap = $('.mapwrap'), layer = $('#mlayer'); if (!wrap || !layer) return;
   const apply = () => { clampMap(mapBox()); layer.style.transform = `translate(${MAPT.x}px,${MAPT.y}px) scale(${MAPT.s})`; };
   // Bring the chosen place into view when it is under the place card or off the edge.
-  const p = W().places[selId], b = mapBox();
+  const p = typeof selId === 'string' ? W().places[selId] : selId, b = mapBox();
   if (p && b.w) {
     const py = p.y * MAPT.s + MAPT.y, px = b.base + p.x * MAPT.s + MAPT.x;
     if (py > b.vis - 50 || py < 40) MAPT.y = Math.round(b.vis / 2 - p.y * MAPT.s);

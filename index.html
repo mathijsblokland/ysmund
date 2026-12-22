@@ -209,6 +209,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .mnorth{position:absolute;top:-2px;font-family:var(--sc);font-weight:800;font-size:10px;color:#F2C46E}
 .mpins{position:absolute;inset:0}
 .mpin{position:absolute;width:160px;min-height:44px;display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;z-index:2}
+.mpin.mthreat{min-height:36px;width:auto;z-index:3}
+.mthring{position:relative;flex-shrink:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+.mthring::before{content:'';position:absolute;width:26px;height:26px;transform:rotate(45deg);border-radius:5px;background:#8E3524;border:2px solid #0E131A;box-shadow:0 0 0 1px rgba(240,165,146,0.7),0 2px 8px rgba(0,0,0,0.6)}
+.mthring svg{position:relative}
+.mthring.on::before{background:#B04A34;box-shadow:0 0 0 2px #F3EBDA,0 0 14px rgba(240,120,90,0.7)}
+.mthreat.quiet .mthring::before{background:#3A4856;box-shadow:0 0 0 1px rgba(159,176,188,0.5)}
 .mring{position:relative;flex-shrink:0;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .mdot{border-radius:50%;box-sizing:border-box}
 .mlabel{font-family:var(--fell);font-size:16px;white-space:nowrap;padding:2px 8px;border-radius:4px;color:#F3EBDA;background:rgba(12,17,23,0.78)}
@@ -277,6 +283,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 <script src="data/caravan.js"></script>
 <script src="data/expeditions.js"></script>
 <script src="data/shops.js"></script>
+<script src="data/threats.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/engine.js"></script>
 <script>/* the game as an app: works offline after the first visit */ try { if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}</script>

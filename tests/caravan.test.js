@@ -1,0 +1,150 @@
+// Phase C1: the caravan. Carts with crew seats, damage and repair; crew you hire or meet, their roles,
+// wages, moods and life mottos; crew doing tests for you in the story.
+// Run: npm test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { game } = require('./game');
+
+function inWorld(gold = 100, o) {
+  const g = game().start(o).at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.gold = gold; });
+  g.q('#toworld').click(); g.settle();
+  g.w.Math.random = () => 0.99; g.S.pendingCity = false;
+  return g;
+}
+const H = g => g.w.H;
+const caravan = g => { g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); return g.q('main').textContent.replace(/\s+/g, ' '); };
+const toPlace = (g, id) => { g.S.pendingCity = false; g.q('[data-nav=map]').click(); g.q(`[data-sel="place:${id}"]`).click(); g.q('#mapgo').click(); g.settle(); return g; };
+const hireFirst = g => { g.pick('Go to the Frozen Kettle'); g.pick('Look for people to hire'); const t = g.choices().find(c => c.startsWith('Hire') || c.includes('Hire ')); g.pick('Hire '); return t; };
+
+test('the Caravan tab: your cart, its seats and your crew', () => {
+  const g = inWorld();
+  const t = caravan(g);
+  assert.match(t, /Handcart/); assert.match(t, /0\/6\s*Cargo/); assert.match(t, /0\/1\s*Crew/);
+  assert.match(t, /Nobody travels with you yet/);
+});
+
+test('hiring at an inn: two people with a role, a wage and a motto; a handcart has one seat', () => {
+  const g = inWorld();
+  g.pick('Go to the Frozen Kettle'); g.pick('Look for people to hire');
+  assert.match(g.q('#app').textContent, /Two people come over to your table/);
+  assert.equal(g.choices().filter(c => /Hire /.test(c)).length, 2);
+  g.pick('Hire ');
+  assert.equal(g.S.crew.length, 1);
+  assert.match(g.choices().find(c => /Hire /.test(c)), /No seat left on your cart/);
+  g.pick('Back'); assert.equal(g.q('h1').textContent, 'The Frozen Kettle');
+  const t = caravan(g);
+  assert.match(t, new RegExp(g.S.crew[0].name)); assert.match(t, /Content|Restless/);
+});
+
+test('wages are paid at the end of a journey; unpaid crew get unhappy and walk away', () => {
+  const g = inWorld(100);
+  H(g).joinNamed(g.S, 'rurik');
+  const wage = g.S.crew[0].wage;
+  toPlace(g, 'camp');
+  assert.equal(g.S.gold, 100 - wage);
+  assert.equal(g.S.crew[0].mood, 8);
+  g.S.gold = 0; g.S.crew[0].mood = 4;
+  toPlace(g, 'ysmund');
+  assert.equal(g.S.crew.length, 0, 'Rurik stayed behind');
+  assert.equal(g.S.flags.parted.rurik, 'left');
+});
+
+test('a trader gets you better prices', () => {
+  const g = inWorld();
+  const T = H(g).trade, before = T.unitPrice('saltmere', 'furs', 'sell', 0);
+  H(g).joinNamed(g.S, 'lies');
+  assert.ok(T.unitPrice('saltmere', 'furs', 'sell', 0) > before);
+});
+
+test('a guard strikes first in a fight', () => {
+  const g = inWorld();
+  H(g).joinNamed(g.S, 'rurik');
+  g.S.place = 'greyhold'; g.at('w_gh_deep'); g.pick('Fight your way through');
+  assert.match(g.q('#app').textContent, /Rurik strikes first: 3 damage/);
+});
+
+test('crew do tests for you with their own skill', () => {
+  const g = inWorld();
+  assert.equal(g.has('hold them off'), false);
+  H(g).joinNamed(g.S, 'rurik'); g.S.skills.arms = 0;
+  g.S.place = 'greyhold'; g.at('w_gh_deep');
+  const c = g.choices().find(t => t.includes('Let Rurik hold them off'));
+  assert.match(c, /Rurik · Arms/); assert.match(c, /Arms 4 vs 4/);
+  g.nextCards('0').pick('Let Rurik hold them off');
+  assert.equal(g.q('h1').textContent, 'The Knocker');
+});
+
+test("Rurik's motto: bring him to the Drowned Spire; he becomes harbourmaster", () => {
+  const g = inWorld();
+  g.S.quests.q_compass = 'done';
+  g.pick('Go to the harbour'); g.pick('Ask Rurik to come with you');
+  assert.equal(H(g).inCrew(g.S, 'rurik'), true);
+  assert.match(caravan(g), /Bring Rurik to the Drowned Spire/);
+  const T = H(g).trade, before = T.unitPrice('ysmund', 'wine', 'sell', 0);
+  g.S.known.ruin = 1; g.S.flags.spire_done = true;
+  toPlace(g, 'ruin');                            // settle() clicks through the farewell
+  assert.equal(H(g).inCrew(g.S, 'rurik'), false);
+  assert.equal(g.S.flags.rurik_harbourmaster, true);
+  g.S.place = 'ysmund'; g.S.crew = [];
+  assert.ok(T.unitPrice('ysmund', 'wine', 'sell', 0) > before, 'harbourmaster prices');
+  assert.equal(g.has('Ask Rurik to come with you'), false);
+});
+
+test("Lies's motto: 300 crowns of trading profit opens a sea route", () => {
+  const g = inWorld();
+  H(g).joinNamed(g.S, 'lies');
+  g.S.stats.tradeProfit = (g.S.stats.tradeProfit || 0) + 300;
+  H(g).checkGoals();
+  assert.equal(H(g).inCrew(g.S, 'lies'), false);
+  g.at('w_ysmund');
+  assert.match(g.q('#app').textContent, /Farewell, Lies/);
+  assert.match(g.q('#app').textContent, /New route: Ysmund to Saltmere by sea/);
+  g.q('#cont').click();
+  g.q('[data-nav=map]').click(); g.q('[data-sel="place:saltmere"]').click();
+  assert.match(g.q('.mapsheet').textContent, /1 day/);
+});
+
+test('cart damage halves your space; Hallvard or your own hands repair it', () => {
+  const g = inWorld(100);
+  g.S.cart.goods.salt = 2;
+  g.at('wv_rd_axle'); g.nextCards('miss').pick('Splint the axle');
+  assert.equal(g.S.cart.cond, 'damaged');
+  assert.match(caravan(g), /Damaged/); assert.match(caravan(g), /0\/3|1\/3/);
+  g.q('[data-nav=story]').click(); g.S.scene = 'w_ysmund'; g.at('w_ysmund');
+  g.pick('Visit the wainwright'); g.pick('Have Hallvard repair your cart');
+  assert.equal(g.S.cart.cond, 'intact');
+  H(g).damageCart(g.S); H(g).giveMat(g.S, 'iron_ore', 1); H(g).giveMat(g.S, 'pine_resin', 1); g.S.skills.craft = 3;
+  caravan(g); g.nextCards('+1'); g.q('#cvrepair').click(); g.settle();
+  assert.equal(g.S.cart.cond, 'intact'); assert.deepEqual({ ...g.S.mats }, {});
+});
+
+test('a covered wagon keeps the rain off your crates', () => {
+  const g = inWorld(200);
+  g.S.cart.goods.salt = 2; g.at('wv_rd_rain'); g.pick('Push on and hope');
+  assert.equal(g.S.cart.goods.salt, 1);
+  H(g).buyCart(g.S, 'covered_wagon'); g.S.mem = {}; g.at('wv_rd_rain'); g.pick('Push on and hope');
+  assert.equal(g.S.cart.goods.salt, 1);
+});
+
+test('the cart from B2 becomes a mule cart and keeps its space', () => {
+  const g = inWorld();
+  g.S.cart.kind = 'cart'; g.S.cart.cap = 14;
+  const r = g.reload(); caravan(r);
+  assert.equal(r.S.cart.kind, 'mule_cart'); assert.equal(r.S.cart.cap, 14);
+  assert.deepEqual(r.errors, []);
+});
+
+test('a cook cooks with their own skill', () => {
+  const g = inWorld(); g.S.flags.craft_open = true; g.S.skills.survival = 0;
+  H(g).joinNamed(g.S, 'rurik'); g.S.crew = [];
+  g.S.crew.push({ id: 'c1', name: 'Halla', role: 'cook', lv: 3, wage: 4, mood: 6, motto: '', goal: { type: 'days', n: 99 }, goalTxt: '', prog: {} });
+  H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 2); H(g).giveMat(g.S, 'salt', 1);
+  g.at('w_ysmund'); g.pick('Cook and craft');
+  assert.match(g.q('#crgo').textContent, /Survival 4 vs 2/);
+});
+
+test('parting ways with a crew member', () => {
+  const g = inWorld(); H(g).joinNamed(g.S, 'aslak');
+  caravan(g); g.q('[data-sel="crew:aslak"]').click(); g.q('#cvdismiss').click(); g.q('#cvdismiss').click();
+  assert.equal(g.S.crew.length, 0);
+});

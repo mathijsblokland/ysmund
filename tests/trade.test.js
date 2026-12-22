@@ -155,11 +155,14 @@ test('delivery jobs: take the crates, carry them, get paid and trusted; late pay
   assert.equal(g.S.gold, g2 + 15); assert.equal(g.S.rep.quay, rep);
 });
 
-test('the wainwright in Ysmund sells a cart of 12 crates', () => {
-  const g = inWorld(50);
-  g.pick('Visit the wainwright'); g.pick('Buy a proper cart');
-  assert.deepEqual({ kind: g.S.cart.kind, cap: g.S.cart.cap, gold: g.S.gold }, { kind: 'cart', cap: 12, gold: 10 });
-  assert.equal(g.has('Buy a proper cart'), false);
+test('the wainwright in Ysmund sells a mule cart and a covered wagon', () => {
+  const g = inWorld(200);
+  g.pick('Visit the wainwright'); g.pick('Buy a mule cart');
+  assert.deepEqual({ kind: g.S.cart.kind, cap: g.S.cart.cap, gold: g.S.gold }, { kind: 'mule_cart', cap: 10, gold: 160 });
+  assert.equal(g.has('Buy a mule cart'), false);
+  g.pick('Buy a covered wagon');
+  assert.deepEqual({ kind: g.S.cart.kind, cap: g.S.cart.cap }, { kind: 'covered_wagon', cap: 14 });
+  assert.equal(g.has('Buy a covered wagon'), false);
 });
 
 test('a cracked axle can cost you a crate, but only when you carry goods', () => {

@@ -21,6 +21,7 @@ const ALLOWED = {
   'w_ys_kettle|Ask about the old ruin on the sea stack': 'gone once it worked',
   'w_sm_abbey|Study the star-charts': 'gone once it worked',
   'w_spire_in|Force open the rusted chest under the stairs': 'gone once it worked',
+  'w_spire_in|guardchest': 'gone once it worked',
   "w_ys_harbour|Give Rurik his brother's compass": 'takes the compass'
 };
 

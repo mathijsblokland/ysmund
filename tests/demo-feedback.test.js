@@ -72,7 +72,14 @@ test('quest journal: active and done quests in one list, active first; reputatio
   const t = g.q('.main').textContent;
   assert.ok(t.indexOf('Wolves on the Road') < t.indexOf("Lies's Debt"), 'done quests come after active ones');
   assert.match(t, /Done · 1/);
-  g.q('[data-qtab=rep]').click(); assert.match(g.q('.main').textContent, /The Ysmund Watch[\s\S]*The Sunken Quay[\s\S]*The Rimeborn Clans/);
+  g.q('[data-qtab=rep]').click();
+  const rep = g.q('.main').textContent;
+  assert.match(rep, /The Ysmund Watch/, 'the Watch you meet on your first night');
+  assert.ok(!/The Greyhold Guild|The Saltmere Merchants|The Rimeborn Clans/.test(rep), 'factions you have not met stay hidden');
+  g.S.rep.rimeborn = 1; g.q('[data-qtab=quests]').click(); g.q('[data-qtab=rep]').click();
+  assert.match(g.q('.main').textContent, /The Rimeborn Clans/, 'shown once your standing changes');
+  g.S.rep.rimeborn = 0; g.q('[data-qtab=quests]').click(); g.q('[data-qtab=rep]').click();
+  assert.match(g.q('.main').textContent, /The Rimeborn Clans/, 'and it stays once met');
   g.q('[data-qtab=quests]').click(); g.q('[data-qopen=main]').click();
   assert.match(g.q('.qcard.open').textContent, /Clues · 1/, 'the clue about Rurik sits with the main quest');
 });

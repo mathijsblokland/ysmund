@@ -256,5 +256,7 @@ window.RULES = {
     warm: { immune: ['frostbitten'] }
   },
 
-  factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants']
+  factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants'],
+  // Where you meet a faction, if you have not dealt with it before (Reputation shows only factions you met).
+  factionHome: { quay: 'ysmund', rimeborn: 'camp', guild: 'greyhold', merchants: 'saltmere' }
 };

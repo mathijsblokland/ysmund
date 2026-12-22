@@ -59,10 +59,30 @@ function wipe(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} }
 
 // ---------- derived stats ----------
 function perkFx(S) { return S.perks.map(p => (R.perks[p] || {}).fx || {}); }
+// The names of the skills that give a passive, to show what gave you the edge.
+function passiveFrom(S, k) { return S.perks.filter(p => (((R.perks[p] || {}).fx || {}).passive || {})[k] != null).map(pname); }
+// Remember in this fight which of your edges did something (shown in the battle report).
+function edge(name) { if (S.fight) { S.fight.perks = S.fight.perks || {}; S.fight.perks[name] = 1; } }
 function passive(S, k) {
   let v = 0, any = false;
   perkFx(S).forEach(fx => { if (fx.passive && fx.passive[k] != null) { any = true; v = typeof fx.passive[k] === 'number' ? v + fx.passive[k] : true; } });
   return any ? v : 0;
+}
+const nowDayOf = S_ => S_.time ? S_.time.day : (S_.day || 1);
+// Frostbite and poison get worse every day you do not rest or take a remedy (rules: condTicks). Health never
+// drops below 1 this way: you can barely stand, but it is the cold that decides, not a dice roll.
+function condTicks() {
+  const T_ = R.condTicks, day = nowDayOf(S), out = []; S.condFrom = S.condFrom || {}; S.condSeen = S.condSeen || {};
+  for (const c in S.conditions) {
+    if (!T_[c]) continue;
+    if (S.condFrom[c] == null) S.condFrom[c] = day;
+    const last = S.condSeen[c] != null ? S.condSeen[c] : S.condFrom[c]; if (day <= last) continue;
+    let lost = 0; for (let d = last + 1; d <= day; d++) { const k = d - S.condFrom[c]; lost += T_[c][Math.min(k, T_[c].length) - 1]; }
+    S.condSeen[c] = day; const before = S.hp; S.hp = Math.max(1, S.hp - lost);
+    out.push(`<p>${esc(ui('condWorse_' + c, { n: before - S.hp, d: day - S.condFrom[c] }))}</p>`);
+  }
+  for (const c in S.condSeen) if (!S.conditions[c]) { delete S.condSeen[c]; delete S.condFrom[c]; }
+  return out.length ? out.join('') + `<p><i>${esc(ui('condCure'))}</i></p>` : '';
 }
 function maxhp(S) { let m = S.baseHp; perkFx(S).forEach(fx => { if (fx.maxhp) m += fx.maxhp; }); for (const c in S.conditions) m += (R.conditions[c] || {}).maxhp || 0; return Math.max(1, m); }
 function skill(S, k, inFight) {
@@ -159,7 +179,7 @@ const H = window.H = {
   give(S, item, n = 1) { S.items[item] = (S.items[item] || 0) + n; },
   take(S, item, n = 1) { S.items[item] = Math.max(0, (S.items[item] || 0) - n); if (!S.items[item]) delete S.items[item]; },
   addCard, addXp,
-  addCondition(S, c) { if (immuneTo(S, c)) return; S.conditions[c] = true; reconcile(S); },
+  addCondition(S, c) { if (immuneTo(S, c)) return; if (!S.conditions[c]) { S.condFrom = S.condFrom || {}; S.condFrom[c] = nowDayOf(S); } S.conditions[c] = true; reconcile(S); },
   removeCondition(S, c) { delete S.conditions[c]; },
   rest(S) { ['wounded', 'exhausted', 'frostbitten', 'poisoned'].forEach(c => delete S.conditions[c]); S.hp = maxhp(S); }
 };
@@ -326,12 +346,25 @@ function resolve(o, before) {
 // ---------- fights ----------
 function startFight(key) {
   const enc = chapter().encounters[key];
-  S.fight = { key, enemies: enc.enemies.map((id, i) => ({ id, n: i, hp: R.enemies[id].hp, max: R.enemies[id].hp, stun: false })), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false, hp0: S.hp, perks: {} };
-  if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= r.dmg; S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
+  const lv = threat(key);
+  S.fight = { key, lv, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)));
+      return { id, n: i, hp, max: hp, dmg: E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false }; }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false, hp0: S.hp, perks: {} };
+  if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= Math.min(r.dmg, Math.floor(b.max * R.scale.allyCap)); /* allies weaken a boss, never most of it */ S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
+  if (lv > 1) S.fight.log.unshift({ r: 1, t: ui('foesLevel', { n: lv }), k: 'bad' });
   const g = window.CARAVAN && S.crew && crewWith(S, 'guard'); if (g) { const b = S.fight.enemies[0]; b.hp -= g.lv; S.fight.log.unshift({ r: 1, t: ui('guardStrikes', { n: g.name, d: g.lv }), k: 'good' }); }
   S.inter = null; save(); levelGate(render);
 }
 const living = () => S.fight.enemies.filter(e => e.hp > 0);
+// How strong the enemies of a fight are: the place you are in (data/rules.js, scale.places; chapter 1 is 1,
+// chapter 2 under Greyhold is 4), or your own strength when that is higher: your level, and half of what
+// your weapon and armour add.
+function threat(key) {
+  const T_ = R.scale, area = /^c2_/.test(key) ? T_.chapter2 : S.world ? (T_.places[S.place] || 1) : 1;
+  let gear = 0; for (const slot in S.gear || {}) { const it = R.items[S.gear[slot]] || {}; gear += (it.weaponDmg || 0) + (it.armour || 0); }
+  return Math.max(area, S.level + Math.floor(Math.max(0, gear - T_.startGear) / 2));
+}
+const eDmg = e => e.dmg != null ? e.dmg : R.enemies[e.id].dmg;
+const eDc = e => e.dc != null ? e.dc : R.enemies[e.id].dc;
 function isBoss() { return !!chapter().encounters[S.fight.key].boss; }
 function fightActions() {
   const F = S.fight, acts = [];
@@ -370,36 +403,43 @@ function actionSub(a) {
   return s;
 }
 function actionDc(a) {
-  const t = living()[0]; const base = t ? R.enemies[t.id].dc : 3;
-  if (a.id === 'intimidate') return Math.max(...living().map(e => R.enemies[e.id].dc)) + 2;
-  if (a.id === 'flee') return Math.max(...living().map(e => R.enemies[e.id].dc)) - 1;
+  const t = living()[0]; const base = t ? eDc(t) : 3;
+  if (a.id === 'intimidate') return Math.max(...living().map(eDc)) + 2;
+  if (a.id === 'flee') return Math.max(...living().map(eDc)) - 1;
   if (a.guard || a.inspire || a.heal) return a.dc != null && a.dc > 0 ? a.dc : 2;
   return base;
 }
 function log(t, k) { S.fight.log.unshift({ r: S.fight.round, t, k: k || '' }); }
 function damage(e, d) {
   e.hp -= d; log(ui('youHit', { e: ename(e.id), n: d }), 'good');
-  if (e.hp <= 0) { log(ui('defeated', { e: ename(e.id) }), 'good'); const ph = passive(S, 'healOnKill'); if (ph) { S.hp = Math.min(maxhp(S), S.hp + ph); log(ui('healed', { n: ph }), 'good'); } }
+  if (e.hp <= 0) { log(ui('defeated', { e: ename(e.id) }), 'good'); const ph = passive(S, 'healOnKill'); if (ph) { S.hp = Math.min(maxhp(S), S.hp + ph); log(ui('healed', { n: ph }), 'good'); passiveFrom(S, 'healOnKill').forEach(edge); } }
+  bossPhase(e);
+}
+// A boss with a second phase (rules: phase) gathers itself once, at a part of its health: it heals and hits harder.
+function bossPhase(e) {
+  const P = R.enemies[e.id].phase; if (!P || e.phased || e.hp <= 0 || e.hp > e.max * P.at) return;
+  e.phased = true; e.hp += P.heal; e.dmg = eDmg(e) + P.dmg; log(ui('phase_' + e.id), 'bad');
 }
 function enemiesHit() {
   const F = S.fight; const live = living();
   const active = live.filter(e => { if (e.stun) { e.stun = false; log(ui('stunned', { e: ename(e.id) })); return false; } return true; });
   if (!active.length) return;
-  const top = active.reduce((a, b) => R.enemies[a.id].dmg >= R.enemies[b.id].dmg ? a : b);
-  let d = R.enemies[top.id].dmg + (active.length - 1);
-  let red = passive(S, 'dmgReduce') || 0; for (const slot in S.gear) red += (R.items[S.gear[slot]] || {}).armour || 0;
-  if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) red += 1;
+  const top = active.reduce((a, b) => eDmg(a) >= eDmg(b) ? a : b);
+  let d = eDmg(top) + (active.length - 1);
+  let red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
+  for (const slot in S.gear) { const ar = (R.items[S.gear[slot]] || {}).armour || 0; if (ar) { red += ar; edge(iname(S.gear[slot])); } }
+  if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) { red += 1; passiveFrom(S, 'stubborn').forEach(edge); }
   d = Math.max(1, d - red);
   if (F.guard) { d = Math.max(1, Math.floor(d / 2)); F.guard = false; }
   S.hp -= d; log(ui('hitsYou', { e: ename(top.id), n: d }), 'bad');
   const hit = R.enemies[top.id].hit; if (hit) H.addCondition(S, hit);
-  const rip = passive(S, 'riposte'); if (rip && living()[0]) damage(living()[0], rip);
+  const rip = passive(S, 'riposte'); if (rip && living()[0]) { passiveFrom(S, 'riposte').forEach(edge); damage(living()[0], rip); }
 }
 function fightAct(i) {
   const a = fightActions()[i]; if (!a) return; const F = S.fight;
   const end = () => {
     if (S.conditions.poisoned) { S.hp -= 1; }
-    if (S.hp <= 0 && passive(S, 'lastStand') && !F.lastStand) { F.lastStand = true; S.hp = 1; log(ui('lastStand'), 'bad'); }
+    if (S.hp <= 0 && passive(S, 'lastStand') && !F.lastStand) { F.lastStand = true; S.hp = 1; log(ui('lastStand'), 'bad'); passiveFrom(S, 'lastStand').forEach(edge); }
     F.round++; clamp(); save();
     if (S.hp <= 0) return lose();
     if (!living().length) return win();
@@ -432,7 +472,7 @@ function fightAct(i) {
       if (!t) return;
       if (a.execute) { damage(t, t.hp <= a.execute ? t.hp : 2); return; }
       let d = (a.dmg || 0) + extra;
-      if (a.weapon) d += ((R.items[S.gear.main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0);
+      if (a.weapon) { d += ((R.items[S.gear.main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0); if (passive(S, 'weaponDmg')) passiveFrom(S, 'weaponDmg').forEach(edge); }
       if (a.fire && R.enemies[t.id].type === 'silence') d += 2;
       if (a.weapon && R.enemies[t.id].type === 'silence') d += (R.items[S.gear.main] || {}).silenceDmg || 0;
       if (d > 0) damage(t, d);
@@ -525,6 +565,22 @@ function parchment(inner, extra) { return `<div class="parch" style="${extra || 
 function goldBtn(label, id, icon) { return `<button class="btn-gold" id="${id}">${ico(icon || 'arrow', 18, '#1B1208')}${esc(label)}</button>`; }
 
 // ---------- the test screen ----------
+// Where your number in a test comes from, beyond your trained skill: your folk, what you wear, how you feel,
+// and in a fight what your weapon and skills add to the damage. Shown under the result, and kept for the report.
+function checkEdges(k, inFight) {
+  const out = [], race = R.races[S.race] || {}, rs = (race.skills || {})[k];
+  if (rs) out.push([`${((L().races[S.race] || {}).name || S.race).replace(/ \(.*\)/, '')}: ${rs > 0 ? '+' : ''}${rs} ${sname(k)}`, rs > 0]);
+  for (const slot in S.gear || {}) { const id = S.gear[slot], it = R.items[id] || {};
+    const v = (it.skills || {})[k] || (k === 'stealth' ? it.stealth || 0 : 0) + (inFight && k === 'arcana' ? it.arcana || 0 : 0);
+    if (v) out.push([`${iname(id)}: ${v > 0 ? '+' : ''}${v} ${sname(k)}`, v > 0]); }
+  for (const c in S.conditions) { const C = R.conditions[c] || {}, v = ((C.skills || {})[k] || 0) + (C.all || 0); if (v) out.push([`${(L().conditions[c] || [c])[0]}: ${v} ${sname(k)}`, false]); }
+  if (inFight && k === 'arms') {
+    const w = (R.items[(S.gear || {}).main] || {}).weaponDmg || 0; if (w) out.push([ui('edgeWeapon', { w: iname(S.gear.main), n: w }), true]);
+    passiveFrom(S, 'weaponDmg').forEach(n => out.push([ui('edgeDmg', { s: n, n: passive(S, 'weaponDmg') }), true]));
+  }
+  if (inFight) out.filter(x => x[1]).forEach(x => edge(x[0].split(':')[0]));
+  return out;
+}
 function showCheck(k, dc, bonus, inFight, cb, label) {
   SCREEN = 'test';
   const r = doCheck(S, k, dc, bonus, inFight); if (!PRACTICE) addXp(S, r.ok ? 2 : 1); PRACTICE = false;
@@ -537,6 +593,7 @@ function showCheck(k, dc, bonus, inFight, cb, label) {
     VIEW = 'story'; RESUME = paint;
     const result = flipped ? parchment(`<div style="display:flex;align-items:center;justify-content:space-between"><span class="lab" style="color:#8A5A1A">${ui('result')}</span>${darkChip(r.ok ? ui('success') : ui('failure'), '#FFFFFF', r.ok ? '#3F7778' : '#A8432F', r.ok ? '#3F7778' : '#A8432F', r.ok ? 'check' : 'minus')}</div>
       <div style="display:flex;align-items:baseline;justify-content:center;gap:10px;font-family:var(--fell);color:#231A12"><span style="font-size:30px">${r.total === null ? ui('missed') : `${r.base} ${cardSign(r.card)} = ${r.total}`}</span><span style="font-size:20px;color:#6A5440">${r.ok ? '≥' : '<'} ${dc}</span></div>
+      ${(() => { const ed = checkEdges(k, inFight); return ed.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${ed.map(([t, good]) => chip(t, good ? 'good' : 'bad', good ? 'star' : 'drop')).join('')}</div>` : ''; })()}
       <p style="margin:0;font-size:14px;line-height:1.45;color:#5A4632;text-align:center">${ui(r.card === 'miss' || r.card === 'x2' ? 'reshuffle' : r.card === 'blessing' || r.card === 'curse' ? 'tempGone' : 'discardNote', { c: L().cards[r.card] })}</p>`, 'padding:14px 16px')
       : `<p style="margin:0;text-align:center;font-size:15px;color:#B9C6CF">${ui('tapCard')}</p>`;
     $('#app').innerHTML = screen(`${hud('solid')}<div class="glowbg"></div><main class="main" style="gap:16px">
@@ -603,7 +660,10 @@ function showLevelUp(next) {
 }
 
 // ---------- chrome ----------
-function screen(inner, bg) { return `<div class="screen" style="${bg ? 'background:' + bg : ''}">${inner}</div>`; }
+// Harmful conditions show around the whole screen: a frozen rim, a green pulse, a red edge.
+const COND_FX = { frostbitten: 'fx-frost', poisoned: 'fx-poison', wounded: 'fx-wound' };
+function screen(inner, bg) { const fx = S && S.conditions ? Object.keys(S.conditions).map(c => COND_FX[c]).filter(Boolean).join(' ') : '';
+  return `<div class="screen ${fx}" style="${bg ? 'background:' + bg : ''}">${inner}${fx ? '<div class="fxrim" aria-hidden="true"></div>' : ''}</div>`; }
 function hud(variant) {
   const left = (CH ? CH.maxNights : 6) - S.nights, need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);
   const pct = S.level >= R.maxLevel ? 100 : Math.max(0, Math.min(100, (S.xp - prev) / (need - prev) * 100));
@@ -667,6 +727,8 @@ function render() {
   if (S.world && window.EXPED && (S.crew || []).some(m => m.away)) returnParties();
   if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
   reconcile(S);                       // timed conditions run out
+  const hurt = condTicks(); if (hurt) { S.notes = S.notes || []; S.notes.push(hurt); }
+  if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
   const sc = CH.scenes[S.scene]; const kind = sceneKind(S.scene, sc);
   if (kind !== 'scene') return renderEvent(sc, kind);
   if (sc.end) return renderEnd(sc);
@@ -771,7 +833,7 @@ function renderFight() {
   const F = S.fight;
   const enc = chapter().encounters[F.key];
   const title = enc.title || (isBoss() ? ename(F.enemies[0].id) : F.enemies.length > 1 ? `${ename(F.enemies[0].id)} ×${F.enemies.length}` : ename(F.enemies[0].id));
-  const foes = F.enemies.map(e => { const E = R.enemies[e.id]; const tag = e.hp <= 0 ? darkChip(ui('down'), '#9FB0BC', 'rgba(14,19,26,0.85)', '#3A4856', null, 11) : e.stun ? darkChip(ui('frozen'), '#A9D6D2', 'rgba(14,19,26,0.85)', '#5E9A9B88', 'drop', 11) : darkChip(`${(L().attacks || {})[e.id] || ui('attack')} · ${E.dmg}`, '#F0A592', 'rgba(14,19,26,0.85)', '#B04A3488', 'swords', 11);
+  const foes = F.enemies.map(e => { const E = R.enemies[e.id]; const tag = e.hp <= 0 ? darkChip(ui('down'), '#9FB0BC', 'rgba(14,19,26,0.85)', '#3A4856', null, 11) : e.stun ? darkChip(ui('frozen'), '#A9D6D2', 'rgba(14,19,26,0.85)', '#5E9A9B88', 'drop', 11) : darkChip(`${(L().attacks || {})[e.id] || ui('attack')} · ${eDmg(e)}`, '#F0A592', 'rgba(14,19,26,0.85)', '#B04A3488', 'swords', 11);
     return `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:#18212A;border:1px solid #2A3440;${e.hp <= 0 ? 'opacity:0.45' : ''}"><div style="position:relative">${slot('enemy_' + e.id, `width:100%;height:${F.enemies.length > 2 ? 96 : 120}px;border-radius:8px;font-size:11px;padding:36px 8px 8px`, ui('enemyArt', { e: ename(e.id) }))}<span style="position:absolute;left:6px;top:6px">${tag}</span></div>
       <span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(ename(e.id))}</span>
       <div style="display:flex;align-items:center;gap:6px">${ico('heart', 13, '#F0A592')}<span class="bar" style="height:7px"><span style="width:${Math.max(0, e.hp) / e.max * 100}%;background:#B04A34"></span></span><span class="lab" style="font-size:12px;letter-spacing:0;color:#F0A592">${Math.max(0, e.hp)}/${e.max}</span></div></div>`; }).join('');
@@ -1503,6 +1565,7 @@ function makePrice(place, k) { const SL = CR().sell, v = SL.value[k]; if (!v) re
   const liked = (SL.likes[place] || []).includes(k), p = soldHere(place).p[k] || 0;
   return Math.max(1, Math.round(v * SL.share * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
 H.iname = k => iname(k);
+H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 H.skill = (S_, k) => skill(S_, k);
 H.sellable = S_ => Object.keys(S_.items || {}).filter(k => S_.items[k] > 0 && CR().sell.value[k]).sort((a, b) => makePrice(S_.place, b) - makePrice(S_.place, a));
 H.makePrice = (S_, k) => makePrice(S_.place, k);

@@ -28,7 +28,7 @@ window.LANG.en = {
     roleHelp_cook: 'Cooks for you with their own skill when it is better than yours. Good food keeps the crew happy.',
     mood_content: 'Content', mood_restless: 'Restless', mood_unhappy: 'Unhappy', moodW: 'Mood', wageW: 'Wage', perDay: 'crowns a day',
     paidAbout: 'You paid about {n} crowns a crate.', bestSeen: 'Best price you saw: {n} crowns at {p} (day {d}).', cargoOrders: 'Delivery jobs on board: {n}. See Orders at the market.', cargoEmpty: 'Your cart is empty. Buy goods at a market, or pack a crate yourself when you know how.',
-    newW: 'New', newsSince: 'Since you last played', newsTitle: 'What is new', newsGo: 'To your journals',
+    newW: 'New', edgeWeapon: '{w}: +{n} damage', edgeDmg: '{s}: +{n} damage', condWorse_frostbitten: 'The frostbite is spreading (day {d}): −{n} health.', condWorse_poisoned: 'The poison is still in your blood (day {d}): −{n} health.', condCure: 'It gets worse every day. Rest at an inn, or take a remedy.', phase_pale_silence: 'The Silence draws the cold of the whole sea into itself. It is stronger now.', foesLevel: 'These enemies are level {n}: tougher, as tough as you are, or as this place is.', newsSince: 'Since you last played', newsTitle: 'What is new', newsGo: 'To your journals',
     reportW: 'Battle report', reportBoss: 'The battle of the chapter', victory: 'Victory', xpW: 'XP', roundsW: 'Rounds', healthW: 'Health', defeatedW: 'Defeated', edgesW: 'What gave you the edge', foughtW: 'Fought at your side',
     reportTown: 'Walk into {p}', reportRoad: 'The journey goes on', reportOn: 'Go on',
     noCrew: 'Nobody travels with you yet. Look for people to hire at the inns, or ask the friends you made along the way.',
@@ -360,8 +360,8 @@ window.LANG.en = {
     whale_oil: ['Whale oil', 'A small jar of lamp oil.'], wine: ['Wine', 'A flask of southern red.'], spices: ['Spices', 'A twist of pepper and clove.']
   },
   conditions: {
-    wounded: ['Wounded', '−2 maximum health. Rest to recover.'], frostbitten: ['Frostbitten', '−1 Arms and Stealth. Warmth cures it.'],
-    poisoned: ['Poisoned', 'Lose 1 health every round.'], exhausted: ['Exhausted', '−1 on every check. Rest to recover.'],
+    wounded: ['Wounded', '−2 maximum health. Rest to recover.'], frostbitten: ['Frostbitten', '−1 Arms and Stealth, and it gets worse every day: −1, −2, −4, then −6 health a day. Warmth, rest or a remedy cures it.'],
+    poisoned: ['Poisoned', '−1 health every round of a fight, and worse every day: −1, −2, −4, then −6 health a day. An antidote or rest cures it.'], exhausted: ['Exhausted', '−1 on every check. Rest to recover.'],
     inspired: ['Inspired', '+1 on your next check.'],
     well_fed: ['Well-fed', '+3 maximum health.'], warm: ['Warm inside', 'The cold cannot bite: no Frostbitten.']
   },

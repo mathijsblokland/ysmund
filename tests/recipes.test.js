@@ -85,7 +85,7 @@ test('no new recipe is a copy of an old one', () => {
 });
 
 test('a silver blade bites the hollowed', () => {
-  const g = inWorld(); g.S.gear.main = 'silver_blade'; g.S.quests.q_hollow = 'active'; g.S.place = 'greyhold';
+  const g = inWorld(); g.S.gear.main = 'silver_blade'; g.S.quests.q_hollow = 'active'; g.S.place = 'greyhold'; g.S.skills.arms = 8;
   g.at('c2_deep'); g.pick('Fight your way through');
   const before = g.S.fight.enemies[0].hp; g.nextCards('0');
   g.q('#app [data-f]').click(); g.settle();

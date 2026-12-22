@@ -212,6 +212,11 @@ window.RULES = {
     watch_badge: { kind: 'key', keep: true }
   },
 
+  // How strong enemies are (see threat() in the engine). A fight's level is the place's level or your own
+  // strength, whichever is higher. Per level above 1: +hp%, and +1 damage / difficulty every few levels.
+  scale: { hp: 0.15, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, startGear: 2, chapter2: 4,
+    places: { ysmund: 1, camp: 2, saltmere: 2, greyhold: 3, ruin: 3 } },
+
   enemies: {
     frost_wolf:  { type: 'beast', hp: 4, dmg: 2, dc: 3 },
     quay_thug:   { type: 'human', hp: 7, dmg: 2, dc: 3 },
@@ -221,11 +226,14 @@ window.RULES = {
     road_reaver: { type: 'human', hp: 7, dmg: 2, dc: 3 },
     drowned_thug:{ type: 'human', hp: 6, dmg: 2, dc: 3 },
     hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
-    pale_silence:{ type: 'silence', hp: 14, dmg: 3, dc: 3, boss: true, hit: 'frostbitten' },
+    pale_silence:{ type: 'silence', hp: 30, dmg: 4, dc: 3, boss: true, hit: 'frostbitten', phase: { at: 0.5, heal: 5, dmg: 1 } },
     ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
     deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' },
     hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' }
   },
+
+  // Health lost on each new day with this condition: day 1, day 2, day 3, and from day 4 on.
+  condTicks: { frostbitten: [1, 2, 4, 6], poisoned: [1, 2, 4, 6] },
 
   conditions: {
     wounded: { maxhp: -2 },

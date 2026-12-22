@@ -126,7 +126,7 @@ test('random walks through chapter 2 always reach an ending, without errors', ()
   const endings = {};
   for (let run = 0; run < 25; run++) {
     let seed = run + 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-    const g = atSeam(S => { if (run % 3 === 0) S.items.keepers_lantern = 1; if (run % 4 === 0) S.flags.ysa_hint = true; if (run % 5 === 0) S.flags.outcome = 'A Bitter Flame'; S.rep.rimeborn = run % 2 ? 2 : 0; });
+    const g = atSeam(S => { if (run % 3 === 0) S.items.keepers_lantern = 1; if (run % 4 === 0) S.flags.ysa_hint = true; if (run % 5 === 0) S.flags.outcome = 'A Bitter Flame'; S.rep.rimeborn = run % 2 ? 2 : 0; S.level = 6; S.baseHp = 45; S.hp = 45; ['arms', 'survival', 'stealth', 'persuasion', 'lore'].forEach(k => { S.skills[k] = Math.max(S.skills[k] || 0, 5); }); });   // a hero ready for chapter 2
     g.w.Math.random = rnd;
     if (run % 2) g.w.H.joinNamed(g.S, 'rurik');
     g.pick('Ask Brann about the new seam'); g.pick('Promise Brann');

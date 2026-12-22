@@ -23,6 +23,18 @@ let RESUME = null;       // a screen the story is waiting on (test, outcome, lev
 // The screen on show. When the same screen is drawn again (you picked a folk, flipped a card,
 // learned a skill...), the scroll position stays where it was. Only a new screen starts at the top.
 let SCREEN = '';
+// Every screen is drawn again in full. New <img> elements would make every picture blink while it decodes
+// again, so the pictures are kept: an <img> with the same src as one on the old screen is moved into the new one.
+function swapKeepingPictures(el, v, html) {
+  const old = new Map(); el.querySelectorAll('img[src]').forEach(i => { const k = i.getAttribute('src'); (old.get(k) || old.set(k, []).get(k)).push(i); });
+  if (!old.size || typeof document.createElement('template').content === 'undefined') return html.set.call(el, v);
+  const t = document.createElement('template'); html.set.call(t, v);
+  t.content.querySelectorAll('img[src]').forEach(n => { const l = old.get(n.getAttribute('src')); if (!l || !l.length) return; const o = l.shift();
+    [...o.attributes].forEach(a => { if (a.name !== 'src' && !n.hasAttribute(a.name)) o.removeAttribute(a.name); });
+    [...n.attributes].forEach(a => { if (a.name !== 'src' && o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value); });
+    n.replaceWith(o); });
+  el.replaceChildren(t.content);
+}
 function keepScrollOnRedraw(app) {
   const html = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
   const scrollers = ['.main', '#scroll'];
@@ -33,7 +45,7 @@ function keepScrollOnRedraw(app) {
     set(v) {
       const same = SCREEN && SCREEN === last;
       const pos = same ? scrollers.map(q => { const e = this.querySelector(q); return e ? e.scrollTop : 0; }) : null;
-      html.set.call(this, v);
+      swapKeepingPictures(this, v, html);
       if (pos) scrollers.forEach((q, i) => { const e = this.querySelector(q); if (e) e.scrollTop = pos[i]; });
       last = SCREEN;
     }
@@ -695,6 +707,7 @@ function showLevelUp(next) {
 // ---------- chrome ----------
 // Harmful conditions show around the whole screen: a frozen rim, a green pulse, a red edge.
 const COND_FX = { frostbitten: 'fx-frost', poisoned: 'fx-poison', wounded: 'fx-wound' };
+
 function screen(inner, bg) { const fx = S && S.conditions ? Object.keys(S.conditions).map(c => COND_FX[c]).filter(Boolean).join(' ') : '';
   return `<div class="screen ${fx}" style="${bg ? 'background:' + bg : ''}">${inner}${fx ? '<div class="fxrim" aria-hidden="true"></div>' : ''}</div>`; }
 function hud(variant) {
@@ -732,7 +745,8 @@ function bindChrome() {
 }
 
 // ---------- story screens ----------
-function sceneKind(id, sc) { if (id.startsWith('ev_')) return sc.title.startsWith('Road') ? 'road' : 'city'; return 'scene'; }
+// City and road events (chapter 1: ev_, the open world: wv_) get the event card from the design study.
+function sceneKind(id, sc) { if (/^(ev|wv)_/.test(id) && /^(City|Road) Event/.test(sc.title || '')) return sc.title.startsWith('Road') ? 'road' : 'city'; return 'scene'; }
 function choiceParts(c) {
   const ok = meets(c); const chips = [];
   if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + choiceBonus(c), d: c.check[1] }), 'skill:' + c.check[0], 'deck'));
@@ -1475,7 +1489,10 @@ function bindMapGestures(selId) {
   const home = $('#mzhome'); if (home) home.onclick = e => { e.stopPropagation(); const p = W().places[S.place]; MAPT = { x: 0, y: 0, s: ZM().roads };
     if (SEL !== 'place:' + S.place) { SEL = 'place:' + S.place; MAP_HOME = true; return mapView(); } zoomCentre(MAPT.s, p.x, p.y); };
   if (MAP_HOME) { MAP_HOME = false; const p = W().places[S.place]; zoomCentre(MAPT.s, p.x, p.y); }
-  wrap.onpointerdown = e => { if (e.target.closest('.mzoom')) return; MAP_DRAGGED = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; begin(); };
+  // While you drag or pinch, the map is one moving layer (fast); when you let go it is drawn sharp again at the new zoom.
+  let rest = null;
+  const moving = on => { clearTimeout(rest); if (on) layer.classList.add('moving'); else rest = setTimeout(() => layer.classList.remove('moving'), 150); };
+  wrap.onpointerdown = e => { if (e.target.closest('.mzoom')) return; moving(true); MAP_DRAGGED = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; begin(); };
   wrap.onpointermove = e => {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1486,10 +1503,10 @@ function bindMapGestures(selId) {
     if (moved > 6 && !wrap.hasPointerCapture(e.pointerId)) try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
     apply();
   };
-  const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (moved > 6) MAP_DRAGGED = true; if (pts.size) begin(); };
+  const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (moved > 6) MAP_DRAGGED = true; if (pts.size) begin(); else moving(false); };
   wrap.onpointerup = up; wrap.onpointercancel = up;
   wrap.addEventListener('click', e => { if (MAP_DRAGGED) { MAP_DRAGGED = false; e.stopPropagation(); e.preventDefault(); } }, true);
-  wrap.addEventListener('wheel', e => { e.preventDefault(); start = { c: { x: e.clientX, y: e.clientY }, t: Object.assign({}, MAPT) };
+  wrap.addEventListener('wheel', e => { e.preventDefault(); moving(true); moving(false); start = { c: { x: e.clientX, y: e.clientY }, t: Object.assign({}, MAPT) };
     zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * Math.exp(-e.deltaY * 0.002))), e.clientX, e.clientY, start.c); apply(); }, { passive: false });
   wrap.ondblclick = e => { if (e.target.closest('.mzoom')) return; MAPT = { x: 0, y: 0, s: 1 }; apply(); };
 }

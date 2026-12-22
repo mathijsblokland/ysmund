@@ -183,3 +183,19 @@ test('the barrow only stirs at night', () => {
   assert.equal(g.q('#thgo'), null);
   g.S.time.phase = 3; openMap(g); g.q('[data-sel="threat:barrow"]').click(); assert.ok(g.q('#thgo'));
 });
+
+test('open-world city and road events use the event card from the design study', () => {
+  const g = inWorld();
+  g.S.after = 'w_ysmund'; g.at('wv_rd_traveller');
+  assert.ok(g.q('.evopt'), 'options as event cards'); assert.match(g.q('#app').textContent, /Road Event/i);
+  g.at('wv_ys_song'); assert.ok(g.q('.evopt')); assert.match(g.q('#app').textContent, /City Event/i);
+  g.at('w_ysmund'); assert.equal(g.q('.evopt'), null, 'a normal scene stays a scene');
+});
+
+test('pictures are kept when the screen is drawn again, so they do not blink', () => {
+  const g = inWorld(); g.S.items = { fish_stew: 2 };
+  g.at('w_ys_kettle'); g.pick('Buy and sell at the bar');
+  const art = g.q('#sceneart img');
+  g.q('[data-shop="sell:fish_stew"]').click();
+  assert.ok(art && g.q('#sceneart img') === art, 'the same picture element, moved into the new screen');
+});

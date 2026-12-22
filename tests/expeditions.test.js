@@ -136,7 +136,7 @@ test('a road event comes first; the search party meets you when you reach the to
   g.S.time.day += 5; g.S.place = 'ysmund'; g.S.after = 'w_ysmund';
   g.at('wv_rd_traveller');
   assert.ok(m.away, 'still away during the road event');
-  assert.match(g.q('h1').textContent, /Road Event/);
+  assert.ok(g.q('.evopt'), 'the road event card');
   g.at('w_ysmund'); g.settle();
   assert.ok(!m.away, 'back once you are in town');
 });

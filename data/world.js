@@ -63,8 +63,8 @@
     txt: S => `${S.lastParty} shoulder their packs and set off for ${H.siteName(S.exSite)}. They will be back in ${window.WORLD.places[S.place].name} on day ${S.time.day + window.EXPED.sites[S.exSite].days}.`,
     fx: S => { const p = ids(S); S.lastParty = p.map(m => m.name).join(' and '); H.sendParty(S, S.exSite, p.map(m => m.id)); }, go: 'w_exped' });
   // Selling what you made: a stall in every town, by day.
-  const sellChoice = { t: 'Sell what you made', day: true, show: S => H.sellable(S).length > 0, go: 'w_sellmade' };
-  const BUYERS = { ysmund: 'A fishwife with a barrow and a sharp eye for a bargain', camp: 'A Rimeborn trader with a sled full of furs', greyhold: 'The quartermaster of the Guild, who feeds and equips the miners', saltmere: 'A Felari dealer in curiosities, who sells to ships going south' };
+  // Selling what you made: to the innkeeper, from your Pack. Inns are open day and night.
+  const innSell = { t: 'Sell to the innkeeper', show: S => H.sellable(S).length > 0, go: '@inn' };
   const exploredAll = S => ['camp', 'greyhold', 'saltmere', 'ruin'].every(p => (S.visited || {})[p]);
 
   const scenes = {
@@ -87,7 +87,6 @@
           fail: { txt: S => `The fish are smarter than you today. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'ysmund', false); }, go: 'w_ysmund' } },
         searchChoice,
         ...craftChoice,
-        sellChoice,
         { t: 'Trade at the harbour market', day: true, need: S => !H.tradeClosed(S, 'ysmund'), needTxt: 'They will not trade with you', go: '@market' },
         { t: 'Visit the wainwright', day: true, go: 'w_ys_wright' },
         leave
@@ -160,7 +159,6 @@
           fail: { txt: S => `The plain is empty and white and laughs at you. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'camp', false); }, go: 'w_camp' } },
         searchChoice,
         ...craftChoice,
-        sellChoice,
         { t: 'Trade at the clan fires', day: true, need: S => !H.tradeClosed(S, 'camp'), needTxt: 'The clans will not trade with you', go: '@market' },
         { t: 'Sleep by the fire until morning', repeat: true, need: S => S.rep.rimeborn >= 0, needTxt: 'The clans do not trust you', txt: 'You sleep between strangers wrapped in furs. Nobody robs you. In the morning someone has left you a cup of hot broth.', fx: S => { H.rest(S); H.untilMorning(S); }, go: 'w_camp' },
         leave
@@ -220,7 +218,6 @@
           fail: { txt: S => `Mostly you find rock. Grey rock. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'greyhold', false); }, go: 'w_greyhold' } },
         searchChoice,
         ...craftChoice,
-        sellChoice,
         { t: 'Trade at the Guild market', day: true, need: S => !H.tradeClosed(S, 'greyhold'), needTxt: 'The Guild will not trade with you', go: '@market' },
         leave
       ] },
@@ -273,10 +270,6 @@
         return `<p><b>${H.siteName(S.exSite)}.</b> ${H.siteDesc(S.exSite)}</p><p>The search takes ${site.days} ${site.days === 1 ? 'day' : 'days'} there and back. It needs ${({ survival: 'Survival', arms: 'Arms', lore: 'Lore' })[site.skill] || site.skill}. A ${site.roles.map(r => H.roleName(r).toLowerCase()).join(' or ')} helps, and so does every extra pair of hands. While they are gone, they do not help you on the road.</p>`; },
       choices: [0, 1, 2].map(i => partyChoice(S => { const p = H.present(S)[i]; return p ? [p] : []; }))
         .concat([partyChoice(S => H.present(S).length > 1 ? H.present(S) : []), { t: 'Back', go: 'w_exped' }]) },
-    w_sellmade: { art: hubArt, title: 'Sell What You Made',
-      text: S => `<p>${BUYERS[S.place] || 'A buyer'} looks over what you have. "Things people make with their own hands," they say. "That sells. Not for much, mind, and less the more of it you bring."</p><p><i>Things this town especially wants fetch half again as much.</i></p>`,
-      choices: [0, 1, 2, 3, 4, 5].map(i => ({ repeat: true, t: S => { const k = H.sellable(S)[i]; return k ? `Sell ${H.iname(k)} for ${H.makePrice(S, k)} crowns${H.likedHere(S, k) ? ' (wanted here)' : ''}${S.items[k] > 1 ? ` · you have ${S.items[k]}` : ''}` : ''; },
-        show: S => !!H.sellable(S)[i], txt: S => `Sold, for ${S.lastSale} crowns.`, fx: S => { S.lastSale = H.sellMade(S, H.sellable(S)[i]); }, go: 'w_sellmade' })).concat([{ t: 'Back', go: S => window.WORLD.places[S.place].hub }]) },
     w_gh_seam: { art: 'scene_greyhold_mine', title: 'The New Seam',
       enter: S => { S.flags.ch2_hook = true; },
       text: () => '<p>Brann wipes his hands on his apron and lowers his voice. "You have been all over the coast, so you will hear it soon enough. Three days ago the night shift broke into a new seam. Blue crystal, the same as that stone of yours in Ysmund."</p><p>He looks at the dark mouth of the mine. "Since then there is a sound down there. Not knocking. Breathing. The Guild wants to dig on. The old clan wants it sealed. And two of my lads did not come up this morning."</p><p class="ch2note"><b>Chapter 2, The Hollow Below, begins here.</b> It is still being written. Until then the Rimewild is yours: trade, explore, and finish what you started.</p>',
@@ -313,7 +306,6 @@
           fail: { txt: S => `The tide comes in faster than you thought. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'saltmere', false); }, go: 'w_saltmere' } },
         searchChoice,
         ...craftChoice,
-        sellChoice,
         { t: 'Trade at the Salt Exchange', day: true, need: S => !H.tradeClosed(S, 'saltmere'), needTxt: 'The merchants will not trade with you', go: '@market' },
         { t: 'Visit Saltmere Abbey', day: true, go: 'w_sm_abbey' },
         { t: 'Go to the Striped Sail tavern', go: 'w_sm_tavern' },
@@ -547,6 +539,7 @@
     init: S => { S.decks = S.decks || {}; for (const k in decks) S.decks[k] = shuffle(decks[k].slice()); S.visited = { ysmund: 1 }; }
   };
   // Where you learn the recipes of phase C (data/crafting.js). Each goes just before the scene's way back.
+  ['w_ys_kettle', 'w_gh_inn', 'w_sm_tavern', 'w_camp_fire'].forEach(id => scenes[id].choices.splice(scenes[id].choices.length - 1, 0, innSell));
   const learnAt = (id, ...ch) => scenes[id].choices.splice(scenes[id].choices.length - 1, 0, ...ch);
   learnAt('w_gh_inn', { t: "Eat a miner's pie (4 crowns)", show: S => !H.knows(S, 'miners_pie'), repeat: true, need: S => S.gold >= 4, needTxt: 'Needs 4 crowns', check: ['survival', 3],
     ok: { txt: "Cod, whale fat and something earthy under a crust as thick as a boot. Frostcap, you realise: it keeps for days. <b>+4 health. New recipe: Miner's Pie.</b>", fx: S => { S.gold -= 4; S.hp = Math.min(H.maxhp(S), S.hp + 4); H.learn(S, 'miners_pie'); }, go: 'w_gh_inn' },

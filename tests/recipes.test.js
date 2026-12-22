@@ -38,26 +38,31 @@ test('no crate when the cart is full', () => {
   assert.match(main(g), /no room on your cart/); assert.equal(g.S.mats.cod, 3);
 });
 
-test('sell what you made: wanted things pay more, and the price drops as you sell, then recovers', () => {
+test('sell what you made to the innkeeper, from your Pack: wanted things pay more, the price drops and recovers', () => {
   const g = inWorld(); g.S.gold = 0; g.S.items = {};
-  g.S.items.fish_stew = 3; g.S.items.firepot = 1;
-  g.at('w_ysmund'); g.pick('Sell what you made');
-  const c = g.choices();
-  assert.ok(c.some(t => /Sell Hearty Fish Stew for 5 crowns \(wanted here\)/.test(t)), c.join(' | '));
-  assert.ok(c.some(t => /Sell Firepot for 7 crowns/.test(t)));
-  g.pick('Sell Hearty Fish Stew'); assert.equal(g.S.gold, 5);
-  assert.ok(g.choices().some(t => /Sell Hearty Fish Stew for 4 crowns/.test(t)), 'cheaper now');
-  g.S.time.day += 6; g.at('w_sellmade');
-  assert.ok(g.choices().some(t => /Sell Hearty Fish Stew for 5 crowns/.test(t)), 'recovered');
-  assert.ok(!g.choices().some(t => /Sell .*Sparkstone|Compass/.test(t)), 'keepsakes are not for sale');
+  g.S.items.fish_stew = 3; g.S.items.firepot = 1; g.S.items.brass_compass = 1;
+  g.at('w_ys_kettle'); g.pick('Sell to the innkeeper');
+  assert.match(main(g), /Selling to the innkeeper/); assert.match(main(g), /Greta at the Frozen Kettle/);
+  assert.ok(g.q('[data-sel="pack:fish_stew"] .ptag')); assert.equal(g.q('[data-sel="pack:fish_stew"] .ptag').textContent, '5');
+  assert.ok(g.q('[data-sel="pack:brass_compass"]').classList.contains('nosale'), 'keepsakes are not for sale');
+  g.q('[data-sel="pack:fish_stew"]').click();
+  assert.match(g.q('#tipsell').textContent, /Sell for 5 crowns/); assert.match(main(g), /Wanted here/);
+  g.q('#tipsell').click(); assert.equal(g.S.gold, 5); assert.match(main(g), /Sold Hearty Fish Stew for 5 crowns/);
+  assert.equal(g.q('[data-sel="pack:fish_stew"] .ptag').textContent, '4', 'cheaper now');
+  g.q('[data-sel="pack:firepot"]').click(); assert.match(g.q('#tipsell').textContent, /Sell for 7 crowns/);
+  g.q('[data-sel="pack:brass_compass"]').click(); assert.equal(g.q('#tipsell'), null); assert.match(main(g), /does not buy this/);
+  g.q('#innback').click(); assert.equal(g.q('h1').textContent, 'The Frozen Kettle');
+  g.S.time.day += 6; g.pick('Sell to the innkeeper'); assert.equal(g.q('[data-sel="pack:fish_stew"] .ptag').textContent, '5', 'recovered');
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=gear]').click(); g.q('[data-htab=pack]').click();
+  assert.equal(g.q('.ptag'), null, 'the Pack is just the Pack again once you leave the inn');
 });
 
-test('the stall is closed at night and hidden when you have nothing to sell', () => {
-  const g = inWorld(); g.S.items = {}; g.at('w_ysmund');
-  assert.ok(!g.choices().some(t => /Sell what you made/.test(t)));
-  g.S.items.fish_stew = 1; g.at('w_ysmund'); assert.ok(g.choices().some(t => /Sell what you made/.test(t)));
-  g.S.time.phase = 3; g.at('w_ysmund'); assert.match(g.choices().find(t => /Sell what you made/.test(t)), /./);
-  assert.ok(g.all('#app .choice[disabled]').some(b => /Sell what you made/.test(b.textContent)), 'closed by night');
+test('the innkeeper buys day and night; no stall in the main menu any more', () => {
+  const g = inWorld(); g.S.items = {}; g.at('w_ys_kettle');
+  assert.ok(!g.choices().some(t => /Sell to the innkeeper/.test(t)), 'nothing to sell, no choice');
+  g.S.items.fish_stew = 1; g.at('w_ysmund'); assert.ok(!g.choices().some(t => /Sell what you made/.test(t)));
+  g.S.time.phase = 3; g.at('w_ys_kettle'); g.pick('Sell to the innkeeper'); assert.match(main(g), /Selling to the innkeeper/);
+  for (const [p, sc] of [['greyhold', 'w_gh_inn'], ['saltmere', 'w_sm_tavern'], ['camp', 'w_camp_fire']]) { g.S.place = p; g.S.time.phase = 0; g.at(sc); assert.ok(g.choices().some(t => /Sell to the innkeeper/.test(t)), sc); }
 });
 
 test('the fur cloak and the tide amulet help while you wear them; the frostward charm stays the only thing against frostbite', () => {

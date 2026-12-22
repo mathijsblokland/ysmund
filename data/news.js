@@ -6,7 +6,12 @@ window.NEWS = [
       'Take the road now stands first in town, in its own colour. The map shows New until you open it.',
       'Pictures sit lower on the screen, so faces are no longer hidden behind the top bar.',
       'A battle report after every fight you win: who fell, what it cost and what you earned.',
-      'This page: what is new since you last played.'
+      'This page: what is new since you last played.',
+      'Enemies grow with your level and with the place. The Pale Silence fights back much harder now.',
+      'Frost and poison show around the screen and get worse each day you leave them.',
+      'Crafting has its own levels. A failed attempt costs the ingredients.',
+      'Achievements and the clues of every quest now live in the Quest Journal, with a look back at each chapter.',
+      'Sell what you make to the innkeeper, straight from your pack, in every inn.'
     ] },
   { v: 'phase-c', date: '2026-12-22', title: 'Caravan, crew and Chapter 2',
     items: [

@@ -534,6 +534,10 @@ const COND_STYLE = { well_fed: ['#8FB56A', 'leaf'], warm: ['#E0A040', 'flame'], 
 // ---------- pictures: real image, or its description in a placeholder ----------
 // below: start the picture this many pixels lower, keeping its size, so the top bar does not hide the top of it
 // (faces); the bottom slides behind the story paper instead.
+// An event (ev_ in chapter 1, wv_ in the open world) shows its own picture, event_<id without prefix>, once that
+// picture exists in data/images.js; until then it shares the picture of its place.
+const eventArt = id => 'event_' + String(id).replace(/^(ev|wv)_/, '');
+function artOf(id, sc) { const own = /^(ev|wv)_/.test(id) && eventArt(id); return own && (window.IMAGES || {})[own] ? own : val(sc.art, S); }
 function slot(id, extraStyle, text, below) {
   const src = (window.IMAGES || {})[id];
   if (src && below) return `<div class="ph" style="${extraStyle || ''};padding:0;background:#141A22"><img src="${esc(src)}" alt="" style="position:absolute;left:0;top:${below}px;width:100%;height:294px;object-fit:cover;display:block"><div style="position:absolute;left:0;right:0;top:${below}px;height:40px;background:linear-gradient(180deg,#141A22 0%,rgba(20,26,34,0) 100%)"></div></div>`;
@@ -743,7 +747,7 @@ function render() {
     const badge = act ? `<span class="backbadge actbadge" aria-hidden="true" style="box-shadow:inset 0 0 0 1.5px ${act[1]}">${ico(act[0], 18, act[1], 1.8)}</span>` : ok && isBack(c) ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${++shieldN}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
     const lab = act ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${c.crew ? esc(H.crewName(S, c.crew)) + ' · ' : ''}${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
     return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''} ${act && act[0] === 'map' ? 'travel' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
-  $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:294px;overflow:hidden">${slot(val(sc.art, S), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 118 : 88}px`, null, (Object.keys(S.conditions).length ? 118 : 88) - 34)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
+  $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:294px;overflow:hidden">${slot(artOf(S.scene, sc), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 118 : 88}px`, null, (Object.keys(S.conditions).length ? 118 : 88) - 34)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
     ${hud('over')}
     <section id="scenebox" style="position:absolute;left:0;right:0;top:260px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
       <div style="position:relative;flex-grow:1;min-height:0;background:#EFE6D2;color:#2B2118;box-shadow:inset 0 0 60px rgba(150,110,50,0.28)">${grain(0.4)}
@@ -804,7 +808,7 @@ function renderEvent(sc, kind) {
     <div style="position:relative;border-radius:18px;padding:10px;background:${P.frame};box-shadow:0 20px 40px rgba(0,0,0,0.6),inset 0 0 0 1px rgba(255,255,255,0.15);flex-shrink:0">
       <div style="position:relative;border-radius:12px;overflow:hidden;background:#EFE6D2;box-shadow:inset 0 0 0 2px ${P.c},inset 0 0 0 5px #EFE6D2,inset 0 0 0 6px ${P.c}">${grain(0.42)}
         <div style="position:relative;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px"><span style="display:flex;align-items:center;gap:8px">${ico(P.icon, 18, P.c)}<span class="lab" style="font-size:12px;color:${P.c}">${ui(kind === 'road' ? 'roadEvent' : 'cityEvent')}</span></span><span style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${P.c};color:#FFF4DE;font-family:var(--fell);font-size:18px;box-shadow:inset 0 0 0 2px rgba(255,255,255,0.35)">${String(S.seenEvents || 1).padStart(2, '0')}</span></div>
-        <div style="position:relative;margin:0 14px;border:2px solid ${P.c};border-radius:6px;overflow:hidden">${slot(val(sc.art, S), 'width:100%;height:170px')}</div>
+        <div style="position:relative;margin:0 14px;border:2px solid ${P.c};border-radius:6px;overflow:hidden">${slot(artOf(S.scene, sc), 'width:100%;height:170px')}</div>
         <div style="position:relative;padding:12px 18px 6px;display:flex;flex-direction:column;gap:8px;color:#2B2118"><div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px"><h1 class="h1" style="font-size:24px;color:#231A12">${esc(title)}</h1>${divider(130, '#B08A4E')}</div><div class="prose ev">${val(sc.text, S)}</div></div>
         <div style="position:relative;padding:6px 14px 16px;display:flex;flex-direction:column;gap:8px">${opts}</div></div></div>
     <p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('eventHint')}</p></main>${nav()}`, P.bg);
@@ -817,7 +821,7 @@ function renderInter(next) {
   const sc = chapter().scenes[S.scene]; const lc = S.lastCheck; const ch = S.interChanges || [];
   const title = sc.title.replace(/^(City|Road) Event: /, '');
   const chipsHtml = ch.map(([t, s]) => chip(s, t === 'bad' ? 'bad' : 'good')).join('');
-  $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:324px;overflow:hidden">${slot(val(sc.art, S), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 128 : 98}px`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,34,0) 40%,#141A22 100%)"></div></div>
+  $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:324px;overflow:hidden">${slot(artOf(S.scene, sc), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 128 : 98}px`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,34,0) 40%,#141A22 100%)"></div></div>
     ${hud('over')}
     <div id="outclip" style="position:absolute;left:16px;right:16px;top:214px;bottom:100px;overflow:hidden">
     <div id="outbox" style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px">
@@ -2122,7 +2126,30 @@ function intro(slotN, page) {
 
 // ---------- character creation: folk, origin, class, then name and points ----------
 const NAME_POOL = { human: ['Ylva Snowdaughter', 'Hakon Grey', 'Brenna Holt'], rimeborn: ['Ilvi Frostmere', 'Saevar Pale', 'Siv Hollow'], frogfolk: ['Boorum Reedwater', 'Ooma Glub', 'Mossgullet'], felari: ['Sarisha Velo', 'Mirren Quill', 'Velo Ashtail'], drakkin: ['Korrath Ember', 'Vashka Draeg', 'Draeg Ironscale'] };
-const validName = n => n.trim().length >= 2;
+// ---------- name filter ----------
+// A name may not contain a bad word (data/namefilter.js), also not with tricks: c4p1t4ls, s.p.a.c.e.s, diacritics,
+// or letters said twice. Long words count anywhere in the name; short ones (4 letters or fewer) only as a whole
+// word, so Cassandra and Dickens stay fine. Hate words count anywhere, whatever their length.
+const LEET = { 0: 'o', 1: 'i', 2: 'z', 3: 'e', 4: 'a', 5: 's', 6: 'g', 7: 't', 8: 'b', 9: 'g', '@': 'a', $: 's', '!': 'i', '|': 'l', '€': 'e' };
+const flat = t => String(t).toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[0-9@$!|€]/g, ch => LEET[ch] || ch);
+const squash = t => flat(t).replace(/[^a-z]/g, '');
+const single = t => t.replace(/(.)\1+/g, '$1');
+let BAD = null;
+function badWords() {
+  if (BAD) return BAD; const N = window.NAMEFILTER || { words: [], extra: [], strict: [] };
+  const all = [...N.words, ...N.extra].map(squash).filter(w => w.length >= 3);
+  BAD = { long: all.filter(w => w.length >= 5), short: new Set(all.filter(w => w.length < 5)), strict: [...N.strict, ...(N.anywhere || [])].map(squash), allow: new Set((N.allow || []).map(squash)) }; return BAD;
+}
+function badName(n) {
+  const B = badWords(), whole = squash(n), forms = [whole, single(whole)];
+  if (B.allow.has(whole)) return false;
+  const tokens = flat(n).split(/[^a-z]+/).filter(Boolean); tokens.push(whole);
+  if (B.strict.some(w => forms.some(f => f.includes(w) || f.includes(single(w))))) return true;
+  if (B.long.some(w => forms.some(f => f.includes(w) || f.includes(single(w))))) return true;
+  return tokens.some(t => !B.allow.has(t) && (B.short.has(t) || B.short.has(single(t))));
+}
+const validName = n => n.trim().length >= 2 && !badName(n);
+H.badName = n => badName(n);
 function bonusChips(sk, hp, gold) {
   const out = Object.entries(sk || {}).map(([k, v]) => chip(`${sname(k)} +${v}`, 'skill:' + k));
   if (hp) out.push(chip(`${ui('health')} ${hp > 10 ? hp : '+' + hp}`, 'bad', 'heart'));
@@ -2179,7 +2206,7 @@ function create(slotN) {
     if (nm) nm.oninput = () => { st.name = nm.value; const ok = validName(st.name); const g = $('#go'); g.setAttribute('aria-disabled', !ok); g.style.opacity = ok ? '' : '0.55'; if (ok && st.nameErr) { st.nameErr = ''; $('#nmerr').textContent = ''; nm.style.borderColor = '#C99A4A'; nm.setAttribute('aria-invalid', 'false'); } };
     const rn = $('#rname'); if (rn) rn.onclick = () => { const p = NAME_POOL[st.race]; st.name = p[Math.floor(Math.random() * p.length)]; st.nameErr = ''; paint(); };
     const g = $('#go'); if (g) g.onclick = () => {
-      if (!validName(st.name)) { st.nameErr = st.name.trim() ? ui('nameShort') : ui('needName'); paint(); $('#nm').focus(); return; }
+      if (!validName(st.name)) { st.nameErr = !st.name.trim() ? ui('needName') : badName(st.name) ? ui('nameBad') : ui('nameShort'); paint(); $('#nm').focus(); return; }
       S = newHero(slotN, st.name.trim(), st.race, st.bg, st.cls, st.extra); S.stats = { tests: 0, passed: 0, goldStart: S.gold }; S.sessionStart = Date.now(); go(chapter().start);
     };
   };

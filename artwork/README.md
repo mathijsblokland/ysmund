@@ -4,7 +4,13 @@
 
 Gebruik online **Wijzig op GitHub** voor een statuswijziging. Bewerk de statuskolom van de juiste rij en open een PR naar `develop`. Je kunt de wijziging ook in ChatGPT doorgeven met het nummer van de illustratie. Na de merge bouwt GitHub Pages de pagina opnieuw uit de Markdown. Vernieuw de pagina na de publicatie. Er is geen lokale export nodig voor de online weergave.
 
-De [productielijst](beeldproductie.md) in `develop` is het gedeelde overzicht van alle 93 illustraties. De [masterprompt](masterprompt.md) bevat de stijl en vaste wereldregels. Het boek combineert deze bronnen. De illustratie zelf maak je in een gesprek met beeldgeneratie.
+De [productielijst](beeldproductie.md) in `develop` is het gedeelde overzicht van alle 203 illustraties. De [masterprompt](masterprompt.md) bevat de stijl en vaste wereldregels. Het boek combineert deze bronnen. De illustratie zelf maak je in een gesprek met beeldgeneratie.
+
+## Nieuwe beelden aanvragen
+
+Nieuwe aanvragen gaan direct in [beeldproductie.md](beeldproductie.md): een tabelrij in het productieoverzicht en een opdrachtblok in de juiste prioriteit, met het volgende vrije nummer. Er zijn geen losse `nieuwe-beelden-*.md`-bestanden meer. Draai daarna `node artwork/sync.mjs` en `node artwork/sync.mjs --check`.
+
+**P5 · events.** Elk stad-, road- en nachtevent kan een eigen beeld krijgen: `event_<id>` (zonder `ev_` of `wv_`). Tot dat beeld er is, toont de game het beeld van de plek.
 
 ## Eén beeld van aanvraag tot spel
 

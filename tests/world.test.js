@@ -209,3 +209,12 @@ test('a city event never waits at the gate: it finds you after you have walked a
   g.pick('Go to the Frozen Kettle'); g.pick('Back to the square'); g.settle();
   assert.match(g.S.scene, /^wv_ys_/, 'a city event, once you walk back through town');
 });
+
+test('a picture is still recognised when the host rewrites its src after it is on screen', () => {
+  const g = inWorld(); g.S.items = { fish_stew: 2 };
+  g.at('w_ys_kettle'); g.pick('Buy and sell at the bar');
+  const art = g.q('#sceneart img'); assert.ok(art);
+  art.setAttribute('src', 'blob:https://host/1234');   // what a sandboxed host may do
+  g.q('[data-shop="sell:fish_stew"]').click();
+  assert.ok(g.q('#sceneart img') === art, 'the same picture element');
+});

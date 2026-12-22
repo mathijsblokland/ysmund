@@ -25,15 +25,47 @@ let RESUME = null;       // a screen the story is waiting on (test, outcome, lev
 let SCREEN = '';
 // Every screen is drawn again in full. New <img> elements would make every picture blink while it decodes
 // again, so the pictures are kept: an <img> with the same src as one on the old screen is moved into the new one.
+// The original src is remembered in data-src0: some hosts rewrite src after the picture is on screen (to a
+// blob or a signed address), and then the old picture would no longer be recognised.
+const srcKey = i => i.getAttribute('data-src0') || i.getAttribute('src');
 function swapKeepingPictures(el, v, html) {
-  const old = new Map(); el.querySelectorAll('img[src]').forEach(i => { const k = i.getAttribute('src'); (old.get(k) || old.set(k, []).get(k)).push(i); });
-  if (!old.size || typeof document.createElement('template').content === 'undefined') return html.set.call(el, v);
   const t = document.createElement('template'); html.set.call(t, v);
-  t.content.querySelectorAll('img[src]').forEach(n => { const l = old.get(n.getAttribute('src')); if (!l || !l.length) return; const o = l.shift();
+  const fresh = t.content.querySelectorAll ? [...t.content.querySelectorAll('img[src]')] : [];
+  fresh.forEach(n => n.setAttribute('data-src0', n.getAttribute('src')));
+  const old = new Map(); el.querySelectorAll('img[src]').forEach(i => { const k = srcKey(i); (old.get(k) || old.set(k, []).get(k)).push(i); });
+  fresh.forEach(n => { const l = old.get(n.getAttribute('src')); if (!l || !l.length) return; const o = l.shift();
+    const loaded = o.classList.contains('loaded');
     [...o.attributes].forEach(a => { if (a.name !== 'src' && !n.hasAttribute(a.name)) o.removeAttribute(a.name); });
     [...n.attributes].forEach(a => { if (a.name !== 'src' && o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value); });
+    if (loaded) o.classList.add('loaded');
     n.replaceWith(o); });
   el.replaceChildren(t.content);
+  warmNext();
+}
+// Pictures fade in once they have loaded, instead of popping in half-drawn. A picture that stays on screen
+// keeps its 'loaded' mark, so it does not fade again.
+if (typeof document !== 'undefined') {
+  document.addEventListener('load', e => { const t = e.target; if (t && t.tagName === 'IMG') t.classList.add('loaded'); }, true);
+  document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG') t.classList.add('loaded'); }, true);
+}
+// Preload: the pictures of every scene that a choice on this screen leads to are fetched and decoded in the
+// background, so the next screen has its picture ready. Kept in WARM so the browser holds them.
+const WARM = new Map();
+function warm(src) {
+  if (!src || WARM.has(src) || typeof Image === 'undefined') return;
+  const im = new Image(); im.decoding = 'async'; im.src = src; WARM.set(src, im);
+  if (im.decode) im.decode().catch(() => {});
+}
+function warmNext() {
+  try {
+    if (!S || !S.scene) return;
+    const IM = window.IMAGES || {}, C = chapter(), sc = C && C.scenes[S.scene]; if (!sc) return;
+    const go = [];
+    (sc.choices || []).forEach(c => { [c.go, c.ok && c.ok.go, c.fail && c.fail.go].forEach(g => { if (typeof g === 'string' && C.scenes[g]) go.push(g); }); });
+    if (S.world) Object.keys(W().places).forEach(id => { if ((S.known || {})[id]) go.push(W().places[id].hub); });
+    const later = () => go.forEach(id => { const n = C.scenes[id]; if (!n) return; let a; try { a = val(n.art, S); } catch (e) { return; } warm(IM[a]); });
+    (typeof requestIdleCallback !== 'undefined' ? requestIdleCallback : f => setTimeout(f, 200))(later);
+  } catch (e) { /* preloading is a nicety */ }
 }
 function keepScrollOnRedraw(app) {
   const html = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');

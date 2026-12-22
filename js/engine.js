@@ -740,7 +740,8 @@ function render() {
   if (S.fight) return renderFight();
   if (S.report) return renderReport();
   if (S.world && (S.crew || []).length && S.wagesPaid != null && today(S) > S.wagesPaid) { const w = settleWages(); if (w) S.notes.push(`<p>${esc(w)}</p>`); }
-  if (S.world && window.EXPED && (S.crew || []).some(m => m.away)) returnParties();
+  // A search party meets you when you arrive in town, so not on the road: the road event comes first.
+  if (S.world && window.EXPED && (S.crew || []).some(m => m.away) && !onTheRoad()) returnParties();
   if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
   reconcile(S);                       // timed conditions run out
   const hurt = condTicks(); if (hurt) { S.notes = S.notes || []; S.notes.push(hurt); }
@@ -1024,6 +1025,12 @@ function packTab() {
     <div style="position:relative"><div class="pgrid">${grid}</div>${tip}</div>`;
 }
 
+// On the road: travelling, or in an event from a road deck (every deck but the city_ ones).
+function onTheRoad() {
+  if (S.scene === 'w_travel') return true;
+  const D = chapter().decks || {};
+  return Object.keys(D).some(k => !k.startsWith('city_') && D[k].includes(S.scene));
+}
 // ---------- shops: buy and sell at a counter (scene.shop, data/shops.js) ----------
 // A shop lives in the story, not in your Pack: Buy (light, the keeper's goods) above, Sell (dark, your Pack) below.
 // Tap an item for its card, choose how many with − and +, then buy or sell. Bought things go into your Pack.
@@ -1071,8 +1078,7 @@ function shopPanel(sc) {
       ${inv.some(x => CR().sell.value[x]) ? '' : `<span style="font-size:13px;color:#9FB0BC">${esc(ui('shopNothing'))}</span>`}
       <div style="position:relative"><div class="pgrid">${grid}</div>${sellTip}</div></div>`;
   }
-  const msg = SHOPMSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(SHOPMSG)}</span></div>` : ''; SHOPMSG = '';
-  return `<div class="shop">${msg}${buy}${sell}</div>`;
+  return `<div class="shop">${buy}${sell}</div>`;
 }
 function bindShop(sc) {
   const sh = shopOf(sc); if (!sh) return;
@@ -1085,17 +1091,29 @@ function bindShop(sc) {
     const [side, k] = SHOPSEL.split(':'), q = Math.max(1, Math.min(SHOPQ, shopMax(sh, side, k)));
     if (side === 'buy') { S.gold -= sh.stock[k] * q; H.give(S, k, q); SHOPMSG = ui('boughtN', { q, i: iname(k), n: sh.stock[k] * q }); }
     else { const place = S.place; if (!S.world) S.place = shopPlace(sh); let n = 0; for (let i = 0; i < q; i++) n += H.sellMade(S, k); if (!S.world) S.place = place; SHOPMSG = ui('soldN', { q, i: iname(k), n }); if (!(S.items[k] > 0)) SHOPSEL = null; }
-    SHOPQ = 1; save(); redraw();
+    SHOPQ = 1; save(); redraw(); shopToast();
   };
   placeShopPop();
 }
 function placeShopPop() {
-  // The card sits under the grid, in the flow of the page; the arrow points at the item, and the card scrolls into view.
+  // The card floats under the item it belongs to, over what follows, like the cards in your Pack.
+  // Nothing moves: the page only gets room at the bottom when the card would hang past the end.
+  const shop = $('.shop'); if (shop) shop.style.paddingBottom = '';
   const pop = $('#pop'); if (!pop || !SHOPSEL) return;
   const anchor = document.querySelector(`[data-shop="${SHOPSEL}"]`); if (!anchor) return;
-  const box = pop.getBoundingClientRect(), t = anchor.getBoundingClientRect();
+  const box = pop.parentElement.getBoundingClientRect(), t = anchor.getBoundingClientRect();
+  pop.style.top = (t.bottom - box.top + 10) + 'px';
   $('#poparrow').style.left = Math.max(10, Math.min(box.width - 26, t.left - box.left + t.width / 2 - 8)) + 'px';
-  const sc = $('#scroll'), nv = document.querySelector('nav'); if (sc) setTimeout(() => { const low = Math.min(sc.getBoundingClientRect().bottom, nv ? nv.getBoundingClientRect().top : innerHeight); const b = pop.getBoundingClientRect(); if (b.bottom > low) sc.scrollTop += b.bottom - low + 16; }, 0);
+  const sc = $('#scroll'); if (!sc || !shop) return;
+  const over = pop.getBoundingClientRect().bottom + 24 - (sc.getBoundingClientRect().top + sc.scrollHeight - sc.scrollTop);
+  if (over > 0) shop.style.paddingBottom = over + 'px';
+}
+function shopToast() {
+  if (!SHOPMSG) return;
+  document.querySelectorAll('.shoptoast').forEach(t => t.remove());
+  const el = document.createElement('div'); el.className = 'shoptoast'; el.setAttribute('role', 'status');
+  el.innerHTML = `${ico('check', 16, '#A9D6D2')}<span>${esc(SHOPMSG)}</span>`; SHOPMSG = '';
+  (document.querySelector('.screen') || document.body).appendChild(el); el.addEventListener('animationend', () => el.remove());
 }
 
 // ---------- quest journal ----------
@@ -1294,7 +1312,7 @@ function mapView() {
   const out = S.crew.filter(m => m.away), partyHome = {};
   out.forEach(m => { partyHome[m.away.from] = true; });
   const pins = ids.map(id => { const p = P[id], sel = id === selId, here = id === S.place, known = !!S.known[id], left = p.x > 250;
-    return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="left:${left ? p.x - 160 + 22 : p.x - 22}px;top:${p.y - 22}px;flex-direction:${left ? 'row-reverse' : 'row'}"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}"><span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? ' ★' : ''}${partyHome[id] ? `<span class="mparty" title="${esc(ui('partyPin'))}">${icoIn('flag', 11, '#1B1208')}</span>` : ''}</span></button>`; }).join('');
+    return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="left:${left ? p.x - 160 + 22 : p.x - 22}px;top:${p.y - 22}px;flex-direction:${left ? 'row-reverse' : 'row'}"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}">${partyHome[id] ? `<span class="mparty" title="${esc(ui('partyPin'))}">${ico('party', 12, '#EAF6F5', 2)}</span>` : ''}<span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? ' ★' : ''}</span></button>`; }).join('');
   const route = selId !== S.place && S.known[selId] ? findRoute(S.place, selId) : null;
   const travelTxt = selId === S.place ? ui('youAreHere') : route ? (route.days === 1 ? ui('oneDayW') : ui('daysN', { n: route.days })) : ui('unknownW');
   const dangerTxt = selId === S.place ? '—' : route ? ui('danger_' + DANGER[route.danger]) : '?';
@@ -1302,7 +1320,7 @@ function mapView() {
   if (route && route.legs.length > 1) { let cur = S.place; const stops = []; route.legs.slice(0, -1).forEach(l => { cur = l.a === cur ? l.b : l.a; stops.push(P[cur].name); }); via = `<span style="position:relative;font-size:13px;color:#6A5440;font-style:italic">${ui('via', { p: stops.join(', ') })}</span>`; }
   const cta = selId === S.place ? goldBtn(ui('enterX', { p: sp.name }), 'mapgo', 'arrow') : route ? goldBtn(ui('travelN', { n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'mapgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`;
   const back = Math.min(...out.map(m => m.away.back));
-  const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('flag', 14, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
+  const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('party', 15, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
   const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
   $('#app').innerHTML = screen(`${hud('solid')}<div class="mapwrap">
       <div class="mlayer" id="mlayer">${slot('map_rimewild', 'position:absolute;inset:0;background:#22303C;justify-content:flex-start;padding:24px 0 0 18px', ui('mapPh'))}
@@ -2250,7 +2268,7 @@ function create(slotN) {
       <span class="lab" style="color:#8A5A1A">${ui('howPlays')}</span><p style="margin:0;font-size:15px;line-height:1.5;color:#2B2118">${esc(lang.play)}</p></div>
       <span class="lab" style="color:#8A5A1A">${ui('bonuses')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chipsHtml}</div>${extraLine || ''}
       <span class="lab" style="color:#8A5A1A">${ui('inStory')}</span><p style="margin:0;font-size:15px;line-height:1.5;color:#5A4632;font-style:italic">${esc(lang.story)}</p>`, 'padding:14px 16px');
-  const card = (attr, id, label, short, on, art) => `<button class="pickcard ${on ? 'on' : ''}" data-${attr}="${id}" aria-pressed="${on}">${attr === 'r' ? faceSlot(id, 52, 9, label) : slot(art, 'width:52px;height:52px;border-radius:50%;background:#2C3A47;font-size:9px;padding:4px;align-items:center;flex-shrink:0', label)}<span style="display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left"><span style="font-family:var(--fell);font-size:18px;line-height:1.1;color:${on ? '#231A12' : '#F3EBDA'}">${esc(label)}</span><span style="font-size:13px;line-height:1.3;color:${on ? '#5A4632' : '#9FB0BC'}">${esc(short)}</span></span>${on ? `<span style="margin-left:auto;flex-shrink:0">${ico('check', 20, '#2E6566', 2.4)}</span>` : ''}</button>`;
+  const card = (attr, id, label, short, on, art) => `<button class="pickcard ${on ? 'on' : ''}" data-${attr}="${id}" aria-pressed="${on}">${attr === 'r' ? faceSlot(id, 52, 9, label) : (window.IMAGES || {})[art] ? `<span class="pickemblem"><img src="${esc(window.IMAGES[art])}" alt=""></span>` : slot(art, 'width:52px;height:52px;border-radius:50%;background:#2C3A47;font-size:9px;padding:4px;align-items:center;flex-shrink:0', label)}<span style="display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left"><span style="font-family:var(--fell);font-size:18px;line-height:1.1;color:${on ? '#231A12' : '#F3EBDA'}">${esc(label)}</span><span style="font-size:13px;line-height:1.3;color:${on ? '#5A4632' : '#9FB0BC'}">${esc(short)}</span></span>${on ? `<span style="margin-left:auto;flex-shrink:0">${ico('check', 20, '#2E6566', 2.4)}</span>` : ''}</button>`;
   const paint = () => {
     SCREEN = 'create:' + st.step;
     while (used() > free()) { const k = Object.keys(st.extra)[0]; st.extra[k]--; if (!st.extra[k]) delete st.extra[k]; }

@@ -128,3 +128,15 @@ test('the map shows where a search party comes back, and that travelling leaves 
   g.q('[data-sel="place:camp"]').click();
   assert.match(g.q('.partynote').textContent, /they wait for you in Ysmund/);
 });
+
+test('a road event comes first; the search party meets you when you reach the town', () => {
+  const g = inWorld(100); hireOne(g); g.S.flags.spire_done = true; g.at('w_ysmund');
+  const m = g.S.crew[0];
+  assert.ok(H(g).sendParty(g.S, 'skerry_point', [m.id]));
+  g.S.time.day += 5; g.S.place = 'ysmund'; g.S.after = 'w_ysmund';
+  g.at('wv_rd_traveller');
+  assert.ok(m.away, 'still away during the road event');
+  assert.match(g.q('h1').textContent, /Road Event/);
+  g.at('w_ysmund'); g.settle();
+  assert.ok(!m.away, 'back once you are in town');
+});

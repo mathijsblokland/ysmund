@@ -51,7 +51,7 @@ test('the bar is a shop of its own: buy above, sell your Pack below; wanted thin
   assert.match(g.q('#shopdeal').textContent, /Sell 1 for 5 crowns/); assert.match(text(g), /Wanted here/);
   g.q('#shopmore').click(); assert.match(g.q('#shopdeal').textContent, /Sell 2 for 9 crowns/, '5 + 4: the price drops with each');
   g.q('#shopless').click();
-  g.q('#shopdeal').click(); assert.equal(g.S.gold, 5); assert.match(text(g), /Sold 1 × Hearty Fish Stew for 5 crowns/);
+  g.q('#shopdeal').click(); assert.equal(g.S.gold, 5); assert.match(g.q('.shoptoast').textContent, /Sold 1 × Hearty Fish Stew for 5 crowns/);
   assert.equal(tag('fish_stew').textContent, '4', 'cheaper now');
   g.q('[data-shop="sell:firepot"]').click(); assert.match(g.q('#shopdeal').textContent, /Sell 1 for 7 crowns/);
   g.q('[data-shop="sell:brass_compass"]').click(); assert.equal(g.q('#shopdeal'), null); assert.match(text(g), /Nobody at this counter buys this/);

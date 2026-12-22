@@ -97,51 +97,51 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 46 | P2 | `ending_bitter_flame.png` | Einde | 16:9 | In de game | 01, 38 |
 | 47 | P2 | `ending_frost_lord.png` | Einde | 16:9 | In de game | 11, 12 |
 | 48 | P2 | `ending_silence.png` | Einde | 16:9 | In de game | 02, 12 |
-| 49 | P3 | `class_fighter.png` | Klasse | 1:1 | Te maken | — |
-| 50 | P3 | `class_mage.png` | Klasse | 1:1 | Te maken | 49 |
-| 51 | P3 | `class_rogue.png` | Klasse | 1:1 | Te maken | 49 |
-| 52 | P3 | `class_ranger.png` | Klasse | 1:1 | Te maken | 49 |
-| 53 | P3 | `class_alchemist.png` | Klasse | 1:1 | Te maken | 49 |
-| 54 | P3 | `origin_sailor.png` | Achtergrond | 1:1 | Te maken | 49 |
-| 55 | P3 | `origin_merchant.png` | Achtergrond | 1:1 | Te maken | 49 |
-| 56 | P3 | `origin_hunter.png` | Achtergrond | 1:1 | Te maken | 52 |
-| 57 | P3 | `origin_acolyte.png` | Achtergrond | 1:1 | Te maken | 49 |
-| 58 | P3 | `origin_thief.png` | Achtergrond | 1:1 | Te maken | 51 |
-| 59 | P3 | `origin_noble.png` | Achtergrond | 1:1 | Te maken | 55 |
-| 60 | P3 | `card_back.png` | Speelkaart | 3:4 | Te maken | 50 |
-| 61 | P4 | `scene_greyhold.png` | Scène | 16:9 | Te maken | — |
-| 62 | P4 | `scene_greyhold_mine.png` | Scène | 16:9 | Te maken | 61 |
-| 63 | P4 | `scene_saltmere.png` | Scène | 16:9 | Te maken | — |
-| 64 | P4 | `scene_murkwater.png` | Scène | 16:9 | Te maken | 15 |
-| 65 | P4 | `scene_drowned_spire.png` | Scène | 16:9 | Te maken | — |
-| 66 | P4 | `cart_handcart.png` | Kar of slee | 4:3 | Te maken | — |
-| 67 | P4 | `cart_mule.png` | Kar of slee | 4:3 | Te maken | 66 |
-| 68 | P4 | `cart_covered.png` | Kar of slee | 4:3 | Te maken | 67 |
-| 69 | P4 | `cart_ox.png` | Kar of slee | 4:3 | Te maken | 68 |
-| 70 | P4 | `cart_sledge.png` | Kar of slee | 4:3 | Te maken | 67 |
-| 71 | P4 | `cart_forge.png` | Kar of slee | 4:3 | Te maken | 66 |
-| 72 | P4 | `cart_alchemist.png` | Kar of slee | 4:3 | Te maken | 66, 53 |
-| 73 | P4 | `cart_cold.png` | Kar of slee | 4:3 | Te maken | 66 |
-| 74 | P4 | `scene_road_coast.png` | Scène | 16:9 | Te maken | 67, 68 |
-| 75 | P4 | `map_rimewild.png` | Wereldkaart | 4:3 | Te maken | 02, 61, 63, 64, 65 |
-| 76 | P4 | `enemy_ice_bear.png` | Vijand | 3:4 | Te maken | 26 |
-| 77 | P4 | `enemy_bog_lurker.png` | Vijand | 3:4 | Te maken | 64 |
-| 78 | P4 | `enemy_deepcrawler.png` | Vijand | 3:4 | Te maken | 62 |
-| 79 | P4 | `enemy_silence_wisp.png` | Vijand | 3:4 | Te maken | 34 |
-| 80 | P4 | `item_healing_draught.png` | Voorwerp | 1:1 | Te maken | 53 |
-| 81 | P4 | `item_smokebomb.png` | Voorwerp | 1:1 | Te maken | 80 |
-| 82 | P4 | `item_firepot.png` | Voorwerp | 1:1 | Te maken | 81 |
-| 83 | P4 | `item_sparkstone.png` | Voorwerp | 1:1 | Te maken | 80 |
-| 84 | P4 | `item_black_shell.png` | Voorwerp | 1:1 | Te maken | 25 |
-| 85 | P4 | `item_ice_feather.png` | Voorwerp | 1:1 | Te maken | 83 |
-| 86 | P4 | `mat_salt.png` | Grondstof | 1:1 | Te maken | 80 |
-| 87 | P4 | `mat_frostcap.png` | Grondstof | 1:1 | Te maken | 85 |
-| 88 | P4 | `mat_bog_herb.png` | Grondstof | 1:1 | Te maken | 64 |
-| 89 | P4 | `mat_iron_ore.png` | Grondstof | 1:1 | Te maken | 62 |
-| 90 | P4 | `mat_frost_crystal.png` | Grondstof | 1:1 | Te maken | 85 |
-| 91 | P4 | `mat_whale_oil.png` | Grondstof | 1:1 | Te maken | 82 |
-| 92 | P4 | `card_blessing.png` | Speelkaart | 3:4 | Te maken | 60 |
-| 93 | P4 | `card_curse.png` | Speelkaart | 3:4 | Te maken | 60, 92 |
+| 49 | P3 | `class_fighter.png` | Klasse | 1:1 | In de game | — |
+| 50 | P3 | `class_mage.png` | Klasse | 1:1 | In de game | 49 |
+| 51 | P3 | `class_rogue.png` | Klasse | 1:1 | In de game | 49 |
+| 52 | P3 | `class_ranger.png` | Klasse | 1:1 | In de game | 49 |
+| 53 | P3 | `class_alchemist.png` | Klasse | 1:1 | In de game | 49 |
+| 54 | P3 | `origin_sailor.png` | Achtergrond | 1:1 | In de game | 49 |
+| 55 | P3 | `origin_merchant.png` | Achtergrond | 1:1 | In de game | 49 |
+| 56 | P3 | `origin_hunter.png` | Achtergrond | 1:1 | In de game | 52 |
+| 57 | P3 | `origin_acolyte.png` | Achtergrond | 1:1 | In de game | 49 |
+| 58 | P3 | `origin_thief.png` | Achtergrond | 1:1 | In de game | 51 |
+| 59 | P3 | `origin_noble.png` | Achtergrond | 1:1 | In de game | 55 |
+| 60 | P3 | `card_back.png` | Speelkaart | 3:4 | In de game | 50 |
+| 61 | P4 | `scene_greyhold.png` | Scène | 16:9 | In de game | — |
+| 62 | P4 | `scene_greyhold_mine.png` | Scène | 16:9 | In de game | 61 |
+| 63 | P4 | `scene_saltmere.png` | Scène | 16:9 | In de game | — |
+| 64 | P4 | `scene_murkwater.png` | Scène | 16:9 | In de game | 15 |
+| 65 | P4 | `scene_drowned_spire.png` | Scène | 16:9 | In de game | — |
+| 66 | P4 | `cart_handcart.png` | Kar of slee | 4:3 | In de game | — |
+| 67 | P4 | `cart_mule.png` | Kar of slee | 4:3 | In de game | 66 |
+| 68 | P4 | `cart_covered.png` | Kar of slee | 4:3 | In de game | 67 |
+| 69 | P4 | `cart_ox.png` | Kar of slee | 4:3 | In de game | 68 |
+| 70 | P4 | `cart_sledge.png` | Kar of slee | 4:3 | In de game | 67 |
+| 71 | P4 | `cart_forge.png` | Kar of slee | 4:3 | In de game | 66 |
+| 72 | P4 | `cart_alchemist.png` | Kar of slee | 4:3 | In de game | 66, 53 |
+| 73 | P4 | `cart_cold.png` | Kar of slee | 4:3 | In de game | 66 |
+| 74 | P4 | `scene_road_coast.png` | Scène | 16:9 | In de game | 67, 68 |
+| 75 | P4 | `map_rimewild.png` | Wereldkaart | 4:3 | In de game | 02, 61, 63, 64, 65 |
+| 76 | P4 | `enemy_ice_bear.png` | Vijand | 3:4 | In de game | 26 |
+| 77 | P4 | `enemy_bog_lurker.png` | Vijand | 3:4 | In de game | 64 |
+| 78 | P4 | `enemy_deepcrawler.png` | Vijand | 3:4 | In de game | 62 |
+| 79 | P4 | `enemy_silence_wisp.png` | Vijand | 3:4 | In de game | 34 |
+| 80 | P4 | `item_healing_draught.png` | Voorwerp | 1:1 | In de game | 53 |
+| 81 | P4 | `item_smokebomb.png` | Voorwerp | 1:1 | In de game | 80 |
+| 82 | P4 | `item_firepot.png` | Voorwerp | 1:1 | In de game | 81 |
+| 83 | P4 | `item_sparkstone.png` | Voorwerp | 1:1 | In de game | 80 |
+| 84 | P4 | `item_black_shell.png` | Voorwerp | 1:1 | In de game | 25 |
+| 85 | P4 | `item_ice_feather.png` | Voorwerp | 1:1 | In de game | 83 |
+| 86 | P4 | `mat_salt.png` | Grondstof | 1:1 | In de game | 80 |
+| 87 | P4 | `mat_frostcap.png` | Grondstof | 1:1 | In de game | 85 |
+| 88 | P4 | `mat_bog_herb.png` | Grondstof | 1:1 | In de game | 64 |
+| 89 | P4 | `mat_iron_ore.png` | Grondstof | 1:1 | In de game | 62 |
+| 90 | P4 | `mat_frost_crystal.png` | Grondstof | 1:1 | In de game | 85 |
+| 91 | P4 | `mat_whale_oil.png` | Grondstof | 1:1 | In de game | 82 |
+| 92 | P4 | `card_blessing.png` | Speelkaart | 3:4 | In de game | 60 |
+| 93 | P4 | `card_curse.png` | Speelkaart | 3:4 | In de game | 60, 92 |
 
 ## P1 · Hoofdpad, titel, intro en held
 

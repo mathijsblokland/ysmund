@@ -1,19 +1,8 @@
 # Nieuwe beelden voor fase B1 · de Rimewild
 
-Dit bestand is een **aanvraag**. Het is nog geen onderdeel van de productielijst. Fase B1 heeft de open wereld na hoofdstuk 1 toegevoegd: de kaart, reizen, dag en nacht, Hvitmark Camp, Greyhold, Saltmere en de Drowned Spire. Hiervoor zijn 14 nieuwe beelden nodig en moeten 2 bestaande opdrachten worden aangepast.
+Fase B1 heeft de open wereld na hoofdstuk 1 toegevoegd: de kaart, reizen, dag en nacht, Hvitmark Camp, Greyhold, Saltmere en de Drowned Spire. Hiervoor zijn 14 nieuwe beelden nodig en moeten 2 bestaande opdrachten worden aangepast.
 
-De opdrachten hieronder volgen al de vorm van [beeldproductie.md](beeldproductie.md) en de regels van de [masterprompt](masterprompt.md). Ze kunnen dus vrijwel letterlijk worden overgenomen.
-
-## Voor wie dit verwerkt (bijvoorbeeld ChatGPT)
-
-1. Voeg de 14 tabelrijen hieronder toe aan het **Productieoverzicht** in `beeldproductie.md`, direct na rij 93.
-2. Voeg de 14 opdrachtblokken toe aan het einde van de sectie **P4 · Fase B en hoofdstuk 2**, in nummervolgorde.
-3. Vervang de opdrachtblokken van **65** en **75** door de nieuwe versies hieronder. Pas bij 75 ook de tabelrij aan.
-4. Werk de aantallen bij: de kop (*93 illustraties* wordt 107), de tabel **Omvang en formaat** (P4: 47 beelden, volgnummer 61–107) en de aantallen per verhouding. Ook de tekst in de README en de PR-beschrijving noemen 93.
-5. Draai `node artwork/sync.mjs` en daarna `node artwork/sync.mjs --check`. Het script controleert nummers, verhoudingen en verwijzingen.
-6. Verwijder dit bestand in dezelfde PR, zodat er één bron blijft.
-
-De beelden zelf hoeven nog niet gemaakt te worden. Alle nieuwe ID's hebben al een tekstvak in de game (`data/images.js`). De vier portretten hebben net als de andere portretten nog geen vaste plek in de schermen.
+De opdrachten hieronder volgen al de vorm van [beeldproductie.md](beeldproductie.md) en de regels van de [masterprompt](masterprompt.md).
 
 ## Wat de game nu laat zien
 
@@ -227,41 +216,4 @@ item_keeper_reply.png · 1:1 · transparent PNG
 A short rolled letter of rough grey paper, tied with a strip of leather and closed with a blob of soot-black wax pressed with a simple flame mark. A smudge of soot and a small scorch at one edge show it was written beside a fire. Make it clearly different from the cream folded letter with the blue star seal: rolled, darker, rougher. No readable writing.
 
 If supplied, use these references only for the indicated details. item_sealed_letter.png — object scale and paper treatment, as a contrast.
-```
-
-## Aangepaste opdrachten
-
-### 65 · De Drowned Spire (vervangt de huidige opdracht)
-
-De oude opdracht vraagt om open zee zonder rots en zonder vuurschaal. In het verhaal staat de toren op een rotspilaar met een stenen pad bij eb, en bovenop staat een koude stenen schaal.
-
-```text
-scene_drowned_spire.png · 16:9 · transparent PNG
-
-An ancient, half-ruined stone tower of the Vael rises from a stack of black rock in the grey sea. At low tide a narrow causeway of slick, weed-covered stones leads from the near shore across the water to its base. Waves break against the stack. Beneath the broken upper edge, a band of faintly luminous carved marks catches the light; on top, the rim of a wide stone fire bowl is just visible, dark and cold. Keep the runes abstract and non-alphabetic. Place the tower and causeway in the central third. No harbour buildings, no fire or glow at the top, and nothing that resembles the iron bowl of the Beacon of Ysmund.
-```
-
-### 75 · Kaart van Rimewild (vervangt de huidige opdracht)
-
-De kaart in de game is een staand vlak van 390 × 520 punten op de telefoon, dus 3:4. Een kaart van 4:3 wordt daar sterk bijgesneden. Voorstel: maak de kaart **3:4** (1200 × 1600 px). Pas dan in de tabelrij de ratio aan naar 3:4 en in de masterprompt de regel `map · 4:3` naar `map · 3:4`. Wil je toch 4:3 houden, dan moeten de posities in de game na het maken opnieuw worden afgesteld.
-
-De game zet zelf de pinnen, namen en routes op de kaart. Het beeld moet de plaatsen op deze posities hebben (gemeten vanaf linksboven):
-
-| Plaats | Horizontaal | Verticaal |
-| --- | ---: | ---: |
-| The Drowned Spire | 14% | 17% |
-| Hvitmark Camp | 61% | 18% |
-| Ysmund | 24% | 43% |
-| Murkwater (later) | 18% | 62% |
-| Greyhold | 82% | 60% |
-| Saltmere | 33% | 78% |
-
-Rechtsboven staat in de game een kompas. Houd dat hoekje rustig.
-
-```text
-map_rimewild.png · 3:4 · transparent PNG
-
-A single hand-painted, unlabelled map of the Rimewild coast viewed from above, in portrait format. The grey Frostsea fills the left edge, with drifting ice in the north. Place the landmarks exactly at these positions, measured from the top-left corner as a percentage of width and height: the half-sunken Drowned Spire on a small rock stack just offshore at 14% / 17%; the Rimeborn camp of hide tents on a white inland plain at 61% / 18%; Ysmund with its cliff and tower on the coast at 24% / 43%; the coastal marsh of Murkwater at 18% / 62%; the mining town Greyhold on a grey mountain ridge at 82% / 60%; the warmer southern port Saltmere on a sheltered bay at 33% / 78%. Reduce each place to a distinct miniature silhouette. Keep the top-right corner calm and empty for an overlay. Let the land grow slightly warmer in colour towards the south. Fade the outer sea into alpha. No roads, borders, text, compass, pins or legend.
-
-If supplied, use these references only for the indicated details. scene_arrival.png — Ysmund. scene_greyhold.png — Greyhold. scene_saltmere.png — Saltmere. scene_murkwater.png — Murkwater. scene_drowned_spire.png — Drowned Spire.
 ```

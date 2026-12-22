@@ -1,18 +1,8 @@
 # Nieuwe beelden voor fase B3 · grondstoffen en gemaakte voorwerpen
 
-Dit bestand is een **aanvraag**. Het is nog geen onderdeel van de productielijst. Fase B3 voegt verzamelen, koken en craften toe. Er zijn **9 nieuwe grondstoffen** en **10 nieuwe voorwerpen** die een beeld nodig hebben. Ze worden getoond in vakjes van 44–58 px: in de materialentas, de Pack, het receptenkaartje en de Recipe Book.
+Fase B3 voegt verzamelen, koken en craften toe. Er zijn **9 nieuwe grondstoffen** en **10 nieuwe voorwerpen** die een beeld nodig hebben. Ze worden getoond in vakjes van 44–58 px: in de materialentas, de Pack, het receptenkaartje en de Recipe Book.
 
 Deze grondstoffen hebben al een beeld en worden ook voor B3 gebruikt: zout (86), vorsthoed (87), moeraskruid (88), ijzererts (89), vorstkristal (90) en walvisolie (91). Wijn en specerijen komen uit de B2-aanvraag (112, 113).
-
-## Voor wie dit verwerkt (bijvoorbeeld ChatGPT)
-
-1. Verwerk eerst [nieuwe-beelden-b1.md](nieuwe-beelden-b1.md) (94–107) en [nieuwe-beelden-b2.md](nieuwe-beelden-b2.md) (108–114). Deze aanvraag gaat verder bij **115**. Is dat niet zo, nummer dan door na het hoogste nummer en pas de verwijzingen aan.
-2. Voeg de 19 tabelrijen toe aan het **Productieoverzicht** in `beeldproductie.md` en de opdrachtblokken aan het einde van **P4 · Fase B en hoofdstuk 2**.
-3. Werk de aantallen bij (kop, **Omvang en formaat**, de rij voor 1:1).
-4. Draai `node artwork/sync.mjs` en daarna `node artwork/sync.mjs --check`.
-5. Verwijder dit bestand in dezelfde PR.
-
-De game kent de bestandsnamen al: een grondstof heet `mat_<id>`, een voorwerp `item_<id>`. Zodra een beeld met `beelden-naar-pr` gekoppeld is, vervangt het het icoon.
 
 ## Stijl
 

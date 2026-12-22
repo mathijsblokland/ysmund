@@ -1,15 +1,8 @@
 # Nieuwe beelden voor de recepten
 
-Dit bestand is een **aanvraag**. Het is nog geen onderdeel van de productielijst. De nieuwe recepten maken 5 voorwerpen die nog geen beeld hebben. De Smokebomb heeft er al een (81). De kratten Salted Fish en Furs zijn handelswaar en gebruiken het beeld van die waar.
+De nieuwe recepten maken 5 voorwerpen die nog geen beeld hebben. De Smokebomb heeft er al een (81). De kratten Salted Fish en Furs zijn handelswaar en gebruiken het beeld van die waar.
 
 Een voorwerp met een beeld toont dat in je Pack en op het kaartje. Zonder beeld toont de game een icoon.
-
-## Voor wie dit verwerkt (bijvoorbeeld ChatGPT)
-
-1. Verwerk eerst de aanvragen 94–148. Deze gaat verder bij **149**.
-2. Voeg de tabelrijen en de opdrachtblokken toe in `beeldproductie.md`, bij **P4**.
-3. Draai `node artwork/sync.mjs` en `node artwork/sync.mjs --check`.
-4. Verwijder dit bestand in dezelfde PR.
 
 ## Nieuwe tabelrijen
 
@@ -17,8 +10,8 @@ Een voorwerp met een beeld toont dat in je Pack en op het kaartje. Zonder beeld 
 | 149 | P4 | `item_miners_pie.png` | Voorwerp | 1:1 | Te maken | 82 |
 | 150 | P4 | `item_frost_salve.png` | Voorwerp | 1:1 | Te maken | 82 |
 | 151 | P4 | `item_silver_blade.png` | Voorwerp | 1:1 | Te maken | 82 |
-| 152 | P4 | `item_fur_cloak.png` | Voorwerp | 1:1 | Te maken | 82 |
-| 153 | P4 | `item_tide_amulet.png` | Voorwerp | 1:1 | Te maken | 82 |
+| 152 | P4 | `item_fur_cloak.png` | Voorwerp | 1:1 | Te maken | 14 |
+| 153 | P4 | `item_tide_amulet.png` | Voorwerp | 1:1 | Te maken | 83 |
 ```
 
 ## Nieuwe opdrachten

@@ -117,3 +117,14 @@ test('the Ice Barrows need Rimeborn trust and teach the Rune of Light', () => {
   H(g).sendParty(g.S, 'ice_barrows', ['aslak']); g.S.time.day += 1; g.at('w_camp'); g.settle();
   assert.ok(H(g).knows(g.S, 'rune_of_light'));
 });
+
+test('the map shows where a search party comes back, and that travelling leaves them waiting', () => {
+  const g = inWorld(100); hireOne(g); g.S.flags.spire_done = true; g.at('w_ysmund');
+  const m = g.S.crew[0];
+  assert.ok(H(g).sendParty(g.S, 'skerry_point', [m.id]));
+  g.q('[data-nav=map]').click();
+  assert.ok(g.q('[data-sel="place:ysmund"] .mparty'), 'a flag on Ysmund');
+  assert.match(g.q('.partynote').textContent, new RegExp(m.name + ' is out on a search party. Back in Ysmund on day'));
+  g.q('[data-sel="place:camp"]').click();
+  assert.match(g.q('.partynote').textContent, /they wait for you in Ysmund/);
+});

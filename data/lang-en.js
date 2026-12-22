@@ -130,6 +130,9 @@ window.LANG.en = {
     // search parties (C2)
     and: 'and', awayAt: 'On a search party at {s}. Back in {p} on day {d}.',
     partyBack: 'Your search party is back from {s}',
+    partyPin: 'Your search party comes back here',
+    partyAway1: '{n} is out on a search party. Back in {p} on day {d}.', partyAwayN: '{n} are out on a search party. Back in {p} on day {d}.',
+    partyLeave: 'If you travel now, they wait for you in {p} and do not help you on the road.',
     party_great: '{n} come back grinning, their packs heavy. A great find.',
     party_ok: '{n} come back cold and tired, with something to show for it.',
     party_failed: '{n} come back with empty hands and a bad temper. Nothing went right out there.',

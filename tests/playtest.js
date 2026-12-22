@@ -73,6 +73,7 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
       if (q('#lvok')) { const o = all('[data-pk]'); if (o.length) rnd(o).click(); q('#lvok').click(); continue; }
       if (q('#restart')) { const t = w.__ysmund.S.flags.outcome || '?'; endings[t] = (endings[t] || 0) + 1; steps.push(n); break; }
       if (q('#cont')) { q('#cont').click(); continue; }
+      if (q('#repgo')) { q('#repgo').click(); continue; }
       if (Math.random() < 0.04) { // visit a tab, poke around, come back
         rnd(all('[data-nav]')).click();
         if (q('[data-sel]') && Math.random() < 0.6) { rnd(all('[data-sel]')).click(); const a = q('#learn') || q('#tipact'); if (a && Math.random() < 0.5) a.click(); }

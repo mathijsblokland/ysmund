@@ -100,11 +100,19 @@ test('the compass quest shows in the journal, and an old save that hid the choic
   assert.equal(r.S.quests.q_compass, 'done');
 });
 
-test('trade and travel stand at the bottom of the choices, trade first', () => {
+test('travel stands first, in its own colour; trade at the bottom', () => {
   const g = inWorld();
   const c = g.choices();
-  assert.match(c[c.length - 2], /Trade at the harbour market/);
-  assert.match(c[c.length - 1], /Take the road/);
+  assert.match(c[0], /Take the road/);
+  assert.match(c[c.length - 1], /Trade at the harbour market/);
+  assert.ok(g.all('#app .choice')[0].classList.contains('travel'));
+});
+
+test('the map is new after chapter 1: a New mark until you open it', () => {
+  const g = inWorld();
+  assert.ok(g.q('[data-nav=map] .navnew'));
+  g.q('[data-nav=map]').click(); g.q('[data-nav=story]').click();
+  assert.equal(g.q('[data-nav=map] .navnew'), null);
 });
 
 test('the Rimewild quest leads to Greyhold, where Chapter 2 begins', () => {

@@ -1,0 +1,46 @@
+// Shops: a counter where you buy from a keeper and, where they want it, sell what you carry.
+// Each shop gets its own scene (<host>_shop) with the same picture as the place it is in.
+// In it, the Buy block (light) shows what the keeper sells; the Sell block (dark, like your Pack)
+// shows your Pack, with a price on everything this keeper buys. What you buy goes into your Pack.
+//   chapter  the chapter the host scene is in (1 or 'world')
+//   host     the scene with the counter; it gets a choice that opens the shop
+//   open     the text of that choice
+//   title, hello  the title and opening line of the shop scene
+//   stock    item: price in crowns
+//   buys     true: the keeper buys made things (prices in data/crafting.js, sell)
+//   place    whose prices and wishes count when you sell (the open world uses where you are)
+//   replaces choices in the host scene that the shop takes over (they bought one item at a time)
+(function () {
+  window.SHOPS = {
+    greta1: { chapter: 1, host: 'kettle', open: 'Buy and sell at the bar', place: 'ysmund',
+      title: 'At the Bar', hello: 'Greta wipes the bar in front of you. "Buying or selling? I have no time for both."',
+      stock: { healing_draught: 8 }, buys: true, replaces: /^Buy a healing draught/ },
+    jorik: { chapter: 1, host: 'store_a1', open: "Look at Jorik's shelves", leave: 'Back to the store',
+      title: "Jorik's Shelves", hello: 'Jorik spreads his hands over the counter. "All honest goods. Mostly honest. Look, look."',
+      stock: { healing_draught: 8, smokebomb: 10, firepot: 12 }, buys: false, replaces: /^Buy a (healing draught|smokebomb|firepot)/ },
+    greta: { chapter: 'world', host: 'w_ys_kettle', open: 'Buy and sell at the bar',
+      title: 'At the Bar', hello: 'Greta leans on the bar. "Something for the road? And if you made anything worth eating, I will take it off your hands."',
+      stock: { healing_draught: 9 }, buys: true },
+    lamp_pick: { chapter: 'world', host: 'w_gh_inn', open: 'Buy and sell at the bar',
+      title: 'At the Bar', hello: 'The cook of the Lamp and Pick wipes her hands on her apron. "Miners eat like wolves. Got any food? Pies? I pay for pies."',
+      stock: { healing_draught: 9, firepot: 13 }, buys: true },
+    striped_sail: { chapter: 'world', host: 'w_sm_tavern', open: 'Buy and sell at the bar',
+      title: 'At the Bar', hello: 'The landlady of the Striped Sail looks you over. "Southern prices, northern customers. Let us see what you have."',
+      stock: { healing_draught: 9, antidote: 10 }, buys: true },
+    hunters: { chapter: 'world', host: 'w_camp_fire', open: 'Trade with the hunters',
+      title: 'By the Fire', hello: 'The hunters make room on a log. Out here, people swap what they have for what they need.',
+      stock: { healing_draught: 9, frost_salve: 11 }, buys: true }
+  };
+
+  for (const id in window.SHOPS) {
+    const sh = window.SHOPS[id], C = window.CHAPTERS[sh.chapter]; if (!C) continue;
+    const host = C.scenes[sh.host]; if (!host) continue;
+    const shopId = sh.host + '_shop';
+    C.scenes[shopId] = { art: host.art, title: sh.title, shop: id, text: () => `<p>${sh.hello}</p>`,
+      choices: [{ t: sh.leave || 'Leave the bar', go: sh.host }] };
+    let at = host.choices.findIndex(c => sh.replaces && typeof c.t === 'string' && sh.replaces.test(c.t));
+    if (sh.replaces) host.choices = host.choices.filter(c => !(typeof c.t === 'string' && sh.replaces.test(c.t)));
+    if (at < 0) at = host.choices.length - 1;           // before the way out
+    host.choices.splice(at, 0, { t: sh.open, badge: '@shop', repeat: true, go: shopId });
+  }
+})();

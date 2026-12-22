@@ -153,6 +153,19 @@
     { t: 'Go to the mouth of the Hollow', show: S => (S.quests || {}).q_hollow === 'active', go: 'c2_mouth' },
     { t: 'Back to the mine', go: 'w_gh_mine' }
   ];
+  // Brann about the new seam. Until you know the whole coast he tells you to come back, and the step in the
+  // Rimewild quest stays open: it only ticks once you have promised him, and the chapter has begun.
+  const mine = C.scenes.w_gh_mine.choices;
+  const ask = mine.findIndex(c => c.t === 'Ask Brann about the new seam');
+  const unseen = S => ['camp', 'greyhold', 'saltmere', 'ruin'].filter(p => !(S.visited || {})[p]).map(p => window.WORLD.places[p].name.replace(/^The /, 'the '));
+  const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+  mine.splice(ask, 1,
+    { t: 'Ask Brann about the new seam', show: S => !(S.quests || {}).q_hollow && !unseen(S).length, badge: '@chapter', go: 'w_gh_seam' },
+    { t: 'Ask Brann about the new seam', show: S => !(S.quests || {}).q_hollow && unseen(S).length > 0, repeat: true,
+      txt: S => `Brann glances at the dark mouth of the mine and shakes his head. "Not yet. Something has turned up down there, but I need someone who knows this coast. Go and see ${list(unseen(S))} first, then come back to me."` });
+  C.main.steps[C.main.steps.length - 1] = ['Promise Foreman Brann in Greyhold to look into the new seam', S => !!(S.quests || {}).q_hollow];
+  seam.choices[0].badge = '@chapter';
+
   // From the mine, the way back in while the chapter is running.
   C.scenes.w_gh_mine.choices.splice(-1, 0, { t: 'Go down to the new seam', show: S => (S.quests || {}).q_hollow === 'active', go: 'c2_mouth' });
 

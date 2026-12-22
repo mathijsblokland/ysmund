@@ -64,7 +64,6 @@
     fx: S => { const p = ids(S); S.lastParty = p.map(m => m.name).join(' and '); H.sendParty(S, S.exSite, p.map(m => m.id)); }, go: 'w_exped' });
   // Selling what you made: a stall in every town, by day.
   // Selling what you made: to the innkeeper, from your Pack. Inns are open day and night.
-  const innSell = { t: 'Sell to the innkeeper', show: S => H.sellable(S).length > 0, go: '@inn' };
   const exploredAll = S => ['camp', 'greyhold', 'saltmere', 'ruin'].every(p => (S.visited || {})[p]);
 
   const scenes = {
@@ -527,7 +526,7 @@
   window.CHAPTERS.world = {
     id: 'world', title: 'The Rimewild', place: 'the Rimewild', start: 'w_ysmund',
     hub: S => window.WORLD.places[S.place || 'ysmund'].hub,
-    scenes, encounters, quests,
+    scenes, encounters, quests, decks,
     main: { title: 'The Rimewild', type: 'Between the chapters', glyph: 'R', colour: '#5E9A9B', where: 'The Rimewild coast',
       text: S => S.flags.ch2_hook ? 'Something breathes in the new seam at Greyhold. Chapter 2 begins there. It is still being written; until then the Rimewild is yours.' : exploredAll(S) ? 'You know the coast now. Foreman Brann in Greyhold has been asking for you: something has turned up in the mine.' : 'The beacon burns, and the roads are open. Explore the coast until the next chapter calls you.',
       steps: [['Visit Hvitmark Camp', S => !!(S.visited || {}).camp], ['Visit Greyhold', S => !!(S.visited || {}).greyhold], ['Visit Saltmere', S => !!(S.visited || {}).saltmere], ['Find the Drowned Spire', S => !!(S.visited || {}).ruin], ['Ask Foreman Brann in Greyhold about the new seam', f('ch2_hook')]],
@@ -539,7 +538,6 @@
     init: S => { S.decks = S.decks || {}; for (const k in decks) S.decks[k] = shuffle(decks[k].slice()); S.visited = { ysmund: 1 }; }
   };
   // Where you learn the recipes of phase C (data/crafting.js). Each goes just before the scene's way back.
-  ['w_ys_kettle', 'w_gh_inn', 'w_sm_tavern', 'w_camp_fire'].forEach(id => scenes[id].choices.splice(scenes[id].choices.length - 1, 0, innSell));
   const learnAt = (id, ...ch) => scenes[id].choices.splice(scenes[id].choices.length - 1, 0, ...ch);
   learnAt('w_gh_inn', { t: "Eat a miner's pie (4 crowns)", show: S => !H.knows(S, 'miners_pie'), repeat: true, need: S => S.gold >= 4, needTxt: 'Needs 4 crowns', check: ['survival', 3],
     ok: { txt: "Cod, whale fat and something earthy under a crust as thick as a boot. Frostcap, you realise: it keeps for days. <b>+4 health. New recipe: Miner's Pie.</b>", fx: S => { S.gold -= 4; S.hp = Math.min(H.maxhp(S), S.hp + 4); H.learn(S, 'miners_pie'); }, go: 'w_gh_inn' },

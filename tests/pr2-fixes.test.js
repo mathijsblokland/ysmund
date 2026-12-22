@@ -31,9 +31,9 @@ test('memory: a conversation is offered once', () => {
 test('memory: shops, rest and gambling stay available (repeat: true)', () => {
   const g = game().start().at('kettle', S => { S.gold = 100; S.skills.arms = 5; });
   g.nextCards('+1').pick('Arm-wrestle the smith');
-  g.pick('Buy a healing draught');
+  g.pick('Buy and sell at the bar'); g.pick('Leave the bar');
   assert.ok(g.has('Arm-wrestle the smith'));
-  assert.ok(g.has('Buy a healing draught'));
+  assert.ok(g.has('Buy and sell at the bar'));
   assert.ok(g.has('Rent a bed and rest'));
 });
 

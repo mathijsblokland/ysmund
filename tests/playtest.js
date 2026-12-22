@@ -74,7 +74,8 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
       if (q('#restart')) { const t = w.__ysmund.S.flags.outcome || '?'; endings[t] = (endings[t] || 0) + 1; steps.push(n); break; }
       if (q('#cont')) { q('#cont').click(); continue; }
       if (q('#repgo')) { q('#repgo').click(); continue; }
-      if (q('#innback')) { const c = all('[data-sel^="pack:"]:not(.nosale)'); if (c.length && Math.random() < 0.7) { rnd(c).click(); const sb = q('#tipsell'); if (sb) sb.click(); } q('#innback') ? q('#innback').click() : null; continue; }
+      // A shop: sometimes buy or sell something, then the choices below take you out again.
+      if (q('[data-shop]') && Math.random() < 0.5) { const c = all('[data-shop]:not(.nosale)'); if (c.length) { rnd(c).click(); if (q('#shopmore') && Math.random() < 0.5) q('#shopmore').click(); const d = q('#shopdeal'); if (d) d.click(); } }
       if (Math.random() < 0.04) { // visit a tab, poke around, come back
         rnd(all('[data-nav]')).click();
         if (q('[data-sel]') && Math.random() < 0.6) { rnd(all('[data-sel]')).click(); const a = q('#learn') || q('#tipact'); if (a && Math.random() < 0.5) a.click(); }

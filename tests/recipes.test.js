@@ -38,31 +38,54 @@ test('no crate when the cart is full', () => {
   assert.match(main(g), /no room on your cart/); assert.equal(g.S.mats.cod, 3);
 });
 
-test('sell what you made to the innkeeper, from your Pack: wanted things pay more, the price drops and recovers', () => {
+test('the bar is a shop of its own: buy above, sell your Pack below; wanted things pay more, the price drops and recovers', () => {
   const g = inWorld(); g.S.gold = 0; g.S.items = {};
   g.S.items.fish_stew = 3; g.S.items.firepot = 1; g.S.items.brass_compass = 1;
-  g.at('w_ys_kettle'); g.pick('Sell to the innkeeper');
-  assert.match(main(g), /Selling to the innkeeper/); assert.match(main(g), /Greta at the Frozen Kettle/);
-  assert.ok(g.q('[data-sel="pack:fish_stew"] .ptag')); assert.equal(g.q('[data-sel="pack:fish_stew"] .ptag').textContent, '5');
-  assert.ok(g.q('[data-sel="pack:brass_compass"]').classList.contains('nosale'), 'keepsakes are not for sale');
-  g.q('[data-sel="pack:fish_stew"]').click();
-  assert.match(g.q('#tipsell').textContent, /Sell for 5 crowns/); assert.match(main(g), /Wanted here/);
-  g.q('#tipsell').click(); assert.equal(g.S.gold, 5); assert.match(main(g), /Sold Hearty Fish Stew for 5 crowns/);
-  assert.equal(g.q('[data-sel="pack:fish_stew"] .ptag').textContent, '4', 'cheaper now');
-  g.q('[data-sel="pack:firepot"]').click(); assert.match(g.q('#tipsell').textContent, /Sell for 7 crowns/);
-  g.q('[data-sel="pack:brass_compass"]').click(); assert.equal(g.q('#tipsell'), null); assert.match(main(g), /does not buy this/);
-  g.q('#innback').click(); assert.equal(g.q('h1').textContent, 'The Frozen Kettle');
-  g.S.time.day += 6; g.pick('Sell to the innkeeper'); assert.equal(g.q('[data-sel="pack:fish_stew"] .ptag').textContent, '5', 'recovered');
-  g.q('[data-nav=hero]').click(); g.q('[data-htab=gear]').click(); g.q('[data-htab=pack]').click();
-  assert.equal(g.q('.ptag'), null, 'the Pack is just the Pack again once you leave the inn');
+  g.at('w_ys_kettle'); g.pick('Buy and sell at the bar');
+  assert.equal(g.q('h1').textContent, 'At the Bar');
+  assert.ok(g.q('.shopbuy [data-shop="buy:healing_draught"]'), 'Greta sells draughts');
+  const tag = k => g.q(`[data-shop="sell:${k}"] .ptag`);
+  assert.equal(tag('fish_stew').textContent, '5');
+  assert.ok(g.q('[data-shop="sell:brass_compass"]').classList.contains('nosale'), 'keepsakes are not for sale');
+  g.q('[data-shop="sell:fish_stew"]').click();
+  assert.match(g.q('#shopdeal').textContent, /Sell 1 for 5 crowns/); assert.match(text(g), /Wanted here/);
+  g.q('#shopmore').click(); assert.match(g.q('#shopdeal').textContent, /Sell 2 for 9 crowns/, '5 + 4: the price drops with each');
+  g.q('#shopless').click();
+  g.q('#shopdeal').click(); assert.equal(g.S.gold, 5); assert.match(g.q('.shoptoast').textContent, /Sold 1 × Hearty Fish Stew for 5 crowns/);
+  assert.equal(tag('fish_stew').textContent, '4', 'cheaper now');
+  g.q('[data-shop="sell:firepot"]').click(); assert.match(g.q('#shopdeal').textContent, /Sell 1 for 7 crowns/);
+  g.q('[data-shop="sell:brass_compass"]').click(); assert.equal(g.q('#shopdeal'), null); assert.match(text(g), /Nobody at this counter buys this/);
+  g.pick('Leave the bar'); assert.equal(g.q('h1').textContent, 'The Frozen Kettle');
+  g.S.time.day += 6; g.pick('Buy and sell at the bar'); assert.equal(tag('fish_stew').textContent, '5', 'recovered');
 });
 
-test('the innkeeper buys day and night; no stall in the main menu any more', () => {
-  const g = inWorld(); g.S.items = {}; g.at('w_ys_kettle');
-  assert.ok(!g.choices().some(t => /Sell to the innkeeper/.test(t)), 'nothing to sell, no choice');
-  g.S.items.fish_stew = 1; g.at('w_ysmund'); assert.ok(!g.choices().some(t => /Sell what you made/.test(t)));
-  g.S.time.phase = 3; g.at('w_ys_kettle'); g.pick('Sell to the innkeeper'); assert.match(main(g), /Selling to the innkeeper/);
-  for (const [p, sc] of [['greyhold', 'w_gh_inn'], ['saltmere', 'w_sm_tavern'], ['camp', 'w_camp_fire']]) { g.S.place = p; g.S.time.phase = 0; g.at(sc); assert.ok(g.choices().some(t => /Sell to the innkeeper/.test(t)), sc); }
+test('buying at the bar: + and − up to what you can pay, and it goes into your Pack', () => {
+  const g = inWorld(); g.S.gold = 30; g.S.items = {};
+  g.at('w_ys_kettle'); g.pick('Buy and sell at the bar');
+  g.q('[data-shop="buy:healing_draught"]').click();
+  assert.match(g.q('#shopdeal').textContent, /Buy 1 for 9 crowns/);
+  g.q('#shopmore').click(); g.q('#shopmore').click();
+  assert.ok(g.q('#shopmore').disabled, '3 × 9 = 27: no money for a fourth');
+  g.q('#shopdeal').click();
+  assert.equal(g.S.gold, 3); assert.equal(g.S.items.healing_draught, 3);
+  assert.ok(g.q('[data-shop="sell:healing_draught"]'), 'now in your Pack, below');
+  assert.match(text(g), /Needs 9 crowns/, 'the card stays open: no money for another');
+});
+
+test('the Pack is only the Pack: no prices, no selling, wherever you are', () => {
+  const g = inWorld(); g.S.items = { fish_stew: 2 };
+  g.at('w_ys_kettle'); g.pick('Buy and sell at the bar');
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click();
+  assert.equal(g.q('.ptag'), null); g.q('[data-sel="pack:fish_stew"]').click(); assert.ok(!/Sell/.test(g.q('main').textContent));
+});
+
+test('every inn has a bar, day and night, and chapter 1 has shops too', () => {
+  const g = inWorld(); g.S.items = {};
+  g.S.time.phase = 3; g.at('w_ys_kettle'); assert.ok(g.has('Buy and sell at the bar'));
+  for (const [p, sc] of [['greyhold', 'w_gh_inn'], ['saltmere', 'w_sm_tavern'], ['camp', 'w_camp_fire']]) { g.S.place = p; g.S.time.phase = 0; g.at(sc); assert.ok(g.choices().some(t => /Buy and sell at the bar|Trade with the hunters/.test(t)), sc); }
+  const c = game().start().at('store_a1', S => { S.gold = 40; });
+  assert.ok(!c.has('Buy a firepot'), 'no more one-at-a-time buying');
+  c.pick("Look at Jorik's shelves"); assert.ok(c.q('[data-shop="buy:firepot"]')); assert.equal(c.q('.shopsell'), null, 'Jorik buys nothing');
 });
 
 test('the fur cloak and the tide amulet help while you wear them; the frostward charm stays the only thing against frostbite', () => {

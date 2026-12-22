@@ -59,9 +59,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .choice{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:11px 13px 11px 11px;border-radius:10px;background:rgba(214,196,158,0.45);border:1px solid rgba(140,105,55,0.28);color:#2B2118;font-family:var(--body)}
 .choice:hover:not(:disabled),.choice:focus-visible{background:#FBF5E8;border-color:#C99A4A;box-shadow:0 0 0 3px rgba(224,160,64,0.28)}
 .choice.plain,.evopt.plain{align-items:center}
-.choice.travel{background:linear-gradient(135deg,#2E6566 0%,#1F4A4D 100%);border:1px solid #7FC0C1;box-shadow:0 2px 10px rgba(31,74,77,0.35)}
-.choice.travel span{color:#EAF6F5!important}.choice.travel .lab{color:#A9E0DF!important}
-.choice.travel:hover:not(:disabled),.choice.travel:focus-visible{background:linear-gradient(135deg,#367576 0%,#245558 100%);border-color:#A9E0DF;box-shadow:0 0 0 3px rgba(127,192,193,0.35)}
+.choice.start{background:linear-gradient(135deg,#2E6566 0%,#1F4A4D 100%);border:1px solid #7FC0C1;box-shadow:0 2px 10px rgba(31,74,77,0.35)}
+.choice.start span{color:#EAF6F5!important}.choice.start .lab{color:#A9E0DF!important}
+.choice.start:hover:not(:disabled),.choice.start:focus-visible{background:linear-gradient(135deg,#367576 0%,#245558 100%);border-color:#A9E0DF;box-shadow:0 0 0 3px rgba(127,192,193,0.35)}
+.mparty{position:absolute;right:0;top:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2E6566;border:2px solid #0E131A;box-shadow:0 0 0 1px #7FC0C1;z-index:1}
 .navnew{position:absolute;top:2px;left:calc(50% + 6px);padding:1px 5px;border-radius:8px;background:#7FC0C1;color:#0E1A1C;font-family:var(--sc);font-weight:800;font-size:9px;letter-spacing:0.06em;text-transform:uppercase;box-shadow:0 0 8px 2px rgba(127,192,193,0.5);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 14px 5px rgba(127,192,193,0.25)}}
 .fxrim{position:absolute;inset:0;pointer-events:none;z-index:60;border-radius:inherit}
@@ -76,6 +77,14 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .achmedal{flex-shrink:0;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid;background:#141A22}.achpip{width:9px;height:9px;transform:rotate(45deg);border-radius:2px}
 .ptag{position:absolute;left:3px;bottom:3px;padding:0 5px;border-radius:7px;background:#E0A040;color:#1B1208;font-family:var(--sc);font-weight:800;font-size:10.5px;line-height:16px}
 .pcell.nosale{opacity:0.38}
+.shop{display:flex;flex-direction:column;gap:10px}
+.shophead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shophead .lab{display:inline-flex;align-items:center;gap:5px}
+.shopbuy{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:#E3D4B2;border:1px solid rgba(140,105,55,0.35);box-shadow:inset 0 0 24px rgba(150,110,50,0.18)}
+.shopsell{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:radial-gradient(ellipse at 50% 0%,#22303C 0%,#141A22 75%);border:1px solid #0E131A;box-shadow:0 4px 14px rgba(0,0,0,0.25)}
+.shop .mstep{background:#EFE6D2}
+.shoptoast{position:absolute;left:18px;right:18px;bottom:96px;z-index:30;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:#18212A;border:1px solid #3F7778;box-shadow:0 8px 22px rgba(0,0,0,0.45);font-size:14.5px;color:#D7ECEA;pointer-events:none;animation:toast 2.8s ease forwards}
+@keyframes toast{0%{opacity:0;transform:translateY(8px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 .innhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#18212A;border:1px solid #A9894E}
 .choice.locked{opacity:0.62;background:rgba(214,196,158,0.3);border:1px dashed rgba(107,98,87,0.6)}
 .evopt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:rgba(214,196,158,0.45);border:1px solid rgba(140,105,55,0.28);font-family:var(--body)}
@@ -157,6 +166,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .lorebox .folkfig~.lab+p~p{clear:right}
 .folkfig{float:right;width:43%;max-width:158px;height:auto;margin:0 0 6px 8px;transform:scaleX(-1)}
 .picklist{display:flex;flex-direction:column;gap:8px}
+.pickemblem{width:52px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.pickemblem img{width:85%;height:85%;object-fit:contain;display:block}
 .pickcard{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:12px;background:#18212A;border:1px solid #2A3440;text-align:left}
 .pickcard.on{background:#FBF5E8;border-color:#C99A4A;box-shadow:0 0 0 3px rgba(224,160,64,0.28)}
 .pmbtn{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -174,7 +185,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .mnorth{position:absolute;top:-2px;font-family:var(--sc);font-weight:800;font-size:10px;color:#F2C46E}
 .mpins{position:absolute;inset:0}
 .mpin{position:absolute;width:160px;min-height:44px;display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;z-index:2}
-.mring{flex-shrink:0;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.mring{position:relative;flex-shrink:0;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .mdot{border-radius:50%;box-sizing:border-box}
 .mlabel{font-family:var(--fell);font-size:16px;white-space:nowrap;padding:2px 8px;border-radius:4px;color:#F3EBDA;background:rgba(12,17,23,0.78)}
 .mapsheet{position:absolute;left:0;right:0;bottom:82px;z-index:3}
@@ -229,6 +240,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 <script src="data/images.js"></script>
 <script src="data/news.js"></script>
 <script src="data/achievements.js"></script>
+<script src="data/namefilter.js"></script>
 <script src="data/chapter1.js"></script>
 <script src="data/chapter1-more.js"></script>
 <script src="data/chapter1-events.js"></script>
@@ -240,6 +252,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 <script src="data/crafting.js"></script>
 <script src="data/caravan.js"></script>
 <script src="data/expeditions.js"></script>
+<script src="data/shops.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/engine.js"></script>
 <script>/* the game as an app: works offline after the first visit */ try { if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}</script>

@@ -40,6 +40,8 @@ function keepScrollOnRedraw(app) {
 function fixup(s) {
   if (s.abilityPts == null) s.abilityPts = s.skillPts || 0;
   // Players who already travelled know the map: no 'New' mark for them.
+  // Saves already in the open world get the end page of chapter 1 for the journal (as far as it is known).
+  if (s.world && !s.chapters && s.flags && s.flags.outcome) s.chapters = [{ n: 1, title: (window.CHAPTERS[1] || {}).title || 'The Dark Beacon', outcome: s.flags.outcome, stars: { 'The True Light': 4, 'Light Without Answers': 3, 'A Bitter Flame': 2 }[s.flags.outcome] || 2, level: s.level, day: s.day || 1, tests: (s.stats || {}).tests || 0, passed: (s.stats || {}).passed || 0, clues: ((window.CHAPTERS[1] || {}).clues || []).filter(k => s.flags[k]).length, quests: 0, rep: Object.assign({}, s.rep) }];
   if (s.flags && Object.keys(s.visited || {}).length > 1) s.flags.map_seen = true;
   // Skills that cure something do so once, when learned. Saves from before a cure existed get it now, once.
   s.cured = s.cured || [];
@@ -307,7 +309,7 @@ function choose(i) {
   S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
   if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
   if (c.time && S.world) passTime(S, c.time);
-  if (c.check) { const bonus = choiceBonus(c); PRACTICE = !!(c.repeat || c.cooldown); showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; resolve(ok ? c.ok : c.fail, before); }); }
+  if (c.check) { const bonus = choiceBonus(c); PRACTICE = !!(c.repeat || c.cooldown); showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; if (ok && /^wv_/.test(S.scene)) { S.stats = S.stats || {}; S.stats.eventsWon = (S.stats.eventsWon || 0) + 1; } resolve(ok ? c.ok : c.fail, before); }); }
   else { S.lastCheck = null; resolve(c, before); }
 }
 function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
@@ -482,7 +484,7 @@ function fightAct(i) {
     end();
   });
 }
-function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1;
+function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; if (enc.boss) S.stats.bosses = (S.stats.bosses || 0) + 1;
   // A battle report before the story goes on: who fell, what it cost, what you earned.
   const F = S.fight, dest = val(enc.win, S);
   S.report = { foes: F.enemies.map(e => e.id), rounds: F.round, lost: Math.max(0, (F.hp0 != null ? F.hp0 : S.hp) - S.hp), xp: 3, boss: !!enc.boss,
@@ -858,6 +860,7 @@ function renderEnd(sc) {
   const echoes = (chapter().echoes || []).filter(e => e.when(S)).slice(0, 4);
   const gained = S.gold - (st.goldStart != null ? st.goldStart : S.gold);
   const done = Object.keys(S.quests || {}).filter(k => S.quests[k] === 'done').length;
+  snapChapter(sc.chapterNo || S.chapter, sc.chapterTitle || CH.title || sc.title, out, stars); save();
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(sc.chapterNo || S.chapter) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(sc.chapterTitle || CH.title || sc.title)}</h1>${divider(170, '#C99A4A')}</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(out.replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(out)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(i => ico('star', 18, i <= stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
@@ -1012,20 +1015,56 @@ function questsView() {
   VIEW = 'quests';
   const C = chapter(), Q = C.quests || {}, ids = Object.keys(S.quests || {}).filter(k => Q[k]);
   const active = ids.filter(k => S.quests[k] === 'active'), doneQ = ids.filter(k => S.quests[k] === 'done');
-  const clues = (C.clues || []).filter(k => S.flags[k]);
-  if (!['quests', 'rep', 'clues'].includes(questTab)) questTab = 'quests';
+  if (!['quests', 'rep', 'achieve'].includes(questTab)) questTab = 'quests';
+  const got = achievements().filter(a => a.tier > 0).length;
   const head = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('questJournal')}</h1>${divider(160, '#C99A4A')}</div>
-    ${tabs([['quests', ui('quests'), active.length + 1], ['rep', ui('tabRep')], ['clues', ui('tabClues'), clues.length]], questTab, 'qtab')}`;
+    ${tabs([['quests', ui('quests'), active.length + 1], ['rep', ui('tabRep')], ['achieve', ui('tabAchieve'), got]], questTab, 'qtab')}`;
   let body = '';
   // Active quests on top, finished ones below them in the same list.
   if (questTab === 'quests') body = [questCard('main', C.main), ...active.map(k => questCard(k, Q[k]))].join('')
     + (doneQ.length ? `<div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span class="lab" style="color:#7D8C97">${ui('tabDone')} · ${doneQ.length}</span><span style="flex-grow:1;height:1px;background:#2A3440"></span></div>${doneQ.map(k => questCard(k, Q[k], true)).join('')}` : '');
   if (questTab === 'rep') body = `<div style="display:flex;flex-direction:column;gap:16px;padding:4px 2px">${R.factions.map(f => { const v = S.rep[f]; const lbl = repLabel(v); const col = v < 0 ? '#F0A592' : v < 2 ? '#B9C6CF' : '#A9D6D2'; const pos = Math.max(4, Math.min(96, 50 + v * 8));
     return `<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:var(--fell);font-size:18px;color:#F3EBDA">${esc(L().ui.factions[f])}</span><span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${lbl}</span></div><span style="position:relative;display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#8E3524 0%,#3A4856 50%,#3F7778 100%)"><span style="position:absolute;left:50%;top:-2px;width:1px;height:12px;background:#C9D6DE"></span><span style="position:absolute;left:calc(${pos}% - 7px);top:-4px;width:14px;height:14px;transform:rotate(45deg);background:#F3EBDA;border:2px solid #141A22;box-sizing:border-box"></span></span><span style="font-size:13.5px;color:#9FB0BC">${esc((L().ui.factionDesc || {})[f] || '')}</span></div>`; }).join('')}</div>`;
-  if (questTab === 'clues') body = clues.length ? clues.map(k => `<div class="parch" style="border-radius:10px;padding:10px 12px;flex-shrink:0">${grain()}<div class="pin"><div style="display:flex;gap:10px;align-items:flex-start">${ico('eye', 20, '#8A5A1A')}<span style="font-size:15px;line-height:1.4;color:#231A12">${esc(L().clues[k] || k)}</span></div></div></div>`).join('') : `<p class="empty-note">${ui('nothingYet')}</p>`;
+  if (questTab === 'achieve') body = achieveTab();
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px">${head}${body}</main>${nav()}`, 'radial-gradient(ellipse at 50% 0%,#1E2A35 0%,#141A22 55%)');
   document.querySelectorAll('[data-qtab]').forEach(b => b.onclick = () => { questTab = b.dataset.qtab; questsView(); });
   document.querySelectorAll('[data-qopen]').forEach(b => b.onclick = () => { questOpen = questOpen === b.dataset.qopen ? null : b.dataset.qopen; questsView(); });
+  document.querySelectorAll('[data-recap]').forEach(b => b.onclick = () => renderRecap(+b.dataset.recap));
+  bindChrome();
+}
+// Clues belong to a quest (chapter data: clueQuest); the rest belong to the chapter's main quest.
+function cluesOf(id) { const C = chapter(); return (C.clues || []).filter(k => S.flags[k] && ((C.clueQuest || {})[k] || 'main') === id); }
+// ---------- achievements ----------
+const TIER = [['#5B6E7C', ''], ['#B07A4A', 'bronze'], ['#B9C6CF', 'silver'], ['#E0A040', 'gold']];
+function achievements() { return (window.ACHIEVEMENTS || { list: [] }).list.map(a => { const n = a.n(S); const tier = a.at.filter(x => n >= x).length; return Object.assign({ cur: n, tier, next: a.at[tier] }, a); }); }
+// When a chapter is over, its end page is kept, to look back at in the journal.
+function snapChapter(n, title, outcome, stars) {
+  S.chapters = S.chapters || []; if (S.chapters.some(c => c.n === n)) return;
+  const st = S.stats || {};
+  S.chapters.push({ n, title, outcome, stars: stars || 2, level: S.level, day: S.world ? S.time.day : (S.day || 1), tests: st.tests || 0, passed: st.passed || 0, fights: st.fights || 0,
+    clues: (chapter().clues || []).filter(k => S.flags[k]).length, quests: Object.values(S.quests || {}).filter(v => v === 'done').length, rep: Object.assign({}, S.rep) });
+}
+H.snapChapter = (S_, n, title, outcome, stars) => snapChapter(n, title, outcome, stars);
+function achieveTab() {
+  const list = achievements(), G = window.ACHIEVEMENTS.groups, A = L().achievements || {};
+  const chapters = (S.chapters || []).map((c, i) => `<button class="qcard" data-recap="${i}" style="display:flex;align-items:center;gap:12px;text-align:left;width:100%">${medal(esc(String(c.outcome).replace(/^The /, '').charAt(0)))}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span class="lab" style="font-size:11px;color:#C9A56A">${ui('chapterComplete', { n: roman(c.n) })}</span><span style="font-family:var(--fell);font-size:19px;color:#F3EBDA">${esc(c.title)}</span><span style="font-size:13px;color:#9FB0BC">${esc(c.outcome)}</span><span style="display:flex;gap:2px">${[1, 2, 3, 4].map(k => ico('star', 13, k <= c.stars ? '#E0A040' : '#3A4856')).join('')}</span></span>${ico('chev', 18, '#8FA3B0')}</button>`).join('');
+  const rows = G.map(g => { const items = list.filter(a => a.group === g);
+    return `<div style="display:flex;align-items:center;gap:10px;margin-top:4px"><span class="lab" style="color:#C9A56A">${esc(ui('achGroup_' + g))}</span><span style="flex-grow:1;height:1px;background:#2A3440"></span></div>` + items.map(a => { const [col] = TIER[a.tier], txt = A[a.id] || [a.id, ''];
+      const pct = a.next == null ? 100 : Math.round(Math.min(1, a.cur / a.next) * 100);
+      return `<div class="achrow ${a.tier ? 'got' : ''}"><span class="achmedal" style="border-color:${col};box-shadow:inset 0 0 10px ${col}55">${ico(a.icon, 20, a.tier ? col : '#5B6E7C')}</span><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="display:flex;justify-content:space-between;gap:8px"><span style="font-family:var(--fell);font-size:17px;color:${a.tier ? '#F3EBDA' : '#9FB0BC'}">${esc(txt[0])}</span><span style="display:flex;gap:3px">${[1, 2, 3].map(k => `<span class="achpip" style="background:${k <= a.tier ? TIER[k][0] : '#2C3A47'}"></span>`).join('')}</span></span><span style="font-size:13px;line-height:1.35;color:#9FB0BC">${esc(txt[1].replace('{n}', a.next != null ? a.next : a.at[2]))}</span><span class="crbar"><span style="width:${pct}%"></span></span><span style="font-size:11.5px;color:#7D8C97">${a.next == null ? esc(ui('achDone')) : `${a.cur} / ${a.next}`}</span></span></div>`; }).join(''); }).join('');
+  return `${chapters ? `<div style="display:flex;flex-direction:column;gap:8px">${chapters}</div>` : `<p class="empty-note">${ui('noChapters')}</p>`}<div style="display:flex;flex-direction:column;gap:10px">${rows}</div>`;
+}
+// Look back at a finished chapter: its end page as it was, with a way back to the journal.
+function renderRecap(i) {
+  const c = (S.chapters || [])[i]; if (!c) return questsView();
+  SCREEN = 'recap'; VIEW = 'quests';
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(c.n) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(c.title)}</h1>${divider(170, '#C99A4A')}</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(String(c.outcome).replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(c.outcome)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(k => ico('star', 18, k <= c.stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
+    ${parchment(`<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${[[ui('dayN', { n: c.day }), ui('days')], [ui('levelN', { n: c.level }), ui('lvW')], [`${c.passed}/${c.tests}`, ui('tests')], [c.clues, ui('cluesWord')]].map(([v, l]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:10px;background:rgba(214,196,158,0.45)"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#2B2118;text-align:center">${esc(String(v))}</span><span class="lab" style="font-size:10px;color:#8A5A1A">${l}</span></div>`).join('')}</div>
+      <span class="lab" style="color:#8A5A1A">${ui('reputation')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${R.factions.filter(f => c.rep[f] != null).map(f => chip(`${L().ui.factions[f]}: ${repLabel(c.rep[f])}`, c.rep[f] < 0 ? 'bad' : c.rep[f] >= 2 ? 'good' : 'reward')).join('')}</div>`, 'padding:14px 16px')}
+    <div style="margin-top:auto">${goldBtn(ui('backToJournal'), 'recapback', 'quests')}</div></main>${nav()}`);
+  $('#recapback').onclick = () => { questTab = 'achieve'; questsView(); };
   bindChrome();
 }
 function questCard(id, q, isDone) {
@@ -1043,6 +1082,7 @@ function questCard(id, q, isDone) {
       <p style="margin:0;font-size:15px;line-height:1.55;color:#3A2C1E">${esc(val(q.text, S))}</p>
       ${shown.length ? `<div style="display:flex;flex-direction:column;gap:8px">${shown.map(([t, d]) => `<div style="display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4"><span style="flex-shrink:0;width:20px;height:20px;margin-top:1px;border-radius:5px;display:flex;align-items:center;justify-content:center;border:1.5px solid #8A5A1A;background:${d ? '#8A5A1A' : 'transparent'}">${d ? ico('check', 13, '#FFF4DE', 2.4) : ''}</span><span style="${d ? 'color:#7A6A58;text-decoration:line-through;text-decoration-color:rgba(138,90,26,0.6)' : 'color:#2B2118'}">${esc(t)}</span></div>`).join('')}</div>` : ''}
       <div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:8px;background:rgba(214,196,158,0.45);border:1px dashed rgba(140,105,55,0.45)"><span class="lab" style="font-size:11px;letter-spacing:0.14em;color:#8A5A1A">${ui('shaped')}</span>${choices.length ? choices.map(([, t, e]) => `<span style="font-size:14px;line-height:1.4;color:#3A2C1E"><i>${esc(t)}</i> <span style="font-family:var(--sc);font-weight:800;font-size:12px;color:#8A5A1A">${esc(e)}</span></span>`).join('') : `<span style="font-size:14px;color:#6A5440"><i>${ui('noChoicesYet')}</i></span>`}</div>
+      ${(() => { const cl = cluesOf(id); return cl.length ? `<div style="display:flex;flex-direction:column;gap:6px"><span class="lab" style="font-size:11px;letter-spacing:0.14em;color:#8A5A1A">${ui('tabClues')} · ${cl.length}</span>${cl.map(k => `<span style="display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.4;color:#3A2C1E">${ico('eye', 16, '#8A5A1A')}<span>${esc((L().clues || {})[k] || k)}</span></span>`).join('')}</div>` : ''; })()}
       ${q.reward ? `<span style="font-size:13.5px;line-height:1.35;color:#5A4632"><b class="lab" style="font-size:11px;letter-spacing:0.1em;color:#8A5A1A">${ui('reward')}</b><br>${esc(q.reward)}</span>` : ''}</div>` : ''}`;
   return open ? `<article class="qcard open">${grain()}${corners()}${inner}</article>` : `<article class="qcard">${inner}</article>`;
 }
@@ -1113,6 +1153,7 @@ function travel(to) {
   const from = S.place;
   passTime(S, route.days * 4);
   S.place = to; S.pendingCity = true; S.known[to] = 1;
+  S.stats = S.stats || {}; S.stats.journeys = (S.stats.journeys || 0) + 1; S.stats.roadDays = (S.stats.roadDays || 0) + route.days;
   ensureCaravan(S);
   const less = Object.keys(CV().eventLess).reduce((n, r) => n + (crewWith(S, r) ? CV().eventLess[r] : 0), 0);
   const chance = [0.35, 0.6, 0.85][route.danger] + (night && !crewWith(S, 'scout') ? 0.25 : 0) - less;
@@ -1330,6 +1371,7 @@ function buyGoods(place, g, qty) {
   const had = c.goods[g] || 0;
   c.cost[g] = Math.round(((c.cost[g] || 0) * had + total) / (had + qty) * 10) / 10;
   c.goods[g] = had + qty; m.stock[g] -= qty; m.p[g] = (m.p[g] || 0) + qty;
+  S.stats = S.stats || {}; S.stats.deals = (S.stats.deals || 0) + 1;
   remember(place); return total;
 }
 // Winning a friend: +1 with a faction (up to Friendly), and its rival trusts you a little less.
@@ -1349,7 +1391,7 @@ function sellGoods(place, g, qty) {
   S.gold += total;
   c.goods[g] -= qty; if (!c.goods[g]) { delete c.goods[g]; delete c.cost[g]; }
   m.p[g] = (m.p[g] || 0) - qty; if (m.stock[g] != null) m.stock[g] += qty;
-  S.stats.tradeProfit = (S.stats.tradeProfit || 0) + profit;
+  S.stats.tradeProfit = (S.stats.tradeProfit || 0) + profit; S.stats.deals = (S.stats.deals || 0) + 1;
   if (profit > 0) { S.tradeXp = (S.tradeXp || 0) + profit; const n = Math.floor(S.tradeXp / T().xpPerProfit); if (n) { S.tradeXp -= n * T().xpPerProfit; addXp(S, n); } }
   const f = T().markets[place].faction;            // steady trade makes friends, up to Friendly
   m.vol = (m.vol || 0) + total;
@@ -1755,6 +1797,7 @@ function moodAll(d, all) { S.crew.filter(m => all || !m.away).forEach(m => { m.m
 function joinCrew(m) {
   ensureCaravan(S); if (S.crew.length >= seats() || S.crew.some(x => x.id === m.id)) return false;
   if (!S.crew.length) S.wagesPaid = today(S);            // wages start counting today
+  S.stats = S.stats || {}; S.stats.hired = (S.stats.hired || 0) + 1;
   S.crew.push(Object.assign({ mood: CV().mood.start, since: today(S), prog: { profit0: (S.stats || {}).tradeProfit || 0, recipes0: Object.keys(ensureCraft(S).recipes || {}).length, wins: 0, roadWins: 0, earned: 0, days: 0, places: {} } }, JSON.parse(JSON.stringify(m))));
   return true;
 }
@@ -1815,7 +1858,7 @@ function checkGoals() {
     if (FAREWELL[m.id]) gift = FAREWELL[m.id](S);
     else if (m.reward === 'recipe') { const r = H.unknownRecipe(S, Object.keys(CR().recipes)); if (r) learnRecipe(S, r); gift = r ? ui('giftRecipe', { r: recipeName(r) }) : ui('giftGold', { n: 15 * m.lv }); if (!r) S.gold += 15 * m.lv; }
     else { S.gold += 15 * m.lv; gift = ui('giftGold', { n: 15 * m.lv }); }
-    leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'farewell'; addXp(S, 3);
+    leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'farewell'; addXp(S, 3); S.stats = S.stats || {}; S.stats.farewells = (S.stats.farewells || 0) + 1;
     out.push(`<p><b>${esc(ui('farewellOf', { n: m.name }))}</b></p><p>${esc(ui('farewellTxt', { n: m.name, m: m.motto }))}</p><p>${gift}</p>`); });
   S.notes.push(...out);
   return out.length;

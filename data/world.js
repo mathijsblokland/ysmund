@@ -116,7 +116,7 @@
         { t: 'Ask Rurik about the light on the sea stack', show: S => active(S, 'q_ruin') && !S.known.ruin, txt: '"The Drowned Spire," he says at once. "North, a day along the cliffs. My grandfather said the Vael built it, same as our beacon. And that there was a fire on top once. Only go at low tide, in daylight. The sea takes the causeway at night." <b>The Drowned Spire is on your map.</b>', fx: S => { S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 2, go: 'w_ys_harbour' },
         { t: "Give Rurik his brother's compass", show: S => has(S, 'brass_compass'), repeat: true, txt: 'Rurik turns the compass over in his big hands and does not say anything for a while. "He would have liked you," he says at last. "Keep your crowns. Next time you need a boat, you have one." <b>+1 Sunken Quay.</b>',
           fx: S => { H.take(S, 'brass_compass'); H.quest(S, 'q_compass', 'done'); S.flags.rurik_friend = true; S.rep.quay = (S.rep.quay || 0) + 1; }, xp: 2, go: 'w_ys_harbour' },
-        { t: 'Help haul the morning catch', day: true, time: 1, check: ['arms', 2], ok: { txt: 'Your arms ache, your boots are full of seawater, and Rurik pays you in coins and fish. <b>+6 crowns.</b>', fx: S => { S.gold += 6; }, go: 'w_ys_harbour' }, fail: { txt: 'You drop half a net of cod back into the sea. Rurik laughs so hard he has to sit down.', go: 'w_ys_harbour' } },
+        { t: 'Help haul the morning catch', day: true, time: 1, check: ['arms', 2], ok: { txt: 'Your arms ache, your boots are full of seawater, and Rurik pays you in coins and fish. <b>+6 crowns, +2 Cod.</b>', fx: S => { S.gold += 6; H.giveMat(S, 'cod', 2); }, go: 'w_ys_harbour' }, fail: { txt: 'You drop half a net of cod back into the sea. Rurik laughs so hard he has to sit down.', go: 'w_ys_harbour' } },
         { t: 'Back to the square', go: 'w_ysmund' }
       ] },
     w_ys_beacon: { art: 'scene_beacon_keeper', title: 'The Beacon',
@@ -244,7 +244,7 @@
         { t: 'Back to the street', go: 'w_greyhold' }
       ] },
     w_craft_intro: { art: S => (scenes[window.WORLD.places[S.place || 'ysmund'].hub] || {}).art || 'scene_frozen_kettle', title: 'Living off the Land',
-      enter: S => { if (!S.flags.craft_open) { H.learn(S, 'fish_stew'); S.flags.craft_open = true; H.quest(S, 'q_craft', 'active'); H.giveMat(S, 'salt', 1); H.giveMat(S, 'cod', 1); } },
+      enter: S => { if (!S.flags.craft_open) { H.learn(S, 'fish_stew'); S.flags.craft_open = true; H.quest(S, 'q_craft', 'active'); H.giveMat(S, 'salt', 1); H.giveMat(S, 'cod', 2); } },
       text: S => { const m = MENTOR[S.place] || MENTOR.ysmund; return `<p>${m[0]} ${m[1]}</p>
         <p>"What you need comes from the land, not the market. Fish, hunt, dig, pick berries. Keep it in a bag, not on your cart. Then you cook it, brew it, forge it. And when you don't know how, you try things until something works."</p>
         <p class="note"><b>Cooking and crafting are open.</b></p><ul class="howto">
@@ -252,7 +252,7 @@
         <li>Materials go in your <b>bag</b>: Hero → Materials.</li>
         <li><b>Cook and craft</b> at a station: a campfire anywhere, a forge, a workbench, an alchemy table, a runestone.</li>
         <li>Learn <b>recipes</b> from people, by tasting food, by buying them, by taking things apart, by finding them, or by <b>experimenting</b>.</li></ul>
-        <p>You get a recipe to start with, a pinch of salt and one cod. <b>New quest: Living off the Land.</b></p>`; },
+        <p>You get a recipe to start with, a pinch of salt and two cod: just enough for a stew. <b>New quest: Living off the Land.</b></p>`; },
       choices: [{ t: 'Open Cook & Craft', badge: '@craft', go: '@craft' }, { t: 'Later', go: S => window.WORLD.places[S.place || 'ysmund'].hub }] },
     w_hire: { art: S => (scenes[S.hireBack] || {}).art || 'scene_frozen_kettle', title: 'Looking for Hands',
       text: S => { const h = H.hires(S, S.place); return `<p>${h.length ? 'Word gets round that you are hiring. ' + (h.length === 1 ? 'Someone comes over to your table.' : 'Two people come over to your table.') : 'Nobody here is looking for work right now. Try again in a few days.'}</p>${h.map(m => `<p><b>${m.name}</b>, ${H.roleName(m.role)}, level ${m.lv}. ${m.motto}</p>`).join('')}`; },

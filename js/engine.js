@@ -1580,6 +1580,12 @@ function stationsHere() {
   if (S.cls === 'alchemist' && !list.includes('alchemy')) list.push('alchemy');
   return list;
 }
+// ---------- craft levels ----------
+function craftXp(craft) { S.craftXp = S.craftXp || {}; return S.craftXp[craft] || 0; }
+function craftLevel(craft, xp) { const at = CR().levels.at; xp = xp != null ? xp : craftXp(craft); let l = 1; at.forEach((n, i) => { if (xp >= n) l = i + 1; }); return l; }
+const craftBonusOf = craft => CR().levels.bonusAt.filter(l => craftLevel(craft) >= l).length;
+const levelLocked = r => (CR().recipes[r].level || 0) > craftLevel(CR().recipes[r].craft);
+H.craftLevel = (S_, c) => craftLevel(c); H.craftXp = (S_, c) => craftXp(c);
 function missingFor(r) { const R_ = CR().recipes[r]; return Object.keys(R_.needs).filter(m => H.mat(S, m) < R_.needs[m]).map(m => [m, R_.needs[m] - H.mat(S, m)]); }
 function whereToGet(m) {
   const P = W().places, out = [];
@@ -1619,15 +1625,19 @@ function craftView() {
       <div class="cresult"><span class="cslot" style="width:54px;height:54px;border-color:#5E9A9B">${resultIco}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(recipeName(CR_SEL))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(effect)}</span></span></div></div>`;
     if (miss.length) hint = `<div class="chint">${ico('eye', 16, '#F0A592')}<span>${esc(ui('youNeed', { g: miss.map(([m, n]) => `${n} ${mname(m)}`).join(', ') }))} ${esc(whereToGet(miss[0][0]))}.</span></div>`;
     const sk = C.skill, dc = R_.dc, bonus = S.craftBonus || 0;
+    const lvNeed = R_.level || 0, lockedLv = lvNeed > craftLevel(craft);
+    if (lockedLv) hint = `<div class="chint">${ico('lock', 16, '#F0A592')}<span>${esc(ui('needsCraftLevel', { c: ui('craft_' + craft), n: lvNeed, l: craftLevel(craft) }))}</span></div>`;
     btn = done_ ? `<button class="btn-gold" disabled style="opacity:0.55">${ui('alreadyFitted')}</button>`
+      : lockedLv ? `<button class="btn-gold" disabled style="opacity:0.55">${ico('lock', 18, '#1B1208')}${ui('craftLevelN', { c: ui('craft_' + craft), n: lvNeed })}</button>`
       : miss.length ? `<button class="btn-gold" disabled style="opacity:0.55">${ico('lock', 18, '#1B1208')}${ui('needsMore')}</button>`
-      : `<button class="btn-gold" id="crgo">${ico(CR().stations[CR_ST].icon, 18, '#1B1208')}${ui('verb_' + craft)} · ${esc(sname(sk))} ${skill(S, sk) + bonus + cookHelp(R_)} vs ${dc}</button>`;
+      : `<button class="btn-gold" id="crgo">${ico(CR().stations[CR_ST].icon, 18, '#1B1208')}${ui('verb_' + craft)} · ${esc(sname(sk))} ${skill(S, sk) + bonus + cookHelp(R_) + craftBonusOf(craft)} vs ${dc}</button>`;
   }
   const where = S.place && W().places[S.place] ? W().places[S.place].name : '';
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(where)}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${ui('cookCraft')}</h1></div>
         <button class="btn-dark" id="crbook" style="display:flex;align-items:center;gap:6px;background:none;box-shadow:inset 0 0 0 1px #5B6E7C;color:#F3EBDA">${ico('book', 16, '#F2C46E')}${ui('recipesW')}</button></div>
       ${stTabs}${chips}
+      ${(() => { const c = CR().stations[CR_ST].craft, l = craftLevel(c), at = CR().levels.at, next = at[l]; return `<div class="crlevel"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(ui('craftLevelN', { c: ui('craft_' + c), n: l }))}</span><span class="crbar"><span style="width:${next == null ? 100 : Math.round((craftXp(c) - at[l - 1]) / (next - at[l - 1]) * 100)}%"></span></span><span style="font-size:12px;color:#9FB0BC">${next == null ? esc(ui('craftMax')) : esc(ui('craftNext', { n: next - craftXp(c) }))}</span></div>`; })()}
       ${CR_MSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${CR_MSG}</span></div>` : ''}
       ${card}${hint}${bonusNote}
       <div style="display:flex;flex-direction:column;gap:8px">${btn}<button class="btn-dark" id="crleave" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui('leaveCraft')}</button></div></main>${nav()}`, 'radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%)');
@@ -1643,22 +1653,29 @@ function craftView() {
 function cookHelp(R_) { const m = R_.craft === 'cooking' && window.CARAVAN && crewWith(S, 'cook'); return m ? Math.max(0, crewSkill(m, 'survival') - skill(S, 'survival')) : 0; }
 function makeRecipe(r) {
   const R_ = CR().recipes[r], sk = CR().crafts[R_.craft].skill;
-  if (missingFor(r).length) return;
+  if (missingFor(r).length || levelLocked(r)) return;
   if (R_.crate && cartUsed() >= capNow()) { CR_MSG = esc(ui('noRoomCrate')); return craftView(); }
   S.made = S.made || {}; PRACTICE = !!S.made[r];
-  showCheck(sk, R_.dc, (S.craftBonus || 0) + cookHelp(R_), false, (ok, res) => {
-    for (const m in R_.needs) takeMat(S, m, R_.needs[m]);
-    if (S.world) passTime(S, 1);
+  // The ingredients go into the pot now: a burnt stew is gone, and leaving the screen does not bring them back.
+  for (const m in R_.needs) takeMat(S, m, R_.needs[m]);
+  if (S.world) passTime(S, 1);
+  save();
+  const lvBefore = craftLevel(R_.craft);
+  showCheck(sk, R_.dc, (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft), false, (ok, res) => {
     if (ok) {
       S.craftBonus = 0;
+      S.craftXp = S.craftXp || {}; S.craftXp[R_.craft] = craftXp(R_.craft) + (S.made[r] ? 1 : CR().levels.xpFirst);
       const fine = res && (res.card === 'x2' || res.total - R_.dc >= 3) && R_.makes;
-      const n = R_.n + (fine ? 1 : 0);
+      const skilled = R_.makes && lvBefore >= CR().levels.extraFrom && Math.random() < CR().levels.extraChance;
+      const n = R_.n + (fine ? 1 : 0) + (skilled ? 1 : 0);
       if (R_.makes) H.give(S, R_.makes, n);
       if (R_.crate) { const c = ensureTrade(S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
         c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
       if (R_.fx === 'harness') { ensureTrade(S); S.cart.cap += CR().harnessBonus; S.cart.harness = true; }
       S.stats.crafted = (S.stats.crafted || 0) + 1; if (!S.made[r]) addXp(S, 1); S.made[r] = (S.made[r] || 0) + 1; if (R_.craft === 'cooking') S.flags.craft_cooked = true;
       CR_MSG = esc(R_.crate ? ui('madeCrate', { g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
+      if (skilled) CR_MSG += ' ' + esc(ui('skilledExtra'));
+      const lvNow = craftLevel(R_.craft); if (lvNow > lvBefore) CR_MSG += ' ' + esc(ui('craftLevelUp', { c: ui('craft_' + R_.craft), n: lvNow }));
     } else { S.craftBonus = Math.min(3, (S.craftBonus || 0) + 1); CR_MSG = esc(ui('craftFailed', { n: S.craftBonus })); }
     const qd = craftQuestCheck(S); if (qd) CR_MSG += ' ' + qd;
     save(); levelGate(craftView);
@@ -1684,8 +1701,8 @@ function recipesView() {
     const n = rs.filter(r => knows(S, r)).length;
     const rows = rs.map(r => { const R_ = CR().recipes[r];
       if (!knows(S, r)) return `<div class="brow unknown">${ico('lock', 18, '#6B6257')}<span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:17px;color:#6A5440">${ui('unknownRecipe')}</span><span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(R_.how)}</span></span></div>`;
-      return `<div class="brow">${ico(R_.makes ? itemIcon(R_.makes) : 'cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : (R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus })))}</span></span></div>`; }).join('');
-    return section(`${ui('craft_' + cr)} · ${n} / ${rs.length}`, parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:4px 14px'), `<span class="lab" style="font-size:10px;color:#7D8C97">${ui('stationFor_' + cr)}</span>`);
+      return `<div class="brow">${ico(R_.makes ? itemIcon(R_.makes) : 'cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : (R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus })))}</span>${levelLocked(r) ? `<span style="font-size:12.5px;color:#A8432F">${ico('lock', 12, '#A8432F')} ${esc(ui('craftLevelN', { c: ui('craft_' + cr), n: R_.level }))}</span>` : ''}</span></div>`; }).join('');
+    return section(`${ui('craft_' + cr)} · ${esc(ui('lvShort', { n: craftLevel(cr) }))} · ${n} / ${rs.length}`, parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:4px 14px'), `<span class="lab" style="font-size:10px;color:#7D8C97">${ui('stationFor_' + cr)}</span>`);
   }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('recipeBook')}</h1>${divider(160, '#C99A4A')}</div>
       ${groups}<button class="btn-dark" id="bkback" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui(CR_FROM === 'craft' ? 'backToCraft' : 'backToHero')}</button></main>${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');

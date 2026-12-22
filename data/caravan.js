@@ -25,7 +25,7 @@
     // Mood runs from 0 to 10. Below `leaves` they walk away when you next arrive somewhere.
     mood: { start: 7, paid: 1, unpaid: -3, meal: 1, lostFight: -1, leaves: 2, max: 10 },
     // Nobody says goodbye before they have been with you this many days, even when their goal is reached.
-    minDays: 10,
+    minDays: 20,
 
     // People you meet in the story. Each has a goal (motto) and a reward when they leave.
     named: {
@@ -51,11 +51,11 @@
       roles: { ysmund: ['guard', 'trader', 'cook'], greyhold: ['guard', 'gatherer', 'scout'], saltmere: ['trader', 'cook', 'gatherer'], camp: ['scout', 'gatherer', 'guard'] },
       mottos: [
         // Goals count only from the day they join you, so what you did before does not count.
-        { motto: '"I will taste every dish on this coast."', goal: { type: 'recipes', n: 3 }, goalTxt: 'Learn 3 new recipes while they travel with you', reward: 'recipe' },
-        { motto: '"Never back down."', goal: { type: 'roadFights', n: 5 }, goalTxt: 'Win 5 fights on the road with them along', reward: 'gold' },
+        { motto: '"I will taste every dish on this coast."', goal: { type: 'recipes', n: 5 }, goalTxt: 'Learn 5 new recipes while they travel with you', reward: 'recipe' },
+        { motto: '"Never back down."', goal: { type: 'roadFights', n: 10 }, goalTxt: 'Win 10 fights on the road with them along', reward: 'gold' },
         { motto: '"I want to see the whole coast before I settle."', goal: { type: 'places', n: 5 }, goalTxt: 'Arrive at all 5 places of the coast together, the Drowned Spire too', reward: 'gold' },
-        { motto: '"I\'ll earn enough to buy my mother a house."', goal: { type: 'earned', n: 60 }, goalTxt: 'Pay them 60 crowns in wages', reward: 'gold' },
-        { motto: '"Somewhere out there is something nobody has seen."', goal: { type: 'searches', n: 3 }, goalTxt: 'Send them on 3 good search parties', reward: 'gold' }
+        { motto: '"I\'ll earn enough to buy my mother a house."', goal: { type: 'earned', n: 150 }, goalTxt: 'Pay them 150 crowns in wages', reward: 'gold' },
+        { motto: '"Somewhere out there is something nobody has seen."', goal: { type: 'searches', n: 6 }, goalTxt: 'Send them on 6 good search parties', reward: 'gold' }
       ]
     }
   };

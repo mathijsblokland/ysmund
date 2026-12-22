@@ -53,7 +53,7 @@ test('a search party is paid when it leaves, not again on the road', () => {
 });
 
 test('Lies\'s farewell opens a sea route of one day between Ysmund and Saltmere', () => {
-  const g = inWorld(100); H(g).joinNamed(g.S, 'lies'); g.S.crew[0].since -= 10;
+  const g = inWorld(100); H(g).joinNamed(g.S, 'lies'); g.S.crew[0].since -= 20;
   g.S.stats = { tradeProfit: 300 }; H(g).checkGoals(); g.settle();
   assert.equal((g.S.flags.parted || {}).lies, 'farewell');
   const day = g.S.time.day; toPlace(g, 'saltmere');
@@ -144,16 +144,17 @@ test('wages are paid for every day, also a night at the inn, and the crew earns 
   assert.match(g2.q('#app').textContent, /./);
 });
 
-test('hireling goals count from the day they join, and nobody leaves within 10 days', () => {
+test('hireling goals count from the day they join, and nobody leaves within 20 days', () => {
   const g = inWorld(100);
-  const fen = { id: 'h_fen', name: 'Fen', role: 'cook', lv: 2, wage: 3, motto: 'x', goal: { type: 'recipes', n: 3 }, goalTxt: 'Learn 3 new recipes', reward: 'recipe' };
+  const fen = { id: 'h_fen', name: 'Fen', role: 'cook', lv: 2, wage: 3, motto: 'x', goal: { type: 'recipes', n: 5 }, goalTxt: 'Learn 5 new recipes', reward: 'recipe' };
   for (const r of ['fish_stew', 'smoked_whale', 'mulled_wine', 'healing_draught', 'antidote', 'firepot', 'lockpicks']) H(g).learn(g.S, r);
   g.S.crew = g.S.crew || []; g.S.crew.push(Object.assign({ mood: 7, since: g.S.time.day, prog: { recipes0: Object.keys(g.S.recipes).length, wins: 0, places: {} } }, fen));
   H(g).learn(g.S, 'iron_spikes'); H(g).checkGoals();
-  assert.equal(g.S.crew.length, 1, 'one new recipe is not three');
-  H(g).learn(g.S, 'hunters_snare'); H(g).learn(g.S, 'cart_harness'); H(g).checkGoals();
-  assert.equal(g.S.crew.length, 1, 'three new recipes, but only just joined');
-  g.S.crew[0].since -= 10; H(g).checkGoals();
+  assert.equal(g.S.crew.length, 1, 'one new recipe is not five');
+  for (const r of ['hunters_snare', 'cart_harness', 'frostward_charm', 'rune_of_light']) H(g).learn(g.S, r); H(g).checkGoals();
+  assert.equal(g.S.crew.length, 1, 'five new recipes, but only just joined');
+  g.S.crew[0].since -= 19; H(g).checkGoals(); assert.equal(g.S.crew.length, 1, '19 days is not enough');
+  g.S.crew[0].since -= 1; H(g).checkGoals();
   assert.equal(g.S.crew.length, 0, 'now they say goodbye');
   const mottos = Array.from(g.w.CARAVAN.hire.mottos, m => m.goal.type);
   assert.deepEqual(mottos.sort(), ['earned', 'places', 'recipes', 'roadFights', 'searches']);

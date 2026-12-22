@@ -3,3 +3,4 @@ node_modules
 artwork/inbox/*
 !artwork/inbox/LEESMIJ.md
 _bundle.html
+playtests/ai/

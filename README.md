@@ -35,6 +35,17 @@ npm run check      # syntax check of all scripts
 npm test           # regression tests (tests/*.test.js), one per fixed bug
 npm run playtest   # plays the game 40 times with random choices (npm run playtest -- 100 for more)
 ```
+
+### AI playtests
+An AI plays the real game and writes down what it runs into: bugs, unclear screens, typos, balance, boring bits. It sees each screen as text and taps one of the things on it, in the role of a kind of player. At the end it writes a report in Dutch for the developer.
+```
+ANTHROPIC_API_KEY=sk-... npm run aiplay -- --persona newcomer --steps 120
+npm run aiplay -- --persona explorer --start world          # start in the Rimewild, after chapter 1
+npm run aiplay -- --persona "a ten-year-old who loves wolves"
+npm run aiplay -- --fake --steps 60                          # no AI, random taps: to try the harness
+```
+Players (`tests/personas.js`): `newcomer`, `strategist`, `explorer`, `hasty`, or your own description. Reports go to `playtests/ai/` (not in git). Other options: `--model <id>` (or `AI_MODEL`), `--out <folder>`. One run of 120 steps is about 120 short AI calls plus one for the report.
+
 For now these run locally before every pull request. On GitHub they run only by hand (Actions → Tests → Run workflow, `.github/workflows/tests.yml`).
 To add a test for a fix, copy a test from `tests/pr2-fixes.test.js`. `tests/game.js` starts the real game and lets you jump to a scene, set the next Fate Deck cards and pick choices by their text.
 

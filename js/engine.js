@@ -261,9 +261,9 @@ function visibleChoices(sc) {
     const way = { t: back[d] || ui('returnTo', { t: title }), go: d, _back: true };
     if (leave > -1) out.splice(leave, 0, way); else out.push(way);
   });
+  // The start of a new chapter comes first, in its own colour: that is where the story goes on.
   // Craft, trade and travel open other screens: always at the bottom, in that order.
-  // Travel is first: it is how the story goes on. Craft and trade open other screens: at the bottom.
-  const rank = c => ({ '@map': -1, '@craft': 1, '@market': 2 })[c.badge || c.go] || 0;
+  const rank = c => ({ '@chapter': -1, '@craft': 1, '@market': 2, '@map': 3 })[c.badge || c.go] || 0;
   out.sort((a, b) => rank(a) - rank(b));
   return out;
 }
@@ -746,7 +746,7 @@ function render() {
     const act = ok && ACTION_BADGE[c.badge || c.go];
     const badge = act ? `<span class="backbadge actbadge" aria-hidden="true" style="box-shadow:inset 0 0 0 1.5px ${act[1]}">${ico(act[0], 18, act[1], 1.8)}</span>` : ok && isBack(c) ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${++shieldN}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
     const lab = act ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${c.crew ? esc(H.crewName(S, c.crew)) + ' · ' : ''}${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
-    return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''} ${act && act[0] === 'map' ? 'travel' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
+    return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''} ${act && (c.badge || c.go) === '@chapter' ? 'start' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
   $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:294px;overflow:hidden">${slot(artOf(S.scene, sc), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 118 : 88}px`, null, (Object.keys(S.conditions).length ? 118 : 88) - 34)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
     ${hud('over')}
     <section id="scenebox" style="position:absolute;left:0;right:0;top:260px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
@@ -787,7 +787,7 @@ function shrinkArtOnScroll(scroller, art, box, artH, top, frame) {
   apply();
 }
 // Choices that open another screen get their own badge instead of a numbered shield.
-const ACTION_BADGE = { '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@inn': ['pack', '#F2C46E', '#8A5A1A', 'actSell'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'] };
+const ACTION_BADGE = { '@chapter': ['book', '#A9E0DF', '#A9E0DF', 'actChapter'], '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@inn': ['pack', '#F2C46E', '#8A5A1A', 'actSell'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'] };
 function isBack(c) {
   if (c.check || c.fight) return false;
   if (c._back) return true;

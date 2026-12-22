@@ -13,7 +13,7 @@ window.LANG.en = {
     pickToBuy: 'Choose what to buy', pickToSell: 'Choose what to sell', boughtDeal: 'Bought {g} for {n} crowns.', soldDeal: 'Sold {g} for {n} crowns.',
     cartEmpty: 'Your cart is empty. They pay well here for {g}.', marketNews: 'Market news', leaveMarket: 'Leave the market',
     compassOff: 'Compass: tap to follow your phone', compassOn: 'Compass follows your phone',
-    actTravel: 'Travel', actTrade: 'Trade',
+    actTravel: 'Travel', actChapter: 'A new chapter', actTrade: 'Trade',
     drop: 'Throw away', dropSure: 'Throw away for good?', needKeep: 'A story item. Keep it, it will matter later.', needQuest: 'Someone here still needs this.', needNone: 'Nothing here needs this any more.',
     againOnDay: 'Again on day {n}', tryNofM: 'Try {n} of {m}',
     // caravan and crew (C1)

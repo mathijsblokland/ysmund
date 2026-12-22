@@ -541,6 +541,8 @@
       steps: [['Visit Hvitmark Camp', S => !!(S.visited || {}).camp], ['Visit Greyhold', S => !!(S.visited || {}).greyhold], ['Visit Saltmere', S => !!(S.visited || {}).saltmere], ['Find the Drowned Spire', S => !!(S.visited || {}).ruin], ['Ask Foreman Brann in Greyhold about the new seam', f('ch2_hook')]],
       choices: [[f('two_fires'), 'Learned about the two fires', 'Lore for Chapter 2']], reward: 'Chapter 2: The Hollow Below · still being written' },
     clues: ['spire_runes', 'two_fires', 'saw_charts'],
+    // Which quest a clue belongs to in the journal (the rest go with the main quest).
+    clueQuest: { spire_runes: 'q_ruin', two_fires: 'q_ruin', saw_charts: 'q_letter' },
     echoes: [],
     init: S => { S.decks = S.decks || {}; for (const k in decks) S.decks[k] = shuffle(decks[k].slice()); S.visited = { ysmund: 1 }; }
   };

@@ -97,7 +97,7 @@ test('Rurik at Skerry Point: the Grey Tern was lured onto the rocks; that is his
   assert.doesNotMatch(g.w.LANG.en.ui.find_skerry_point_rurik, /knife|compass/, 'not his brother\'s things again: the compass was chapter 1');
   g.at('w_ys_watch'); g.pick("Show Hedda the wreckers' ledger");
   assert.ok(g.S.flags.false_light); assert.equal(g.S.rep.watch, 2);
-  g.q('[data-nav=quests]').click(); g.q('[data-qtab=clues]').click();
+  g.q('[data-nav=quests]').click();   // the main quest is open at first; its clues are in it
   assert.match(g.q('main').textContent, /A false light on Skerry Point/);
 });
 

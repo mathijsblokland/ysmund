@@ -60,15 +60,28 @@ test('the stall is closed at night and hidden when you have nothing to sell', ()
   assert.ok(g.all('#app .choice[disabled]').some(b => /Sell what you made/.test(b.textContent)), 'closed by night');
 });
 
-test('the fur cloak keeps the cold out while you wear it; the tide amulet helps you talk', () => {
+test('the fur cloak and the tide amulet help while you wear them; the frostward charm stays the only thing against frostbite', () => {
   const g = inWorld();
-  g.S.items.fur_cloak = 1; g.S.gear.body = 'fur_cloak'; H(g).take(g.S, 'fur_cloak');
-  H(g).addCondition(g.S, 'frostbitten'); assert.equal(g.S.conditions.frostbitten, undefined);
-  const p = H(g).skill(g.S, 'persuasion'), l = H(g).skill(g.S, 'lore');
-  g.S.gear.neck = 'tide_amulet';
+  const sv = H(g).skill(g.S, 'survival'), p = H(g).skill(g.S, 'persuasion'), l = H(g).skill(g.S, 'lore');
+  g.S.gear.body = 'fur_cloak'; g.S.gear.neck = 'tide_amulet';
+  assert.equal(H(g).skill(g.S, 'survival'), sv + 1);
   assert.equal(H(g).skill(g.S, 'persuasion'), p + 1); assert.equal(H(g).skill(g.S, 'lore'), l + 1);
-  delete g.S.gear.body; g.S.items.fur_cloak = 1; delete g.S.items.fur_cloak;
-  H(g).addCondition(g.S, 'frostbitten'); assert.ok(g.S.conditions.frostbitten, 'without the cloak the cold bites');
+  H(g).addCondition(g.S, 'frostbitten'); assert.ok(g.S.conditions.frostbitten, 'the cloak is not a second frostward charm');
+});
+
+test("a miner's pie feeds the whole crew", () => {
+  const g = inWorld(); H(g).joinNamed(g.S, 'rurik'); g.S.crew[0].mood = 5; g.S.items.miners_pie = 1;
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:miners_pie"]').click(); g.q('#tipact').click(); g.settle();
+  assert.equal(g.S.crew[0].mood, 8, '+1 for a meal, +2 for this one');
+});
+
+test('no new recipe is a copy of an old one', () => {
+  const g = inWorld(), R = g.w.RULES.items, C = g.w.CRAFT.recipes;
+  const fx = k => { const { price, ...rest } = R[k]; return JSON.stringify(rest); };   // what it does, price aside
+  const same = (a, b) => fx(a) === fx(b);
+  const made = Object.values(C).map(r => r.makes).filter(k => k && R[k].kind !== 'key');   // keys differ by where the story uses them
+  for (const a of made) for (const b of made) if (a < b) assert.ok(!same(a, b), `${a} does the same as ${b}`);
+  assert.notDeepEqual(Object.keys(C.mulled_wine.needs).sort().slice(1), Object.keys(C.frost_salve.needs).sort(), 'not mulled wine without the wine');
 });
 
 test('a silver blade bites the hollowed', () => {
@@ -83,11 +96,12 @@ test('where you learn the new recipes', () => {
   const g = inWorld(100);
   g.at('w_ys_harbour'); g.pick('Help salt the catch'); assert.ok(H(g).knows(g.S, 'salted_crate'));
   g.S.time.phase = 3; g.at('w_ys_harbour'); g.pick('Buy a smoke trick'); assert.ok(H(g).knows(g.S, 'smokebomb'));
-  g.S.time.phase = 0; g.S.place = 'saltmere'; g.at('w_sm_market'); g.pick('warming tonic'); assert.ok(H(g).knows(g.S, 'warming_tonic'));
+  g.S.time.phase = 0; g.at('w_ys_watch'); assert.ok(!g.choices().some(t => /salve/.test(t)), 'only for friends of the Watch');
+  g.S.rep.watch = 1; g.at('w_ys_watch'); g.pick('salve'); assert.ok(H(g).knows(g.S, 'frost_salve')); assert.equal(g.S.items.frost_salve, 1);
+  g.S.place = 'saltmere'; g.at('w_sm_market'); g.pick('pack crates'); assert.ok(H(g).knows(g.S, 'fur_bundle'));
   g.S.place = 'greyhold'; g.at('w_gh_forge'); assert.match(g.choices().find(t => /silver blade/.test(t)), /Only for friends of the Guild/);
   g.S.rep.guild = 1; g.at('w_gh_forge'); g.pick('silver blade'); assert.ok(H(g).knows(g.S, 'silver_blade'));
-  g.S.place = 'camp'; g.at('w_camp_fire'); g.pick('bundle their furs'); assert.ok(H(g).knows(g.S, 'fur_bundle'));
-  assert.ok(!g.choices().some(t => /cloaks/.test(t))); g.S.rep.rimeborn = 2; g.at('w_camp_fire'); g.pick('cloaks'); assert.ok(H(g).knows(g.S, 'fur_cloak'));
+  g.S.place = 'camp'; g.at('w_camp_elder'); assert.ok(!g.choices().some(t => /cloaks/.test(t))); g.S.rep.rimeborn = 2; g.at('w_camp_elder'); g.pick('cloaks'); assert.ok(H(g).knows(g.S, 'fur_cloak'));
   g.S.place = 'greyhold'; g.S.skills.survival = 5; g.nextCards('+2'); g.at('w_gh_inn'); g.pick("miner's pie"); assert.ok(H(g).knows(g.S, 'miners_pie'));
   g.S.place = 'saltmere'; g.S.quests.q_letter = 'done'; g.at('w_sm_abbey'); g.pick('tide amulet'); assert.ok(H(g).knows(g.S, 'tide_amulet'));
   assert.deepEqual(g.errors, []);

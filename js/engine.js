@@ -813,7 +813,7 @@ function section(label, inner, extra) { return `<section style="display:flex;fle
 // ---------- hero: Gear and Pack ----------
 let heroTab = 'gear', packFilter = 'all';
 const GEAR_SLOTS = { left: [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['hands', 'glove']], right: [['neck', 'amulet'], ['trinket', 'gem'], ['off', 'shield'], ['feet', 'boot']] };
-const ITEM_ICON = { miners_pie: 'flame', warming_tonic: 'flask', silver_blade: 'sword', fur_cloak: 'hood', tide_amulet: 'amulet', tern_logbook: 'scroll', blue_shard: 'diamondgem', fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
+const ITEM_ICON = { miners_pie: 'flame', frost_salve: 'flask', silver_blade: 'sword', fur_cloak: 'hood', tide_amulet: 'amulet', wreckers_ledger: 'scroll', blue_shard: 'diamondgem', fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
 function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[k] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'gear' ? (it.slot === 'body' ? 'armour' : 'sword') : 'scroll'); }
 function itemColour(k) { const it = R.items[k] || {}; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; }
 const itemKind = k => ui('kind_' + ((R.items[k] || {}).kind || 'key'));
@@ -1458,7 +1458,7 @@ function useItem(k) {
   if (it.cures) delete S.conditions[it.cures];
   if (it.cond) { if (it.days) H.addTimed(S, it.cond, it.days); else H.addCondition(S, it.cond); }
   if (it.cures && it.cond === 'warm') delete S.conditions.frostbitten;
-  if (it.food) { S.flags.craft_ate = true; if (S.crew) moodAll(CV().mood.meal); }
+  if (it.food) { S.flags.craft_ate = true; if (S.crew) moodAll(CV().mood.meal + (it.crewMood || 0)); }
   reconcile(S);
   PACKMSG = craftQuestCheck(S) || PACKMSG;
 }

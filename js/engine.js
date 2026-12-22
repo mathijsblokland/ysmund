@@ -98,8 +98,21 @@ function condTicks() {
     out.push(`<p>${esc(ui('condWorse_' + c, { n: before - S.hp, d: day - S.condFrom[c] }))}</p>`);
   }
   for (const c in S.condSeen) if (!S.conditions[c]) { delete S.condSeen[c]; delete S.condFrom[c]; }
+  if (out.length && nearDeath()) out.push(`<p class="neardeath"><b>${esc(ui('condNearDeath'))}</b></p>`);
   return out.length ? out.join('') + `<p><i>${esc(ui('condCure'))}</i></p>` : '';
 }
+// What frostbite and poison will cost over the next days, from today (day 1 = tomorrow).
+function condLossAhead(days) {
+  const T_ = R.condTicks, day = nowDayOf(S); let lost = 0;
+  for (const c in S.conditions) { if (!T_[c]) continue; const from = (S.condFrom || {})[c] != null ? S.condFrom[c] : day;
+    for (let d = day + 1; d <= day + days; d++) { const k = d - from; if (k >= 1) lost += T_[c][Math.min(k, T_[c].length) - 1]; } }
+  return lost;
+}
+// Too weak to go on: one more day of the conditions would be the end of you.
+const nearDeath = () => condLossAhead(1) >= S.hp;
+// A journey you would not survive: the road takes days, and the conditions take health every day.
+const deadlyRoad = days => condLossAhead(days) >= S.hp;
+
 function maxhp(S) { let m = S.baseHp; perkFx(S).forEach(fx => { if (fx.maxhp) m += fx.maxhp; }); for (const c in S.conditions) m += (R.conditions[c] || {}).maxhp || 0; return Math.max(1, m); }
 function skill(S, k, inFight) {
   let v = S.skills[k] || 0;
@@ -228,7 +241,7 @@ function chapter() { return S && S.world ? window.CHAPTERS.world : window.CHAPTE
 const PHASES = ['morning', 'afternoon', 'evening', 'night'];
 function passTime(S_, parts) { S_.time = S_.time || { day: 1, phase: 0 }; const p = S_.time.phase + parts; S_.time.day += Math.floor(p / 4); S_.time.phase = p % 4; }
 const isNight = (S_ = S) => !!(S_ && S_.world && S_.time && S_.time.phase === 3);
-H.passTime = passTime; H.isNight = S_ => isNight(S_);
+H.written = n => !!(window.CHAPTERS || {})[n]; H.passTime = passTime; H.isNight = S_ => isNight(S_); H.condLossAhead = (S_, d) => condLossAhead(d);
 H.untilMorning = S_ => { if (S_.time.phase > 0) { S_.time.day += 1; S_.time.phase = 0; } };
 const timeLabel = () => `${ui('dayN', { n: S.time.day })} · ${ui('ph_' + PHASES[S.time.phase])}`;
 function go(id) {
@@ -914,6 +927,9 @@ function renderFight() {
 const ACTION_ICON = { attack: 'swords', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield' };
 function repLabel(v) { const k = v <= -3 ? '-2' : v < 0 ? '-1' : v < 2 ? '0' : v < 4 ? '1' : '2'; return L().ui.rep[k]; }
 function renderEnd(sc) {
+  // Where the story goes after this ending: 'world' (chapter 1), a scene (the failsafe while the next chapter is
+  // still being written: back to the Rimewild with your hero), or nowhere (a new tale).
+  const nx = val(sc.next, S);
   SCREEN = 'end:' + S.scene;
   const st = S.stats || {}; const out = S.flags.outcome || sc.title;
   const stars = { 'The True Light': 4, 'Light Without Answers': 3, 'A Bitter Flame': 2, 'The Frost Lord': 2, 'The Pale Silence': 1 }[out] || 2;
@@ -929,9 +945,10 @@ function renderEnd(sc) {
       <span class="lab" style="color:#8A5A1A">${ui('rewards')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chip(ui('levelN', { n: S.level }), 'reward', 'star')}${chip(ui('tasksDone', { n: done }), 'reward', 'scroll')}${S.flags.rurik_friend ? chip(L().items.brass_compass[0], 'reward', 'compass') : ''}${S.items.watch_badge ? chip(iname('watch_badge'), 'reward', 'shield') : ''}</div>
       <span class="lab" style="color:#8A5A1A">${ui('reputation')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${R.factions.map(f => chip(`${L().ui.factions[f]}: ${repLabel(S.rep[f])}`, S.rep[f] < 0 ? 'bad' : S.rep[f] >= 2 ? 'good' : 'reward')).join('')}</div>`, 'padding:14px 16px')}
     <div class="prose dark">${val(sc.text, S)}</div>
-    ${sc.next === 'world' ? '' : `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('endingsHint')}</p>`}<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${sc.next === 'world' ? goldBtn(ui('intoWorld'), 'toworld', 'map') : ''}${sc.next === 'world' ? '' : goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
+    ${nx ? '' : `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('endingsHint')}</p>`}${nx && nx !== 'world' ? `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('notWrittenYet')}</p>` : ''}<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${nx === 'world' ? goldBtn(ui('intoWorld'), 'toworld', 'map') : nx ? goldBtn(ui('backToWild'), 'endback', 'map') : goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
   const rs = $('#restart'); if (rs) rs.onclick = () => { wipe(S.slot); S = null; title(); };
   const tw = $('#toworld'); if (tw) tw.onclick = enterWorld;
+  const eb = $('#endback'); if (eb) eb.onclick = () => go(nx);
   bindChrome();
 }
 
@@ -1318,6 +1335,7 @@ function findRoute(from, to) {
 const DANGER = ['low', 'moderate', 'high'];
 function travel(to) {
   const route = findRoute(S.place, to); if (!route) return;
+  if (deadlyRoad(route.days)) { S.inter = `<p><b>${esc(ui('noTravelDeath'))}</b></p><p>${esc(ui('noTravelHow', { n: condLossAhead(route.days), h: S.hp }))}</p>`; S.interChanges = []; VIEW = 'story'; return renderInter(() => { VIEW = 'map'; mapView(); }); }
   const night = S.time.phase >= 2;
   const from = S.place;
   passTime(S, route.days * 4);
@@ -1385,7 +1403,8 @@ function mapView() {
   const dangerTxt = selId === S.place ? '—' : route ? ui('danger_' + DANGER[route.danger]) : '?';
   let via = '';
   if (route && route.legs.length > 1) { let cur = S.place; const stops = []; route.legs.slice(0, -1).forEach(l => { cur = l.a === cur ? l.b : l.a; stops.push(P[cur].name); }); via = `<span style="position:relative;font-size:13px;color:#6A5440;font-style:italic">${ui('via', { p: stops.join(', ') })}</span>`; }
-  const cta = selId === S.place ? goldBtn(ui('enterX', { p: sp.name }), 'mapgo', 'arrow') : route ? goldBtn(ui('travelN', { n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'mapgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`;
+  const deadly = route && deadlyRoad(route.days);
+  const cta = selId === S.place ? goldBtn(ui('enterX', { p: sp.name }), 'mapgo', 'arrow') : deadly ? `<span class="deathnote">${icoIn('drop', 14, '#8E3524')}${esc(ui('noTravelHow', { n: condLossAhead(route.days), h: S.hp }))}</span><button class="btn-gold" id="mapgo" disabled style="opacity:0.55">${esc(ui('noTravelShort'))}</button>` : route ? goldBtn(ui('travelN', { n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'mapgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`;
   const back = Math.min(...out.map(m => m.away.back));
   const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('party', 15, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
   const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';

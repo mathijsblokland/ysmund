@@ -60,7 +60,7 @@ test('the whole way down to the best ending: the light returned', () => {
   assert.equal(g.q('h1').textContent, 'The Heartstone');
   const gold = g.S.gold;
   g.pick('Give the light back to the Silence');
-  assert.equal(g.S.flags.outcome2, 'The Light Returned'); assert.equal(g.S.quests.q_hollow, 'done');
+  assert.equal(g.S.flags.outcome2, 'The Light Returned'); assert.equal(g.S.quests.q_hollow, 'active', 'the last step waits for chapter 3');
   assert.equal(g.S.gold, gold + 40);
   assert.match(text(g), /Pell walks out of the mine/);
   g.pick('Climb back up into the light'); assert.ok(g.S.flags.ch2_done);
@@ -91,13 +91,34 @@ test('the Guild gets rich, unless the Silence already hates you: then the Hollow
   assert.match(text(g2), /The Silence has found a door/);
 });
 
-test('taking the light yourself ends the game, as The Frost Lord does in chapter 1', () => {
+test('taking the light yourself is an ending of its own, but while chapter 3 is unwritten your hero lives on', () => {
   const g = atSeam(); g.S.quests.q_hollow = 'active'; g.at('c2_heart');
   g.pick('take its light');
   assert.equal(g.S.flags.outcome2, 'The Cold Heart');
   assert.match(text(g), /thief/);
   assert.match(text(g), /Chapter II complete\s*The Hollow Below/); assert.match(text(g), /Your verdict\s*The Cold Heart/);
-  assert.ok(!g.choices().some(c => /Climb back up|Walk out/.test(c)), 'no way back into the world');
+  assert.equal(g.q('#restart'), null, 'no new tale: you keep your hero');
+  assert.match(text(g), /still being written/);
+  g.q('#endback').click(); g.settle();
+  assert.equal(g.S.scene, 'c2_after'); assert.equal(g.S.flags.outcome, 'The True Light', 'chapter 1 is remembered as it was');
+  g.pick('Out into Greyhold'); assert.equal(g.S.scene, 'w_greyhold');
+});
+
+test('once chapter 3 exists, the Cold Heart ends the game again', () => {
+  const g = atSeam(); g.w.CHAPTERS[3] = { id: 3, scenes: {} }; g.S.quests.q_hollow = 'active'; g.at('c2_heart');
+  g.pick('take its light');
+  assert.ok(g.q('#restart')); assert.equal(g.q('#endback'), null);
+});
+
+test('the last step of chapter 2 stays open until chapter 3 exists; Brann gives a hint about what comes next', () => {
+  const g = atSeam(); g.S.quests.q_hollow = 'active'; g.S.flags.outcome2 = 'The Sealed Deep'; g.at('w_gh_mine');
+  assert.ok(g.has('Ask Brann what comes next'));
+  g.all('#app .choice').find(b => /what comes next/.test(b.textContent)).click();
+  assert.match(text(g), /Vael silver/); assert.match(text(g), /still being written/);
+  g.settle(); g.at('w_gh_mine'); assert.ok(g.has('Ask Brann what comes next'), 'you can ask again');
+  assert.equal(g.S.quests.q_hollow, 'active');
+  const last = g.w.CHAPTERS.world.quests.q_hollow.steps.slice(-1)[0];
+  assert.match(last[0], /Ask Brann in Greyhold what comes next/); assert.equal(last[1](g.S), false, 'not ticked, even after asking');
 });
 
 test('a crew member can hold the bridge, with a warning first, and does not come back', () => {

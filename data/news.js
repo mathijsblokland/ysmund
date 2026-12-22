@@ -1,6 +1,13 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'polish-1', date: '2026-12-22', title: 'Small things, done right',
+    items: [
+      'Road and city events in the Rimewild now come as event cards, like in Chapter 1.',
+      'A city event finds you while you walk about the town, not the moment you arrive.',
+      'Frostbite and poison warn you before they kill you, and you cannot set out on a road you would not survive.',
+      'When a chapter ends and the next one is still being written, your hero roams on. Ask Brann what comes next.'
+    ] },
   { v: 'fight-1', date: '2026-12-22', title: 'Fights you can feel',
     items: [
       'When an enemy hits you, it lunges, the screen flashes red, your phone shakes and you see how much it took.',

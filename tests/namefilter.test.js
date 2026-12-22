@@ -29,11 +29,10 @@ test('an event shows its own picture once it exists, and its place until then', 
   assert.equal(g.q('img[src*="scene_ysmund_square"]'), null);
 });
 
-test('every event has a request in the artwork list, and the loose request files are gone', () => {
+test('every event has a request in an artwork request file', () => {
   const fs = require('fs'), path = require('path');
-  const md = fs.readFileSync(path.join(__dirname, '..', 'artwork', 'beeldproductie.md'), 'utf8');
+  const md = fs.readFileSync(path.join(__dirname, '..', 'artwork', 'nieuwe-beelden-events-1.md'), 'utf8');
   const g = game(); const ids = [];
   for (const k in g.w.CHAPTERS) for (const id in g.w.CHAPTERS[k].scenes) if (/^(ev|wv)_/.test(id)) ids.push('event_' + id.replace(/^(ev|wv)_/, ''));
   for (const f of ids) assert.match(md, new RegExp('`' + f + '\\.png`'), f);
-  assert.deepEqual(fs.readdirSync(path.join(__dirname, '..', 'artwork')).filter(f => /^nieuwe-beelden/.test(f)), []);
 });

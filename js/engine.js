@@ -72,7 +72,7 @@ function skill(S, k, inFight) {
 // One place where effects are squared with each other. Runs after every change to the hero:
 // story effects, fights, learning a skill, loading a save.
 // Immunity comes from skills, from conditions (a warm meal) and from things you carry (a frostward charm).
-function immuneTo(S, c) { return (c === 'frostbitten' && !!(S.flags || {}).cold_heart) || perkFx(S).some(fx => (fx.immune || []).includes(c)) || Object.keys(S.conditions).some(k => ((R.conditions[k] || {}).immune || []).includes(c)) || Object.keys(S.items || {}).some(k => S.items[k] > 0 && ((R.items[k] || {}).immune || []).includes(c)) || Object.values(S.gear || {}).some(k => ((R.items[k] || {}).immune || []).includes(c)); }
+function immuneTo(S, c) { return perkFx(S).some(fx => (fx.immune || []).includes(c)) || Object.keys(S.conditions).some(k => ((R.conditions[k] || {}).immune || []).includes(c)) || Object.keys(S.items || {}).some(k => S.items[k] > 0 && ((R.items[k] || {}).immune || []).includes(c)) || Object.values(S.gear || {}).some(k => ((R.items[k] || {}).immune || []).includes(c)); }
 function reconcile(S) {
   const day = S.time ? S.time.day : (S.day || 1);
   for (const c in S.condUntil || {}) if (S.condUntil[c] < day || !S.conditions[c]) { delete S.conditions[c]; delete S.condUntil[c]; }

@@ -894,7 +894,7 @@ function renderFight() {
     <div class="acts ${fx && fx.hit ? 'busy' : ''}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${acts}</div></main>${nav()}
     ${fx && fx.hit ? `<div class="hitflash" aria-hidden="true"></div><div class="dmgpop you" role="status" aria-label="${esc(ui('hitsYou', { e: foeName(F.enemies[fx.by]), n: fx.hit }))}">${esc(ui('youTake', { n: fx.hit }))}</div>` : ''}`);
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if ($('.acts.busy')) return; fightAct(+b.dataset.f); });
-  if (fx && fx.hit) { const h = document.querySelector('.hud'); if (h) h.classList.add('hudhit'); setTimeout(() => { const a = $('.acts'); if (a) a.classList.remove('busy'); }, 1500); }
+  if (fx && fx.hit) { buzz(fx.hit); const h = document.querySelector('.hud'); if (h) h.classList.add('hudhit'); setTimeout(() => { const a = $('.acts'); if (a) a.classList.remove('busy'); }, 1500); }
   bindChrome();
 }
 const ACTION_ICON = { attack: 'swords', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield' };
@@ -1059,6 +1059,24 @@ function onTheRoad() {
   if (S.scene === 'w_travel') return true;
   const D = chapter().decks || {};
   return Object.keys(D).some(k => !k.startsWith('city_') && D[k].includes(S.scene));
+}
+// ---------- haptics: the phone shakes when you are hit ----------
+// Android (and other browsers with navigator.vibrate): a short pattern, longer for a harder hit.
+// iPhone Safari has no vibrate; since iOS 18 a switch (<input type=checkbox switch>) gives a haptic tick
+// when it flips, so we flip a hidden one, once or twice. Off with 'Reduce motion' on the phone.
+function buzz(dmg) {
+  try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const hard = Math.min(3, Math.max(1, Math.ceil(dmg / 2)));
+    const go = () => {
+      if (navigator.vibrate) { navigator.vibrate(hard === 1 ? 40 : hard === 2 ? [50, 40, 60] : [70, 40, 70, 40, 90]); return; }
+      let sw = document.getElementById('hapticsw');
+      if (!sw) { const l = document.createElement('label'); l.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+        l.innerHTML = '<input type="checkbox" switch id="hapticsw" tabindex="-1" aria-hidden="true">'; document.body.appendChild(l); sw = document.getElementById('hapticsw'); }
+      for (let i = 0; i < Math.min(2, hard); i++) setTimeout(() => sw.parentElement.click(), i * 120);
+    };
+    setTimeout(go, 750);   // with the red flash, not before it
+  } catch (e) { /* no haptics here: nothing to do */ }
 }
 // ---------- shops: buy and sell at a counter (scene.shop, data/shops.js) ----------
 // A shop lives in the story, not in your Pack: Buy (light, the keeper's goods) above, Sell (dark, your Pack) below.

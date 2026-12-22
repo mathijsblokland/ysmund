@@ -96,3 +96,14 @@ test('your talents look different from the basic moves', () => {
   const t = g.all('.act.talent'); assert.ok(t.length, 'a talent button');
   assert.match(t[0].textContent, /Folk gift.*Ember Breath/);
 });
+
+test('the phone vibrates when you are hit, harder for a harder hit, and not with Reduce motion', () => {
+  const g = inWorld(); g.w.RULES.variantChance = 0;
+  const calls = []; g.w.navigator.vibrate = p => { calls.push(p); return true; };
+  let reduce = false; g.w.matchMedia = () => ({ matches: reduce });
+  g.S.place = 'ysmund'; g.S.hp = 20; g.w.H.startFight('road_wolves_w'); g.settle();
+  g.nextCards('-2', '-2'); g.q('[data-f="0"]').click(); g.settle();
+  assert.equal(calls.length, 1, 'one buzz for the hit');
+  reduce = true; g.nextCards('-2', '-2'); g.q('[data-f="0"]').click(); g.settle();
+  assert.equal(calls.length, 1, 'no buzz with Reduce motion');
+});

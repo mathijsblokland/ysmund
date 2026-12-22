@@ -3,7 +3,7 @@
 window.NEWS = [
   { v: 'fight-1', date: '2026-12-22', title: 'Fights you can feel',
     items: [
-      'When an enemy hits you, it lunges, the screen flashes red and you see how much it took.',
+      'When an enemy hits you, it lunges, the screen flashes red, your phone shakes and you see how much it took.',
       'Enemies of the same kind differ now: a Young wolf, a Scarred one, a Brutal reaver.',
       'Enemy cards are taller, so you see the whole enemy.',
       'Your talents and folk gifts stand out from the basic moves.'

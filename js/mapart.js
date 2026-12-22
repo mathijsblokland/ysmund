@@ -109,7 +109,9 @@ ${halo}<path d="${landD}${islandD}" fill="url(#mland)" filter="url(#mwob)"/>
     if (/jsdom/i.test((window.navigator || {}).userAgent || '')) return;   // the test browser cannot paint; it keeps the SVG
     const c = document.createElement('canvas'), ctx = c.getContext && c.getContext('2d');
     if (!ctx || typeof Image === 'undefined') return;
-    const px = Math.min(4, Math.max(2, Math.ceil((window.devicePixelRatio || 1) * 1.5)));
+    // Sharp up to the closest zoom (3.5×) on most phones; at most 7 pixels per map point (about 10 million
+    // pixels in all), which phones can still hold in memory.
+    const px = Math.min(7, Math.max(3, Math.ceil((window.devicePixelRatio || 1) * 2.5)));
     cache.baking = true;
     const img = new Image();
     img.onload = () => {

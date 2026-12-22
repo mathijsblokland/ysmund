@@ -72,7 +72,7 @@ function skill(S, k, inFight) {
 // One place where effects are squared with each other. Runs after every change to the hero:
 // story effects, fights, learning a skill, loading a save.
 // Immunity comes from skills, from conditions (a warm meal) and from things you carry (a frostward charm).
-function immuneTo(S, c) { return (c === 'frostbitten' && !!(S.flags || {}).cold_heart) || perkFx(S).some(fx => (fx.immune || []).includes(c)) || Object.keys(S.conditions).some(k => ((R.conditions[k] || {}).immune || []).includes(c)) || Object.keys(S.items || {}).some(k => S.items[k] > 0 && ((R.items[k] || {}).immune || []).includes(c)); }
+function immuneTo(S, c) { return perkFx(S).some(fx => (fx.immune || []).includes(c)) || Object.keys(S.conditions).some(k => ((R.conditions[k] || {}).immune || []).includes(c)) || Object.keys(S.items || {}).some(k => S.items[k] > 0 && ((R.items[k] || {}).immune || []).includes(c)); }
 function reconcile(S) {
   const day = S.time ? S.time.day : (S.day || 1);
   for (const c in S.condUntil || {}) if (S.condUntil[c] < day || !S.conditions[c]) { delete S.conditions[c]; delete S.condUntil[c]; }
@@ -763,7 +763,7 @@ function renderEnd(sc) {
   const gained = S.gold - (st.goldStart != null ? st.goldStart : S.gold);
   const done = Object.keys(S.quests || {}).filter(k => S.quests[k] === 'done').length;
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
-    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(S.chapter) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(CH.title || sc.title)}</h1>${divider(170, '#C99A4A')}</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(sc.chapterNo || S.chapter) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(sc.chapterTitle || CH.title || sc.title)}</h1>${divider(170, '#C99A4A')}</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(out.replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(out)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(i => ico('star', 18, i <= stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
     ${parchment(`<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${[[S.day || 1, ui('days')], [(gained >= 0 ? '+' : '') + gained, ui('crownsW')], [`${st.passed || 0}/${st.tests || 0}`, ui('tests')], [(chapter().clues || []).filter(k => S.flags[k]).length, ui('cluesWord')]].map(([v, l]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:10px;background:rgba(214,196,158,0.45)"><span style="font-family:var(--fell);font-size:24px;line-height:1;color:#231A12">${esc(String(v))}</span><span class="lab" style="font-size:9px;color:#6A5440">${l}</span></div>`).join('')}</div>
       ${echoes.length ? `<span class="lab" style="color:#8A5A1A">${ui('echoes')}</span>${echoes.map(e => `<span style="font-size:14.5px;line-height:1.4"><span style="color:#8A5A1A">◆</span> ${esc(e.text)}</span>`).join('')}` : ''}
@@ -1019,10 +1019,8 @@ function travel(to) {
   S.place = to; S.pendingCity = true; S.known[to] = 1;
   ensureCaravan(S);
   const less = Object.keys(CV().eventLess).reduce((n, r) => n + (crewWith(S, r) ? CV().eventLess[r] : 0), 0);
-  // The Cold Heart (chapter 2): the mist follows you, by day as well, and nothing on the road is ever quiet for long.
-  const cursed = !!S.flags.cold_heart;
-  const chance = [0.35, 0.6, 0.85][route.danger] + (night && !crewWith(S, 'scout') ? 0.25 : 0) + (cursed ? 0.15 : 0) - less;
-  const decks = [...(night || cursed ? ['night'] : []), ...route.legs.map(l => l.deck).filter(Boolean), 'road'];
+  const chance = [0.35, 0.6, 0.85][route.danger] + (night && !crewWith(S, 'scout') ? 0.25 : 0) - less;
+  const decks = [...(night ? ['night'] : []), ...route.legs.map(l => l.deck).filter(Boolean), 'road'];
   let ev = null;
   if (Math.random() < chance) for (const d of decks) { ev = drawEvent(d, W().places[to].hub); if (ev) break; }
   VIEW = 'story'; SEL = null;

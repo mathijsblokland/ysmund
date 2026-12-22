@@ -3,7 +3,7 @@
 // What you did in chapter 1 (the ending, what Ottelien told you, the Rimeborn) and in the Rimewild
 // (the two fires, the blue shard, the Keeper's Lantern, what you crafted) opens and closes the ways through.
 // Endings: The Light Returned, The Sealed Deep, The Blue Rush (or The Hollow Wakes), and The Cold Heart.
-// None of them ends the game: they change the world you play on in, and the chapters after this one.
+// The Cold Heart ends the game (like The Frost Lord in chapter 1); the others play on in the open world.
 (function () {
   const C = window.CHAPTERS.world;
   const has = (S, item) => (S.items[item] || 0) > 0;
@@ -133,14 +133,14 @@
         : `<p>The Guild comes down with picks and carts, and Greyhold gets rich. Blue crystal goes south by the wagonload. Orsa buys a new ring for every finger. ${S.flags.pell_saved ? 'Pell is home, at least.' : 'Pell is never found.'}</p><p>But the miners say the crystal is warm when it comes out of the rock, and cold by the time it reaches the cart. And out on the Frostsea, the fishermen of Ysmund say the mist is a little closer every week. <b>+80 crowns, +2 Greyhold Guild, −3 trust with the clan.</b></p>`,
       choices: [{ t: 'Climb back up', go: 'c2_after' }] },
 
-    c2_end_cold: { art: 'ending_cold_heart', title: 'The Cold Heart',
-      enter: S => { if (S.flags.outcome2) return; S.flags.outcome2 = 'The Cold Heart'; S.flags.cold_heart = true; H.quest(S, 'q_hollow', 'done'); S.rep.rimeborn = (S.rep.rimeborn || 0) - 2; S.rep.watch = (S.rep.watch || 0) - 1; addClan(S, -3); H.addXp(S, 8); },
-      text: S => `<p>The light comes into you like winter into a lake. You feel the breath of the Hollow become your breath. The voice in the cave says one more word, very softly: <i>thief</i>.</p><p>You walk out of the mine and the mist walks with you. The cold cannot touch you any more. But in Greyhold they lower their eyes, in Ysmund the beacon flickers when you pass, and every road you take, something pale is waiting on it. You have the light of the Silence now, and the Silence will never stop coming for it. <b>Immune to Frostbitten. The mist follows you: more trouble on every road, by day and by night. −2 Rimeborn, −1 Watch, −3 trust with the clan.</b></p>`,
-      choices: [{ t: 'Walk out into the snow', go: 'c2_after' }] },
+    // The one ending of this chapter that ends the game, as The Frost Lord does in chapter 1.
+    c2_end_cold: { art: 'ending_cold_heart', title: 'Ending: The Cold Heart', end: true, chapterNo: 2, chapterTitle: 'The Hollow Below',
+      enter: S => { S.flags.outcome2 = 'The Cold Heart'; S.flags.outcome = 'The Cold Heart'; H.quest(S, 'q_hollow', 'done'); },
+      text: S => `<p>The light comes into you like winter into a lake. You feel the breath of the Hollow become your breath. The voice in the cave says one more word, very softly: <i>thief</i>.</p><p>You walk out of the mine and the mist walks with you. In Greyhold they lower their eyes. In Ysmund the beacon flickers when you pass. ${H.esc(S.name)} has the light of the Silence now, and the Silence will never stop coming for it.</p>` },
 
     c2_after: { art: 'scene_greyhold_mine', title: 'Back in the Light',
       enter: S => { S.flags.ch2_done = true; },
-      text: S => S.flags.cold_heart ? `<p>Greyhold is very quiet when you come out of the mine. Doors close as you pass. Brann does not shake your hand. Only the cold, which used to bite, now curls round your ankles like a cat.</p><p class="ch2note"><b>Chapter 2, The Hollow Below, is done.</b> The Rimewild is yours again, and so is the mist. Chapter 3 is still being written.</p>` : `<p>Greyhold is loud with the news. ${S.flags.c2_fell ? `In the inn, somebody raises a mug to ${S.flags.c2_fell}, and the whole room stands up.` : 'In the inn, everybody wants to buy you a drink.'} Brann shakes your hand for a long time.</p><p class="ch2note"><b>Chapter 2, The Hollow Below, is done.</b> The Rimewild is yours again. Chapter 3 is still being written.</p>`,
+      text: S => `<p>Greyhold is loud with the news. ${S.flags.c2_fell ? `In the inn, somebody raises a mug to ${S.flags.c2_fell}, and the whole room stands up.` : 'In the inn, everybody wants to buy you a drink.'} Brann shakes your hand for a long time.</p><p class="ch2note"><b>Chapter 2, The Hollow Below, is done.</b> The Rimewild is yours again. Chapter 3 is still being written.</p>`,
       choices: [{ t: 'Out into Greyhold', go: 'w_greyhold' }] }
   };
   Object.assign(C.scenes, scenes);

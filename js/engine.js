@@ -438,7 +438,7 @@ function fightAct(i) {
     end();
   });
 }
-function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); (S.crew || []).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; }); if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; S.fight = null; save(); levelGate(() => go(val(enc.win, S))); }
+function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; }); if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; S.fight = null; save(); levelGate(() => go(val(enc.win, S))); }
 function lose() { const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
 function flee() { S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
 
@@ -630,6 +630,7 @@ function render() {
   SCREEN = 'scene:' + S.scene;
   CH = chapter(); VIEW = 'story';
   if (S.fight) return renderFight();
+  if (S.world && window.EXPED && (S.crew || []).some(m => m.away)) returnParties();
   if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
   reconcile(S);                       // timed conditions run out
   const sc = CH.scenes[S.scene]; const kind = sceneKind(S.scene, sc);
@@ -1612,12 +1613,12 @@ function ensureCaravan(S_) {
 // Space you can use right now: a damaged cart carries half.
 function capNow(S_ = S) { const c = ensureCaravan(S_).cart; return c.cond === 'damaged' ? Math.floor(c.cap / 2) : c.cap; }
 const seats = (S_ = S) => (CV().carts[ensureCaravan(S_).cart.kind] || CV().carts.handcart).seats;
-const crewWith = (S_, role) => (ensureCaravan(S_).crew || []).find(m => m.role === role) || null;
+const crewWith = (S_, role) => (ensureCaravan(S_).crew || []).find(m => m.role === role && !m.away) || null;
 const crewSkill = (m, k) => m.skills && m.skills[k] != null ? m.skills[k] : m.lv + 1;
 const moodKey = n => n >= 7 ? 'content' : n > CV().mood.leaves + 1 ? 'restless' : 'unhappy';
 const roleName = r => ui('role_' + r);
 const wages = () => S.crew.reduce((n, m) => n + m.wage, 0);
-function moodAll(d) { S.crew.forEach(m => { m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + d)); }); }
+function moodAll(d, all) { S.crew.filter(m => all || !m.away).forEach(m => { m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + d)); }); }
 function joinCrew(m) {
   ensureCaravan(S); if (S.crew.length >= seats() || S.crew.some(x => x.id === m.id)) return false;
   S.crew.push(Object.assign({ mood: CV().mood.start, since: today(S), prog: { profit0: (S.stats || {}).tradeProfit || 0, wins: 0, days: 0, places: {} } }, JSON.parse(JSON.stringify(m))));
@@ -1667,7 +1668,7 @@ const FAREWELL = {
 // Check everyone's motto; those who reach it say goodbye (a note on the story screen) and leave a reward.
 function checkGoals() {
   ensureCaravan(S); const out = [];
-  S.crew.slice().forEach(m => { const [a, b] = goalProgress(m); if (a < b) return;
+  S.crew.slice().forEach(m => { if (m.away) return; const [a, b] = goalProgress(m); if (a < b) return;
     let gift;
     if (FAREWELL[m.id]) gift = FAREWELL[m.id](S);
     else if (m.reward === 'recipe') { const r = H.unknownRecipe(S, Object.keys(CR().recipes)); if (r) learnRecipe(S, r); gift = r ? ui('giftRecipe', { r: recipeName(r) }) : ui('giftGold', { n: 15 * m.lv }); if (!r) S.gold += 15 * m.lv; }
@@ -1681,11 +1682,11 @@ H.checkGoals = () => checkGoals();
 // Called at the end of a journey: wages, moods, progress, who leaves.
 function crewTravel(days, to) {
   ensureCaravan(S); if (!S.crew.length) return '';
-  const due = wages() * days, out = [];
-  if (S.gold >= due) { S.gold -= due; moodAll(CV().mood.paid); out.push(ui('paidCrew', { n: due })); }
-  else { out.push(ui('unpaidCrew', { n: S.gold, d: due })); S.gold = 0; moodAll(CV().mood.unpaid); }
-  S.crew.forEach(m => { m.prog.days = (m.prog.days || 0) + days; m.prog.places = m.prog.places || {}; m.prog.places[to] = 1; });
-  S.crew.filter(m => m.mood <= CV().mood.leaves).forEach(m => { leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'left'; out.push(ui('crewLeft', { n: m.name, p: W().places[to].name })); });
+  const due = present().reduce((n, m) => n + m.wage, 0) * days, out = [];   // a search party was paid when it left
+  if (S.gold >= due) { S.gold -= due; moodAll(CV().mood.paid, true); out.push(ui('paidCrew', { n: due })); }
+  else { out.push(ui('unpaidCrew', { n: S.gold, d: due })); S.gold = 0; moodAll(CV().mood.unpaid, true); }
+  S.crew.filter(m => !m.away).forEach(m => { m.prog.days = (m.prog.days || 0) + days; m.prog.places = m.prog.places || {}; m.prog.places[to] = 1; });
+  S.crew.filter(m => m.mood <= CV().mood.leaves && !m.away).forEach(m => { leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'left'; out.push(ui('crewLeft', { n: m.name, p: W().places[to].name })); });
   return out.join(' ');
 }
 // Crew members do tests for you in some choices (choice.crew = role): the test uses their skill.
@@ -1711,7 +1712,7 @@ function caravanTab() {
     return `<button class="cvcrew" data-sel="${key}" aria-expanded="${sel}" style="${sel ? 'outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${crewFace(m)}
       <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left"><span style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-family:var(--fell);font-size:18px;color:#F3EBDA">${esc(m.name)}</span><span class="lab" style="font-size:10px;color:#9FB0BC">${ui('lv')} ${m.lv} · ${esc(roleName(m.role))}</span></span>
         <span style="font-size:13.5px;line-height:1.35;font-style:italic;color:#C9D6DE">${esc(m.motto)}</span>
-        <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9FB0BC">${ico('star', 12, '#C99A4A')}<span style="flex-grow:1">${esc(m.goalTxt)}</span>${b > 1 ? `<b style="color:#F2C46E">${Math.min(a, b)} / ${b}</b>` : ''}</span></span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9FB0BC">${ico('star', 12, '#C99A4A')}<span style="flex-grow:1">${esc(m.goalTxt)}</span>${b > 1 ? `<b style="color:#F2C46E">${Math.min(a, b)} / ${b}</b>` : ''}</span>${m.away ? `<span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#A9D6D2">${ico('compass', 12, '#A9D6D2')}<span>${esc(ui('awayAt', { s: siteName(m.away.site), d: m.away.back, p: W().places[m.away.from].name }))}</span></span>` : ''}</span>
       <span style="flex-shrink:0">${darkChip(ui('mood_' + mk), mc, 'rgba(14,19,26,0.6)', mc + '88', null, 10)}</span></button>`; }).join('');
   let tip = '';
   if (SEL && SEL.startsWith('crew:')) { const m = S.crew.find(x => x.id === SEL.slice(5));
@@ -1731,6 +1732,87 @@ function bindCaravan() {
   const r = $('#cvrepair'); if (r) r.onclick = () => { PRACTICE = true; showCheck('craft', CV().repair.dc, 0, false, ok => { const n = CV().repair.self; for (const m in n) takeMat(S, m, n[m]); if (S.world) passTime(S, 1); if (ok) H.repairCart(S); PACKMSG = ui(ok ? 'repaired' : 'repairFailed'); save(); heroView(); }, ui('repairCart')); };
   const d = $('#cvdismiss'); if (d) d.onclick = () => { const id = SEL.slice(5); if (DISMISS === id) { leaveCrew(id); S.flags.parted = S.flags.parted || {}; S.flags.parted[id] = 'dismissed'; DISMISS = null; SEL = null; save(); } else DISMISS = id; heroView(); };
 }
+
+// ---------- search parties (phase C2) ----------
+// Crew can be sent from a town to a nearby ruin, wreck or mine (data/expeditions.js). While they are
+// away (m.away) they do not help on the road and do not count for roles, but they are still paid.
+// They report back when you are in that town again after their return day.
+const EX = () => window.EXPED;
+const siteName = id => (L().sites[id] || [id, ''])[0];
+const siteDesc = id => (L().sites[id] || ['', ''])[1];
+const present = (S_ = S) => (ensureCaravan(S_).crew || []).filter(m => !m.away);
+function siteState(id) {
+  S.exped = S.exped || {}; const s = S.exped[id] = S.exped[id] || { n: 0, until: 0, unique: false };
+  if (s.n >= EX().finds && today(S) >= s.until) s.n = 0;        // it has grown back
+  return s;
+}
+const pickedClean = id => siteState(id).n >= EX().finds;
+const sitesFrom = place => Object.keys(EX().sites).filter(id => EX().sites[id].from === place && EX().sites[id].known(S));
+const partyAt = id => (ensureCaravan(S).crew || []).filter(m => m.away && m.away.site === id);
+// How good a party is: its best member's skill, a hand for every extra member, and a bonus for a suitable role.
+function partyScore(id, party) {
+  const X = EX(), site = X.sites[id]; if (!party.length) return 0;
+  return Math.max(...party.map(m => crewSkill(m, site.skill))) + X.extraHand * (party.length - 1) + (party.some(m => site.roles.includes(m.role)) ? X.roleBonus : 0);
+}
+// The search adds 0 to 3 (luck) to the score. The chance in percent that it reaches the difficulty.
+const partyChance = (id, party) => { const need = EX().sites[id].dc - partyScore(id, party); return Math.round(100 * Math.max(0, Math.min(4, 4 - need)) / 4); };
+// They are paid up front for the days they are away.
+const partyCost = (id, ids) => present().filter(m => ids.includes(m.id)).reduce((n, m) => n + m.wage, 0) * EX().sites[id].days;
+function sendParty(id, ids) {
+  const site = EX().sites[id]; if (!site || pickedClean(id) || partyAt(id).length) return false;
+  const party = present().filter(m => ids.includes(m.id)); if (!party.length) return false;
+  const cost = partyCost(id, ids); if (S.gold < cost) return false;
+  S.gold -= cost;
+  party.forEach(m => { m.away = { site: id, back: today(S) + site.days, from: site.from }; });
+  return true;
+}
+const FIND = {
+  grey_tern: party => { H.give(S, 'tern_logbook'); const r = party.find(m => m.id === 'rurik'); if (r) { r.mood = CV().mood.max; return ui('find_grey_tern_rurik'); } return ui('find_grey_tern'); },
+  seventh_shaft: () => { H.give(S, 'blue_shard'); S.flags.shaft_clue = true; return ui('find_seventh_shaft'); },
+  ice_barrows: party => { learnRecipe(S, 'rune_of_light'); const a = party.find(m => m.id === 'aslak'); if (a) { a.mood = Math.min(CV().mood.max, a.mood + 3); return ui('find_ice_barrows_aslak'); } return ui('find_ice_barrows'); },
+  salt_shoals: () => { S.gold += 30; giveMat(S, 'spices', 2); return ui('find_salt_shoals'); }
+};
+// Parties that are back report now, as notes on the story screen.
+function returnParties() {
+  ensureCaravan(S); const X = EX();
+  Object.keys(X.sites).forEach(id => {
+    const party = partyAt(id), site = X.sites[id];
+    if (!party.length || S.place !== site.from || today(S) < party[0].away.back) return;
+    const roll = Math.floor(Math.random() * 4), score = partyScore(id, party) + roll;
+    const res = score >= site.dc + X.great ? 'great' : score >= site.dc ? 'ok' : 'failed';
+    const st = siteState(id), picks = [], names = party.map(m => m.name).join(` ${ui('and')} `);
+    const n = res === 'great' ? 4 : res === 'ok' ? 3 : 1;
+    for (let i = 0; i < n; i++) picks.push(pickOne(site.common));
+    if (res === 'great') picks.push(pickOne(site.rare));
+    const got = listMats(addMats(S, picks)) || ui('bagFull');
+    const [lo, hi] = site.gold, gold = res === 'failed' ? 0 : res === 'great' ? hi : Math.round((lo + hi) / 2);
+    S.gold += gold;
+    let extra = '';
+    if (res !== 'failed') {
+      st.n += 1; if (st.n >= X.finds) st.until = today(S) + X.regrow;
+      if (!st.unique) { st.unique = true; extra = FIND[site.unique] ? FIND[site.unique](party) : ''; }
+    }
+    party.forEach(m => { delete m.away; m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + (res === 'failed' ? X.mood.failed : X.mood.back))); m.prog.searches = (m.prog.searches || 0) + 1; });
+    S.stats = S.stats || {}; S.stats.searches = (S.stats.searches || 0) + 1;
+    addXp(S, res === 'failed' ? 1 : 2);
+    S.notes.push(`<p><b>${esc(ui('partyBack', { s: siteName(id) }))}</b></p><p>${esc(ui('party_' + res, { n: names }))}</p><p>${ui('partyFound', { g: got })}${gold ? ' ' + ui('partyGold', { n: gold }) : ''}</p>${extra ? `<p>${extra}</p>` : ''}${st.n >= X.finds ? `<p>${esc(ui('pickedCleanNow', { d: st.until }))}</p>` : ''}`);
+  });
+  checkGoals();
+}
+H.sitesFrom = (S_, place) => sitesFrom(place);
+H.siteName = id => siteName(id);
+H.siteDesc = id => siteDesc(id);
+H.present = S_ => present(S_);
+H.partyAt = (S_, id) => partyAt(id);
+H.partyChance = (S_, id, ids) => partyChance(id, present().filter(m => ids.includes(m.id)));
+H.sendParty = (S_, id, ids) => sendParty(id, ids);
+H.partyCost = (S_, id, ids) => partyCost(id, ids);
+H.pickedClean = (S_, id) => pickedClean(id);
+H.cleanUntil = (S_, id) => siteState(id).until;
+H.awayFrom = (S_, place) => (ensureCaravan(S_).crew || []).filter(m => m.away && m.away.from === place);
+H.returnParties = () => returnParties();
+H.waitForParty = (S_, place) => { const a = H.awayFrom(S_, place); if (!a.length) return 0; const back = Math.min(...a.map(m => m.away.back)), d = back - today(S_);
+  if (d > 0) { S_.time.day = back; S_.time.phase = 0; H.rest(S_); } return d; };
 
 // ---------- fate deck ----------
 function deckView() {

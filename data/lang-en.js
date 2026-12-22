@@ -120,7 +120,27 @@ window.LANG.en = {
     mq2a: 'The beacon has gone dark and the Pale Silence is coming. Find out who put the light out before the nights run out.',
     mq2b: 'You know how to wake the beacon. Climb the cliff and light it before the Silence takes the harbour.',
     mq2c: 'You know who put the light out. Now the beacon itself must burn again.',
+    // search parties (C2)
+    and: 'and', awayAt: 'On a search party at {s}. Back in {p} on day {d}.',
+    partyBack: 'Your search party is back from {s}',
+    party_great: '{n} come back grinning, their packs heavy. A great find.',
+    party_ok: '{n} come back cold and tired, with something to show for it.',
+    party_failed: '{n} come back with empty hands and a bad temper. Nothing went right out there.',
+    partyFound: 'Found: {g}.', partyGold: '<b>+{n} crowns.</b>',
+    pickedCleanNow: 'There is little left to find there now. Try again after day {d}.',
+    find_grey_tern: 'In the captain\'s cabin, sealed in a tin box, they found the Grey Tern\'s logbook. <b>+1 The Grey Tern\'s Logbook.</b>',
+    find_grey_tern_rurik: 'Rurik went into the captain\'s cabin alone. He came out with a tin box and his brother\'s knife, and did not say a word for an hour. Then he laughed, for the first time in a long time. <b>+1 The Grey Tern\'s Logbook. Rurik is content.</b>',
+    find_seventh_shaft: 'At the bottom of the old shaft, the rock is cut away in a perfect circle. In the middle lies a splinter of blue crystal, still warm. <b>+1 Blue Shard.</b> Foreman Brann in Greyhold will want to see this.',
+    find_ice_barrows: 'Under the snow, one of the barrows has a door. On the stone inside, a rune of light is carved over the shape of a pearl. <b>New recipe: Rune of Light.</b>',
+    find_ice_barrows_aslak: 'Aslak stops at one barrow and kneels. His mother\'s clan sign is cut into the stone. Inside, on the wall, a rune of light is carved over the shape of a pearl. <b>New recipe: Rune of Light. Aslak is happier than you have ever seen him.</b>',
+    find_salt_shoals: 'On the sandbank lies a merchant\'s strongbox, wedged between two ribs of an old ship. <b>+30 crowns, +2 Spices.</b>',
     mq3: 'The night is over. Walk through Ysmund and see what your choices have left behind.'
+  },
+  sites: {
+    grey_tern: ['Wreck of the Grey Tern', 'Rurik\'s brother\'s ship lies on the rocks below the Drowned Spire. At low tide you can reach the hull.'],
+    seventh_shaft: ['The Seventh Shaft', 'The oldest shaft in Greyhold, closed for forty years. The miners say it goes deeper than any map.'],
+    ice_barrows: ['The Ice Barrows', 'Old Rimeborn graves on the white plain. The clans let friends look, as long as they take nothing from the dead.'],
+    salt_shoals: ['The Salt Shoals', 'Sandbanks off Saltmere where ships have run aground for a hundred years. Every storm uncovers something.']
   },
   skills: { arms: 'Arms', arcana: 'Arcana', stealth: 'Stealth', deceit: 'Deceit', persuasion: 'Persuasion', intimidation: 'Intimidation', lore: 'Lore', survival: 'Survival', craft: 'Craft' },
   cards: { '-2': '−2', '-1': '−1', '0': '0', '+1': '+1', '+2': '+2', miss: 'MISS', x2: '×2', blessing: 'BLESSING', curse: 'CURSE' },
@@ -299,6 +319,7 @@ window.LANG.en = {
     salt: ['Salt', 'Grey sea salt from the Saltmere pans. Nobody keeps fish through winter without it.']
   },
   items: {
+    tern_logbook: ['The Grey Tern\'s Logbook', 'The last voyage of the Grey Tern, in a careful hand. The final page is about a light on the sea.'], blue_shard: ['Blue Shard', 'A splinter of blue crystal from the bottom of the Seventh Shaft. It is warm, and it hums when you hold it to your ear.'],
     fish_stew: ['Hearty Fish Stew', 'Heals 4 and makes you Well-fed: +3 maximum health for 3 days.'],
     smoked_whale: ['Smoked Whale', 'Heals 2. Warm inside for 3 days: the cold cannot frostbite you.'],
     mulled_wine: ['Mulled Spiced Wine', 'Heals 2 and makes you Inspired: +1 on your next check.'],

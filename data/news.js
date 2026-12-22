@@ -3,7 +3,7 @@
 window.NEWS = [
   { v: 'chapter3-1', date: '2026-12-22', title: "Chapter 3: The Crown's Bargain",
     items: [
-      'A new chapter in Saltmere. After the Pale Silence, ask at the Salt Exchange what the merchant houses want with the Watch\'s crystals.',
+      'A new chapter in Saltmere. Once Greyhold is quiet again, ask at the Salt Exchange what the merchant houses want with the Watch\'s crystals.',
       'Follow four leads in the harbour towns, then row out to Skerry Point by night. Four endings, and each one changes the market.',
       'New recipes from the coast: Spiced Chowder, Signal Flares, an Oilskin Coat and a Clear Lens of sea glass.',
       'New road and town events, and a new coast road between Ysmund and Saltmere.',

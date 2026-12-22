@@ -13,6 +13,8 @@ const pdesc = id => (L().perks[id] || ['', ''])[1];
 const iname = id => (L().items[id] || [id, ''])[0];
 const idesc = id => (L().items[id] || ['', ''])[1];
 const ename = id => L().enemies[id] || id;
+// The name of one enemy in a fight, with its variant: "Scarred Frost Wolf".
+const foeName = e => (e.v ? ((L().variants || {})[e.v] || e.v) + ' ' : '') + ename(e.id);
 const sname = k => L().skills[k];
 
 let S = null;            // the hero being played
@@ -358,15 +360,28 @@ function resolve(o, before) {
 // ---------- fights ----------
 function startFight(key) {
   const enc = chapter().encounters[key];
-  const lv = threat(key);
+  const lv = threat(key), seen = {};
   S.fight = { key, lv, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)));
-      return { id, n: i, hp, max: hp, dmg: E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false }; }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false, hp0: S.hp, perks: {} };
+      const e = { id, n: i, hp, max: hp, dmg: E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false };
+      return withVariant(e, enc.enemies.slice(0, i), seen); }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false, hp0: S.hp, perks: {} };
   if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= Math.min(r.dmg, Math.floor(b.max * R.scale.allyCap)); /* allies weaken a boss, never most of it */ S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
   if (lv > 1) S.fight.log.unshift({ r: 1, t: ui('foesLevel', { n: lv }), k: 'bad' });
   const g = window.CARAVAN && S.crew && crewWith(S, 'guard'); if (g) { const b = S.fight.enemies[0]; b.hp -= g.lv; S.fight.log.unshift({ r: 1, t: ui('guardStrikes', { n: g.name, d: g.lv }), k: 'good' }); }
   S.inter = null; save(); levelGate(render);
 }
 const living = () => S.fight.enemies.filter(e => e.hp > 0);
+// Gives an ordinary enemy a random variant of its type (rules: variants), different from the others of its kind.
+function withVariant(e, _before, seen) {
+  const E = R.enemies[e.id]; if (E.boss || (R.unique || []).includes(e.id)) return e;
+  const all = (R.variants || {})[E.type]; if (!all || Math.random() >= (R.variantChance || 0)) return e;
+  const taken = seen[e.id] = seen[e.id] || [];
+  const pool = Object.keys(all).filter(v => !taken.includes(v) && !(all[v].rare && Math.random() < 0.6));
+  if (!pool.length) return e;
+  const v = pool[Math.floor(Math.random() * pool.length)], V = all[v]; taken.push(v);
+  e.v = v; e.hp = e.max = Math.max(2, Math.round(e.max * (1 + (V.hp || 0))));
+  e.dmg = Math.max(1, e.dmg + (V.dmg || 0)); e.dc = Math.max(1, e.dc + (V.dc || 0));
+  return e;
+}
 // How strong the enemies of a fight are: the place you are in (data/rules.js, scale.places; chapter 1 is 1,
 // chapter 2 under Greyhold is 4), or your own strength when that is higher: your level, and half of what
 // your weapon and armour add.
@@ -423,8 +438,9 @@ function actionDc(a) {
 }
 function log(t, k) { S.fight.log.unshift({ r: S.fight.round, t, k: k || '' }); }
 function damage(e, d) {
-  e.hp -= d; log(ui('youHit', { e: ename(e.id), n: d }), 'good');
-  if (e.hp <= 0) { log(ui('defeated', { e: ename(e.id) }), 'good'); const ph = passive(S, 'healOnKill'); if (ph) { S.hp = Math.min(maxhp(S), S.hp + ph); log(ui('healed', { n: ph }), 'good'); passiveFrom(S, 'healOnKill').forEach(edge); } }
+  e.hp -= d; const fx = S.fight.fx = S.fight.fx || { foes: {} }; fx.foes[e.n] = (fx.foes[e.n] || 0) + d;
+  log(ui('youHit', { e: foeName(e), n: d }), 'good');
+  if (e.hp <= 0) { log(ui('defeated', { e: foeName(e) }), 'good'); const ph = passive(S, 'healOnKill'); if (ph) { S.hp = Math.min(maxhp(S), S.hp + ph); log(ui('healed', { n: ph }), 'good'); passiveFrom(S, 'healOnKill').forEach(edge); } }
   bossPhase(e);
 }
 // A boss with a second phase (rules: phase) gathers itself once, at a part of its health: it heals and hits harder.
@@ -434,7 +450,7 @@ function bossPhase(e) {
 }
 function enemiesHit() {
   const F = S.fight; const live = living();
-  const active = live.filter(e => { if (e.stun) { e.stun = false; log(ui('stunned', { e: ename(e.id) })); return false; } return true; });
+  const active = live.filter(e => { if (e.stun) { e.stun = false; log(ui('stunned', { e: foeName(e) })); return false; } return true; });
   if (!active.length) return;
   const top = active.reduce((a, b) => eDmg(a) >= eDmg(b) ? a : b);
   let d = eDmg(top) + (active.length - 1);
@@ -443,7 +459,8 @@ function enemiesHit() {
   if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) { red += 1; passiveFrom(S, 'stubborn').forEach(edge); }
   d = Math.max(1, d - red);
   if (F.guard) { d = Math.max(1, Math.floor(d / 2)); F.guard = false; }
-  S.hp -= d; log(ui('hitsYou', { e: ename(top.id), n: d }), 'bad');
+  S.hp -= d; log(ui('hitsYou', { e: foeName(top), n: d }), 'bad');
+  const fx = F.fx = F.fx || { foes: {} }; fx.hit = (fx.hit || 0) + d; fx.by = top.n;
   const hit = R.enemies[top.id].hit; if (hit) H.addCondition(S, hit);
   const rip = passive(S, 'riposte'); if (rip && living()[0]) { passiveFrom(S, 'riposte').forEach(edge); damage(living()[0], rip); }
 }
@@ -473,7 +490,7 @@ function fightAct(i) {
   const dc = actionDc(a);
   showCheck(a.skill, dc, 0, true, (ok, r) => {
     if (a.id === 'flee') { if (ok) return flee(); log(ui('stumbled'), 'bad'); enemiesHit(); return end(); }
-    if (a.id === 'intimidate') { if (ok) { living().forEach(e => { log(ui('flees', { e: ename(e.id) }), 'good'); e.hp = 0; }); return end(); } log(ui('laughed'), 'bad'); enemiesHit(); return end(); }
+    if (a.id === 'intimidate') { if (ok) { living().forEach(e => { log(ui('flees', { e: foeName(e) }), 'good'); e.hp = 0; }); return end(); } log(ui('laughed'), 'bad'); enemiesHit(); return end(); }
     if (!ok) { log(ui('youMiss'), 'bad'); if (!a.safe) enemiesHit(); return end(); }
     if (a.guard) { F.guard = true; log(ui('guard'), 'good'); return end(); }
     if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
@@ -488,7 +505,7 @@ function fightAct(i) {
       if (a.fire && R.enemies[t.id].type === 'silence') d += 2;
       if (a.weapon && R.enemies[t.id].type === 'silence') d += (R.items[S.gear.main] || {}).silenceDmg || 0;
       if (d > 0) damage(t, d);
-      if (a.stun && t.hp > 0) { t.stun = true; log(ui('stunned', { e: ename(t.id) })); }
+      if (a.stun && t.hp > 0) { t.stun = true; log(ui('stunned', { e: foeName(t) })); }
     });
     const comp = passive(S, 'companion'); if (comp && living()[0]) damage(living()[0], comp);
     end();
@@ -852,20 +869,32 @@ function renderFight() {
   const F = S.fight;
   const enc = chapter().encounters[F.key];
   const title = enc.title || (isBoss() ? ename(F.enemies[0].id) : F.enemies.length > 1 ? `${ename(F.enemies[0].id)} ×${F.enemies.length}` : ename(F.enemies[0].id));
+  // What happened in the last round plays out on screen: your blows on the enemy cards, then (a moment later)
+  // the enemy that hits you lunges, the screen flashes red and the damage shows. The buttons wait until then.
+  const fx = F.fx; F.fx = null;
+  const many = F.enemies.length, artH = many > 2 ? 150 : many === 2 ? 190 : 210;
   const foes = F.enemies.map(e => { const E = R.enemies[e.id]; const tag = e.hp <= 0 ? darkChip(ui('down'), '#9FB0BC', 'rgba(14,19,26,0.85)', '#3A4856', null, 11) : e.stun ? darkChip(ui('frozen'), '#A9D6D2', 'rgba(14,19,26,0.85)', '#5E9A9B88', 'drop', 11) : darkChip(`${(L().attacks || {})[e.id] || ui('attack')} · ${eDmg(e)}`, '#F0A592', 'rgba(14,19,26,0.85)', '#B04A3488', 'swords', 11);
-    return `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:#18212A;border:1px solid #2A3440;${e.hp <= 0 ? 'opacity:0.45' : ''}"><div style="position:relative">${slot('enemy_' + e.id, `width:100%;height:${F.enemies.length > 2 ? 96 : 120}px;border-radius:8px;font-size:11px;padding:36px 8px 8px`, ui('enemyArt', { e: ename(e.id) }))}<span style="position:absolute;left:6px;top:6px">${tag}</span></div>
-      <span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(ename(e.id))}</span>
+    const took = fx && fx.foes[e.n], lunge = fx && fx.hit && fx.by === e.n;
+    const flip = F.enemies.slice(0, e.n).some(o => o.id === e.id) && e.n % 2 === 1;   // a second one of the same kind faces the other way
+    return `<div class="foe ${lunge ? 'lunge' : ''} ${took ? 'struck' : ''}" data-foe="${e.n}" style="${e.hp <= 0 ? 'opacity:0.45' : ''}"><div class="foeart ${flip ? 'flip' : ''}" style="height:${artH}px">${slot('enemy_' + e.id, 'width:100%;height:100%;border-radius:8px;font-size:11px;padding:36px 8px 8px', ui('enemyArt', { e: foeName(e) }))}<span style="position:absolute;left:6px;top:6px">${tag}</span>${took ? `<span class="dmgpop foe">−${took}</span>` : ''}</div>
+      <span style="display:flex;flex-direction:column;gap:1px">${e.v ? `<span class="lab" style="font-size:10px;color:${(R.variants[E.type][e.v] || {}).hp < 0 ? '#9FB0BC' : '#F0A592'}">${esc(L().variants[e.v] || e.v)}</span>` : ''}<span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(ename(e.id))}</span></span>
       <div style="display:flex;align-items:center;gap:6px">${ico('heart', 13, '#F0A592')}<span class="bar" style="height:7px"><span style="width:${Math.max(0, e.hp) / e.max * 100}%;background:#B04A34"></span></span><span class="lab" style="font-size:12px;letter-spacing:0;color:#F0A592">${Math.max(0, e.hp)}/${e.max}</span></div></div>`; }).join('');
   const rounds = []; F.log.slice(0, 6).forEach(l => { if (!rounds.length || rounds[rounds.length - 1].r !== l.r) rounds.push({ r: l.r, items: [] }); rounds[rounds.length - 1].items.push(l); });
   const logHtml = rounds.map(g => `<span class="lab" style="font-size:12px;letter-spacing:0.1em;color:#C9A56A">${ui('roundN', { n: g.r })}</span>${g.items.map(l => `<span style="font-size:14px;line-height:1.35;color:${l.k === 'bad' ? '#F0A592' : l.k === 'good' ? '#A9D6D2' : '#B9C6CF'}">${esc(l.t)}</span>`).join('')}`).join('');
+  // Your own talents (from the skill tree or your folk) look different from the basic moves and from items.
   const acts = fightActions().map((a, i) => { const primary = i === 0; const icon = a.item ? itemIcon(a.item) : ACTION_ICON[a.id] || 'bolt';
-    return `<button class="act" data-f="${i}" style="${primary ? 'background:#E0A040;color:#1B1208;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,200,0.55),inset 0 0 0 4px #E0A040,inset 0 0 0 5px rgba(122,74,16,0.45)' : 'background:#18212A;color:#E7ECEF;border:1px solid #3A4856'}">${ico(icon, 20, primary ? '#1B1208' : '#F2C46E')}<span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;line-height:1.1">${esc(actionLabel(a))}</span><span style="font-size:11.5px;opacity:0.85;line-height:1.2">${esc(actionSub(a))}</span></button>`; }).join('');
+    const folk = a.perk && ((R.races[S.race] || {}).branch || []).includes(a.perk);
+    const kind = primary ? '' : a.perk ? 'talent' : a.item ? 'useitem' : '';
+    const tagTxt = a.perk ? ui(folk ? 'actFolk' : 'actTalent') : '';
+    return `<button class="act ${kind}" data-f="${i}" style="${primary ? 'background:#E0A040;color:#1B1208;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,200,0.55),inset 0 0 0 4px #E0A040,inset 0 0 0 5px rgba(122,74,16,0.45)' : kind ? '' : 'background:#18212A;color:#E7ECEF;border:1px solid #3A4856'}">${tagTxt ? `<span class="acttag">${esc(tagTxt)}</span>` : ''}${ico(icon, 20, primary ? '#1B1208' : a.perk ? '#E9DDFB' : '#F2C46E')}<span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;line-height:1.1">${esc(actionLabel(a))}</span><span style="font-size:11.5px;opacity:0.85;line-height:1.2">${esc(actionSub(a))}</span></button>`; }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 class="h1" style="font-size:22px;color:#F3EBDA">${esc(title)}</h1>${darkChip(ui('roundN', { n: F.round }), '#F2C46E', 'rgba(224,160,64,0.14)', 'rgba(224,160,64,0.45)')}</div>
     <div style="display:flex;gap:10px">${foes}</div>
     <div style="position:relative;border-radius:12px;padding:12px 14px;background:#18212A;border:1px solid #2A3440;box-shadow:inset 0 1px 0 rgba(201,154,74,0.12);max-height:150px;overflow-y:auto;flex-shrink:0"><div style="display:flex;justify-content:space-between"><span class="lab" style="color:#C9A56A">${ui('battleLog')}</span><span class="lab" style="font-size:10px;color:#7D8C97">${ui('deckLeft', { n: S.pile.length })}</span></div><div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">${logHtml}</div></div>
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${acts}</div></main>${nav()}`);
-  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => fightAct(+b.dataset.f));
+    <div class="acts ${fx && fx.hit ? 'busy' : ''}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${acts}</div></main>${nav()}
+    ${fx && fx.hit ? `<div class="hitflash" aria-hidden="true"></div><div class="dmgpop you" role="status" aria-label="${esc(ui('hitsYou', { e: foeName(F.enemies[fx.by]), n: fx.hit }))}">${esc(ui('youTake', { n: fx.hit }))}</div>` : ''}`);
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if ($('.acts.busy')) return; fightAct(+b.dataset.f); });
+  if (fx && fx.hit) { buzz(fx.hit); const h = document.querySelector('.hud'); if (h) h.classList.add('hudhit'); setTimeout(() => { const a = $('.acts'); if (a) a.classList.remove('busy'); }, 1500); }
   bindChrome();
 }
 const ACTION_ICON = { attack: 'swords', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield' };
@@ -1030,6 +1059,24 @@ function onTheRoad() {
   if (S.scene === 'w_travel') return true;
   const D = chapter().decks || {};
   return Object.keys(D).some(k => !k.startsWith('city_') && D[k].includes(S.scene));
+}
+// ---------- haptics: the phone shakes when you are hit ----------
+// Android (and other browsers with navigator.vibrate): a short pattern, longer for a harder hit.
+// iPhone Safari has no vibrate; since iOS 18 a switch (<input type=checkbox switch>) gives a haptic tick
+// when it flips, so we flip a hidden one, once or twice. Off with 'Reduce motion' on the phone.
+function buzz(dmg) {
+  try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const hard = Math.min(3, Math.max(1, Math.ceil(dmg / 2)));
+    const go = () => {
+      if (navigator.vibrate) { navigator.vibrate(hard === 1 ? 40 : hard === 2 ? [50, 40, 60] : [70, 40, 70, 40, 90]); return; }
+      let sw = document.getElementById('hapticsw');
+      if (!sw) { const l = document.createElement('label'); l.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+        l.innerHTML = '<input type="checkbox" switch id="hapticsw" tabindex="-1" aria-hidden="true">'; document.body.appendChild(l); sw = document.getElementById('hapticsw'); }
+      for (let i = 0; i < Math.min(2, hard); i++) setTimeout(() => sw.parentElement.click(), i * 120);
+    };
+    setTimeout(go, 750);   // with the red flash, not before it
+  } catch (e) { /* no haptics here: nothing to do */ }
 }
 // ---------- shops: buy and sell at a counter (scene.shop, data/shops.js) ----------
 // A shop lives in the story, not in your Pack: Buy (light, the keeper's goods) above, Sell (dark, your Pack) below.
@@ -1302,8 +1349,10 @@ function mapView() {
   VIEW = 'map';
   const P = W().places;
   const ids = Object.keys(P).filter(id => S.known[id] || P[id].rumour && P[id].rumour(S));
-  if (!SEL || !SEL.startsWith('place:')) SEL = 'place:' + S.place;
-  const selId = SEL.slice(6), sp = P[selId];
+  const TH = chapter().threats || {}, thIds = Object.keys(TH).filter(id => S.known[TH[id].near]);
+  const thSel = SEL && SEL.startsWith('threat:') && thIds.includes(SEL.slice(7)) ? SEL.slice(7) : null;
+  if (!thSel && (!SEL || !SEL.startsWith('place:'))) SEL = 'place:' + S.place;
+  const selId = thSel ? '' : SEL.slice(6), sp = P[selId] || P[S.place];
   const days = [];
   const lines = knownRoutes().map(r => { const a = P[r.a], b = P[r.b], on = r.a === S.place || r.b === S.place;
     const mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.12, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.12;
@@ -1316,6 +1365,7 @@ function mapView() {
   const pins = ids.map(id => { const p = P[id], sel = id === selId, here = id === S.place, known = !!S.known[id], left = p.x > 250;
     const vig = known ? `<span class="mvig">${slot('place_' + id, 'position:absolute;inset:0;border-radius:50%;padding:4px;font-size:8.5px;line-height:1.15', p.name)}</span>` : '';
     return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="left:${left ? p.x - 160 + 22 : p.x - 22}px;top:${p.y - 22}px;flex-direction:${left ? 'row-reverse' : 'row'};transform-origin:${left ? 138 : 22}px 22px"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}">${vig}${partyHome[id] ? `<span class="mparty" title="${esc(ui('partyPin'))}">${ico('party', 12, '#EAF6F5', 2)}</span>` : ''}<span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? ' ★' : ''}</span></button>`; }).join('');
+  const allPins = pins + threatPins(thIds, thSel);
   const route = selId !== S.place && S.known[selId] ? findRoute(S.place, selId) : null;
   const travelTxt = selId === S.place ? ui('youAreHere') : route ? (route.days === 1 ? ui('oneDayW') : ui('daysN', { n: route.days })) : ui('unknownW');
   const dangerTxt = selId === S.place ? '—' : route ? ui('danger_' + DANGER[route.danger]) : '?';
@@ -1325,10 +1375,15 @@ function mapView() {
   const back = Math.min(...out.map(m => m.away.back));
   const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('party', 15, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
   const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
+  const placeSheet = thSel ? '' : `<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
+          <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('clock', 14, '#8A5A1A')}${travelTxt}</span><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8A5A1A')}${dangerTxt}</span></div></div>
+        ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
+        <div style="position:relative">${cta}</div>`;
+  const th = thSel ? threatSheet(thSel) : null;
   $('#app').innerHTML = screen(`${hud('solid')}<div class="mapwrap">
       <div class="mlayer" id="mlayer"><div id="mterrain" class="mterrain"></div>${window.MAP_ART ? MAP_ART.overlay(S.known) : ''}
         <svg width="390" height="520" viewBox="0 0 390 520" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true">${lines.replace(/stroke-width="(\d)"/g, 'stroke-width="$1" vector-effect="non-scaling-stroke"')}</svg>
-        <div class="mpins">${days.join('')}${pins}</div></div>
+        <div class="mpins">${days.join('')}${allPins}</div></div>
       <div style="position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(8,11,15,0.75);pointer-events:none"></div>
       <div class="mzoom"><button id="mzin" class="mzbtn" aria-label="${ui('zoomIn')}">${ico('plus', 20, '#F3EBDA')}</button>
         <div class="mzlvls" role="group" aria-label="${ui('zoomLevel')}">${['detail', 'roads', 'world'].map(l => `<button class="mzlvl" data-zl="${l}" aria-pressed="false">${ui('zoom_' + l)}</button>`).join('')}</div>
@@ -1336,13 +1391,40 @@ function mapView() {
         <button id="mzhome" class="mzbtn mzhome" aria-label="${ui('zoomHome')}">${ico('pin', 20, '#F2C46E')}</button></div></div>
     <section class="mapsheet"><div style="filter:drop-shadow(0 -10px 18px rgba(0,0,0,0.5))">${TORN}</div>
       <div style="position:relative;background:#EFE6D2;color:#2B2118;padding:4px 20px 16px;box-shadow:inset 0 0 50px rgba(150,110,50,0.25);display:flex;flex-direction:column;gap:9px">${grain()}
-        <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
-          <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('clock', 14, '#8A5A1A')}${travelTxt}</span><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8A5A1A')}${dangerTxt}</span></div></div>
-        ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
-        <div style="position:relative">${cta}</div></div></section>${nav()}`);
+        ${thSel ? th.html : placeSheet}</div></section>${nav()}`);
   const g = $('#mapgo'); if (g) g.onclick = () => { if (selId === S.place) { VIEW = 'story'; SEL = null; go(sp.hub); } else travel(selId); };
   if (window.MAP_ART) MAP_ART.mount($('#mterrain'));
-  bindSel(mapView); bindChrome(); bindMapGestures(selId);
+  if (th) th.bind();
+  bindSel(mapView); bindChrome(); bindMapGestures(thSel ? chapter().threats[thSel] : W().places[selId]);
+}
+
+// ---------- threats on the map: dens and camps to fight on purpose (data/threats.js) ----------
+const threatState = id => (S.threats || {})[id] || { n: 0, until: 0 };
+const threatQuiet = id => today(S) < threatState(id).until;
+function threatPins(ids, selTh) {
+  return ids.map(id => { const t = chapter().threats[id], quiet = threatQuiet(id), sel = id === selTh, left = t.x > 250;
+    return `<button class="mpin mthreat ${quiet ? 'quiet' : ''}" data-sel="threat:${id}" aria-pressed="${sel}" aria-label="${esc(t.name)}" style="${left ? `right:${390 - t.x - 18}px` : `left:${t.x - 18}px`};top:${t.y - 18}px;flex-direction:${left ? 'row-reverse' : 'row'};transform-origin:${left ? 'calc(100% - 18px)' : '18px'} 18px"><span class="mthring ${sel ? 'on' : ''}">${ico(quiet ? 'check' : 'swords', 15, quiet ? '#9FB0BC' : '#FFE1D6', 2)}</span>${sel ? `<span class="mlabel" style="color:#1B1208;background:#F0A592">${esc(t.name)}</span>` : ''}</button>`; }).join('');
+}
+function threatSheet(id) {
+  const P = W().places, C = chapter(), t = C.threats[id], st = threatState(id), quiet = threatQuiet(id), here = S.place === t.near;
+  const night = S.time.phase >= 2, wrongTime = t.night && !night;
+  const foes = {}; t.enemies.forEach(e => foes[e] = (foes[e] || 0) + 1);
+  const r = t.reward, rew = [r.gold ? `${r.gold} ${ui('crownsW').toLowerCase()}` : '', ...Object.keys(r.mats || {}).map(m => `${r.mats[m]} ${mname(m)}`), ...Object.keys(r.rep || {}).map(f => `+${r.rep[f]} ${L().ui.factions[f]}`)].filter(Boolean).join(' · ');
+  const line = (label, v) => `<div style="position:relative;display:flex;gap:8px;align-items:baseline"><span class="lab" style="flex-shrink:0;width:92px;font-size:11px;color:#8A5A1A">${label}</span><span style="font-size:14.5px;line-height:1.35;color:#2B2118">${v}</span></div>`;
+  const lvl = Math.max(R.scale.places[t.near] || 1, S.level);
+  const route = !here && S.known[t.near] ? findRoute(S.place, t.near) : null;
+  const cta = quiet ? `<button class="btn-gold" disabled style="opacity:0.55">${esc(ui('threatQuiet', { d: st.until }))}</button>`
+    : !here ? (route ? goldBtn(ui('threatTravel', { p: P[t.near].name, n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'thgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`)
+    : wrongTime ? `<button class="btn-gold" disabled style="opacity:0.55">${esc(ui('threatNight'))}</button>`
+    : goldBtn(ui(t.time === 1 ? 'threatGo1' : 'threatGo', { n: t.time }), 'thgo', 'swords');
+  const sheet = `<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8E3524">${esc(t.kind)} · ${esc(ui('nearX', { p: P[t.near].name }))}</span><h1 class="h1" style="font-size:24px;color:#231A12">${esc(t.name)}</h1></div>
+      <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8E3524')}${esc(ui('lvW'))} ${lvl}</span>${st.n ? `<span style="display:flex;align-items:center;gap:4px">${ico('check', 14, '#2E6566')}${esc(ui('threatWins', { n: st.n }))}</span>` : ''}</div></div>
+    <p style="position:relative;margin:0;font-size:15px;line-height:1.5;color:#3A2C1E">${esc(t.desc)}</p>
+    ${line(ui('threatFoes'), esc(Object.keys(foes).map(e => `${foes[e] > 1 ? foes[e] + ' × ' : ''}${ename(e)}`).join(', ')))}
+    ${line(ui('threatReward'), esc(rew))}
+    ${t.night ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${esc(ui('threatOnlyNight'))}</span>` : ''}
+    <div style="position:relative">${cta}</div>`;
+  return { html: sheet, bind: () => { const g = $('#thgo'); if (g) g.onclick = () => { if (here) { VIEW = 'story'; SEL = null; go('w_th_' + id); } else travel(t.near); }; } };
 }
 
 // ---------- map: move with your fingers ----------
@@ -1370,7 +1452,7 @@ function bindMapGestures(selId) {
     document.querySelectorAll('.mzlvl').forEach(b => { const on = b.dataset.zl === lv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
   const zbtn = (id, f) => { const b = $(id); if (b) b.onclick = e => { e.stopPropagation(); const bx = mapBox(); start = { c: { x: bx.r.left + bx.w / 2, y: bx.r.top + bx.vis / 2 }, t: Object.assign({}, MAPT) }; zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * f)), start.c.x, start.c.y, start.c); apply(); }; };
   // Bring the chosen place into view when it is under the place card or off the edge.
-  const p = W().places[selId], b = mapBox();
+  const p = typeof selId === 'string' ? W().places[selId] : selId, b = mapBox();
   if (p && b.w) {
     const py = p.y * MAPT.s + MAPT.y, px = b.base + p.x * MAPT.s + MAPT.x;
     if (py > b.vis - 50 || py < 40) MAPT.y = Math.round(b.vis / 2 - p.y * MAPT.s);

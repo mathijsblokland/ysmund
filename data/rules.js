@@ -232,6 +232,17 @@ window.RULES = {
     hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' }
   },
 
+  // Variants: enemies of the same kind are not all alike. Each ordinary enemy has a chance to be a variant
+  // of its type (never a boss or a named enemy); two of the same kind in one fight are never the same variant.
+  // hp: part of its health added or taken (0.3 = +30%), dmg and dc: added. Bosses and named enemies: unique.
+  variantChance: 0.5,
+  unique: ['jorik', 'pale_silence'],
+  variants: {
+    beast:   { young: { hp: -0.3, dmg: -1 }, scarred: { hp: 0.3 }, savage: { dmg: 1 }, alpha: { hp: 0.2, dmg: 1, dc: 1, rare: true } },
+    human:   { green: { hp: -0.3, dc: -1 }, veteran: { hp: 0.3, dc: 1 }, brutal: { dmg: 1 } },
+    silence: { faded: { hp: -0.3 }, deep: { hp: 0.2, dmg: 1 } }
+  },
+
   // Health lost on each new day with this condition: day 1, day 2, day 3, and from day 4 on.
   condTicks: { frostbitten: [1, 2, 4, 6], poisoned: [1, 2, 4, 6] },
 

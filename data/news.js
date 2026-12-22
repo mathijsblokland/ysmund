@@ -1,6 +1,14 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'fight-1', date: '2026-12-22', title: 'Fights you can feel',
+    items: [
+      'When an enemy hits you, it lunges, the screen flashes red, your phone shakes and you see how much it took.',
+      'Enemies of the same kind differ now: a Young wolf, a Scarred one, a Brutal reaver.',
+      'Enemy cards are taller, so you see the whole enemy.',
+      'Your talents and folk gifts stand out from the basic moves.',
+      'Dens, camps and beasts show on the map: travel there and hunt them, for a reward.'
+    ] },
   { v: 'map-2', date: '2026-12-22', title: 'A new map',
     items: [
       'The map of the Rimewild is drawn fresh and stays sharp however far you zoom in.',

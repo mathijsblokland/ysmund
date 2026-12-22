@@ -152,3 +152,34 @@ test('an event that comes round again has all its choices open again', () => {
   assert.equal(g.w.H.drawEvent(g.S, 'night', 'w_ysmund'), 'wv_nt_lights');
   g.at('wv_nt_lights'); assert.ok(g.has('Run for it'));
 });
+
+test('threats on the map: pick a den, travel there, hunt it, win a reward; then it is quiet for some days', () => {
+  const g = inWorld(); g.w.RULES.variantChance = 0; g.S.gold = 0; g.S.known.camp = 1; g.S.level = 5; g.S.hp = 40; g.S.baseHp = 40;
+  openMap(g);
+  assert.ok(g.q('[data-sel="threat:wolf_den"]'), 'the wolf den near Hvitmark');
+  assert.ok(g.q('[data-sel="threat:barrow"]'), 'the barrow near Ysmund');
+  g.q('[data-sel="threat:wolf_den"]').click();
+  assert.match(g.q('.mapsheet').textContent, /The Wolf Den/); assert.match(g.q('.mapsheet').textContent, /3 × Frost Wolf/);
+  assert.match(g.q('#thgo').textContent, /Travel to Hvitmark Camp first/);
+  g.w.Math.random = () => 0.99; g.S.pendingCity = false; g.q('#thgo').click(); g.settle();
+  assert.equal(g.S.place, 'camp');
+  openMap(g); g.q('[data-sel="threat:wolf_den"]').click();
+  assert.match(g.q('#thgo').textContent, /Go on the hunt/);
+  g.q('#thgo').click(); assert.equal(g.S.scene, 'w_th_wolf_den');
+  g.pick('Attack'); assert.ok(g.S.fight);
+  g.S.fight.enemies.forEach(e => { e.hp = 1; });
+  g.nextCards('+2', '+2', '+2', '+2', '+2', '+2');
+  for (let i = 0; i < 6 && g.S.fight; i++) { g.q('[data-f="0"]').click(); g.settle(); }
+  assert.equal(g.S.gold, 6, 'the reward'); assert.equal(g.S.mats.hide, 2);
+  assert.equal(g.S.scene, 'w_th_won'); assert.match(g.q('#app').textContent, /quiet here until day/);
+  openMap(g); g.q('[data-sel="threat:wolf_den"]').click();
+  assert.match(g.q('.mapsheet button[disabled]').textContent, /Quiet until day/);
+});
+
+test('the barrow only stirs at night', () => {
+  const g = inWorld(); g.S.time.phase = 0;
+  openMap(g); g.q('[data-sel="threat:barrow"]').click();
+  assert.match(g.q('.mapsheet').textContent, /Only at night/);
+  assert.equal(g.q('#thgo'), null);
+  g.S.time.phase = 3; openMap(g); g.q('[data-sel="threat:barrow"]').click(); assert.ok(g.q('#thgo'));
+});

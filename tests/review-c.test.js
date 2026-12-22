@@ -117,3 +117,16 @@ test('no two things in phase C retell the same moment', () => {
   const people = c => (typeof c.t === 'string' ? c.t : '');
   assert.equal(sc.w_ys_beacon.choices.filter(c => /^Give Edda/.test(people(c))).length, 1, 'Edda is given one thing to read, not two');
 });
+
+test('the Caravan tab shows your cargo like the bag: a cell per crate, free crates empty, a card on tap', () => {
+  const g = inWorld(); g.S.cart.goods = { furs: 2, wine: 1 }; g.S.cart.cost = { furs: 8 };
+  g.S.seen = { saltmere: { day: 3, p: { furs: { buy: null, sell: 21 } } } };
+  const t = caravan(g);
+  assert.match(t, /Cargo · 3\/6/);
+  assert.equal(g.all('main [data-sel^="cargo:"]').length, 3); assert.equal(g.all('main .pgrid .pcell.empty').length, 3);
+  g.q('[data-sel="cargo:furs"]').click();
+  const tip = g.q('main').textContent.replace(/\s+/g, ' ');
+  assert.match(tip, /Cargo · ×2/); assert.match(tip, /You paid about 8 crowns a crate/);
+  assert.match(tip, /Best price you saw: 21 crowns at Saltmere \(day 3\)/); assert.match(tip, /Wanted in: .*Greyhold/);
+  const g2 = inWorld(); assert.match(caravan(g2), /Your cart is empty/);
+});

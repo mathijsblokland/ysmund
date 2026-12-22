@@ -1718,6 +1718,22 @@ function caravanTab() {
         <span style="font-size:13.5px;line-height:1.35;font-style:italic;color:#C9D6DE">${esc(m.motto)}</span>
         <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9FB0BC">${ico('star', 12, '#C99A4A')}<span style="flex-grow:1">${esc(m.goalTxt)}</span>${b > 1 ? `<b style="color:#F2C46E">${Math.min(a, b)} / ${b}</b>` : ''}</span>${m.away ? `<span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#A9D6D2">${ico('compass', 12, '#A9D6D2')}<span>${esc(ui('awayAt', { s: siteName(m.away.site), d: m.away.back, p: W().places[m.away.from].name }))}</span></span>` : ''}</span>
       <span style="flex-shrink:0">${darkChip(ui('mood_' + mk), mc, 'rgba(14,19,26,0.6)', mc + '88', null, 10)}</span></button>`; }).join('');
+  // Cargo: one cell per crate, like the bag of materials; free crates stay empty.
+  const crates = []; Object.keys(c.goods).sort((a, b) => T().goods[b].base - T().goods[a].base).forEach(g => { for (let i = 0; i < c.goods[g]; i++) crates.push(g); });
+  const hold = Array.from({ length: Math.max(capNow(), crates.length) }, (_, i) => { const g = crates[i];
+    if (!g) return `<span class="pcell empty" aria-hidden="true"></span>`;
+    const key = 'cargo:' + g, sel = SEL === key, src = (window.IMAGES || {})[T().goods[g].img];
+    return `<button class="pcell" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(gname(g))} ×${c.goods[g]}" style="border:1.5px solid #A9894E;box-shadow:inset 0 0 12px #A9894E40${sel ? ';outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${src ? `<img src="${esc(src)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(T().goods[g].icon, 24, '#EDE3CC')}</button>`; }).join('');
+  let cargoTip = '';
+  if (SEL && SEL.startsWith('cargo:')) { const g = SEL.slice(6);
+    if (c.goods[g]) {
+      const makers = Object.keys(T().markets).filter(p => T().markets[p].makes[g] != null).map(p => W().places[p].name);
+      const wanters = Object.keys(T().markets).filter(p => T().markets[p].wants.includes(g)).map(p => W().places[p].name);
+      const seen = Object.keys(S.seen || {}).map(p => [p, ((S.seen[p].p || {})[g] || {}).sell]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0];
+      cargoTip = tipCard(`${tipLab(`${ui('cargoW')} · ×${c.goods[g]}`)}${tipName(esc(gname(g)))}${tipText(esc(gdesc(g)))}${c.cost[g] ? tipText(esc(ui('paidAbout', { n: Math.round(c.cost[g]) }))) : ''}${seen ? tipText(esc(ui('bestSeen', { n: seen[1], p: W().places[seen[0]].name, d: S.seen[seen[0]].day }))) : ''}${tipText(`${ui('madeIn')}: ${esc(makers.join(', ') || '—')}<br>${ui('wantedIn')}: ${esc(wanters.join(', ') || '—')}`)}`, gname(g));
+    } }
+  const orders = (c.orders || []).length ? `<p style="margin:0;font-size:13px;line-height:1.4;color:#9FB0BC">${ico('scroll', 12, '#C99A4A')} ${esc(ui('cargoOrders', { n: c.orders.length }))}</p>` : '';
+  const cargo = `<div style="position:relative"><div class="pgrid">${hold}</div>${cargoTip}</div>${crates.length ? orders : `<p class="empty-note">${ui('cargoEmpty')}</p>`}`;
   let tip = '';
   if (SEL && SEL.startsWith('crew:')) { const m = S.crew.find(x => x.id === SEL.slice(5));
     if (m) tip = tipCard(`${tipLab(`${roleName(m.role)} · ${ui('lv')} ${m.lv}`)}${tipName(esc(m.name))}${tipText(esc(ui('roleHelp_' + m.role)))}${tipText(`${ui('wageW')}: ${m.wage} ${ui('perDay')} · ${ui('moodW')}: ${m.mood} / ${CV().mood.max}`)}${m.skills ? tipText(Object.keys(m.skills).map(k => `${sname(k)} ${m.skills[k]}`).join(' · ')) : ''}${m.away ? '' : `<div style="margin-top:4px"><button class="btn-dark" id="cvdismiss" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${DISMISS === m.id ? ui('partSure') : ui('partWays')}</button></div>`}`, m.name); }
@@ -1725,6 +1741,7 @@ function caravanTab() {
   return `${msg}${slot(K.img, 'height:170px;border-radius:12px;background:#22303C;font-size:12px', ui('cartPh_' + c.kind))}
     <div style="display:flex;gap:8px">${stat(`${cartUsed()}/${capNow()}`, ui('cargoW'))}${stat(`${S.crew.length}/${K.seats}`, ui('crewW'))}${stat(wages(), ui('wagesDay'))}</div>
     ${section(ui('yourCart'), cartCard)}
+    ${section(`${ui('cargoW')} · ${cartUsed()}/${capNow()}`, cargo)}
     ${section(ui('crewW'), `<div style="position:relative;display:flex;flex-direction:column;gap:8px">${cards || `<p class="empty-note">${ui('noCrew')}</p>`}${tip}</div>`)}
     ${S.crew.length ? `<p style="margin:0;font-size:13px;line-height:1.4;color:#7D8C97;font-style:italic">${ui('crewNote')}</p>` : ''}`;
 }

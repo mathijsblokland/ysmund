@@ -27,6 +27,7 @@ window.LANG.en = {
     roleHelp_scout: 'Less trouble on the road, and the night is no more dangerous than the day.', roleHelp_gatherer: 'Finds one more thing on every journey and every time you gather.',
     roleHelp_cook: 'Cooks for you with their own skill when it is better than yours. Good food keeps the crew happy.',
     mood_content: 'Content', mood_restless: 'Restless', mood_unhappy: 'Unhappy', moodW: 'Mood', wageW: 'Wage', perDay: 'crowns a day',
+    paidAbout: 'You paid about {n} crowns a crate.', bestSeen: 'Best price you saw: {n} crowns at {p} (day {d}).', cargoOrders: 'Delivery jobs on board: {n}. See Orders at the market.', cargoEmpty: 'Your cart is empty. Buy goods at a market, or pack a crate yourself when you know how.',
     noCrew: 'Nobody travels with you yet. Look for people to hire at the inns, or ask the friends you made along the way.',
     crewNote: 'Wages are paid at the end of every journey. A shared meal cheers everyone up. Unhappy crew leave at the next town. Fulfil a motto and they part as friends.',
     partWays: 'Part ways', partSure: 'Part ways for good?', guardStrikes: '{n} strikes first: {d} damage.',

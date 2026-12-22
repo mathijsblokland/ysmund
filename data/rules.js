@@ -201,7 +201,7 @@ window.RULES = {
     ice_feather: { kind: 'key' },
     sparkstone: { kind: 'key', keep: true },
     spark_shard: { kind: 'key', keep: true },
-    keepers_lantern: { kind: 'key', keep: true }, sealed_letter: { kind: 'key' }, keeper_reply: { kind: 'key' }, sea_chart: { kind: 'key' }, tern_logbook: { kind: 'key', keep: true }, blue_shard: { kind: 'key', keep: true },
+    keepers_lantern: { kind: 'key', keep: true }, sealed_letter: { kind: 'key' }, keeper_reply: { kind: 'key' }, sea_chart: { kind: 'key' }, wreckers_ledger: { kind: 'key', keep: true }, blue_shard: { kind: 'key', keep: true },
     cloudberry_cask: { kind: 'key' },
     brass_compass: { kind: 'key' },
     watch_badge: { kind: 'key', keep: true }

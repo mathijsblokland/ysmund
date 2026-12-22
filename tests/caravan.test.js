@@ -74,15 +74,15 @@ test('crew do tests for you with their own skill', () => {
   assert.equal(g.q('h1').textContent, 'The Knocker');
 });
 
-test("Rurik's motto: bring him to the Drowned Spire; he becomes harbourmaster", () => {
+test("Rurik's motto: find out why the Grey Tern sank, at Skerry Point; he becomes harbourmaster", () => {
   const g = inWorld();
   g.S.quests.q_compass = 'done';
   g.pick('Go to the harbour'); g.pick('Ask Rurik to come with you');
   assert.equal(H(g).inCrew(g.S, 'rurik'), true);
-  assert.match(caravan(g), /Bring Rurik to the Drowned Spire/);
+  assert.match(caravan(g), /Search Skerry Point with Rurik/);
   const T = H(g).trade, before = T.unitPrice('ysmund', 'wine', 'sell', 0);
-  g.S.known.ruin = 1; g.S.flags.spire_done = true;
-  toPlace(g, 'ruin');                            // settle() clicks through the farewell
+  g.S.flags.spire_done = true; g.S.crew[0].lv = 3;
+  H(g).sendParty(g.S, 'skerry_point', ['rurik']); g.S.time.day += 2; g.at('w_ysmund'); g.settle();   // settle() clicks through the farewell
   assert.equal(H(g).inCrew(g.S, 'rurik'), false);
   assert.equal(g.S.flags.rurik_harbourmaster, true);
   g.S.place = 'ysmund'; g.S.crew = [];

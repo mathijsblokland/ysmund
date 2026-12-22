@@ -38,7 +38,7 @@ test('two people for hire are two different people: other roles, other mottos', 
 
 test('you cannot part ways with someone who is away on a search party', () => {
   const g = inWorld(); g.S.flags.spire_done = true; H(g).joinNamed(g.S, 'rurik');
-  H(g).sendParty(g.S, 'grey_tern', ['rurik']);
+  H(g).sendParty(g.S, 'skerry_point', ['rurik']);
   caravan(g); g.q('[data-sel="crew:rurik"]').click();
   assert.equal(g.q('#cvdismiss'), null);
 });
@@ -46,7 +46,7 @@ test('you cannot part ways with someone who is away on a search party', () => {
 test('a search party is paid when it leaves, not again on the road', () => {
   const g = inWorld(100); g.S.flags.spire_done = true; H(g).buyCart(g.S, 'mule_cart');
   H(g).joinNamed(g.S, 'rurik'); H(g).joinNamed(g.S, 'aslak');
-  H(g).sendParty(g.S, 'grey_tern', ['rurik']);               // Rurik: 2 a day for 2 days
+  H(g).sendParty(g.S, 'skerry_point', ['rurik']);               // Rurik: 2 a day for 2 days
   assert.equal(g.S.gold, 96);
   toPlace(g, 'camp');                                         // 1 day: only Aslak (2) is paid
   assert.equal(g.S.gold, 94);
@@ -99,4 +99,21 @@ test('Hesk tells you about the Hollow once, even if you won her trust later', ()
   assert.ok(g.S.flags.c2_lore);
   g.pick('Show Hesk the blue shard');
   assert.ok(!g.choices().some(c => /Ask Hesk what the Hollow/.test(c)));
+});
+
+test('a damaged cart carries half: crates that do not fit fall off', () => {
+  const g = inWorld(); H(g).buyCart(g.S, 'mule_cart'); g.S.cart.goods = { furs: 6, wine: 3 };
+  const lost = H(g).damageCart(g.S);
+  const n = Object.values(g.S.cart.goods).reduce((a, b) => a + b, 0);
+  assert.equal(n, 5, 'half of 10'); assert.ok(lost.length > 0);
+  const g2 = inWorld(); g2.S.cart.goods = { furs: 2 }; assert.equal(H(g2).damageCart(g2.S), '', 'nothing lost when it all still fits');
+});
+
+test('no two things in phase C retell the same moment', () => {
+  const g = inWorld(), L = g.w.LANG.en.ui, sc = g.w.CHAPTERS.world.scenes;
+  assert.doesNotMatch(L.find_skerry_point_rurik, /compass|knife/i, 'Rurik got his brother\'s compass in chapter 1');
+  assert.doesNotMatch(L.find_ice_barrows_aslak, /clan sign|mother/i, 'Aslak finds his mother\'s clan when he says goodbye');
+  assert.doesNotMatch(g.w.CARAVAN.named.rurik.goalTxt, /Drowned Spire/, 'the Grey Tern went down off Ysmund, not at the Spire');
+  const people = c => (typeof c.t === 'string' ? c.t : '');
+  assert.equal(sc.w_ys_beacon.choices.filter(c => /^Give Edda/.test(people(c))).length, 1, 'Edda is given one thing to read, not two');
 });

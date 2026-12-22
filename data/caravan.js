@@ -28,8 +28,8 @@
     // People you meet in the story. Each has a goal (motto) and a reward when they leave.
     named: {
       rurik: { name: 'Rurik', role: 'guard', lv: 3, wage: 2, skills: { arms: 4, intimidation: 3 },
-        motto: '"The sea took my brother. I\'ll stand where he fell."', goal: { type: 'visit', place: 'ruin', needs: 'spire_done' },
-        goalTxt: 'Bring Rurik to the Drowned Spire, where the Grey Tern went down', home: 'w_ys_harbour' },
+        motto: '"The sea took my brother. I want to know why."', goal: { type: 'site', site: 'skerry_point' },
+        goalTxt: 'Search Skerry Point with Rurik in the party', home: 'w_ys_harbour' },
       lies: { name: 'Lies', role: 'trader', lv: 2, wage: 3, skills: { persuasion: 4, deceit: 3 },
         motto: '"One day I\'ll have a ship of my own."', goal: { type: 'profit', n: 300 },
         goalTxt: 'Make 300 crowns trading profit with Lies along', home: 'w_sm_tavern' },

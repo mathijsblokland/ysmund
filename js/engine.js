@@ -1632,7 +1632,8 @@ H.inCrew = (S_, id) => !!(ensureCaravan(S_).crew || []).find(m => m.id === id);
 H.crewWith = (S_, role) => crewWith(S_, role);
 H.crewName = (S_, role) => (crewWith(S_, role) || {}).name || '';
 H.seatFree = S_ => ensureCaravan(S_).crew.length < seats(S_);
-H.damageCart = S_ => { ensureCaravan(S_).cart.cond = 'damaged'; };
+// A damaged cart carries half; crates that no longer fit fall off and are lost. Returns what was lost ('' if nothing).
+H.damageCart = S_ => { ensureCaravan(S_).cart.cond = 'damaged'; const over = cartUsed() - capNow(); return over > 0 ? H.loseCargo(S_, over) : ''; };
 H.repairCart = S_ => { ensureCaravan(S_).cart.cond = 'intact'; };
 H.cartDamaged = S_ => ensureCaravan(S_).cart.cond === 'damaged';
 H.covered = S_ => !!(CV().carts[ensureCaravan(S_).cart.kind] || {}).covered;
@@ -1659,6 +1660,7 @@ function goalProgress(m) {
   if (g.type === 'days') return [p.days || 0, g.n];
   if (g.type === 'recipes') return [Object.keys(ensureCraft(S).recipes).length, g.n];
   if (g.type === 'visit') return [S.place === g.place && (!g.needs || S.flags[g.needs]) ? 1 : 0, 1];
+  if (g.type === 'site') return [(p.sites || {})[g.site] ? 1 : 0, 1];   // a good search there, with them in the party
   if (g.type === 'rep') return [(S.rep[g.faction] || 0) >= g.n && S.place === g.place ? 1 : 0, 1];
   return [0, 1];
 }
@@ -1769,9 +1771,9 @@ function sendParty(id, ids) {
   return true;
 }
 const FIND = {
-  grey_tern: party => { H.give(S, 'tern_logbook'); const r = party.find(m => m.id === 'rurik'); if (r) { r.mood = CV().mood.max; return ui('find_grey_tern_rurik'); } return ui('find_grey_tern'); },
+  skerry_point: party => { H.give(S, 'wreckers_ledger'); S.flags.wreckers = true; return party.some(m => m.id === 'rurik') ? ui('find_skerry_point_rurik') : ui('find_skerry_point'); },
   seventh_shaft: () => { H.give(S, 'blue_shard'); S.flags.shaft_clue = true; return ui('find_seventh_shaft'); },
-  ice_barrows: party => { learnRecipe(S, 'rune_of_light'); const a = party.find(m => m.id === 'aslak'); if (a) { a.mood = Math.min(CV().mood.max, a.mood + 3); return ui('find_ice_barrows_aslak'); } return ui('find_ice_barrows'); },
+  ice_barrows: party => { learnRecipe(S, 'rune_of_light'); if (party.some(m => m.id === 'aslak')) { S.rep.rimeborn = (S.rep.rimeborn || 0) + 1; return ui('find_ice_barrows_aslak'); } return ui('find_ice_barrows'); },
   salt_shoals: () => { S.gold += 30; giveMat(S, 'spices', 2); return ui('find_salt_shoals'); }
 };
 // Parties that are back report now, as notes on the story screen.
@@ -1794,6 +1796,7 @@ function returnParties() {
       st.n += 1; if (st.n >= X.finds) st.until = today(S) + X.regrow;
       if (!st.unique) { st.unique = true; extra = FIND[site.unique] ? FIND[site.unique](party) : ''; }
     }
+    if (res !== 'failed') party.forEach(m => { m.prog.sites = m.prog.sites || {}; m.prog.sites[id] = 1; });
     party.forEach(m => { delete m.away; m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + (res === 'failed' ? X.mood.failed : X.mood.back))); m.prog.searches = (m.prog.searches || 0) + 1; });
     S.stats = S.stats || {}; S.stats.searches = (S.stats.searches || 0) + 1;
     addXp(S, res === 'failed' ? 1 : 2);

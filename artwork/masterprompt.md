@@ -43,6 +43,7 @@ Use cold blue, slate grey, pale lavender and luminous snow white. Group warm acc
 - **item, mat · 1:1** — Isolate one object or inseparable group. Fill about 80% of the square along its longest axis. Show material and wear with few marks. Keep openings clear and the silhouette legible at 64 px. No tile, scenery or drop shadow.
 - **card · 3:4** — Paint a single upright playing card. The painted card body is opaque. Keep the complete outer contour and a clear margin. Ornament belongs inside the card only. No ranks, lettering or interface.
 - **cart · 4:3** — Show the entire vehicle in side view, front towards image left, on a consistent baseline. Include the harness and draft animals when specified. Keep their legs and the wheels or runners visible. No driver or scenery.
+- **place · 1:1** — A tiny bird's-eye vignette of one place for a map pin, seen from high above. Keep its one landmark inside the central circle, legible at 64 px. Soft, roughly round edges that fade into alpha. No frame, backing disc, pin or text.
 - **map · 3:4** — A single hand-painted, unlabelled map viewed from above. Keep the full geography visible with clear space between landmarks. Fade the outer sea into alpha. No parchment, compass lettering, legend, route labels or interface.
 
 ## Output

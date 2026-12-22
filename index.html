@@ -189,6 +189,22 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .mdot{border-radius:50%;box-sizing:border-box}
 .mlabel{font-family:var(--fell);font-size:16px;white-space:nowrap;padding:2px 8px;border-radius:4px;color:#F3EBDA;background:rgba(12,17,23,0.78)}
 .mapsheet{position:absolute;left:0;right:0;bottom:82px;z-index:3}
+/* map drawn by code (js/mapart.js): names and pins keep their size while you zoom; more shows as you zoom in */
+.mterrain{position:absolute;left:0;top:0;width:390px;height:520px;background:#142029}
+.mterrain canvas,.mterrain svg{position:absolute;left:0;top:0;width:390px;height:520px;display:block}
+.mpin{transform:scale(var(--inv,1))}
+.mvig{position:absolute;left:50%;bottom:36px;width:64px;height:64px;margin-left:-32px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #0E131A,0 0 0 3px #C99A4A,0 6px 16px rgba(0,0,0,0.55);opacity:0;transform:scale(0.5);transform-origin:50% 100%;transition:opacity 0.25s,transform 0.25s;pointer-events:none}
+.mapwrap.z-roads .mvig{opacity:1;transform:scale(1)}
+.mday{position:absolute;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;white-space:nowrap;font-family:var(--sc);font-weight:800;font-size:11px;letter-spacing:0.03em;color:#E7ECEF;background:rgba(12,17,23,0.88);border:1px solid #5B6E7C;transform:translate(-50%,-50%) scale(var(--inv,1));opacity:0;transition:opacity 0.25s;pointer-events:none;z-index:1}
+.mday.on{color:#1B1208;background:#E0A040;border-color:#E0A040}
+.mapwrap.z-roads .mday{opacity:1}
+.mdetail,.mnear{opacity:0;transition:opacity 0.3s}
+.mapwrap.z-detail .mdetail{opacity:1}
+.mapwrap.z-roads .mnear{opacity:1}
+.mzoom{position:absolute;left:14px;top:16px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3}
+.mzoom button{width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(12,17,23,0.8);border:1px solid #3A4856}
+.mzlvl{font-family:var(--sc);font-weight:800;font-size:10px;letter-spacing:0.06em;color:#F2C46E;padding:2px 6px;border-radius:6px;background:rgba(12,17,23,0.8)}
+@media (prefers-reduced-motion:reduce){.mvig,.mday,.mdetail,.mnear{transition:none}}
 /* caravan (C1) */
 .cvstat{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;background:#18212A;border:1px solid #2A3440}
 .cvcard{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:#18212A;border:1px solid #2A3440}
@@ -247,6 +263,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 <script src="data/chapter1-journal.js"></script>
 <script src="data/intro-en.js"></script>
 <script src="data/world.js"></script>
+<script src="data/mapterrain.js"></script>
 <script src="data/chapter2.js"></script>
 <script src="data/trade.js"></script>
 <script src="data/crafting.js"></script>
@@ -254,6 +271,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 <script src="data/expeditions.js"></script>
 <script src="data/shops.js"></script>
 <script src="js/icons.js"></script>
+<script src="js/mapart.js"></script>
 <script src="js/engine.js"></script>
 <script>/* the game as an app: works offline after the first visit */ try { if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}</script>
 </body></html>

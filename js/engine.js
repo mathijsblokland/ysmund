@@ -1304,15 +1304,18 @@ function mapView() {
   const ids = Object.keys(P).filter(id => S.known[id] || P[id].rumour && P[id].rumour(S));
   if (!SEL || !SEL.startsWith('place:')) SEL = 'place:' + S.place;
   const selId = SEL.slice(6), sp = P[selId];
+  const days = [];
   const lines = knownRoutes().map(r => { const a = P[r.a], b = P[r.b], on = r.a === S.place || r.b === S.place;
     const mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.12, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.12;
+    days.push(`<span class="mday ${on ? 'on' : ''}" style="left:${Math.round(0.25 * a.x + 0.5 * mx + 0.25 * b.x)}px;top:${Math.round(0.25 * a.y + 0.5 * my + 0.25 * b.y)}px">${icoIn(r.sea ? 'compass' : 'clock', 11, on ? '#1B1208' : '#C9D6DE')}${r.days === 1 ? ui('oneDayW') : ui('daysN', { n: r.days })}</span>`);
     return `<path d="M${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" stroke="${on ? '#E0A040' : '#C9D6DE'}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${on ? 3 : 2}" stroke-dasharray="1 8" stroke-linecap="round" fill="none"></path>`; }).join('');
   // Crew on a search party come back to the place they left from, and wait for you there.
   ensureCaravan(S);
   const out = S.crew.filter(m => m.away), partyHome = {};
   out.forEach(m => { partyHome[m.away.from] = true; });
   const pins = ids.map(id => { const p = P[id], sel = id === selId, here = id === S.place, known = !!S.known[id], left = p.x > 250;
-    return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="left:${left ? p.x - 160 + 22 : p.x - 22}px;top:${p.y - 22}px;flex-direction:${left ? 'row-reverse' : 'row'}"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}">${partyHome[id] ? `<span class="mparty" title="${esc(ui('partyPin'))}">${ico('party', 12, '#EAF6F5', 2)}</span>` : ''}<span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? ' ★' : ''}</span></button>`; }).join('');
+    const vig = known ? `<span class="mvig">${slot('place_' + id, 'position:absolute;inset:0;border-radius:50%;padding:4px;font-size:8.5px;line-height:1.15', p.name)}</span>` : '';
+    return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="left:${left ? p.x - 160 + 22 : p.x - 22}px;top:${p.y - 22}px;flex-direction:${left ? 'row-reverse' : 'row'};transform-origin:${left ? 138 : 22}px 22px"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}">${vig}${partyHome[id] ? `<span class="mparty" title="${esc(ui('partyPin'))}">${ico('party', 12, '#EAF6F5', 2)}</span>` : ''}<span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? ' ★' : ''}</span></button>`; }).join('');
   const route = selId !== S.place && S.known[selId] ? findRoute(S.place, selId) : null;
   const travelTxt = selId === S.place ? ui('youAreHere') : route ? (route.days === 1 ? ui('oneDayW') : ui('daysN', { n: route.days })) : ui('unknownW');
   const dangerTxt = selId === S.place ? '—' : route ? ui('danger_' + DANGER[route.danger]) : '?';
@@ -1323,11 +1326,12 @@ function mapView() {
   const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('party', 15, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
   const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
   $('#app').innerHTML = screen(`${hud('solid')}<div class="mapwrap">
-      <div class="mlayer" id="mlayer">${slot('map_rimewild', 'position:absolute;inset:0;background:#22303C;justify-content:flex-start;padding:24px 0 0 18px', ui('mapPh'))}
-        <svg width="390" height="520" viewBox="0 0 390 520" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true">${lines}</svg>
-        <div class="mpins">${pins}</div></div>
+      <div class="mlayer" id="mlayer"><div id="mterrain" class="mterrain"></div>${window.MAP_ART ? MAP_ART.overlay(S.known) : ''}
+        <svg width="390" height="520" viewBox="0 0 390 520" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true">${lines.replace(/stroke-width="(\d)"/g, 'stroke-width="$1" vector-effect="non-scaling-stroke"')}</svg>
+        <div class="mpins">${days.join('')}${pins}</div></div>
       <div style="position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(8,11,15,0.75);pointer-events:none"></div>
-      <button id="mcompass" class="mcompass ${COMPASS_ON ? 'on' : ''}" aria-label="${ui(COMPASS_ON ? 'compassOn' : 'compassOff')}" title="${ui(COMPASS_ON ? 'compassOn' : 'compassOff')}"><span id="mrose" class="mrose" style="transform:rotate(${HEADING == null ? 0 : -HEADING}deg)">${ico('compass', 28, '#C99A4A')}<span class="mnorth">N</span></span></button></div>
+      <button id="mcompass" class="mcompass ${COMPASS_ON ? 'on' : ''}" aria-label="${ui(COMPASS_ON ? 'compassOn' : 'compassOff')}" title="${ui(COMPASS_ON ? 'compassOn' : 'compassOff')}"><span id="mrose" class="mrose" style="transform:rotate(${HEADING == null ? 0 : -HEADING}deg)">${ico('compass', 28, '#C99A4A')}<span class="mnorth">N</span></span></button>
+      <div class="mzoom"><button id="mzin" aria-label="${ui('zoomIn')}">${ico('plus', 20, '#F3EBDA')}</button><span id="mzlvl" class="mzlvl" aria-hidden="true"></span><button id="mzout" aria-label="${ui('zoomOut')}">${ico('minus', 20, '#F3EBDA')}</button></div></div>
     <section class="mapsheet"><div style="filter:drop-shadow(0 -10px 18px rgba(0,0,0,0.5))">${TORN}</div>
       <div style="position:relative;background:#EFE6D2;color:#2B2118;padding:4px 20px 16px;box-shadow:inset 0 0 50px rgba(150,110,50,0.25);display:flex;flex-direction:column;gap:9px">${grain()}
         <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
@@ -1335,14 +1339,18 @@ function mapView() {
         ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
         <div style="position:relative">${cta}</div></div></section>${nav()}`);
   const g = $('#mapgo'); if (g) g.onclick = () => { if (selId === S.place) { VIEW = 'story'; SEL = null; go(sp.hub); } else travel(selId); };
+  if (window.MAP_ART) MAP_ART.mount($('#mterrain'));
   bindSel(mapView); bindChrome(); bindMapGestures(selId);
   const cmp = $('#mcompass'); if (cmp) cmp.onclick = () => startCompass();
 }
 
 // ---------- map: move with your fingers, live compass ----------
-// The map is a 390 × 520 sheet you can drag and pinch (1× to 2.5×). Double-tap to put it back.
+// The map is a 390 × 520 sheet you can drag and pinch (1× to 3.5×, see data/mapterrain.js). Double-tap to put it back.
+// Names and pins keep their size while you zoom. From 'roads' the town pictures and travel days show, from 'detail' the drawings on the land.
 // The part under the place card counts as hidden, so you can always pull a place into view.
 let MAPT = { x: 0, y: 0, s: 1 }, MAP_DRAGGED = false;
+const ZM = () => (window.MAPART || {}).zoom || { min: 1, max: 2.5, roads: 1.5, detail: 2.2 };
+const mapLevel = () => MAPT.s >= ZM().detail ? 'detail' : MAPT.s >= ZM().roads ? 'roads' : 'world';
 function mapBox() {
   const wrap = $('.mapwrap'), sheet = $('.mapsheet'), r = wrap.getBoundingClientRect();
   const top = sheet ? sheet.getBoundingClientRect().top - r.top + 14 : r.height;
@@ -1356,7 +1364,11 @@ function clampMap(b) {
 }
 function bindMapGestures(selId) {
   const wrap = $('.mapwrap'), layer = $('#mlayer'); if (!wrap || !layer) return;
-  const apply = () => { clampMap(mapBox()); layer.style.transform = `translate(${MAPT.x}px,${MAPT.y}px) scale(${MAPT.s})`; };
+  const apply = () => { clampMap(mapBox()); layer.style.transform = `translate(${MAPT.x}px,${MAPT.y}px) scale(${MAPT.s})`; layer.style.setProperty('--inv', String(1 / MAPT.s));
+    const lv = mapLevel(); wrap.classList.toggle('z-roads', lv !== 'world'); wrap.classList.toggle('z-detail', lv === 'detail');
+    const zl = $('#mzlvl'); if (zl) zl.textContent = ui('zoom_' + lv);
+    const zs = $('.mzoom'); if (zs) zs.style.top = Math.max(16, mapBox().vis - 170) + 'px'; };   // just above the place card, over the sea
+  const zbtn = (id, f) => { const b = $(id); if (b) b.onclick = e => { e.stopPropagation(); const bx = mapBox(); start = { c: { x: bx.r.left + bx.w / 2, y: bx.r.top + bx.vis / 2 }, t: Object.assign({}, MAPT) }; zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * f)), start.c.x, start.c.y, start.c); apply(); }; };
   // Bring the chosen place into view when it is under the place card or off the edge.
   const p = W().places[selId], b = mapBox();
   if (p && b.w) {
@@ -1373,12 +1385,13 @@ function bindMapGestures(selId) {
     const cx = (ox - start.t.x) / start.t.s, cy = (oy - start.t.y) / start.t.s;
     MAPT.s = s; MAPT.x = fx - bx.r.left - bx.base - cx * s; MAPT.y = fy - bx.r.top - cy * s;
   };
-  wrap.onpointerdown = e => { if (e.target.closest('#mcompass')) return; MAP_DRAGGED = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; begin(); };
+  zbtn('#mzin', 1.5); zbtn('#mzout', 1 / 1.5);
+  wrap.onpointerdown = e => { if (e.target.closest('#mcompass, .mzoom')) return; MAP_DRAGGED = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; begin(); };
   wrap.onpointermove = e => {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const now = centre();
-    const s = pts.size > 1 && start.c.d ? Math.max(1, Math.min(2.5, start.t.s * now.d / start.c.d)) : start.t.s;
+    const s = pts.size > 1 && start.c.d ? Math.max(ZM().min, Math.min(ZM().max, start.t.s * now.d / start.c.d)) : start.t.s;
     zoomTo(s, now.x, now.y, start.c);
     moved = Math.max(moved, Math.hypot(now.x - start.c.x, now.y - start.c.y));
     if (moved > 6 && !wrap.hasPointerCapture(e.pointerId)) try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1388,8 +1401,8 @@ function bindMapGestures(selId) {
   wrap.onpointerup = up; wrap.onpointercancel = up;
   wrap.addEventListener('click', e => { if (MAP_DRAGGED) { MAP_DRAGGED = false; e.stopPropagation(); e.preventDefault(); } }, true);
   wrap.addEventListener('wheel', e => { e.preventDefault(); start = { c: { x: e.clientX, y: e.clientY }, t: Object.assign({}, MAPT) };
-    zoomTo(Math.max(1, Math.min(2.5, MAPT.s * Math.exp(-e.deltaY * 0.002))), e.clientX, e.clientY, start.c); apply(); }, { passive: false });
-  wrap.ondblclick = e => { if (e.target.closest('#mcompass')) return; MAPT = { x: 0, y: 0, s: 1 }; apply(); };
+    zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * Math.exp(-e.deltaY * 0.002))), e.clientX, e.clientY, start.c); apply(); }, { passive: false });
+  wrap.ondblclick = e => { if (e.target.closest('#mcompass, .mzoom')) return; MAPT = { x: 0, y: 0, s: 1 }; apply(); };
 }
 // The compass turns with your phone. iPhone asks for permission once, after a tap.
 let HEADING = null, COMPASS_ON = false;

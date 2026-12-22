@@ -1,6 +1,12 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'map-2', date: '2026-12-22', title: 'A new map',
+    items: [
+      'The map of the Rimewild is drawn fresh and stays sharp however far you zoom in.',
+      'Zoom in to see the roads with their travel days and a picture of each town. Zoom in further for forests, peaks and waves.',
+      'Land you have not found yet lies under fog.'
+    ] },
   { v: 'demo-1', date: '2026-12-22', title: 'After the demo',
     items: [
       'The start of a new chapter stands first, in its own colour. The map shows New until you open it.',

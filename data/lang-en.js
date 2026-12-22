@@ -339,7 +339,7 @@ window.LANG.en = {
   enemies: {
     frost_wolf: 'Frost Wolf', quay_thug: 'The Doorman', mira_crew: "Mira's Crew", rimeborn_spear: 'Rimeborn Spear',
     jorik: 'Jorik Flint, knife drawn', road_reaver: 'Road Reaver', drowned_thug: 'Tunnel Smuggler', hollowed: 'Hollowed', pale_silence: 'The Pale Silence',
-    ice_bear: 'Great White Bear', deepcrawler: 'Deepcrawler'
+    ice_bear: 'Great White Bear', deepcrawler: 'Deepcrawler', hollow_miner: 'Hollowed Miner'
   },
   mats: {
     cod: ['Cod', 'Fresh from the harbour. It will not stay fresh long.'], kelp: ['Kelp', 'Dark, salty seaweed. Good for ash, broth and not much else.'],

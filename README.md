@@ -16,6 +16,8 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/crafting.js`: gathering, cooking and crafting: materials, where you find them, stations, recipes and how you learn them.
 - `data/caravan.js`: carts, crew roles, wages and moods, named crew with their life mottos, and people for hire at the inns.
 - `data/expeditions.js`: search parties: the sites your crew can search, how hard they are, what they find and how long a site needs to grow back.
+- `data/chapter2.js`: chapter 2, The Hollow Below: the scenes under Greyhold, its fights, its quest and its endings.
+- `manifest.webmanifest`, `sw.js`, `icons/`: the game as an app on your phone. Open the game in Safari or Chrome and choose "Add to Home Screen".
 - `data/images.js`: real images go here. Until an image is added, the game shows its description in a placeholder.
 
 ## Illustrations

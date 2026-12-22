@@ -1627,6 +1627,8 @@ function joinCrew(m) {
 function leaveCrew(id) { S.crew = S.crew.filter(m => m.id !== id); }
 H.roleName = r => roleName(r);
 H.joinNamed = (S_, id) => joinCrew(Object.assign({ id, named: true }, CV().named[id]));
+// Someone who left (unhappy or sent away) can be won back; not someone who said goodbye, or fell.
+H.canRejoin = (S_, id) => !['farewell', 'fell'].includes((S_.flags.parted || {})[id]);
 H.inCrew = (S_, id) => !!(ensureCaravan(S_).crew || []).find(m => m.id === id);
 H.crewWith = (S_, role) => crewWith(S_, role);
 H.crewName = (S_, role) => (crewWith(S_, role) || {}).name || '';

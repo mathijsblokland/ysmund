@@ -218,7 +218,8 @@ window.RULES = {
     hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
     pale_silence:{ type: 'silence', hp: 14, dmg: 3, dc: 3, boss: true, hit: 'frostbitten' },
     ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
-    deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' }
+    deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' },
+    hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' }
   },
 
   conditions: {

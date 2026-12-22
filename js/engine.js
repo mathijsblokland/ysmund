@@ -39,6 +39,10 @@ function keepScrollOnRedraw(app) {
 }
 function fixup(s) {
   if (s.abilityPts == null) s.abilityPts = s.skillPts || 0;
+  // Players who already travelled know the map: no 'New' mark for them.
+  // Saves already in the open world get the end page of chapter 1 for the journal (as far as it is known).
+  if (s.world && !s.chapters && s.flags && s.flags.outcome) s.chapters = [{ n: 1, title: (window.CHAPTERS[1] || {}).title || 'The Dark Beacon', outcome: s.flags.outcome, stars: { 'The True Light': 4, 'Light Without Answers': 3, 'A Bitter Flame': 2 }[s.flags.outcome] || 2, level: s.level, day: s.day || 1, tests: (s.stats || {}).tests || 0, passed: (s.stats || {}).passed || 0, clues: ((window.CHAPTERS[1] || {}).clues || []).filter(k => s.flags[k]).length, quests: 0, rep: Object.assign({}, s.rep) }];
+  if (s.flags && Object.keys(s.visited || {}).length > 1) s.flags.map_seen = true;
   // Skills that cure something do so once, when learned. Saves from before a cure existed get it now, once.
   s.cured = s.cured || [];
   // Saves from before choices were remembered by text: move 'scene#3' to 'scene#<text of choice 3>'.
@@ -57,10 +61,30 @@ function wipe(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} }
 
 // ---------- derived stats ----------
 function perkFx(S) { return S.perks.map(p => (R.perks[p] || {}).fx || {}); }
+// The names of the skills that give a passive, to show what gave you the edge.
+function passiveFrom(S, k) { return S.perks.filter(p => (((R.perks[p] || {}).fx || {}).passive || {})[k] != null).map(pname); }
+// Remember in this fight which of your edges did something (shown in the battle report).
+function edge(name) { if (S.fight) { S.fight.perks = S.fight.perks || {}; S.fight.perks[name] = 1; } }
 function passive(S, k) {
   let v = 0, any = false;
   perkFx(S).forEach(fx => { if (fx.passive && fx.passive[k] != null) { any = true; v = typeof fx.passive[k] === 'number' ? v + fx.passive[k] : true; } });
   return any ? v : 0;
+}
+const nowDayOf = S_ => S_.time ? S_.time.day : (S_.day || 1);
+// Frostbite and poison get worse every day you do not rest or take a remedy (rules: condTicks). Health never
+// drops below 1 this way: you can barely stand, but it is the cold that decides, not a dice roll.
+function condTicks() {
+  const T_ = R.condTicks, day = nowDayOf(S), out = []; S.condFrom = S.condFrom || {}; S.condSeen = S.condSeen || {};
+  for (const c in S.conditions) {
+    if (!T_[c]) continue;
+    if (S.condFrom[c] == null) S.condFrom[c] = day;
+    const last = S.condSeen[c] != null ? S.condSeen[c] : S.condFrom[c]; if (day <= last) continue;
+    let lost = 0; for (let d = last + 1; d <= day; d++) { const k = d - S.condFrom[c]; lost += T_[c][Math.min(k, T_[c].length) - 1]; }
+    S.condSeen[c] = day; const before = S.hp; S.hp = Math.max(1, S.hp - lost);
+    out.push(`<p>${esc(ui('condWorse_' + c, { n: before - S.hp, d: day - S.condFrom[c] }))}</p>`);
+  }
+  for (const c in S.condSeen) if (!S.conditions[c]) { delete S.condSeen[c]; delete S.condFrom[c]; }
+  return out.length ? out.join('') + `<p><i>${esc(ui('condCure'))}</i></p>` : '';
 }
 function maxhp(S) { let m = S.baseHp; perkFx(S).forEach(fx => { if (fx.maxhp) m += fx.maxhp; }); for (const c in S.conditions) m += (R.conditions[c] || {}).maxhp || 0; return Math.max(1, m); }
 function skill(S, k, inFight) {
@@ -157,7 +181,7 @@ const H = window.H = {
   give(S, item, n = 1) { S.items[item] = (S.items[item] || 0) + n; },
   take(S, item, n = 1) { S.items[item] = Math.max(0, (S.items[item] || 0) - n); if (!S.items[item]) delete S.items[item]; },
   addCard, addXp,
-  addCondition(S, c) { if (immuneTo(S, c)) return; S.conditions[c] = true; reconcile(S); },
+  addCondition(S, c) { if (immuneTo(S, c)) return; if (!S.conditions[c]) { S.condFrom = S.condFrom || {}; S.condFrom[c] = nowDayOf(S); } S.conditions[c] = true; reconcile(S); },
   removeCondition(S, c) { delete S.conditions[c]; },
   rest(S) { ['wounded', 'exhausted', 'frostbitten', 'poisoned'].forEach(c => delete S.conditions[c]); S.hp = maxhp(S); }
 };
@@ -237,8 +261,9 @@ function visibleChoices(sc) {
     const way = { t: back[d] || ui('returnTo', { t: title }), go: d, _back: true };
     if (leave > -1) out.splice(leave, 0, way); else out.push(way);
   });
+  // The start of a new chapter comes first, in its own colour: that is where the story goes on.
   // Craft, trade and travel open other screens: always at the bottom, in that order.
-  const rank = c => ({ '@craft': 1, '@market': 2, '@map': 3 })[c.badge || c.go] || 0;
+  const rank = c => ({ '@chapter': -1, '@craft': 1, '@market': 2, '@map': 3 })[c.badge || c.go] || 0;
   out.sort((a, b) => rank(a) - rank(b));
   return out;
 }
@@ -284,17 +309,27 @@ function choose(i) {
   S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
   if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
   if (c.time && S.world) passTime(S, c.time);
-  if (c.check) { const bonus = choiceBonus(c); PRACTICE = !!(c.repeat || c.cooldown); showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; resolve(ok ? c.ok : c.fail, before); }); }
+  if (c.check) { const bonus = choiceBonus(c); PRACTICE = !!(c.repeat || c.cooldown); showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; if (ok && /^wv_/.test(S.scene)) { S.stats = S.stats || {}; S.stats.eventsWon = (S.stats.eventsWon || 0) + 1; } resolve(ok ? c.ok : c.fail, before); }); }
   else { S.lastCheck = null; resolve(c, before); }
 }
 function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
+// An empty deck is shuffled again from the chapter's own list (chapter.decks), so the road never goes quiet.
+// The event you saw last comes back last, and a deck of one event skips a turn.
 function drawEvent(deck, after) {
-  const d = (S.decks || {})[deck]; if (!d || !d.length) return null;
+  S.decks = S.decks || {};
+  const base = (chapter().decks || {})[deck];
+  if ((!S.decks[deck] || !S.decks[deck].length) && base && base.length) {
+    const last = (S.lastEv || {})[deck];
+    S.decks[deck] = [...(base.length > 1 && base.includes(last) ? [last] : []), ...shuffle(base.filter(id => id !== last))];
+    if (!S.decks[deck].length) { S.lastEv[deck] = null; return null; }  // a deck of one: not twice in a row
+  }
+  const d = S.decks[deck]; if (!d || !d.length) return null;
   const sc = chapter().scenes;
   for (let i = d.length - 1; i >= 0; i--) {
     const id = d[i], ev = sc[id];
     if (!ev || (ev.req && !ev.req(S))) continue;
-    d.splice(i, 1); S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; return id;
+    d.splice(i, 1); for (const m in S.mem || {}) if (m.startsWith(id + '#')) delete S.mem[m];   // a new meeting: every choice is open again
+    S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
   }
   return null;
 }
@@ -323,12 +358,25 @@ function resolve(o, before) {
 // ---------- fights ----------
 function startFight(key) {
   const enc = chapter().encounters[key];
-  S.fight = { key, enemies: enc.enemies.map((id, i) => ({ id, n: i, hp: R.enemies[id].hp, max: R.enemies[id].hp, stun: false })), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false };
-  if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= r.dmg; S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
+  const lv = threat(key);
+  S.fight = { key, lv, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)));
+      return { id, n: i, hp, max: hp, dmg: E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false }; }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false, hp0: S.hp, perks: {} };
+  if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= Math.min(r.dmg, Math.floor(b.max * R.scale.allyCap)); /* allies weaken a boss, never most of it */ S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
+  if (lv > 1) S.fight.log.unshift({ r: 1, t: ui('foesLevel', { n: lv }), k: 'bad' });
   const g = window.CARAVAN && S.crew && crewWith(S, 'guard'); if (g) { const b = S.fight.enemies[0]; b.hp -= g.lv; S.fight.log.unshift({ r: 1, t: ui('guardStrikes', { n: g.name, d: g.lv }), k: 'good' }); }
   S.inter = null; save(); levelGate(render);
 }
 const living = () => S.fight.enemies.filter(e => e.hp > 0);
+// How strong the enemies of a fight are: the place you are in (data/rules.js, scale.places; chapter 1 is 1,
+// chapter 2 under Greyhold is 4), or your own strength when that is higher: your level, and half of what
+// your weapon and armour add.
+function threat(key) {
+  const T_ = R.scale, area = /^c2_/.test(key) ? T_.chapter2 : S.world ? (T_.places[S.place] || 1) : 1;
+  let gear = 0; for (const slot in S.gear || {}) { const it = R.items[S.gear[slot]] || {}; gear += (it.weaponDmg || 0) + (it.armour || 0); }
+  return Math.max(area, S.level + Math.floor(Math.max(0, gear - T_.startGear) / 2));
+}
+const eDmg = e => e.dmg != null ? e.dmg : R.enemies[e.id].dmg;
+const eDc = e => e.dc != null ? e.dc : R.enemies[e.id].dc;
 function isBoss() { return !!chapter().encounters[S.fight.key].boss; }
 function fightActions() {
   const F = S.fight, acts = [];
@@ -367,36 +415,43 @@ function actionSub(a) {
   return s;
 }
 function actionDc(a) {
-  const t = living()[0]; const base = t ? R.enemies[t.id].dc : 3;
-  if (a.id === 'intimidate') return Math.max(...living().map(e => R.enemies[e.id].dc)) + 2;
-  if (a.id === 'flee') return Math.max(...living().map(e => R.enemies[e.id].dc)) - 1;
+  const t = living()[0]; const base = t ? eDc(t) : 3;
+  if (a.id === 'intimidate') return Math.max(...living().map(eDc)) + 2;
+  if (a.id === 'flee') return Math.max(...living().map(eDc)) - 1;
   if (a.guard || a.inspire || a.heal) return a.dc != null && a.dc > 0 ? a.dc : 2;
   return base;
 }
 function log(t, k) { S.fight.log.unshift({ r: S.fight.round, t, k: k || '' }); }
 function damage(e, d) {
   e.hp -= d; log(ui('youHit', { e: ename(e.id), n: d }), 'good');
-  if (e.hp <= 0) { log(ui('defeated', { e: ename(e.id) }), 'good'); const ph = passive(S, 'healOnKill'); if (ph) { S.hp = Math.min(maxhp(S), S.hp + ph); log(ui('healed', { n: ph }), 'good'); } }
+  if (e.hp <= 0) { log(ui('defeated', { e: ename(e.id) }), 'good'); const ph = passive(S, 'healOnKill'); if (ph) { S.hp = Math.min(maxhp(S), S.hp + ph); log(ui('healed', { n: ph }), 'good'); passiveFrom(S, 'healOnKill').forEach(edge); } }
+  bossPhase(e);
+}
+// A boss with a second phase (rules: phase) gathers itself once, at a part of its health: it heals and hits harder.
+function bossPhase(e) {
+  const P = R.enemies[e.id].phase; if (!P || e.phased || e.hp <= 0 || e.hp > e.max * P.at) return;
+  e.phased = true; e.hp += P.heal; e.dmg = eDmg(e) + P.dmg; log(ui('phase_' + e.id), 'bad');
 }
 function enemiesHit() {
   const F = S.fight; const live = living();
   const active = live.filter(e => { if (e.stun) { e.stun = false; log(ui('stunned', { e: ename(e.id) })); return false; } return true; });
   if (!active.length) return;
-  const top = active.reduce((a, b) => R.enemies[a.id].dmg >= R.enemies[b.id].dmg ? a : b);
-  let d = R.enemies[top.id].dmg + (active.length - 1);
-  let red = passive(S, 'dmgReduce') || 0; for (const slot in S.gear) red += (R.items[S.gear[slot]] || {}).armour || 0;
-  if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) red += 1;
+  const top = active.reduce((a, b) => eDmg(a) >= eDmg(b) ? a : b);
+  let d = eDmg(top) + (active.length - 1);
+  let red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
+  for (const slot in S.gear) { const ar = (R.items[S.gear[slot]] || {}).armour || 0; if (ar) { red += ar; edge(iname(S.gear[slot])); } }
+  if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) { red += 1; passiveFrom(S, 'stubborn').forEach(edge); }
   d = Math.max(1, d - red);
   if (F.guard) { d = Math.max(1, Math.floor(d / 2)); F.guard = false; }
   S.hp -= d; log(ui('hitsYou', { e: ename(top.id), n: d }), 'bad');
   const hit = R.enemies[top.id].hit; if (hit) H.addCondition(S, hit);
-  const rip = passive(S, 'riposte'); if (rip && living()[0]) damage(living()[0], rip);
+  const rip = passive(S, 'riposte'); if (rip && living()[0]) { passiveFrom(S, 'riposte').forEach(edge); damage(living()[0], rip); }
 }
 function fightAct(i) {
   const a = fightActions()[i]; if (!a) return; const F = S.fight;
   const end = () => {
     if (S.conditions.poisoned) { S.hp -= 1; }
-    if (S.hp <= 0 && passive(S, 'lastStand') && !F.lastStand) { F.lastStand = true; S.hp = 1; log(ui('lastStand'), 'bad'); }
+    if (S.hp <= 0 && passive(S, 'lastStand') && !F.lastStand) { F.lastStand = true; S.hp = 1; log(ui('lastStand'), 'bad'); passiveFrom(S, 'lastStand').forEach(edge); }
     F.round++; clamp(); save();
     if (S.hp <= 0) return lose();
     if (!living().length) return win();
@@ -429,7 +484,7 @@ function fightAct(i) {
       if (!t) return;
       if (a.execute) { damage(t, t.hp <= a.execute ? t.hp : 2); return; }
       let d = (a.dmg || 0) + extra;
-      if (a.weapon) d += ((R.items[S.gear.main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0);
+      if (a.weapon) { d += ((R.items[S.gear.main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0); if (passive(S, 'weaponDmg')) passiveFrom(S, 'weaponDmg').forEach(edge); }
       if (a.fire && R.enemies[t.id].type === 'silence') d += 2;
       if (a.weapon && R.enemies[t.id].type === 'silence') d += (R.items[S.gear.main] || {}).silenceDmg || 0;
       if (d > 0) damage(t, d);
@@ -439,7 +494,30 @@ function fightAct(i) {
     end();
   });
 }
-function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; S.fight = null; save(); levelGate(() => go(val(enc.win, S))); }
+function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; if (enc.boss) S.stats.bosses = (S.stats.bosses || 0) + 1;
+  // A battle report before the story goes on: who fell, what it cost, what you earned.
+  const F = S.fight, dest = val(enc.win, S);
+  S.report = { foes: F.enemies.map(e => e.id), rounds: F.round, lost: Math.max(0, (F.hp0 != null ? F.hp0 : S.hp) - S.hp), xp: 3, boss: !!enc.boss,
+    perks: Object.keys(F.perks || {}), crew: (S.crew || []).filter(m => !m.away).map(m => m.name), dest };
+  S.fight = null; save(); renderReport(); }
+// ---------- battle report ----------
+// Shown after every won fight, in the style of the chapter's end page but smaller: then the story goes on.
+function renderReport() {
+  SCREEN = 'report';
+  const r = S.report, hub = chapter().hub && chapter().hub(S), place = S.world && W().places[S.place];
+  const into = place && r.dest === place.hub ? ui('reportTown', { p: place.name }) : /^wv_|^w_travel/.test(S.scene || '') ? ui('reportRoad') : ui('reportOn');
+  const counts = {}; r.foes.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+  const tile = (v, l) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:10px;background:rgba(214,196,158,0.45)"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#2B2118">${v}</span><span class="lab" style="font-size:10px;color:#8A5A1A">${l}</span></div>`;
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui(r.boss ? 'reportBoss' : 'reportW')}</span><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('victory')}</h1>${divider(150, '#C99A4A')}</div>
+    ${parchment(`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${tile('+' + r.xp, ui('xpW'))}${tile(r.rounds, ui('roundsW'))}${tile(r.lost ? '−' + r.lost : '0', ui('healthW'))}</div>
+      <span class="lab" style="color:#8A5A1A">${ui('defeatedW')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(counts).map(id => chip(`${counts[id] > 1 ? counts[id] + ' × ' : ''}${ename(id)}`, 'good', 'sword')).join('')}</div>
+      ${r.perks.length ? `<span class="lab" style="color:#8A5A1A">${ui('edgesW')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${r.perks.map(p => chip(p, 'reward', 'star')).join('')}</div>` : ''}
+      ${r.crew.length ? `<span class="lab" style="color:#8A5A1A">${ui('foughtW')}</span><span style="font-size:14.5px;line-height:1.4">${esc(r.crew.join(', '))}</span>` : ''}`, 'padding:14px 16px')}
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${goldBtn(into, 'repgo', place && r.dest === place.hub ? 'map' : 'arrow')}</div></main>${nav()}`);
+  $('#repgo').onclick = () => { const d = S.report.dest; S.report = null; save(); levelGate(() => go(d)); };
+  bindChrome();
+}
 function lose() { const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
 function flee() { S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
 
@@ -463,8 +541,15 @@ const PLAIN_COLOUR = '#2B2118';   // ink: a choice without a test
 const COND_STYLE = { well_fed: ['#8FB56A', 'leaf'], warm: ['#E0A040', 'flame'], wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'] };
 
 // ---------- pictures: real image, or its description in a placeholder ----------
-function slot(id, extraStyle, text) {
+// below: start the picture this many pixels lower, keeping its size, so the top bar does not hide the top of it
+// (faces); the bottom slides behind the story paper instead.
+// An event (ev_ in chapter 1, wv_ in the open world) shows its own picture, event_<id without prefix>, once that
+// picture exists in data/images.js; until then it shares the picture of its place.
+const eventArt = id => 'event_' + String(id).replace(/^(ev|wv)_/, '');
+function artOf(id, sc) { const own = /^(ev|wv)_/.test(id) && eventArt(id); return own && (window.IMAGES || {})[own] ? own : val(sc.art, S); }
+function slot(id, extraStyle, text, below) {
   const src = (window.IMAGES || {})[id];
+  if (src && below) return `<div class="ph" style="${extraStyle || ''};padding:0;background:#141A22"><img src="${esc(src)}" alt="" style="position:absolute;left:0;top:${below}px;width:100%;height:294px;object-fit:cover;display:block"><div style="position:absolute;left:0;right:0;top:${below}px;height:40px;background:linear-gradient(180deg,#141A22 0%,rgba(20,26,34,0) 100%)"></div></div>`;
   if (src) return `<div class="ph" style="${extraStyle || ''};padding:0"><img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit"></div>`;
   const t = text || (window.PICTURE_TEXT || {})[id] || 'Watercolour scene';
   return `<div class="ph" style="${extraStyle || ''}">${esc(t)}</div>`;
@@ -496,6 +581,22 @@ function parchment(inner, extra) { return `<div class="parch" style="${extra || 
 function goldBtn(label, id, icon) { return `<button class="btn-gold" id="${id}">${ico(icon || 'arrow', 18, '#1B1208')}${esc(label)}</button>`; }
 
 // ---------- the test screen ----------
+// Where your number in a test comes from, beyond your trained skill: your folk, what you wear, how you feel,
+// and in a fight what your weapon and skills add to the damage. Shown under the result, and kept for the report.
+function checkEdges(k, inFight) {
+  const out = [], race = R.races[S.race] || {}, rs = (race.skills || {})[k];
+  if (rs) out.push([`${((L().races[S.race] || {}).name || S.race).replace(/ \(.*\)/, '')}: ${rs > 0 ? '+' : ''}${rs} ${sname(k)}`, rs > 0]);
+  for (const slot in S.gear || {}) { const id = S.gear[slot], it = R.items[id] || {};
+    const v = (it.skills || {})[k] || (k === 'stealth' ? it.stealth || 0 : 0) + (inFight && k === 'arcana' ? it.arcana || 0 : 0);
+    if (v) out.push([`${iname(id)}: ${v > 0 ? '+' : ''}${v} ${sname(k)}`, v > 0]); }
+  for (const c in S.conditions) { const C = R.conditions[c] || {}, v = ((C.skills || {})[k] || 0) + (C.all || 0); if (v) out.push([`${(L().conditions[c] || [c])[0]}: ${v} ${sname(k)}`, false]); }
+  if (inFight && k === 'arms') {
+    const w = (R.items[(S.gear || {}).main] || {}).weaponDmg || 0; if (w) out.push([ui('edgeWeapon', { w: iname(S.gear.main), n: w }), true]);
+    passiveFrom(S, 'weaponDmg').forEach(n => out.push([ui('edgeDmg', { s: n, n: passive(S, 'weaponDmg') }), true]));
+  }
+  if (inFight) out.filter(x => x[1]).forEach(x => edge(x[0].split(':')[0]));
+  return out;
+}
 function showCheck(k, dc, bonus, inFight, cb, label) {
   SCREEN = 'test';
   const r = doCheck(S, k, dc, bonus, inFight); if (!PRACTICE) addXp(S, r.ok ? 2 : 1); PRACTICE = false;
@@ -508,6 +609,7 @@ function showCheck(k, dc, bonus, inFight, cb, label) {
     VIEW = 'story'; RESUME = paint;
     const result = flipped ? parchment(`<div style="display:flex;align-items:center;justify-content:space-between"><span class="lab" style="color:#8A5A1A">${ui('result')}</span>${darkChip(r.ok ? ui('success') : ui('failure'), '#FFFFFF', r.ok ? '#3F7778' : '#A8432F', r.ok ? '#3F7778' : '#A8432F', r.ok ? 'check' : 'minus')}</div>
       <div style="display:flex;align-items:baseline;justify-content:center;gap:10px;font-family:var(--fell);color:#231A12"><span style="font-size:30px">${r.total === null ? ui('missed') : `${r.base} ${cardSign(r.card)} = ${r.total}`}</span><span style="font-size:20px;color:#6A5440">${r.ok ? '≥' : '<'} ${dc}</span></div>
+      ${(() => { const ed = checkEdges(k, inFight); return ed.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${ed.map(([t, good]) => chip(t, good ? 'good' : 'bad', good ? 'star' : 'drop')).join('')}</div>` : ''; })()}
       <p style="margin:0;font-size:14px;line-height:1.45;color:#5A4632;text-align:center">${ui(r.card === 'miss' || r.card === 'x2' ? 'reshuffle' : r.card === 'blessing' || r.card === 'curse' ? 'tempGone' : 'discardNote', { c: L().cards[r.card] })}</p>`, 'padding:14px 16px')
       : `<p style="margin:0;text-align:center;font-size:15px;color:#B9C6CF">${ui('tapCard')}</p>`;
     $('#app').innerHTML = screen(`${hud('solid')}<div class="glowbg"></div><main class="main" style="gap:16px">
@@ -574,7 +676,10 @@ function showLevelUp(next) {
 }
 
 // ---------- chrome ----------
-function screen(inner, bg) { return `<div class="screen" style="${bg ? 'background:' + bg : ''}">${inner}</div>`; }
+// Harmful conditions show around the whole screen: a frozen rim, a green pulse, a red edge.
+const COND_FX = { frostbitten: 'fx-frost', poisoned: 'fx-poison', wounded: 'fx-wound' };
+function screen(inner, bg) { const fx = S && S.conditions ? Object.keys(S.conditions).map(c => COND_FX[c]).filter(Boolean).join(' ') : '';
+  return `<div class="screen ${fx}" style="${bg ? 'background:' + bg : ''}">${inner}${fx ? '<div class="fxrim" aria-hidden="true"></div>' : ''}</div>`; }
 function hud(variant) {
   const left = (CH ? CH.maxNights : 6) - S.nights, need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);
   const pct = S.level >= R.maxLevel ? 100 : Math.max(0, Math.min(100, (S.xp - prev) / (need - prev) * 100));
@@ -595,11 +700,13 @@ function nav() {
   const items = [['story', 'book', ui('story2')], ...(S.world ? [['map', 'map', ui('map')]] : []), ['quests', 'quests', ui('quests')], ['hero', 'hero', ui('hero2')], ['skills', 'skills', ui('skills2')], ['deck', 'deck', ui('deck2')]];
   return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id || (id === 'story' && (VIEW === 'market' || VIEW === 'craft')) || (id === 'hero' && VIEW === 'recipes'); const col = on ? '#F2C46E' : '#9FB0BC';
     const badge = id === 'skills' && S.talentPts ? S.talentPts : id === 'hero' && S.abilityPts ? S.abilityPts : 0;
-    return `<button class="navb" data-nav="${id}" style="color:${col}" ${on ? 'aria-current="page"' : ''}>${on ? '<span class="navdia"></span>' : ''}${badge ? `<span class="navbadge">${badge}</span>` : ''}${ico(icon, 23, col)}<span class="navl">${label}</span></button>`; }).join('')}</nav>`;
+    const fresh = id === 'map' && !(S.flags || {}).map_seen && !on;   // the map is new: a dot until you open it
+    return `<button class="navb" data-nav="${id}" style="color:${col}" ${on ? 'aria-current="page"' : ''}>${on ? '<span class="navdia"></span>' : ''}${badge ? `<span class="navbadge">${badge}</span>` : fresh ? `<span class="navnew" aria-label="${esc(ui('newW'))}">${esc(ui('newW'))}</span>` : ''}${ico(icon, 23, col)}<span class="navl">${label}</span></button>`; }).join('')}</nav>`;
 }
 function openView(v) {
   SEL = null;
   if (v === 'story') { VIEW = 'story'; return RESUME ? RESUME() : render(); }
+  if (v === 'map') S.flags.map_seen = true;
   VIEW = v; ({ craft: craftView, recipes: recipesView, market: marketView, map: mapView, quests: questsView, hero: heroView, skills: treeView, deck: deckView })[v]();
 }
 function bindChrome() {
@@ -631,10 +738,14 @@ function render() {
   SCREEN = 'scene:' + S.scene;
   CH = chapter(); VIEW = 'story';
   if (S.fight) return renderFight();
+  if (S.report) return renderReport();
   if (S.world && (S.crew || []).length && S.wagesPaid != null && today(S) > S.wagesPaid) { const w = settleWages(); if (w) S.notes.push(`<p>${esc(w)}</p>`); }
-  if (S.world && window.EXPED && (S.crew || []).some(m => m.away)) returnParties();
+  // A search party meets you when you arrive in town, so not on the road: the road event comes first.
+  if (S.world && window.EXPED && (S.crew || []).some(m => m.away) && !onTheRoad()) returnParties();
   if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
   reconcile(S);                       // timed conditions run out
+  const hurt = condTicks(); if (hurt) { S.notes = S.notes || []; S.notes.push(hurt); }
+  if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
   const sc = CH.scenes[S.scene]; const kind = sceneKind(S.scene, sc);
   if (kind !== 'scene') return renderEvent(sc, kind);
   if (sc.end) return renderEnd(sc);
@@ -645,17 +756,19 @@ function render() {
     const act = ok && ACTION_BADGE[c.badge || c.go];
     const badge = act ? `<span class="backbadge actbadge" aria-hidden="true" style="box-shadow:inset 0 0 0 1.5px ${act[1]}">${ico(act[0], 18, act[1], 1.8)}</span>` : ok && isBack(c) ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${++shieldN}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
     const lab = act ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${c.crew ? esc(H.crewName(S, c.crew)) + ' · ' : ''}${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
-    return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
-  $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:294px;overflow:hidden">${slot(val(sc.art, S), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 118 : 88}px`)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
+    return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''} ${act && (c.badge || c.go) === '@chapter' ? 'start' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
+  $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:294px;overflow:hidden">${slot(artOf(S.scene, sc), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 118 : 88}px`, null, (Object.keys(S.conditions).length ? 118 : 88) - 34)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
     ${hud('over')}
     <section id="scenebox" style="position:absolute;left:0;right:0;top:260px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
       <div style="position:relative;flex-grow:1;min-height:0;background:#EFE6D2;color:#2B2118;box-shadow:inset 0 0 60px rgba(150,110,50,0.28)">${grain(0.4)}
         <div id="scroll" style="position:relative;height:100%;overflow-y:auto;padding:4px 18px 30px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#8A5A1A">${S.world ? ui('worldLabel', { t: when }) : ui('chapterLabel', { n: roman(S.chapter), t: when })}</span><h1 class="h1" style="font-size:27px;color:#231A12">${esc(sc.title)}</h1>${divider(150, '#B08A4E')}</div>
           <div class="prose">${proseHtml(val(sc.text, S), true)}</div>
+          ${sc.shop ? shopPanel(sc) : ''}
           ${choices}
         </div><div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(180deg,rgba(239,230,210,0) 0%,#EFE6D2 90%);pointer-events:none"></div></div></section>${nav()}`);
   document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choose(+b.dataset.c));
+  bindShop(sc);
   bindChrome();
   shrinkArtOnScroll($('#scroll'), $('#sceneart'), $('#scenebox'), 294, 260);
   if (S.pendingLevel > 0) showLevelUp(render);
@@ -686,7 +799,7 @@ function shrinkArtOnScroll(scroller, art, box, artH, top, frame) {
   apply();
 }
 // Choices that open another screen get their own badge instead of a numbered shield.
-const ACTION_BADGE = { '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'] };
+const ACTION_BADGE = { '@chapter': ['book', '#A9E0DF', '#A9E0DF', 'actChapter'], '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@shop': ['coin', '#F2C46E', '#8A5A1A', 'actShop'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'] };
 function isBack(c) {
   if (c.check || c.fight) return false;
   if (c._back) return true;
@@ -707,7 +820,7 @@ function renderEvent(sc, kind) {
     <div style="position:relative;border-radius:18px;padding:10px;background:${P.frame};box-shadow:0 20px 40px rgba(0,0,0,0.6),inset 0 0 0 1px rgba(255,255,255,0.15);flex-shrink:0">
       <div style="position:relative;border-radius:12px;overflow:hidden;background:#EFE6D2;box-shadow:inset 0 0 0 2px ${P.c},inset 0 0 0 5px #EFE6D2,inset 0 0 0 6px ${P.c}">${grain(0.42)}
         <div style="position:relative;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px"><span style="display:flex;align-items:center;gap:8px">${ico(P.icon, 18, P.c)}<span class="lab" style="font-size:12px;color:${P.c}">${ui(kind === 'road' ? 'roadEvent' : 'cityEvent')}</span></span><span style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${P.c};color:#FFF4DE;font-family:var(--fell);font-size:18px;box-shadow:inset 0 0 0 2px rgba(255,255,255,0.35)">${String(S.seenEvents || 1).padStart(2, '0')}</span></div>
-        <div style="position:relative;margin:0 14px;border:2px solid ${P.c};border-radius:6px;overflow:hidden">${slot(val(sc.art, S), 'width:100%;height:170px')}</div>
+        <div style="position:relative;margin:0 14px;border:2px solid ${P.c};border-radius:6px;overflow:hidden">${slot(artOf(S.scene, sc), 'width:100%;height:170px')}</div>
         <div style="position:relative;padding:12px 18px 6px;display:flex;flex-direction:column;gap:8px;color:#2B2118"><div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px"><h1 class="h1" style="font-size:24px;color:#231A12">${esc(title)}</h1>${divider(130, '#B08A4E')}</div><div class="prose ev">${val(sc.text, S)}</div></div>
         <div style="position:relative;padding:6px 14px 16px;display:flex;flex-direction:column;gap:8px">${opts}</div></div></div>
     <p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('eventHint')}</p></main>${nav()}`, P.bg);
@@ -720,7 +833,7 @@ function renderInter(next) {
   const sc = chapter().scenes[S.scene]; const lc = S.lastCheck; const ch = S.interChanges || [];
   const title = sc.title.replace(/^(City|Road) Event: /, '');
   const chipsHtml = ch.map(([t, s]) => chip(s, t === 'bad' ? 'bad' : 'good')).join('');
-  $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:324px;overflow:hidden">${slot(val(sc.art, S), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 128 : 98}px`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,34,0) 40%,#141A22 100%)"></div></div>
+  $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:324px;overflow:hidden">${slot(artOf(S.scene, sc), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 128 : 98}px`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,34,0) 40%,#141A22 100%)"></div></div>
     ${hud('over')}
     <div id="outclip" style="position:absolute;left:16px;right:16px;top:214px;bottom:100px;overflow:hidden">
     <div id="outbox" style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px">
@@ -739,7 +852,7 @@ function renderFight() {
   const F = S.fight;
   const enc = chapter().encounters[F.key];
   const title = enc.title || (isBoss() ? ename(F.enemies[0].id) : F.enemies.length > 1 ? `${ename(F.enemies[0].id)} ×${F.enemies.length}` : ename(F.enemies[0].id));
-  const foes = F.enemies.map(e => { const E = R.enemies[e.id]; const tag = e.hp <= 0 ? darkChip(ui('down'), '#9FB0BC', 'rgba(14,19,26,0.85)', '#3A4856', null, 11) : e.stun ? darkChip(ui('frozen'), '#A9D6D2', 'rgba(14,19,26,0.85)', '#5E9A9B88', 'drop', 11) : darkChip(`${(L().attacks || {})[e.id] || ui('attack')} · ${E.dmg}`, '#F0A592', 'rgba(14,19,26,0.85)', '#B04A3488', 'swords', 11);
+  const foes = F.enemies.map(e => { const E = R.enemies[e.id]; const tag = e.hp <= 0 ? darkChip(ui('down'), '#9FB0BC', 'rgba(14,19,26,0.85)', '#3A4856', null, 11) : e.stun ? darkChip(ui('frozen'), '#A9D6D2', 'rgba(14,19,26,0.85)', '#5E9A9B88', 'drop', 11) : darkChip(`${(L().attacks || {})[e.id] || ui('attack')} · ${eDmg(e)}`, '#F0A592', 'rgba(14,19,26,0.85)', '#B04A3488', 'swords', 11);
     return `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:#18212A;border:1px solid #2A3440;${e.hp <= 0 ? 'opacity:0.45' : ''}"><div style="position:relative">${slot('enemy_' + e.id, `width:100%;height:${F.enemies.length > 2 ? 96 : 120}px;border-radius:8px;font-size:11px;padding:36px 8px 8px`, ui('enemyArt', { e: ename(e.id) }))}<span style="position:absolute;left:6px;top:6px">${tag}</span></div>
       <span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(ename(e.id))}</span>
       <div style="display:flex;align-items:center;gap:6px">${ico('heart', 13, '#F0A592')}<span class="bar" style="height:7px"><span style="width:${Math.max(0, e.hp) / e.max * 100}%;background:#B04A34"></span></span><span class="lab" style="font-size:12px;letter-spacing:0;color:#F0A592">${Math.max(0, e.hp)}/${e.max}</span></div></div>`; }).join('');
@@ -764,6 +877,7 @@ function renderEnd(sc) {
   const echoes = (chapter().echoes || []).filter(e => e.when(S)).slice(0, 4);
   const gained = S.gold - (st.goldStart != null ? st.goldStart : S.gold);
   const done = Object.keys(S.quests || {}).filter(k => S.quests[k] === 'done').length;
+  snapChapter(sc.chapterNo || S.chapter, sc.chapterTitle || CH.title || sc.title, out, stars); save();
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(sc.chapterNo || S.chapter) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(sc.chapterTitle || CH.title || sc.title)}</h1>${divider(170, '#C99A4A')}</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(out.replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(out)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(i => ico('star', 18, i <= stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
@@ -903,12 +1017,103 @@ function packTab() {
     const usable = it.kind === 'use' && (it.heal || it.cond || it.cures) && !it.dmg && !it.escape, pointless = it.heal && !it.cond && !it.cures && S.hp >= maxhp(S);
     const apart = CR().dismantle[k] && !knows(S, CR().dismantle[k]) ? `<button class="btn-dark" id="tipapart" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${ui('takeApart')}</button>` : '';
     const btn = (usable ? `<button class="btn-dark" id="tipact" data-act="use" ${pointless ? 'disabled style="opacity:0.5"' : ''}>${ui(it.food ? 'eat' : 'drink')}</button>` : '') + apart + (usable ? '' : it.kind === 'gear' && S.gear[it.slot] !== k ? `<button class="btn-dark" id="tipact" data-act="equip">${ui('equip')}</button>` : '');
-    tip = tipCard(`${tipLab(`${itemKind(k)}${S.items[k] > 1 ? ' · ×' + S.items[k] : ''}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}${needLine}<div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap">${btn}${need ? '' : drop}</div>`, iname(k)); }
+    tip = tipCard(`${tipLab(`${itemKind(k)}${S.items[k] > 1 ? ' · ×' + S.items[k] : ''}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}${needLine}<div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${btn + (need ? '' : drop)}</div>`, iname(k)); }
   const filters = [['all', ui('all')], ['gear', ui('fGear')], ['use', ui('fUse')], ['keep', ui('fKeep')]];
   const msg = PACKMSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(PACKMSG)}</span></div>` : ''; PACKMSG = '';
   return `${msg}<div class="filters">${filters.map(([id, l]) => `<button class="filt ${packFilter === id ? 'on' : ''}" aria-pressed="${packFilter === id}" data-pf="${id}">${l}</button>`).join('')}</div>
     <div style="display:flex;align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#A9D6D2">${ico('pack', 14, '#A9D6D2')}${ui('packCap', { a: used, b: cap })}</span><span class="bar" style="height:6px"><span style="width:${Math.min(100, used / cap * 100)}%;background:#5E9A9B"></span></span></div>
     <div style="position:relative"><div class="pgrid">${grid}</div>${tip}</div>`;
+}
+
+// On the road: travelling, or in an event from a road deck (every deck but the city_ ones).
+function onTheRoad() {
+  if (S.scene === 'w_travel') return true;
+  const D = chapter().decks || {};
+  return Object.keys(D).some(k => !k.startsWith('city_') && D[k].includes(S.scene));
+}
+// ---------- shops: buy and sell at a counter (scene.shop, data/shops.js) ----------
+// A shop lives in the story, not in your Pack: Buy (light, the keeper's goods) above, Sell (dark, your Pack) below.
+// Tap an item for its card, choose how many with − and +, then buy or sell. Bought things go into your Pack.
+let SHOPSEL = null, SHOPQ = 1, SHOPMSG = '', SHOPAT = null;
+const shopOf = sc => (window.SHOPS || {})[sc.shop];
+const shopPlace = sh => S.world ? S.place : sh.place || 'ysmund';
+const packUsed = () => Object.values(S.items).reduce((n, v) => n + (v > 0 ? v : 0), 0);
+const packCap = () => R.packSize || 24;
+function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
+function shopMax(sh, side, k) {
+  if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / sh.stock[k]), packCap() - packUsed()));
+  return sh.buys && CR().sell.value[k] ? S.items[k] || 0 : 0;
+}
+function shopCell(sh, side, k) {
+  const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})['item_' + k];
+  const price = side === 'buy' ? sh.stock[k] : sh.buys && CR().sell.value[k] ? makePrice(shopPlace(sh), k) : 0;
+  const n = side === 'sell' ? S.items[k] : 0;
+  return `<button class="pcell ${side === 'buy' ? 'scell' : ''} ${side === 'sell' && !price ? 'nosale' : ''}" data-shop="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${n > 1 ? ' ×' + n : ''}${price ? ' · ' + price : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid ' + (side === 'buy' ? '#2B2118' : '#F3EBDA') + ';outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${n > 1 ? `<span class="pqty">${n}</span>` : ''}${price ? `<span class="ptag">${price}</span>` : ''}</button>`;
+}
+function shopTip(sh, side, k) {
+  const max = shopMax(sh, side, k), q = Math.max(1, Math.min(SHOPQ, max || 1)), place = shopPlace(sh);
+  const total = side === 'buy' ? sh.stock[k] * q : sellTotal(place, k, q);
+  const step = max > 1 ? `<span class="mstep"><button id="shopless" aria-label="${ui('less')}" ${q > 1 ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" id="shopmore" aria-label="${ui('more')}" ${q < max ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span>` : '';
+  const why = side === 'buy' ? (S.gold < sh.stock[k] ? ui('needsN', { n: sh.stock[k] }) : ui('packFull')) : ui('innNoBuy');
+  const act = max ? `<button class="btn-gold" id="shopdeal" style="padding:8px 14px">${ico('coin', 16, '#1B1208')}${esc(ui(side === 'buy' ? 'buyNFor' : 'sellNFor', { q, n: total }))}</button>` : `<span style="font-size:13px;color:#6A5440">${esc(why)}</span>`;
+  const liked = side === 'sell' && max && (CR().sell.likes[place] || []).includes(k) ? `<span style="font-size:12.5px;color:#2E6566">${esc(ui('shopWanted'))}</span>` : '';
+  const own = side === 'buy' && S.items[k] ? `<span style="font-size:12.5px;color:#6A5440">${esc(ui('youHaveN', { n: S.items[k] }))}</span>` : '';
+  return tipCard(`${tipLab(`${itemKind(k)}${side === 'sell' && S.items[k] > 1 ? ' · ×' + S.items[k] : ''}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}<div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${step}${act}</div>${liked}${own}`, iname(k));
+}
+function shopPanel(sc) {
+  const sh = shopOf(sc); if (!sh) return '';
+  if (SHOPAT !== S.scene) { SHOPAT = S.scene; SHOPSEL = null; SHOPQ = 1; }
+  const [side, k] = SHOPSEL ? SHOPSEL.split(':') : [];
+  const goods = Object.keys(sh.stock);
+  const buyTip = side === 'buy' && sh.stock[k] ? shopTip(sh, 'buy', k) : '';
+  const buy = `<div class="shopbuy"><div class="shophead"><span class="lab" style="font-size:11px;color:#8A5A1A">${ico('coin', 13, '#8A5A1A')}${esc(ui('shopBuy'))}</span><span class="lab" style="font-size:11px;color:#5A4632">${ui('yourCrowns', { n: S.gold })}</span></div>
+    <div style="position:relative"><div class="pgrid">${goods.map(g => shopCell(sh, 'buy', g)).join('')}</div>${buyTip}</div></div>`;
+  let sell = '';
+  if (sh.buys) {
+    const inv = Object.keys(S.items).filter(x => S.items[x] > 0).sort((a, b) => (CR().sell.value[b] ? 1 : 0) - (CR().sell.value[a] ? 1 : 0));
+    const cells = Math.max(5, Math.ceil(inv.length / 5) * 5);
+    const grid = Array.from({ length: cells }, (_, i) => inv[i] ? shopCell(sh, 'sell', inv[i]) : `<span class="pcell empty" aria-hidden="true"></span>`).join('');
+    const sellTip = side === 'sell' && S.items[k] > 0 ? shopTip(sh, 'sell', k) : '';
+    sell = `<div class="shopsell"><div class="shophead"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#A9D6D2">${ico('pack', 14, '#A9D6D2')}${ui('shopSell')} · ${ui('packCap', { a: packUsed(), b: packCap() })}</span><span class="bar" style="height:6px;flex-grow:1;max-width:120px"><span style="width:${Math.min(100, packUsed() / packCap() * 100)}%;background:#5E9A9B"></span></span></div>
+      ${inv.some(x => CR().sell.value[x]) ? '' : `<span style="font-size:13px;color:#9FB0BC">${esc(ui('shopNothing'))}</span>`}
+      <div style="position:relative"><div class="pgrid">${grid}</div>${sellTip}</div></div>`;
+  }
+  return `<div class="shop">${buy}${sell}</div>`;
+}
+function bindShop(sc) {
+  const sh = shopOf(sc); if (!sh) return;
+  const redraw = () => { const y = $('#scroll') ? $('#scroll').scrollTop : 0; render(); if ($('#scroll')) $('#scroll').scrollTop = y; placeShopPop(); };
+  document.querySelectorAll('[data-shop]').forEach(b => b.onclick = () => { SHOPSEL = SHOPSEL === b.dataset.shop ? null : b.dataset.shop; SHOPQ = 1; redraw(); });
+  const c = $('#popclose'); if (c) c.onclick = () => { SHOPSEL = null; redraw(); };
+  const less = $('#shopless'); if (less) less.onclick = () => { SHOPQ = Math.max(1, SHOPQ - 1); redraw(); };
+  const more = $('#shopmore'); if (more) more.onclick = () => { SHOPQ++; redraw(); };
+  const deal = $('#shopdeal'); if (deal) deal.onclick = () => {
+    const [side, k] = SHOPSEL.split(':'), q = Math.max(1, Math.min(SHOPQ, shopMax(sh, side, k)));
+    if (side === 'buy') { S.gold -= sh.stock[k] * q; H.give(S, k, q); SHOPMSG = ui('boughtN', { q, i: iname(k), n: sh.stock[k] * q }); }
+    else { const place = S.place; if (!S.world) S.place = shopPlace(sh); let n = 0; for (let i = 0; i < q; i++) n += H.sellMade(S, k); if (!S.world) S.place = place; SHOPMSG = ui('soldN', { q, i: iname(k), n }); if (!(S.items[k] > 0)) SHOPSEL = null; }
+    SHOPQ = 1; save(); redraw(); shopToast();
+  };
+  placeShopPop();
+}
+function placeShopPop() {
+  // The card floats under the item it belongs to, over what follows, like the cards in your Pack.
+  // Nothing moves: the page only gets room at the bottom when the card would hang past the end.
+  const shop = $('.shop'); if (shop) shop.style.paddingBottom = '';
+  const pop = $('#pop'); if (!pop || !SHOPSEL) return;
+  const anchor = document.querySelector(`[data-shop="${SHOPSEL}"]`); if (!anchor) return;
+  const box = pop.parentElement.getBoundingClientRect(), t = anchor.getBoundingClientRect();
+  pop.style.top = (t.bottom - box.top + 10) + 'px';
+  $('#poparrow').style.left = Math.max(10, Math.min(box.width - 26, t.left - box.left + t.width / 2 - 8)) + 'px';
+  const sc = $('#scroll'); if (!sc || !shop) return;
+  const over = pop.getBoundingClientRect().bottom + 24 - (sc.getBoundingClientRect().top + sc.scrollHeight - sc.scrollTop);
+  if (over > 0) shop.style.paddingBottom = over + 'px';
+}
+function shopToast() {
+  if (!SHOPMSG) return;
+  document.querySelectorAll('.shoptoast').forEach(t => t.remove());
+  const el = document.createElement('div'); el.className = 'shoptoast'; el.setAttribute('role', 'status');
+  el.innerHTML = `${ico('check', 16, '#A9D6D2')}<span>${esc(SHOPMSG)}</span>`; SHOPMSG = '';
+  (document.querySelector('.screen') || document.body).appendChild(el); el.addEventListener('animationend', () => el.remove());
 }
 
 // ---------- quest journal ----------
@@ -918,20 +1123,56 @@ function questsView() {
   VIEW = 'quests';
   const C = chapter(), Q = C.quests || {}, ids = Object.keys(S.quests || {}).filter(k => Q[k]);
   const active = ids.filter(k => S.quests[k] === 'active'), doneQ = ids.filter(k => S.quests[k] === 'done');
-  const clues = (C.clues || []).filter(k => S.flags[k]);
-  if (!['quests', 'rep', 'clues'].includes(questTab)) questTab = 'quests';
+  if (!['quests', 'rep', 'achieve'].includes(questTab)) questTab = 'quests';
+  const got = achievements().filter(a => a.tier > 0).length;
   const head = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('questJournal')}</h1>${divider(160, '#C99A4A')}</div>
-    ${tabs([['quests', ui('quests'), active.length + 1], ['rep', ui('tabRep')], ['clues', ui('tabClues'), clues.length]], questTab, 'qtab')}`;
+    ${tabs([['quests', ui('quests'), active.length + 1], ['rep', ui('tabRep')], ['achieve', ui('tabAchieve'), got]], questTab, 'qtab')}`;
   let body = '';
   // Active quests on top, finished ones below them in the same list.
   if (questTab === 'quests') body = [questCard('main', C.main), ...active.map(k => questCard(k, Q[k]))].join('')
     + (doneQ.length ? `<div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span class="lab" style="color:#7D8C97">${ui('tabDone')} · ${doneQ.length}</span><span style="flex-grow:1;height:1px;background:#2A3440"></span></div>${doneQ.map(k => questCard(k, Q[k], true)).join('')}` : '');
   if (questTab === 'rep') body = `<div style="display:flex;flex-direction:column;gap:16px;padding:4px 2px">${R.factions.map(f => { const v = S.rep[f]; const lbl = repLabel(v); const col = v < 0 ? '#F0A592' : v < 2 ? '#B9C6CF' : '#A9D6D2'; const pos = Math.max(4, Math.min(96, 50 + v * 8));
     return `<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:var(--fell);font-size:18px;color:#F3EBDA">${esc(L().ui.factions[f])}</span><span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${lbl}</span></div><span style="position:relative;display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#8E3524 0%,#3A4856 50%,#3F7778 100%)"><span style="position:absolute;left:50%;top:-2px;width:1px;height:12px;background:#C9D6DE"></span><span style="position:absolute;left:calc(${pos}% - 7px);top:-4px;width:14px;height:14px;transform:rotate(45deg);background:#F3EBDA;border:2px solid #141A22;box-sizing:border-box"></span></span><span style="font-size:13.5px;color:#9FB0BC">${esc((L().ui.factionDesc || {})[f] || '')}</span></div>`; }).join('')}</div>`;
-  if (questTab === 'clues') body = clues.length ? clues.map(k => `<div class="parch" style="border-radius:10px;padding:10px 12px;flex-shrink:0">${grain()}<div class="pin"><div style="display:flex;gap:10px;align-items:flex-start">${ico('eye', 20, '#8A5A1A')}<span style="font-size:15px;line-height:1.4;color:#231A12">${esc(L().clues[k] || k)}</span></div></div></div>`).join('') : `<p class="empty-note">${ui('nothingYet')}</p>`;
+  if (questTab === 'achieve') body = achieveTab();
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px">${head}${body}</main>${nav()}`, 'radial-gradient(ellipse at 50% 0%,#1E2A35 0%,#141A22 55%)');
   document.querySelectorAll('[data-qtab]').forEach(b => b.onclick = () => { questTab = b.dataset.qtab; questsView(); });
   document.querySelectorAll('[data-qopen]').forEach(b => b.onclick = () => { questOpen = questOpen === b.dataset.qopen ? null : b.dataset.qopen; questsView(); });
+  document.querySelectorAll('[data-recap]').forEach(b => b.onclick = () => renderRecap(+b.dataset.recap));
+  bindChrome();
+}
+// Clues belong to a quest (chapter data: clueQuest); the rest belong to the chapter's main quest.
+function cluesOf(id) { const C = chapter(); return (C.clues || []).filter(k => S.flags[k] && ((C.clueQuest || {})[k] || 'main') === id); }
+// ---------- achievements ----------
+const TIER = [['#5B6E7C', ''], ['#B07A4A', 'bronze'], ['#B9C6CF', 'silver'], ['#E0A040', 'gold']];
+function achievements() { return (window.ACHIEVEMENTS || { list: [] }).list.map(a => { const n = a.n(S); const tier = a.at.filter(x => n >= x).length; return Object.assign({ cur: n, tier, next: a.at[tier] }, a); }); }
+// When a chapter is over, its end page is kept, to look back at in the journal.
+function snapChapter(n, title, outcome, stars) {
+  S.chapters = S.chapters || []; if (S.chapters.some(c => c.n === n)) return;
+  const st = S.stats || {};
+  S.chapters.push({ n, title, outcome, stars: stars || 2, level: S.level, day: S.world ? S.time.day : (S.day || 1), tests: st.tests || 0, passed: st.passed || 0, fights: st.fights || 0,
+    clues: (chapter().clues || []).filter(k => S.flags[k]).length, quests: Object.values(S.quests || {}).filter(v => v === 'done').length, rep: Object.assign({}, S.rep) });
+}
+H.snapChapter = (S_, n, title, outcome, stars) => snapChapter(n, title, outcome, stars);
+function achieveTab() {
+  const list = achievements(), G = window.ACHIEVEMENTS.groups, A = L().achievements || {};
+  const chapters = (S.chapters || []).map((c, i) => `<button class="qcard" data-recap="${i}" style="display:flex;align-items:center;gap:12px;text-align:left;width:100%">${medal(esc(String(c.outcome).replace(/^The /, '').charAt(0)))}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span class="lab" style="font-size:11px;color:#C9A56A">${ui('chapterComplete', { n: roman(c.n) })}</span><span style="font-family:var(--fell);font-size:19px;color:#F3EBDA">${esc(c.title)}</span><span style="font-size:13px;color:#9FB0BC">${esc(c.outcome)}</span><span style="display:flex;gap:2px">${[1, 2, 3, 4].map(k => ico('star', 13, k <= c.stars ? '#E0A040' : '#3A4856')).join('')}</span></span>${ico('chev', 18, '#8FA3B0')}</button>`).join('');
+  const rows = G.map(g => { const items = list.filter(a => a.group === g);
+    return `<div style="display:flex;align-items:center;gap:10px;margin-top:4px"><span class="lab" style="color:#C9A56A">${esc(ui('achGroup_' + g))}</span><span style="flex-grow:1;height:1px;background:#2A3440"></span></div>` + items.map(a => { const [col] = TIER[a.tier], txt = A[a.id] || [a.id, ''];
+      const pct = a.next == null ? 100 : Math.round(Math.min(1, a.cur / a.next) * 100);
+      return `<div class="achrow ${a.tier ? 'got' : ''}"><span class="achmedal" style="border-color:${col};box-shadow:inset 0 0 10px ${col}55">${ico(a.icon, 20, a.tier ? col : '#5B6E7C')}</span><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="display:flex;justify-content:space-between;gap:8px"><span style="font-family:var(--fell);font-size:17px;color:${a.tier ? '#F3EBDA' : '#9FB0BC'}">${esc(txt[0])}</span><span style="display:flex;gap:3px">${[1, 2, 3].map(k => `<span class="achpip" style="background:${k <= a.tier ? TIER[k][0] : '#2C3A47'}"></span>`).join('')}</span></span><span style="font-size:13px;line-height:1.35;color:#9FB0BC">${esc(txt[1].replace('{n}', a.next != null ? a.next : a.at[2]))}</span><span class="crbar"><span style="width:${pct}%"></span></span><span style="font-size:11.5px;color:#7D8C97">${a.next == null ? esc(ui('achDone')) : `${a.cur} / ${a.next}`}</span></span></div>`; }).join(''); }).join('');
+  return `${chapters ? `<div style="display:flex;flex-direction:column;gap:8px">${chapters}</div>` : `<p class="empty-note">${ui('noChapters')}</p>`}<div style="display:flex;flex-direction:column;gap:10px">${rows}</div>`;
+}
+// Look back at a finished chapter: its end page as it was, with a way back to the journal.
+function renderRecap(i) {
+  const c = (S.chapters || [])[i]; if (!c) return questsView();
+  SCREEN = 'recap'; VIEW = 'quests';
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(c.n) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(c.title)}</h1>${divider(170, '#C99A4A')}</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(String(c.outcome).replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(c.outcome)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(k => ico('star', 18, k <= c.stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
+    ${parchment(`<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${[[ui('dayN', { n: c.day }), ui('days')], [ui('levelN', { n: c.level }), ui('lvW')], [`${c.passed}/${c.tests}`, ui('tests')], [c.clues, ui('cluesWord')]].map(([v, l]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:10px;background:rgba(214,196,158,0.45)"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#2B2118;text-align:center">${esc(String(v))}</span><span class="lab" style="font-size:10px;color:#8A5A1A">${l}</span></div>`).join('')}</div>
+      <span class="lab" style="color:#8A5A1A">${ui('reputation')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${R.factions.filter(f => c.rep[f] != null).map(f => chip(`${L().ui.factions[f]}: ${repLabel(c.rep[f])}`, c.rep[f] < 0 ? 'bad' : c.rep[f] >= 2 ? 'good' : 'reward')).join('')}</div>`, 'padding:14px 16px')}
+    <div style="margin-top:auto">${goldBtn(ui('backToJournal'), 'recapback', 'quests')}</div></main>${nav()}`);
+  $('#recapback').onclick = () => { questTab = 'achieve'; questsView(); };
   bindChrome();
 }
 function questCard(id, q, isDone) {
@@ -949,6 +1190,7 @@ function questCard(id, q, isDone) {
       <p style="margin:0;font-size:15px;line-height:1.55;color:#3A2C1E">${esc(val(q.text, S))}</p>
       ${shown.length ? `<div style="display:flex;flex-direction:column;gap:8px">${shown.map(([t, d]) => `<div style="display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4"><span style="flex-shrink:0;width:20px;height:20px;margin-top:1px;border-radius:5px;display:flex;align-items:center;justify-content:center;border:1.5px solid #8A5A1A;background:${d ? '#8A5A1A' : 'transparent'}">${d ? ico('check', 13, '#FFF4DE', 2.4) : ''}</span><span style="${d ? 'color:#7A6A58;text-decoration:line-through;text-decoration-color:rgba(138,90,26,0.6)' : 'color:#2B2118'}">${esc(t)}</span></div>`).join('')}</div>` : ''}
       <div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:8px;background:rgba(214,196,158,0.45);border:1px dashed rgba(140,105,55,0.45)"><span class="lab" style="font-size:11px;letter-spacing:0.14em;color:#8A5A1A">${ui('shaped')}</span>${choices.length ? choices.map(([, t, e]) => `<span style="font-size:14px;line-height:1.4;color:#3A2C1E"><i>${esc(t)}</i> <span style="font-family:var(--sc);font-weight:800;font-size:12px;color:#8A5A1A">${esc(e)}</span></span>`).join('') : `<span style="font-size:14px;color:#6A5440"><i>${ui('noChoicesYet')}</i></span>`}</div>
+      ${(() => { const cl = cluesOf(id); return cl.length ? `<div style="display:flex;flex-direction:column;gap:6px"><span class="lab" style="font-size:11px;letter-spacing:0.14em;color:#8A5A1A">${ui('tabClues')} · ${cl.length}</span>${cl.map(k => `<span style="display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.4;color:#3A2C1E">${ico('eye', 16, '#8A5A1A')}<span>${esc((L().clues || {})[k] || k)}</span></span>`).join('')}</div>` : ''; })()}
       ${q.reward ? `<span style="font-size:13.5px;line-height:1.35;color:#5A4632"><b class="lab" style="font-size:11px;letter-spacing:0.1em;color:#8A5A1A">${ui('reward')}</b><br>${esc(q.reward)}</span>` : ''}</div>` : ''}`;
   return open ? `<article class="qcard open">${grain()}${corners()}${inner}</article>` : `<article class="qcard">${inner}</article>`;
 }
@@ -1019,6 +1261,7 @@ function travel(to) {
   const from = S.place;
   passTime(S, route.days * 4);
   S.place = to; S.pendingCity = true; S.known[to] = 1;
+  S.stats = S.stats || {}; S.stats.journeys = (S.stats.journeys || 0) + 1; S.stats.roadDays = (S.stats.roadDays || 0) + route.days;
   ensureCaravan(S);
   const less = Object.keys(CV().eventLess).reduce((n, r) => n + (crewWith(S, r) ? CV().eventLess[r] : 0), 0);
   const chance = [0.35, 0.6, 0.85][route.danger] + (night && !crewWith(S, 'scout') ? 0.25 : 0) - less;
@@ -1064,14 +1307,20 @@ function mapView() {
   const lines = knownRoutes().map(r => { const a = P[r.a], b = P[r.b], on = r.a === S.place || r.b === S.place;
     const mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.12, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.12;
     return `<path d="M${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" stroke="${on ? '#E0A040' : '#C9D6DE'}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${on ? 3 : 2}" stroke-dasharray="1 8" stroke-linecap="round" fill="none"></path>`; }).join('');
+  // Crew on a search party come back to the place they left from, and wait for you there.
+  ensureCaravan(S);
+  const out = S.crew.filter(m => m.away), partyHome = {};
+  out.forEach(m => { partyHome[m.away.from] = true; });
   const pins = ids.map(id => { const p = P[id], sel = id === selId, here = id === S.place, known = !!S.known[id], left = p.x > 250;
-    return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="left:${left ? p.x - 160 + 22 : p.x - 22}px;top:${p.y - 22}px;flex-direction:${left ? 'row-reverse' : 'row'}"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}"><span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? ' ★' : ''}</span></button>`; }).join('');
+    return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="left:${left ? p.x - 160 + 22 : p.x - 22}px;top:${p.y - 22}px;flex-direction:${left ? 'row-reverse' : 'row'}"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}">${partyHome[id] ? `<span class="mparty" title="${esc(ui('partyPin'))}">${ico('party', 12, '#EAF6F5', 2)}</span>` : ''}<span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? ' ★' : ''}</span></button>`; }).join('');
   const route = selId !== S.place && S.known[selId] ? findRoute(S.place, selId) : null;
   const travelTxt = selId === S.place ? ui('youAreHere') : route ? (route.days === 1 ? ui('oneDayW') : ui('daysN', { n: route.days })) : ui('unknownW');
   const dangerTxt = selId === S.place ? '—' : route ? ui('danger_' + DANGER[route.danger]) : '?';
   let via = '';
   if (route && route.legs.length > 1) { let cur = S.place; const stops = []; route.legs.slice(0, -1).forEach(l => { cur = l.a === cur ? l.b : l.a; stops.push(P[cur].name); }); via = `<span style="position:relative;font-size:13px;color:#6A5440;font-style:italic">${ui('via', { p: stops.join(', ') })}</span>`; }
   const cta = selId === S.place ? goldBtn(ui('enterX', { p: sp.name }), 'mapgo', 'arrow') : route ? goldBtn(ui('travelN', { n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'mapgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`;
+  const back = Math.min(...out.map(m => m.away.back));
+  const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('party', 15, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
   const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
   $('#app').innerHTML = screen(`${hud('solid')}<div class="mapwrap">
       <div class="mlayer" id="mlayer">${slot('map_rimewild', 'position:absolute;inset:0;background:#22303C;justify-content:flex-start;padding:24px 0 0 18px', ui('mapPh'))}
@@ -1083,7 +1332,7 @@ function mapView() {
       <div style="position:relative;background:#EFE6D2;color:#2B2118;padding:4px 20px 16px;box-shadow:inset 0 0 50px rgba(150,110,50,0.25);display:flex;flex-direction:column;gap:9px">${grain()}
         <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
           <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('clock', 14, '#8A5A1A')}${travelTxt}</span><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8A5A1A')}${dangerTxt}</span></div></div>
-        ${mapTrade(selId, sp)}${via}${nightNote}
+        ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
         <div style="position:relative">${cta}</div></div></section>${nav()}`);
   const g = $('#mapgo'); if (g) g.onclick = () => { if (selId === S.place) { VIEW = 'story'; SEL = null; go(sp.hub); } else travel(selId); };
   bindSel(mapView); bindChrome(); bindMapGestures(selId);
@@ -1236,6 +1485,7 @@ function buyGoods(place, g, qty) {
   const had = c.goods[g] || 0;
   c.cost[g] = Math.round(((c.cost[g] || 0) * had + total) / (had + qty) * 10) / 10;
   c.goods[g] = had + qty; m.stock[g] -= qty; m.p[g] = (m.p[g] || 0) + qty;
+  S.stats = S.stats || {}; S.stats.deals = (S.stats.deals || 0) + 1;
   remember(place); return total;
 }
 // Winning a friend: +1 with a faction (up to Friendly), and its rival trusts you a little less.
@@ -1255,7 +1505,7 @@ function sellGoods(place, g, qty) {
   S.gold += total;
   c.goods[g] -= qty; if (!c.goods[g]) { delete c.goods[g]; delete c.cost[g]; }
   m.p[g] = (m.p[g] || 0) - qty; if (m.stock[g] != null) m.stock[g] += qty;
-  S.stats.tradeProfit = (S.stats.tradeProfit || 0) + profit;
+  S.stats.tradeProfit = (S.stats.tradeProfit || 0) + profit; S.stats.deals = (S.stats.deals || 0) + 1;
   if (profit > 0) { S.tradeXp = (S.tradeXp || 0) + profit; const n = Math.floor(S.tradeXp / T().xpPerProfit); if (n) { S.tradeXp -= n * T().xpPerProfit; addXp(S, n); } }
   const f = T().markets[place].faction;            // steady trade makes friends, up to Friendly
   m.vol = (m.vol || 0) + total;
@@ -1467,10 +1717,11 @@ function useItem(k) {
 function soldHere(place) { S.sold = S.sold || {}; const st = S.sold[place] = S.sold[place] || { day: today(S), p: {} }; const SL = CR().sell;
   const days = today(S) - st.day; if (days > 0) { for (const k in st.p) { st.p[k] = Math.max(0, st.p[k] - days * SL.recover / SL.drop); if (!st.p[k]) delete st.p[k]; } st.day = today(S); }
   return st; }
-function makePrice(place, k) { const SL = CR().sell, v = SL.value[k]; if (!v) return 0;
-  const liked = (SL.likes[place] || []).includes(k), p = soldHere(place).p[k] || 0;
+function makePrice(place, k, extra = 0) { const SL = CR().sell, v = SL.value[k]; if (!v) return 0;
+  const liked = (SL.likes[place] || []).includes(k), p = (soldHere(place).p[k] || 0) + extra;
   return Math.max(1, Math.round(v * SL.share * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
 H.iname = k => iname(k);
+H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 H.skill = (S_, k) => skill(S_, k);
 H.sellable = S_ => Object.keys(S_.items || {}).filter(k => S_.items[k] > 0 && CR().sell.value[k]).sort((a, b) => makePrice(S_.place, b) - makePrice(S_.place, a));
 H.makePrice = (S_, k) => makePrice(S_.place, k);
@@ -1485,6 +1736,12 @@ function stationsHere() {
   if (S.cls === 'alchemist' && !list.includes('alchemy')) list.push('alchemy');
   return list;
 }
+// ---------- craft levels ----------
+function craftXp(craft) { S.craftXp = S.craftXp || {}; return S.craftXp[craft] || 0; }
+function craftLevel(craft, xp) { const at = CR().levels.at; xp = xp != null ? xp : craftXp(craft); let l = 1; at.forEach((n, i) => { if (xp >= n) l = i + 1; }); return l; }
+const craftBonusOf = craft => CR().levels.bonusAt.filter(l => craftLevel(craft) >= l).length;
+const levelLocked = r => (CR().recipes[r].level || 0) > craftLevel(CR().recipes[r].craft);
+H.craftLevel = (S_, c) => craftLevel(c); H.craftXp = (S_, c) => craftXp(c);
 function missingFor(r) { const R_ = CR().recipes[r]; return Object.keys(R_.needs).filter(m => H.mat(S, m) < R_.needs[m]).map(m => [m, R_.needs[m] - H.mat(S, m)]); }
 function whereToGet(m) {
   const P = W().places, out = [];
@@ -1524,15 +1781,19 @@ function craftView() {
       <div class="cresult"><span class="cslot" style="width:54px;height:54px;border-color:#5E9A9B">${resultIco}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(recipeName(CR_SEL))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(effect)}</span></span></div></div>`;
     if (miss.length) hint = `<div class="chint">${ico('eye', 16, '#F0A592')}<span>${esc(ui('youNeed', { g: miss.map(([m, n]) => `${n} ${mname(m)}`).join(', ') }))} ${esc(whereToGet(miss[0][0]))}.</span></div>`;
     const sk = C.skill, dc = R_.dc, bonus = S.craftBonus || 0;
+    const lvNeed = R_.level || 0, lockedLv = lvNeed > craftLevel(craft);
+    if (lockedLv) hint = `<div class="chint">${ico('lock', 16, '#F0A592')}<span>${esc(ui('needsCraftLevel', { c: ui('craft_' + craft), n: lvNeed, l: craftLevel(craft) }))}</span></div>`;
     btn = done_ ? `<button class="btn-gold" disabled style="opacity:0.55">${ui('alreadyFitted')}</button>`
+      : lockedLv ? `<button class="btn-gold" disabled style="opacity:0.55">${ico('lock', 18, '#1B1208')}${ui('craftLevelN', { c: ui('craft_' + craft), n: lvNeed })}</button>`
       : miss.length ? `<button class="btn-gold" disabled style="opacity:0.55">${ico('lock', 18, '#1B1208')}${ui('needsMore')}</button>`
-      : `<button class="btn-gold" id="crgo">${ico(CR().stations[CR_ST].icon, 18, '#1B1208')}${ui('verb_' + craft)} · ${esc(sname(sk))} ${skill(S, sk) + bonus + cookHelp(R_)} vs ${dc}</button>`;
+      : `<button class="btn-gold" id="crgo">${ico(CR().stations[CR_ST].icon, 18, '#1B1208')}${ui('verb_' + craft)} · ${esc(sname(sk))} ${skill(S, sk) + bonus + cookHelp(R_) + craftBonusOf(craft)} vs ${dc}</button>`;
   }
   const where = S.place && W().places[S.place] ? W().places[S.place].name : '';
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(where)}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${ui('cookCraft')}</h1></div>
         <button class="btn-dark" id="crbook" style="display:flex;align-items:center;gap:6px;background:none;box-shadow:inset 0 0 0 1px #5B6E7C;color:#F3EBDA">${ico('book', 16, '#F2C46E')}${ui('recipesW')}</button></div>
       ${stTabs}${chips}
+      ${(() => { const c = CR().stations[CR_ST].craft, l = craftLevel(c), at = CR().levels.at, next = at[l]; return `<div class="crlevel"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(ui('craftLevelN', { c: ui('craft_' + c), n: l }))}</span><span class="crbar"><span style="width:${next == null ? 100 : Math.round((craftXp(c) - at[l - 1]) / (next - at[l - 1]) * 100)}%"></span></span><span style="font-size:12px;color:#9FB0BC">${next == null ? esc(ui('craftMax')) : esc(ui('craftNext', { n: next - craftXp(c) }))}</span></div>`; })()}
       ${CR_MSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${CR_MSG}</span></div>` : ''}
       ${card}${hint}${bonusNote}
       <div style="display:flex;flex-direction:column;gap:8px">${btn}<button class="btn-dark" id="crleave" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui('leaveCraft')}</button></div></main>${nav()}`, 'radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%)');
@@ -1548,22 +1809,29 @@ function craftView() {
 function cookHelp(R_) { const m = R_.craft === 'cooking' && window.CARAVAN && crewWith(S, 'cook'); return m ? Math.max(0, crewSkill(m, 'survival') - skill(S, 'survival')) : 0; }
 function makeRecipe(r) {
   const R_ = CR().recipes[r], sk = CR().crafts[R_.craft].skill;
-  if (missingFor(r).length) return;
+  if (missingFor(r).length || levelLocked(r)) return;
   if (R_.crate && cartUsed() >= capNow()) { CR_MSG = esc(ui('noRoomCrate')); return craftView(); }
   S.made = S.made || {}; PRACTICE = !!S.made[r];
-  showCheck(sk, R_.dc, (S.craftBonus || 0) + cookHelp(R_), false, (ok, res) => {
-    for (const m in R_.needs) takeMat(S, m, R_.needs[m]);
-    if (S.world) passTime(S, 1);
+  // The ingredients go into the pot now: a burnt stew is gone, and leaving the screen does not bring them back.
+  for (const m in R_.needs) takeMat(S, m, R_.needs[m]);
+  if (S.world) passTime(S, 1);
+  save();
+  const lvBefore = craftLevel(R_.craft);
+  showCheck(sk, R_.dc, (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft), false, (ok, res) => {
     if (ok) {
       S.craftBonus = 0;
+      S.craftXp = S.craftXp || {}; S.craftXp[R_.craft] = craftXp(R_.craft) + (S.made[r] ? 1 : CR().levels.xpFirst);
       const fine = res && (res.card === 'x2' || res.total - R_.dc >= 3) && R_.makes;
-      const n = R_.n + (fine ? 1 : 0);
+      const skilled = R_.makes && lvBefore >= CR().levels.extraFrom && Math.random() < CR().levels.extraChance;
+      const n = R_.n + (fine ? 1 : 0) + (skilled ? 1 : 0);
       if (R_.makes) H.give(S, R_.makes, n);
       if (R_.crate) { const c = ensureTrade(S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
         c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
       if (R_.fx === 'harness') { ensureTrade(S); S.cart.cap += CR().harnessBonus; S.cart.harness = true; }
       S.stats.crafted = (S.stats.crafted || 0) + 1; if (!S.made[r]) addXp(S, 1); S.made[r] = (S.made[r] || 0) + 1; if (R_.craft === 'cooking') S.flags.craft_cooked = true;
       CR_MSG = esc(R_.crate ? ui('madeCrate', { g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
+      if (skilled) CR_MSG += ' ' + esc(ui('skilledExtra'));
+      const lvNow = craftLevel(R_.craft); if (lvNow > lvBefore) CR_MSG += ' ' + esc(ui('craftLevelUp', { c: ui('craft_' + R_.craft), n: lvNow }));
     } else { S.craftBonus = Math.min(3, (S.craftBonus || 0) + 1); CR_MSG = esc(ui('craftFailed', { n: S.craftBonus })); }
     const qd = craftQuestCheck(S); if (qd) CR_MSG += ' ' + qd;
     save(); levelGate(craftView);
@@ -1589,8 +1857,8 @@ function recipesView() {
     const n = rs.filter(r => knows(S, r)).length;
     const rows = rs.map(r => { const R_ = CR().recipes[r];
       if (!knows(S, r)) return `<div class="brow unknown">${ico('lock', 18, '#6B6257')}<span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:17px;color:#6A5440">${ui('unknownRecipe')}</span><span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(R_.how)}</span></span></div>`;
-      return `<div class="brow">${ico(R_.makes ? itemIcon(R_.makes) : 'cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : (R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus })))}</span></span></div>`; }).join('');
-    return section(`${ui('craft_' + cr)} · ${n} / ${rs.length}`, parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:4px 14px'), `<span class="lab" style="font-size:10px;color:#7D8C97">${ui('stationFor_' + cr)}</span>`);
+      return `<div class="brow">${ico(R_.makes ? itemIcon(R_.makes) : 'cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : (R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus })))}</span>${levelLocked(r) ? `<span style="font-size:12.5px;color:#A8432F">${ico('lock', 12, '#A8432F')} ${esc(ui('craftLevelN', { c: ui('craft_' + cr), n: R_.level }))}</span>` : ''}</span></div>`; }).join('');
+    return section(`${ui('craft_' + cr)} · ${esc(ui('lvShort', { n: craftLevel(cr) }))} · ${n} / ${rs.length}`, parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:4px 14px'), `<span class="lab" style="font-size:10px;color:#7D8C97">${ui('stationFor_' + cr)}</span>`);
   }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('recipeBook')}</h1>${divider(160, '#C99A4A')}</div>
       ${groups}<button class="btn-dark" id="bkback" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui(CR_FROM === 'craft' ? 'backToCraft' : 'backToHero')}</button></main>${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
@@ -1643,6 +1911,7 @@ function moodAll(d, all) { S.crew.filter(m => all || !m.away).forEach(m => { m.m
 function joinCrew(m) {
   ensureCaravan(S); if (S.crew.length >= seats() || S.crew.some(x => x.id === m.id)) return false;
   if (!S.crew.length) S.wagesPaid = today(S);            // wages start counting today
+  S.stats = S.stats || {}; S.stats.hired = (S.stats.hired || 0) + 1;
   S.crew.push(Object.assign({ mood: CV().mood.start, since: today(S), prog: { profit0: (S.stats || {}).tradeProfit || 0, recipes0: Object.keys(ensureCraft(S).recipes || {}).length, wins: 0, roadWins: 0, earned: 0, days: 0, places: {} } }, JSON.parse(JSON.stringify(m))));
   return true;
 }
@@ -1703,7 +1972,7 @@ function checkGoals() {
     if (FAREWELL[m.id]) gift = FAREWELL[m.id](S);
     else if (m.reward === 'recipe') { const r = H.unknownRecipe(S, Object.keys(CR().recipes)); if (r) learnRecipe(S, r); gift = r ? ui('giftRecipe', { r: recipeName(r) }) : ui('giftGold', { n: 15 * m.lv }); if (!r) S.gold += 15 * m.lv; }
     else { S.gold += 15 * m.lv; gift = ui('giftGold', { n: 15 * m.lv }); }
-    leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'farewell'; addXp(S, 3);
+    leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'farewell'; addXp(S, 3); S.stats = S.stats || {}; S.stats.farewells = (S.stats.farewells || 0) + 1;
     out.push(`<p><b>${esc(ui('farewellOf', { n: m.name }))}</b></p><p>${esc(ui('farewellTxt', { n: m.name, m: m.motto }))}</p><p>${gift}</p>`); });
   S.notes.push(...out);
   return out.length;
@@ -1896,10 +2165,31 @@ function deckView() {
 }
 
 // ---------- title ----------
+// ---------- what's new ----------
+// Once after an update, players who already have a journal see what changed since they last played.
+const NEWS_KEY = 'ysmund_news';
+function unseenNews(hasSaves) {
+  const N = window.NEWS || []; if (!N.length) return [];
+  let seen = null; try { seen = localStorage.getItem(NEWS_KEY); } catch (e) {}
+  if (seen == null) return hasSaves ? N.slice(0, 1) : [];          // first time with this page: only the latest
+  const i = N.findIndex(n => n.v === seen); return i < 0 ? [] : N.slice(0, i);
+}
+function markNewsSeen() { try { if ((window.NEWS || []).length) localStorage.setItem(NEWS_KEY, window.NEWS[0].v); } catch (e) {} }
+function renderNews(list) {
+  SCREEN = 'news';
+  $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 18px)">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('newsSince')}</span><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('newsTitle')}</h1>${divider(150, '#C99A4A')}</div>
+    ${list.map(n => parchment(`<span class="lab" style="color:#8A5A1A">${esc(n.date)}</span><span style="font-family:var(--fell);font-size:20px;color:#2B2118">${esc(n.title)}</span>${n.items.map(t => `<span style="font-size:14.5px;line-height:1.45"><span style="color:#8A5A1A">◆</span> ${esc(t)}</span>`).join('')}`, 'padding:14px 16px')).join('')}
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${goldBtn(ui('newsGo'), 'newsgo')}</div></main>`);
+  $('#newsgo').onclick = () => { markNewsSeen(); title(); };
+}
 function title() {
   SCREEN = 'title';
   S = null; CH = null; VIEW = 'story'; RESUME = null;
   const slots = []; for (let i = 0; i < R.saveSlots; i++) { const s = load(i); if (s && s.v !== 3) wipe(i); slots.push(s && s.v === 3 ? s : null); }
+  const news = unseenNews(slots.some(Boolean));
+  if (news.length) return renderNews(news);
+  markNewsSeen();
   const free = slots.findIndex(s => !s); const nFree = slots.filter(s => !s).length;
   const ph = n => faceSlot(n.race, 52, 9, n.name.split(' ')[0], true);
   const hours = s => { const m = Math.round((s.played || 0) / 60000); return m < 60 ? ui('minPlayed', { n: m }) : ui('hPlayed', { n: Math.round(m / 60) }); };
@@ -1938,7 +2228,30 @@ function intro(slotN, page) {
 
 // ---------- character creation: folk, origin, class, then name and points ----------
 const NAME_POOL = { human: ['Ylva Snowdaughter', 'Hakon Grey', 'Brenna Holt'], rimeborn: ['Ilvi Frostmere', 'Saevar Pale', 'Siv Hollow'], frogfolk: ['Boorum Reedwater', 'Ooma Glub', 'Mossgullet'], felari: ['Sarisha Velo', 'Mirren Quill', 'Velo Ashtail'], drakkin: ['Korrath Ember', 'Vashka Draeg', 'Draeg Ironscale'] };
-const validName = n => n.trim().length >= 2;
+// ---------- name filter ----------
+// A name may not contain a bad word (data/namefilter.js), also not with tricks: c4p1t4ls, s.p.a.c.e.s, diacritics,
+// or letters said twice. Long words count anywhere in the name; short ones (4 letters or fewer) only as a whole
+// word, so Cassandra and Dickens stay fine. Hate words count anywhere, whatever their length.
+const LEET = { 0: 'o', 1: 'i', 2: 'z', 3: 'e', 4: 'a', 5: 's', 6: 'g', 7: 't', 8: 'b', 9: 'g', '@': 'a', $: 's', '!': 'i', '|': 'l', '€': 'e' };
+const flat = t => String(t).toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[0-9@$!|€]/g, ch => LEET[ch] || ch);
+const squash = t => flat(t).replace(/[^a-z]/g, '');
+const single = t => t.replace(/(.)\1+/g, '$1');
+let BAD = null;
+function badWords() {
+  if (BAD) return BAD; const N = window.NAMEFILTER || { words: [], extra: [], strict: [] };
+  const all = [...N.words, ...N.extra].map(squash).filter(w => w.length >= 3);
+  BAD = { long: all.filter(w => w.length >= 5), short: new Set(all.filter(w => w.length < 5)), strict: [...N.strict, ...(N.anywhere || [])].map(squash), allow: new Set((N.allow || []).map(squash)) }; return BAD;
+}
+function badName(n) {
+  const B = badWords(), whole = squash(n), forms = [whole, single(whole)];
+  if (B.allow.has(whole)) return false;
+  const tokens = flat(n).split(/[^a-z]+/).filter(Boolean); tokens.push(whole);
+  if (B.strict.some(w => forms.some(f => f.includes(w) || f.includes(single(w))))) return true;
+  if (B.long.some(w => forms.some(f => f.includes(w) || f.includes(single(w))))) return true;
+  return tokens.some(t => !B.allow.has(t) && (B.short.has(t) || B.short.has(single(t))));
+}
+const validName = n => n.trim().length >= 2 && !badName(n);
+H.badName = n => badName(n);
 function bonusChips(sk, hp, gold) {
   const out = Object.entries(sk || {}).map(([k, v]) => chip(`${sname(k)} +${v}`, 'skill:' + k));
   if (hp) out.push(chip(`${ui('health')} ${hp > 10 ? hp : '+' + hp}`, 'bad', 'heart'));
@@ -1955,7 +2268,7 @@ function create(slotN) {
       <span class="lab" style="color:#8A5A1A">${ui('howPlays')}</span><p style="margin:0;font-size:15px;line-height:1.5;color:#2B2118">${esc(lang.play)}</p></div>
       <span class="lab" style="color:#8A5A1A">${ui('bonuses')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chipsHtml}</div>${extraLine || ''}
       <span class="lab" style="color:#8A5A1A">${ui('inStory')}</span><p style="margin:0;font-size:15px;line-height:1.5;color:#5A4632;font-style:italic">${esc(lang.story)}</p>`, 'padding:14px 16px');
-  const card = (attr, id, label, short, on, art) => `<button class="pickcard ${on ? 'on' : ''}" data-${attr}="${id}" aria-pressed="${on}">${attr === 'r' ? faceSlot(id, 52, 9, label) : slot(art, 'width:52px;height:52px;border-radius:50%;background:#2C3A47;font-size:9px;padding:4px;align-items:center;flex-shrink:0', label)}<span style="display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left"><span style="font-family:var(--fell);font-size:18px;line-height:1.1;color:${on ? '#231A12' : '#F3EBDA'}">${esc(label)}</span><span style="font-size:13px;line-height:1.3;color:${on ? '#5A4632' : '#9FB0BC'}">${esc(short)}</span></span>${on ? `<span style="margin-left:auto;flex-shrink:0">${ico('check', 20, '#2E6566', 2.4)}</span>` : ''}</button>`;
+  const card = (attr, id, label, short, on, art) => `<button class="pickcard ${on ? 'on' : ''}" data-${attr}="${id}" aria-pressed="${on}">${attr === 'r' ? faceSlot(id, 52, 9, label) : (window.IMAGES || {})[art] ? `<span class="pickemblem"><img src="${esc(window.IMAGES[art])}" alt=""></span>` : slot(art, 'width:52px;height:52px;border-radius:50%;background:#2C3A47;font-size:9px;padding:4px;align-items:center;flex-shrink:0', label)}<span style="display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left"><span style="font-family:var(--fell);font-size:18px;line-height:1.1;color:${on ? '#231A12' : '#F3EBDA'}">${esc(label)}</span><span style="font-size:13px;line-height:1.3;color:${on ? '#5A4632' : '#9FB0BC'}">${esc(short)}</span></span>${on ? `<span style="margin-left:auto;flex-shrink:0">${ico('check', 20, '#2E6566', 2.4)}</span>` : ''}</button>`;
   const paint = () => {
     SCREEN = 'create:' + st.step;
     while (used() > free()) { const k = Object.keys(st.extra)[0]; st.extra[k]--; if (!st.extra[k]) delete st.extra[k]; }
@@ -1995,7 +2308,7 @@ function create(slotN) {
     if (nm) nm.oninput = () => { st.name = nm.value; const ok = validName(st.name); const g = $('#go'); g.setAttribute('aria-disabled', !ok); g.style.opacity = ok ? '' : '0.55'; if (ok && st.nameErr) { st.nameErr = ''; $('#nmerr').textContent = ''; nm.style.borderColor = '#C99A4A'; nm.setAttribute('aria-invalid', 'false'); } };
     const rn = $('#rname'); if (rn) rn.onclick = () => { const p = NAME_POOL[st.race]; st.name = p[Math.floor(Math.random() * p.length)]; st.nameErr = ''; paint(); };
     const g = $('#go'); if (g) g.onclick = () => {
-      if (!validName(st.name)) { st.nameErr = st.name.trim() ? ui('nameShort') : ui('needName'); paint(); $('#nm').focus(); return; }
+      if (!validName(st.name)) { st.nameErr = !st.name.trim() ? ui('needName') : badName(st.name) ? ui('nameBad') : ui('nameShort'); paint(); $('#nm').focus(); return; }
       S = newHero(slotN, st.name.trim(), st.race, st.bg, st.cls, st.extra); S.stats = { tests: 0, passed: 0, goldStart: S.gold }; S.sessionStart = Date.now(); go(chapter().start);
     };
   };

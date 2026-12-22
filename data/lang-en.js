@@ -13,7 +13,7 @@ window.LANG.en = {
     pickToBuy: 'Choose what to buy', pickToSell: 'Choose what to sell', boughtDeal: 'Bought {g} for {n} crowns.', soldDeal: 'Sold {g} for {n} crowns.',
     cartEmpty: 'Your cart is empty. They pay well here for {g}.', marketNews: 'Market news', leaveMarket: 'Leave the market',
     compassOff: 'Compass: tap to follow your phone', compassOn: 'Compass follows your phone',
-    actTravel: 'Travel', actTrade: 'Trade',
+    actTravel: 'Travel', actChapter: 'A new chapter', actTrade: 'Trade',
     drop: 'Throw away', dropSure: 'Throw away for good?', needKeep: 'A story item. Keep it, it will matter later.', needQuest: 'Someone here still needs this.', needNone: 'Nothing here needs this any more.',
     againOnDay: 'Again on day {n}', tryNofM: 'Try {n} of {m}',
     // caravan and crew (C1)
@@ -28,6 +28,11 @@ window.LANG.en = {
     roleHelp_cook: 'Cooks for you with their own skill when it is better than yours. Good food keeps the crew happy.',
     mood_content: 'Content', mood_restless: 'Restless', mood_unhappy: 'Unhappy', moodW: 'Mood', wageW: 'Wage', perDay: 'crowns a day',
     paidAbout: 'You paid about {n} crowns a crate.', bestSeen: 'Best price you saw: {n} crowns at {p} (day {d}).', cargoOrders: 'Delivery jobs on board: {n}. See Orders at the market.', cargoEmpty: 'Your cart is empty. Buy goods at a market, or pack a crate yourself when you know how.',
+    newW: 'New', nameBad: 'That name is not allowed here. Choose another one.', actShop: 'Buy and sell', shopBuy: 'Buy', shopSell: 'Sell', yourCrowns: '{n} crowns', buyNFor: 'Buy {q} for {n} crowns', sellNFor: 'Sell {q} for {n} crowns', boughtN: 'Bought {q} × {i} for {n} crowns.', soldN: 'Sold {q} × {i} for {n} crowns.', needsN: 'Needs {n} crowns', packFull: 'Your Pack is full', youHaveN: 'You have {n}.', shopNothing: 'Nothing in your Pack is wanted here. Made things sell best: food, draughts, charms.', shopWanted: 'Wanted here: half again as much.', innNoBuy: 'Nobody at this counter buys this.', soldTo: 'Sold {i} for {n} crowns.',
+    innBuyer_ysmund: 'Greta at the Frozen Kettle', innBuyer_greyhold: 'The cook of the Lamp and Pick', innBuyer_saltmere: 'The landlady of the Striped Sail', innBuyer_camp: 'The hunters at the fire', tabAchieve: 'Achievements', achDone: 'Gold: all done', noChapters: 'Finish a chapter to keep its end page here.', backToJournal: 'Back to the journal', lvW: 'Level',
+    achGroup_battle: 'Battle', achGroup_road: 'The road', achGroup_trade: 'Trade', achGroup_craft: 'Crafts', achGroup_crew: 'Crew', achGroup_story: 'The story', craftLevelN: '{c} level {n}', lvShort: 'level {n}', craftNext: '{n} more to the next level', craftMax: 'Master', craftLevelUp: '{c} level {n}!', skilledExtra: 'Your skill shows: one extra.', needsCraftLevel: 'Needs {c} level {n}. You are level {l}: make other things to get better.', edgeWeapon: '{w}: +{n} damage', edgeDmg: '{s}: +{n} damage', condWorse_frostbitten: 'The frostbite is spreading (day {d}): −{n} health.', condWorse_poisoned: 'The poison is still in your blood (day {d}): −{n} health.', condCure: 'It gets worse every day. Rest at an inn, or take a remedy.', phase_pale_silence: 'The Silence draws the cold of the whole sea into itself. It is stronger now.', foesLevel: 'These enemies are level {n}: tougher, as tough as you are, or as this place is.', newsSince: 'Since you last played', newsTitle: 'What is new', newsGo: 'To your journals',
+    reportW: 'Battle report', reportBoss: 'The battle of the chapter', victory: 'Victory', xpW: 'XP', roundsW: 'Rounds', healthW: 'Health', defeatedW: 'Defeated', edgesW: 'What gave you the edge', foughtW: 'Fought at your side',
+    reportTown: 'Walk into {p}', reportRoad: 'The journey goes on', reportOn: 'Go on',
     noCrew: 'Nobody travels with you yet. Look for people to hire at the inns, or ask the friends you made along the way.',
     crewNote: 'Wages are paid for every day that passes, on the road or in town. A shared meal cheers everyone up. Unhappy crew leave. Fulfil a motto and they part as friends, but never before they have been with you 20 days.',
     partWays: 'Part ways', partSure: 'Part ways for good?', guardStrikes: '{n} strikes first: {d} damage.',
@@ -125,6 +130,9 @@ window.LANG.en = {
     // search parties (C2)
     and: 'and', awayAt: 'On a search party at {s}. Back in {p} on day {d}.',
     partyBack: 'Your search party is back from {s}',
+    partyPin: 'Your search party comes back here',
+    partyAway1: '{n} is out on a search party. Back in {p} on day {d}.', partyAwayN: '{n} are out on a search party. Back in {p} on day {d}.',
+    partyLeave: 'If you travel now, they wait for you in {p} and do not help you on the road.',
     party_great: '{n} come back grinning, their packs heavy. A great find.',
     party_ok: '{n} come back cold and tired, with something to show for it.',
     party_failed: '{n} come back with empty hands and a bad temper. Nothing went right out there.',
@@ -137,6 +145,15 @@ window.LANG.en = {
     find_ice_barrows_aslak: 'Aslak will not let anyone dig before he has sung the old grave-song, all of it, in the cold. Inside one barrow, on the wall, a rune of light is carved over the shape of a pearl. When the clans hear that a stranger\'s crew sang for their dead, they speak of you differently. <b>New recipe: Rune of Light. +1 Rimeborn.</b>',
     find_salt_shoals: 'On the sandbank lies a merchant\'s strongbox, wedged between two ribs of an old ship. <b>+30 crowns, +2 Spices.</b>',
     mq3: 'The night is over. Walk through Ysmund and see what your choices have left behind.'
+  },
+  achievements: {
+    slayer: ['Monster Slayer', 'Win {n} fights.'], giant: ['Giant Killer', 'Great foes at the end of a chapter defeated: {n}.'], survivor: ['Survivor', 'Come through {n} road and town events well.'],
+    wanderer: ['Wanderer', 'Make {n} journeys.'], longroad: ['The Long Road', 'Spend {n} days on the road.'], cartographer: ['Cartographer', 'Set foot in {n} places of the Rimewild.'],
+    merchant: ['Merchant', 'Make {n} deals at the markets.'], profiteer: ['Profiteer', 'Earn {n} crowns of trading profit.'], courier: ['Courier', 'Orders delivered: {n}.'], stallholder: ['Stallholder', 'Earn {n} crowns selling what you made.'],
+    cook: ['Cook', 'Reach Cooking level {n}.'], alchemist: ['Alchemist', 'Reach Alchemy level {n}.'], smith: ['Smith', 'Reach Smithing level {n}.'], tanner: ['Tanner', 'Reach Leatherwork level {n}.'], runecarver: ['Runecarver', 'Reach Runecraft level {n}.'],
+    inventor: ['Inventor', 'Know {n} recipes.'], maker: ['Maker', 'Make {n} things.'],
+    captain: ['Captain', 'Crew members hired or taken on: {n}.'], farewells: ['Fond Farewells', 'Crew members who fulfilled their life motto: {n}.'], explorer: ['Explorer', 'Search parties come home: {n}.'],
+    sharp: ['Sharp Mind', 'Pass {n} tests.'], seasoned: ['Seasoned', 'Reach level {n}.'], questor: ['Questor', 'Finish {n} quests.'], sleuth: ['Sleuth', 'Find {n} clues.']
   },
   sites: {
     skerry_point: ['Skerry Point', 'A ruined signal tower on the rocks north of Ysmund. From the top of the Drowned Spire you saw a light there, where no light should be.'],
@@ -357,8 +374,8 @@ window.LANG.en = {
     whale_oil: ['Whale oil', 'A small jar of lamp oil.'], wine: ['Wine', 'A flask of southern red.'], spices: ['Spices', 'A twist of pepper and clove.']
   },
   conditions: {
-    wounded: ['Wounded', '−2 maximum health. Rest to recover.'], frostbitten: ['Frostbitten', '−1 Arms and Stealth. Warmth cures it.'],
-    poisoned: ['Poisoned', 'Lose 1 health every round.'], exhausted: ['Exhausted', '−1 on every check. Rest to recover.'],
+    wounded: ['Wounded', '−2 maximum health. Rest to recover.'], frostbitten: ['Frostbitten', '−1 Arms and Stealth, and it gets worse every day: −1, −2, −4, then −6 health a day. Warmth, rest or a remedy cures it.'],
+    poisoned: ['Poisoned', '−1 health every round of a fight, and worse every day: −1, −2, −4, then −6 health a day. An antidote or rest cures it.'], exhausted: ['Exhausted', '−1 on every check. Rest to recover.'],
     inspired: ['Inspired', '+1 on your next check.'],
     well_fed: ['Well-fed', '+3 maximum health.'], warm: ['Warm inside', 'The cold cannot bite: no Frostbitten.']
   },

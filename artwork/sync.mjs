@@ -10,7 +10,7 @@ const read = (name) => readFileSync(file(name), 'utf8').replace(/\r\n/g, '\n');
 const master = read('masterprompt.md').trim();
 const { rows, save } = loadSources();
 const book = read('promptboek.html');
-const states = ['Te maken', 'Gemaakt', 'Goedgekeurd', 'In de game'];
+const states = ['Te maken', 'Gemaakt', 'Goedgekeurd', 'In de game', 'Te herzien', 'Ter beoordeling'];
 const entries = [];
 const [mode, path] = process.argv.slice(2);
 assert(
@@ -73,17 +73,20 @@ for (const [, id, src] of images[1].replace(/\/\/[^\n]*/g, '').matchAll(
   paths.set(id, src);
 }
 const assets = {};
+const proposals = {};
 for (const { f, state } of entries) {
   const id = f.slice(0, -4);
   const src = paths.get(id);
   if (src) {
     assert(existsSync(file('../' + src)), 'Ontbrekend spelbestand ' + src);
     assets[f] = (published ? '../develop/' : '../') + src;
-  } else if (['Gemaakt', 'Goedgekeurd'].includes(state)) {
+  }
+  if (state === 'Ter beoordeling' || (!src && ['Gemaakt', 'Goedgekeurd'].includes(state))) {
     // Only copy deliberately shared previews for listed work. Never publish the whole folder.
     const preview = 'previews/' + id + '.webp';
     if (!existsSync(file(preview))) continue;
-    assets[f] = preview;
+    if (src) proposals[f] = preview;
+    else assets[f] = preview;
     if (published) {
       mkdirSync(join(path, 'previews'), { recursive: true });
       copyFileSync(file(preview), join(path, preview));
@@ -99,6 +102,7 @@ const output = book.replace(markers, () =>
     '// BEGIN synchronisatie',
     'const published = ' + published + ';',
     'const assets = ' + js(assets) + ';',
+    'const proposals = ' + js(proposals) + ';',
     'const revision = ' + js(revision()) + ';',
     'const master = ' + js(master) + ';',
     'const data = [',

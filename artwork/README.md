@@ -75,6 +75,14 @@ De naam van de PNG in de productielijst blijft gelijk. De engine gebruikt voor s
 | Gemaakt | Er is een voorbeeld. De beoordeling loopt. |
 | Goedgekeurd | De illustratie is akkoord en kan worden toegevoegd als het scherm beschikbaar is. |
 | In de game | De spelversie en de koppeling zitten in dezelfde branch en zijn getest. Op `develop` geldt dit na de merge. |
+| Te herzien | Een bestaande illustratie moet opnieuw worden gemaakt of aangepast. |
+| Ter beoordeling | Er is een nieuwe versie om te beoordelen. De spelversie blijft actief. |
+
+### Een nieuwe versie vergelijken
+
+Zet de status in de oorspronkelijke tabel op **Te herzien** en werk de opdracht bij. Zodra het voorstel gedeeld mag worden, voeg je het als `artwork/previews/<id>.webp` toe en kies je **Ter beoordeling**. Draai `node artwork/sync.mjs` en neem het promptboek mee in dezelfde PR. De bibliotheek toont dan beide versies. De teller **In de game** volgt de echte spelkoppelingen, ook tijdens een herziening.
+
+Na akkoord kan de PNG via de normale beeldimport naar de game. Die zet de status weer op **In de game**. Verwijder dan de oude preview uit de repository. Bij afwijzing zet je de status terug op **Te herzien**.
 
 ### Optioneel offline werken
 

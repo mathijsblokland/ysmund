@@ -66,13 +66,13 @@ function maxhp(S) { let m = S.baseHp; perkFx(S).forEach(fx => { if (fx.maxhp) m 
 function skill(S, k, inFight) {
   let v = S.skills[k] || 0;
   for (const c in S.conditions) { const C = R.conditions[c]; if (!C) continue; if (C.skills && C.skills[k]) v += C.skills[k]; if (C.all) v += C.all; }
-  for (const slot in S.gear) { const it = R.items[S.gear[slot]]; if (!it) continue; if (k === 'stealth' && it.stealth) v += it.stealth; if (inFight && k === 'arcana' && it.arcana) v += it.arcana; }
+  for (const slot in S.gear) { const it = R.items[S.gear[slot]]; if (!it) continue; if (k === 'stealth' && it.stealth) v += it.stealth; if (inFight && k === 'arcana' && it.arcana) v += it.arcana; if (it.skills && it.skills[k]) v += it.skills[k]; }
   return Math.max(0, v);
 }
 // One place where effects are squared with each other. Runs after every change to the hero:
 // story effects, fights, learning a skill, loading a save.
 // Immunity comes from skills, from conditions (a warm meal) and from things you carry (a frostward charm).
-function immuneTo(S, c) { return perkFx(S).some(fx => (fx.immune || []).includes(c)) || Object.keys(S.conditions).some(k => ((R.conditions[k] || {}).immune || []).includes(c)) || Object.keys(S.items || {}).some(k => S.items[k] > 0 && ((R.items[k] || {}).immune || []).includes(c)); }
+function immuneTo(S, c) { return perkFx(S).some(fx => (fx.immune || []).includes(c)) || Object.keys(S.conditions).some(k => ((R.conditions[k] || {}).immune || []).includes(c)) || Object.keys(S.items || {}).some(k => S.items[k] > 0 && ((R.items[k] || {}).immune || []).includes(c)) || Object.values(S.gear || {}).some(k => ((R.items[k] || {}).immune || []).includes(c)); }
 function reconcile(S) {
   const day = S.time ? S.time.day : (S.day || 1);
   for (const c in S.condUntil || {}) if (S.condUntil[c] < day || !S.conditions[c]) { delete S.conditions[c]; delete S.condUntil[c]; }
@@ -431,6 +431,7 @@ function fightAct(i) {
       let d = (a.dmg || 0) + extra;
       if (a.weapon) d += ((R.items[S.gear.main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0);
       if (a.fire && R.enemies[t.id].type === 'silence') d += 2;
+      if (a.weapon && R.enemies[t.id].type === 'silence') d += (R.items[S.gear.main] || {}).silenceDmg || 0;
       if (d > 0) damage(t, d);
       if (a.stun && t.hp > 0) { t.stun = true; log(ui('stunned', { e: ename(t.id) })); }
     });
@@ -812,7 +813,7 @@ function section(label, inner, extra) { return `<section style="display:flex;fle
 // ---------- hero: Gear and Pack ----------
 let heroTab = 'gear', packFilter = 'all';
 const GEAR_SLOTS = { left: [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['hands', 'glove']], right: [['neck', 'amulet'], ['trinket', 'gem'], ['off', 'shield'], ['feet', 'boot']] };
-const ITEM_ICON = { fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
+const ITEM_ICON = { miners_pie: 'flame', frost_salve: 'flask', silver_blade: 'sword', fur_cloak: 'hood', tide_amulet: 'amulet', wreckers_ledger: 'scroll', blue_shard: 'diamondgem', fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
 function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[k] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'gear' ? (it.slot === 'body' ? 'armour' : 'sword') : 'scroll'); }
 function itemColour(k) { const it = R.items[k] || {}; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; }
 const itemKind = k => ui('kind_' + ((R.items[k] || {}).kind || 'key'));
@@ -1425,7 +1426,7 @@ function giveMat(S_, m, n) {          // as many as fit in the bag; returns how 
 function takeMat(S_, m, n) { ensureCraft(S_); S_.mats[m] = Math.max(0, (S_.mats[m] || 0) - n); if (!S_.mats[m]) delete S_.mats[m]; }
 const knows = (S_, r) => !!ensureCraft(S_).recipes[r];
 function learnRecipe(S_, r) { ensureCraft(S_); if (S_.recipes[r] || !CR().recipes[r]) return false; S_.recipes[r] = 1; if ((S_.quests || {}).q_craft === 'active') S_.flags.craft_learned = true; craftQuestCheck(S_); return true; }
-const recipeName = r => { const R_ = CR().recipes[r]; return R_.makes ? iname(R_.makes) : (L().ui['fx_' + R_.fx] || r); };
+const recipeName = r => { const R_ = CR().recipes[r]; return R_.makes ? iname(R_.makes) : R_.crate ? ui('crateOf', { g: gname(R_.crate) }) : (L().ui['fx_' + R_.fx] || r); };
 const listMats = got => got.map(([m, n]) => `${n} ${mname(m)}`).join(', ');
 function addMats(S_, picks) { const got = {}; picks.forEach(m => { if (giveMat(S_, m, 1)) got[m] = (got[m] || 0) + 1; }); return Object.entries(got); }
 H.giveMat = giveMat; H.takeMat = takeMat; H.mat = (S_, m) => (ensureCraft(S_).mats[m] || 0);
@@ -1457,10 +1458,25 @@ function useItem(k) {
   if (it.cures) delete S.conditions[it.cures];
   if (it.cond) { if (it.days) H.addTimed(S, it.cond, it.days); else H.addCondition(S, it.cond); }
   if (it.cures && it.cond === 'warm') delete S.conditions.frostbitten;
-  if (it.food) { S.flags.craft_ate = true; if (S.crew) moodAll(CV().mood.meal); }
+  if (it.food) { S.flags.craft_ate = true; if (S.crew) moodAll(CV().mood.meal + (it.crewMood || 0)); }
   reconcile(S);
   PACKMSG = craftQuestCheck(S) || PACKMSG;
 }
+
+// Selling what you made (data/crafting.js, sell). Every piece sold in a town lowers its price there for a while.
+function soldHere(place) { S.sold = S.sold || {}; const st = S.sold[place] = S.sold[place] || { day: today(S), p: {} }; const SL = CR().sell;
+  const days = today(S) - st.day; if (days > 0) { for (const k in st.p) { st.p[k] = Math.max(0, st.p[k] - days * SL.recover / SL.drop); if (!st.p[k]) delete st.p[k]; } st.day = today(S); }
+  return st; }
+function makePrice(place, k) { const SL = CR().sell, v = SL.value[k]; if (!v) return 0;
+  const liked = (SL.likes[place] || []).includes(k), p = soldHere(place).p[k] || 0;
+  return Math.max(1, Math.round(v * SL.share * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
+H.iname = k => iname(k);
+H.skill = (S_, k) => skill(S_, k);
+H.sellable = S_ => Object.keys(S_.items || {}).filter(k => S_.items[k] > 0 && CR().sell.value[k]).sort((a, b) => makePrice(S_.place, b) - makePrice(S_.place, a));
+H.makePrice = (S_, k) => makePrice(S_.place, k);
+H.likedHere = (S_, k) => (CR().sell.likes[S_.place] || []).includes(k);
+H.sellMade = (S_, k) => { if (!(S_.items[k] > 0)) return 0; const n = makePrice(S_.place, k); H.take(S_, k); S_.gold += n; const st = soldHere(S_.place); st.p[k] = (st.p[k] || 0) + 1;
+  S_.stats = S_.stats || {}; S_.stats.madeSold = (S_.stats.madeSold || 0) + n; return n; };
 
 // ---------- cook & craft screen ----------
 let CR_ST = null, CR_SEL = null, CR_EXP = [], CR_MSG = '', CR_FROM = 'craft';
@@ -1501,7 +1517,7 @@ function craftView() {
     const R_ = CR().recipes[CR_SEL], miss = missingFor(CR_SEL), done_ = R_.fx === 'harness' && S.cart && S.cart.harness;
     const ings = Object.keys(R_.needs).map(m => { const have = H.mat(S, m), need = R_.needs[m]; return box(matIco(m), have < need, mname(m), `${Math.min(have, need)} / ${need}`, have < need ? '#F0A592' : '#A9D6D2'); }).join('');
     const resultIco = R_.makes ? ico(itemIcon(R_.makes), 26, '#EDE3CC') : ico('cart', 26, '#EDE3CC');
-    const effect = R_.makes ? idesc(R_.makes) : ui('fxd_' + R_.fx, { n: CR().harnessBonus });
+    const effect = R_.makes ? idesc(R_.makes) : R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus });
     card = `<div class="ccard"><span class="lab" style="font-size:11px;color:#C9A56A">${ui('recipeX', { r: esc(recipeName(CR_SEL)) })}</span>
       <div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap">${ings}</div>
       <span style="display:flex;align-items:center;gap:8px"><span style="width:60px;height:1px;background:#C99A4A"></span>${ico('down', 20, '#E0A040', 2)}<span style="width:60px;height:1px;background:#C99A4A"></span></span>
@@ -1533,6 +1549,7 @@ function cookHelp(R_) { const m = R_.craft === 'cooking' && window.CARAVAN && cr
 function makeRecipe(r) {
   const R_ = CR().recipes[r], sk = CR().crafts[R_.craft].skill;
   if (missingFor(r).length) return;
+  if (R_.crate && cartUsed() >= capNow()) { CR_MSG = esc(ui('noRoomCrate')); return craftView(); }
   S.made = S.made || {}; PRACTICE = !!S.made[r];
   showCheck(sk, R_.dc, (S.craftBonus || 0) + cookHelp(R_), false, (ok, res) => {
     for (const m in R_.needs) takeMat(S, m, R_.needs[m]);
@@ -1542,9 +1559,11 @@ function makeRecipe(r) {
       const fine = res && (res.card === 'x2' || res.total - R_.dc >= 3) && R_.makes;
       const n = R_.n + (fine ? 1 : 0);
       if (R_.makes) H.give(S, R_.makes, n);
+      if (R_.crate) { const c = ensureTrade(S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
+        c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
       if (R_.fx === 'harness') { ensureTrade(S); S.cart.cap += CR().harnessBonus; S.cart.harness = true; }
       S.stats.crafted = (S.stats.crafted || 0) + 1; if (!S.made[r]) addXp(S, 1); S.made[r] = (S.made[r] || 0) + 1; if (R_.craft === 'cooking') S.flags.craft_cooked = true;
-      CR_MSG = esc(fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
+      CR_MSG = esc(R_.crate ? ui('madeCrate', { g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
     } else { S.craftBonus = Math.min(3, (S.craftBonus || 0) + 1); CR_MSG = esc(ui('craftFailed', { n: S.craftBonus })); }
     const qd = craftQuestCheck(S); if (qd) CR_MSG += ' ' + qd;
     save(); levelGate(craftView);
@@ -1570,7 +1589,7 @@ function recipesView() {
     const n = rs.filter(r => knows(S, r)).length;
     const rows = rs.map(r => { const R_ = CR().recipes[r];
       if (!knows(S, r)) return `<div class="brow unknown">${ico('lock', 18, '#6B6257')}<span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:17px;color:#6A5440">${ui('unknownRecipe')}</span><span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(R_.how)}</span></span></div>`;
-      return `<div class="brow">${ico(R_.makes ? itemIcon(R_.makes) : 'cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : ui('fxd_' + R_.fx, { n: CR().harnessBonus }))}</span></span></div>`; }).join('');
+      return `<div class="brow">${ico(R_.makes ? itemIcon(R_.makes) : 'cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : (R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus })))}</span></span></div>`; }).join('');
     return section(`${ui('craft_' + cr)} · ${n} / ${rs.length}`, parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:4px 14px'), `<span class="lab" style="font-size:10px;color:#7D8C97">${ui('stationFor_' + cr)}</span>`);
   }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('recipeBook')}</h1>${divider(160, '#C99A4A')}</div>

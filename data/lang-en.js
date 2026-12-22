@@ -121,6 +121,7 @@ window.LANG.en = {
     mq2a: 'The beacon has gone dark and the Pale Silence is coming. Find out who put the light out before the nights run out.',
     mq2b: 'You know how to wake the beacon. Climb the cliff and light it before the Silence takes the harbour.',
     mq2c: 'You know who put the light out. Now the beacon itself must burn again.',
+    crateOf: 'A crate of {g}', crateHelp: 'One crate of {g} for your cart. Sell it at a market where it is wanted.', madeCrate: 'You pack a crate of {g} and lift it onto your cart.', noRoomCrate: 'There is no room on your cart for another crate.',
     // search parties (C2)
     and: 'and', awayAt: 'On a search party at {s}. Back in {p} on day {d}.',
     partyBack: 'Your search party is back from {s}',
@@ -320,6 +321,9 @@ window.LANG.en = {
     salt: ['Salt', 'Grey sea salt from the Saltmere pans. Nobody keeps fish through winter without it.']
   },
   items: {
+    miners_pie: ["Miner's Pie", 'A pie big enough for a whole crew. +6 health, Well fed for 3 days, and everyone in your crew is happier (+2 mood).'], frost_salve: ['Frostbite Salve', 'Whale fat and frostcap in a tin, rubbed into cold skin. +3 health, cures Frostbitten, and keeps you Warm for 4 days.'],
+    silver_blade: ['Silver Blade', 'A Greyhold blade with a silver edge. +2 damage, and +2 more against the Silence and the hollowed.'], fur_cloak: ['Rimeborn Fur Cloak', 'Sealed with resin and fat, made for the long hunts. +1 armour and +1 Survival while you wear it.'],
+    tide_amulet: ['Tide Amulet', 'A pearl in silver, carved with a Vael rune for the sea. +1 Persuasion and +1 Lore while you wear it.'],
     wreckers_ledger: ['Wreckers\' Ledger', 'A list of ships lured onto the rocks by a false light at Skerry Point. The Grey Tern is on it.'], blue_shard: ['Blue Shard', 'A splinter of blue crystal from the bottom of the Seventh Shaft. It is warm, and it hums when you hold it to your ear.'],
     fish_stew: ['Hearty Fish Stew', 'Heals 4 and makes you Well-fed: +3 maximum health for 3 days.'],
     smoked_whale: ['Smoked Whale', 'Heals 2. Warm inside for 3 days: the cold cannot frostbite you.'],

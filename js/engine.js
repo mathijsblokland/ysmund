@@ -25,15 +25,86 @@ let RESUME = null;       // a screen the story is waiting on (test, outcome, lev
 let SCREEN = '';
 // Every screen is drawn again in full. New <img> elements would make every picture blink while it decodes
 // again, so the pictures are kept: an <img> with the same src as one on the old screen is moved into the new one.
+// Drawing a screen again changes only what is different. Each screen is still written as one HTML string,
+// but instead of throwing the old page away, the new one is laid over it node by node (morph): an element
+// of the same kind is kept and gets the new attributes and children. So a picture that stays on screen
+// never leaves the page, and nothing has to load it again (some hosts load a picture again each time it is
+// put into the page, even when it is the same one).
+//   data-fresh on an element: always replace it (for elements with an animation that must play again).
+//   Form fields and canvases are always replaced, as before.
+// A picture remembers its first src in data-src0: some hosts rewrite src once the picture is on screen.
+const srcKey = i => i.getAttribute('data-src0') || i.getAttribute('src');
+const HANDLERS = ['onclick', 'ondblclick', 'oninput', 'onchange', 'onkeydown', 'onkeyup', 'onsubmit', 'onfocus', 'onblur', 'onscroll', 'onwheel',
+  'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'ontouchstart', 'ontouchmove', 'ontouchend', 'onanimationend', 'ontransitionend'];
+function sameKind(o, n) {
+  if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) return false;
+  if (o.nodeType !== 1) return true;
+  if (/^(INPUT|TEXTAREA|SELECT|CANVAS)$/.test(o.nodeName)) return false;
+  if (o.hasAttribute('data-fresh') || n.hasAttribute('data-fresh')) return false;
+  if ((o.id || n.id) && o.id !== n.id) return false;
+  return true;
+}
+function syncAttrs(o, n, skip) {
+  [...o.attributes].forEach(a => { if (!skip.includes(a.name) && !n.hasAttribute(a.name)) o.removeAttribute(a.name); });
+  [...n.attributes].forEach(a => { if (!skip.includes(a.name) && o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value); });
+}
+function morphEl(o, n, gone, added) {
+  if (o.nodeName === 'IMG') {
+    const was = srcKey(o), now = n.getAttribute('src'), loaded = o.classList.contains('loaded');
+    syncAttrs(o, n, ['src', 'data-src0']);
+    if (was !== now) { o.setAttribute('data-src0', now); o.setAttribute('src', now); } else if (loaded) o.classList.add('loaded');
+    return;
+  }
+  syncAttrs(o, n, []);
+  HANDLERS.forEach(h => { if (o[h]) o[h] = null; });
+  morphKids(o, n, gone, added);
+}
+function morphKids(from, to, gone, added) {
+  const a = [...from.childNodes], b = [...to.childNodes];
+  b.forEach((n, i) => {
+    const o = a[i];
+    if (!o) { from.appendChild(n); added.push(n); return; }
+    if (!sameKind(o, n)) { from.replaceChild(n, o); gone.push(o); added.push(n); return; }
+    if (o.nodeType === 1) morphEl(o, n, gone, added); else if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue;
+  });
+  for (let j = a.length - 1; j >= b.length; j--) { from.removeChild(a[j]); gone.push(a[j]); }
+}
 function swapKeepingPictures(el, v, html) {
-  const old = new Map(); el.querySelectorAll('img[src]').forEach(i => { const k = i.getAttribute('src'); (old.get(k) || old.set(k, []).get(k)).push(i); });
-  if (!old.size || typeof document.createElement('template').content === 'undefined') return html.set.call(el, v);
   const t = document.createElement('template'); html.set.call(t, v);
-  t.content.querySelectorAll('img[src]').forEach(n => { const l = old.get(n.getAttribute('src')); if (!l || !l.length) return; const o = l.shift();
-    [...o.attributes].forEach(a => { if (a.name !== 'src' && !n.hasAttribute(a.name)) o.removeAttribute(a.name); });
-    [...n.attributes].forEach(a => { if (a.name !== 'src' && o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value); });
-    n.replaceWith(o); });
-  el.replaceChildren(t.content);
+  if (!t.content || !t.content.querySelectorAll) return html.set.call(el, v);
+  t.content.querySelectorAll('img[src]').forEach(n => n.setAttribute('data-src0', n.getAttribute('src')));
+  const gone = [], added = [];
+  morphKids(el, t.content, gone, added);
+  // Where the new page has a different shape, pictures from the parts that went are reused in the parts that came.
+  const pool = new Map(); gone.forEach(g => (g.nodeType === 1 ? [...(g.tagName === 'IMG' ? [g] : []), ...g.querySelectorAll('img[src]')] : []).forEach(i => { const k = srcKey(i); (pool.get(k) || pool.set(k, []).get(k)).push(i); }));
+  if (pool.size) added.forEach(a => (a.nodeType === 1 ? [...(a.tagName === 'IMG' ? [a] : []), ...a.querySelectorAll('img[src]')] : []).forEach(n => {
+    const l = pool.get(n.getAttribute('src')); if (!l || !l.length) return; const o = l.shift(); morphEl(o, n, [], []); n.replaceWith(o); }));
+  warmNext();
+}
+// Pictures fade in once they have loaded, instead of popping in half-drawn. A picture that stays on screen
+// keeps its 'loaded' mark, so it does not fade again.
+if (typeof document !== 'undefined') {
+  document.addEventListener('load', e => { const t = e.target; if (t && t.tagName === 'IMG') t.classList.add('loaded'); }, true);
+  document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG') t.classList.add('loaded'); }, true);
+}
+// Preload: the pictures of every scene that a choice on this screen leads to are fetched and decoded in the
+// background, so the next screen has its picture ready. Kept in WARM so the browser holds them.
+const WARM = new Map();
+function warm(src) {
+  if (!src || WARM.has(src) || typeof Image === 'undefined') return;
+  const im = new Image(); im.decoding = 'async'; im.src = src; WARM.set(src, im);
+  if (im.decode) im.decode().catch(() => {});
+}
+function warmNext() {
+  try {
+    if (!S || !S.scene) return;
+    const IM = window.IMAGES || {}, C = chapter(), sc = C && C.scenes[S.scene]; if (!sc) return;
+    const go = [];
+    (sc.choices || []).forEach(c => { [c.go, c.ok && c.ok.go, c.fail && c.fail.go].forEach(g => { if (typeof g === 'string' && C.scenes[g]) go.push(g); }); });
+    if (S.world) Object.keys(W().places).forEach(id => { if ((S.known || {})[id]) go.push(W().places[id].hub); });
+    const later = () => go.forEach(id => { const n = C.scenes[id]; if (!n) return; let a; try { a = val(n.art, S); } catch (e) { return; } warm(IM[a]); });
+    (typeof requestIdleCallback !== 'undefined' ? requestIdleCallback : f => setTimeout(f, 200))(later);
+  } catch (e) { /* preloading is a nicety */ }
 }
 function keepScrollOnRedraw(app) {
   const html = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
@@ -46,7 +117,8 @@ function keepScrollOnRedraw(app) {
       const same = SCREEN && SCREEN === last;
       const pos = same ? scrollers.map(q => { const e = this.querySelector(q); return e ? e.scrollTop : 0; }) : null;
       swapKeepingPictures(this, v, html);
-      if (pos) scrollers.forEach((q, i) => { const e = this.querySelector(q); if (e) e.scrollTop = pos[i]; });
+      // The page is reused, so a new screen must start at the top itself; the same screen keeps its place.
+      scrollers.forEach((q, i) => { const e = this.querySelector(q); if (e) e.scrollTop = pos ? pos[i] : 0; });
       last = SCREEN;
     }
   });
@@ -839,7 +911,8 @@ function shrinkArtOnScroll(scroller, art, box, artH, top, frame) {
     box.style.transform = `translateY(${most - shift}px)`;
     const ph = art.querySelector('.ph'); if (ph) ph.style.opacity = String(Math.max(0, 1 - shift / (most || 1) * 1.4));
   };
-  scroller.addEventListener('scroll', apply, { passive: true });
+  if (scroller.__shrink) scroller.removeEventListener('scroll', scroller.__shrink);   // the page is reused: one listener only
+  scroller.__shrink = apply; scroller.addEventListener('scroll', apply, { passive: true });
   apply();
 }
 // Choices that open another screen get their own badge instead of a numbered shield.
@@ -903,7 +976,7 @@ function renderFight() {
   const foes = F.enemies.map(e => { const E = R.enemies[e.id]; const tag = e.hp <= 0 ? darkChip(ui('down'), '#9FB0BC', 'rgba(14,19,26,0.85)', '#3A4856', null, 11) : e.stun ? darkChip(ui('frozen'), '#A9D6D2', 'rgba(14,19,26,0.85)', '#5E9A9B88', 'drop', 11) : darkChip(`${(L().attacks || {})[e.id] || ui('attack')} · ${eDmg(e)}`, '#F0A592', 'rgba(14,19,26,0.85)', '#B04A3488', 'swords', 11);
     const took = fx && fx.foes[e.n], lunge = fx && fx.hit && fx.by === e.n;
     const flip = F.enemies.slice(0, e.n).some(o => o.id === e.id) && e.n % 2 === 1;   // a second one of the same kind faces the other way
-    return `<div class="foe ${lunge ? 'lunge' : ''} ${took ? 'struck' : ''}" data-foe="${e.n}" style="${e.hp <= 0 ? 'opacity:0.45' : ''}"><div class="foeart ${flip ? 'flip' : ''}" style="height:${artH}px">${slot('enemy_' + e.id, 'width:100%;height:100%;border-radius:8px;font-size:11px;padding:36px 8px 8px', ui('enemyArt', { e: foeName(e) }))}<span style="position:absolute;left:6px;top:6px">${tag}</span>${took ? `<span class="dmgpop foe">−${took}</span>` : ''}</div>
+    return `<div class="foe ${lunge ? 'lunge' : ''} ${took ? 'struck' : ''}" ${lunge || took ? 'data-fresh' : ''} data-foe="${e.n}" style="${e.hp <= 0 ? 'opacity:0.45' : ''}"><div class="foeart ${flip ? 'flip' : ''}" style="height:${artH}px">${slot('enemy_' + e.id, 'width:100%;height:100%;border-radius:8px;font-size:11px;padding:36px 8px 8px', ui('enemyArt', { e: foeName(e) }))}<span style="position:absolute;left:6px;top:6px">${tag}</span>${took ? `<span class="dmgpop foe">−${took}</span>` : ''}</div>
       <span style="display:flex;flex-direction:column;gap:1px">${e.v ? `<span class="lab" style="font-size:10px;color:${(R.variants[E.type][e.v] || {}).hp < 0 ? '#9FB0BC' : '#F0A592'}">${esc(L().variants[e.v] || e.v)}</span>` : ''}<span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(ename(e.id))}</span></span>
       <div style="display:flex;align-items:center;gap:6px">${ico('heart', 13, '#F0A592')}<span class="bar" style="height:7px"><span style="width:${Math.max(0, e.hp) / e.max * 100}%;background:#B04A34"></span></span><span class="lab" style="font-size:12px;letter-spacing:0;color:#F0A592">${Math.max(0, e.hp)}/${e.max}</span></div></div>`; }).join('');
   const rounds = []; F.log.slice(0, 6).forEach(l => { if (!rounds.length || rounds[rounds.length - 1].r !== l.r) rounds.push({ r: l.r, items: [] }); rounds[rounds.length - 1].items.push(l); });
@@ -919,9 +992,9 @@ function renderFight() {
     <div style="display:flex;gap:10px">${foes}</div>
     <div style="position:relative;border-radius:12px;padding:12px 14px;background:#18212A;border:1px solid #2A3440;box-shadow:inset 0 1px 0 rgba(201,154,74,0.12);max-height:150px;overflow-y:auto;flex-shrink:0"><div style="display:flex;justify-content:space-between"><span class="lab" style="color:#C9A56A">${ui('battleLog')}</span><span class="lab" style="font-size:10px;color:#7D8C97">${ui('deckLeft', { n: S.pile.length })}</span></div><div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">${logHtml}</div></div>
     <div class="acts ${fx && fx.hit ? 'busy' : ''}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${acts}</div></main>${nav()}
-    ${fx && fx.hit ? `<div class="hitflash" aria-hidden="true"></div><div class="dmgpop you" role="status" aria-label="${esc(ui('hitsYou', { e: foeName(F.enemies[fx.by]), n: fx.hit }))}">${esc(ui('youTake', { n: fx.hit }))}</div>` : ''}`);
+    ${fx && fx.hit ? `<div class="hitflash" data-fresh aria-hidden="true"></div><div class="dmgpop you" data-fresh role="status" aria-label="${esc(ui('hitsYou', { e: foeName(F.enemies[fx.by]), n: fx.hit }))}">${esc(ui('youTake', { n: fx.hit }))}</div>` : ''}`);
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if ($('.acts.busy')) return; fightAct(+b.dataset.f); });
-  if (fx && fx.hit) { buzz(fx.hit); const h = document.querySelector('.hud'); if (h) h.classList.add('hudhit'); setTimeout(() => { const a = $('.acts'); if (a) a.classList.remove('busy'); }, 1500); }
+  if (fx && fx.hit) { buzz(fx.hit); const h = document.querySelector('.hud'); if (h) { h.classList.remove('hudhit'); void h.offsetWidth; h.classList.add('hudhit'); } setTimeout(() => { const a = $('.acts'); if (a) a.classList.remove('busy'); }, 1500); }
   bindChrome();
 }
 const ACTION_ICON = { attack: 'swords', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield' };
@@ -1524,9 +1597,12 @@ function bindMapGestures(selId) {
   };
   const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (moved > 6) MAP_DRAGGED = true; if (pts.size) begin(); else moving(false); };
   wrap.onpointerup = up; wrap.onpointercancel = up;
-  wrap.addEventListener('click', e => { if (MAP_DRAGGED) { MAP_DRAGGED = false; e.stopPropagation(); e.preventDefault(); } }, true);
-  wrap.addEventListener('wheel', e => { e.preventDefault(); moving(true); moving(false); start = { c: { x: e.clientX, y: e.clientY }, t: Object.assign({}, MAPT) };
-    zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * Math.exp(-e.deltaY * 0.002))), e.clientX, e.clientY, start.c); apply(); }, { passive: false });
+  if (wrap.__click) { wrap.removeEventListener('click', wrap.__click, true); wrap.removeEventListener('wheel', wrap.__wheel); }   // the page is reused
+  wrap.__click = e => { if (MAP_DRAGGED) { MAP_DRAGGED = false; e.stopPropagation(); e.preventDefault(); } };
+  wrap.addEventListener('click', wrap.__click, true);
+  wrap.__wheel = e => { e.preventDefault(); moving(true); moving(false); start = { c: { x: e.clientX, y: e.clientY }, t: Object.assign({}, MAPT) };
+    zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * Math.exp(-e.deltaY * 0.002))), e.clientX, e.clientY, start.c); apply(); };
+  wrap.addEventListener('wheel', wrap.__wheel, { passive: false });
   wrap.ondblclick = e => { if (e.target.closest('.mzoom')) return; MAPT = { x: 0, y: 0, s: 1 }; apply(); };
 }
 // ---------- trade (phase B2) ----------

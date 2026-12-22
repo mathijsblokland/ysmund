@@ -41,3 +41,69 @@ test('Published artwork follows develop, including the images used by the game',
   assert.ok(byId('b1'));
   for (const entry of w.document.querySelectorAll('.entry')) assert.ok(entry.querySelector('img'));
 });
+
+test('Requests link to their own status row and support filtering by source and missing artwork', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'ysmund-requests-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const art = join(__dirname, '../artwork');
+  execFileSync(process.execPath, [join(art, 'sync.mjs'), '--publish', dir]);
+  const dom = new JSDOM(readFileSync(join(dir, 'index.html'), 'utf8'), {
+    url: 'https://example.org/artwork/#item_miners_pie', runScripts: 'dangerously',
+  });
+  const w = dom.window;
+  t.after(() => w.close());
+  const get = id => w.document.getElementById(id);
+  const name = 'nieuwe-beelden-recepten.md';
+  const lines = readFileSync(join(art, name), 'utf8').split('\n');
+  const line = lines.findIndex(s => s.startsWith('| 149 |')) + 1;
+  assert.ok(get('edit').href.endsWith('/artwork/' + name + '#L' + line));
+  assert.ok(get('b153'));
+  get('source').value = name;
+  get('source').dispatchEvent(new w.Event('change'));
+  assert.ok(get('b149'));
+  assert.equal(get('b148'), null);
+  get('filter').value = 'missing';
+  get('filter').dispatchEvent(new w.Event('change'));
+  for (const entry of w.document.querySelectorAll('.entry')) assert.equal(entry.querySelector('img'), null);
+});
+
+test('A replacement preview leaves the game image available for comparison', t => {
+  const { cpSync, mkdirSync, writeFileSync } = require('node:fs');
+  const root = mkdtempSync(join(tmpdir(), 'ysmund-review-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const art = join(root, 'artwork');
+  const site = join(root, 'site');
+  mkdirSync(join(art, 'previews'), { recursive: true });
+  for (const file of ['sync.mjs', 'sources.mjs', 'masterprompt.md', 'promptboek.html'])
+    cpSync(join(__dirname, '../artwork', file), join(art, file));
+  mkdirSync(join(root, 'data'));
+  mkdirSync(join(root, 'images'));
+  writeFileSync(join(root, 'data/images.js'), "window.IMAGES = { example: 'images/example.webp' };");
+  writeFileSync(join(root, 'images/example.webp'), 'original');
+  writeFileSync(join(art, 'previews/example.webp'), 'replacement');
+  for (const status of ['Te herzien', 'Ter beoordeling']) {
+    writeFileSync(join(art, 'beeldproductie.md'), [
+      '| 01 | P1 | `example.png` | Scène | 16:9 | ' + status + ' | — |',
+      '### 01 · Test', '', 'Scène · 16:9 · 1920 × 1080 px aanbevolen', '',
+      '```text', 'example.png · 16:9 · transparent PNG', '', 'Test', '```',
+    ].join('\n'));
+    execFileSync(process.execPath, [join(art, 'sync.mjs'), '--publish', site]);
+    const dom = new JSDOM(readFileSync(join(site, 'index.html'), 'utf8'), {
+      url: 'https://example.org/artwork/#example', runScripts: 'dangerously',
+    });
+    t.after(() => dom.window.close());
+    const doc = dom.window.document;
+    const filter = doc.getElementById('filter');
+    filter.value = status;
+    filter.dispatchEvent(new dom.window.Event('change'));
+    assert.equal(filter.value, status);
+    assert.ok(doc.getElementById('b1'));
+    assert.equal(doc.getElementById('game').textContent, 'In de game 1');
+    const urls = [...doc.querySelectorAll('#art img')].map(img => img.getAttribute('src'));
+    assert.equal(urls[0], '../develop/images/example.webp');
+    if (status === 'Ter beoordeling') {
+      assert.equal(urls[1], 'previews/example.webp');
+      assert.equal(readFileSync(join(site, urls[1]), 'utf8'), 'replacement');
+    } else assert.equal(urls.length, 1);
+  }
+});

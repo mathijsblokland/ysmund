@@ -1,17 +1,10 @@
 # Nieuwe beelden voor fase C3 · hoofdstuk 2, The Hollow Below
 
-Dit bestand is een **aanvraag**. Het is nog geen onderdeel van de productielijst. Hoofdstuk 2 speelt onder Greyhold. Er zijn **14 nieuwe beelden** nodig: 5 scènes, 5 eindes, 2 portretten, 1 voorwerp en de app-icoon. Tot ze er zijn, toont de game de beschrijving uit `data/images.js`.
+Hoofdstuk 2 speelt onder Greyhold. Er zijn **14 nieuwe beelden** nodig: 5 scènes, 5 eindes, 2 portretten, 1 voorwerp en de app-icoon. Tot ze er zijn, toont de game de beschrijving uit `data/images.js`.
 
 De app-icoon (`icons/icon-512.png`) is nu een eenvoudige tekening van een vuurtoren. De aquarel-versie (148) zet Claude daarna om naar `icons/`.
 
 De portretten van Orsa en Hesk staan, net als die van Greta, Hedda en Siv, klaar voor later gebruik in de game. Skerry Point en het ledger verschijnen vanzelf bij de search party en in je Pack.
-
-## Voor wie dit verwerkt (bijvoorbeeld ChatGPT)
-
-1. Verwerk eerst de aanvragen van B1, B2, B3 en C1 (94–134). Deze gaat verder bij **135**.
-2. Voeg de tabelrijen en de opdrachtblokken toe in `beeldproductie.md`, bij **P4**.
-3. Draai `node artwork/sync.mjs` en `node artwork/sync.mjs --check`.
-4. Verwijder dit bestand in dezelfde PR.
 
 ## Nieuwe tabelrijen
 
@@ -20,16 +13,16 @@ De portretten van Orsa en Hesk staan, net als die van Greta, Hedda en Siv, klaar
 | 136 | P4 | `scene_crystal_gallery.png` | Scène | 16:9 | Te maken | 62 |
 | 137 | P4 | `scene_singing_deep.png` | Scène | 16:9 | Te maken | 136 |
 | 138 | P4 | `scene_heartstone.png` | Scène | 16:9 | Te maken | 136 |
-| 139 | P4 | `ending_light_returned.png` | Einde | 16:9 | Te maken | 13, 138 |
-| 140 | P4 | `ending_sealed_deep.png` | Einde | 16:9 | Te maken | 138 |
+| 139 | P4 | `ending_light_returned.png` | Einde | 16:9 | Te maken | 13 |
+| 140 | P4 | `ending_sealed_deep.png` | Einde | 16:9 | Te maken | 17 |
 | 141 | P4 | `ending_blue_rush.png` | Einde | 16:9 | Te maken | 62 |
-| 142 | P4 | `ending_hollow_wakes.png` | Einde | 16:9 | Te maken | 62 |
-| 143 | P4 | `ending_cold_heart.png` | Einde | 16:9 | Te maken | 62 |
+| 142 | P4 | `ending_hollow_wakes.png` | Einde | 16:9 | Te maken | 12 |
+| 143 | P4 | `ending_cold_heart.png` | Einde | 16:9 | Te maken | 47 |
 | 144 | P4 | `portrait_orsa.png` | Portret | 3:4 | Te maken | 21 |
 | 145 | P4 | `portrait_hesk.png` | Portret | 3:4 | Te maken | 21 |
-| 146 | P4 | `scene_skerry_point.png` | Scène | 16:9 | Te maken | 01 |
+| 146 | P4 | `scene_skerry_point.png` | Scène | 16:9 | Te maken | 05 |
 | 147 | P4 | `item_wreckers_ledger.png` | Voorwerp | 1:1 | Te maken | 82 |
-| 148 | P4 | `app_icon.png` | App-icoon | 1:1 | Te maken | 01 |
+| 148 | P4 | `app_icon.png` | App-icoon | 1:1 | Te maken | 04 |
 ```
 
 ## Nieuwe opdrachten

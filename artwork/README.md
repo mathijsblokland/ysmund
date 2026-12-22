@@ -4,7 +4,7 @@
 
 Gebruik online **Wijzig op GitHub** voor een statuswijziging. Bewerk de statuskolom van de juiste rij en open een PR naar `develop`. Je kunt de wijziging ook in ChatGPT doorgeven met het nummer van de illustratie. Na de merge bouwt GitHub Pages de pagina opnieuw uit de Markdown. Vernieuw de pagina na de publicatie. Er is geen lokale export nodig voor de online weergave.
 
-De [productielijst](beeldproductie.md) in `develop` is het gedeelde overzicht van alle 93 illustraties. De [masterprompt](masterprompt.md) bevat de stijl en vaste wereldregels. Het boek combineert deze bronnen. De illustratie zelf maak je in een gesprek met beeldgeneratie.
+De [basislijst](beeldproductie.md) en alle bestanden `artwork/nieuwe-beelden-*.md` vormen samen de productielijst. Kies **Aanvraag** voor één uitbreiding of **Zonder afbeelding** voor opdrachten zonder spelbeeld of gedeelde preview. Privébestanden en lokale zipbestanden tellen niet mee. De [masterprompt](masterprompt.md) bevat de stijl en vaste wereldregels. Het boek combineert deze bronnen. De illustratie zelf maak je in een gesprek met beeldgeneratie.
 
 ## Eén beeld van aanvraag tot spel
 
@@ -82,7 +82,7 @@ Open [promptboek.html](promptboek.html) vanuit de lokale projectmap. De illustra
 
 ### Voor wie de PR maakt
 
-Werk vanuit de projectmap met Node.js. Bewerk de bronbestanden in deze map. De tabel in `beeldproductie.md` bevat de status. De losse tekstblokken eronder bevatten de prompts. Behoud de kolommen, tekstblokken en verwijzingen naar eerdere nummers.
+Werk vanuit de projectmap met Node.js. Bewerk de bronbestanden in deze map. De tabel in het betreffende bronbestand bevat de status. De losse tekstblokken eronder bevatten de prompts. Behoud de kolommen, tekstblokken en verwijzingen naar eerdere nummers.
 
 ```sh
 # Na handmatige wijzigingen in de Markdown
@@ -99,3 +99,10 @@ git diff -- artwork/
 De Pages-workflow maakt met `node develop/artwork/sync.mjs --publish _site/artwork` een losse online editie met de actuele statussen en verwijzingen naar `../develop/images/`. Hiervoor wordt de bronmap niet gewijzigd. Houd bij wijzigingen ook het offline boek actueel met bovenstaande commando’s.
 
 De synchronisatie vervangt alleen het gemarkeerde gegevensblok in `promptboek.html` en bij een import ook de statussen in de tabel. Een verouderde export wordt geweigerd. Vergelijk dan alleen de afgesproken wijzigingen met de actuele lijst. Controleer de gewijzigde rijen in de PR. Het label *Plek in de game* beschrijft de huidige schermen op basis van categorie en prioriteit. Pas die indeling in `sync.mjs` aan als nieuwe schermen beschikbaar komen.
+
+## Nieuwe aanvragen per PR
+
+1. Maak `artwork/nieuwe-beelden-<onderwerp>.md` met een korte naam zonder spaties. Gebruik het [receptenbestand](nieuwe-beelden-recepten.md) als voorbeeld. Nummer vanaf het hoogste nummer op develop plus één. Behoud per bestand dezelfde volgorde voor rijen en opdrachten.
+2. Geef elke PNG een unieke naam. Gebruik eerdere nummers als referentie en noem hun bestandsnamen in de prompt. Pas een bestaande opdracht in het oorspronkelijke bestand aan.
+3. Draai `node artwork/sync.mjs` en `node artwork/sync.mjs --check`. Commit het aanvraagbestand en het bijgewerkte promptboek samen. De website vindt de aanvragen automatisch. Je kunt een verwijzing toevoegen aan de basislijst.
+4. Bewaar het bestand na de merge. De GitHub-link, statusimport en beeldimport gebruiken de oorspronkelijke tabel. Het app-icoon (148) vraagt een dekkende PNG en heeft een aparte export naar `icons/` nodig.

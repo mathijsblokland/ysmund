@@ -1,3 +1,4 @@
+import { loadSources } from './sources.mjs';
 // Rebuild the portable book from the Markdown sources. No server or packages required.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,38 +8,20 @@ import assert from 'node:assert/strict';
 const file = (name) => new URL(name, import.meta.url);
 const read = (name) => readFileSync(file(name), 'utf8').replace(/\r\n/g, '\n');
 const master = read('masterprompt.md').trim();
-const original = read('beeldproductie.md');
+const { rows, save } = loadSources();
 const book = read('promptboek.html');
 const states = ['Te maken', 'Gemaakt', 'Goedgekeurd', 'In de game'];
-const lines = original.split('\n');
 const entries = [];
-const parts = [
-  ...original.matchAll(
-    /^### (\d+) · (.+)\n\n(.+?) · ([\d:]+) · (.+?) px aanbevolen\n\n```text\n([\s\S]*?)\n```/gm,
-  ),
-];
 const [mode, path] = process.argv.slice(2);
 assert(
   !mode || mode === '--check' || (['--status', '--publish'].includes(mode) && path),
   'Gebruik node artwork/sync.mjs [--check | --status bestand.json | --publish doelmap]',
 );
 
-for (const [index, line] of lines.entries()) {
-  if (!/^\| \d+ \| P\d+ \|/.test(line)) continue;
-  const [nr, priority, source, kind, ar, state, links] = line
-    .split('|')
-    .slice(1, -1)
-    .map((s) => s.trim());
+for (const { nr, prio, f, kind, ratio: ar, state, links, title, px, brief, name, index } of rows) {
   const n = Number(nr);
-  const p = Number(priority.slice(1));
-  assert.equal(n, entries.length + 1, 'Controleer de nummervolgorde');
-  assert.match(source, /^`[a-z0-9_]+\.png`$/);
-  const f = source.slice(1, -1);
-  assert(!entries.some((row) => row.f === f), 'Dubbele naam ' + f);
+  const p = Number(prio.slice(1));
   assert(states.includes(state), 'Onbekende status ' + f);
-  const [, number, title, type, ratio, px, brief] = parts[n - 1] || [];
-  assert(number === nr && type === kind && ratio === ar, 'Opdracht en rij verschillen bij ' + f);
-  assert(brief.startsWith(f + ' · ' + ar + ' · transparent PNG\n'), 'Controleer formaat ' + f);
   const refs =
     links === '—'
       ? []
@@ -51,16 +34,9 @@ for (const [index, line] of lines.entries()) {
             return { num, f: target.f };
           });
   const use =
-    kind === 'Portret' || kind === 'Speelkaart' || (p === 4 && kind !== 'Voorwerp') ? 'Later' : 'Beschikbaar';
-  entries.push({ n, p, f, title, kind, ar, px, state, refs, use, brief, index });
+    kind === 'Portret' || kind === 'Speelkaart' ? 'Later' : 'Beschikbaar';
+  entries.push({ n, p, f, title, kind, ar, px, state, refs, use, brief, name, index });
 }
-assert(
-  entries.length &&
-    parts.length === entries.length &&
-    parts.length === original.split('```text\n').length - 1,
-  'Er ontbreekt een tabelrij of opdracht',
-);
-
 function revision() {
   const values = entries.map(({ index, ...row }) => row);
   return createHash('sha256')
@@ -81,7 +57,6 @@ if (mode === '--status') {
     assert(states.includes(value), 'Ongeldige of ontbrekende status ' + row.f);
     if (row.state === value) continue;
     console.log(row.f, row.state, '→', value);
-    lines[row.index] = lines[row.index].replace('| ' + row.state + ' |', '| ' + value + ' |');
     row.state = value;
   }
 }
@@ -138,7 +113,7 @@ if (published) {
 } else if (mode === '--check') {
   assert(output === book, 'Draai node artwork/sync.mjs om het promptboek bij te werken');
 } else {
-  if (mode === '--status') writeFileSync(file('beeldproductie.md'), lines.join('\n'));
+  if (mode === '--status') save(new Map(entries.map(row => [row.f, row.state])));
   if (output !== book) writeFileSync(file('promptboek.html'), output);
 }
 console.log(

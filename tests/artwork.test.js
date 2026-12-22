@@ -41,3 +41,28 @@ test('Published artwork follows develop, including the images used by the game',
   assert.ok(byId('b1'));
   for (const entry of w.document.querySelectorAll('.entry')) assert.ok(entry.querySelector('img'));
 });
+
+test('Requests link to their own status row and support filtering by source and missing artwork', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'ysmund-requests-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const art = join(__dirname, '../artwork');
+  execFileSync(process.execPath, [join(art, 'sync.mjs'), '--publish', dir]);
+  const dom = new JSDOM(readFileSync(join(dir, 'index.html'), 'utf8'), {
+    url: 'https://example.org/artwork/#item_miners_pie', runScripts: 'dangerously',
+  });
+  const w = dom.window;
+  t.after(() => w.close());
+  const get = id => w.document.getElementById(id);
+  const name = 'nieuwe-beelden-recepten.md';
+  const lines = readFileSync(join(art, name), 'utf8').split('\n');
+  const line = lines.findIndex(s => s.startsWith('| 149 |')) + 1;
+  assert.ok(get('edit').href.endsWith('/artwork/' + name + '#L' + line));
+  assert.ok(get('b153'));
+  get('source').value = name;
+  get('source').dispatchEvent(new w.Event('change'));
+  assert.ok(get('b149'));
+  assert.equal(get('b148'), null);
+  get('filter').value = 'missing';
+  get('filter').dispatchEvent(new w.Event('change'));
+  for (const entry of w.document.querySelectorAll('.entry')) assert.equal(entry.querySelector('img'), null);
+});

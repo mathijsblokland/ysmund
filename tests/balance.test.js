@@ -107,3 +107,18 @@ test('the phone vibrates when you are hit, harder for a harder hit, and not with
   reduce = true; g.nextCards('-2', '-2'); g.q('[data-f="0"]').click(); g.settle();
   assert.equal(calls.length, 1, 'no buzz with Reduce motion');
 });
+
+test('frostbite warns you when the next day would kill you, and you cannot set out on a road you would not survive', () => {
+  const g = inWorld(); g.S.place = 'ysmund'; g.S.baseHp = 40;
+  g.w.H.addCondition(g.S, 'frostbitten'); g.S.condFrom.frostbitten = g.S.time.day - 3;   // already 3 days: −4, then −6 a day
+  g.S.condSeen = { frostbitten: g.S.time.day }; g.S.hp = 5;
+  g.S.time.day += 1; g.at('w_ysmund');
+  assert.match(g.q('#app').textContent, /close to death/);
+  g.settle();
+  assert.equal(g.S.hp, 1);
+  g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click();
+  assert.ok(g.q('#mapgo').disabled, 'no travel');
+  assert.match(g.q('.deathnote').textContent, /cost you 6 health on the way, and you have 1/);
+  delete g.S.conditions.frostbitten; g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click();
+  assert.ok(!g.q('#mapgo').disabled, 'cured: the road is open');
+});

@@ -39,7 +39,12 @@
   };
 
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const arrive = place => S => { if (S.pendingCity) { S.pendingCity = false; if (Math.random() < 0.6) { const e = H.drawEvent(S, 'city_' + place, window.WORLD.places[place].hub); if (e) return e; } } };
+  // A city event does not wait at the gate: you arrive in peace (perhaps just after a road event), and it
+  // finds you while you go about the town, after one or two visits to an inn, a shop or the harbour.
+  const arrive = place => S => {
+    if (S.pendingCity) { S.pendingCity = false; S.cityIn = 1 + Math.floor(Math.random() * 2); return; }
+    if (S.cityIn > 0 && --S.cityIn === 0 && Math.random() < 0.6) { const e = H.drawEvent(S, 'city_' + place, window.WORLD.places[place].hub); if (e) return e; }
+  };
   const leave = { t: 'Take the road', go: '@map' };
   const outcome = S => S.flags.outcome || 'The True Light';
   const CHEST = 'Inside, wrapped in oilcloth, lies a small stone tablet: a rune carved into silver and frost crystal, step by step. Beside it, a nugget of silver and a blue shard. <b>New recipe: Frostward Charm. +1 Silver, +1 Frost crystal, +5 crowns.</b>';

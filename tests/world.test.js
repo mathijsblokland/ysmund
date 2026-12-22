@@ -199,3 +199,13 @@ test('pictures are kept when the screen is drawn again, so they do not blink', (
   g.q('[data-shop="sell:fish_stew"]').click();
   assert.ok(art && g.q('#sceneart img') === art, 'the same picture element, moved into the new screen');
 });
+
+test('a city event never waits at the gate: it finds you after you have walked about the town', () => {
+  const g = inWorld(); g.w.Math.random = () => 0.01;    // an event whenever one can come
+  g.S.pendingCity = true;
+  openMap(g); g.q('[data-sel="place:ysmund"]').click(); g.q('#mapgo').click(); g.settle();
+  assert.equal(g.S.scene, 'w_ysmund', 'you arrive in peace');
+  assert.equal(g.S.cityIn, 1);
+  g.pick('Go to the Frozen Kettle'); g.pick('Back to the square'); g.settle();
+  assert.match(g.S.scene, /^wv_ys_/, 'a city event, once you walk back through town');
+});

@@ -47,14 +47,14 @@ test('the Keeper\'s Lantern and the blue shard help at the mouth', () => {
 });
 
 test('the whole way down to the best ending: the light returned', () => {
-  const g = atSeam(S => { S.items.keepers_lantern = 1; S.items.mulled_wine = 1; S.flags.ysa_hint = true; });
+  const g = atSeam(S => { S.items.rune_of_light = 1; S.items.mulled_wine = 1; S.flags.ysa_hint = true; });
   easy(g);
   g.pick('Ask Brann about the new seam'); g.pick('Promise Brann'); g.pick('Side with the clan');
   g.pick('Go down into the Hollow'); g.pick('Follow the chalk marks');
   assert.equal(g.q('h1').textContent, 'The Crystal Gallery');
   g.pick('Give Doran something warm'); assert.ok(g.S.flags.doran_up); assert.ok(!g.S.items.mulled_wine);
   g.pick('Follow the singing');
-  g.pick('Hold a light up to Pell'); assert.ok(g.S.flags.pell_saved);
+  g.pick('Hold up a rune of light to Pell'); assert.ok(g.S.flags.pell_saved); assert.ok(!g.S.items.rune_of_light);
   assert.equal(g.q('h1').textContent, 'The Hollow');
   g.pick('Run across'); 
   assert.equal(g.q('h1').textContent, 'The Heartstone');
@@ -91,11 +91,13 @@ test('the Guild gets rich, unless the Silence already hates you: then the Hollow
   assert.match(text(g2), /The Silence has found a door/);
 });
 
-test('taking the light yourself ends the story', () => {
+test('taking the light yourself ends the game, as The Frost Lord does in chapter 1', () => {
   const g = atSeam(); g.S.quests.q_hollow = 'active'; g.at('c2_heart');
   g.pick('take its light');
   assert.equal(g.S.flags.outcome2, 'The Cold Heart');
   assert.match(text(g), /thief/);
+  assert.match(text(g), /Chapter II complete\s*The Hollow Below/); assert.match(text(g), /Your verdict\s*The Cold Heart/);
+  assert.ok(!g.choices().some(c => /Climb back up|Walk out/.test(c)), 'no way back into the world');
 });
 
 test('a crew member can hold the bridge, with a warning first, and does not come back', () => {
@@ -142,4 +144,21 @@ test('random walks through chapter 2 always reach an ending, without errors', ()
     assert.deepEqual(g.errors, []);
   }
   assert.ok(Object.keys(endings).length >= 3, JSON.stringify(endings));
+});
+
+test('Pell can be woken with what Doran told you, and a cook can lure the hollowed away', () => {
+  const g = atSeam(); g.S.quests.q_hollow = 'active'; g.S.flags.doran_told = true; g.S.skills.persuasion = 5; g.nextCards('+2');
+  g.at('c2_deep'); g.pick('Call Pell the way his mother does');
+  assert.ok(g.S.flags.pell_saved); assert.equal(g.q('h1').textContent, 'The Hollow');
+  const g2 = atSeam(); g2.S.quests.q_hollow = 'active'; g2.w.H.hire && 0;
+  g2.S.crew = [{ id: 'h1', name: 'Mette', role: 'cook', lv: 3, wage: 2, mood: 7, prog: {}, goal: { type: 'days', n: 99 } }];
+  g2.nextCards('+2'); g2.at('c2_deep');
+  assert.ok(!g2.choices().some(c => /keep them back/.test(c)), 'no guard holding the line twice');
+  g2.pick('Let Mette draw them off'); assert.equal(g2.q('h1').textContent, 'The Hollow');
+});
+
+test('a firepot shows which stones of the bridge still hold', () => {
+  const g = atSeam(S => { S.items.firepot = 1; S.items.iron_spikes = 1; }); g.S.quests.q_hollow = 'active'; g.at('c2_vault');
+  assert.ok(!g.choices().some(c => /iron spikes/.test(c)), 'iron spikes are for the Spire causeway');
+  g.pick('Throw a firepot'); assert.equal(g.q('h1').textContent, 'The Heartstone'); assert.ok(!g.S.items.firepot);
 });

@@ -438,7 +438,7 @@ function fightAct(i) {
     end();
   });
 }
-function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; }); if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; S.fight = null; save(); levelGate(() => go(val(enc.win, S))); }
+function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; S.fight = null; save(); levelGate(() => go(val(enc.win, S))); }
 function lose() { const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
 function flee() { S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
 
@@ -630,6 +630,7 @@ function render() {
   SCREEN = 'scene:' + S.scene;
   CH = chapter(); VIEW = 'story';
   if (S.fight) return renderFight();
+  if (S.world && (S.crew || []).length && S.wagesPaid != null && today(S) > S.wagesPaid) { const w = settleWages(); if (w) S.notes.push(`<p>${esc(w)}</p>`); }
   if (S.world && window.EXPED && (S.crew || []).some(m => m.away)) returnParties();
   if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
   reconcile(S);                       // timed conditions run out
@@ -658,8 +659,6 @@ function render() {
   shrinkArtOnScroll($('#scroll'), $('#sceneart'), $('#scenebox'), 294, 260);
   if (S.pendingLevel > 0) showLevelUp(render);
 }
-// When you scroll the story text down, the picture above it shrinks, so the text gets more room.
-// It never shrinks past the top bar. Scrolling back up brings the picture back.
 // When you scroll the story text down, the picture above it shrinks, so the text gets more room.
 // It never shrinks past the top bar. Scrolling back up brings the picture back.
 // The text box keeps the same size and only slides (transform). Changing its size while you scroll
@@ -765,7 +764,7 @@ function renderEnd(sc) {
   const gained = S.gold - (st.goldStart != null ? st.goldStart : S.gold);
   const done = Object.keys(S.quests || {}).filter(k => S.quests[k] === 'done').length;
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
-    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(S.chapter) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(CH.title || sc.title)}</h1>${divider(170, '#C99A4A')}</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(sc.chapterNo || S.chapter) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(sc.chapterTitle || CH.title || sc.title)}</h1>${divider(170, '#C99A4A')}</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(out.replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(out)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(i => ico('star', 18, i <= stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
     ${parchment(`<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${[[S.day || 1, ui('days')], [(gained >= 0 ? '+' : '') + gained, ui('crownsW')], [`${st.passed || 0}/${st.tests || 0}`, ui('tests')], [(chapter().clues || []).filter(k => S.flags[k]).length, ui('cluesWord')]].map(([v, l]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:10px;background:rgba(214,196,158,0.45)"><span style="font-family:var(--fell);font-size:24px;line-height:1;color:#231A12">${esc(String(v))}</span><span class="lab" style="font-size:9px;color:#6A5440">${l}</span></div>`).join('')}</div>
       ${echoes.length ? `<span class="lab" style="color:#8A5A1A">${ui('echoes')}</span>${echoes.map(e => `<span style="font-size:14.5px;line-height:1.4"><span style="color:#8A5A1A">◆</span> ${esc(e.text)}</span>`).join('')}` : ''}
@@ -1169,6 +1168,7 @@ const pickOne = a => a[Math.floor(Math.random() * a.length)];
 const today = S_ => S_.time ? S_.time.day : (S_.day || 1);
 function ensureTrade(S_) {
   if (!S_.cart) S_.cart = { kind: T().cart.start.kind, cap: T().cart.start.cap, goods: {}, cost: {}, orders: [] };
+  const c = S_.cart; c.goods = c.goods || {}; c.cost = c.cost || {}; c.orders = c.orders || [];   // older or damaged saves
   S_.markets = S_.markets || {}; S_.seen = S_.seen || {}; S_.offers = S_.offers || {}; S_.stats = S_.stats || {};
   R.factions.forEach(f => { if (S_.rep[f] == null) S_.rep[f] = 0; });
   return S_.cart;
@@ -1608,6 +1608,8 @@ function ensureCaravan(S_) {
   if (c.kind === 'cart') c.kind = 'mule_cart';        // the cart from B2 is a mule cart now, and keeps its space
   if (!c.cond) c.cond = 'intact';
   S_.crew = S_.crew || []; S_.hires = S_.hires || {}; S_.notes = S_.notes || [];
+  // Saves from before goals counted from the day someone joined: count from now.
+  S_.crew.forEach(m => { m.prog = m.prog || {}; if (m.prog.recipes0 == null) m.prog.recipes0 = Object.keys((S_.recipes) || {}).length; if (m.since == null) m.since = (S_.time || {}).day || 1; });
   return S_;
 }
 // Space you can use right now: a damaged cart carries half.
@@ -1621,7 +1623,8 @@ const wages = () => S.crew.reduce((n, m) => n + m.wage, 0);
 function moodAll(d, all) { S.crew.filter(m => all || !m.away).forEach(m => { m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + d)); }); }
 function joinCrew(m) {
   ensureCaravan(S); if (S.crew.length >= seats() || S.crew.some(x => x.id === m.id)) return false;
-  S.crew.push(Object.assign({ mood: CV().mood.start, since: today(S), prog: { profit0: (S.stats || {}).tradeProfit || 0, wins: 0, days: 0, places: {} } }, JSON.parse(JSON.stringify(m))));
+  if (!S.crew.length) S.wagesPaid = today(S);            // wages start counting today
+  S.crew.push(Object.assign({ mood: CV().mood.start, since: today(S), prog: { profit0: (S.stats || {}).tradeProfit || 0, recipes0: Object.keys(ensureCraft(S).recipes || {}).length, wins: 0, roadWins: 0, earned: 0, days: 0, places: {} } }, JSON.parse(JSON.stringify(m))));
   return true;
 }
 function leaveCrew(id) { S.crew = S.crew.filter(m => m.id !== id); }
@@ -1633,7 +1636,8 @@ H.inCrew = (S_, id) => !!(ensureCaravan(S_).crew || []).find(m => m.id === id);
 H.crewWith = (S_, role) => crewWith(S_, role);
 H.crewName = (S_, role) => (crewWith(S_, role) || {}).name || '';
 H.seatFree = S_ => ensureCaravan(S_).crew.length < seats(S_);
-H.damageCart = S_ => { ensureCaravan(S_).cart.cond = 'damaged'; };
+// A damaged cart carries half; crates that no longer fit fall off and are lost. Returns what was lost ('' if nothing).
+H.damageCart = S_ => { ensureCaravan(S_).cart.cond = 'damaged'; const over = cartUsed() - capNow(); return over > 0 ? H.loseCargo(S_, over) : ''; };
 H.repairCart = S_ => { ensureCaravan(S_).cart.cond = 'intact'; };
 H.cartDamaged = S_ => ensureCaravan(S_).cart.cond === 'damaged';
 H.covered = S_ => !!(CV().carts[ensureCaravan(S_).cart.kind] || {}).covered;
@@ -1643,8 +1647,9 @@ function hiresAt(place) {
   ensureCaravan(S); const HI = CV().hire; let h = S.hires[place];
   if (!h || h.day + HI.refresh <= today(S)) {
     const names = HI.names[place].slice().sort(() => Math.random() - 0.5);
-    h = S.hires[place] = { day: today(S), list: [0, 1].map(i => { const mt = pickOne(HI.mottos), lv = 1 + Math.floor(Math.random() * 3);
-      return { id: `h_${place}_${today(S)}_${i}`, name: names[i], role: pickOne(HI.roles[place]), lv, wage: lv + 1, motto: mt.motto, goal: Object.assign({}, mt.goal), goalTxt: mt.goalTxt, reward: mt.reward, from: place }; }) };
+    const mottos = HI.mottos.slice().sort(() => Math.random() - 0.5), roles = HI.roles[place].slice().sort(() => Math.random() - 0.5);   // two different people
+    h = S.hires[place] = { day: today(S), list: [0, 1].map(i => { const mt = mottos[i % mottos.length], lv = 1 + Math.floor(Math.random() * 3);
+      return { id: `h_${place}_${today(S)}_${i}`, name: names[i], role: roles[i % roles.length], lv, wage: lv + 1, motto: mt.motto, goal: Object.assign({}, mt.goal), goalTxt: mt.goalTxt, reward: mt.reward, from: place }; }) };
   }
   return h.list.filter(m => !S.crew.some(x => x.id === m.id) && !(S.flags.parted || {})[m.id]);
 }
@@ -1655,10 +1660,14 @@ function goalProgress(m) {
   const g = m.goal, p = m.prog || {};
   if (g.type === 'profit') return [Math.max(0, ((S.stats || {}).tradeProfit || 0) - (p.profit0 || 0)), g.n];
   if (g.type === 'fights') return [p.wins || 0, g.n];
+  if (g.type === 'roadFights') return [p.roadWins || 0, g.n];
+  if (g.type === 'earned') return [p.earned || 0, g.n];
+  if (g.type === 'searches') return [p.goodSearches || 0, g.n];
   if (g.type === 'places') return [Object.keys(p.places || {}).length, g.n];
   if (g.type === 'days') return [p.days || 0, g.n];
-  if (g.type === 'recipes') return [Object.keys(ensureCraft(S).recipes).length, g.n];
+  if (g.type === 'recipes') return [Math.max(0, Object.keys(ensureCraft(S).recipes).length - (p.recipes0 || 0)), g.n];
   if (g.type === 'visit') return [S.place === g.place && (!g.needs || S.flags[g.needs]) ? 1 : 0, 1];
+  if (g.type === 'site') return [(p.sites || {})[g.site] ? 1 : 0, 1];   // a good search there, with them in the party
   if (g.type === 'rep') return [(S.rep[g.faction] || 0) >= g.n && S.place === g.place ? 1 : 0, 1];
   return [0, 1];
 }
@@ -1670,7 +1679,7 @@ const FAREWELL = {
 // Check everyone's motto; those who reach it say goodbye (a note on the story screen) and leave a reward.
 function checkGoals() {
   ensureCaravan(S); const out = [];
-  S.crew.slice().forEach(m => { if (m.away) return; const [a, b] = goalProgress(m); if (a < b) return;
+  S.crew.slice().forEach(m => { if (m.away || today(S) - (m.since || 0) < CV().minDays) return; const [a, b] = goalProgress(m); if (a < b) return;
     let gift;
     if (FAREWELL[m.id]) gift = FAREWELL[m.id](S);
     else if (m.reward === 'recipe') { const r = H.unknownRecipe(S, Object.keys(CR().recipes)); if (r) learnRecipe(S, r); gift = r ? ui('giftRecipe', { r: recipeName(r) }) : ui('giftGold', { n: 15 * m.lv }); if (!r) S.gold += 15 * m.lv; }
@@ -1682,14 +1691,24 @@ function checkGoals() {
 }
 H.checkGoals = () => checkGoals();
 // Called at the end of a journey: wages, moods, progress, who leaves.
+// Wages are paid for every day that passes (on the road, at the inn, waiting in town), for the crew who are
+// with you; a search party was paid when it left. Returns what to tell the player ('' when nothing was due).
+function settleWages(where) {
+  ensureCaravan(S); if (!S.crew.length) { S.wagesPaid = null; return ''; }
+  if (S.wagesPaid == null) S.wagesPaid = today(S);
+  const days = today(S) - S.wagesPaid; if (days <= 0) return '';
+  S.wagesPaid = today(S);
+  const here = present(), due = here.reduce((n, m) => n + m.wage, 0) * days, out = [];
+  if (!due) return '';
+  if (S.gold >= due) { S.gold -= due; here.forEach(m => { m.prog.earned = (m.prog.earned || 0) + m.wage * days; }); moodAll(CV().mood.paid); out.push(ui('paidCrew', { n: due, d: days })); }
+  else { const paid = S.gold; S.gold = 0; here.forEach(m => { m.prog.earned = (m.prog.earned || 0) + Math.floor(paid * m.wage / (due / days) / days); }); moodAll(CV().mood.unpaid); out.push(ui('unpaidCrew', { n: paid, d: due })); }
+  S.crew.filter(m => m.mood <= CV().mood.leaves && !m.away).forEach(m => { leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'left'; out.push(ui('crewLeft', { n: m.name, p: W().places[where || S.place].name })); });
+  return out.join(' ');
+}
 function crewTravel(days, to) {
   ensureCaravan(S); if (!S.crew.length) return '';
-  const due = present().reduce((n, m) => n + m.wage, 0) * days, out = [];   // a search party was paid when it left
-  if (S.gold >= due) { S.gold -= due; moodAll(CV().mood.paid, true); out.push(ui('paidCrew', { n: due })); }
-  else { out.push(ui('unpaidCrew', { n: S.gold, d: due })); S.gold = 0; moodAll(CV().mood.unpaid, true); }
   S.crew.filter(m => !m.away).forEach(m => { m.prog.days = (m.prog.days || 0) + days; m.prog.places = m.prog.places || {}; m.prog.places[to] = 1; });
-  S.crew.filter(m => m.mood <= CV().mood.leaves && !m.away).forEach(m => { leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'left'; out.push(ui('crewLeft', { n: m.name, p: W().places[to].name })); });
-  return out.join(' ');
+  return settleWages(to);
 }
 // Crew members do tests for you in some choices (choice.crew = role): the test uses their skill.
 function choiceBonus(c) {
@@ -1716,13 +1735,30 @@ function caravanTab() {
         <span style="font-size:13.5px;line-height:1.35;font-style:italic;color:#C9D6DE">${esc(m.motto)}</span>
         <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9FB0BC">${ico('star', 12, '#C99A4A')}<span style="flex-grow:1">${esc(m.goalTxt)}</span>${b > 1 ? `<b style="color:#F2C46E">${Math.min(a, b)} / ${b}</b>` : ''}</span>${m.away ? `<span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#A9D6D2">${ico('compass', 12, '#A9D6D2')}<span>${esc(ui('awayAt', { s: siteName(m.away.site), d: m.away.back, p: W().places[m.away.from].name }))}</span></span>` : ''}</span>
       <span style="flex-shrink:0">${darkChip(ui('mood_' + mk), mc, 'rgba(14,19,26,0.6)', mc + '88', null, 10)}</span></button>`; }).join('');
+  // Cargo: one cell per crate, like the bag of materials; free crates stay empty.
+  const crates = []; Object.keys(c.goods).sort((a, b) => T().goods[b].base - T().goods[a].base).forEach(g => { for (let i = 0; i < c.goods[g]; i++) crates.push(g); });
+  const hold = Array.from({ length: Math.max(capNow(), crates.length) }, (_, i) => { const g = crates[i];
+    if (!g) return `<span class="pcell empty" aria-hidden="true"></span>`;
+    const key = 'cargo:' + g, sel = SEL === key, src = (window.IMAGES || {})[T().goods[g].img];
+    return `<button class="pcell" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(gname(g))} ×${c.goods[g]}" style="border:1.5px solid #A9894E;box-shadow:inset 0 0 12px #A9894E40${sel ? ';outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${src ? `<img src="${esc(src)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(T().goods[g].icon, 24, '#EDE3CC')}</button>`; }).join('');
+  let cargoTip = '';
+  if (SEL && SEL.startsWith('cargo:')) { const g = SEL.slice(6);
+    if (c.goods[g]) {
+      const makers = Object.keys(T().markets).filter(p => T().markets[p].makes[g] != null).map(p => W().places[p].name);
+      const wanters = Object.keys(T().markets).filter(p => T().markets[p].wants.includes(g)).map(p => W().places[p].name);
+      const seen = Object.keys(S.seen || {}).map(p => [p, ((S.seen[p].p || {})[g] || {}).sell]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0];
+      cargoTip = tipCard(`${tipLab(`${ui('cargoW')} · ×${c.goods[g]}`)}${tipName(esc(gname(g)))}${tipText(esc(gdesc(g)))}${c.cost[g] ? tipText(esc(ui('paidAbout', { n: Math.round(c.cost[g]) }))) : ''}${seen ? tipText(esc(ui('bestSeen', { n: seen[1], p: W().places[seen[0]].name, d: S.seen[seen[0]].day }))) : ''}${tipText(`${ui('madeIn')}: ${esc(makers.join(', ') || '—')}<br>${ui('wantedIn')}: ${esc(wanters.join(', ') || '—')}`)}`, gname(g));
+    } }
+  const orders = (c.orders || []).length ? `<p style="margin:0;font-size:13px;line-height:1.4;color:#9FB0BC">${ico('scroll', 12, '#C99A4A')} ${esc(ui('cargoOrders', { n: c.orders.length }))}</p>` : '';
+  const cargo = `<div style="position:relative"><div class="pgrid">${hold}</div>${cargoTip}</div>${crates.length ? orders : `<p class="empty-note">${ui('cargoEmpty')}</p>`}`;
   let tip = '';
   if (SEL && SEL.startsWith('crew:')) { const m = S.crew.find(x => x.id === SEL.slice(5));
-    if (m) tip = tipCard(`${tipLab(`${roleName(m.role)} · ${ui('lv')} ${m.lv}`)}${tipName(esc(m.name))}${tipText(esc(ui('roleHelp_' + m.role)))}${tipText(`${ui('wageW')}: ${m.wage} ${ui('perDay')} · ${ui('moodW')}: ${m.mood} / ${CV().mood.max}`)}${m.skills ? tipText(Object.keys(m.skills).map(k => `${sname(k)} ${m.skills[k]}`).join(' · ')) : ''}<div style="margin-top:4px"><button class="btn-dark" id="cvdismiss" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${DISMISS === m.id ? ui('partSure') : ui('partWays')}</button></div>`, m.name); }
+    if (m) tip = tipCard(`${tipLab(`${roleName(m.role)} · ${ui('lv')} ${m.lv}`)}${tipName(esc(m.name))}${tipText(esc(ui('roleHelp_' + m.role)))}${tipText(`${ui('wageW')}: ${m.wage} ${ui('perDay')} · ${ui('moodW')}: ${m.mood} / ${CV().mood.max}`)}${m.skills ? tipText(Object.keys(m.skills).map(k => `${sname(k)} ${m.skills[k]}`).join(' · ')) : ''}${m.away ? '' : `<div style="margin-top:4px"><button class="btn-dark" id="cvdismiss" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${DISMISS === m.id ? ui('partSure') : ui('partWays')}</button></div>`}`, m.name); }
   const msg = PACKMSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(PACKMSG)}</span></div>` : ''; PACKMSG = '';
   return `${msg}${slot(K.img, 'height:170px;border-radius:12px;background:#22303C;font-size:12px', ui('cartPh_' + c.kind))}
     <div style="display:flex;gap:8px">${stat(`${cartUsed()}/${capNow()}`, ui('cargoW'))}${stat(`${S.crew.length}/${K.seats}`, ui('crewW'))}${stat(wages(), ui('wagesDay'))}</div>
     ${section(ui('yourCart'), cartCard)}
+    ${section(`${ui('cargoW')} · ${cartUsed()}/${capNow()}`, cargo)}
     ${section(ui('crewW'), `<div style="position:relative;display:flex;flex-direction:column;gap:8px">${cards || `<p class="empty-note">${ui('noCrew')}</p>`}${tip}</div>`)}
     ${S.crew.length ? `<p style="margin:0;font-size:13px;line-height:1.4;color:#7D8C97;font-style:italic">${ui('crewNote')}</p>` : ''}`;
 }
@@ -1769,9 +1805,9 @@ function sendParty(id, ids) {
   return true;
 }
 const FIND = {
-  grey_tern: party => { H.give(S, 'tern_logbook'); const r = party.find(m => m.id === 'rurik'); if (r) { r.mood = CV().mood.max; return ui('find_grey_tern_rurik'); } return ui('find_grey_tern'); },
+  skerry_point: party => { H.give(S, 'wreckers_ledger'); S.flags.wreckers = true; return party.some(m => m.id === 'rurik') ? ui('find_skerry_point_rurik') : ui('find_skerry_point'); },
   seventh_shaft: () => { H.give(S, 'blue_shard'); S.flags.shaft_clue = true; return ui('find_seventh_shaft'); },
-  ice_barrows: party => { learnRecipe(S, 'rune_of_light'); const a = party.find(m => m.id === 'aslak'); if (a) { a.mood = Math.min(CV().mood.max, a.mood + 3); return ui('find_ice_barrows_aslak'); } return ui('find_ice_barrows'); },
+  ice_barrows: party => { learnRecipe(S, 'rune_of_light'); if (party.some(m => m.id === 'aslak')) { S.rep.rimeborn = (S.rep.rimeborn || 0) + 1; return ui('find_ice_barrows_aslak'); } return ui('find_ice_barrows'); },
   salt_shoals: () => { S.gold += 30; giveMat(S, 'spices', 2); return ui('find_salt_shoals'); }
 };
 // Parties that are back report now, as notes on the story screen.
@@ -1794,6 +1830,7 @@ function returnParties() {
       st.n += 1; if (st.n >= X.finds) st.until = today(S) + X.regrow;
       if (!st.unique) { st.unique = true; extra = FIND[site.unique] ? FIND[site.unique](party) : ''; }
     }
+    if (res !== 'failed') party.forEach(m => { m.prog.sites = m.prog.sites || {}; m.prog.sites[id] = 1; m.prog.goodSearches = (m.prog.goodSearches || 0) + 1; });
     party.forEach(m => { delete m.away; m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + (res === 'failed' ? X.mood.failed : X.mood.back))); m.prog.searches = (m.prog.searches || 0) + 1; });
     S.stats = S.stats || {}; S.stats.searches = (S.stats.searches || 0) + 1;
     addXp(S, res === 'failed' ? 1 : 2);

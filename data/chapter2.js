@@ -3,6 +3,7 @@
 // What you did in chapter 1 (the ending, what Ottelien told you, the Rimeborn) and in the Rimewild
 // (the two fires, the blue shard, the Keeper's Lantern, what you crafted) opens and closes the ways through.
 // Endings: The Light Returned, The Sealed Deep, The Blue Rush (or The Hollow Wakes), and The Cold Heart.
+// The Cold Heart ends the game (like The Frost Lord in chapter 1); the others play on in the open world.
 (function () {
   const C = window.CHAPTERS.world;
   const has = (S, item) => (S.items[item] || 0) > 0;
@@ -34,8 +35,8 @@
     c2_mouth: { art: 'scene_greyhold_mine', title: 'The Mouth of the Hollow',
       text: S => `<p>Past the last lamp of the new seam, the tunnel stops being a tunnel. The walls are smooth and curve away into the dark, and from below comes the sound Brann talked about: a slow breath in, a long breath out.${remark(S)}</p>`,
       choices: [
-        { t: 'Ask Hesk what the Hollow really is', once: 'c2_ask_hesk', show: S => S.flags.c2_side !== 'guild' || clan(S) > 0, txt: '"The Vael did not build it for treasure," Hesk says. "They built it as a jar. When they took the light from the Silence, long ago, the biggest piece would not burn in any tower. So they put it down here and closed the lid." She looks at the dark. "A hungry thing always knows where its food is."', fx: S => { S.flags.c2_lore = true; }, xp: 2, go: 'c2_mouth' },
-        { t: 'Ask Hesk what the Hollow really is', once: 'c2_ask_hesk2', show: S => S.flags.c2_side === 'guild' && clan(S) <= 0, check: ['persuasion', 4], ok: { txt: 'Hesk looks at the Guild coin on your belt for a long time. Then she tells you anyway: a Vael jar, the biggest piece of the Silence\'s stolen light, a lid that was never meant to be opened. <b>She trusts you a little.</b>', fx: S => { S.flags.c2_lore = true; addClan(S, 1); }, xp: 2, go: 'c2_mouth' }, fail: { txt: '"Ask your Guild," she says, and turns her back.', go: 'c2_mouth' } },
+        { t: 'Ask Hesk what the Hollow really is', once: 'c2_ask_hesk', show: S => !S.flags.c2_lore && (S.flags.c2_side !== 'guild' || clan(S) > 0), txt: '"The Vael did not build it for treasure," Hesk says. "They built it as a jar. When they took the light from the Silence, long ago, the biggest piece would not burn in any tower. So they put it down here and closed the lid." She looks at the dark. "A hungry thing always knows where its food is."', fx: S => { S.flags.c2_lore = true; }, xp: 2, go: 'c2_mouth' },
+        { t: 'Ask Hesk what the Hollow really is', once: 'c2_ask_hesk2', show: S => !S.flags.c2_lore && S.flags.c2_side === 'guild' && clan(S) <= 0, check: ['persuasion', 4], ok: { txt: 'Hesk looks at the Guild coin on your belt for a long time. Then she tells you anyway: a Vael jar, the biggest piece of the Silence\'s stolen light, a lid that was never meant to be opened. <b>She trusts you a little.</b>', fx: S => { S.flags.c2_lore = true; addClan(S, 1); }, xp: 2, go: 'c2_mouth' }, fail: { txt: '"Ask your Guild," she says, and turns her back.', go: 'c2_mouth' } },
         { t: 'Ask Orsa who buys the blue crystal', once: 'c2_ask_orsa', txt: '"Already sold a crate," Orsa says. "To a buyer from the south who paid in <i>old Vael silver</i>. Odd coins. Good weight." She shrugs. "Silver is silver."', fx: S => { S.flags.c2_buyer = true; }, xp: 1, go: 'c2_mouth' },
         { t: 'Show Hesk the blue shard from the Seventh Shaft', show: S => has(S, 'blue_shard'), once: 'c2_hesk_shard', txt: '"From the seventh shaft," Hesk breathes. "So it has been calling for forty years, and nobody listened." She puts her old hand on yours. <b>The clan trusts you.</b>', fx: S => { addClan(S, 1); }, xp: 2, go: 'c2_mouth' },
         { t: "Light the Keeper's Lantern at the edge of the dark", show: S => has(S, 'keepers_lantern'), once: 'c2_lamp_lit', txt: 'The little brass lantern flares gold. Its light does not fall on the walls. It falls on the floor, in a line, going down. <b>The Vael lamp shows you the way.</b>', fx: S => { S.flags.c2_lamp = true; }, xp: 2, go: 'c2_mouth' },
@@ -47,9 +48,9 @@
       text: S => `<p>The miners' rope ladder hangs over a drop you cannot see the bottom of. The air coming up is cold, then warm, then cold again, in time with the breathing.${S.flags.c2_lamp ? ' The lantern\'s golden line runs off to the side, along the wall.' : ''}</p>`,
       choices: [
         { t: "Follow the lantern's golden line", show: f('c2_lamp'), txt: 'The line leads to a stair cut into the wall, so worn that it looks like part of the rock. You walk down it as if you had always known it was there.', go: 'c2_gallery' },
-        { t: S => `Let ${H.crewName(S, 'scout')} find a better way down`, crew: 'scout', check: ['survival', 4],
-          ok: { txt: S => `${H.crewName(S, 'scout')} finds handholds nobody else would see and leads you down a crack in the rock.`, go: 'c2_gallery' },
-          fail: { txt: 'The crack gets narrower and narrower. You come out at the bottom bruised and scraped. <b>−2 health.</b>', fx: S => { S.hp -= 2; }, go: 'c2_gallery' } },
+        { t: S => `Let ${H.crewName(S, 'scout')} time the climb to the breathing`, crew: 'scout', check: ['survival', 4],
+          ok: { txt: S => `${H.crewName(S, 'scout')} listens for a while, then nods. "When it breathes in, the air pulls you to the wall. Climb then. Hold still when it breathes out." It works.`, go: 'c2_gallery' },
+          fail: { txt: 'You get the rhythm wrong once, and the breath of the Hollow tries to pull you off the rock. <b>−2 health.</b>', fx: S => { S.hp -= 2; }, go: 'c2_gallery' } },
         { t: 'Follow the chalk marks the miners left', check: ['lore', 3],
           ok: { txt: 'Arrows, numbers, a joke about Brann\'s beard. The miners knew what they were doing, until they didn\'t. The marks bring you safely down.', go: 'c2_gallery' },
           fail: { txt: 'You lose the marks in the dark, and something with too many legs finds you first.', fight: 'c2_crawlers' } },
@@ -63,7 +64,7 @@
       enter: S => { S.flags.c2_doran = true; },
       text: S => `<p>The rock opens into a long gallery, and the walls are blue. Not painted: <i>grown</i>. The crystal gives off a light like moonlight through ice.</p><p>Against the wall sits a young Drakkin miner, frost in his scales, hugging his knees. <b>Doran.</b> "Pell went on," he says through chattering teeth. "He said he could hear singing. He said it was his mother."</p>${S.flags.doran_up ? '<p>Doran is safe now. The gallery is quiet, apart from the breathing.</p>' : ''}`,
       choices: [
-        { t: 'Give Doran something warm', show: S => !S.flags.doran_up && ['mulled_wine', 'fish_stew', 'smoked_whale', 'healing_draught'].some(k => has(S, k)), txt: 'He drinks, and the colour comes back into his scales. "The singing," he says. "It isn\'t a song. It\'s someone <i>asking</i>." He climbs the ladder on his own. <b>Doran is safe.</b>', fx: S => { const k = ['mulled_wine', 'fish_stew', 'smoked_whale', 'healing_draught'].find(i => has(S, i)); H.take(S, k); S.flags.doran_up = true; S.flags.doran_told = true; }, xp: 3, go: 'c2_gallery' },
+        { t: 'Give Doran something warm', show: S => !S.flags.doran_up && ['mulled_wine', 'fish_stew', 'smoked_whale', 'healing_draught'].some(k => has(S, k)), txt: 'He drinks, and the colour comes back into his scales. "The singing," he says. "It isn\'t a song. It\'s someone <i>asking</i>." He climbs the ladder on his own, and calls back down: "His mum calls him <i>Pelle</i>. Like a little bell." <b>Doran is safe.</b>', fx: S => { const k = ['mulled_wine', 'fish_stew', 'smoked_whale', 'healing_draught'].find(i => has(S, i)); H.take(S, k); S.flags.doran_up = true; S.flags.doran_told = true; }, xp: 3, go: 'c2_gallery' },
         { t: S => `Send Doran up with ${(present(S)[0] || {}).name}`, show: S => !S.flags.doran_up && present(S).length > 0, txt: S => `${present(S)[0].name} gets Doran onto their back and starts to climb. "Go on," they call down. "I'll be back before you miss me." <b>Doran is safe.</b>`, fx: S => { S.flags.doran_up = true; }, xp: 2, go: 'c2_gallery' },
         { t: 'Carry Doran up yourself, then come back', show: S => !S.flags.doran_up, time: 2, txt: 'It takes hours. At the top, Brann takes the boy in his arms without a word, and Orsa, for once, has nothing to say. You go back down. <b>+1 Greyhold Guild.</b>', fx: S => { S.flags.doran_up = true; S.rep.guild = (S.rep.guild || 0) + 1; }, xp: 3, go: 'c2_gallery' },
         { t: 'Follow the singing', fx: S => { if (!S.flags.doran_up) S.flags.doran_left = true; }, go: 'c2_deep' },
@@ -73,10 +74,13 @@
     c2_deep: { art: 'scene_singing_deep', title: 'The Singing Deep',
       text: S => `<p>The singing is clear now: one long note, rising and falling with the breath. Between the crystals stand miners. Pale, still, frost on their eyelashes. <b>Hollowed</b>, like the people the Silence took in Ysmund.</p><p>One of them is barely more than a boy. <b>Pell.</b> His lips move with the song.</p>`,
       choices: [
-        { t: 'Hold a light up to Pell', show: S => !S.flags.pell_saved && (has(S, 'keepers_lantern') || has(S, 'rune_of_light')), txt: S => `${has(S, 'keepers_lantern') ? 'The lantern flares gold.' : 'The rune of light blazes and crumbles to dust in your hand.'} Pell blinks. The frost runs off his face like water. "Where's my mum?" he asks, and starts to cry. The other hollowed turn their heads, slowly, and step back from the light. <b>Pell wakes. The way is open.</b>`, fx: S => { if (!has(S, 'keepers_lantern')) H.take(S, 'rune_of_light'); S.flags.pell_saved = true; }, xp: 4, go: 'c2_vault' },
-        { t: S => `Let ${H.crewName(S, 'guard')} keep them back while you slip past`, crew: 'guard', check: ['arms', 4],
-          ok: { txt: S => `${H.crewName(S, 'guard')} plants their feet and does not move. The hollowed press, and press, and give way. You get through.`, go: 'c2_vault' },
-          fail: { txt: 'They are too many. You have to fight.', fight: 'c2_shades' } },
+        { t: 'Hold up a rune of light to Pell', show: S => !S.flags.pell_saved && has(S, 'rune_of_light'), txt: 'The rune blazes and crumbles to dust in your hand. Pell blinks. The frost runs off his face like water. "Where\'s my mum?" he asks, and starts to cry. The other hollowed turn their heads, slowly, and step back from the light. <b>Pell wakes. The way is open.</b>', fx: S => { H.take(S, 'rune_of_light'); S.flags.pell_saved = true; }, xp: 4, go: 'c2_vault' },
+        { t: 'Call Pell the way his mother does', show: S => !S.flags.pell_saved && S.flags.doran_told, check: ['persuasion', 3],
+          ok: { txt: '"Pelle. Pelle, supper\'s cold." Doran told you how she calls him. The boy\'s lips stop moving. Then he blinks, and the frost runs off his face like water. "That\'s not her," he says. "But thanks." <b>Pell wakes. The other hollowed step back.</b>', fx: S => { S.flags.pell_saved = true; }, xp: 4, go: 'c2_vault' },
+          fail: { txt: 'The name echoes off the crystal. Every pale head turns towards you.', fight: 'c2_shades' } },
+        { t: S => `Let ${H.crewName(S, 'cook')} draw them off with the smell of a hot meal`, crew: 'cook', check: ['survival', 3],
+          ok: { txt: S => `${H.crewName(S, 'cook')} lights a little stove in a side gallery and stirs. One by one, the hollowed turn their pale faces towards the smell of home, and shuffle after it. You walk through.`, go: 'c2_vault' },
+          fail: { txt: 'The pot tips over. The hollowed turn towards the noise, and towards you.', fight: 'c2_shades' } },
         { t: 'Slip past them in the dark between the crystals', check: ['stealth', 4],
           ok: { txt: 'You move when the breath goes out, and stand still when it comes in. They never turn their heads.', go: 'c2_vault' },
           fail: { txt: 'Your boot cracks a crystal. Every head turns.', fight: 'c2_shades' } },
@@ -88,7 +92,7 @@
       enter: S => { S.flags.c2_heart = true; },
       text: S => `<p>The cave is round, and bigger than the harbour of Ysmund. Every wall is carved with Vael runes. In the middle, across a chasm, hangs a crystal the size of a house, and inside it a light moves, slowly, like something asleep. <b>The Heartstone.</b></p><p>A single stone bridge leads to it, and it is already cracking.${remark(S)}</p>`,
       choices: [
-        { t: 'Cross with iron spikes on your boots', show: S => has(S, 'iron_spikes'), txt: 'The spikes bite into the stone. The bridge groans, cracks, and holds just long enough.', go: 'c2_heart' },
+        { t: 'Throw a firepot onto the bridge to see which stones still hold', show: S => has(S, 'firepot'), txt: 'The fire runs across the bridge and the cracks glow red in it. You cross on the dark stones only, and the bridge falls away behind you. <b>−1 Firepot.</b>', fx: S => { H.take(S, 'firepot'); }, go: 'c2_heart' },
         { t: "Throw your hunter's snare across and swing over", show: S => has(S, 'hunters_snare'), txt: 'The loop catches on a Vael carving. You swing across as the bridge falls away beneath you. <b>−1 Hunter\'s Snare.</b>', fx: S => { H.take(S, 'hunters_snare'); }, go: 'c2_heart' },
         { t: S => `Let ${(holder(S) || {}).name} hold the bridge`, show: S => !!holder(S), go: 'c2_sacrifice' },
         { t: 'Run across before it falls', check: ['survival', 5],
@@ -129,7 +133,8 @@
         : `<p>The Guild comes down with picks and carts, and Greyhold gets rich. Blue crystal goes south by the wagonload. Orsa buys a new ring for every finger. ${S.flags.pell_saved ? 'Pell is home, at least.' : 'Pell is never found.'}</p><p>But the miners say the crystal is warm when it comes out of the rock, and cold by the time it reaches the cart. And out on the Frostsea, the fishermen of Ysmund say the mist is a little closer every week. <b>+80 crowns, +2 Greyhold Guild, −3 trust with the clan.</b></p>`,
       choices: [{ t: 'Climb back up', go: 'c2_after' }] },
 
-    c2_end_cold: { art: 'ending_cold_heart', title: 'Ending: The Cold Heart', end: true,
+    // The one ending of this chapter that ends the game, as The Frost Lord does in chapter 1.
+    c2_end_cold: { art: 'ending_cold_heart', title: 'Ending: The Cold Heart', end: true, chapterNo: 2, chapterTitle: 'The Hollow Below',
       enter: S => { S.flags.outcome2 = 'The Cold Heart'; S.flags.outcome = 'The Cold Heart'; H.quest(S, 'q_hollow', 'done'); },
       text: S => `<p>The light comes into you like winter into a lake. You feel the breath of the Hollow become your breath. The voice in the cave says one more word, very softly: <i>thief</i>.</p><p>You walk out of the mine and the mist walks with you. In Greyhold they lower their eyes. In Ysmund the beacon flickers when you pass. ${H.esc(S.name)} has the light of the Silence now, and the Silence will never stop coming for it.</p>` },
 

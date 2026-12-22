@@ -1,8 +1,10 @@
 # Nieuwe beelden voor fase C3 · hoofdstuk 2, The Hollow Below
 
-Dit bestand is een **aanvraag**. Het is nog geen onderdeel van de productielijst. Hoofdstuk 2 speelt onder Greyhold. Er zijn **9 nieuwe beelden** nodig: 4 scènes en 5 eindes. Tot ze er zijn, toont de game de beschrijving uit `data/images.js`.
+Dit bestand is een **aanvraag**. Het is nog geen onderdeel van de productielijst. Hoofdstuk 2 speelt onder Greyhold. Er zijn **14 nieuwe beelden** nodig: 5 scènes, 5 eindes, 2 portretten, 1 voorwerp en de app-icoon. Tot ze er zijn, toont de game de beschrijving uit `data/images.js`.
 
-De app-icoon (`icons/icon-512.png`) is nu een eenvoudige tekening van een vuurtoren. Een aquarel-versie kan later; die staat hier nog niet bij.
+De app-icoon (`icons/icon-512.png`) is nu een eenvoudige tekening van een vuurtoren. De aquarel-versie (148) zet Claude daarna om naar `icons/`.
+
+De portretten van Orsa en Hesk staan, net als die van Greta, Hedda en Siv, klaar voor later gebruik in de game. Skerry Point en het ledger verschijnen vanzelf bij de search party en in je Pack.
 
 ## Voor wie dit verwerkt (bijvoorbeeld ChatGPT)
 
@@ -23,6 +25,11 @@ De app-icoon (`icons/icon-512.png`) is nu een eenvoudige tekening van een vuurto
 | 141 | P4 | `ending_blue_rush.png` | Einde | 16:9 | Te maken | 62 |
 | 142 | P4 | `ending_hollow_wakes.png` | Einde | 16:9 | Te maken | 62 |
 | 143 | P4 | `ending_cold_heart.png` | Einde | 16:9 | Te maken | 62 |
+| 144 | P4 | `portrait_orsa.png` | Portret | 3:4 | Te maken | 21 |
+| 145 | P4 | `portrait_hesk.png` | Portret | 3:4 | Te maken | 21 |
+| 146 | P4 | `scene_skerry_point.png` | Scène | 16:9 | Te maken | 01 |
+| 147 | P4 | `item_wreckers_ledger.png` | Voorwerp | 1:1 | Te maken | 82 |
+| 148 | P4 | `app_icon.png` | App-icoon | 1:1 | Te maken | 01 |
 ```
 
 ## Nieuwe opdrachten
@@ -133,4 +140,64 @@ ending_cold_heart.png · 16:9 · transparent PNG
 A lone hooded figure walks out of a mine entrance into the snow, seen from behind. Their hands glow faintly blue-white. At their heels, pale mist curls along the ground like a loyal animal. Townsfolk in the distance step back. Cold, beautiful and wrong.
 
 If supplied, use these references only for the indicated details. ending_frost_lord.png — the mood of power taken.
+```
+
+### 144 · Orsa Vane
+
+Portret · 3:4 · 1200 × 1600 px aanbevolen
+
+```text
+portrait_orsa.png · 3:4 · transparent PNG
+
+Orsa Vane, master of the Greyhold Guild: a human woman in her fifties, broad and sharp-eyed, grey hair cut short and practical. Frame her from the chest up, three-quarter view. She wears a heavy wool coat with a fur collar, a Guild chain of office, and a ring on almost every finger. A smudge of coal dust on one cheek she has not noticed. A shrewd half-smile: friendly, and counting.
+
+If supplied, use these references only for the indicated details. portrait_rurik.png — portrait framing and painting treatment.
+```
+
+### 145 · Hesk
+
+Portret · 3:4 · 1200 × 1600 px aanbevolen
+
+```text
+portrait_hesk.png · 3:4 · transparent PNG
+
+Hesk, mother of the old Drakkin clan of Greyhold: very old, her scales faded to grey, small horns worn smooth, eyes amber and steady. Frame her from the chest up, three-quarter view. A dark shawl woven with simple rune patterns, a bone pendant carved like a closed door. Calm and unhurried; she does not need to raise her voice.
+
+If supplied, use these references only for the indicated details. race_drakkin.png — Drakkin features. portrait_rurik.png — portrait framing and painting treatment.
+```
+
+### 146 · Skerry Point
+
+Scène · 16:9 · 1920 × 1080 px aanbevolen
+
+```text
+scene_skerry_point.png · 16:9 · transparent PNG
+
+A ruined stone signal tower on black wet rocks in a grey sea north of a harbour town. The roof is gone, but at the top sits a lamp of black glass, unlit. Waves break white on the skerries around it. In the distance, the outline of a ship's ribs on the rocks. No figures. Lonely and quietly sinister.
+
+If supplied, use these references only for the indicated details. intro_frostsea.png — the sea and sky.
+```
+
+### 147 · Wreckers' Ledger
+
+Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
+
+```text
+item_wreckers_ledger.png · 1:1 · transparent PNG
+
+A small water-stained ledger in a dented tin box, the lid open. The open page shows neat columns of ship names and dates, each with a tick beside it. A strip of soot along one edge, as if it was kept near a lamp.
+
+If supplied, use these references only for the indicated details. item_firepot.png — object framing only.
+```
+
+### 148 · App-icoon
+
+App-icoon · 1:1 · 1024 × 1024 px
+
+```text
+app_icon.png · 1:1 · square, NO transparency, full-bleed background
+
+A watercolour app icon: the dark beacon tower of Ysmund on its cliff at night, a single warm flame at the top, a deep blue-black sky and sea. Keep the whole design inside the central 80% (phones round off the corners). No text. Strong, simple shapes that still read at 60 px.
+
+If supplied, use these references only for the indicated details. title.png — colours and mood.
 ```

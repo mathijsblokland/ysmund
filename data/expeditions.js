@@ -6,9 +6,9 @@
 (function () {
   window.EXPED = {
     sites: {
-      grey_tern: { from: 'ysmund', days: 2, skill: 'survival', roles: ['scout', 'guard'], dc: 4, danger: 1,
+      skerry_point: { from: 'ysmund', days: 2, skill: 'survival', roles: ['scout', 'guard'], dc: 4, danger: 1,   // a wreckers' tower: who lured the ships?
         common: ['salt', 'kelp', 'whale_oil', 'cod'], rare: ['pearl'], gold: [4, 12],
-        known: S => !!S.flags.spire_done, unique: 'grey_tern' },
+        known: S => !!S.flags.spire_done, unique: 'skerry_point' },
       seventh_shaft: { from: 'greyhold', days: 2, skill: 'arms', roles: ['guard', 'gatherer'], dc: 5, danger: 2,
         common: ['iron_ore', 'coal', 'coal', 'iron_ore'], rare: ['silver', 'frost_crystal'], gold: [2, 8],
         known: S => !!(S.visited || {}).greyhold, unique: 'seventh_shaft' },

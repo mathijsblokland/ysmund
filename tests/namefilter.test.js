@@ -31,7 +31,8 @@ test('an event shows its own picture once it exists, and its place until then', 
 
 test('every event has a request in an artwork request file', () => {
   const fs = require('fs'), path = require('path');
-  const md = fs.readFileSync(path.join(__dirname, '..', 'artwork', 'nieuwe-beelden-events-1.md'), 'utf8');
+  const dir = path.join(__dirname, '..', 'artwork');
+  const md = fs.readdirSync(dir).filter(f => /^nieuwe-beelden-.*\.md$/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
   const g = game(); const ids = [];
   for (const k in g.w.CHAPTERS) for (const id in g.w.CHAPTERS[k].scenes) if (/^(ev|wv)_/.test(id)) ids.push('event_' + id.replace(/^(ev|wv)_/, ''));
   for (const f of ids) assert.match(md, new RegExp('`' + f + '\\.png`'), f);

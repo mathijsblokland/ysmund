@@ -124,6 +124,8 @@ function keepScrollOnRedraw(app) {
   });
 }
 function fixup(s) {
+  // Chapters can bring their own repairs for old saves (chapter.migrate: functions of the save).
+  if (s.world) ((window.CHAPTERS.world || {}).migrate || []).forEach(f => f(s));
   if (s.abilityPts == null) s.abilityPts = s.skillPts || 0;
   // Players who already travelled know the map: no 'New' mark for them.
   // Saves already in the open world get the end page of chapter 1 for the journal (as far as it is known).
@@ -313,7 +315,7 @@ function chapter() { return S && S.world ? window.CHAPTERS.world : window.CHAPTE
 const PHASES = ['morning', 'afternoon', 'evening', 'night'];
 function passTime(S_, parts) { S_.time = S_.time || { day: 1, phase: 0 }; const p = S_.time.phase + parts; S_.time.day += Math.floor(p / 4); S_.time.phase = p % 4; }
 const isNight = (S_ = S) => !!(S_ && S_.world && S_.time && S_.time.phase === 3);
-H.written = n => !!(window.CHAPTERS || {})[n]; H.passTime = passTime; H.isNight = S_ => isNight(S_); H.condLossAhead = (S_, d) => condLossAhead(d);
+H.written = n => !!(window.CHAPTERS || {})[n] || !!(((window.CHAPTERS || {}).world || {}).written || {})[n]; /* chapters that live in the open world mark themselves (written) */ H.passTime = passTime; H.isNight = S_ => isNight(S_); H.condLossAhead = (S_, d) => condLossAhead(d);
 H.untilMorning = S_ => { if (S_.time.phase > 0) { S_.time.day += 1; S_.time.phase = 0; } };
 const timeLabel = () => `${ui('dayN', { n: S.time.day })} · ${ui('ph_' + PHASES[S.time.phase])}`;
 function go(id) {
@@ -483,7 +485,7 @@ function withVariant(e, _before, seen) {
 // chapter 2 under Greyhold is 4), or your own strength when that is higher: your level, and half of what
 // your weapon and armour add.
 function threat(key) {
-  const T_ = R.scale, area = /^c2_/.test(key) ? T_.chapter2 : S.world ? (T_.places[S.place] || 1) : 1;
+  const T_ = R.scale, area = /^c3_/.test(key) ? T_.chapter3 : /^c2_/.test(key) ? T_.chapter2 : S.world ? (T_.places[S.place] || 1) : 1;
   let gear = 0; for (const slot in S.gear || {}) { const it = R.items[S.gear[slot]] || {}; gear += (it.weaponDmg || 0) + (it.armour || 0); }
   return Math.max(area, S.level + Math.floor(Math.max(0, gear - T_.startGear) / 2));
 }
@@ -501,7 +503,7 @@ function fightActions() {
   if (!isBoss()) add('flee', { auto: !!passive(S, 'fleeAuto') });
   // Anything in your Pack that heals, hurts or gets you out, but not food.
   Object.keys(S.items).filter(k => S.items[k] > 0).forEach(k => { const it = R.items[k] || {};
-    if (it.kind !== 'use' || it.food || !(it.heal || it.dmg || it.escape) || (it.escape && isBoss())) return;
+    if (it.kind !== 'use' || it.food || !(it.heal || it.dmg || it.escape || it.stun) || (it.escape && isBoss())) return;
     acts.push({ id: 'item_' + k, item: k, auto: true }); });
   return acts.filter(a => {
     if (a.needs === 'bow' && !(R.items[S.gear.main] || {}).bow) return false;
@@ -578,6 +580,7 @@ function fightAct(i) {
     if (it.heal) { const h = it.heal + (passive(S, 'potentBrews') ? 3 : 0); S.hp = Math.min(maxhp(S), S.hp + h); log(ui('healed', { n: h }), 'good'); }
     if (it.escape) return flee();
     if (it.dmg) living().forEach(e => damage(e, it.dmg + (it.fire && R.enemies[e.id].type === 'silence' ? 2 : 0)));
+    if (it.stun) living().forEach(e => { if (!R.enemies[e.id].boss) e.stun = true; });   // a flash: every ordinary enemy loses a turn
     return end();
   }
   if (a.id === 'flee' && a.auto) return flee();
@@ -1632,7 +1635,8 @@ function market(place) {
     for (const g in M.makes) m.stock[g] = Math.min(Math.max(M.makes[g], m.stock[g] || 0), (m.stock[g] || 0) + Math.max(1, Math.ceil(M.makes[g] / 4)));
     if (m.ev && m.ev.until <= m.day) m.ev = null;
     const list = T().events[place] || [];
-    if (!m.ev && list.length && Math.random() < T().eventChance) { const e = pickOne(list); m.ev = { id: e.id, until: m.day + e.days }; }
+    const can = list.filter(e => !e.req || e.req(S));   // some news only happens while a story runs (req)
+    if (!m.ev && can.length && Math.random() < T().eventChance) { const e = pickOne(can); m.ev = { id: e.id, until: m.day + e.days }; }
   }
   return m;
 }
@@ -1641,8 +1645,11 @@ function goodFactor(place, g) { const M = T().markets[place]; return M.makes[g] 
 function midPrice(place, g, extra) {
   const m = market(place), e = evOf(place);
   const mult = Math.max(T().floor, Math.min(T().ceiling, 1 + T().step * ((m.p[g] || 0) + (extra || 0))));
-  return T().goods[g].base * goodFactor(place, g) * mult * (e && e.good === g ? e.factor : 1);
+  return T().goods[g].base * goodFactor(place, g) * mult * (e && e.good === g ? e.factor : 1) * modFactor(place, g);
 }
+// Standing changes in a market that the story makes (TRADE.mods: place, good, factor, when(S), text).
+const modsOf = place => (T().mods || []).filter(x => x.place === place && (!x.when || x.when(S)));
+const modFactor = (place, g) => modsOf(place).filter(x => x.good === g).reduce((f, x) => f * x.factor, 1);
 function repOf(place) { const f = T().markets[place].faction; return f ? (S.rep[f] || 0) : 0; }
 function repAdj(place, side) { const r = Math.max(-2, Math.min(4, repOf(place))); const t = (S.crew || []).some(m => m.role === 'trader') || (place === 'ysmund' && S.flags.rurik_harbourmaster) ? CV().traderBonus : 0;
   return side === 'buy' ? (1 - 0.04 * r) * (1 - t) : (1 + 0.03 * r) * (1 + t); }
@@ -1818,7 +1825,8 @@ function marketView() {
       ${goods.length ? `<button class="btn-gold" id="mktok" ${basketN && (side === 'sell' || total <= S.gold) ? '' : 'disabled style="opacity:0.55"'}>${ico('coin', 18, '#1B1208')}${basketN ? ui(side === 'buy' ? 'buyFor' : 'sellFor', { n: total }) : ui(side === 'buy' ? 'pickToBuy' : 'pickToSell')}</button>` : ''}`;
   }
   const ev = evOf(place);
-  const news = ev ? `<div class="mnews">${ico('flag', 18, '#F2C46E')}<span style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:10px;color:#F2C46E">${ui('marketNews')}</span><span style="font-size:14px;line-height:1.35;color:#E7ECEF">${esc(ev.text)}</span></span></div>` : '';
+  const standing = modsOf(place).filter(x => x.text).map(x => `<div class="mnews">${ico('flag', 18, '#A9D6D2')}<span style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:10px;color:#A9D6D2">${ui('marketStanding')}</span><span style="font-size:14px;line-height:1.35;color:#E7ECEF">${esc(x.text)}</span></span></div>`).join('');
+  const news = standing + (ev ? `<div class="mnews">${ico('flag', 18, '#F2C46E')}<span style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:10px;color:#F2C46E">${ui('marketNews')}</span><span style="font-size:14px;line-height:1.35;color:#E7ECEF">${esc(ev.text)}</span></span></div>` : '');
   const pend = side === 'buy' && mktTab === 'buy' ? basketN : 0;
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:10px">
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(W().places[place].name)}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${esc(M.name)}</h1></div>

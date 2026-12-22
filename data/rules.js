@@ -187,6 +187,11 @@ window.RULES = {
     rune_of_light: { kind: 'use', dmg: 3, aoe: true, fire: true },
     lockpicks: { kind: 'key' }, iron_spikes: { kind: 'key' }, hunters_snare: { kind: 'key' },
     frostward_charm: { kind: 'key', immune: ['frostbitten'] },
+    miners_pie: { kind: 'use', food: true, heal: 6, cond: 'well_fed', days: 3, crewMood: 2 },
+    frost_salve: { kind: 'use', heal: 3, cures: 'frostbitten', cond: 'warm', days: 4 },
+    silver_blade: { kind: 'gear', slot: 'main', weaponDmg: 2, silenceDmg: 2 },
+    fur_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { survival: 1 } },
+    tide_amulet: { kind: 'gear', slot: 'neck', skills: { persuasion: 1, lore: 1 } },
     sword: { kind: 'gear', slot: 'main', weaponDmg: 1 },
     axe: { kind: 'gear', slot: 'main', weaponDmg: 2 },
     spear: { kind: 'gear', slot: 'main', weaponDmg: 1 },
@@ -201,7 +206,7 @@ window.RULES = {
     ice_feather: { kind: 'key' },
     sparkstone: { kind: 'key', keep: true },
     spark_shard: { kind: 'key', keep: true },
-    keepers_lantern: { kind: 'key', keep: true }, sealed_letter: { kind: 'key' }, keeper_reply: { kind: 'key' }, sea_chart: { kind: 'key' },
+    keepers_lantern: { kind: 'key', keep: true }, sealed_letter: { kind: 'key' }, keeper_reply: { kind: 'key' }, sea_chart: { kind: 'key' }, wreckers_ledger: { kind: 'key', keep: true }, blue_shard: { kind: 'key', keep: true },
     cloudberry_cask: { kind: 'key' },
     brass_compass: { kind: 'key' },
     watch_badge: { kind: 'key', keep: true }
@@ -218,7 +223,8 @@ window.RULES = {
     hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
     pale_silence:{ type: 'silence', hp: 14, dmg: 3, dc: 3, boss: true, hit: 'frostbitten' },
     ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
-    deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' }
+    deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' },
+    hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' }
   },
 
   conditions: {

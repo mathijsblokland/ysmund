@@ -14,6 +14,10 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/world.js`: the Rimewild, the open world after chapter 1: places, roads, day and night, place quests and events.
 - `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.
 - `data/crafting.js`: gathering, cooking and crafting: materials, where you find them, stations, recipes and how you learn them.
+- `data/caravan.js`: carts, crew roles, wages and moods, named crew with their life mottos, and people for hire at the inns.
+- `data/expeditions.js`: search parties: the sites your crew can search, how hard they are, what they find and how long a site needs to grow back.
+- `data/chapter2.js`: chapter 2, The Hollow Below: the scenes under Greyhold, its fights, its quest and its endings.
+- `manifest.webmanifest`, `sw.js`, `icons/`: the game as an app on your phone. Open the game in Safari or Chrome and choose "Add to Home Screen".
 - `data/images.js`: real images go here. Until an image is added, the game shows its description in a placeholder.
 
 ## Illustrations
@@ -30,7 +34,7 @@ npm run check      # syntax check of all scripts
 npm test           # regression tests (tests/*.test.js), one per fixed bug
 npm run playtest   # plays the game 40 times with random choices (npm run playtest -- 100 for more)
 ```
-Every pull request runs all three automatically (`.github/workflows/tests.yml`).
+For now these run locally before every pull request. On GitHub they run only by hand (Actions → Tests → Run workflow, `.github/workflows/tests.yml`).
 To add a test for a fix, copy a test from `tests/pr2-fixes.test.js`. `tests/game.js` starts the real game and lets you jump to a scene, set the next Fate Deck cards and pick choices by their text.
 
 ## Working on changes

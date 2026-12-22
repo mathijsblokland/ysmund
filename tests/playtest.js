@@ -7,8 +7,23 @@ let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' + fs.readFileSync(path.join(root, src), 'utf8') + '</script>');
 html = html.replace(/<link[^>]+fonts[^>]*>/g, '');
 const RUNS = +process.argv[2] || 40;
-const errors = [], endings = {}, steps = [], world = { runs: 0, places: {}, days: [], profit: [], deals: 0, jobs: 0, crafts: 0 };
-const WORLD_STEPS = 400;   // clicks spent in the open world after chapter 1
+const errors = [], endings = {}, steps = [], world = { runs: 0, places: {}, days: [], profit: [], deals: 0, jobs: 0, crafts: 0, crew: 0, searches: 0 };
+const WORLD_STEPS = 400;
+// Things that must always hold in the open world. Returns what is wrong, or ''.
+const seen = new Set();
+function broken(w) {
+  const S = w.__ysmund.S, H = w.H; if (!S || !S.world) return '';
+  if (!Number.isInteger(S.gold) || S.gold < 0) return 'gold is ' + S.gold;
+  if (S.hp > H.maxhp(S)) return `health ${S.hp} over max ${H.maxhp(S)}`;
+  if (!(S.time.phase >= 0 && S.time.phase <= 3)) return 'part of the day is ' + S.time.phase;
+  const seats = w.CARAVAN.carts[(S.cart || {}).kind || 'handcart'].seats;
+  if ((S.crew || []).length > seats) return `${S.crew.length} crew on ${seats} seats`;
+  for (const m of S.crew || []) if (!(m.mood >= 0 && m.mood <= 10)) return `${m.name} has mood ${m.mood}`;
+  const slots = Object.values(S.mats || {}).reduce((n, v) => n + Math.ceil(v / w.CRAFT.bag.stack), 0);
+  if (slots > w.CRAFT.bag.slots) return `bag uses ${slots} slots`;
+  for (const k in S.items) if (!(S.items[k] > 0)) return `item ${k} is ${S.items[k]}`;
+  return '';
+}   // clicks spent in the open world after chapter 1
 // Half of the runs start in the open world right away (few random runs reach the end of chapter 1).
 for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
   const worldRun = run >= RUNS;
@@ -29,7 +44,7 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
     let n = 0, inWorld = 0;
     while (n++ < 3000) {
       if (q('#toworld')) { if (!worldRun) { endings['Into the Rimewild'] = (endings['Into the Rimewild'] || 0) + 1; steps.push(n); } q('#toworld').click(); world.runs++; inWorld = 1; continue; }
-      if (inWorld && inWorld++ > WORLD_STEPS) { const S = w.__ysmund.S; Object.keys(S.visited || {}).forEach(p => world.places[p] = (world.places[p] || 0) + 1); world.days.push(S.time.day); world.profit.push((S.stats || {}).tradeProfit || 0); break; }
+      if (inWorld && inWorld++ > WORLD_STEPS) { const S = w.__ysmund.S; Object.keys(S.visited || {}).forEach(p => world.places[p] = (world.places[p] || 0) + 1); world.days.push(S.time.day); world.profit.push((S.stats || {}).tradeProfit || 0); world.crew += (S.crew || []).length; world.searches += (S.stats || {}).searches || 0; break; }
       if (q('.mapsheet')) { // on the map: pick a place and go
         if (Math.random() < 0.7) rnd(all('[data-sel^="place:"]')).click();
         const go = q('#mapgo'); if (go) go.click(); else q('[data-nav=story]').click(); continue;
@@ -67,6 +82,7 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
       const bs = all('#app [data-c]:not([disabled]),#app [data-f]');
       if (!bs.length) { errors.push('No choices at: ' + (q('h1') || {}).textContent); break; }
       rnd(bs).click();
+      if (inWorld) { const bad = broken(w); if (bad && !seen.has(bad)) { seen.add(bad); errors.push(`Rule broken in run ${run} at ${(q('h1') || {}).textContent}: ${bad}`); } }
     }
     if (n >= 3000) errors.push('Endless loop at: ' + (q('h1') || {}).textContent);
   } catch (e) { errors.push(e.stack); }
@@ -79,6 +95,7 @@ world.days.sort((a, b) => a - b);
 console.log(`Open world: ${world.runs} runs, places visited:`, world.places, 'median days:', world.days[world.days.length >> 1]);
 world.profit.sort((a, b) => a - b);
 console.log(`Crafting: ${world.crafts} attempts`);
+console.log(`Caravan: ${world.crew} crew at the end, ${world.searches} search parties back`);
 console.log(`Trade: ${world.deals} deals, ${world.jobs} deliveries, median trading profit per run: ${world.profit[world.profit.length >> 1]} crowns`);
 const unique = [...new Set(errors)];
 console.log(unique.length ? 'ERRORS:\n' + unique.slice(0, 15).join('\n') : 'No errors');

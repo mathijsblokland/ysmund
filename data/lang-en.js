@@ -5,7 +5,7 @@ window.LANG.en = {
   ui: {
     // trade (B2)
     buy: 'Buy', sell: 'Sell', orders: 'Orders', goodsW: 'Trade goods', madeIn: 'Made in', wantedIn: 'Wanted in',
-    cargoN: '{k} · {a}{p} / {b} crates', cart_handcart: 'Handcart', cart_cart: 'Cart',
+    cargoN: '{k} · {a}{p} / {b} crates', cart_handcart: 'Handcart', cart_cart: 'Cart', cart_mule_cart: 'Mule Cart', cart_covered_wagon: 'Covered Wagon',
     inStock: '{n} in stock', soldOut: 'Sold out', inCart: '{n} in your cart',
     fetchesIn: 'Fetches {n} in {p}', noBuyerKnown: 'No better buyer known yet', boughtFor: 'You paid {n} · {d} each', noCostKnown: 'A gift of the road',
     friendsOnly: 'They only sell these to friends', wantedHere: 'Wanted here', inTheNews: 'In the news',
@@ -16,6 +16,26 @@ window.LANG.en = {
     actTravel: 'Travel', actTrade: 'Trade',
     drop: 'Throw away', dropSure: 'Throw away for good?', needKeep: 'A story item. Keep it, it will matter later.', needQuest: 'Someone here still needs this.', needNone: 'Nothing here needs this any more.',
     againOnDay: 'Again on day {n}', tryNofM: 'Try {n} of {m}',
+    // caravan and crew (C1)
+    caravanW: 'Caravan', cartPh_handcart: 'Watercolour: a two-wheeled handcart in the snow', cartPh_mule_cart: 'Watercolour: a mule cart with one grey mule', cartPh_covered_wagon: 'Watercolour: a covered wagon with oiled canvas and two mules', yourCart: 'Your cart', crewW: 'Crew', cargoW: 'Cargo', wagesDay: 'Wages a day',
+    cartDesc_handcart: 'Two handles, two wheels and your own back. 6 crates, room for 1 companion.', cartDesc_mule_cart: 'A sturdy cart and a stubborn mule. 10 crates, 2 seats for crew.',
+    cartDesc_covered_wagon: 'Oiled canvas over oak ribs. 14 crates, 3 seats for crew. Rain and snow cannot spoil the load.', withHarness: 'Your harness adds 2 crates.',
+    intact: 'Intact', damaged: 'Damaged', damagedHelp: 'A damaged cart carries half: {n} of {m} crates. What did not fit fell off. Hallvard in Ysmund repairs it for 10 crowns, or you can try yourself.',
+    repairSelf: 'Repair it yourself ({m})', repairCart: 'Repair your cart', repaired: 'Your cart is as good as new.', repairFailed: 'It is no better. The materials are gone.',
+    role_guard: 'Guard', role_trader: 'Trader', role_scout: 'Scout', role_gatherer: 'Gatherer', role_cook: 'Cook',
+    roleHelp_guard: 'Less trouble on the road, and strikes first in every fight.', roleHelp_trader: 'Better prices at every market: you buy 5% cheaper and sell 5% dearer.',
+    roleHelp_scout: 'Less trouble on the road, and the night is no more dangerous than the day.', roleHelp_gatherer: 'Finds one more thing on every journey and every time you gather.',
+    roleHelp_cook: 'Cooks for you with their own skill when it is better than yours. Good food keeps the crew happy.',
+    mood_content: 'Content', mood_restless: 'Restless', mood_unhappy: 'Unhappy', moodW: 'Mood', wageW: 'Wage', perDay: 'crowns a day',
+    paidAbout: 'You paid about {n} crowns a crate.', bestSeen: 'Best price you saw: {n} crowns at {p} (day {d}).', cargoOrders: 'Delivery jobs on board: {n}. See Orders at the market.', cargoEmpty: 'Your cart is empty. Buy goods at a market, or pack a crate yourself when you know how.',
+    noCrew: 'Nobody travels with you yet. Look for people to hire at the inns, or ask the friends you made along the way.',
+    crewNote: 'Wages are paid for every day that passes, on the road or in town. A shared meal cheers everyone up. Unhappy crew leave. Fulfil a motto and they part as friends, but never before they have been with you 20 days.',
+    partWays: 'Part ways', partSure: 'Part ways for good?', guardStrikes: '{n} strikes first: {d} damage.',
+    paidCrew: 'You pay the crew {n} crowns in wages.', unpaidCrew: 'You owe the crew {d} crowns and can only pay {n}. Faces fall.', crewLeft: '{n} has had enough and stays behind in {p}.',
+    farewellOf: 'Farewell, {n}', farewellTxt: '{m} It is done. {n} shakes your hand and goes their own way.', giftGold: '<b>+{n} crowns</b>, pressed into your hand.', giftRecipe: 'A parting gift: <b>new recipe: {r}</b>.',
+    bye_rurik: 'Rurik takes the ledger to every captain on the quay. By the end of the week there is a watch on Skerry Point, and the town makes Rurik harbourmaster. "No false light," he says, "ever again." <b>From now on you get a trader\'s prices at the Harbour Market. +1 Sunken Quay.</b>',
+    bye_lies: 'Lies buys a little cog called the Second Chance and runs it between Ysmund and Saltmere. <b>New route: Ysmund to Saltmere by sea, 1 day.</b>',
+    bye_aslak: 'At Hvitmark an old woman with Aslak\'s eyes drops her ladle when she sees him. He is staying. <b>+1 Rimeborn, and the clan\'s smoked-whale recipe.</b>',
     repShort: '{f}: {r}',
     // cook & craft (B3)
     actCraft: 'Craft', cookCraft: 'Cook & Craft', recipesW: 'Recipes', recipeBook: 'Recipe Book', leaveCraft: 'Put your tools away', materials: 'Materials',
@@ -101,7 +121,28 @@ window.LANG.en = {
     mq2a: 'The beacon has gone dark and the Pale Silence is coming. Find out who put the light out before the nights run out.',
     mq2b: 'You know how to wake the beacon. Climb the cliff and light it before the Silence takes the harbour.',
     mq2c: 'You know who put the light out. Now the beacon itself must burn again.',
+    crateOf: 'A crate of {g}', crateHelp: 'One crate of {g} for your cart. Sell it at a market where it is wanted.', madeCrate: 'You pack a crate of {g} and lift it onto your cart.', noRoomCrate: 'There is no room on your cart for another crate.',
+    // search parties (C2)
+    and: 'and', awayAt: 'On a search party at {s}. Back in {p} on day {d}.',
+    partyBack: 'Your search party is back from {s}',
+    party_great: '{n} come back grinning, their packs heavy. A great find.',
+    party_ok: '{n} come back cold and tired, with something to show for it.',
+    party_failed: '{n} come back with empty hands and a bad temper. Nothing went right out there.',
+    partyFound: 'Found: {g}.', partyGold: '<b>+{n} crowns.</b>',
+    pickedCleanNow: 'There is little left to find there now. Try again after day {d}.',
+    find_skerry_point: 'Inside the ruined tower, behind a lamp of black glass, they found a ledger in a tin box: ships, dates, cargo, and a tick next to each name. Not a lighthouse. A wreckers\' tower. <b>+1 Wreckers\' Ledger.</b>',
+    find_skerry_point_rurik: 'Rurik reads the ledger by the light of the black lamp. Halfway down the page he stops. <i>Grey Tern. Whale oil, 40 barrels. ✓</i> He closes the book very gently. "It was not the sea," he says. "It was never the sea." <b>+1 Wreckers\' Ledger.</b>',
+    find_seventh_shaft: 'At the bottom of the old shaft, the rock is cut away in a perfect circle. In the middle lies a splinter of blue crystal, still warm. <b>+1 Blue Shard.</b> Somebody in Greyhold will know what this is.',
+    find_ice_barrows: 'Under the snow, one of the barrows has a door. On the stone inside, a rune of light is carved over the shape of a pearl. <b>New recipe: Rune of Light.</b>',
+    find_ice_barrows_aslak: 'Aslak will not let anyone dig before he has sung the old grave-song, all of it, in the cold. Inside one barrow, on the wall, a rune of light is carved over the shape of a pearl. When the clans hear that a stranger\'s crew sang for their dead, they speak of you differently. <b>New recipe: Rune of Light. +1 Rimeborn.</b>',
+    find_salt_shoals: 'On the sandbank lies a merchant\'s strongbox, wedged between two ribs of an old ship. <b>+30 crowns, +2 Spices.</b>',
     mq3: 'The night is over. Walk through Ysmund and see what your choices have left behind.'
+  },
+  sites: {
+    skerry_point: ['Skerry Point', 'A ruined signal tower on the rocks north of Ysmund. From the top of the Drowned Spire you saw a light there, where no light should be.'],
+    seventh_shaft: ['The Seventh Shaft', 'The oldest shaft in Greyhold, closed for forty years. The miners say it goes deeper than any map.'],
+    ice_barrows: ['The Ice Barrows', 'Old Rimeborn graves on the white plain. The clans let friends look, as long as they take nothing from the dead.'],
+    salt_shoals: ['The Salt Shoals', 'Sandbanks off Saltmere where ships have run aground for a hundred years. Every storm uncovers something.']
   },
   skills: { arms: 'Arms', arcana: 'Arcana', stealth: 'Stealth', deceit: 'Deceit', persuasion: 'Persuasion', intimidation: 'Intimidation', lore: 'Lore', survival: 'Survival', craft: 'Craft' },
   cards: { '-2': '−2', '-1': '−1', '0': '0', '+1': '+1', '+2': '+2', miss: 'MISS', x2: '×2', blessing: 'BLESSING', curse: 'CURSE' },
@@ -280,6 +321,10 @@ window.LANG.en = {
     salt: ['Salt', 'Grey sea salt from the Saltmere pans. Nobody keeps fish through winter without it.']
   },
   items: {
+    miners_pie: ["Miner's Pie", 'A pie big enough for a whole crew. +6 health, Well fed for 3 days, and everyone in your crew is happier (+2 mood).'], frost_salve: ['Frostbite Salve', 'Whale fat and frostcap in a tin, rubbed into cold skin. +3 health, cures Frostbitten, and keeps you Warm for 4 days.'],
+    silver_blade: ['Silver Blade', 'A Greyhold blade with a silver edge. +2 damage, and +2 more against the Silence and the hollowed.'], fur_cloak: ['Rimeborn Fur Cloak', 'Sealed with resin and fat, made for the long hunts. +1 armour and +1 Survival while you wear it.'],
+    tide_amulet: ['Tide Amulet', 'A pearl in silver, carved with a Vael rune for the sea. +1 Persuasion and +1 Lore while you wear it.'],
+    wreckers_ledger: ['Wreckers\' Ledger', 'A list of ships lured onto the rocks by a false light at Skerry Point. The Grey Tern is on it.'], blue_shard: ['Blue Shard', 'A splinter of blue crystal from the bottom of the Seventh Shaft. It is warm, and it hums when you hold it to your ear.'],
     fish_stew: ['Hearty Fish Stew', 'Heals 4 and makes you Well-fed: +3 maximum health for 3 days.'],
     smoked_whale: ['Smoked Whale', 'Heals 2. Warm inside for 3 days: the cold cannot frostbite you.'],
     mulled_wine: ['Mulled Spiced Wine', 'Heals 2 and makes you Inspired: +1 on your next check.'],
@@ -299,7 +344,7 @@ window.LANG.en = {
   enemies: {
     frost_wolf: 'Frost Wolf', quay_thug: 'The Doorman', mira_crew: "Mira's Crew", rimeborn_spear: 'Rimeborn Spear',
     jorik: 'Jorik Flint, knife drawn', road_reaver: 'Road Reaver', drowned_thug: 'Tunnel Smuggler', hollowed: 'Hollowed', pale_silence: 'The Pale Silence',
-    ice_bear: 'Great White Bear', deepcrawler: 'Deepcrawler'
+    ice_bear: 'Great White Bear', deepcrawler: 'Deepcrawler', hollow_miner: 'Hollowed Miner'
   },
   mats: {
     cod: ['Cod', 'Fresh from the harbour. It will not stay fresh long.'], kelp: ['Kelp', 'Dark, salty seaweed. Good for ash, broth and not much else.'],
@@ -332,6 +377,10 @@ window.LANG.en = {
     jorik_ticket: "You found Jorik's ticket for a ship to Saltmere.",
     jorik_dream: 'Jorik dreams of the warm south.',
     ysa_hint: 'Something sleeps beneath the sea, and wants its light back.',
+    c2_lore: 'Hesk says the Hollow is a Vael jar holding the biggest piece of the light the Vael took from the Silence.',
+    c2_buyer: 'Someone in the south buys Greyhold\'s blue crystal, and pays in old Vael silver.',
+    false_light: 'A false light on Skerry Point lured twelve ships onto the rocks, the Grey Tern among them. Someone was paid to keep it.',
+    shaft_clue: 'Forty years ago, someone found blue crystal at the bottom of the Seventh Shaft, and closed it.',
     spire_runes: 'The runes in the Drowned Spire say: "Two fires keep the dark: one on the land, one on the sea."',
     two_fires: 'Edda and the sisters agree: the Vael built two beacons, and only one of them burns.',
     saw_charts: 'An old star-chart in Saltmere Abbey shows a second flame, out at sea north of Ysmund.'

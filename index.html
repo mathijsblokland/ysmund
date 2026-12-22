@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ysmund: The Dark Beacon</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141A22">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ysmund">
 <meta name="claude:search" content="A story-driven fantasy game, written in English. Create a hero from five folk, six backgrounds and five classes, make choices that steer the story, pass checks with a Fate Deck and grow through a skill tree. Interactive fiction, choose-your-own-adventure, role-playing game with city and road events and several endings.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans+SC:wght@500;700;800&display=swap" rel="stylesheet">
@@ -158,6 +160,11 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .mdot{border-radius:50%;box-sizing:border-box}
 .mlabel{font-family:var(--fell);font-size:16px;white-space:nowrap;padding:2px 8px;border-radius:4px;color:#F3EBDA;background:rgba(12,17,23,0.78)}
 .mapsheet{position:absolute;left:0;right:0;bottom:82px;z-index:3}
+/* caravan (C1) */
+.cvstat{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;background:#18212A;border:1px solid #2A3440}
+.cvcard{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:#18212A;border:1px solid #2A3440}
+.cvicon{flex-shrink:0;width:56px;height:56px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2C3A47 0%,#18212A 75%);border:1.5px solid #7D8C97}
+.cvcrew{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:12px;background:#18212A;border:1px solid #2A3440;width:100%}
 /* cook & craft (B3) */
 .cstation{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;background:#18212A;color:#9FB0BC;border:1px solid #2A3440;font-family:var(--sc);font-weight:800;font-size:12px;letter-spacing:0.05em}
 .cstation.on{background:#22303C;color:#F2C46E;border-color:#E0A040;box-shadow:0 0 14px rgba(224,160,64,0.2)}
@@ -208,8 +215,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 <script src="data/chapter1-journal.js"></script>
 <script src="data/intro-en.js"></script>
 <script src="data/world.js"></script>
+<script src="data/chapter2.js"></script>
 <script src="data/trade.js"></script>
 <script src="data/crafting.js"></script>
+<script src="data/caravan.js"></script>
+<script src="data/expeditions.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/engine.js"></script>
+<script>/* the game as an app: works offline after the first visit */ try { if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}</script>
 </body></html>

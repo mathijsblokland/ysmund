@@ -66,13 +66,13 @@ function maxhp(S) { let m = S.baseHp; perkFx(S).forEach(fx => { if (fx.maxhp) m 
 function skill(S, k, inFight) {
   let v = S.skills[k] || 0;
   for (const c in S.conditions) { const C = R.conditions[c]; if (!C) continue; if (C.skills && C.skills[k]) v += C.skills[k]; if (C.all) v += C.all; }
-  for (const slot in S.gear) { const it = R.items[S.gear[slot]]; if (!it) continue; if (k === 'stealth' && it.stealth) v += it.stealth; if (inFight && k === 'arcana' && it.arcana) v += it.arcana; }
+  for (const slot in S.gear) { const it = R.items[S.gear[slot]]; if (!it) continue; if (k === 'stealth' && it.stealth) v += it.stealth; if (inFight && k === 'arcana' && it.arcana) v += it.arcana; if (it.skills && it.skills[k]) v += it.skills[k]; }
   return Math.max(0, v);
 }
 // One place where effects are squared with each other. Runs after every change to the hero:
 // story effects, fights, learning a skill, loading a save.
 // Immunity comes from skills, from conditions (a warm meal) and from things you carry (a frostward charm).
-function immuneTo(S, c) { return perkFx(S).some(fx => (fx.immune || []).includes(c)) || Object.keys(S.conditions).some(k => ((R.conditions[k] || {}).immune || []).includes(c)) || Object.keys(S.items || {}).some(k => S.items[k] > 0 && ((R.items[k] || {}).immune || []).includes(c)); }
+function immuneTo(S, c) { return perkFx(S).some(fx => (fx.immune || []).includes(c)) || Object.keys(S.conditions).some(k => ((R.conditions[k] || {}).immune || []).includes(c)) || Object.keys(S.items || {}).some(k => S.items[k] > 0 && ((R.items[k] || {}).immune || []).includes(c)) || Object.values(S.gear || {}).some(k => ((R.items[k] || {}).immune || []).includes(c)); }
 function reconcile(S) {
   const day = S.time ? S.time.day : (S.day || 1);
   for (const c in S.condUntil || {}) if (S.condUntil[c] < day || !S.conditions[c]) { delete S.conditions[c]; delete S.condUntil[c]; }
@@ -224,6 +224,7 @@ function visibleChoices(sc) {
   const id = S.scene, out = [], back = {};
   (sc.choices || []).forEach((c, i) => {
     if (c.show && !c.show(S)) return;
+    if (c.crew && !(window.CARAVAN && crewWith(S, c.crew))) return;
     if (c.once && S.flags[c.once]) return;
     if (remembers(c) && S.mem[memKey(id, c, i)]) return;
     if (isApproach(c)) { const d = successDest(c); if (d && d !== id && S.mem['reach|' + id + '|' + d]) { if (!back[d]) back[d] = c.again || null; return; } }
@@ -283,7 +284,7 @@ function choose(i) {
   S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
   if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
   if (c.time && S.world) passTime(S, c.time);
-  if (c.check) { const bonus = c.bonus ? c.bonus(S) : 0; PRACTICE = !!(c.repeat || c.cooldown); showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; resolve(ok ? c.ok : c.fail, before); }); }
+  if (c.check) { const bonus = choiceBonus(c); PRACTICE = !!(c.repeat || c.cooldown); showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; resolve(ok ? c.ok : c.fail, before); }); }
   else { S.lastCheck = null; resolve(c, before); }
 }
 function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
@@ -324,6 +325,7 @@ function startFight(key) {
   const enc = chapter().encounters[key];
   S.fight = { key, enemies: enc.enemies.map((id, i) => ({ id, n: i, hp: R.enemies[id].hp, max: R.enemies[id].hp, stun: false })), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false };
   if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= r.dmg; S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
+  const g = window.CARAVAN && S.crew && crewWith(S, 'guard'); if (g) { const b = S.fight.enemies[0]; b.hp -= g.lv; S.fight.log.unshift({ r: 1, t: ui('guardStrikes', { n: g.name, d: g.lv }), k: 'good' }); }
   S.inter = null; save(); levelGate(render);
 }
 const living = () => S.fight.enemies.filter(e => e.hp > 0);
@@ -429,6 +431,7 @@ function fightAct(i) {
       let d = (a.dmg || 0) + extra;
       if (a.weapon) d += ((R.items[S.gear.main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0);
       if (a.fire && R.enemies[t.id].type === 'silence') d += 2;
+      if (a.weapon && R.enemies[t.id].type === 'silence') d += (R.items[S.gear.main] || {}).silenceDmg || 0;
       if (d > 0) damage(t, d);
       if (a.stun && t.hp > 0) { t.stun = true; log(ui('stunned', { e: ename(t.id) })); }
     });
@@ -436,8 +439,8 @@ function fightAct(i) {
     end();
   });
 }
-function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; S.fight = null; save(); levelGate(() => go(val(enc.win, S))); }
-function lose() { const enc = chapter().encounters[S.fight.key]; S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
+function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; S.fight = null; save(); levelGate(() => go(val(enc.win, S))); }
+function lose() { const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
 function flee() { S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
 
 
@@ -608,7 +611,7 @@ function bindChrome() {
 function sceneKind(id, sc) { if (id.startsWith('ev_')) return sc.title.startsWith('Road') ? 'road' : 'city'; return 'scene'; }
 function choiceParts(c) {
   const ok = meets(c); const chips = [];
-  if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + (c.bonus ? c.bonus(S) : 0), d: c.check[1] }), 'skill:' + c.check[0], 'deck'));
+  if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + choiceBonus(c), d: c.check[1] }), 'skill:' + c.check[0], 'deck'));
   if (c.fight) chips.push(chip(ui('fight'), 'bad', 'swords'));
   if (c.cost) chips.push(chip(S.act === 2 ? (c.cost === 1 ? ui('oneNight') : ui('nightsN', { n: c.cost })) : (c.cost === 1 ? ui('oneDay') : ui('daysN', { n: c.cost })), 'cost', S.act === 2 ? 'moon' : 'sun'));
   if (c.time && S.world) chips.push(chip(c.time === 1 ? ui('onePart') : ui('nParts', { n: c.time }), 'cost', 'clock'));
@@ -628,6 +631,9 @@ function render() {
   SCREEN = 'scene:' + S.scene;
   CH = chapter(); VIEW = 'story';
   if (S.fight) return renderFight();
+  if (S.world && (S.crew || []).length && S.wagesPaid != null && today(S) > S.wagesPaid) { const w = settleWages(); if (w) S.notes.push(`<p>${esc(w)}</p>`); }
+  if (S.world && window.EXPED && (S.crew || []).some(m => m.away)) returnParties();
+  if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
   reconcile(S);                       // timed conditions run out
   const sc = CH.scenes[S.scene]; const kind = sceneKind(S.scene, sc);
   if (kind !== 'scene') return renderEvent(sc, kind);
@@ -638,7 +644,7 @@ function render() {
   const choices = list.map((c, i) => { const { ok, chips } = choiceParts(c); const sk = c.check ? SKILL_STYLE[c.check[0]] : null;
     const act = ok && ACTION_BADGE[c.badge || c.go];
     const badge = act ? `<span class="backbadge actbadge" aria-hidden="true" style="box-shadow:inset 0 0 0 1.5px ${act[1]}">${ico(act[0], 18, act[1], 1.8)}</span>` : ok && isBack(c) ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${++shieldN}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
-    const lab = act ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
+    const lab = act ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${c.crew ? esc(H.crewName(S, c.crew)) + ' · ' : ''}${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
     return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
   $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:294px;overflow:hidden">${slot(val(sc.art, S), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 118 : 88}px`)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
     ${hud('over')}
@@ -654,8 +660,6 @@ function render() {
   shrinkArtOnScroll($('#scroll'), $('#sceneart'), $('#scenebox'), 294, 260);
   if (S.pendingLevel > 0) showLevelUp(render);
 }
-// When you scroll the story text down, the picture above it shrinks, so the text gets more room.
-// It never shrinks past the top bar. Scrolling back up brings the picture back.
 // When you scroll the story text down, the picture above it shrinks, so the text gets more room.
 // It never shrinks past the top bar. Scrolling back up brings the picture back.
 // The text box keeps the same size and only slides (transform). Changing its size while you scroll
@@ -761,7 +765,7 @@ function renderEnd(sc) {
   const gained = S.gold - (st.goldStart != null ? st.goldStart : S.gold);
   const done = Object.keys(S.quests || {}).filter(k => S.quests[k] === 'done').length;
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
-    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(S.chapter) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(CH.title || sc.title)}</h1>${divider(170, '#C99A4A')}</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(sc.chapterNo || S.chapter) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(sc.chapterTitle || CH.title || sc.title)}</h1>${divider(170, '#C99A4A')}</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(out.replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(out)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(i => ico('star', 18, i <= stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
     ${parchment(`<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${[[S.day || 1, ui('days')], [(gained >= 0 ? '+' : '') + gained, ui('crownsW')], [`${st.passed || 0}/${st.tests || 0}`, ui('tests')], [(chapter().clues || []).filter(k => S.flags[k]).length, ui('cluesWord')]].map(([v, l]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:10px;background:rgba(214,196,158,0.45)"><span style="font-family:var(--fell);font-size:24px;line-height:1;color:#231A12">${esc(String(v))}</span><span class="lab" style="font-size:9px;color:#6A5440">${l}</span></div>`).join('')}</div>
       ${echoes.length ? `<span class="lab" style="color:#8A5A1A">${ui('echoes')}</span>${echoes.map(e => `<span style="font-size:14.5px;line-height:1.4"><span style="color:#8A5A1A">◆</span> ${esc(e.text)}</span>`).join('')}` : ''}
@@ -809,21 +813,22 @@ function section(label, inner, extra) { return `<section style="display:flex;fle
 // ---------- hero: Gear and Pack ----------
 let heroTab = 'gear', packFilter = 'all';
 const GEAR_SLOTS = { left: [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['hands', 'glove']], right: [['neck', 'amulet'], ['trinket', 'gem'], ['off', 'shield'], ['feet', 'boot']] };
-const ITEM_ICON = { fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
+const ITEM_ICON = { miners_pie: 'flame', frost_salve: 'flask', silver_blade: 'sword', fur_cloak: 'hood', tide_amulet: 'amulet', wreckers_ledger: 'scroll', blue_shard: 'diamondgem', fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
 function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[k] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'gear' ? (it.slot === 'body' ? 'armour' : 'sword') : 'scroll'); }
 function itemColour(k) { const it = R.items[k] || {}; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; }
 const itemKind = k => ui('kind_' + ((R.items[k] || {}).kind || 'key'));
 function heroView() {
   SCREEN = 'hero:' + heroTab;
   VIEW = 'hero';
-  const head = tabs([['gear', ui('gear'), null, 'armour'], ['pack', ui('pack'), null, 'pack'], ['mats', ui('materials'), null, 'bag']], heroTab, 'htab');
-  const body = heroTab === 'gear' ? gearTab() : heroTab === 'mats' ? matsTab() : packTab();
+  const head = tabs([['gear', ui('gear'), null, 'armour'], ['pack', ui('pack'), null, 'pack'], ['mats', ui('materials'), null, 'bag'], ...(S.world ? [['caravan', ui('caravanW'), null, 'cart']] : [])], heroTab, 'htab');
+  const body = heroTab === 'gear' ? gearTab() : heroTab === 'mats' ? matsTab() : heroTab === 'caravan' ? caravanTab() : packTab();
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${body}</main>${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
   document.querySelectorAll('[data-htab]').forEach(b => b.onclick = () => { heroTab = b.dataset.htab; SEL = null; heroView(); });
   document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { packFilter = b.dataset.pf; SEL = null; heroView(); });
   const act = $('#tipact'); if (act) act.onclick = () => itemAction(act.dataset.act);
   const dr = $('#tipdrop'); if (dr) dr.onclick = () => itemAction('drop');
   const ap = $('#tipapart'); if (ap) ap.onclick = () => takeApart(SEL.slice(5));
+  bindCaravan();
   const ob = $('#openbook'); if (ob) ob.onclick = () => { CR_FROM = 'hero'; openView('recipes'); };
   bindSel(heroView); bindChrome();
 }
@@ -994,7 +999,7 @@ function enterWorld() {
   go(window.WORLD.places.ysmund.hub);
 }
 const W = () => window.WORLD;
-function knownRoutes() { return W().routes.filter(r => S.known[r.a] && S.known[r.b]); }
+function knownRoutes() { return W().routes.concat(S.extraRoutes || []).filter(r => S.known[r.a] && S.known[r.b]); }
 // Shortest way by days over roads you know.
 function findRoute(from, to) {
   const dist = { [from]: 0 }, prev = {}, todo = new Set(Object.keys(S.known));
@@ -1014,7 +1019,9 @@ function travel(to) {
   const from = S.place;
   passTime(S, route.days * 4);
   S.place = to; S.pendingCity = true; S.known[to] = 1;
-  const chance = [0.35, 0.6, 0.85][route.danger] + (night ? 0.25 : 0);
+  ensureCaravan(S);
+  const less = Object.keys(CV().eventLess).reduce((n, r) => n + (crewWith(S, r) ? CV().eventLess[r] : 0), 0);
+  const chance = [0.35, 0.6, 0.85][route.danger] + (night && !crewWith(S, 'scout') ? 0.25 : 0) - less;
   const decks = [...(night ? ['night'] : []), ...route.legs.map(l => l.deck).filter(Boolean), 'road'];
   let ev = null;
   if (Math.random() < chance) for (const d of decks) { ev = drawEvent(d, W().places[to].hub); if (ev) break; }
@@ -1023,6 +1030,8 @@ function travel(to) {
   const found = S.flags.craft_open ? roadFinds(route.legs) : '';
   S.inter = ui(night ? 'travelNight' : 'travelDay', { a: W().places[from].name, b: W().places[to].name, n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord'), p: ui('ph_' + PHASES[S.time.phase]).toLowerCase() });
   if (found) S.inter += ' ' + ui('foundOnRoad', { g: found });
+  const crewNews = crewTravel(route.days, to); if (crewNews) S.inter += ' ' + crewNews;
+  checkGoals();
   save();
   renderInter(() => go(ev || W().places[to].hub));
 }
@@ -1160,6 +1169,7 @@ const pickOne = a => a[Math.floor(Math.random() * a.length)];
 const today = S_ => S_.time ? S_.time.day : (S_.day || 1);
 function ensureTrade(S_) {
   if (!S_.cart) S_.cart = { kind: T().cart.start.kind, cap: T().cart.start.cap, goods: {}, cost: {}, orders: [] };
+  const c = S_.cart; c.goods = c.goods || {}; c.cost = c.cost || {}; c.orders = c.orders || [];   // older or damaged saves
   S_.markets = S_.markets || {}; S_.seen = S_.seen || {}; S_.offers = S_.offers || {}; S_.stats = S_.stats || {};
   R.factions.forEach(f => { if (S_.rep[f] == null) S_.rep[f] = 0; });
   return S_.cart;
@@ -1187,7 +1197,8 @@ function midPrice(place, g, extra) {
   return T().goods[g].base * goodFactor(place, g) * mult * (e && e.good === g ? e.factor : 1);
 }
 function repOf(place) { const f = T().markets[place].faction; return f ? (S.rep[f] || 0) : 0; }
-function repAdj(place, side) { const r = Math.max(-2, Math.min(4, repOf(place))); return side === 'buy' ? 1 - 0.04 * r : 1 + 0.03 * r; }
+function repAdj(place, side) { const r = Math.max(-2, Math.min(4, repOf(place))); const t = (S.crew || []).some(m => m.role === 'trader') || (place === 'ysmund' && S.flags.rurik_harbourmaster) ? CV().traderBonus : 0;
+  return side === 'buy' ? (1 - 0.04 * r) * (1 - t) : (1 + 0.03 * r) * (1 + t); }
 // One crate, after n crates already in the same deal.
 function unitPrice(place, g, side, n) {
   const x = midPrice(place, g, side === 'buy' ? (n || 0) : -(n || 0)) * repAdj(place, side);
@@ -1218,7 +1229,7 @@ function bestElsewhere(g, side, here) {
 }
 function buyGoods(place, g, qty) {
   const m = market(place), c = ensureTrade(S);
-  qty = Math.min(qty, m.stock[g] || 0, c.cap - cartUsed());
+  qty = Math.min(qty, m.stock[g] || 0, capNow() - cartUsed());
   if (qty <= 0 || !goodAllowed(place, g) || tradeClosed(place)) return 0;
   const total = dealTotal(place, g, 'buy', qty); if (total > S.gold) return 0;
   S.gold -= total;
@@ -1249,6 +1260,7 @@ function sellGoods(place, g, qty) {
   const f = T().markets[place].faction;            // steady trade makes friends, up to Friendly
   m.vol = (m.vol || 0) + total;
   while (f && m.vol >= 80) { m.vol -= 80; befriend(f); }
+  if (S.crew && S.crew.length) checkGoals();
   remember(place); return total;
 }
 // Delivery jobs: someone gives you crates to carry to another market and pays when they arrive.
@@ -1269,7 +1281,7 @@ function offerAt(place) {
   return o;
 }
 function takeOrder(place) {
-  const o = offerAt(place); if (!o || o.taken || o.qty > S.cart.cap - cartUsed()) return false;
+  const o = offerAt(place); if (!o || o.taken || o.qty > capNow() - cartUsed()) return false;
   o.taken = true; S.cart.orders.push(Object.assign({}, o, { taken: undefined })); remember(place); return true;
 }
 function deliverOrder(i) {
@@ -1306,7 +1318,7 @@ function marketView() {
   const fac = M.faction, rep = repOf(place);
   const row = g => {
     const q = BASKET[g] || 0, price = unitPrice(place, g, side, q), allowed = side === 'sell' || goodAllowed(place, g);
-    const free = c.cap - used - basketN;
+    const free = capNow() - used - basketN;
     const canMore = side === 'buy' ? allowed && q < (m.stock[g] || 0) && free > 0 && S.gold >= total + price : q < (c.goods[g] || 0);
     let line, col = '#6A5440', arrow = '';
     if (!allowed) { line = ui('friendsOnly'); col = '#8E3524'; }
@@ -1346,7 +1358,7 @@ function marketView() {
     const offerCard = o && !o.taken ? parchment(`<div style="position:relative;display:flex;flex-direction:column;gap:6px">${tipLab(ui('jobOffer'))}
         <span style="font-family:var(--fell);font-size:19px;line-height:1.15;color:#231A12">${esc(ui('carryX', { n: o.qty, g: gname(o.good), p: W().places[o.to].name }))}</span>
         <span style="font-size:14px;line-height:1.4;color:#5A4632">${esc(ui('jobFrom', { w: o.who, n: o.pay, d: o.due, t: o.days === 1 ? ui('oneDayW') : ui('daysN', { n: o.days }) }))}</span>
-        <div style="margin-top:4px"><button class="btn-dark" id="takejob" ${o.qty > c.cap - used ? 'disabled style="opacity:0.5"' : ''}>${o.qty > c.cap - used ? ui('noRoom') : ui('takeJob')}</button></div></div>`, 'padding:12px 14px')
+        <div style="margin-top:4px"><button class="btn-dark" id="takejob" ${o.qty > capNow() - used ? 'disabled style="opacity:0.5"' : ''}>${o.qty > capNow() - used ? ui('noRoom') : ui('takeJob')}</button></div></div>`, 'padding:12px 14px')
       : `<p class="mempty">${ui('noJobs')}</p>`;
     const mineHtml = mine.length ? mine.map((x, i) => { const here = x.to === place, late = today(S) > x.due;
       return `<div class="mjob"><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:16px;color:#F3EBDA">${esc(ui('carryX', { n: x.qty, g: gname(x.good), p: W().places[x.to].name }))}</span><span style="font-size:13px;color:${late ? '#F0A592' : '#9FB0BC'}">${esc(late ? ui('jobLate', { n: Math.floor(x.pay / 2) }) : ui('jobDue', { d: x.due, n: x.pay }))}</span></span>${here ? `<button class="btn-gold" style="min-height:40px;width:auto;padding:0 14px" data-deliver="${i}">${ico('check', 16, '#1B1208')}${ui('deliver')}</button>` : ''}</div>`; }).join('') : `<p class="mempty" style="color:#7D8C97">${ui('noOrders')}</p>`;
@@ -1366,7 +1378,7 @@ function marketView() {
       ${fac && T().rivals[fac] ? `<span style="margin-top:-4px;font-size:13px;line-height:1.35;color:#9FB0BC;font-style:italic">${esc(ui('rivalNote', { f: L().ui.factions[T().rivals[fac]] }))}</span>` : ''}
       ${DEAL ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(DEAL)}</span></div>` : ''}${news}
       ${tabs([['buy', ui('buy')], ['sell', ui('sell'), Object.keys(c.goods).length || null], ['orders', ui('orders'), c.orders.length || null], ...(Object.keys(SUP).length ? [['supplies', ui('supplies')]] : [])], mktTab, 'mtab')}
-      <div style="display:flex;align-items:center;gap:8px">${ico('cart', 16, '#A9D6D2')}<span class="lab" style="font-size:11px;color:#A9D6D2">${ui('cargoN', { a: used, p: pend ? ' + ' + pend : '', b: c.cap, k: ui('cart_' + c.kind) })}</span><span style="flex-grow:1;height:8px;border-radius:4px;background:#26313B;overflow:hidden;display:flex"><span style="width:${used / c.cap * 100}%;background:#5E9A9B"></span><span style="width:${pend / c.cap * 100}%;background:repeating-linear-gradient(45deg,#E0A040 0 3px,#B8752A 3px 6px)"></span></span></div>
+      <div style="display:flex;align-items:center;gap:8px">${ico('cart', 16, '#A9D6D2')}<span class="lab" style="font-size:11px;color:#A9D6D2">${ui('cargoN', { a: used, p: pend ? ' + ' + pend : '', b: capNow(), k: ui('cart_' + c.kind) + (c.cond === 'damaged' ? ' (' + ui('damaged').toLowerCase() + ')' : '') })}</span><span style="flex-grow:1;height:8px;border-radius:4px;background:#26313B;overflow:hidden;display:flex"><span style="width:${used / capNow() * 100}%;background:#5E9A9B"></span><span style="width:${pend / capNow() * 100}%;background:repeating-linear-gradient(45deg,#E0A040 0 3px,#B8752A 3px 6px)"></span></span></div>
       ${body}
       <button class="btn-dark" id="mktleave" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui('leaveMarket')}</button></main>${nav()}`, 'radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%)');
   document.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { mktTab = b.dataset.mtab; BASKET = {}; SEL = null; DEAL = ''; marketView(); });
@@ -1414,7 +1426,7 @@ function giveMat(S_, m, n) {          // as many as fit in the bag; returns how 
 function takeMat(S_, m, n) { ensureCraft(S_); S_.mats[m] = Math.max(0, (S_.mats[m] || 0) - n); if (!S_.mats[m]) delete S_.mats[m]; }
 const knows = (S_, r) => !!ensureCraft(S_).recipes[r];
 function learnRecipe(S_, r) { ensureCraft(S_); if (S_.recipes[r] || !CR().recipes[r]) return false; S_.recipes[r] = 1; if ((S_.quests || {}).q_craft === 'active') S_.flags.craft_learned = true; craftQuestCheck(S_); return true; }
-const recipeName = r => { const R_ = CR().recipes[r]; return R_.makes ? iname(R_.makes) : (L().ui['fx_' + R_.fx] || r); };
+const recipeName = r => { const R_ = CR().recipes[r]; return R_.makes ? iname(R_.makes) : R_.crate ? ui('crateOf', { g: gname(R_.crate) }) : (L().ui['fx_' + R_.fx] || r); };
 const listMats = got => got.map(([m, n]) => `${n} ${mname(m)}`).join(', ');
 function addMats(S_, picks) { const got = {}; picks.forEach(m => { if (giveMat(S_, m, 1)) got[m] = (got[m] || 0) + 1; }); return Object.entries(got); }
 H.giveMat = giveMat; H.takeMat = takeMat; H.mat = (S_, m) => (ensureCraft(S_).mats[m] || 0);
@@ -1425,6 +1437,7 @@ H.gather = (S_, place, ok) => {
   const G = CR().gather[place]; const picks = [];
   const n = ok ? 3 : 1; for (let i = 0; i < n; i++) picks.push(pickOne(G.common));
   if (ok && (S_.items.hunters_snare || 0) > 0) picks.push(pickOne(G.common));
+  if (ok && (S_.crew || []).some(m => m.role === 'gatherer')) picks.push(pickOne(G.common));
   if (ok && Math.random() < 0.3) picks.push(pickOne(G.rare));
   const got = addMats(S_, picks);
   if (got.length) S_.flags.craft_gathered = true;
@@ -1433,7 +1446,7 @@ H.gather = (S_, place, ok) => {
 };
 function roadFinds(legs) {
   const picks = [], extra = skill(S, 'survival') >= 3 ? 1 : 0;
-  legs.forEach(l => { const list = CR().roads[l.deck || (l.a === 'ruin' || l.b === 'ruin' ? 'ruin' : 'coast')]; const n = Math.floor(Math.random() * 2) + extra; for (let i = 0; i < n; i++) picks.push(pickOne(list)); });
+  legs.forEach(l => { const list = CR().roads[l.deck || (l.a === 'ruin' || l.b === 'ruin' ? 'ruin' : 'coast')]; const n = Math.floor(Math.random() * 2) + extra + (crewWith(S, 'gatherer') ? 1 : 0); for (let i = 0; i < n; i++) picks.push(pickOne(list)); });
   return listMats(addMats(S, picks));
 }
 // Timed conditions (a good meal lasts a few days).
@@ -1445,10 +1458,25 @@ function useItem(k) {
   if (it.cures) delete S.conditions[it.cures];
   if (it.cond) { if (it.days) H.addTimed(S, it.cond, it.days); else H.addCondition(S, it.cond); }
   if (it.cures && it.cond === 'warm') delete S.conditions.frostbitten;
-  if (it.food) S.flags.craft_ate = true;
+  if (it.food) { S.flags.craft_ate = true; if (S.crew) moodAll(CV().mood.meal + (it.crewMood || 0)); }
   reconcile(S);
   PACKMSG = craftQuestCheck(S) || PACKMSG;
 }
+
+// Selling what you made (data/crafting.js, sell). Every piece sold in a town lowers its price there for a while.
+function soldHere(place) { S.sold = S.sold || {}; const st = S.sold[place] = S.sold[place] || { day: today(S), p: {} }; const SL = CR().sell;
+  const days = today(S) - st.day; if (days > 0) { for (const k in st.p) { st.p[k] = Math.max(0, st.p[k] - days * SL.recover / SL.drop); if (!st.p[k]) delete st.p[k]; } st.day = today(S); }
+  return st; }
+function makePrice(place, k) { const SL = CR().sell, v = SL.value[k]; if (!v) return 0;
+  const liked = (SL.likes[place] || []).includes(k), p = soldHere(place).p[k] || 0;
+  return Math.max(1, Math.round(v * SL.share * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
+H.iname = k => iname(k);
+H.skill = (S_, k) => skill(S_, k);
+H.sellable = S_ => Object.keys(S_.items || {}).filter(k => S_.items[k] > 0 && CR().sell.value[k]).sort((a, b) => makePrice(S_.place, b) - makePrice(S_.place, a));
+H.makePrice = (S_, k) => makePrice(S_.place, k);
+H.likedHere = (S_, k) => (CR().sell.likes[S_.place] || []).includes(k);
+H.sellMade = (S_, k) => { if (!(S_.items[k] > 0)) return 0; const n = makePrice(S_.place, k); H.take(S_, k); S_.gold += n; const st = soldHere(S_.place); st.p[k] = (st.p[k] || 0) + 1;
+  S_.stats = S_.stats || {}; S_.stats.madeSold = (S_.stats.madeSold || 0) + n; return n; };
 
 // ---------- cook & craft screen ----------
 let CR_ST = null, CR_SEL = null, CR_EXP = [], CR_MSG = '', CR_FROM = 'craft';
@@ -1489,7 +1517,7 @@ function craftView() {
     const R_ = CR().recipes[CR_SEL], miss = missingFor(CR_SEL), done_ = R_.fx === 'harness' && S.cart && S.cart.harness;
     const ings = Object.keys(R_.needs).map(m => { const have = H.mat(S, m), need = R_.needs[m]; return box(matIco(m), have < need, mname(m), `${Math.min(have, need)} / ${need}`, have < need ? '#F0A592' : '#A9D6D2'); }).join('');
     const resultIco = R_.makes ? ico(itemIcon(R_.makes), 26, '#EDE3CC') : ico('cart', 26, '#EDE3CC');
-    const effect = R_.makes ? idesc(R_.makes) : ui('fxd_' + R_.fx, { n: CR().harnessBonus });
+    const effect = R_.makes ? idesc(R_.makes) : R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus });
     card = `<div class="ccard"><span class="lab" style="font-size:11px;color:#C9A56A">${ui('recipeX', { r: esc(recipeName(CR_SEL)) })}</span>
       <div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap">${ings}</div>
       <span style="display:flex;align-items:center;gap:8px"><span style="width:60px;height:1px;background:#C99A4A"></span>${ico('down', 20, '#E0A040', 2)}<span style="width:60px;height:1px;background:#C99A4A"></span></span>
@@ -1498,7 +1526,7 @@ function craftView() {
     const sk = C.skill, dc = R_.dc, bonus = S.craftBonus || 0;
     btn = done_ ? `<button class="btn-gold" disabled style="opacity:0.55">${ui('alreadyFitted')}</button>`
       : miss.length ? `<button class="btn-gold" disabled style="opacity:0.55">${ico('lock', 18, '#1B1208')}${ui('needsMore')}</button>`
-      : `<button class="btn-gold" id="crgo">${ico(CR().stations[CR_ST].icon, 18, '#1B1208')}${ui('verb_' + craft)} · ${esc(sname(sk))} ${skill(S, sk) + bonus} vs ${dc}</button>`;
+      : `<button class="btn-gold" id="crgo">${ico(CR().stations[CR_ST].icon, 18, '#1B1208')}${ui('verb_' + craft)} · ${esc(sname(sk))} ${skill(S, sk) + bonus + cookHelp(R_)} vs ${dc}</button>`;
   }
   const where = S.place && W().places[S.place] ? W().places[S.place].name : '';
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">
@@ -1516,11 +1544,14 @@ function craftView() {
   const go_ = $('#crgo'); if (go_) go_.onclick = () => CR_SEL === 'exp' ? experiment(craft) : makeRecipe(CR_SEL);
   bindChrome();
 }
+// A cook in your crew cooks with their own skill when it is better than yours.
+function cookHelp(R_) { const m = R_.craft === 'cooking' && window.CARAVAN && crewWith(S, 'cook'); return m ? Math.max(0, crewSkill(m, 'survival') - skill(S, 'survival')) : 0; }
 function makeRecipe(r) {
   const R_ = CR().recipes[r], sk = CR().crafts[R_.craft].skill;
   if (missingFor(r).length) return;
+  if (R_.crate && cartUsed() >= capNow()) { CR_MSG = esc(ui('noRoomCrate')); return craftView(); }
   S.made = S.made || {}; PRACTICE = !!S.made[r];
-  showCheck(sk, R_.dc, S.craftBonus || 0, false, (ok, res) => {
+  showCheck(sk, R_.dc, (S.craftBonus || 0) + cookHelp(R_), false, (ok, res) => {
     for (const m in R_.needs) takeMat(S, m, R_.needs[m]);
     if (S.world) passTime(S, 1);
     if (ok) {
@@ -1528,9 +1559,11 @@ function makeRecipe(r) {
       const fine = res && (res.card === 'x2' || res.total - R_.dc >= 3) && R_.makes;
       const n = R_.n + (fine ? 1 : 0);
       if (R_.makes) H.give(S, R_.makes, n);
+      if (R_.crate) { const c = ensureTrade(S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
+        c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
       if (R_.fx === 'harness') { ensureTrade(S); S.cart.cap += CR().harnessBonus; S.cart.harness = true; }
       S.stats.crafted = (S.stats.crafted || 0) + 1; if (!S.made[r]) addXp(S, 1); S.made[r] = (S.made[r] || 0) + 1; if (R_.craft === 'cooking') S.flags.craft_cooked = true;
-      CR_MSG = esc(fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
+      CR_MSG = esc(R_.crate ? ui('madeCrate', { g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
     } else { S.craftBonus = Math.min(3, (S.craftBonus || 0) + 1); CR_MSG = esc(ui('craftFailed', { n: S.craftBonus })); }
     const qd = craftQuestCheck(S); if (qd) CR_MSG += ' ' + qd;
     save(); levelGate(craftView);
@@ -1556,7 +1589,7 @@ function recipesView() {
     const n = rs.filter(r => knows(S, r)).length;
     const rows = rs.map(r => { const R_ = CR().recipes[r];
       if (!knows(S, r)) return `<div class="brow unknown">${ico('lock', 18, '#6B6257')}<span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:17px;color:#6A5440">${ui('unknownRecipe')}</span><span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(R_.how)}</span></span></div>`;
-      return `<div class="brow">${ico(R_.makes ? itemIcon(R_.makes) : 'cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : ui('fxd_' + R_.fx, { n: CR().harnessBonus }))}</span></span></div>`; }).join('');
+      return `<div class="brow">${ico(R_.makes ? itemIcon(R_.makes) : 'cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : (R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus })))}</span></span></div>`; }).join('');
     return section(`${ui('craft_' + cr)} · ${n} / ${rs.length}`, parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:4px 14px'), `<span class="lab" style="font-size:10px;color:#7D8C97">${ui('stationFor_' + cr)}</span>`);
   }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('recipeBook')}</h1>${divider(160, '#C99A4A')}</div>
@@ -1585,6 +1618,259 @@ function matsTab() {
     ${Object.keys(S.mats).length ? '' : `<p class="empty-note">${ui('bagEmptyLong')}</p>`}
     <button class="btn-dark" id="openbook" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('book', 16, '#F2C46E')}${ui('recipeBook')}</button>`;
 }
+
+// ---------- the caravan: carts and crew (phase C1) ----------
+// Carts, roles, moods and life mottos live in data/caravan.js.
+const CV = () => window.CARAVAN;
+function ensureCaravan(S_) {
+  const c = ensureTrade(S_);
+  if (c.kind === 'cart') c.kind = 'mule_cart';        // the cart from B2 is a mule cart now, and keeps its space
+  if (!c.cond) c.cond = 'intact';
+  S_.crew = S_.crew || []; S_.hires = S_.hires || {}; S_.notes = S_.notes || [];
+  // Saves from before goals counted from the day someone joined: count from now.
+  S_.crew.forEach(m => { m.prog = m.prog || {}; if (m.prog.recipes0 == null) m.prog.recipes0 = Object.keys((S_.recipes) || {}).length; if (m.since == null) m.since = (S_.time || {}).day || 1; });
+  return S_;
+}
+// Space you can use right now: a damaged cart carries half.
+function capNow(S_ = S) { const c = ensureCaravan(S_).cart; return c.cond === 'damaged' ? Math.floor(c.cap / 2) : c.cap; }
+const seats = (S_ = S) => (CV().carts[ensureCaravan(S_).cart.kind] || CV().carts.handcart).seats;
+const crewWith = (S_, role) => (ensureCaravan(S_).crew || []).find(m => m.role === role && !m.away) || null;
+const crewSkill = (m, k) => m.skills && m.skills[k] != null ? m.skills[k] : m.lv + 1;
+const moodKey = n => n >= 7 ? 'content' : n > CV().mood.leaves + 1 ? 'restless' : 'unhappy';
+const roleName = r => ui('role_' + r);
+const wages = () => S.crew.reduce((n, m) => n + m.wage, 0);
+function moodAll(d, all) { S.crew.filter(m => all || !m.away).forEach(m => { m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + d)); }); }
+function joinCrew(m) {
+  ensureCaravan(S); if (S.crew.length >= seats() || S.crew.some(x => x.id === m.id)) return false;
+  if (!S.crew.length) S.wagesPaid = today(S);            // wages start counting today
+  S.crew.push(Object.assign({ mood: CV().mood.start, since: today(S), prog: { profit0: (S.stats || {}).tradeProfit || 0, recipes0: Object.keys(ensureCraft(S).recipes || {}).length, wins: 0, roadWins: 0, earned: 0, days: 0, places: {} } }, JSON.parse(JSON.stringify(m))));
+  return true;
+}
+function leaveCrew(id) { S.crew = S.crew.filter(m => m.id !== id); }
+H.roleName = r => roleName(r);
+H.joinNamed = (S_, id) => joinCrew(Object.assign({ id, named: true }, CV().named[id]));
+// Someone who left (unhappy or sent away) can be won back; not someone who said goodbye, or fell.
+H.canRejoin = (S_, id) => !['farewell', 'fell'].includes((S_.flags.parted || {})[id]);
+H.inCrew = (S_, id) => !!(ensureCaravan(S_).crew || []).find(m => m.id === id);
+H.crewWith = (S_, role) => crewWith(S_, role);
+H.crewName = (S_, role) => (crewWith(S_, role) || {}).name || '';
+H.seatFree = S_ => ensureCaravan(S_).crew.length < seats(S_);
+// A damaged cart carries half; crates that no longer fit fall off and are lost. Returns what was lost ('' if nothing).
+H.damageCart = S_ => { ensureCaravan(S_).cart.cond = 'damaged'; const over = cartUsed() - capNow(); return over > 0 ? H.loseCargo(S_, over) : ''; };
+H.repairCart = S_ => { ensureCaravan(S_).cart.cond = 'intact'; };
+H.cartDamaged = S_ => ensureCaravan(S_).cart.cond === 'damaged';
+H.covered = S_ => !!(CV().carts[ensureCaravan(S_).cart.kind] || {}).covered;
+H.buyCart = (S_, kind) => { const c = ensureCaravan(S_).cart, K = CV().carts[kind]; c.kind = kind; c.cap = K.cap + (c.harness ? CR().harnessBonus : 0); c.cond = 'intact'; };
+// People for hire at an inn: a new pair every few days.
+function hiresAt(place) {
+  ensureCaravan(S); const HI = CV().hire; let h = S.hires[place];
+  if (!h || h.day + HI.refresh <= today(S)) {
+    const names = HI.names[place].slice().sort(() => Math.random() - 0.5);
+    const mottos = HI.mottos.slice().sort(() => Math.random() - 0.5), roles = HI.roles[place].slice().sort(() => Math.random() - 0.5);   // two different people
+    h = S.hires[place] = { day: today(S), list: [0, 1].map(i => { const mt = mottos[i % mottos.length], lv = 1 + Math.floor(Math.random() * 3);
+      return { id: `h_${place}_${today(S)}_${i}`, name: names[i], role: roles[i % roles.length], lv, wage: lv + 1, motto: mt.motto, goal: Object.assign({}, mt.goal), goalTxt: mt.goalTxt, reward: mt.reward, from: place }; }) };
+  }
+  return h.list.filter(m => !S.crew.some(x => x.id === m.id) && !(S.flags.parted || {})[m.id]);
+}
+H.hires = (S_, place) => hiresAt(place);
+H.hire = (S_, i) => { const m = hiresAt(S_.place)[i]; return m ? joinCrew(m) : false; };
+// Life mottos: how far along, and done?
+function goalProgress(m) {
+  const g = m.goal, p = m.prog || {};
+  if (g.type === 'profit') return [Math.max(0, ((S.stats || {}).tradeProfit || 0) - (p.profit0 || 0)), g.n];
+  if (g.type === 'fights') return [p.wins || 0, g.n];
+  if (g.type === 'roadFights') return [p.roadWins || 0, g.n];
+  if (g.type === 'earned') return [p.earned || 0, g.n];
+  if (g.type === 'searches') return [p.goodSearches || 0, g.n];
+  if (g.type === 'places') return [Object.keys(p.places || {}).length, g.n];
+  if (g.type === 'days') return [p.days || 0, g.n];
+  if (g.type === 'recipes') return [Math.max(0, Object.keys(ensureCraft(S).recipes).length - (p.recipes0 || 0)), g.n];
+  if (g.type === 'visit') return [S.place === g.place && (!g.needs || S.flags[g.needs]) ? 1 : 0, 1];
+  if (g.type === 'site') return [(p.sites || {})[g.site] ? 1 : 0, 1];   // a good search there, with them in the party
+  if (g.type === 'rep') return [(S.rep[g.faction] || 0) >= g.n && S.place === g.place ? 1 : 0, 1];
+  return [0, 1];
+}
+const FAREWELL = {
+  rurik: S_ => { S_.flags.rurik_harbourmaster = true; S_.rep.quay = (S_.rep.quay || 0) + 1; return ui('bye_rurik'); },
+  lies: S_ => { S_.extraRoutes = (S_.extraRoutes || []).concat([{ a: 'ysmund', b: 'saltmere', days: 1, danger: 0, deck: null, sea: true }]); return ui('bye_lies'); },
+  aslak: S_ => { learnRecipe(S_, 'smoked_whale'); S_.rep.rimeborn = (S_.rep.rimeborn || 0) + 1; return ui('bye_aslak'); }
+};
+// Check everyone's motto; those who reach it say goodbye (a note on the story screen) and leave a reward.
+function checkGoals() {
+  ensureCaravan(S); const out = [];
+  S.crew.slice().forEach(m => { if (m.away || today(S) - (m.since || 0) < CV().minDays) return; const [a, b] = goalProgress(m); if (a < b) return;
+    let gift;
+    if (FAREWELL[m.id]) gift = FAREWELL[m.id](S);
+    else if (m.reward === 'recipe') { const r = H.unknownRecipe(S, Object.keys(CR().recipes)); if (r) learnRecipe(S, r); gift = r ? ui('giftRecipe', { r: recipeName(r) }) : ui('giftGold', { n: 15 * m.lv }); if (!r) S.gold += 15 * m.lv; }
+    else { S.gold += 15 * m.lv; gift = ui('giftGold', { n: 15 * m.lv }); }
+    leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'farewell'; addXp(S, 3);
+    out.push(`<p><b>${esc(ui('farewellOf', { n: m.name }))}</b></p><p>${esc(ui('farewellTxt', { n: m.name, m: m.motto }))}</p><p>${gift}</p>`); });
+  S.notes.push(...out);
+  return out.length;
+}
+H.checkGoals = () => checkGoals();
+// Called at the end of a journey: wages, moods, progress, who leaves.
+// Wages are paid for every day that passes (on the road, at the inn, waiting in town), for the crew who are
+// with you; a search party was paid when it left. Returns what to tell the player ('' when nothing was due).
+function settleWages(where) {
+  ensureCaravan(S); if (!S.crew.length) { S.wagesPaid = null; return ''; }
+  if (S.wagesPaid == null) S.wagesPaid = today(S);
+  const days = today(S) - S.wagesPaid; if (days <= 0) return '';
+  S.wagesPaid = today(S);
+  const here = present(), due = here.reduce((n, m) => n + m.wage, 0) * days, out = [];
+  if (!due) return '';
+  if (S.gold >= due) { S.gold -= due; here.forEach(m => { m.prog.earned = (m.prog.earned || 0) + m.wage * days; }); moodAll(CV().mood.paid); out.push(ui('paidCrew', { n: due, d: days })); }
+  else { const paid = S.gold; S.gold = 0; here.forEach(m => { m.prog.earned = (m.prog.earned || 0) + Math.floor(paid * m.wage / (due / days) / days); }); moodAll(CV().mood.unpaid); out.push(ui('unpaidCrew', { n: paid, d: due })); }
+  S.crew.filter(m => m.mood <= CV().mood.leaves && !m.away).forEach(m => { leaveCrew(m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'left'; out.push(ui('crewLeft', { n: m.name, p: W().places[where || S.place].name })); });
+  return out.join(' ');
+}
+function crewTravel(days, to) {
+  ensureCaravan(S); if (!S.crew.length) return '';
+  S.crew.filter(m => !m.away).forEach(m => { m.prog.days = (m.prog.days || 0) + days; m.prog.places = m.prog.places || {}; m.prog.places[to] = 1; });
+  return settleWages(to);
+}
+// Crew members do tests for you in some choices (choice.crew = role): the test uses their skill.
+function choiceBonus(c) {
+  if (c.crew && c.check) { const m = crewWith(S, c.crew); return m ? crewSkill(m, c.check[0]) - skill(S, c.check[0]) : 0; }
+  return c.bonus ? c.bonus(S) : 0;
+}
+
+// ---------- hero: the caravan tab ----------
+function caravanTab() {
+  ensureCaravan(S);
+  const c = S.cart, K = CV().carts[c.kind] || CV().carts.handcart, dmg = c.cond === 'damaged';
+  const stat = (v, l) => `<div class="cvstat"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#F3EBDA">${v}</span><span class="lab" style="font-size:10px;color:#9FB0BC">${l}</span></div>`;
+  const repairNeeds = CV().repair.self, canMats = Object.keys(repairNeeds).every(m => H.mat(S, m) >= repairNeeds[m]);
+  const cartCard = `<div class="cvcard"><div style="display:flex;align-items:center;gap:12px"><span class="cvicon">${ico('cart', 28, '#EDE3CC')}</span>
+      <div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-family:var(--fell);font-size:20px;color:#F3EBDA">${ui('cart_' + c.kind)}</span>
+        <span style="font-size:13.5px;line-height:1.35;color:#B9C6CF">${esc(ui('cartDesc_' + c.kind))}${c.harness ? ' ' + esc(ui('withHarness')) : ''}</span></div>
+      <span style="flex-shrink:0;white-space:nowrap">${darkChip(ui(dmg ? 'damaged' : 'intact'), dmg ? '#F0A592' : '#A9D6D2', 'rgba(14,19,26,0.6)', dmg ? '#B04A34' : '#3F7778', dmg ? 'bolt' : 'check', 11)}</span></div>
+    ${dmg ? `<div class="chint">${ico('bolt', 16, '#F0A592')}<span>${esc(ui('damagedHelp', { n: capNow(), m: c.cap }))}</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-dark" id="cvrepair" ${canMats ? '' : 'disabled style="opacity:0.5"'}>${ico('hammer', 16, '#F2C46E')} ${esc(ui('repairSelf', { m: Object.keys(repairNeeds).map(m => `${repairNeeds[m]} ${mname(m)}`).join(', ') }))}</button></div>` : ''}</div>`;
+  const cards = S.crew.map(m => { const key = 'crew:' + m.id, sel = SEL === key, [a, b] = goalProgress(m), mk = moodKey(m.mood);
+    const mc = { content: '#A9D6D2', restless: '#F2C46E', unhappy: '#F0A592' }[mk];
+    return `<button class="cvcrew" data-sel="${key}" aria-expanded="${sel}" style="${sel ? 'outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${crewFace(m)}
+      <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left"><span style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-family:var(--fell);font-size:18px;color:#F3EBDA">${esc(m.name)}</span><span class="lab" style="font-size:10px;color:#9FB0BC">${ui('lv')} ${m.lv} · ${esc(roleName(m.role))}</span></span>
+        <span style="font-size:13.5px;line-height:1.35;font-style:italic;color:#C9D6DE">${esc(m.motto)}</span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9FB0BC">${ico('star', 12, '#C99A4A')}<span style="flex-grow:1">${esc(m.goalTxt)}</span>${b > 1 ? `<b style="color:#F2C46E">${Math.min(a, b)} / ${b}</b>` : ''}</span>${m.away ? `<span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#A9D6D2">${ico('compass', 12, '#A9D6D2')}<span>${esc(ui('awayAt', { s: siteName(m.away.site), d: m.away.back, p: W().places[m.away.from].name }))}</span></span>` : ''}</span>
+      <span style="flex-shrink:0">${darkChip(ui('mood_' + mk), mc, 'rgba(14,19,26,0.6)', mc + '88', null, 10)}</span></button>`; }).join('');
+  // Cargo: one cell per crate, like the bag of materials; free crates stay empty.
+  const crates = []; Object.keys(c.goods).sort((a, b) => T().goods[b].base - T().goods[a].base).forEach(g => { for (let i = 0; i < c.goods[g]; i++) crates.push(g); });
+  const hold = Array.from({ length: Math.max(capNow(), crates.length) }, (_, i) => { const g = crates[i];
+    if (!g) return `<span class="pcell empty" aria-hidden="true"></span>`;
+    const key = 'cargo:' + g, sel = SEL === key, src = (window.IMAGES || {})[T().goods[g].img];
+    return `<button class="pcell" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(gname(g))} ×${c.goods[g]}" style="border:1.5px solid #A9894E;box-shadow:inset 0 0 12px #A9894E40${sel ? ';outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${src ? `<img src="${esc(src)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(T().goods[g].icon, 24, '#EDE3CC')}</button>`; }).join('');
+  let cargoTip = '';
+  if (SEL && SEL.startsWith('cargo:')) { const g = SEL.slice(6);
+    if (c.goods[g]) {
+      const makers = Object.keys(T().markets).filter(p => T().markets[p].makes[g] != null).map(p => W().places[p].name);
+      const wanters = Object.keys(T().markets).filter(p => T().markets[p].wants.includes(g)).map(p => W().places[p].name);
+      const seen = Object.keys(S.seen || {}).map(p => [p, ((S.seen[p].p || {})[g] || {}).sell]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0];
+      cargoTip = tipCard(`${tipLab(`${ui('cargoW')} · ×${c.goods[g]}`)}${tipName(esc(gname(g)))}${tipText(esc(gdesc(g)))}${c.cost[g] ? tipText(esc(ui('paidAbout', { n: Math.round(c.cost[g]) }))) : ''}${seen ? tipText(esc(ui('bestSeen', { n: seen[1], p: W().places[seen[0]].name, d: S.seen[seen[0]].day }))) : ''}${tipText(`${ui('madeIn')}: ${esc(makers.join(', ') || '—')}<br>${ui('wantedIn')}: ${esc(wanters.join(', ') || '—')}`)}`, gname(g));
+    } }
+  const orders = (c.orders || []).length ? `<p style="margin:0;font-size:13px;line-height:1.4;color:#9FB0BC">${ico('scroll', 12, '#C99A4A')} ${esc(ui('cargoOrders', { n: c.orders.length }))}</p>` : '';
+  const cargo = `<div style="position:relative"><div class="pgrid">${hold}</div>${cargoTip}</div>${crates.length ? orders : `<p class="empty-note">${ui('cargoEmpty')}</p>`}`;
+  let tip = '';
+  if (SEL && SEL.startsWith('crew:')) { const m = S.crew.find(x => x.id === SEL.slice(5));
+    if (m) tip = tipCard(`${tipLab(`${roleName(m.role)} · ${ui('lv')} ${m.lv}`)}${tipName(esc(m.name))}${tipText(esc(ui('roleHelp_' + m.role)))}${tipText(`${ui('wageW')}: ${m.wage} ${ui('perDay')} · ${ui('moodW')}: ${m.mood} / ${CV().mood.max}`)}${m.skills ? tipText(Object.keys(m.skills).map(k => `${sname(k)} ${m.skills[k]}`).join(' · ')) : ''}${m.away ? '' : `<div style="margin-top:4px"><button class="btn-dark" id="cvdismiss" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${DISMISS === m.id ? ui('partSure') : ui('partWays')}</button></div>`}`, m.name); }
+  const msg = PACKMSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(PACKMSG)}</span></div>` : ''; PACKMSG = '';
+  return `${msg}${slot(K.img, 'height:170px;border-radius:12px;background:#22303C;font-size:12px', ui('cartPh_' + c.kind))}
+    <div style="display:flex;gap:8px">${stat(`${cartUsed()}/${capNow()}`, ui('cargoW'))}${stat(`${S.crew.length}/${K.seats}`, ui('crewW'))}${stat(wages(), ui('wagesDay'))}</div>
+    ${section(ui('yourCart'), cartCard)}
+    ${section(`${ui('cargoW')} · ${cartUsed()}/${capNow()}`, cargo)}
+    ${section(ui('crewW'), `<div style="position:relative;display:flex;flex-direction:column;gap:8px">${cards || `<p class="empty-note">${ui('noCrew')}</p>`}${tip}</div>`)}
+    ${S.crew.length ? `<p style="margin:0;font-size:13px;line-height:1.4;color:#7D8C97;font-style:italic">${ui('crewNote')}</p>` : ''}`;
+}
+// A crew member's face: their portrait when it exists (portrait_<id>), otherwise their initial.
+function crewFace(m) { const src = (window.IMAGES || {})['portrait_' + m.id];
+  return `<span style="flex-shrink:0;width:48px;height:48px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#2C3A47;box-shadow:0 0 0 2px #0E131A,0 0 0 3px #C99A4A;font-family:var(--fell);font-size:22px;color:#C9D6DE">${src ? `<img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(m.name.charAt(0))}</span>`; }
+let DISMISS = null;
+function bindCaravan() {
+  const r = $('#cvrepair'); if (r) r.onclick = () => { PRACTICE = true; showCheck('craft', CV().repair.dc, 0, false, ok => { const n = CV().repair.self; for (const m in n) takeMat(S, m, n[m]); if (S.world) passTime(S, 1); if (ok) H.repairCart(S); PACKMSG = ui(ok ? 'repaired' : 'repairFailed'); save(); heroView(); }, ui('repairCart')); };
+  const d = $('#cvdismiss'); if (d) d.onclick = () => { const id = SEL.slice(5); if (DISMISS === id) { leaveCrew(id); S.flags.parted = S.flags.parted || {}; S.flags.parted[id] = 'dismissed'; DISMISS = null; SEL = null; save(); } else DISMISS = id; heroView(); };
+}
+
+// ---------- search parties (phase C2) ----------
+// Crew can be sent from a town to a nearby ruin, wreck or mine (data/expeditions.js). While they are
+// away (m.away) they do not help on the road and do not count for roles, but they are still paid.
+// They report back when you are in that town again after their return day.
+const EX = () => window.EXPED;
+const siteName = id => (L().sites[id] || [id, ''])[0];
+const siteDesc = id => (L().sites[id] || ['', ''])[1];
+const present = (S_ = S) => (ensureCaravan(S_).crew || []).filter(m => !m.away);
+function siteState(id) {
+  S.exped = S.exped || {}; const s = S.exped[id] = S.exped[id] || { n: 0, until: 0, unique: false };
+  if (s.n >= EX().finds && today(S) >= s.until) s.n = 0;        // it has grown back
+  return s;
+}
+const pickedClean = id => siteState(id).n >= EX().finds;
+const sitesFrom = place => Object.keys(EX().sites).filter(id => EX().sites[id].from === place && EX().sites[id].known(S));
+const partyAt = id => (ensureCaravan(S).crew || []).filter(m => m.away && m.away.site === id);
+// How good a party is: its best member's skill, a hand for every extra member, and a bonus for a suitable role.
+function partyScore(id, party) {
+  const X = EX(), site = X.sites[id]; if (!party.length) return 0;
+  return Math.max(...party.map(m => crewSkill(m, site.skill))) + X.extraHand * (party.length - 1) + (party.some(m => site.roles.includes(m.role)) ? X.roleBonus : 0);
+}
+// The search adds 0 to 3 (luck) to the score. The chance in percent that it reaches the difficulty.
+const partyChance = (id, party) => { const need = EX().sites[id].dc - partyScore(id, party); return Math.round(100 * Math.max(0, Math.min(4, 4 - need)) / 4); };
+// They are paid up front for the days they are away.
+const partyCost = (id, ids) => present().filter(m => ids.includes(m.id)).reduce((n, m) => n + m.wage, 0) * EX().sites[id].days;
+function sendParty(id, ids) {
+  const site = EX().sites[id]; if (!site || pickedClean(id) || partyAt(id).length) return false;
+  const party = present().filter(m => ids.includes(m.id)); if (!party.length) return false;
+  const cost = partyCost(id, ids); if (S.gold < cost) return false;
+  S.gold -= cost;
+  party.forEach(m => { m.away = { site: id, back: today(S) + site.days, from: site.from }; });
+  return true;
+}
+const FIND = {
+  skerry_point: party => { H.give(S, 'wreckers_ledger'); S.flags.wreckers = true; return party.some(m => m.id === 'rurik') ? ui('find_skerry_point_rurik') : ui('find_skerry_point'); },
+  seventh_shaft: () => { H.give(S, 'blue_shard'); S.flags.shaft_clue = true; return ui('find_seventh_shaft'); },
+  ice_barrows: party => { learnRecipe(S, 'rune_of_light'); if (party.some(m => m.id === 'aslak')) { S.rep.rimeborn = (S.rep.rimeborn || 0) + 1; return ui('find_ice_barrows_aslak'); } return ui('find_ice_barrows'); },
+  salt_shoals: () => { S.gold += 30; giveMat(S, 'spices', 2); return ui('find_salt_shoals'); }
+};
+// Parties that are back report now, as notes on the story screen.
+function returnParties() {
+  ensureCaravan(S); const X = EX();
+  Object.keys(X.sites).forEach(id => {
+    const party = partyAt(id), site = X.sites[id];
+    if (!party.length || S.place !== site.from || today(S) < party[0].away.back) return;
+    const roll = Math.floor(Math.random() * 4), score = partyScore(id, party) + roll;
+    const res = score >= site.dc + X.great ? 'great' : score >= site.dc ? 'ok' : 'failed';
+    const st = siteState(id), picks = [], names = party.map(m => m.name).join(` ${ui('and')} `);
+    const n = res === 'great' ? 4 : res === 'ok' ? 3 : 1;
+    for (let i = 0; i < n; i++) picks.push(pickOne(site.common));
+    if (res === 'great') picks.push(pickOne(site.rare));
+    const got = listMats(addMats(S, picks)) || ui('bagFull');
+    const [lo, hi] = site.gold, gold = res === 'failed' ? 0 : res === 'great' ? hi : Math.round((lo + hi) / 2);
+    S.gold += gold;
+    let extra = '';
+    if (res !== 'failed') {
+      st.n += 1; if (st.n >= X.finds) st.until = today(S) + X.regrow;
+      if (!st.unique) { st.unique = true; extra = FIND[site.unique] ? FIND[site.unique](party) : ''; }
+    }
+    if (res !== 'failed') party.forEach(m => { m.prog.sites = m.prog.sites || {}; m.prog.sites[id] = 1; m.prog.goodSearches = (m.prog.goodSearches || 0) + 1; });
+    party.forEach(m => { delete m.away; m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + (res === 'failed' ? X.mood.failed : X.mood.back))); m.prog.searches = (m.prog.searches || 0) + 1; });
+    S.stats = S.stats || {}; S.stats.searches = (S.stats.searches || 0) + 1;
+    addXp(S, res === 'failed' ? 1 : 2);
+    S.notes.push(`<p><b>${esc(ui('partyBack', { s: siteName(id) }))}</b></p><p>${esc(ui('party_' + res, { n: names }))}</p><p>${ui('partyFound', { g: got })}${gold ? ' ' + ui('partyGold', { n: gold }) : ''}</p>${extra ? `<p>${extra}</p>` : ''}${st.n >= X.finds ? `<p>${esc(ui('pickedCleanNow', { d: st.until }))}</p>` : ''}`);
+  });
+  checkGoals();
+}
+H.sitesFrom = (S_, place) => sitesFrom(place);
+H.siteName = id => siteName(id);
+H.siteDesc = id => siteDesc(id);
+H.present = S_ => present(S_);
+H.partyAt = (S_, id) => partyAt(id);
+H.partyChance = (S_, id, ids) => partyChance(id, present().filter(m => ids.includes(m.id)));
+H.sendParty = (S_, id, ids) => sendParty(id, ids);
+H.partyCost = (S_, id, ids) => partyCost(id, ids);
+H.pickedClean = (S_, id) => pickedClean(id);
+H.cleanUntil = (S_, id) => siteState(id).until;
+H.awayFrom = (S_, place) => (ensureCaravan(S_).crew || []).filter(m => m.away && m.away.from === place);
+H.returnParties = () => returnParties();
+H.waitForParty = (S_, place) => { const a = H.awayFrom(S_, place); if (!a.length) return 0; const back = Math.min(...a.map(m => m.away.back)), d = back - today(S_);
+  if (d > 0) { S_.time.day = back; S_.time.phase = 0; H.rest(S_); } return d; };
 
 // ---------- fate deck ----------
 function deckView() {

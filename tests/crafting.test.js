@@ -112,7 +112,7 @@ test('recipe book: known recipes with ingredients, unknown ones with how to lear
   const g = inWorld({ cls: 'alchemist' });
   openCraft(g); g.q('#crbook').click();
   const t = main(g);
-  assert.match(t, /Alchemy · 2 \/ 3/, 'alchemists start with two');
+  assert.match(t, /Alchemy · 2 \/ 5/, 'alchemists start with two');
   assert.match(t, /Healing Draught\s*1 Bog herb · 1 Snowberries/);
   assert.match(t, /Unknown recipe\s*Greta at the Frozen Kettle/);
   g.q('#bkback').click(); assert.ok(g.q('#crleave'));
@@ -159,7 +159,7 @@ test('crafted items open story choices: spikes on the causeway, lockpicks on the
 
 test('a cart harness gives two more crates', () => {
   const g = inWorld({ cls: 'fighter' });
-  g.S.skills.craft = 2; H(g).learn(g.S, 'cart_harness'); H(g).giveMat(g.S, 'hide', 3); H(g).giveMat(g.S, 'pine_resin', 1);
+  g.S.skills.craft = 2; H(g).learn(g.S, 'cart_harness'); H(g).giveMat(g.S, 'hide', 3); H(g).giveMat(g.S, 'whale_fat', 1);
   openCraft(g); g.q('[data-st=workbench]').click(); g.nextCards('+2'); g.q('#crgo').click(); g.settle();
   assert.equal(g.S.cart.cap, 8);
   assert.match(main(g), /already has a harness/);

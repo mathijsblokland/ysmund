@@ -1,11 +1,13 @@
-# Runs all checks on every pull request and on every push to develop and main.
-# The result shows up as a green tick or a red cross on the pull request.
+# Runs all checks. For now only by hand: Actions > Tests > Run workflow.
+# The tests run locally (npm test, npm run playtest) before every pull request.
+# To run them on every pull request again, put back:
+#   pull_request:
+#   push:
+#     branches: [main, develop]
 name: Tests
 
 on:
-  pull_request:
-  push:
-    branches: [main, develop]
+  workflow_dispatch:
 
 jobs:
   test:

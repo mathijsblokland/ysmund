@@ -1,0 +1,62 @@
+// The caravan (phase C1): carts and crew. See "Karren" and "Crew en levensmotto's" in the World Bible.
+// Carts carry crates and crew. Crew have a role that helps you, a wage per travel day, a mood,
+// and a life motto: a goal of their own. When it is fulfilled they leave as friends, with a lasting reward.
+(function () {
+  window.CARAVAN = {
+    carts: {
+      handcart: { cap: 6, seats: 1, price: 0, img: 'cart_handcart' },
+      mule_cart: { cap: 10, seats: 2, price: 40, img: 'cart_mule' },
+      covered_wagon: { cap: 14, seats: 3, price: 120, img: 'cart_covered', covered: true }  // weather cannot spoil the load
+    },
+    // Repairs: at Hallvard's in Ysmund for crowns, or yourself (Craft test) with materials.
+    repair: { price: 10, self: { iron_ore: 1, pine_resin: 1 }, dc: 3 },
+
+    // What each role does. skill: what they use in a test they do for you.
+    roles: {
+      guard: { skill: 'arms', icon: 'shield' },        // fewer road events; strikes first in a fight
+      trader: { skill: 'persuasion', icon: 'coin' },   // better prices
+      scout: { skill: 'survival', icon: 'compass' },   // fewer road events, the night is no worse
+      gatherer: { skill: 'survival', icon: 'leaf' },   // one more find on the road and when you gather
+      cook: { skill: 'survival', icon: 'flame' }       // cooks for you with their skill; well-fed crew are happier
+    },
+    eventLess: { guard: 0.15, scout: 0.1 },
+    traderBonus: 0.05,
+
+    // Mood runs from 0 to 10. Below `leaves` they walk away when you next arrive somewhere.
+    mood: { start: 7, paid: 1, unpaid: -3, meal: 1, lostFight: -1, leaves: 2, max: 10 },
+    // Nobody says goodbye before they have been with you this many days, even when their goal is reached.
+    minDays: 20,
+
+    // People you meet in the story. Each has a goal (motto) and a reward when they leave.
+    named: {
+      rurik: { name: 'Rurik', role: 'guard', lv: 3, wage: 2, skills: { arms: 4, intimidation: 3 },
+        motto: '"The sea took my brother. I want to know why."', goal: { type: 'site', site: 'skerry_point' },
+        goalTxt: 'Search Skerry Point with Rurik in the party', home: 'w_ys_harbour' },
+      lies: { name: 'Lies', role: 'trader', lv: 2, wage: 3, skills: { persuasion: 4, deceit: 3 },
+        motto: '"One day I\'ll have a ship of my own."', goal: { type: 'profit', n: 300 },
+        goalTxt: 'Make 300 crowns trading profit with Lies along', home: 'w_sm_tavern' },
+      aslak: { name: 'Aslak', role: 'scout', lv: 2, wage: 2, skills: { survival: 4, stealth: 3 },
+        motto: '"I must find my mother\'s clan."', goal: { type: 'rep', faction: 'rimeborn', n: 2, place: 'camp' },
+        goalTxt: 'Become a friend of the Rimeborn Clans and bring Aslak to Hvitmark', home: 'w_camp_fire' }
+    },
+
+    // People for hire at inns. A new pair turns up every few days.
+    hire: {
+      places: { ysmund: 'w_ys_kettle', greyhold: 'w_gh_inn', saltmere: 'w_sm_tavern', camp: 'w_camp_fire' },
+      refresh: 3,
+      names: {
+        ysmund: ['Halla', 'Bjarni', 'Sigrun', 'Odd', 'Tova'], greyhold: ['Korra', 'Dunmar', 'Ashka', 'Brakk', 'Vessa'],
+        saltmere: ['Mirelle', 'Tamsin', 'Pell', 'Oriel', 'Fen'], camp: ['Ulla', 'Kaari', 'Toke', 'Ingvi', 'Sefa']
+      },
+      roles: { ysmund: ['guard', 'trader', 'cook'], greyhold: ['guard', 'gatherer', 'scout'], saltmere: ['trader', 'cook', 'gatherer'], camp: ['scout', 'gatherer', 'guard'] },
+      mottos: [
+        // Goals count only from the day they join you, so what you did before does not count.
+        { motto: '"I will taste every dish on this coast."', goal: { type: 'recipes', n: 5 }, goalTxt: 'Learn 5 new recipes while they travel with you', reward: 'recipe' },
+        { motto: '"Never back down."', goal: { type: 'roadFights', n: 10 }, goalTxt: 'Win 10 fights on the road with them along', reward: 'gold' },
+        { motto: '"I want to see the whole coast before I settle."', goal: { type: 'places', n: 5 }, goalTxt: 'Arrive at all 5 places of the coast together, the Drowned Spire too', reward: 'gold' },
+        { motto: '"I\'ll earn enough to buy my mother a house."', goal: { type: 'earned', n: 150 }, goalTxt: 'Pay them 150 crowns in wages', reward: 'gold' },
+        { motto: '"Somewhere out there is something nobody has seen."', goal: { type: 'searches', n: 6 }, goalTxt: 'Send them on 6 good search parties', reward: 'gold' }
+      ]
+    }
+  };
+})();

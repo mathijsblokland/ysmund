@@ -14,6 +14,9 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 button:disabled{cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offset:2px}
 #app{height:100%;display:flex;justify-content:center}
+/* As an app on an iPhone, 100% leaves out the status bar's height, which left an empty strip at the bottom.
+   Add that height back, but never go past the real screen (100vh). In the browser nothing changes. */
+@media (display-mode:standalone){html{height:min(100vh,calc(100% + env(safe-area-inset-top, 0px)))}body #overlay{bottom:auto;height:min(100vh,calc(100% + env(safe-area-inset-top, 0px)))}}
 .screen{position:relative;width:100%;max-width:430px;height:100%;min-height:600px;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%);color:#E7ECEF;font-family:var(--body)}
 .main{position:relative;flex:1 1 auto;min-height:0;padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
 .main>*{flex-shrink:0}

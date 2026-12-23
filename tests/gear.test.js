@@ -59,3 +59,11 @@ test('loose materials can be sold back at a market, for half what they are worth
   g.q('#mktok').click();
   assert.equal(g.w.H.mat(g.S, 'cod'), 1); assert.equal(g.w.H.mat(g.S, 'pearl'), 0); assert.equal(g.S.gold, 1 + 1 + 6);
 });
+
+test('a road event comes first; the travel log follows once you are in town', () => {
+  const g = inWorld({ cls: 'fighter' }); g.w.Math.random = () => 0.01;
+  g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click(); g.q('#mapgo').click();
+  assert.match(g.S.scene, /^wv_/, 'straight into the road event'); assert.ok(g.S.arrival, 'the travel log waits');
+  g.S.scene = 'w_camp'; g.q('[data-nav=hero]').click(); g.q('[data-nav=story]').click();
+  assert.match(g.q('#app').textContent, /Ysmund|Hvitmark/); assert.equal(g.S.arrival, null);
+});

@@ -484,7 +484,7 @@ function resolve(o, before) {
 function startFight(key) {
   const enc = chapter().encounters[key];
   const lv = threat(key), seen = {};
-  S.fight = { key, lv, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)));
+  S.fight = { key, lv, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)) * (1 + R.scale.gearHp * gearExtra()));   // and a little tougher for every point of your gear
       // A crowd (rules: combat.crowd): three or more at once are each a little weaker, so a pack is hard, not hopeless.
       const crowd = enc.enemies.length >= R.combat.crowd.from && !E.boss ? R.combat.crowd : null;
       const hpC = crowd ? Math.max(2, Math.round(hp * crowd.hp)) : hp;
@@ -512,12 +512,17 @@ function withVariant(e, _before, seen) {
   return e;
 }
 // How strong the enemies of a fight are: the place you are in (data/rules.js, scale.places; chapter 1 is 1,
-// chapter 2 under Greyhold is 4), or your level when that is higher. Your weapon and armour do not count:
-// better gear should make you stronger, not your enemies.
+// chapter 2 under Greyhold is 4), or your level when that is higher. Gear better than your start adds a
+// level for every few points (gearEdge): it makes you stronger, and your enemies a little too.
 function threat(key) {
   const T_ = R.scale, area = /^c3_/.test(key) ? T_.chapter3 : /^c2_/.test(key) ? T_.chapter2 : S.world ? (T_.places[S.place] || 1) : 1;
-  return Math.max(area, S.level);   // better gear makes YOU stronger, not your enemies
+  return Math.max(area, S.level + gearEdge());
 }
+// How much better your gear is than what your class starts with: weapon damage, armour and skill damage added
+// up. Enemies grow with a part of it (rules: scale.gearEvery), so better gear still pays, but never makes it easy.
+function gearScore(gear) { let n = 0; for (const slot in gear || {}) { const it = R.items[gear[slot]] || {}; n += (it.weaponDmg || 0) + (it.armour || 0); for (const k in it.skillDmg || {}) n += it.skillDmg[k]; } return n; }
+const gearExtra = () => Math.max(0, gearScore(S.gear) - gearScore((R.classes[S.cls] || {}).gear));
+function gearEdge() { return Math.floor(gearExtra() / R.scale.gearEvery); }
 const eDmg = e => e.dmg != null ? e.dmg : R.enemies[e.id].dmg;
 const eDc = e => e.dc != null ? e.dc : R.enemies[e.id].dc;
 function isBoss() { return !!chapter().encounters[S.fight.key].boss; }
@@ -939,6 +944,8 @@ function render() {
   if (S.fight) return renderFight();
   if (S.report) return renderReport();
   if (S.world && (S.crew || []).length && S.wagesPaid != null && today(S) > S.wagesPaid) { const w = settleWages(); if (w) S.notes.push(`<p>${esc(w)}</p>`); }
+  // The travel log of a journey with a road event: shown once the event is over and you are in town.
+  if (S.arrival && !S.fight && !/^(wv_|ev_)|^w_travel$/.test(S.scene || '')) { S.notes = S.notes || []; S.notes.unshift(S.arrival); S.arrival = null; }
   // A search party meets you when you arrive in town, so not on the road: the road event comes first.
   if (S.world && window.EXPED && (S.crew || []).some(m => m.away) && !onTheRoad()) returnParties();
   if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
@@ -1547,8 +1554,10 @@ function travel(to) {
   if (found) S.inter += ' ' + ui('foundOnRoad', { g: found });
   const crewNews = crewTravel(route.days, to); if (crewNews) S.inter += ' ' + crewNews;
   checkGoals();
+  // A road event happens on the road, so it comes first; the travel log waits until you arrive (render: S.arrival).
+  if (ev) { S.arrival = `<p>${S.inter}</p>`; S.inter = null; save(); return go(ev); }
   save();
-  renderInter(() => go(ev || W().places[to].hub));
+  renderInter(() => go(W().places[to].hub));
 }
 // What you know about a place's market: the prices you saw there last, and deliveries due there.
 function mapTrade(id, sp) {

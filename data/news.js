@@ -7,7 +7,9 @@ window.NEWS = [
       'Armour takes its points off every blow, but never more than half. A bow, a staff or a war axe needs both hands: no shield with it.',
       'A crowd of three or more ordinary enemies is a little weaker each: hard, not hopeless.',
       'Sell loose materials back at any market with supplies, for half what they are worth.',
-      'You always find something on the road now: one or two things a leg, more with Survival 3 or a gatherer.'
+      'You always find something on the road now: one or two things a leg, more with Survival 3 or a gatherer.',
+      'Enemies keep up a little with your gear: better gear still helps, but fights stay a fight.',
+      'A road event comes first again; the travel log follows when you reach town.'
     ] },
   { v: 'caravan-2', date: '2026-12-23', title: 'Crew, carts and recipes',
     items: [

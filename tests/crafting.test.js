@@ -46,7 +46,7 @@ test('travelling finds materials along the road', () => {
   const g = inWorld({ cls: 'ranger' });                  // always 1 or 2 a leg, and Survival 3: one extra
   g.w.Math.random = () => 0.01;
   g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click(); g.q('#mapgo').click();
-  assert.match(g.S.inter, /On the way you gathered 2 /);
+  assert.match(g.S.inter || g.S.arrival, /On the way you gathered 2 /);
   g.settle();
   assert.equal(Object.values(g.S.mats).reduce((a, b) => a + b, 0), 2);
 });

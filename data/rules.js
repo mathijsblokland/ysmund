@@ -246,8 +246,10 @@ window.RULES = {
   },
 
   // How strong enemies are (see threat() in the engine). A fight's level is the place's level or your own
-  // level, whichever is higher (your gear does not count). Per level above 1: +hp%, and +1 damage / difficulty every few levels.
-  scale: { hp: 0.22, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
+  // level plus 1 for every 2 points your gear is better than your class's start (weapon damage, armour,
+  // skill damage), whichever is higher; and every point of that gear gives enemies 6% more health (gearHp).
+  // Per level above 1: +hp%, and +1 damage / difficulty every few levels.
+  scale: { hp: 0.22, gearEvery: 2, gearHp: 0.06, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
     places: { ysmund: 1, camp: 2, saltmere: 2, greyhold: 3, ruin: 3 } },
 
   // Turns. Initiative: a die of this size, minus your best skill of `you`, or minus `quick` for the kind of enemy.

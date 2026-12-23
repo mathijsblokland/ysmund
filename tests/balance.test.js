@@ -33,7 +33,9 @@ test('enemies grow with the place and with you', () => {
   g.S.fight = null; g.S.place = 'ysmund'; g.S.level = 6; g.w.H.startFight('night_hollow');
   assert.equal(g.S.fight.lv, 6, 'a strong hero meets strong enemies, even at home');
   g.S.fight = null; g.S.level = 1; g.w.RULES.items.test_blade = { kind: 'gear', slot: 'main', weaponDmg: 6 }; g.S.gear.main = 'test_blade';
-  g.w.H.startFight('night_hollow'); assert.equal(g.S.fight.lv, 1, 'better gear makes you stronger, not your enemies');
+  g.w.H.startFight('night_hollow');
+  const extra = 6 - (g.w.RULES.items[g.w.RULES.classes[g.S.cls].gear.main] || {}).weaponDmg;
+  assert.equal(g.S.fight.lv, 1 + Math.floor(extra / g.w.RULES.scale.gearEvery), 'gear beyond your start: enemies keep up a little');
 });
 
 test('frostbite gets worse every day: −1, −2, −4, −6; health never below 1; rest cures it', () => {

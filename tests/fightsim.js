@@ -1,5 +1,6 @@
 // Fight simulation: how often each class wins the big fights, at the level a player usually has there.
-// Run: npm run fightsim  (optional: npm run fightsim -- 40   for 40 fights per class and fight)
+// Run: npm run fightsim  (optional: npm run fightsim -- 40   for 40 fights per class and fight;
+//      GEAR=1 npm run fightsim   for heroes with bought gear)
 // Each hero levels up the real way, puts every skill point into the skill its class fights with, and learns
 // talents in its first branch. In the fight it heals when low, hits a group with a move that hits them all, and
 // otherwise takes the move with the best odds.
@@ -7,6 +8,9 @@
 const { game } = require('./game');
 const N = +process.argv[2] || 20;
 const FIGHTS = [['road_wolves', 3], ['silence', 4], ['c2_crawlers', 5], ['c3_lamplighter', 7]];
+// With GEAR=1 every hero wears what they could buy in the shops by then (data/shops.js).
+const KIT = { fighter: ['steel_sword', 'scale_mail', 'round_shield', 'iron_helm'], mage: ['runed_staff', 'warded_robes', 'soft_boots'],
+  rogue: ['stiletto', 'studded_leather', 'dark_hood', 'soft_boots'], ranger: ['longbow', 'studded_leather', 'archers_bracer'], alchemist: ['vial_bandolier', 'studded_leather', 'work_gloves'] };
 const MAIN = { fighter: 'arms', mage: 'arcana', rogue: 'stealth', ranger: 'arms', alchemist: 'craft' };
 function hero(cls, lvl, seed) {
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -19,7 +23,9 @@ function hero(cls, lvl, seed) {
   while (S.abilityPts > 0) { S.skills[MAIN[cls]] = (S.skills[MAIN[cls]] || 0) + 1; S.abilityPts--; }
   g.q('[data-nav=skills]').click();
   for (let k = 0; k < 40 && S.talentPts > 0; k++) { let done = false; for (const b of g.all('[data-sel]')) { b.click(); const L = g.q('#learn'); if (L && !L.disabled) { L.click(); done = true; break; } } if (!done) break; }
-  g.q('[data-nav=story]').click(); S.hp = g.w.H.maxhp(S);
+  g.q('[data-nav=story]').click();
+  if (process.env.GEAR) for (const k of KIT[cls]) S.gear[R.items[k].slot] = k;
+  S.hp = g.w.H.maxhp(S);
   return g;
 }
 function fight(g, key) {

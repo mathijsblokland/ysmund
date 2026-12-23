@@ -51,6 +51,10 @@
       saltmere: { wine: 4, spices: 5, bog_herb: 3, salt: 1 }
     },
 
+    // Selling loose materials back at any market that sells supplies: half of what they are worth (`value`:
+    // the highest supplies price on the coast, or `rare` for the rare ones, or `other` for the rest).
+    matSale: { share: 0.5, other: 2, rare: { pearl: 12, silver: 12, frost_crystal: 14, sea_glass: 10 } },
+
     // Where you can work. campfire: everywhere. Alchemists carry their tools: alchemy everywhere.
     stations: {
       campfire: { icon: 'flame', craft: 'cooking' },
@@ -60,10 +64,10 @@
       runestone: { icon: 'star', craft: 'runecraft' }
     },
     placeStations: {
-      ysmund: ['campfire', 'forge', 'workbench'],
+      ysmund: ['campfire', 'forge', 'workbench', 'alchemy'],    // alchemy: the Watch's infirmary
       camp: ['campfire', 'workbench'],
       greyhold: ['campfire', 'forge'],
-      saltmere: ['campfire', 'alchemy'],
+      saltmere: ['campfire', 'alchemy', 'runestone'],          // runestone: the old stones in Saltmere Abbey
       ruin: ['campfire', 'runestone']
     },
     // Cooking tests Survival, the other crafts test Craft; runes test Arcana.
@@ -93,6 +97,8 @@
       frost_salve: { craft: 'alchemy', needs: { whale_fat: 1, frostcap: 1 }, makes: 'frost_salve', n: 2, dc: 3, how: 'Commander Hedda\'s patrols carry it in tins. Earn the Watch\'s trust and ask at the Watchtower.' },
       smokebomb: { craft: 'alchemy', needs: { coal: 1, pine_resin: 1, salt: 1 }, makes: 'smokebomb', n: 1, dc: 3, how: 'Smugglers on Ysmund harbour sell the trick at night. Or take a smokebomb apart.' },
       silver_blade: { craft: 'smithing', level: 3, needs: { iron_ore: 2, coal: 1, silver: 1 }, makes: 'silver_blade', n: 1, dc: 4, how: 'The smith in Greyhold forges them for those the Guild trusts. Silver bites the hollowed.' },
+      tools_crate: { craft: 'smithing', needs: { iron_ore: 2, coal: 1, pine_resin: 1 }, crate: 'tools', n: 1, dc: 3, how: 'The Guild forge in Greyhold turns out tools by the crate. Work a shift at the anvil.' },
+      resin_bandage: { craft: 'leatherwork', needs: { hide: 1, pine_resin: 1, frostcap: 1 }, makes: 'resin_bandage', n: 2, dc: 2, how: 'The hunters at Hvitmark bind their wounds with strips of hide and pine resin. Ask them.' },
       fur_bundle: { craft: 'leatherwork', needs: { hide: 3 }, crate: 'furs', n: 1, dc: 2, how: 'The fur dealer on Saltmere market packs crates for the ships going south. Lend a hand.' },
       fur_cloak: { craft: 'leatherwork', level: 3, needs: { hide: 2, pine_resin: 1, whale_fat: 1 }, makes: 'fur_cloak', n: 1, dc: 4, how: 'Elder Siv\'s people wear them on the long hunts. Become a true friend of the clans and ask her.' },
       tide_amulet: { craft: 'runecraft', level: 2, needs: { pearl: 1, silver: 1 }, makes: 'tide_amulet', n: 1, dc: 4, how: 'Sister Ada has seen one in the abbey\'s oldest book. Or try it at a runestone: the sea and a metal that holds a rune.' },
@@ -100,7 +106,7 @@
       spiced_chowder: { craft: 'cooking', needs: { cod: 1, kelp: 1, spices: 1 }, makes: 'spiced_chowder', n: 2, dc: 3, how: 'The cook of the Striped Sail in Saltmere makes it for sailors who come in half-dead. Ask her.' },
       signal_flare: { craft: 'alchemy', needs: { whale_oil: 1, spices: 1 }, makes: 'signal_flare', n: 2, dc: 3, how: 'The Watch makes them. Commander Hedda shows you, if you are working for her.' },
       oilskin_coat: { craft: 'leatherwork', level: 2, needs: { hide: 2, whale_oil: 1 }, makes: 'oilskin_coat', n: 1, dc: 3, how: 'The old wreckers of Skerry Point wore them on the flats. Someone in Saltmere still remembers.' },
-      clear_lens: { craft: 'runecraft', level: 2, needs: { sea_glass: 2, silver: 1 }, makes: 'clear_lens', n: 1, dc: 4, how: 'Sister Ada at Saltmere Abbey polishes sea glass into lenses for the star-charts. Bring her sea glass.' },
+      clear_lens: { craft: 'runecraft', needs: { sea_glass: 2, silver: 1 }, makes: 'clear_lens', n: 1, dc: 4, how: 'Sister Ada at Saltmere Abbey polishes sea glass into lenses for the star-charts. Bring her sea glass.' },
     },
     // Hints when an experiment comes close: the recipe shares an ingredient with what you tried.
     hints: {
@@ -122,6 +128,8 @@
       smokebomb: 'Fuel, something sticky that smokes, and a pinch of something white.',
       silver_blade: 'Good iron and a good fire, and a metal the dark does not like.',
       fur_bundle: 'Only hides. More of them.',
+      tools_crate: 'Ore from the mountain, something black to heat it with, and something sticky for the handles.',
+      resin_bandage: 'A strip of something tough, something sticky from a tree, and a herb that soothes.',
       fur_cloak: 'Hide, made supple, and sealed against the wet.',
       tide_amulet: 'The sea\'s own gem, set in a metal that holds a rune.',
       spiced_chowder: 'Fish and something green from the sea, and a warmth from the south.',
@@ -146,11 +154,11 @@
     sell: {
       value: { fish_stew: 5, smoked_whale: 7, mulled_wine: 7, miners_pie: 8, healing_draught: 9, antidote: 9, firepot: 11, smokebomb: 9,
         frost_salve: 9, lockpicks: 9, iron_spikes: 11, hunters_snare: 7, frostward_charm: 30, rune_of_light: 26, fur_cloak: 30, silver_blade: 42, tide_amulet: 36,
-        spiced_chowder: 6, signal_flare: 8, oilskin_coat: 24, clear_lens: 32 },
+        spiced_chowder: 6, signal_flare: 8, oilskin_coat: 24, clear_lens: 32, resin_bandage: 5 },
       share: 0.6, liked: 1.5, drop: 0.12, recover: 0.04, floor: 0.4,
       likes: {
         ysmund: ['fish_stew', 'iron_spikes', 'rune_of_light', 'silver_blade', 'oilskin_coat'],
-        camp: ['mulled_wine', 'healing_draught', 'frost_salve', 'iron_spikes', 'spiced_chowder'],
+        camp: ['mulled_wine', 'healing_draught', 'frost_salve', 'iron_spikes', 'spiced_chowder', 'resin_bandage'],
         greyhold: ['miners_pie', 'smoked_whale', 'firepot', 'fur_cloak', 'frostward_charm'],
         saltmere: ['smoked_whale', 'fur_cloak', 'tide_amulet', 'lockpicks', 'frostward_charm', 'clear_lens']
       }

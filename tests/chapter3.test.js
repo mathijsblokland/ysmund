@@ -172,8 +172,9 @@ test('new recipes of the coast: where to learn them, unique ingredients, and the
 test('a signal flare blinds every ordinary enemy for a turn', () => {
   const g = after2(); g.S.items.signal_flare = 1; g.w.H.startFight('c3_wardens'); g.settle();
   const b = g.all('#app [data-f]').find(x => /Signal Flare/.test(x.textContent)); assert.ok(b);
+  g.w.RULES.combat.defence = 0; const hp = g.S.hp;
   b.click(); g.settle();
-  assert.ok(g.S.fight.enemies.every(e => e.stun || e.hp <= 0) || !g.S.fight);
+  assert.equal(g.S.hp, hp, 'they lose their turn'); assert.ok(g.S.fight.enemies.every(e => e.wary || e.hp <= 0));
 });
 
 test('the coast road between Ysmund and Saltmere has its own events, and old saves get the new events once', () => {

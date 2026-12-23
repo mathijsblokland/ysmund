@@ -12,7 +12,7 @@
     title: 'The Dark Beacon', type: 'Main quest', glyph: 'B', colour: '#B8752A', where: 'Ysmund',
     text: S => S.act === 1 ? 'You came north to Ysmund on the last ship before the ice. The beacon on the cliff has burned for three hundred years. Lately its keeper looks worried.'
       : S.act === 2 ? 'On Lantern Night the beacon went dark. With it gone, the Pale Silence comes off the sea, and nobody knows how many nights the harbour has left.'
-      : 'The longest night is over. Ysmund counts what it lost and what it kept.',
+      : 'The longest night is over. Ysmund counts what it lost and what it kept. Finish what you still want to do here, say your goodbyes, and set out for Greyhold.',
     steps: [
       ['Arrive in Ysmund', () => true],
       ['Find your feet in town before Lantern Night', S => S.act >= 2],
@@ -20,7 +20,7 @@
       ['Find out who put the beacon out', S => S.flags.confession || S.flags.suspect_jorik || S.act >= 3],
       ['Find a way to light it again', S => S.flags.sparkrune_learned || has(S, 'sparkstone') || S.act >= 3],
       ['Light the beacon before the nights run out', S => S.act >= 3],
-      ['Walk through Ysmund and see what is left', S => S.scene === 'chapter_end']
+      ['Set out for Greyhold when you are ready: choose it in the streets of Ysmund', S => S.scene === 'chapter_end']
     ],
     choices: [
       [f('hedda_ally'), 'Stood with Commander Hedda', '+ Watch'],
@@ -38,7 +38,7 @@
 
   const side = {
     q_wolves: { type: 'Side quest', glyph: 'W', colour: '#3F7778', where: 'The Watchtower · Icewood road',
-      steps: [['Drive off the frost wolves in the Icewood', f('wolves_cleared')], ['Report to Commander Hedda', S => done(S, 'q_wolves')]],
+      steps: [['Drive off the frost wolves on the Icewood road. Slipping past them is not enough', f('wolves_cleared')], ['Report to Commander Hedda', S => done(S, 'q_wolves')]],
       choices: [[f('fought_wolves'), 'Fought the wolves yourself', 'Arms'], [f('fake_claw'), 'Found a claw that was never a wolf’s', 'New clue']],
       reward: '20 crowns · +2 Watch' },
     q_cask: { type: 'Side quest', glyph: 'G', colour: '#3F7778', where: 'The Frozen Kettle · Icewood road',
@@ -54,7 +54,7 @@
       choices: [[f('lies_friend'), 'Got Lies free of Mira', 'Lies owes you · + Quay']],
       reward: 'A friend in the Quay' },
     q_ilvi: { type: 'Side quest', glyph: 'I', colour: '#3F7778', where: 'The harbour · the Ice Shrine',
-      steps: [['Find Ilvi, last seen walking towards the Icewood', f('ilvi_found')], ['Decide where Ilvi belongs', S => done(S, 'q_ilvi')]],
+      steps: [['Find Ilvi. She talked about candles in the ice: look at the Ice Shrine, beyond the Icewood', f('ilvi_found')], ['Decide where Ilvi belongs', S => done(S, 'q_ilvi')]],
       choices: [[f('ilvi_home'), 'Brought Ilvi home to her father', '+ Watch · a blessing'], [f('ilvi_seer'), 'Let Ilvi stay with the Seer', 'She learns the old runes']],
       reward: 'Depends on your choice' }
   };

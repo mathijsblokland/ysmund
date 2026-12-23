@@ -144,8 +144,8 @@
 
     c2_after: { art: 'scene_greyhold_mine', title: 'Back in the Light',
       enter: S => { S.flags.ch2_done = true; if (S.flags.outcome1) S.flags.outcome = S.flags.outcome1; H.snapChapter(S, 2, 'The Hollow Below', S.flags.outcome2, { 'The Light Returned': 4, 'The Sealed Deep': 3, 'The Blue Rush': 2, 'The Hollow Wakes': 1 }[S.flags.outcome2] || 2); },
-      text: S => `<p>Greyhold is loud with the news. ${S.flags.c2_fell ? `In the inn, somebody raises a mug to ${S.flags.c2_fell}, and the whole room stands up.` : 'In the inn, everybody wants to buy you a drink.'} Brann shakes your hand for a long time.</p><p class="ch2note"><b>Chapter 2, The Hollow Below, is done.</b> The Rimewild is yours again. Chapter 3 is still being written.</p>`,
-      choices: [{ t: 'Out into Greyhold', go: 'w_greyhold' }] }
+      text: S => `<p>Greyhold is loud with the news. ${S.flags.c2_fell ? `In the inn, somebody raises a mug to ${S.flags.c2_fell}, and the whole room stands up.` : 'In the inn, everybody wants to buy you a drink.'} Brann shakes your hand for a long time.</p><p class="ch2note"><b>Chapter 2, The Hollow Below, is done.</b> The Rimewild is yours again. ${H.written(3) ? 'When you are ready for Chapter 3, ask Foreman Brann at the mine what comes next.' : 'Chapter 3 is still being written.'}</p>`,
+      choices: [{ t: 'Go to Brann at the mine and ask what comes next', show: () => H.written(3), badge: '@chapter', go: 'w_gh_mine' }, { t: 'Out into Greyhold', go: 'w_greyhold' }] }
   };
   Object.assign(C.scenes, scenes);
 
@@ -167,7 +167,7 @@
     { t: 'Ask Brann about the new seam', show: S => !(S.quests || {}).q_hollow && !unseen(S).length, badge: '@chapter', go: 'w_gh_seam' },
     { t: 'Ask Brann about the new seam', show: S => !(S.quests || {}).q_hollow && unseen(S).length > 0, repeat: true,
       txt: S => `Brann glances at the dark mouth of the mine and shakes his head. "Not yet. Something has turned up down there, but I need someone who knows this coast. Go and see ${list(unseen(S))} first, then come back to me."` });
-  mine.splice(mine.length - 1, 0, { t: 'Ask Brann what comes next', show: S => !!S.flags.outcome2, repeat: true,
+  mine.splice(mine.length - 1, 0, { t: 'Ask Brann what comes next', show: S => !!S.flags.outcome2 && !(S.quests || {}).q_crown, badge: '@chapter', repeat: true,
     txt: S => `Brann looks south, towards the coast. "That buyer of Orsa's paid in old Vael silver, and he came up from Saltmere. And the fishermen talk of a false light on Skerry Point again." He spits. "Whatever is moving, it is not down there any more." <i>Chapter 3 is still being written. Until then, the Rimewild is yours.</i>`,
     fx: S => { S.flags.c2_next = true; } });
   C.main.steps[C.main.steps.length - 1] = ['Promise Foreman Brann in Greyhold to look into the new seam', S => !!(S.quests || {}).q_hollow];

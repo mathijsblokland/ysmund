@@ -138,6 +138,9 @@ function keepScrollOnRedraw(app) {
   });
 }
 function fixup(s) {
+  // Sleeping used to add a Blessing every night, without end. Decks from then go back to the limit.
+  if (blessings(s) > R.maxBlessings) { let n = 0; s.extra = s.extra.filter(c => c !== 'blessing' || ++n <= R.maxBlessings); reshuffle(s); }
+  if (!s.world) ((window.CHAPTERS[s.chapter] || {}).migrate || []).forEach(f => f(s));
   // Chapters can bring their own repairs for old saves (chapter.migrate: functions of the save).
   if (s.world) ((window.CHAPTERS.world || {}).migrate || []).forEach(f => f(s));
   if (s.abilityPts == null) s.abilityPts = s.skillPts || 0;
@@ -235,7 +238,8 @@ function baseDeck(S) {
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function reshuffle(S) { S.pile = shuffle(baseDeck(S).concat(S.extra || [])); S.needShuffle = false; }
-function addCard(S, c) { S.extra = S.extra || []; S.extra.push(c); S.pile.push(c); shuffle(S.pile); }
+const blessings = S => (S.extra || []).filter(c => c === 'blessing').length;
+function addCard(S, c) { S.extra = S.extra || []; if (c === 'blessing' && blessings(S) >= R.maxBlessings) { S.blessFull = true; return; } S.extra.push(c); S.pile.push(c); shuffle(S.pile); }
 function draw(S) {
   if (S.needShuffle || !S.pile.length) reshuffle(S);
   const c = S.pile.pop();
@@ -295,7 +299,7 @@ const H = window.H = {
   esc, maxhp,
   give(S, item, n = 1) { S.items[item] = (S.items[item] || 0) + n; },
   take(S, item, n = 1) { S.items[item] = Math.max(0, (S.items[item] || 0) - n); if (!S.items[item]) delete S.items[item]; },
-  addCard, addXp,
+  addCard, addXp, blessings,
   addCondition(S, c) { if (immuneTo(S, c)) return; if (!S.conditions[c]) { S.condFrom = S.condFrom || {}; S.condFrom[c] = nowDayOf(S); } S.conditions[c] = true; reconcile(S); },
   removeCondition(S, c) { delete S.conditions[c]; },
   rest(S) { ['wounded', 'exhausted', 'frostbitten', 'poisoned'].forEach(c => delete S.conditions[c]); S.hp = maxhp(S); }
@@ -338,7 +342,7 @@ function go(id) {
   if (sc.redirect) { const r = sc.redirect(S); if (r) return go(r); }
   if (S.via && S.via.dest === id && S.via.scene !== id) { S.mem = S.mem || {}; S.mem['reach|' + S.via.scene + '|' + id] = 1; }
   if (S.via && S.via.scene !== id) S.via = null;
-  S.scene = id; S.fight = null; S.inter = null;
+  S.scene = id; S.fight = null; S.report = null; S.inter = null; S.lastTry = null;
   if (sc.enter) sc.enter(S);
   clamp(); save(); levelGate(render);
 }
@@ -356,7 +360,8 @@ function successDest(c) {
   const d = c.check ? val(c.ok && c.ok.go, S) : c.fight ? val(chapter().encounters[c.fight].win, S) : val(c.go, S);
   return d && d !== '@after' ? d : null;
 }
-const isApproach = c => !c.repeat && !c.cooldown && !c.cost && !c.event && !!(c.check || c.fight || c.need || c.txt);
+//    stay: true keeps a choice that also does something else (driving off the wolves you slipped past before).
+const isApproach = c => !c.stay && !c.repeat && !c.cooldown && !c.cost && !c.event && !!(c.check || c.fight || c.need || c.txt);
 const remembers = c => !c.repeat && !c.cooldown && !c.fight && !!(c.check || c.txt);
 function visibleChoices(sc) {
   S.mem = S.mem || {};
@@ -420,11 +425,12 @@ function choose(i) {
   if (c.once) S.flags[c.once] = true;
   if (c.cooldown) S.pendingCool = { key: coolKey(c), days: c.cooldown };   // counted once the outcome is in
   S.mem = S.mem || {};
-  if (c._i != null && remembers(c)) S.mem[memKey(S.scene, c, c._i)] = 1;
+  S.lastTry = null;
+  if (c._i != null && remembers(c)) { const k = memKey(S.scene, c, c._i); S.mem[k] = 1; if (!c.once) S.lastTry = k; }
   S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
   if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
   if (c.time && S.world) passTime(S, c.time);
-  if (c.check) { const bonus = choiceBonus(c); PRACTICE = !!(c.repeat || c.cooldown); showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; if (ok && /^wv_/.test(S.scene)) { S.stats = S.stats || {}; S.stats.eventsWon = (S.stats.eventsWon || 0) + 1; } resolve(ok ? c.ok : c.fail, before); }); }
+  if (c.check) { const bonus = choiceBonus(c); PRACTICE = !!(c.repeat || c.cooldown || (S.tried || {})[S.lastTry]); showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; if (ok && /^wv_/.test(S.scene)) { S.stats = S.stats || {}; S.stats.eventsWon = (S.stats.eventsWon || 0) + 1; } resolve(ok ? c.ok : c.fail, before); }); }
   else { S.lastCheck = null; resolve(c, before); }
 }
 function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
@@ -452,11 +458,14 @@ H.drawEvent = (S_, deck, after) => drawEvent(deck, after);
 H.deckAdd = (S_, deck, id) => { S_.decks = S_.decks || {}; S_.decks[deck] = S_.decks[deck] || []; if (!S_.decks[deck].includes(id)) { S_.decks[deck].push(id); shuffle(S_.decks[deck]); } };
 // A new task is counted on the Quests tab (questNew) until you look at it there.
 H.quest = (S_, id, state) => { S_.quests = S_.quests || {}; const fresh = (S_.questNew || []).filter(k => k !== id); if (state === 'active' && S_.quests[id] !== 'active') fresh.push(id); S_.questNew = fresh; S_.quests[id] = state; };
+// An attempt that ended with you running away or being knocked out did not settle anything: that choice is
+// offered again, so a story or a task never gets stuck on it. The second time it gives no test experience.
+function tryAgain() { const k = S.lastTry; if (k && S.mem) { delete S.mem[k]; (S.tried = S.tried || {})[k] = 1; } S.lastTry = null; }
 function resolve(o, before) {
-  if (o.fx) o.fx(S);
+  S.blessFull = false; if (o.fx) o.fx(S);
   if (S.pendingCool) { const { key, days } = S.pendingCool, st = coolState(key); S.cool = S.cool || {}; S.cool[key] = { n: st.n + 1, until: st.until || nowDay() + days }; S.pendingCool = null; } if (o.xp) addXp(S, o.xp); clamp(); save();
   const after = () => {
-    if (S.hp <= 0 && !o.fight) return go('ko');
+    if (S.hp <= 0 && !o.fight) { tryAgain(); return go('ko'); }
     if (o.fight) return startFight(o.fight);
     let dest = val(o.go, S) || S.scene;
     if (dest === '@after') dest = S.after || hub();
@@ -466,7 +475,7 @@ function resolve(o, before) {
     if (o.event) { const ev = drawEvent(o.event, dest); if (ev) dest = ev; }
     go(dest);
   };
-  if (o.txt) { S.inter = val(o.txt, S); S.interChanges = before ? changes(before) : []; save(); levelGate(() => renderInter(after)); }
+  if (o.txt) { S.inter = val(o.txt, S) + (S.blessFull ? ' ' + ui('blessFull', { n: R.maxBlessings }) : ''); S.interChanges = before ? changes(before) : []; save(); levelGate(() => renderInter(after)); }
   else levelGate(after);
 }
 
@@ -481,6 +490,9 @@ function startFight(key) {
   if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= Math.min(r.dmg, Math.floor(b.max * R.scale.allyCap)); /* allies weaken a boss, never most of it */ S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
   if (lv > 1) S.fight.log.unshift({ r: 1, t: ui('foesLevel', { n: lv }), k: 'bad' });
   const g = window.CARAVAN && S.crew && crewWith(S, 'guard'); if (g) { const b = S.fight.enemies[0]; b.hp -= g.lv; S.fight.log.unshift({ r: 1, t: ui('guardStrikes', { n: g.name, d: g.lv }), k: 'good' }); }
+  const F = S.fight; rollInitiative(F);
+  F.log.unshift({ r: 1, t: ui('initLine', { n: F.init, l: byInit(F.enemies).map(e => `${foeName(e)} ${e.init}`).join(', ') }), k: '' });
+  enemyTurns(living().filter(quicker)); if (S.hp < 1) S.hp = 1;      // a first strike can hurt, not fell you
   S.inter = null; save(); levelGate(render);
 }
 const living = () => S.fight.enemies.filter(e => e.hp > 0);
@@ -535,7 +547,6 @@ function actionLabel(a) {
 }
 function actionSub(a) {
   const F = S.fight;
-  if (!living().length) return '';                    // the last blow is on screen: nobody left to roll against
   if (a.item) return `${ui('item')} ×${S.items[a.item]}`;
   if (a.id === 'flee' && a.auto) return ui('always');
   if (a.auto) return a.uses ? ui('usesLeft', { n: a.uses - (F.uses[a.id] || 0) }) : '';
@@ -545,7 +556,7 @@ function actionSub(a) {
   return s;
 }
 function actionDc(a) {
-  const t = living()[0]; const base = t ? eDc(t) : 3;
+  const t = aimed(); const base = t ? eDc(t) : 3;
   if (a.id === 'intimidate') return Math.max(...living().map(eDc)) + 2;
   if (a.id === 'flee') return Math.max(...living().map(eDc)) - 1;
   if (a.guard || a.inspire || a.heal) return a.dc != null && a.dc > 0 ? a.dc : 2;
@@ -563,31 +574,52 @@ function bossPhase(e) {
   const P = R.enemies[e.id].phase; if (!P || e.phased || e.hp <= 0 || e.hp > e.max * P.at) return;
   e.phased = true; e.hp += P.heal; e.dmg = eDmg(e) + P.dmg; log(ui('phase_' + e.id), 'bad');
 }
-function enemiesHit() {
-  const F = S.fight; const live = living();
-  const active = live.filter(e => { if (e.stun) { e.stun = false; log(ui('stunned', { e: foeName(e) })); return false; } return true; });
-  if (!active.length) return;
-  const top = active.reduce((a, b) => eDmg(a) >= eDmg(b) ? a : b);
-  let d = eDmg(top) + (active.length - 1);
-  let red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
-  for (const slot in S.gear) { const ar = (R.items[S.gear[slot]] || {}).armour || 0; if (ar) { red += ar; edge(iname(S.gear[slot])); } }
-  if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) { red += 1; passiveFrom(S, 'stubborn').forEach(edge); }
-  d = Math.max(1, d - red);
-  if (F.guard) { d = Math.max(1, Math.floor(d / 2)); F.guard = false; }
-  S.hp -= d; log(ui('hitsYou', { e: foeName(top), n: d }), 'bad');
-  const fx = F.fx = F.fx || { foes: {} }; fx.hit = (fx.hit || 0) + d; fx.by = top.n;
-  const hit = R.enemies[top.id].hit; if (hit) H.addCondition(S, hit);
-  const rip = passive(S, 'riposte'); if (rip && living()[0]) { passiveFrom(S, 'riposte').forEach(edge); damage(living()[0], rip); }
+// ---------- turns ----------
+// Everybody rolls once for initiative at the start: a die, plus your best of Stealth and Survival, or what the
+// kind of enemy brings (rules: combat). Every round everybody gets one turn, highest first. So enemies that are
+// quicker than you strike before your first move; after that every living enemy acts between your moves.
+const die = () => 1 + Math.floor(Math.random() * R.combat.die);
+function rollInitiative(F) {
+  F.init = die() + Math.max(...R.combat.you.map(k => skill(S, k, true)));
+  F.enemies.forEach(e => { const E = R.enemies[e.id]; e.init = die() + (R.combat.quick[E.type] || 0) + (E.boss ? R.combat.bossQuick : 0); });
+}
+const byInit = l => l.slice().sort((a, b) => b.init - a.init || a.n - b.n);
+const quicker = e => e.init > S.fight.init;
+// Who you attack: the enemy you picked, as long as it stands, or else the first one.
+function aimed() { const l = living(); return l.find(e => e.n === S.fight.target) || l[0]; }
+// A stunned enemy loses its next turn. Right after that it is on its guard, so nobody can be held for ever.
+function stunFoe(e) { if (e.wary) { log(ui('shakesOff', { e: foeName(e) })); return; } e.stun = true; log(ui('stunned', { e: foeName(e) })); }
+function enemyTurns(list, safe) {
+  const F = S.fight;
+  byInit(list).forEach(e => {
+    if (e.hp <= 0 || S.hp <= 0) return;
+    if (e.stun) { e.stun = false; e.wary = true; log(ui('losesTurn', { e: foeName(e) })); return; }
+    e.wary = false;
+    if (die() <= R.combat.defence + (safe ? R.combat.safe : 0)) { log(ui('missesYou', { e: foeName(e) })); return; }
+    let d = eDmg(e), red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
+    for (const slot in S.gear) { const ar = (R.items[S.gear[slot]] || {}).armour || 0; if (ar) { red += ar; edge(iname(S.gear[slot])); } }
+    if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) { red += 1; passiveFrom(S, 'stubborn').forEach(edge); }
+    d = Math.max(1, d - red); if (F.guard) d = Math.max(1, Math.floor(d / 2));
+    S.hp -= d; log(ui('hitsYou', { e: foeName(e), n: d }), 'bad');
+    const fx = F.fx = F.fx || { foes: {} }; fx.hit = (fx.hit || 0) + d; (fx.by = fx.by || []).push(e.n);
+    const hit = R.enemies[e.id].hit; if (hit) H.addCondition(S, hit);
+    const rip = passive(S, 'riposte'); if (rip && !F.riposted) { F.riposted = true; passiveFrom(S, 'riposte').forEach(edge); damage(e, rip); }
+  });
 }
 function fightAct(i) {
   const a = fightActions()[i]; if (!a) return; const F = S.fight;
+  if (!living().length) return;
+  // Your move is done: the slower enemies act, a new round begins, and the quicker ones act before you do again.
   const end = () => {
+    if (living().length) {
+      const l = living(), slow = l.filter(e => !quicker(e)), fast = l.filter(quicker);
+      F.riposted = false; enemyTurns(slow, a.safe); F.round++; enemyTurns(fast, a.safe); F.guard = false;
+    }
     if (S.conditions.poisoned) { S.hp -= 1; }
     if (S.hp <= 0 && passive(S, 'lastStand') && !F.lastStand) { F.lastStand = true; S.hp = 1; log(ui('lastStand'), 'bad'); passiveFrom(S, 'lastStand').forEach(edge); }
-    F.round++; clamp(); save();
+    clamp(); save();
     if (S.hp <= 0) return lose();
-    // The last blow is shown on the enemy first; renderFight then goes on to the victory.
-    if (!living().length && !(F.fx && Object.keys(F.fx.foes).length)) return win();
+    if (!living().length) return win();
     render();
   };
   if (a.uses) F.uses[a.id] = (F.uses[a.id] || 0) + 1;
@@ -597,23 +629,23 @@ function fightAct(i) {
     if (it.heal) { const h = it.heal + (passive(S, 'potentBrews') ? 3 : 0); S.hp = Math.min(maxhp(S), S.hp + h); log(ui('healed', { n: h }), 'good'); }
     if (it.escape) return flee();
     if (it.dmg) living().forEach(e => damage(e, it.dmg + (it.fire && R.enemies[e.id].type === 'silence' ? 2 : 0)));
-    if (it.stun) living().forEach(e => { if (!R.enemies[e.id].boss) e.stun = true; });   // a flash: every ordinary enemy loses a turn
+    if (it.stun) living().forEach(e => { if (!R.enemies[e.id].boss && e.hp > 0) stunFoe(e); });   // a flash: every ordinary enemy loses a turn
     return end();
   }
   if (a.id === 'flee' && a.auto) return flee();
   if (a.escape) return flee();
-  if (a.auto) { const t = living()[0]; if (a.dmg && t) damage(t, a.dmg); return end(); }
+  if (a.auto) { const t = aimed(); if (a.dmg && t) damage(t, a.dmg); return end(); }
   if (a.hpCost) S.hp -= a.hpCost;
   const dc = actionDc(a);
   showCheck(a.skill, dc, 0, true, (ok, r) => {
-    if (a.id === 'flee') { if (ok) return flee(); log(ui('stumbled'), 'bad'); enemiesHit(); return end(); }
-    if (a.id === 'intimidate') { if (ok) { living().forEach(e => { log(ui('flees', { e: foeName(e) }), 'good'); e.hp = 0; }); return end(); } log(ui('laughed'), 'bad'); enemiesHit(); return end(); }
-    if (!ok) { log(ui('youMiss'), 'bad'); if (living()[0]) (F.fx = F.fx || { foes: {} }).miss = living()[0].n; if (!a.safe) enemiesHit(); return end(); }
+    if (a.id === 'flee') { if (ok) return flee(); log(ui('stumbled'), 'bad'); return end(); }
+    if (a.id === 'intimidate') { if (ok) { living().forEach(e => { log(ui('flees', { e: foeName(e) }), 'good'); e.hp = 0; }); return end(); } log(ui('laughed'), 'bad'); return end(); }
+    if (!ok) { log(ui('youMiss'), 'bad'); (F.fx = F.fx || { foes: {} }).miss = aimed().n; return end(); }
     if (a.guard) { F.guard = true; log(ui('guard'), 'good'); return end(); }
     if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
     if (a.heal) { S.hp = Math.min(maxhp(S), S.hp + a.heal); log(ui('healed', { n: a.heal }), 'good'); return end(); }
     const extra = Math.min(2, Math.max(0, (r.total || 0) - dc));
-    const targets = a.aoe ? living() : [living()[0]];
+    const targets = a.aoe ? living() : [aimed()];
     targets.forEach(t => {
       if (!t) return;
       if (a.execute) { damage(t, t.hp <= a.execute ? t.hp : 2); return; }
@@ -622,38 +654,41 @@ function fightAct(i) {
       if (a.fire && R.enemies[t.id].type === 'silence') d += 2;
       if (a.weapon && R.enemies[t.id].type === 'silence') d += (R.items[S.gear.main] || {}).silenceDmg || 0;
       if (d > 0) damage(t, d);
-      if (a.stun && t.hp > 0) { t.stun = true; log(ui('stunned', { e: foeName(t) })); }
+      if (a.stun && t.hp > 0) stunFoe(t);
     });
-    const comp = passive(S, 'companion'); if (comp && living()[0]) damage(living()[0], comp);
+    const comp = passive(S, 'companion'); if (comp && aimed()) damage(aimed(), comp);
     end();
   });
 }
-function win() { const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; if (enc.boss) S.stats.bosses = (S.stats.bosses || 0) + 1;
+function win() { if (S.fight.over) return; const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; if (enc.boss) S.stats.bosses = (S.stats.bosses || 0) + 1;
   // A battle report before the story goes on: who fell, what it cost, what you earned.
   const F = S.fight, dest = val(enc.win, S);
   S.report = { foes: F.enemies.map(e => e.id), rounds: F.round, lost: Math.max(0, (F.hp0 != null ? F.hp0 : S.hp) - S.hp), xp: 3, boss: !!enc.boss,
     perks: Object.keys(F.perks || {}), crew: (S.crew || []).filter(m => !m.away).map(m => m.name), dest };
-  S.fight = null; save(); renderReport(); }
+  // The fight stays on screen: the fallen, the whole log, and the victory where your moves were.
+  F.over = true; save(); render(); }
 // ---------- battle report ----------
-// Shown after every won fight, in the style of the chapter's end page but smaller: then the story goes on.
-function renderReport() {
-  SCREEN = 'report';
-  const r = S.report, hub = chapter().hub && chapter().hub(S), place = S.world && W().places[S.place];
+// Shown after every won fight, on the page of the fight itself: then the story goes on.
+function reportBlock() {
+  const r = S.report, place = S.world && W().places[S.place];
   const into = place && r.dest === place.hub ? ui('reportTown', { p: place.name }) : /^wv_|^w_travel/.test(S.scene || '') ? ui('reportRoad') : ui('reportOn');
-  const counts = {}; r.foes.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
-  const tile = (v, l) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:10px;background:rgba(214,196,158,0.45)"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#2B2118">${v}</span><span class="lab" style="font-size:10px;color:#8A5A1A">${l}</span></div>`;
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
-    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui(r.boss ? 'reportBoss' : 'reportW')}</span><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('victory')}</h1>${divider(150, '#C99A4A')}</div>
-    ${parchment(`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${tile('+' + r.xp, ui('xpW'))}${tile(r.rounds, ui('roundsW'))}${tile(r.lost ? '−' + r.lost : '0', ui('healthW'))}</div>
-      <span class="lab" style="color:#8A5A1A">${ui('defeatedW')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(counts).map(id => chip(`${counts[id] > 1 ? counts[id] + ' × ' : ''}${ename(id)}`, 'good', 'sword')).join('')}</div>
-      ${r.perks.length ? `<span class="lab" style="color:#8A5A1A">${ui('edgesW')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${r.perks.map(p => chip(p, 'reward', 'star')).join('')}</div>` : ''}
-      ${r.crew.length ? `<span class="lab" style="color:#8A5A1A">${ui('foughtW')}</span><span style="font-size:14.5px;line-height:1.4">${esc(r.crew.join(', '))}</span>` : ''}`, 'padding:14px 16px')}
-    <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${goldBtn(into, 'repgo', place && r.dest === place.hub ? 'map' : 'arrow')}</div></main>${nav()}`);
-  $('#repgo').onclick = () => { const d = S.report.dest; S.report = null; save(); levelGate(() => go(d)); };
-  bindChrome();
+  const tile = (v, l) => `<div style="display:flex;align-items:baseline;justify-content:center;gap:6px;padding:6px 4px;border-radius:9px;background:rgba(214,196,158,0.45)"><span style="font-family:var(--fell);font-size:20px;line-height:1;color:#2B2118">${v}</span><span class="lab" style="font-size:10px;color:#8A5A1A">${l}</span></div>`;
+  // Compact, so the way on is on screen at once. Who fell is still to be seen above it.
+  return `<div id="victory" class="victory" style="display:flex;flex-direction:column;gap:10px">
+    ${parchment(`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center"><span class="lab" style="font-size:10px;color:#8A5A1A">${ui(r.boss ? 'reportBoss' : 'reportW')}</span><h1 class="h1" style="font-size:25px;color:#231A12">${ui('victory')}</h1></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${tile('+' + r.xp, ui('xpW'))}${tile(r.rounds, ui('roundsW'))}${tile(r.lost ? '−' + r.lost : '0', ui('healthW'))}</div>
+      ${r.perks.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center" aria-label="${esc(ui('edgesW'))}">${r.perks.map(p => chip(p, 'reward', 'star')).join('')}</div>` : ''}
+      ${r.crew.length ? `<span style="font-size:14px;line-height:1.35;text-align:center">${ui('foughtW')}: ${esc(r.crew.join(', '))}</span>` : ''}`, 'padding:10px 14px 12px')}
+    ${goldBtn(into, 'repgo', place && r.dest === place.hub ? 'map' : 'arrow')}</div>`;
 }
-function lose() { const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
-function flee() { S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
+function bindReport() { const b = $('#repgo'); if (b) b.onclick = () => { const d = S.report.dest; S.report = null; S.fight = null; save(); levelGate(() => go(d)); }; }
+function renderReport() {      // a victory saved before the fight stayed on screen
+  SCREEN = 'report';
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">${reportBlock()}</main>${nav()}`);
+  bindReport(); bindChrome();
+}
+function lose() { const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); tryAgain(); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
+function flee() { tryAgain(); S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
 
 
 // ---------- design tokens per skill ----------
@@ -1004,7 +1039,8 @@ function renderInter(next) {
 function renderFight() {
   SCREEN = 'fight:' + S.fight.key;
   const F = S.fight;
-  if (!living().length && !F.fx) return win();   // won already (you looked at another tab, or closed the game, at the last blow)
+  if (!living().length && !F.over) return win();
+  if (F.init == null) rollInitiative(F);          // a fight saved before there were turns
   const enc = chapter().encounters[F.key];
   const title = enc.title || (isBoss() ? ename(F.enemies[0].id) : F.enemies.length > 1 ? `${ename(F.enemies[0].id)} ×${F.enemies.length}` : ename(F.enemies[0].id));
   // What happened in the last round plays out on screen: your blows on the enemy cards, then (a moment later)
@@ -1012,29 +1048,39 @@ function renderFight() {
   const fx = F.fx; F.fx = null;
   const many = F.enemies.length, artH = many > 2 ? 150 : many === 2 ? 190 : 210;
   const foes = F.enemies.map(e => { const E = R.enemies[e.id]; const tag = e.hp <= 0 ? darkChip(ui('down'), '#9FB0BC', 'rgba(14,19,26,0.85)', '#3A4856', null, 11) : e.stun ? darkChip(ui('frozen'), '#A9D6D2', 'rgba(14,19,26,0.85)', '#5E9A9B88', 'drop', 11) : darkChip(`${(L().attacks || {})[e.id] || ui('attack')} · ${eDmg(e)}`, '#F0A592', 'rgba(14,19,26,0.85)', '#B04A3488', 'swords', 11);
-    const took = fx && fx.foes[e.n], missed = fx && fx.miss === e.n && !took, lunge = fx && fx.hit && fx.by === e.n;
+    const took = fx && fx.foes[e.n], missed = fx && fx.miss === e.n && !took, lunge = fx && fx.hit && fx.by.includes(e.n);
+    const aim = !F.over && living().length > 1 && aimed() === e;
     const flip = F.enemies.slice(0, e.n).some(o => o.id === e.id) && e.n % 2 === 1;   // a second one of the same kind faces the other way
-    return `<div class="foe ${lunge ? 'lunge' : ''} ${took ? 'struck' : ''} ${took && e.hp <= 0 ? 'falls' : ''}" ${lunge || took || missed ? 'data-fresh' : ''} data-foe="${e.n}" style="${e.hp <= 0 ? 'opacity:0.45' : ''}"><div class="foeart ${flip ? 'flip' : ''}" style="height:${artH}px">${slot('enemy_' + e.id, 'width:100%;height:100%;border-radius:8px;font-size:11px;padding:36px 8px 8px', ui('enemyArt', { e: foeName(e) }))}<span style="position:absolute;left:6px;top:6px">${tag}</span>${took ? `<span class="hitring" aria-hidden="true"></span><span class="dmgpop onfoe">−${took}</span>` : missed ? `<span class="dmgpop onfoe miss">${esc(ui('missPop'))}</span>` : ''}</div>
+    return `<div class="foe ${lunge ? 'lunge' : ''} ${took ? 'struck' : ''} ${took && e.hp <= 0 ? 'falls' : ''} ${aim ? 'aim' : ''}" ${!F.over && e.hp > 0 && living().length > 1 ? `role="button" tabindex="0" aria-pressed="${aim}" data-aim="${e.n}" aria-label="${esc(ui('aimAt', { e: foeName(e) }))}"` : ''} ${lunge || took || missed ? 'data-fresh' : ''} data-foe="${e.n}" style="${e.hp <= 0 ? 'opacity:0.45' : ''}"><div class="foeart ${flip ? 'flip' : ''}" style="height:${artH}px">${slot('enemy_' + e.id, 'width:100%;height:100%;border-radius:8px;font-size:11px;padding:36px 8px 8px', ui('enemyArt', { e: foeName(e) }))}<span style="position:absolute;left:6px;top:6px">${tag}</span><span class="aimtag">${ico('eye', 12, '#1B1208')}${ui('target')}</span>${took ? `<span class="hitring" aria-hidden="true"></span><span class="dmgpop onfoe">−${took}</span>` : missed ? `<span class="dmgpop onfoe miss">${esc(ui('missPop'))}</span>` : ''}</div>
       <span style="display:flex;flex-direction:column;gap:1px">${e.v ? `<span class="lab" style="font-size:10px;color:${(R.variants[E.type][e.v] || {}).hp < 0 ? '#9FB0BC' : '#F0A592'}">${esc(L().variants[e.v] || e.v)}</span>` : ''}<span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(ename(e.id))}</span></span>
       <div style="display:flex;align-items:center;gap:6px">${ico('heart', 13, '#F0A592')}<span class="bar" style="height:7px"><span style="width:${Math.max(0, e.hp) / e.max * 100}%;background:#B04A34"></span></span><span class="lab" style="font-size:12px;letter-spacing:0;color:#F0A592">${Math.max(0, e.hp)}/${e.max}</span></div></div>`; }).join('');
-  const rounds = []; F.log.slice(0, 6).forEach(l => { if (!rounds.length || rounds[rounds.length - 1].r !== l.r) rounds.push({ r: l.r, items: [] }); rounds[rounds.length - 1].items.push(l); });
+  const rounds = []; F.log.slice(0, F.over ? 200 : 8).forEach(l => { if (!rounds.length || rounds[rounds.length - 1].r !== l.r) rounds.push({ r: l.r, items: [] }); rounds[rounds.length - 1].items.push(l); });
   const logHtml = rounds.map(g => `<span class="lab" style="font-size:12px;letter-spacing:0.1em;color:#C9A56A">${ui('roundN', { n: g.r })}</span>${g.items.map(l => `<span style="font-size:14px;line-height:1.35;color:${l.k === 'bad' ? '#F0A592' : l.k === 'good' ? '#A9D6D2' : '#B9C6CF'}">${esc(l.t)}</span>`).join('')}`).join('');
   // Your own talents (from the skill tree or your folk) look different from the basic moves and from items.
-  const acts = fightActions().map((a, i) => { const primary = i === 0; const icon = a.item ? itemIcon(a.item) : ACTION_ICON[a.id] || 'bolt';
+  // Who acts when: everybody with their initiative, highest first.
+  const order = [{ you: 1, init: F.init, n: -1 }, ...F.enemies].sort((a, b) => b.init - a.init || a.n - b.n);
+  const turnRow = `<div class="turns" aria-label="${esc(ui('turnOrder'))}"><span class="lab" style="color:#7D8C97;font-size:10px">${ui('turnOrder')}</span>${order.map(o => `<span class="turn ${o.you ? 'you' : o.hp <= 0 ? 'out' : ''}"><b>${o.init}</b>${esc(o.you ? ui('youW') : o.v ? L().variants[o.v] || o.v : ename(o.id))}</span>`).join('')}</div>`;
+  const acts = F.over ? '' : fightActions().map((a, i) => { const primary = i === 0; const icon = a.item ? itemIcon(a.item) : ACTION_ICON[a.id] || 'bolt';
     const folk = a.perk && ((R.races[S.race] || {}).branch || []).includes(a.perk);
     const kind = primary ? '' : a.perk ? 'talent' : a.item ? 'useitem' : '';
     const tagTxt = a.perk ? ui(folk ? 'actFolk' : 'actTalent') : '';
     return `<button class="act ${kind}" data-f="${i}" style="${primary ? 'background:#E0A040;color:#1B1208;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,200,0.55),inset 0 0 0 4px #E0A040,inset 0 0 0 5px rgba(122,74,16,0.45)' : kind ? '' : 'background:#18212A;color:#E7ECEF;border:1px solid #3A4856'}">${tagTxt ? `<span class="acttag">${esc(tagTxt)}</span>` : ''}${ico(icon, 20, primary ? '#1B1208' : a.perk ? '#E9DDFB' : '#F2C46E')}<span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;line-height:1.1">${esc(actionLabel(a))}</span><span style="font-size:11.5px;opacity:0.85;line-height:1.2">${esc(actionSub(a))}</span></button>`; }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 class="h1" style="font-size:22px;color:#F3EBDA">${esc(title)}</h1>${darkChip(ui('roundN', { n: F.round }), '#F2C46E', 'rgba(224,160,64,0.14)', 'rgba(224,160,64,0.45)')}</div>
-    <div style="display:flex;gap:10px">${foes}</div>
-    <div style="position:relative;border-radius:12px;padding:12px 14px;background:#18212A;border:1px solid #2A3440;box-shadow:inset 0 1px 0 rgba(201,154,74,0.12);max-height:150px;overflow-y:auto;flex-shrink:0"><div style="display:flex;justify-content:space-between"><span class="lab" style="color:#C9A56A">${ui('battleLog')}</span><span class="lab" style="font-size:10px;color:#7D8C97">${ui('deckLeft', { n: S.pile.length })}</span></div><div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">${logHtml}</div></div>
-    <div class="acts ${fx && fx.hit || !living().length ? 'busy' : ''}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${acts}</div></main>${nav()}
-    ${fx && fx.hit ? `<div class="hitflash" data-fresh aria-hidden="true"></div><div class="dmgpop you" data-fresh role="status" aria-label="${esc(ui('hitsYou', { e: foeName(F.enemies[fx.by]), n: fx.hit }))}">${esc(ui('youTake', { n: fx.hit }))}</div>` : ''}`);
+    ${F.over ? '' : turnRow}<div style="display:flex;gap:10px">${foes}</div>
+    <div style="position:relative;border-radius:12px;padding:12px 14px;background:#18212A;border:1px solid #2A3440;box-shadow:inset 0 1px 0 rgba(201,154,74,0.12);max-height:${F.over ? 124 : 150}px;overflow-y:auto;flex-shrink:0"><div style="display:flex;justify-content:space-between"><span class="lab" style="color:#C9A56A">${ui('battleLog')}</span><span class="lab" style="font-size:10px;color:#7D8C97">${ui('deckLeft', { n: S.pile.length })}</span></div><div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">${logHtml}</div></div>
+    ${F.over ? reportBlock() : `<div class="acts ${fx && fx.hit ? 'busy' : ''}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${acts}</div>`}</main>${nav()}
+    ${fx && fx.hit ? `<div class="hitflash" data-fresh aria-hidden="true"></div><div class="dmgpop you" data-fresh role="status" aria-label="${esc(ui('hitsYou', { e: fx.by.map(n => foeName(F.enemies[n])).join(', '), n: fx.hit }))}">${esc(ui('youTake', { n: fx.hit }))}</div>` : ''}`);
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if ($('.acts.busy')) return; fightAct(+b.dataset.f); });
-  if (fx && fx.hit) { buzz(fx.hit); const h = document.querySelector('.hud'); if (h) { h.classList.remove('hudhit'); void h.offsetWidth; h.classList.add('hudhit'); } setTimeout(() => { const a = $('.acts'); if (a) a.classList.remove('busy'); }, 1500); }
-  bindChrome();
-  if (!living().length) setTimeout(() => { if (S && S.fight === F && SCREEN === 'fight:' + F.key) win(); }, 1300);
+  if (fx && fx.hit) { buzz(fx.hit); const h = document.querySelector('.hud'); if (h) { h.classList.remove('hudhit'); void h.offsetWidth; h.classList.add('hudhit'); } setTimeout(() => { const a = $('.acts'); if (a) a.classList.remove('busy'); }, 1200); }
+  document.querySelectorAll('[data-aim]').forEach(b => { b.onclick = () => aimAt(+b.dataset.aim); b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aimAt(+b.dataset.aim); } }; });
+  bindReport(); bindChrome();
+}
+// Pick who you attack. While a blow still plays out only the marks move, so the animation is not cut off.
+function aimAt(n) {
+  if (!S.fight || S.fight.over) return; S.fight.target = n; save();
+  if (!$('.acts.busy')) return render();
+  document.querySelectorAll('.foe').forEach(f => { const on = +f.dataset.foe === n; f.classList.toggle('aim', on); if (f.hasAttribute('data-aim')) f.setAttribute('aria-pressed', on); });
 }
 const ACTION_ICON = { attack: 'swords', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield' };
 function repLabel(v) { const k = v <= -3 ? '-2' : v < 0 ? '-1' : v < 2 ? '0' : v < 4 ? '1' : '2'; return L().ui.rep[k]; }
@@ -1175,8 +1221,8 @@ function packTab() {
   const inv = Object.keys(S.items).filter(k => S.items[k] > 0);
   const cat = k => { const kind = (R.items[k] || {}).kind; return kind === 'gear' ? 'gear' : kind === 'use' ? 'use' : 'keep'; };
   const shown = inv.filter(k => packFilter === 'all' || cat(k) === packFilter);
-  const used = inv.reduce((n, k) => n + S.items[k], 0), cap = R.packSize || 24;
-  const cells = Math.max(15, Math.ceil(shown.length / 5) * 5);
+  const used = inv.reduce((n, k) => n + S.items[k], 0), cap = packCap();
+  const cells = Math.max(Math.ceil(cap / 5) * 5, Math.ceil(shown.length / 5) * 5);   // as many places as the Pack holds
   const grid = Array.from({ length: cells }, (_, i) => { const k = shown[i];
     if (!k) return `<span class="pcell empty" aria-hidden="true"></span>`;
     const key = 'pack:' + k, sel = SEL === key, c = itemColour(k);
@@ -1228,7 +1274,7 @@ let SHOPSEL = null, SHOPQ = 1, SHOPMSG = '', SHOPAT = null;
 const shopOf = sc => (window.SHOPS || {})[sc.shop];
 const shopPlace = sh => S.world ? S.place : sh.place || 'ysmund';
 const packUsed = () => Object.values(S.items).reduce((n, v) => n + (v > 0 ? v : 0), 0);
-const packCap = () => R.packSize || 24;
+const packCap = () => R.packSize || 25;
 function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
 function shopMax(sh, side, k) {
   if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / sh.stock[k]), packCap() - packUsed()));
@@ -1549,7 +1595,7 @@ function mapView() {
     <section class="mapsheet"><div style="filter:drop-shadow(0 -10px 18px rgba(0,0,0,0.5))">${TORN}</div>
       <div style="position:relative;background:#EFE6D2;color:#2B2118;padding:4px 20px 16px;box-shadow:inset 0 0 50px rgba(150,110,50,0.25);display:flex;flex-direction:column;gap:9px">${grain()}
         ${thSel ? th.html : placeSheet}</div></section>${nav()}`);
-  const g = $('#mapgo'); if (g) g.onclick = () => { if (selId === S.place) { VIEW = 'story'; SEL = null; go(sp.hub); } else travel(selId); };
+  const g = $('#mapgo'); if (g) g.onclick = () => { if (S.fight) return openView('story');   /* no walking out of a fight */ if (selId === S.place) { VIEW = 'story'; SEL = null; go(sp.hub); } else travel(selId); };
   if (window.MAP_ART) MAP_ART.mount($('#mterrain'));
   if (th) th.bind();
   bindSel(mapView); bindChrome(); bindMapGestures(thSel ? chapter().threats[thSel] : W().places[selId]);

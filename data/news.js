@@ -1,6 +1,15 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'turns-1', date: '2026-12-23', title: 'Your turn, their turn',
+    items: [
+      'Fights go turn by turn. Everybody rolls for initiative, and every enemy gets its own turn each round, whether you hit or miss.',
+      'Tap an enemy to choose who you attack.',
+      'After a fight you stay on the page: look at the fallen, read the battle log, then go on.',
+      'Tasks in Ysmund no longer get stuck: wolves you only slipped past are still there, and Hedda, Mira and Ilvi can be found in every part of Chapter 1.',
+      'The way to the next chapter is always on top, in its own colour.',
+      'Your Pack shows all 25 places. Sleeping gives a Blessing only when you have none left, and a deck holds 3 at most.'
+    ] },
   { v: 'polish-2', date: '2026-12-23', title: 'Know what to do next',
     items: [
       'A new task puts a number on the Quests tab. The journal opens at that task, so you see at once what to do.',

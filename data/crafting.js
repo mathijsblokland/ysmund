@@ -51,6 +51,10 @@
       saltmere: { wine: 4, spices: 5, bog_herb: 3, salt: 1 }
     },
 
+    // Selling loose materials back at any market that sells supplies: half of what they are worth (`value`:
+    // the highest supplies price on the coast, or `rare` for the rare ones, or `other` for the rest).
+    matSale: { share: 0.5, other: 2, rare: { pearl: 12, silver: 12, frost_crystal: 14, sea_glass: 10 } },
+
     // Where you can work. campfire: everywhere. Alchemists carry their tools: alchemy everywhere.
     stations: {
       campfire: { icon: 'flame', craft: 'cooking' },

@@ -1,6 +1,18 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'gear-1', date: '2026-12-23', title: 'Gear for sale',
+    items: [
+      'Every town now sells gear: the smith in Greyhold (steel, scale mail, shields, helms), the outfitter in Saltmere (stiletto, runed staff, warded robes, hoods, soft boots, a vial bandolier), the hunters at Hvitmark (longbow, studded leather, fur hat, archer\'s bracer) and the ship\'s chandler in Ysmund (boots, a lucky charm, and a new blade if you lost yours).',
+      'Armour takes its points off every blow, but never more than half. A bow, a staff or a war axe needs both hands: no shield with it.',
+      'A crowd of three or more ordinary enemies is a little weaker each: hard, not hopeless.',
+      'Sell loose materials back at any market with supplies, for half what they are worth.',
+      'You always find something on the road now: one or two things a leg, more with Survival 3 or a gatherer.',
+      'Enemies keep up a little with your gear: better gear still helps, but fights stay a fight.',
+      'A road event comes first again; the travel log follows when you reach town.',
+      'The Gear page shows your combat numbers (health, armour, weapon, initiative, how often you are hit) and your attacks. Tap one to see where it comes from and how to make it stronger.',
+      'Sell gear you no longer need at any keeper who buys, the gear shops too.'
+    ] },
   { v: 'caravan-2', date: '2026-12-23', title: 'Crew, carts and recipes',
     items: [
       'On the road your crew eat one raw food a day from your stores: cod, kelp, snowberries or whale fat. A hungry day makes them unhappier. Wages alone no longer cheer them up.',

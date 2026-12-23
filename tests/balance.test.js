@@ -33,7 +33,7 @@ test('enemies grow with the place and with you', () => {
   g.S.fight = null; g.S.place = 'ysmund'; g.S.level = 6; g.w.H.startFight('night_hollow');
   assert.equal(g.S.fight.lv, 6, 'a strong hero meets strong enemies, even at home');
   g.S.fight = null; g.S.level = 1; g.w.RULES.items.test_blade = { kind: 'gear', slot: 'main', weaponDmg: 6 }; g.S.gear.main = 'test_blade';
-  g.w.H.startFight('night_hollow'); assert.equal(g.S.fight.lv, 1 + Math.floor((6 + ((g.w.RULES.items[g.S.gear.body] || {}).armour || 0) - 2) / 2), 'what your gear adds beyond the start counts half');
+  g.w.H.startFight('night_hollow'); assert.equal(g.S.fight.lv, 1, 'better gear makes you stronger, not your enemies');
 });
 
 test('frostbite gets worse every day: −1, −2, −4, −6; health never below 1; rest cures it', () => {
@@ -121,4 +121,11 @@ test('frostbite warns you when the next day would kill you, and you cannot set o
   assert.match(g.q('.deathnote').textContent, /cost you 6 health on the way, and you have 1/);
   delete g.S.conditions.frostbitten; g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click();
   assert.ok(!g.q('#mapgo').disabled, 'cured: the road is open');
+});
+
+test('every class has a basic attack it can use every turn with its own skill', () => {
+  for (const [cls, label] of [['fighter', /Strike with your weapon/], ['ranger', /Strike with your weapon/], ['rogue', /Cut from the shadows/], ['mage', /Arcane bolt/], ['alchemist', /stinging vial/]]) {
+    const g = game().start({ cls }); g.w.H.startFight('road_wolves'); g.settle();
+    const first = g.all('#app [data-f]')[0]; assert.match(first.textContent, label, cls);
+  }
 });

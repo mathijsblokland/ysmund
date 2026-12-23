@@ -159,18 +159,15 @@
   ];
   // Brann about the new seam. Until you know the whole coast he tells you to come back, and the step in the
   // Rimewild quest stays open: it only ticks once you have promised him, and the chapter has begun.
+  // Chapter 2 starts as soon as you are in Greyhold: the way to Brann is green until you have promised him.
   const mine = C.scenes.w_gh_mine.choices;
   const ask = mine.findIndex(c => c.t === 'Ask Brann about the new seam');
-  const unseen = S => ['camp', 'greyhold', 'saltmere', 'ruin'].filter(p => !(S.visited || {})[p]).map(p => window.WORLD.places[p].name.replace(/^The /, 'the '));
-  const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
-  mine.splice(ask, 1,
-    { t: 'Ask Brann about the new seam', show: S => !(S.quests || {}).q_hollow && !unseen(S).length, badge: '@chapter', go: 'w_gh_seam' },
-    { t: 'Ask Brann about the new seam', show: S => !(S.quests || {}).q_hollow && unseen(S).length > 0, repeat: true,
-      txt: S => `Brann glances at the dark mouth of the mine and shakes his head. "Not yet. Something has turned up down there, but I need someone who knows this coast. Go and see ${list(unseen(S))} first, then come back to me."` });
+  mine.splice(ask, 1, { t: 'Ask Brann about the new seam', show: S => !(S.quests || {}).q_hollow, badge: '@chapter', repeat: true, go: 'w_gh_seam' });
+  const street = C.scenes.w_greyhold.choices;
+  street.splice(0, 0, { t: 'Foreman Brann is asking for you at the mine', show: S => !(S.quests || {}).q_hollow && !S.flags.outcome2, badge: '@chapter', repeat: true, go: 'w_gh_seam' });
   mine.splice(mine.length - 1, 0, { t: 'Ask Brann what comes next', show: S => !!S.flags.outcome2 && !(S.quests || {}).q_crown, badge: '@chapter', repeat: true,
     txt: S => `Brann looks south, towards the coast. "That buyer of Orsa's paid in old Vael silver, and he came up from Saltmere. And the fishermen talk of a false light on Skerry Point again." He spits. "Whatever is moving, it is not down there any more." <i>Chapter 3 is still being written. Until then, the Rimewild is yours.</i>`,
     fx: S => { S.flags.c2_next = true; } });
-  C.main.steps[C.main.steps.length - 1] = ['Promise Foreman Brann in Greyhold to look into the new seam', S => !!(S.quests || {}).q_hollow];
   seam.choices[0].badge = '@chapter';
 
   // From the mine, the way back in while the chapter is running.
@@ -189,8 +186,11 @@
   C.clues.push('c2_lore', 'c2_buyer', 'false_light', 'shaft_clue');
   Object.assign(C.clueQuest = C.clueQuest || {}, { c2_lore: 'q_hollow', c2_buyer: 'q_hollow', shaft_clue: 'q_hollow' });
 
-  // The Rimewild main quest after chapter 2 has started.
-  const mainText = C.main.text;
-  C.main.text = S => S.flags.ch2_done ? 'Greyhold is quiet again, one way or another. The Rimewild is yours until Chapter 3.' : (S.quests || {}).q_hollow ? 'Chapter 2 has begun under Greyhold. See The Hollow Below.' : S.flags.ch2_hook ? 'Something breathes in the new seam at Greyhold, and two miners are missing. Promise Foreman Brann to find them, and Chapter 2 begins.' : mainText(S);
-  C.main.reward = 'Chapter 2: The Hollow Below';
+  // The main quest before chapter 2: go to Greyhold and promise Brann. While The Hollow Below runs, its own card shows.
+  C.mainStages.push(
+    { when: S => !(S.quests || {}).q_hollow, quest: { title: 'The Hollow Below', type: 'Main quest · Chapter 2', glyph: 'II', colour: '#3F6E8C', where: 'Greyhold · the mine',
+      text: S => S.flags.ch2_hook ? 'Something breathes in the new seam at Greyhold, and two miners are missing. Promise Foreman Brann to find them, and Chapter 2 begins.' : 'The beacon burns and the roads are open. In Greyhold, Foreman Brann has been asking for you: something has turned up in the mine.',
+      steps: [['Travel to Greyhold', S => !!(S.visited || {}).greyhold], ['Ask Foreman Brann about the new seam', f('ch2_hook')], ['Promise Brann you will find his lads', S => !!(S.quests || {}).q_hollow]],
+      choices: [[f('two_fires'), 'Learned about the two fires', 'Lore for Chapter 2']], reward: 'Chapter 2: The Hollow Below' } },
+    { when: S => (S.quests || {}).q_hollow === 'active' && !S.flags.ch2_done, quest: null });
 })();

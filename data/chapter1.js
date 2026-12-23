@@ -242,8 +242,8 @@ window.CHAPTERS = window.CHAPTERS || {};
     jorik_after: { art: 'scene_quartermaster', title: 'Jorik on the Floor', text: S => `<p>Jorik lies gasping among the barrels. "All right! All right! I did it! For a ship south!" ${has(S, 'sparkstone') ? '' : '"Mira has the stone!"'}</p>`, choices: [handOver(), { t: 'Lock him in and go back to the square', go: 'square' }] },
 
     ko: { art: 'scene_frozen_kettle', title: 'Awake in the Kettle',
-      enter: S => { if (S.act === 2) S.nights++; S.day++; S.hp = Math.ceil(H.maxhp(S) / 2); S.gold = Math.max(0, S.gold - 10); H.addCard(S, 'curse'); H.addCondition(S, 'wounded'); },
-      text: () => '<p>You wake by the hearth of the Frozen Kettle. Greta found you face-down in the snow. "You\'re welcome. That\'ll be ten crowns." You have lost a night, you are <b>Wounded</b>, and a <b>Curse</b> card joins your deck.</p>',
+      enter: S => { if (S.act === 2) S.nights++; S.day++; H.knockedOut(S); H.addCard(S, 'curse'); },
+      text: () => '<p>You wake by the hearth of the Frozen Kettle. Greta found you face-down in the snow. "You\'re welcome. That\'ll be ten crowns." You have lost a night and you have <b>1 health</b> left. A <b>Brush with Death</b> stays with you for 3 days (−4 maximum health, −1 on every check; nothing cures it), and a <b>Curse</b> card joins your deck.</p>',
       choices: [{ t: 'Continue', go: hub }] },
 
     silence_comes: { art: 'scene_pale_silence', title: 'The Mist Comes',

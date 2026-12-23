@@ -122,8 +122,8 @@
       ] },
 
     c3_washed: { art: 'scene_harbour', title: 'Washed Ashore',
-      enter: S => { S.hp = Math.max(1, Math.ceil(H.maxhp(S) / 2)); H.passTime(S, 3); },
-      text: () => '<p>You wake on the shingle below the Ysmund cliffs with the taste of salt in your mouth. A fisherman found you in the water and has already told the whole harbour. The blue light still burns on Skerry Point. It will burn again tomorrow night.</p>',
+      enter: S => { H.passTime(S, 3); H.knockedOut(S); },
+      text: () => `<p>You wake on the shingle below the Ysmund cliffs with the taste of salt in your mouth. A fisherman found you in the water and has already told the whole harbour. The blue light still burns on Skerry Point. It will burn again tomorrow night.</p><p><b>You have 1 health left, −${window.RULES.death.gold} crowns, and a Brush with Death for ${window.RULES.death.days} days.</b></p>`,
       choices: [{ t: 'Back to the harbour', go: 'w_ys_harbour' }] },
 
     c3_lamp: { art: 'scene_black_lamp', title: 'The Black Lamp',
@@ -224,9 +224,15 @@
   C.clues.push('c3_manifest', 'c3_jorik', 'c3_wenna', 'c3_signal', 'c3_ledger');
   Object.assign(C.clueQuest = C.clueQuest || {}, { c3_manifest: 'q_crown', c3_jorik: 'q_crown', c3_wenna: 'q_crown', c3_signal: 'q_crown' });
 
-  const mainText = C.main.text;
-  C.main.text = S => S.flags.ch3_done ? 'The coast is quiet again, one way or another. The Rimewild is yours until Chapter 4.' : (S.quests || {}).q_crown ? "Chapter 3 has begun in Saltmere. See The Crown's Bargain." : S.flags.ch2_done ? 'Someone in the south pays for the blue crystal in old Vael silver. Ask at the Salt Exchange in Saltmere, and Chapter 3 begins.' : mainText(S);
-  C.main.reward = "Chapter 3: The Crown's Bargain";
+  // The main quest after chapter 2: go to Saltmere and answer the summons. While The Crown's Bargain runs, its own
+  // card shows. After it, the Rimewild card (world.js) says the next chapter is still being written.
+  C.mainStages.push(
+    { when: S => !!S.flags.ch2_done && !(S.quests || {}).q_crown, quest: { title: "The Crown's Bargain", type: 'Main quest · Chapter 3', glyph: 'III', colour: '#8C5A2E', where: 'Saltmere · the Salt Exchange',
+      text: 'Someone in the south pays for the blue crystal in old Vael silver. Ask at the Salt Exchange in Saltmere, and Chapter 3 begins.',
+      steps: [['Travel to Saltmere', S => !!(S.visited || {}).saltmere && !!S.flags.ch2_done], ['Ask at the Salt Exchange', S => !!(S.quests || {}).q_crown]],
+      reward: "Chapter 3: The Crown's Bargain" } },
+    { when: S => (S.quests || {}).q_crown === 'active' && !S.flags.ch3_done, quest: null });
+  C.main.text = S => S.flags.ch3_done ? 'The coast is quiet again, one way or another. Chapter 4 is still being written; until then, the Rimewild is yours.' : 'The roads are open.';
 
   // ---------------- new events, on the coast road and in the towns ----------------
   const A = '@after';

@@ -193,16 +193,12 @@ test('the start of chapter 2 stands first, in its own colour', () => {
   assert.ok(g.all('#app .choice')[0].classList.contains('start'));
 });
 
-test('Brann sends you away until you know the coast, and the step stays open', () => {
-  const g = atSeam(S => { S.visited = { ysmund: 1, greyhold: 1, camp: 1 }; });
-  g.all('#app .choice').find(b => /new seam/.test(b.textContent)).click();
-  assert.match(text(g), /Go and see Saltmere and the Drowned Spire first/);
-  assert.ok(!g.S.flags.ch2_hook);
-  g.settle(); g.at('w_gh_mine');
-  assert.ok(g.has('Ask Brann about the new seam'), 'you can ask him again');
-  assert.equal(g.q('#app .choice.start'), null);
-  g.S.visited.saltmere = 1; g.S.visited.ruin = 1; g.at('w_gh_mine');
-  assert.ok(g.all('#app .choice')[0].classList.contains('start'));
+test('chapter 2 starts as soon as you reach Greyhold: the way to Brann is green until you promise him', () => {
+  const g = atSeam(S => { S.visited = { ysmund: 1, greyhold: 1 }; });
+  assert.ok(g.all('#app .choice')[0].classList.contains('start'), 'first and green in the mine');
+  g.S.place = 'greyhold'; g.at('w_greyhold');
+  const first = g.all('#app .choice')[0]; assert.match(first.textContent, /Brann is asking for you/); assert.ok(first.classList.contains('start'));
+  first.click(); g.settle(); assert.ok(g.S.flags.ch2_hook);
 });
 
 test('an old save that heard about the seam can still start chapter 2', () => {

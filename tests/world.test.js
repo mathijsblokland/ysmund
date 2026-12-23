@@ -117,13 +117,13 @@ test('quest: Three Knocks only happens at night', () => {
   assert.equal(g.S.quests.q_mine, 'done');
 });
 
-test('quest journal in the world: The Rimewild main quest tracks places you visited', () => {
+test('quest journal in the world: after chapter 1 the main quest points to Greyhold and chapter 2', () => {
   const g = inWorld();
   toPlace(g, 'camp');
   g.q('[data-nav=quests]').click();
   const t = g.q('.main').textContent;
-  assert.match(t, /The Rimewild/);
-  assert.match(t, /Visit Hvitmark Camp/);
+  assert.match(t, /The Hollow Below/); assert.match(t, /Main quest · Chapter 2/);
+  assert.doesNotMatch(t, /Between the chapters/);
 });
 
 test('saves and reloads in the world, with time and place', () => {

@@ -1,6 +1,16 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'classes-1', date: '2026-12-23', title: 'Every class can fight',
+    items: [
+      'Rogues, Mages and Alchemists now have a basic attack with their own skill, every turn: Cut from the shadows (Stealth), Arcane bolt (Arcana) and Throw a stinging vial (Craft).',
+      'A Rogue starts with Stealth 2 and Persuasion 1.',
+      'Better weapons and armour no longer make your enemies stronger. Enemies still grow with your level and with the place.',
+      'Fights are harder: enemies hit you half the time, and grow faster with level. Bosses can beat you.',
+      'If you fall, you wake in the inn with 1 health and a Brush with Death for 3 days: −4 maximum health and −1 on every check. Nothing cures it but time.',
+      'After chapter 1 the journal points straight to Greyhold: the way to Brann is green until you start chapter 2. No need to see the whole coast first.',
+      'Reputation shows only the factions you have met, also at the end of a chapter.'
+    ] },
   { v: 'fixes-1', date: '2026-12-23', title: 'Loose ends',
     items: [
       'Each boss fight now has its own way past the boss. No more climbing to a bowl on Skerry Point.',

@@ -39,10 +39,11 @@ test('hiring at an inn: two people with a role, a wage and a motto; a handcart h
 test('wages are paid at the end of a journey; unpaid crew get unhappy and walk away', () => {
   const g = inWorld(100);
   H(g).joinNamed(g.S, 'rurik');
-  const wage = g.S.crew[0].wage;
+  const wage = g.S.crew[0].wage; H(g).giveMat(g.S, 'cod', 3);
   toPlace(g, 'camp');
   assert.equal(g.S.gold, 100 - wage);
-  assert.equal(g.S.crew[0].mood, 8);
+  assert.equal(g.S.crew[0].mood, 7, 'paid and fed: as happy as before');
+  assert.equal(H(g).mat(g.S, 'cod'), 2, 'one cod for one day on the road');
   g.S.gold = 0; g.S.crew[0].mood = 4;
   toPlace(g, 'ysmund');
   assert.equal(g.S.crew.length, 0, 'Rurik stayed behind');
@@ -158,4 +159,11 @@ test('a new cart is the handcart from data/caravan.js', () => {
   assert.equal(g.S.cart.kind, 'handcart');
   assert.equal(g.S.cart.cap, g.w.CARAVAN.carts.handcart.cap);
   assert.equal(g.w.TRADE.cart, undefined, 'no second list of carts');
+});
+
+test('on the road the crew eat your raw food; hungry days cost mood; a cook makes them happier', () => {
+  let g = inWorld(100); H(g).joinNamed(g.S, 'rurik'); delete g.S.mats.cod; delete g.S.mats.kelp; delete g.S.mats.snowberries; delete g.S.mats.whale_fat;
+  toPlace(g, 'camp'); assert.equal(g.S.crew[0].mood, 6, 'one hungry day');
+  g = inWorld(100); H(g).joinNamed(g.S, 'rurik'); g.S.crew[0].role = 'cook'; H(g).giveMat(g.S, 'kelp', 2);
+  toPlace(g, 'camp'); assert.equal(g.S.crew[0].mood, 8, 'a cook along: they ate well'); assert.equal(H(g).mat(g.S, 'kelp'), 1);
 });

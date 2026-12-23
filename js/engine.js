@@ -1926,7 +1926,10 @@ function marketView() {
     body = `${offerCard}${section(ui('yourOrders'), mineHtml)}`;
   } else {
     const empty = mktTab === 'sell' && !goods.length ? `<p class="mempty" style="color:#5A4632">${esc(ui('cartEmpty', { g: M.wants.map(gname).join(', ') }))}</p>` : '';
-    body = `<div style="position:relative">${parchment(`<div style="position:relative;display:flex;flex-direction:column">${goods.map(row).join('')}${empty}
+    // Many crates of one good: every crate moves the price (trade.js: step). Say so, once it starts to bite.
+    const many = Object.keys(BASKET).some(g => BASKET[g] >= 4);
+    const mix = many ? `<p class="mempty" style="color:#5A4632;font-style:italic">${esc(ui(side === 'buy' ? 'mixBuy' : 'mixSell', { n: Math.round(T().step * 100) }))}</p>` : '';
+    body = `<div style="position:relative">${parchment(`<div style="position:relative;display:flex;flex-direction:column">${goods.map(row).join('')}${empty}${mix}
         ${goods.length ? `<div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px"><span class="lab" style="font-size:11px;color:#8A5A1A">${ui(basketN === 1 ? 'totalOne' : 'totalN', { n: basketN })}</span><span style="display:flex;align-items:center;gap:4px;font-family:var(--fell);font-size:22px;color:#231A12">${coinI(18)}${total}</span></div>` : ''}</div>`, 'padding:4px 14px 12px')}${tip}</div>
       ${goods.length ? `<button class="btn-gold" id="mktok" ${basketN && (side === 'sell' || total <= S.gold) ? '' : 'disabled style="opacity:0.55"'}>${ico('coin', 18, '#1B1208')}${basketN ? ui(side === 'buy' ? 'buyFor' : 'sellFor', { n: total }) : ui(side === 'buy' ? 'pickToBuy' : 'pickToSell')}</button>` : ''}`;
   }
@@ -2315,7 +2318,18 @@ function settleWages(where) {
 function crewTravel(days, to) {
   ensureCaravan(S); if (!S.crew.length) return '';
   S.crew.filter(m => !m.away).forEach(m => { m.prog.days = (m.prog.days || 0) + days; m.prog.places = m.prog.places || {}; m.prog.places[to] = 1; });
-  return settleWages(to);
+  const food = present().length ? crewRations(days) : '';
+  return [food, settleWages(to)].filter(Boolean).join(' ');
+}
+// One raw food a day for the whole crew (caravan.js: rations). A hungry day costs mood; a cook makes it a feast.
+function crewRations(days) {
+  const RA = CV().rations, ate = {}; let hungry = 0;
+  for (let d = 0; d < days; d++) { const m = RA.food.find(k => H.mat(S, k) > 0); if (m) { takeMat(S, m, 1); ate[m] = (ate[m] || 0) + 1; } else hungry++; }
+  const out = [], cook = crewWith(S, 'cook'), list = Object.keys(ate).map(k => `${ate[k]} ${mname(k)}`).join(', ');
+  if (list) out.push(ui(cook ? 'crewCooked' : 'crewAte', { c: cook ? cook.name : '', l: list }));
+  if (cook && list) moodAll(RA.cookCheer);
+  if (hungry) { moodAll(RA.hungry * hungry); out.push(ui('crewHungry', { n: hungry })); }
+  return out.join(' ');
 }
 // Crew members do tests for you in some choices (choice.crew = role): the test uses their skill.
 function choiceBonus(c) {

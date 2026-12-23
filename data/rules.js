@@ -200,6 +200,7 @@ window.RULES = {
     // chapter 3: recipes of the coast
     spiced_chowder: { kind: 'use', food: true, heal: 5, cures: 'exhausted', cond: 'well_fed', days: 2 },
     signal_flare: { kind: 'use', dmg: 1, stun: true, aoe: true },
+    resin_bandage: { kind: 'use', heal: 2, cures: 'wounded', price: 6 },
     oilskin_coat: { kind: 'gear', slot: 'body', armour: 0, skills: { survival: 1, stealth: 1 } },
     clear_lens: { kind: 'gear', slot: 'neck', skills: { lore: 1, arcana: 1 } },
     sword: { kind: 'gear', slot: 'main', weaponDmg: 1 },

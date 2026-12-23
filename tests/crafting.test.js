@@ -63,7 +63,7 @@ test('the market sells loose supplies that go in the bag', () => {
 test('cook & craft: stations of the place, a recipe card with what you have and what you miss', () => {
   const g = inWorld({ cls: 'fighter' });
   openCraft(g);
-  assert.deepEqual(g.all('[data-st]').map(b => b.dataset.st), ['campfire', 'forge', 'workbench']);
+  assert.deepEqual(g.all('[data-st]').map(b => b.dataset.st), ['campfire', 'forge', 'workbench', 'alchemy']);
   H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 1);
   g.q('[data-st=campfire]').click();
   assert.match(main(g), /Recipe · Hearty Fish Stew/);
@@ -118,10 +118,10 @@ test('recipe book: known recipes with ingredients, unknown ones with how to lear
   g.q('#bkback').click(); assert.ok(g.q('#crleave'));
 });
 
-test('alchemists can brew anywhere; others need the alchemy table in Saltmere', () => {
-  const a = inWorld({ cls: 'alchemist' }); openCraft(a);
+test('alchemists can brew anywhere; others need the alchemy table in Ysmund or Saltmere', () => {
+  const a = inWorld({ cls: 'alchemist' }); a.S.place = 'camp'; openCraft(a);
   assert.ok(a.all('[data-st]').some(b => b.dataset.st === 'alchemy'));
-  const f = inWorld({ cls: 'fighter' }); openCraft(f);
+  const f = inWorld({ cls: 'fighter' }); f.S.place = 'camp'; openCraft(f);
   assert.equal(f.all('[data-st]').some(b => b.dataset.st === 'alchemy'), false);
 });
 

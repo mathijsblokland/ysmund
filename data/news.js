@@ -1,6 +1,15 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'caravan-2', date: '2026-12-23', title: 'Crew, carts and recipes',
+    items: [
+      'On the road your crew eat one raw food a day from your stores: cod, kelp, snowberries or whale fat. A hungry day makes them unhappier. Wages alone no longer cheer them up.',
+      'A cook now earns their keep: with a cook along, the crew eat well and are happier after every journey.',
+      'The market tells you when you pile up one good: every crate of the same good costs more. A mixed load pays better.',
+      'Spices sell well at the Clan Fires, iron ore at the Harbour Market.',
+      'New recipes: a crate of tools (Greyhold forge) and the Resin Bandage that heals Wounded (Hvitmark hunters).',
+      'Brew at the Watch\'s infirmary in Ysmund, and carve runes at the abbey in Saltmere. The Clear Lens needs no runecraft level.'
+    ] },
   { v: 'classes-1', date: '2026-12-23', title: 'Every class can fight',
     items: [
       'Rogues, Mages and Alchemists now have a basic attack with their own skill, every turn: Cut from the shadows (Stealth), Arcane bolt (Arcana) and Throw a stinging vial (Craft).',

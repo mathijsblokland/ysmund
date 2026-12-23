@@ -22,8 +22,8 @@
     // makes: goods you can buy here, with the stock the market keeps. wants: goods that sell well here.
     // faction: whose reputation sets the prices. need: S => true when a good may be sold to you.
     markets: {
-      ysmund: { name: 'The Harbour Market', faction: 'quay', makes: { whale_oil: 10, salted_fish: 14 }, wants: ['wine', 'tools', 'cloth'] },
-      camp: { name: 'The Clan Fires', faction: 'rimeborn', makes: { furs: 8, frost_crystals: 4, whalebone: 8 }, wants: ['tools', 'salt'],
+      ysmund: { name: 'The Harbour Market', faction: 'quay', makes: { whale_oil: 10, salted_fish: 14 }, wants: ['wine', 'tools', 'cloth', 'iron_ore'] },
+      camp: { name: 'The Clan Fires', faction: 'rimeborn', makes: { furs: 8, frost_crystals: 4, whalebone: 8 }, wants: ['tools', 'salt', 'spices'],
         need: { frost_crystals: S => (S.rep.rimeborn || 0) >= 1 } },
       greyhold: { name: 'The Guild Market', faction: 'guild', makes: { iron_ore: 14, tools: 8 }, wants: ['salted_fish', 'furs', 'whale_oil'] },
       saltmere: { name: 'The Salt Exchange', faction: 'merchants', makes: { wine: 10, spices: 6, cloth: 10, salt: 16 }, wants: ['furs', 'whale_oil', 'frost_crystals', 'whalebone'] }

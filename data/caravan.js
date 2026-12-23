@@ -17,13 +17,17 @@
       trader: { skill: 'persuasion', icon: 'coin' },   // better prices
       scout: { skill: 'survival', icon: 'compass' },   // fewer road events, the night is no worse
       gatherer: { skill: 'survival', icon: 'leaf' },   // one more find on the road and when you gather
-      cook: { skill: 'survival', icon: 'flame' }       // cooks for you with their skill; well-fed crew are happier
+      cook: { skill: 'survival', icon: 'flame' }       // the crew eat well on the road (rations.cookCheer); cooks for you with their skill
     },
     eventLess: { guard: 0.15, scout: 0.1 },
     traderBonus: 0.05,
 
     // Mood runs from 0 to 10. Below `leaves` they walk away when you next arrive somewhere.
-    mood: { start: 7, paid: 1, unpaid: -3, meal: 1, lostFight: -1, leaves: 2, max: 10 },
+    // Mood: paying wages keeps the crew with you, but it is food that keeps them happy (see rations).
+    mood: { start: 7, paid: 0, unpaid: -3, meal: 1, lostFight: -1, leaves: 2, max: 10 },
+    // On the road the crew eat from your stores: one raw food a day for the whole crew, in this order.
+    // A hungry day costs every crew member mood. With a cook along, they eat well: mood up once a journey.
+    rations: { food: ['cod', 'kelp', 'snowberries', 'whale_fat'], hungry: -1, cookCheer: 1 },
     // Nobody says goodbye before they have been with you this many days, even when their goal is reached.
     minDays: 20,
 

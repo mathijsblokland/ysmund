@@ -10,13 +10,27 @@ window.CHAPTERS = window.CHAPTERS || {};
   const nightsTxt = n => n === 1 ? '1 night' : n + ' nights';
   const hub = S => S.act === 1 ? 'town' : S.act === 3 ? 'aftermath' : 'square';
 
+  // Jorik confessed: hand him over to Hedda. Before she marches, that stops the attack on Hvitmark.
+  const jorikFree = S => S.flags.confession && !S.flags.jorik_jailed;
+  const jail = S => {
+    S.flags.jorik_when = !S.flags.raid_done ? 'before' : S.flags.war ? 'war' : 'after';
+    S.flags.jorik_jailed = true; S.flags.jorik_gate = !!S.flags.watch_closed; S.flags.watch_closed = false; S.rep.watch++;
+    if (!S.flags.raid_done) { S.flags.raid_done = true; S.flags.hedda_peace = true; S.rep.rimeborn += 2; }
+  };
+  const handOver = () => ({ t: 'Take Jorik to Commander Hedda', show: jorikFree, fx: jail, xp: 3, go: 'watch',
+    txt: S => `You march Jorik up to the Watchtower by the collar.${S.flags.jorik_gate ? ' The guards cross their spears, see who you have brought, and uncross them.' : ''} In front of Hedda's map he says it all again: the stone, the sack, the ship south. ` + ({
+      before: '"I was going to burn their tents," Hedda says at last. She turns to her sergeant. "Lock him up. And tell the others to put their swords away." <b>The attack on the Rimeborn camp is called off.</b>',
+      war: 'Hedda looks past him, to the north. "Then we burned the wrong camp," she says. Nobody in the room says anything. "Lock him up. And leave me alone."',
+      after: '"One of mine," Hedda says. "All this time, one of mine." She unhooks the keys from her belt herself. <b>Jorik Flint is locked up.</b>'
+    })[S.flags.jorik_when] });
+
   const encounters = {
     doorman: { enemies: ['quay_thug'], win: S => S.act === 1 ? 'mira_a1' : 'mira', winFx: S => { S.rep.quay -= 1; S.flags.quay_entry = 'fight'; } },
     crew: { enemies: ['mira_crew', 'mira_crew'], win: 'mira_loot', winFx: S => { S.rep.quay -= 3; H.give(S, 'sparkstone'); S.flags.quay_done = true; } },
     wolves: { enemies: ['frost_wolf', 'frost_wolf', 'frost_wolf'], win: S => S.act === 1 ? 'shrine_a1' : 'shrine', winFx: S => { S.flags.fought_wolves = true; S.flags.wolves_cleared = true; } },
     spears: { enemies: ['rimeborn_spear', 'rimeborn_spear'], win: 'camp_after', winFx: S => { S.rep.rimeborn -= 4; S.flags.camp_done = true; } },
     raid: { enemies: ['rimeborn_spear', 'rimeborn_spear'], win: 'raid_after', winFx: S => { S.rep.rimeborn -= 6; S.rep.watch += 2; S.flags.war = true; S.flags.raid_done = true; S.flags.camp_done = true; } },
-    jorik: { enemies: ['jorik'], win: 'jorik_after', winFx: S => { S.flags.confession = true; S.flags.jorik_done = true; } },
+    jorik: { enemies: ['jorik'], win: 'jorik_after', winFx: S => { S.flags.confession = true; S.flags.jorik_done = true; S.flags.jorik_fought = true; } },
     silence: {
       enemies: ['pale_silence'], win: 'finale', lose: 'end_silence', boss: true,
       start: S => {
@@ -50,9 +64,11 @@ window.CHAPTERS = window.CHAPTERS || {};
       text: S => { const left = MAXN - S.nights;
         let t = `<p>Snow drifts between crooked houses. People hurry past with their collars up, glancing at the dark Beacon on the cliff.</p><p class="warn"><b>${nightsTxt(left)}</b> until the Silence reaches the harbour.</p>`;
         if (S.flags.watch_visited && !S.flags.raid_done) t += `<p class="warn">Hedda's attack on the camp: in <b>${nightsTxt(Math.max(0, 3 - S.nights))}</b>.</p>`;
+        if (jorikFree(S)) t += `<p>Jorik Flint sits locked in his own storeroom. Commander Hedda should hear what he did${S.flags.raid_done ? '' : ', before she marches on the wrong people'}.</p>`;
         if (has(S, 'sparkstone') || S.flags.sparkrune_learned) t += '<p>You can feel it: you could light the Beacon now.</p>';
         return t; },
       choices: [
+        handOver(),
         { t: 'Go to the Watchtower', go: 'watch' },
         { t: 'Go to the Frozen Kettle', go: 'kettle' },
         { t: 'Go to the harbour', go: 'harbour' },
@@ -67,16 +83,17 @@ window.CHAPTERS = window.CHAPTERS || {};
     watch: { art: 'scene_watchtower', title: 'The Watchtower',
       enter: S => { S.flags.watch_visited = true; S.flags.camp_known = true; },
       text: S => S.flags.watch_closed ? '<p>The guards at the door cross their spears. "Not you. Not again."</p>' :
-        `<p>A woman with a tight grey braid looks up from a map. <b>Commander Hedda Holm.</b>${S.flags.rurik ? ' "Rurik says you can work. Good."' : ''}${S.race === 'rimeborn' ? ' Her eyes linger on your pointed ears, and the frost on your cheekbones, a moment too long.' : ''}</p><p>"The Rimeborn stole the <b>Sparkstone</b>, the heart of the Beacon. They left a claw mark in the ice. In three nights, when the moon is full, we take their camp."</p>`,
+        `<p>A woman with a tight grey braid looks up from a map. <b>Commander Hedda Holm.</b>${S.flags.rurik ? ' "Rurik says you can work. Good."' : ''}${S.race === 'rimeborn' ? ' Her eyes linger on your pointed ears, and the frost on your cheekbones, a moment too long.' : ''}</p>${S.flags.raid_done ? (S.flags.jorik_jailed ? `<p>"Flint is in the cells," she says. ${S.flags.war ? 'She does not say anything about the camp.' : '"And the Rimeborn are in their tents, where they belong."'} "Now find me that stone."</p>` : S.flags.war ? '<p>"The camp is gone," she says. "And we still have no stone."</p>' : S.flags.hedda_peace ? '<p>"No attack," she says. "But somebody took that stone, and I want to know who."</p>' : '<p>"Empty tents," she says. "They are gone, and we still have no stone."</p>') : '<p>"The Rimeborn stole the <b>Sparkstone</b>, the heart of the Beacon. They left a claw mark in the ice. In three nights, when the moon is full, we take their camp."</p>'}`,
       choices: [
+        handOver(),
         { t: 'Join the attack', show: S => !S.flags.watch_closed && !S.flags.hedda_ally && !S.flags.raid_done, txt: 'She hands you a grey Watch cloak. "Full moon. The gate. Don\'t be late."', fx: S => { S.flags.hedda_ally = true; S.rep.watch += 2; }, xp: 1, go: 'watch' },
-        { t: 'Ask to see the claw mark', once: 'w_proof', show: S => !S.flags.watch_closed, check: ['lore', 3], bonus: S => S.cls === 'ranger' || S.bg === 'hunter' ? 1 : 0,
+        { t: 'Ask to see the claw mark', once: 'w_proof', show: S => !S.flags.watch_closed && !S.flags.confession, check: ['lore', 3], bonus: S => S.cls === 'ranger' || S.bg === 'hunter' ? 1 : 0,
           ok: { txt: 'She shows you a plaster cast. The claw mark is too even, too clean. <b>Someone stamped it into the ice with iron.</b>', fx: S => { S.flags.fake_claw = true; }, xp: 2, go: 'watch' },
           fail: { txt: '"I have no time for scholars." Hedda is already back at her map.', fx: S => { S.rep.watch--; }, go: 'watch' } },
-        { t: 'Read the frost around the claw mark', once: 'w_rune', show: S => !S.flags.watch_closed && (S.cls === 'mage' || S.perks.includes('rune_sight')), check: ['arcana', 3],
+        { t: 'Read the frost around the claw mark', once: 'w_rune', show: S => !S.flags.watch_closed && !S.flags.confession && (S.cls === 'mage' || S.perks.includes('rune_sight')), check: ['arcana', 3],
           ok: { txt: 'No Rimeborn rune-song clings to the ice. Only iron, and the sour smell of spilled wine. <b>The claw mark is fake.</b>', fx: S => { S.flags.fake_claw = true; }, xp: 2, go: 'watch' },
           fail: { txt: 'The frost tells you nothing you can understand.', go: 'watch' } },
-        { t: 'Pose as an inspector of the Crown', once: 'w_lie', show: S => !S.flags.watch_closed, check: ['deceit', 4], bonus: S => (S.flags.rurik ? 1 : 0) + (S.bg === 'noble' ? 1 : 0),
+        { t: 'Pose as an inspector of the Crown', once: 'w_lie', show: S => !S.flags.watch_closed && !S.flags.confession, check: ['deceit', 4], bonus: S => (S.flags.rurik ? 1 : 0) + (S.bg === 'noble' ? 1 : 0),
           ok: { txt: 'Hedda sighs and slides the supply ledger across. Three nights ago, quartermaster <b>Jorik Flint</b> signed for "oil for the Beacon". The Beacon does not burn oil.', fx: S => { S.flags.suspect_jorik = true; }, xp: 3, go: 'watch' },
           fail: { txt: 'Hedda laughs once. "An inspector? Here? Out."', fx: S => { S.rep.watch -= 2; S.flags.watch_closed = true; }, go: 'square' } },
         { t: 'Back to the square', go: 'square' }
@@ -97,7 +114,7 @@ window.CHAPTERS = window.CHAPTERS || {};
         { t: 'Play knucklebones with a smuggler and bluff', once: 'k_bones', check: ['deceit', 3],
           ok: { txt: S => has(S, 'black_shell') ? 'You bluff him bare. <b>+15 crowns.</b>' : 'He cannot pay, so he gives you a <b>black shell</b>. "That gets you into the Quay."', fx: S => { if (has(S, 'black_shell')) S.gold += 15; else H.give(S, 'black_shell'); }, go: 'kettle' },
           fail: { txt: 'He sees straight through you. <b>−5 crowns.</b>', fx: S => { S.gold = Math.max(0, S.gold - 5); }, go: 'kettle' } },
-        { t: 'Rent a bed and rest (5 crowns)', repeat: true, cost: 1, need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', txt: 'You sleep deeply and dream of warm light. You are fully rested, and a <b>Blessing</b> card joins your deck.', fx: S => { S.gold -= 5; H.rest(S); H.addCard(S, 'blessing'); }, go: 'kettle' },
+        { t: 'Rent a bed and rest (5 crowns)', repeat: true, cost: 1, need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', txt: S => 'You sleep deeply and dream of warm light. You are fully rested' + (S.flags.slept_blessed ? ', and a <b>Blessing</b> card joins your deck.' : '.'), fx: S => { S.flags.slept_blessed = !H.blessings(S); S.gold -= 5; H.rest(S); if (S.flags.slept_blessed) H.addCard(S, 'blessing'); }, go: 'kettle' },
         { t: 'Buy a healing draught (8 crowns)', repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: 'Greta puts a small bottle of red herb-brew on the bar. "Don\'t drink it all at once. Actually, do."', fx: S => { S.gold -= 8; H.give(S, 'healing_draught'); }, go: 'kettle' },
         { t: 'Leave the inn', go: hub }
       ] },
@@ -153,12 +170,12 @@ window.CHAPTERS = window.CHAPTERS || {};
       redirect: S => S.flags.wolves_cleared ? (S.act === 1 ? 'shrine_a1' : 'shrine') : null,
       text: () => '<p>Between frozen pines hangs a silence that is too silent. Eyes gleam between the trunks: <b>frost wolves</b>, three of them, thin with hunger.</p>',
       choices: [
-        { t: 'Circle round them, downwind', check: ['stealth', 3], bonus: S => S.perks.includes('tracker') ? 1 : 0, ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'You keep the wind in your face. They never catch your scent.', go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'A branch snaps. They charge!', fight: 'wolves' } },
-        { t: 'Calm them with a warming rune', need: S => S.skills.arcana >= 1, needTxt: 'Needs Arcana 1', check: ['arcana', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'A glow of warmth. The wolves lie down and let you pass.', xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'The rune sputters. That only makes them angrier.', fight: 'wolves' } },
-        { t: 'Soothe them like a hunter would', need: S => S.skills.survival >= 2, needTxt: 'Needs Survival 2', check: ['survival', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'You toss them dried fish and keep your eyes low. They take the gift and melt into the trees.', xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'They want more than fish.', fight: 'wolves' } },
-        { t: 'Drive them off with a burning branch', check: ['intimidation', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'They flinch back and vanish among the trees.', go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'They are too hungry to be afraid.', fight: 'wolves' } },
+        { t: 'Circle round them, downwind', check: ['stealth', 3], bonus: S => S.perks.includes('tracker') ? 1 : 0, ok: { txt: 'You keep the wind in your face. They never catch your scent. <i>The wolves are still out there.</i>', go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'A branch snaps. They charge!', fight: 'wolves' } },
+        { t: 'Calm them with a warming rune', stay: true, need: S => S.skills.arcana >= 1, needTxt: 'Needs Arcana 1', check: ['arcana', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'A glow of warmth. The wolves lie down and let you pass.', xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'The rune sputters. That only makes them angrier.', fight: 'wolves' } },
+        { t: 'Soothe them like a hunter would', stay: true, need: S => S.skills.survival >= 2, needTxt: 'Needs Survival 2', check: ['survival', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'You toss them dried fish and keep your eyes low. They take the gift and melt into the trees.', xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'They want more than fish.', fight: 'wolves' } },
+        { t: 'Drive them off with a burning branch', stay: true, check: ['intimidation', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'They flinch back and vanish among the trees.', go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'They are too hungry to be afraid.', fight: 'wolves' } },
         { t: 'Slip into the stream and swim beneath the ice', show: S => S.race === 'frogfolk', txt: 'The water is cold enough to stop a heart. Not yours. You surface beyond the wolves, grinning.', xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' },
-        { t: 'Draw your weapon', fight: 'wolves' }
+        { t: 'Draw your weapon', stay: true, fight: 'wolves' }
       ] },
 
     shrine: { art: 'scene_ice_shrine', title: 'The Ice Shrine',
@@ -192,7 +209,8 @@ window.CHAPTERS = window.CHAPTERS || {};
       text: S => `<p>At first light the Watch marches across the snow. Hedda raises her sword towards the camp in the distance.</p>${S.flags.rime_ally ? '<p class="warn">You know these people. They are innocent.</p>' : ''}`,
       choices: [
         { t: 'Charge with the Watch', show: f('hedda_ally'), fight: 'raid' },
-        { t: 'Halt the attack and show your proof', need: S => S.flags.fake_claw || S.flags.witness || S.flags.confession || S.flags.mira_told, needTxt: 'Needs proof the Rimeborn are innocent', check: ['persuasion', 3], bonus: S => (S.flags.confession ? 2 : 0) + (S.flags.fake_claw ? 1 : 0) + (S.perks.includes('old_blood') ? 1 : 0),
+        { t: 'Push Jorik forward and make him say it again', show: jorikFree, txt: 'You dragged Jorik all the way through the snow for this. He says it in front of everyone: the stone, the sack, the ship south. The Watch stands very still. Hedda lowers her sword. "Take him back to the tower," she says. "And the rest of you, go home." <b>The attack is called off.</b>', fx: jail, xp: 3, go: 'square' },
+        { t: 'Halt the attack and show your proof', show: S => !S.flags.confession, need: S => S.flags.fake_claw || S.flags.witness || S.flags.mira_told, needTxt: 'Needs proof the Rimeborn are innocent', check: ['persuasion', 3], bonus: S => (S.flags.fake_claw ? 1 : 0) + (S.perks.includes('old_blood') ? 1 : 0),
           ok: { txt: 'Hedda reads, swears, and lowers her sword. "Back to the tower. All of you." The attack is called off.', fx: S => { S.flags.raid_done = true; S.flags.hedda_peace = true; S.rep.watch++; S.rep.rimeborn += 2; }, xp: 3, go: 'square' },
           fail: { txt: '"Later!" Hedda shoves you aside. There is no turning back now.', fight: 'raid' } },
         { t: 'Lie that the camp is already empty', check: ['deceit', 4],
@@ -221,11 +239,11 @@ window.CHAPTERS = window.CHAPTERS || {};
           fail: { txt: 'He narrows his eyes and reaches for his belt.', fight: 'jorik' } },
         { t: 'Leave', go: 'square' }
       ] },
-    jorik_after: { art: 'scene_quartermaster', title: 'Jorik on the Floor', text: S => `<p>Jorik lies gasping among the barrels. "All right! All right! I did it! For a ship south!" ${has(S, 'sparkstone') ? '' : '"Mira has the stone!"'}</p>`, choices: [{ t: 'Back to the square', go: 'square' }] },
+    jorik_after: { art: 'scene_quartermaster', title: 'Jorik on the Floor', text: S => `<p>Jorik lies gasping among the barrels. "All right! All right! I did it! For a ship south!" ${has(S, 'sparkstone') ? '' : '"Mira has the stone!"'}</p>`, choices: [handOver(), { t: 'Lock him in and go back to the square', go: 'square' }] },
 
     ko: { art: 'scene_frozen_kettle', title: 'Awake in the Kettle',
-      enter: S => { if (S.act === 2) S.nights++; S.day++; S.hp = Math.ceil(H.maxhp(S) / 2); S.gold = Math.max(0, S.gold - 10); H.addCard(S, 'curse'); H.addCondition(S, 'wounded'); },
-      text: () => '<p>You wake by the hearth of the Frozen Kettle. Greta found you face-down in the snow. "You\'re welcome. That\'ll be ten crowns." You have lost a night, you are <b>Wounded</b>, and a <b>Curse</b> card joins your deck.</p>',
+      enter: S => { if (S.act === 2) S.nights++; S.day++; H.knockedOut(S); H.addCard(S, 'curse'); },
+      text: () => '<p>You wake by the hearth of the Frozen Kettle. Greta found you face-down in the snow. "You\'re welcome. That\'ll be ten crowns." You have lost a night and you have <b>1 health</b> left. A <b>Brush with Death</b> stays with you for 3 days (−4 maximum health, −1 on every check; nothing cures it), and a <b>Curse</b> card joins your deck.</p>',
       choices: [{ t: 'Continue', go: hub }] },
 
     silence_comes: { art: 'scene_pale_silence', title: 'The Mist Comes',
@@ -250,7 +268,7 @@ window.CHAPTERS = window.CHAPTERS || {};
       redirect: S => S.flags.war ? 'end_bitter' : (S.flags.confession && (S.flags.rime_ally || S.flags.hedda_peace || S.flags.camp_spared || S.flags.fled)) ? 'end_light' : 'end_half', text: () => '', choices: [] },
 
     end_light: { art: 'ending_true_light', title: 'The True Light', enter: S => { S.flags.outcome = 'The True Light'; }, choices: [{ t: 'Continue', fx: S => { S.act = 3; S.day++; S.pendingCity = true; }, go: 'aftermath' }],
-      text: S => `<p>The Beacon flares and a golden pillar climbs into the sky. The Pale Silence draws back across the Frostsea, like a tide that has changed its mind.</p><p>Jorik Flint is put in irons on the first ship south. He gets his voyage after all. A week later, Hedda Holm shares bread with Elder Siv at a single fire.</p><p>Ysmund knows who saved it. <b>${H.esc(S.name)}</b> is no longer a stranger here.</p>` },
+      text: S => `<p>The Beacon flares and a golden pillar climbs into the sky. The Pale Silence draws back across the Frostsea, like a tide that has changed its mind.</p><p>${S.flags.jorik_jailed ? '' : 'By the light of the Beacon, you bring Jorik to Hedda at last. '}Jorik Flint is put in irons on the first ship south. He gets his voyage after all. A week later, Hedda Holm shares bread with Elder Siv at a single fire.</p><p>Ysmund knows who saved it. <b>${H.esc(S.name)}</b> is no longer a stranger here.</p>` },
     end_half: { art: 'ending_true_light', title: 'Light Without Answers', enter: S => { S.flags.outcome = 'Light Without Answers'; }, choices: [{ t: 'Continue', fx: S => { S.act = 3; S.day++; S.pendingCity = true; }, go: 'aftermath' }],
       text: S => `<p>The Beacon burns again and the Silence retreats. Ysmund cheers.</p><p>But who truly stole the stone remains a question that drifts through the harbour. ${S.flags.confession ? 'You know, but the truth has not reached everyone.' : 'Somewhere in Ysmund, someone pours a relieved glass of wine.'} ${S.flags.rime_ally ? 'The Rimeborn nod to you when you pass.' : 'The Rimeborn stay far away, and wary.'}</p>` },
     end_bitter: { art: 'ending_bitter_flame', title: 'A Bitter Flame', enter: S => { S.flags.outcome = 'A Bitter Flame'; }, choices: [{ t: 'Continue', fx: S => { S.act = 3; S.day++; S.pendingCity = true; }, go: 'aftermath' }],
@@ -263,7 +281,8 @@ window.CHAPTERS = window.CHAPTERS || {};
 
   window.CHAPTERS[1] = { id: 1, title: 'The Dark Beacon', place: 'Ysmund', start: 'intro', maxNights: MAXN, hub,
     echoes: [
-      { when: S => S.flags.confession, text: 'You made Jorik Flint confess.' },
+      { when: S => S.flags.jorik_jailed, text: 'You handed Jorik Flint over to the Watch.' },
+      { when: S => S.flags.confession && !S.flags.jorik_jailed, text: 'You made Jorik Flint confess.' },
       { when: S => S.flags.rime_ally, text: 'You stood with the Rimeborn when others would not.' },
       { when: S => S.flags.war, text: 'You marched with the Watch, and the camp burned.' },
       { when: S => S.flags.rurik_friend, text: "You brought Rurik his brother's compass." },

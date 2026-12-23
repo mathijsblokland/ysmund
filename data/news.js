@@ -1,6 +1,48 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'classes-1', date: '2026-12-23', title: 'Every class can fight',
+    items: [
+      'Rogues, Mages and Alchemists now have a basic attack with their own skill, every turn: Cut from the shadows (Stealth), Arcane bolt (Arcana) and Throw a stinging vial (Craft).',
+      'A Rogue starts with Stealth 2 and Persuasion 1.',
+      'Better weapons and armour no longer make your enemies stronger. Enemies still grow with your level and with the place.',
+      'Fights are harder: enemies hit you half the time, and grow faster with level. Bosses can beat you.',
+      'If you fall, you wake in the inn with 1 health and a Brush with Death for 3 days: −4 maximum health and −1 on every check. Nothing cures it but time.',
+      'After chapter 1 the journal points straight to Greyhold: the way to Brann is green until you start chapter 2. No need to see the whole coast first.',
+      'Reputation shows only the factions you have met, also at the end of a chapter.'
+    ] },
+  { v: 'fixes-1', date: '2026-12-23', title: 'Loose ends',
+    items: [
+      'Each boss fight now has its own way past the boss. No more climbing to a bowl on Skerry Point.',
+      'Initiative works as in Gloomhaven: the lowest number goes first. The turn order sits on one line at the top of the fight.',
+      'You can still tap the last enemy standing as your target. The fight log is a little shorter, so everything fits on the screen.',
+      'If you gave Hedda the wreckers\' ledger, chapter 3 remembers: her old post on Skerry Point, and a new lead that ties the ledger to House Corvane.'
+    ] },
+  { v: 'turns-1', date: '2026-12-23', title: 'Your turn, their turn',
+    items: [
+      'Fights go turn by turn. Everybody rolls for initiative, and every enemy gets its own turn each round, whether you hit or miss.',
+      'Tap an enemy to choose who you attack.',
+      'After a fight you stay on the page: look at the fallen, read the battle log, then go on.',
+      'Tasks in Ysmund no longer get stuck: wolves you only slipped past are still there, and Hedda, Mira and Ilvi can be found in every part of Chapter 1.',
+      'The way to the next chapter is always on top, in its own colour.',
+      'Your Pack shows all 24 places. Sleeping gives a Blessing only when you have none left, and a deck holds 3 at most.'
+    ] },
+  { v: 'polish-2', date: '2026-12-23', title: 'Know what to do next',
+    items: [
+      'A new task puts a number on the Quests tab. The journal opens at that task, so you see at once what to do.',
+      'Your blows show on the enemy again: a red edge and the damage, the last blow included. A miss shows too.',
+      'Pictures load once and then stay, also when you go to another tab or draw a card and come back.',
+      'Pictures start below the top bar, so you see faces again.',
+      'Chapter 1: once Jorik has confessed, you can hand him over to Commander Hedda. In time, that stops the attack on the Rimeborn camp.'
+    ] },
+  { v: 'chapter3-1', date: '2026-12-22', title: "Chapter 3: The Crown's Bargain",
+    items: [
+      'A new chapter in Saltmere. Once Greyhold is quiet again, ask at the Salt Exchange what the merchant houses want with the Watch\'s crystals.',
+      'Follow four leads in the harbour towns, then row out to Skerry Point by night. Four endings, and each one changes the market.',
+      'New recipes from the coast: Spiced Chowder, Signal Flares, an Oilskin Coat and a Clear Lens of sea glass.',
+      'New road and town events, and a new coast road between Ysmund and Saltmere.',
+      'The market now tells you how things stand: news from the world moves prices.'
+    ] },
   { v: 'polish-1', date: '2026-12-22', title: 'Small things, done right',
     items: [
       'Road and city events in the Rimewild now come as event cards, like in Chapter 1.',

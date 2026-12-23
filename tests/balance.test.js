@@ -18,7 +18,7 @@ test('the Pale Silence is a real boss: allies weaken her, but never most of her;
   const b = g.S.fight.enemies[0];
   assert.ok(b.max >= 30); assert.ok(b.hp >= b.max * 0.6, `allies did ${b.max - b.hp} of ${b.max}`);
   b.hp = 16; g.w.H.hitEnemy(0, 2);
-  assert.equal(b.hp, 14 + 5, 'she heals 5 at half health'); assert.equal(b.dmg, 5, 'and hits harder');
+  assert.equal(b.hp, 14 + 5, 'she heals 5 at half health'); assert.equal(b.dmg, 4, 'and hits harder');
   g.w.H.hitEnemy(0, 2); assert.equal(b.hp, 17, 'only once');
   assert.match(g.S.fight.log.map(l => l.t).join(' '), /draws the cold/);
 });
@@ -33,7 +33,7 @@ test('enemies grow with the place and with you', () => {
   g.S.fight = null; g.S.place = 'ysmund'; g.S.level = 6; g.w.H.startFight('night_hollow');
   assert.equal(g.S.fight.lv, 6, 'a strong hero meets strong enemies, even at home');
   g.S.fight = null; g.S.level = 1; g.w.RULES.items.test_blade = { kind: 'gear', slot: 'main', weaponDmg: 6 }; g.S.gear.main = 'test_blade';
-  g.w.H.startFight('night_hollow'); assert.equal(g.S.fight.lv, 1 + Math.floor((6 + ((g.w.RULES.items[g.S.gear.body] || {}).armour || 0) - 2) / 2), 'what your gear adds beyond the start counts half');
+  g.w.H.startFight('night_hollow'); assert.equal(g.S.fight.lv, 1, 'better gear makes you stronger, not your enemies');
 });
 
 test('frostbite gets worse every day: −1, −2, −4, −6; health never below 1; rest cures it', () => {
@@ -82,8 +82,8 @@ test('two of a kind are not twins: variants change name and strength, never twic
 
 test('a hit you take shows: the enemy lunges, the screen flashes red, the damage pops up, the buttons wait', () => {
   const g = inWorld(); g.w.RULES.variantChance = 0;
-  g.S.place = 'ysmund'; g.S.level = 1; g.S.hp = 20; g.w.H.startFight('road_wolves_w'); g.settle();
-  assert.equal(g.q('.hitflash'), null, 'nothing yet');
+  g.S.place = 'ysmund'; g.S.level = 1; g.S.hp = 20; g.w.RULES.combat.defence = 99; g.w.H.startFight('road_wolves_w'); g.settle();
+  assert.equal(g.q('.hitflash'), null, 'nothing yet'); g.w.RULES.combat.defence = 0;      // from now on they always hit
   g.nextCards('-2', '-2');
   g.q('[data-f="0"]').click(); g.settle();
   assert.ok(g.q('.hitflash'), 'a red flash');
@@ -101,7 +101,7 @@ test('the phone vibrates when you are hit, harder for a harder hit, and not with
   const g = inWorld(); g.w.RULES.variantChance = 0;
   const calls = []; g.w.navigator.vibrate = p => { calls.push(p); return true; };
   let reduce = false; g.w.matchMedia = () => ({ matches: reduce });
-  g.S.place = 'ysmund'; g.S.hp = 20; g.w.H.startFight('road_wolves_w'); g.settle();
+  g.S.place = 'ysmund'; g.S.hp = 20; g.w.RULES.combat.defence = 99; g.w.H.startFight('road_wolves_w'); g.settle(); g.w.RULES.combat.defence = 0;
   g.nextCards('-2', '-2'); g.q('[data-f="0"]').click(); g.settle();
   assert.equal(calls.length, 1, 'one buzz for the hit');
   reduce = true; g.nextCards('-2', '-2'); g.q('[data-f="0"]').click(); g.settle();
@@ -121,4 +121,11 @@ test('frostbite warns you when the next day would kill you, and you cannot set o
   assert.match(g.q('.deathnote').textContent, /cost you 6 health on the way, and you have 1/);
   delete g.S.conditions.frostbitten; g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click();
   assert.ok(!g.q('#mapgo').disabled, 'cured: the road is open');
+});
+
+test('every class has a basic attack it can use every turn with its own skill', () => {
+  for (const [cls, label] of [['fighter', /Strike with your weapon/], ['ranger', /Strike with your weapon/], ['rogue', /Cut from the shadows/], ['mage', /Arcane bolt/], ['alchemist', /stinging vial/]]) {
+    const g = game().start({ cls }); g.w.H.startFight('road_wolves'); g.settle();
+    const first = g.all('#app [data-f]')[0]; assert.match(first.textContent, label, cls);
+  }
 });

@@ -28,12 +28,13 @@ window.RULES = {
     noble:    { skills: { persuasion: 1, intimidation: 1 }, gold: 40, items: { signet_ring: 1 }, perk: 'old_blood' }
   },
 
+  // strike: the skill of your class's own basic attack, when it is better than Arms (see actions.attack_<class>).
   classes: {
-    fighter:   { skills: { arms: 3, intimidation: 1 }, hp: 16, gear: { main: 'sword', body: 'chain_mail' }, items: { healing_draught: 1 }, branches: ['blade', 'shield', 'warlord'], colour: '#8a3b34' },
-    mage:      { skills: { arcana: 3, lore: 1 }, hp: 11, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
-    rogue:     { skills: { deceit: 2, persuasion: 2, stealth: 1 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
+    fighter:   { skills: { arms: 3, intimidation: 1 }, hp: 14, gear: { main: 'sword', body: 'chain_mail' }, items: { healing_draught: 1 }, branches: ['blade', 'shield', 'warlord'], colour: '#8a3b34' },
+    mage:      { strike: 'arcana', skills: { arcana: 3, lore: 1 }, hp: 11, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
+    rogue:     { strike: 'stealth', skills: { deceit: 2, persuasion: 1, stealth: 2 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
     ranger:    { skills: { survival: 3, arms: 1, stealth: 1 }, hp: 13, gear: { main: 'bow', body: 'leather_armour' }, items: { healing_draught: 1 }, branches: ['archery', 'beastbond', 'wayfinding'], colour: '#4f6b3a' },
-    alchemist: { skills: { craft: 3, lore: 1, arcana: 1 }, hp: 11, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
+    alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 11, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
   },
 
   branches: {
@@ -148,9 +149,13 @@ window.RULES = {
   },
 
   // Combat actions. skill: check skill. dmg: base damage (+ up to 2 for a strong success). aoe: hits all.
-  // stun: enemy loses its next hit. safe: no counter-hit on a miss. uses: per fight. hpCost: costs hp.
+  // stun: enemy loses its next turn. safe: from a distance, so enemies hit you less often that round. uses: per fight. hpCost: costs hp.
   actions: {
     attack: { skill: 'arms', dmg: 3, weapon: true },
+    // The basic attack of a class that does not fight with Arms. Always there, as often as you like.
+    attack_rogue: { skill: 'stealth', dmg: 4, weapon: true, safe: true },   // a quick cut from the dark: hits harder, and harder to hit back
+    attack_mage: { skill: 'arcana', dmg: 3 },                       // a bolt of raw arcane force
+    attack_alchemist: { skill: 'craft', dmg: 3, aoe: false },       // a stinging vial
     whirlwind: { skill: 'arms', dmg: 3, aoe: true, weapon: true, uses: 1 },
     brace: { skill: 'arms', guard: true, dc: -1 },
     rally: { skill: 'intimidation', inspire: true, dc: -1 },
@@ -192,6 +197,11 @@ window.RULES = {
     silver_blade: { kind: 'gear', slot: 'main', weaponDmg: 2, silenceDmg: 2 },
     fur_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { survival: 1 } },
     tide_amulet: { kind: 'gear', slot: 'neck', skills: { persuasion: 1, lore: 1 } },
+    // chapter 3: recipes of the coast
+    spiced_chowder: { kind: 'use', food: true, heal: 5, cures: 'exhausted', cond: 'well_fed', days: 2 },
+    signal_flare: { kind: 'use', dmg: 1, stun: true, aoe: true },
+    oilskin_coat: { kind: 'gear', slot: 'body', armour: 0, skills: { survival: 1, stealth: 1 } },
+    clear_lens: { kind: 'gear', slot: 'neck', skills: { lore: 1, arcana: 1 } },
     sword: { kind: 'gear', slot: 'main', weaponDmg: 1 },
     axe: { kind: 'gear', slot: 'main', weaponDmg: 2 },
     spear: { kind: 'gear', slot: 'main', weaponDmg: 1 },
@@ -213,9 +223,18 @@ window.RULES = {
   },
 
   // How strong enemies are (see threat() in the engine). A fight's level is the place's level or your own
-  // strength, whichever is higher. Per level above 1: +hp%, and +1 damage / difficulty every few levels.
-  scale: { hp: 0.15, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, startGear: 2, chapter2: 4,
+  // level, whichever is higher (your gear does not count). Per level above 1: +hp%, and +1 damage / difficulty every few levels.
+  scale: { hp: 0.22, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
     places: { ysmund: 1, camp: 2, saltmere: 2, greyhold: 3, ruin: 3 } },
+
+  // Turns. Initiative: a die of this size, minus your best skill of `you`, or minus `quick` for the kind of enemy.
+  // The lowest number goes first (as in Gloomhaven), never below 1.
+  // An enemy on its turn rolls the same die and hits when it rolls above your `defence` (5 on a die of 10 = half
+  // the time); `safe` is added to it after a shot from a distance or a cut from the dark.
+  combat: { die: 10, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2 },
+
+  packSize: 24,         // World Bible: a Pack holds 24
+  maxBlessings: 3,      // a deck never holds more; a good night's sleep only gives one when you have none left
 
   enemies: {
     frost_wolf:  { type: 'beast', hp: 4, dmg: 2, dc: 3 },
@@ -226,17 +245,20 @@ window.RULES = {
     road_reaver: { type: 'human', hp: 7, dmg: 2, dc: 3 },
     drowned_thug:{ type: 'human', hp: 6, dmg: 2, dc: 3 },
     hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
-    pale_silence:{ type: 'silence', hp: 30, dmg: 4, dc: 3, boss: true, hit: 'frostbitten', phase: { at: 0.5, heal: 5, dmg: 1 } },
+    pale_silence:{ type: 'silence', hp: 30, dmg: 3, dc: 3, boss: true, hit: 'frostbitten', phase: { at: 0.5, heal: 5, dmg: 1 } },
     ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
     deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' },
-    hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' }
+    hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' },
+    // chapter 3: House Corvane's men on Skerry Point, and the keeper of the black lamp
+    lampwarden:  { type: 'human', hp: 6, dmg: 2, dc: 3 },
+    lamplighter: { type: 'human', hp: 20, dmg: 3, dc: 3, boss: true, phase: { at: 0.5, heal: 4, dmg: 1 } }
   },
 
   // Variants: enemies of the same kind are not all alike. Each ordinary enemy has a chance to be a variant
   // of its type (never a boss or a named enemy); two of the same kind in one fight are never the same variant.
   // hp: part of its health added or taken (0.3 = +30%), dmg and dc: added. Bosses and named enemies: unique.
   variantChance: 0.5,
-  unique: ['jorik', 'pale_silence'],
+  unique: ['jorik', 'pale_silence', 'lamplighter'],
   variants: {
     beast:   { young: { hp: -0.3, dmg: -1 }, scarred: { hp: 0.3 }, savage: { dmg: 1 }, alpha: { hp: 0.2, dmg: 1, dc: 1, rare: true } },
     human:   { green: { hp: -0.3, dc: -1 }, veteran: { hp: 0.3, dc: 1 }, brutal: { dmg: 1 } },
@@ -253,8 +275,14 @@ window.RULES = {
     exhausted: { all: -1 },
     inspired: { next: 1 },
     well_fed: { maxhp: 3 },
-    warm: { immune: ['frostbitten'] }
+    warm: { immune: ['frostbitten'] },
+    // After you fall: nothing cures it, not rest, not a remedy. It passes after `death.days` days.
+    near_death: { maxhp: -4, all: -1, lasting: true }
   },
+  // When you fall (health 0): you wake up in an inn with 1 health, a little poorer, with a Brush with Death.
+  death: { days: 3, gold: 10 },
 
-  factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants']
+  factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants'],
+  // Where you meet a faction, if you have not dealt with it before (Reputation shows only factions you met).
+  factionHome: { quay: 'ysmund', rimeborn: 'camp', guild: 'greyhold', merchants: 'saltmere' }
 };

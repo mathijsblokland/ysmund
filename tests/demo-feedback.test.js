@@ -72,7 +72,14 @@ test('quest journal: active and done quests in one list, active first; reputatio
   const t = g.q('.main').textContent;
   assert.ok(t.indexOf('Wolves on the Road') < t.indexOf("Lies's Debt"), 'done quests come after active ones');
   assert.match(t, /Done · 1/);
-  g.q('[data-qtab=rep]').click(); assert.match(g.q('.main').textContent, /The Ysmund Watch[\s\S]*The Sunken Quay[\s\S]*The Rimeborn Clans/);
+  g.q('[data-qtab=rep]').click();
+  const rep = g.q('.main').textContent;
+  assert.match(rep, /The Ysmund Watch/, 'the Watch you meet on your first night');
+  assert.ok(!/The Greyhold Guild|The Saltmere Merchants|The Rimeborn Clans/.test(rep), 'factions you have not met stay hidden');
+  g.S.rep.rimeborn = 1; g.q('[data-qtab=quests]').click(); g.q('[data-qtab=rep]').click();
+  assert.match(g.q('.main').textContent, /The Rimeborn Clans/, 'shown once your standing changes');
+  g.S.rep.rimeborn = 0; g.q('[data-qtab=quests]').click(); g.q('[data-qtab=rep]').click();
+  assert.match(g.q('.main').textContent, /The Rimeborn Clans/, 'and it stays once met');
   g.q('[data-qtab=quests]').click(); g.q('[data-qopen=main]').click();
   assert.match(g.q('.qcard.open').textContent, /Clues · 1/, 'the clue about Rurik sits with the main quest');
 });
@@ -153,11 +160,11 @@ test('scene: the picture shrinks when you scroll the story text, and comes back'
   const sc = g.q('#scroll'), art = g.q('#sceneart'), box = g.q('#scenebox');
   Object.defineProperty(sc, 'scrollTop', { configurable: true, writable: true, value: 120 });
   sc.dispatchEvent(new g.w.Event('scroll'));
-  assert.equal(art.style.height, '174px');
+  assert.equal(art.style.height, '208px');
   assert.equal(box.style.top, '6px', 'the box itself never changes size or place');
   assert.equal(box.style.transform, `translateY(${254 - 120}px)`);
   sc.scrollTop = 0; sc.dispatchEvent(new g.w.Event('scroll'));
-  assert.equal(art.style.height, '294px'); assert.equal(box.style.transform, 'translateY(254px)');
+  assert.equal(art.style.height, '328px'); assert.equal(box.style.transform, 'translateY(254px)');
 });
 
 test('top bar: no fixed 50px gap above it, only the device safe area plus a small margin', () => {

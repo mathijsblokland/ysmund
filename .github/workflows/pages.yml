@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read   # to look up the uploaded artifact
   contents: read
   pages: write
   id-token: write
@@ -60,5 +61,23 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # GitHub sometimes needs a moment before a fresh upload can be found; deploy-pages
+      # looks only once and then fails with "No artifacts named github-pages". So wait first.
+      - name: Wait until the upload can be found
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for try in $(seq 1 24); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq '.artifacts | length') || count=0
+            if [ "$count" -ge 1 ] 2>/dev/null; then
+              echo "Found on try $try."
+              sleep 5
+              exit 0
+            fi
+            echo "Not there yet (try $try), waiting 5 seconds."
+            sleep 5
+          done
+          echo "::error::The github-pages upload could still not be found after 2 minutes."
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v4

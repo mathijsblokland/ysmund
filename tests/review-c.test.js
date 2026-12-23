@@ -176,7 +176,7 @@ test('a battle report after a won fight, then the story goes on', () => {
   const through = () => { for (let k = 0; k < 6; k++) { const b = g.q('#flipcard:not(.done)') && !g.q('#ckgo') ? g.q('#flipcard') : g.q('#ckgo') || g.q('#cont'); if (!b) break; b.click(); } };
   for (let i = 0; i < 10 && g.S.fight; i++) { g.nextCards('+2'); const a = g.q('#app [data-f]'); if (!a) break; a.click(); through(); }
   const t = g.q('#app').textContent.replace(/\s+/g, ' ');
-  assert.match(t, /Battle report/); assert.match(t, /Victory/); assert.match(t, /\+3\s*XP/); assert.match(t, /Defeated/);
+  assert.match(t, /Battle report/); assert.match(t, /Victory/); assert.match(t, /\+3\s*XP/); assert.match(t, /Down/, 'the fallen are still on the page');
   assert.ok(g.S.report);
   const r = g.reload(); assert.equal(r.S.report, null, 'the report was clicked through on reload (settle)');
   g.q('#repgo').click(); g.settle(); assert.equal(g.S.report, null);

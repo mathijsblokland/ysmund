@@ -11,7 +11,7 @@ window.LANG.en = {
     friendsOnly: 'They only sell these to friends', wantedHere: 'Wanted here', inTheNews: 'In the news',
     less: 'One less', more: 'One more', totalN: 'Total · {n} crates', totalOne: 'Total · 1 crate', buyFor: 'Buy for {n} crowns', sellFor: 'Sell for {n} crowns',
     pickToBuy: 'Choose what to buy', pickToSell: 'Choose what to sell', boughtDeal: 'Bought {g} for {n} crowns.', soldDeal: 'Sold {g} for {n} crowns.',
-    cartEmpty: 'Your cart is empty. They pay well here for {g}.', marketNews: 'Market news', leaveMarket: 'Leave the market',
+    cartEmpty: 'Your cart is empty. They pay well here for {g}.', marketStanding: 'How things stand', marketNews: 'Market news', leaveMarket: 'Leave the market',
     actTravel: 'Travel', actChapter: 'A new chapter', actTrade: 'Trade',
     drop: 'Throw away', dropSure: 'Throw away for good?', needKeep: 'A story item. Keep it, it will matter later.', needQuest: 'Someone here still needs this.', needNone: 'Nothing here needs this any more.',
     againOnDay: 'Again on day {n}', tryNofM: 'Try {n} of {m}',
@@ -27,9 +27,9 @@ window.LANG.en = {
     roleHelp_cook: 'Cooks for you with their own skill when it is better than yours. Good food keeps the crew happy.',
     mood_content: 'Content', mood_restless: 'Restless', mood_unhappy: 'Unhappy', moodW: 'Mood', wageW: 'Wage', perDay: 'crowns a day',
     paidAbout: 'You paid about {n} crowns a crate.', bestSeen: 'Best price you saw: {n} crowns at {p} (day {d}).', cargoOrders: 'Delivery jobs on board: {n}. See Orders at the market.', cargoEmpty: 'Your cart is empty. Buy goods at a market, or pack a crate yourself when you know how.',
-    newW: 'New', nameBad: 'That name is not allowed here. Choose another one.', actShop: 'Buy and sell', shopBuy: 'Buy', shopSell: 'Sell', yourCrowns: '{n} crowns', buyNFor: 'Buy {q} for {n} crowns', sellNFor: 'Sell {q} for {n} crowns', boughtN: 'Bought {q} × {i} for {n} crowns.', soldN: 'Sold {q} × {i} for {n} crowns.', needsN: 'Needs {n} crowns', packFull: 'Your Pack is full', youHaveN: 'You have {n}.', shopNothing: 'Nothing in your Pack is wanted here. Made things sell best: food, draughts, charms.', shopWanted: 'Wanted here: half again as much.', innNoBuy: 'Nobody at this counter buys this.', soldTo: 'Sold {i} for {n} crowns.',
+    newW: 'New', missPop: 'Miss', blessFull: '<i>Your deck already holds {n} Blessings. It cannot hold more.</i>', initLine: 'Initiative: you {n}, {l}.', turnOrder: 'Turn order', youW: 'You', target: 'Target', aimAt: 'Attack {e}', missesYou: '{e} misses you.', losesTurn: '{e} loses its turn.', shakesOff: '{e} is on its guard and shakes it off.', nameBad: 'That name is not allowed here. Choose another one.', actShop: 'Buy and sell', shopBuy: 'Buy', shopSell: 'Sell', yourCrowns: '{n} crowns', buyNFor: 'Buy {q} for {n} crowns', sellNFor: 'Sell {q} for {n} crowns', boughtN: 'Bought {q} × {i} for {n} crowns.', soldN: 'Sold {q} × {i} for {n} crowns.', needsN: 'Needs {n} crowns', packFull: 'Your Pack is full', youHaveN: 'You have {n}.', shopNothing: 'Nothing in your Pack is wanted here. Made things sell best: food, draughts, charms.', shopWanted: 'Wanted here: half again as much.', innNoBuy: 'Nobody at this counter buys this.', soldTo: 'Sold {i} for {n} crowns.',
     innBuyer_ysmund: 'Greta at the Frozen Kettle', innBuyer_greyhold: 'The cook of the Lamp and Pick', innBuyer_saltmere: 'The landlady of the Striped Sail', innBuyer_camp: 'The hunters at the fire', tabAchieve: 'Achievements', achDone: 'Gold: all done', noChapters: 'Finish a chapter to keep its end page here.', backToJournal: 'Back to the journal', lvW: 'Level',
-    achGroup_battle: 'Battle', achGroup_road: 'The road', achGroup_trade: 'Trade', achGroup_craft: 'Crafts', achGroup_crew: 'Crew', achGroup_story: 'The story', craftLevelN: '{c} level {n}', lvShort: 'level {n}', craftNext: '{n} more to the next level', craftMax: 'Master', craftLevelUp: '{c} level {n}!', skilledExtra: 'Your skill shows: one extra.', needsCraftLevel: 'Needs {c} level {n}. You are level {l}: make other things to get better.', edgeWeapon: '{w}: +{n} damage', edgeDmg: '{s}: +{n} damage', condWorse_frostbitten: 'The frostbite is spreading (day {d}): −{n} health.', condWorse_poisoned: 'The poison is still in your blood (day {d}): −{n} health.', condCure: 'It gets worse every day. Rest at an inn, or take a remedy.', phase_pale_silence: 'The Silence draws the cold of the whole sea into itself. It is stronger now.', foesLevel: 'These enemies are level {n}: tougher, as tough as you are, or as this place is.', newsSince: 'Since you last played', newsTitle: 'What is new', newsGo: 'To your journals',
+    achGroup_battle: 'Battle', achGroup_road: 'The road', achGroup_trade: 'Trade', achGroup_craft: 'Crafts', achGroup_crew: 'Crew', achGroup_story: 'The story', craftLevelN: '{c} level {n}', lvShort: 'level {n}', craftNext: '{n} more to the next level', craftMax: 'Master', craftLevelUp: '{c} level {n}!', skilledExtra: 'Your skill shows: one extra.', needsCraftLevel: 'Needs {c} level {n}. You are level {l}: make other things to get better.', edgeWeapon: '{w}: +{n} damage', edgeDmg: '{s}: +{n} damage', condWorse_frostbitten: 'The frostbite is spreading (day {d}): −{n} health.', condWorse_poisoned: 'The poison is still in your blood (day {d}): −{n} health.', condCure: 'It gets worse every day. Rest at an inn, or take a remedy.', phase_pale_silence: 'The Silence draws the cold of the whole sea into itself. It is stronger now.', phase_lamplighter: 'The Lamplighter feeds a handful of crystal into the black lamp. The blue light floods into him. He is stronger now.', foesLevel: 'These enemies are level {n}: tougher, as tough as you are, or as this place is.', newsSince: 'Since you last played', newsTitle: 'What is new', newsGo: 'To your journals',
     reportW: 'Battle report', reportBoss: 'The battle of the chapter', victory: 'Victory', xpW: 'XP', roundsW: 'Rounds', healthW: 'Health', defeatedW: 'Defeated', edgesW: 'What gave you the edge', foughtW: 'Fought at your side',
     reportTown: 'Walk into {p}', reportRoad: 'The journey goes on', reportOn: 'Go on',
     noCrew: 'Nobody travels with you yet. Look for people to hire at the inns, or ask the friends you made along the way.',
@@ -151,7 +151,7 @@ window.LANG.en = {
     merchant: ['Merchant', 'Make {n} deals at the markets.'], profiteer: ['Profiteer', 'Earn {n} crowns of trading profit.'], courier: ['Courier', 'Orders delivered: {n}.'], stallholder: ['Stallholder', 'Earn {n} crowns selling what you made.'],
     cook: ['Cook', 'Reach Cooking level {n}.'], alchemist: ['Alchemist', 'Reach Alchemy level {n}.'], smith: ['Smith', 'Reach Smithing level {n}.'], tanner: ['Tanner', 'Reach Leatherwork level {n}.'], runecarver: ['Runecarver', 'Reach Runecraft level {n}.'],
     inventor: ['Inventor', 'Know {n} recipes.'], maker: ['Maker', 'Make {n} things.'],
-    captain: ['Captain', 'Crew members hired or taken on: {n}.'], farewells: ['Fond Farewells', 'Crew members who fulfilled their life motto: {n}.'], explorer: ['Explorer', 'Search parties come home: {n}.'],
+    captain: ['Captain', 'Crew members hired or taken on: {n}.'], back_up: ['Back on Your Feet', 'Times you fell and got up again: {n}.'], farewells: ['Fond Farewells', 'Crew members who fulfilled their life motto: {n}.'], explorer: ['Explorer', 'Search parties come home: {n}.'],
     sharp: ['Sharp Mind', 'Pass {n} tests.'], seasoned: ['Seasoned', 'Reach level {n}.'], questor: ['Questor', 'Finish {n} quests.'], sleuth: ['Sleuth', 'Find {n} clues.']
   },
   sites: {
@@ -321,7 +321,7 @@ window.LANG.en = {
     old_blood: ['Old Blood', 'Nobles and officers listen to you.']
   },
   actions: {
-    attack: 'Strike with your weapon', climb: 'Fight your way up to the bowl', intimidate: 'Intimidate them into fleeing', flee: 'Run for it'
+    attack: 'Strike with your weapon', attack_rogue: 'Cut from the shadows', attack_mage: 'Arcane bolt', attack_alchemist: 'Throw a stinging vial', climb_silence: 'Fight your way up to the bowl', climb_c3_lamplighter: 'Get past him to the black lamp', climb_any: 'Look for an opening', intimidate: 'Intimidate them into fleeing', flee: 'Run for it'
   },
   goods: {
     whale_oil: ['Whale oil', 'Thick, stinking and precious. Every lamp in the north burns it.'],
@@ -337,6 +337,8 @@ window.LANG.en = {
     salt: ['Salt', 'Grey sea salt from the Saltmere pans. Nobody keeps fish through winter without it.']
   },
   items: {
+    spiced_chowder: ['Spiced Chowder', 'Cod, kelp and southern spice. +5 health, cures Exhausted, and Well fed for 2 days.'], signal_flare: ['Signal Flare', 'Burns red, brighter than anything on the coast. In a fight it blinds: 1 damage to every enemy, and ordinary enemies lose a turn.'],
+    oilskin_coat: ['Oilskin Coat', 'Two hides worked with whale oil until they shine. +1 Survival and +1 Stealth while you wear it.'], clear_lens: ['Clear Lens', 'Sea glass polished into a lens and set in silver, on a chain. You see what is really there. +1 Lore and +1 Arcana while you wear it.'],
     miners_pie: ["Miner's Pie", 'A pie big enough for a whole crew. +6 health, Well fed for 3 days, and everyone in your crew is happier (+2 mood).'], frost_salve: ['Frostbite Salve', 'Whale fat and frostcap in a tin, rubbed into cold skin. +3 health, cures Frostbitten, and keeps you Warm for 4 days.'],
     silver_blade: ['Silver Blade', 'A Greyhold blade with a silver edge. +2 damage, and +2 more against the Silence and the hollowed.'], fur_cloak: ['Rimeborn Fur Cloak', 'Sealed with resin and fat, made for the long hunts. +1 armour and +1 Survival while you wear it.'],
     tide_amulet: ['Tide Amulet', 'A pearl in silver, carved with a Vael rune for the sea. +1 Persuasion and +1 Lore while you wear it.'],
@@ -361,7 +363,7 @@ window.LANG.en = {
   enemies: {
     frost_wolf: 'Frost Wolf', quay_thug: 'The Doorman', mira_crew: "Mira's Crew", rimeborn_spear: 'Rimeborn Spear',
     jorik: 'Jorik Flint, knife drawn', road_reaver: 'Road Reaver', drowned_thug: 'Tunnel Smuggler', hollowed: 'Hollowed', pale_silence: 'The Pale Silence',
-    ice_bear: 'Great White Bear', deepcrawler: 'Deepcrawler', hollow_miner: 'Hollowed Miner'
+    ice_bear: 'Great White Bear', deepcrawler: 'Deepcrawler', hollow_miner: 'Hollowed Miner', lampwarden: 'Lampwarden', lamplighter: 'The Lamplighter'
   },
   mats: {
     cod: ['Cod', 'Fresh from the harbour. It will not stay fresh long.'], kelp: ['Kelp', 'Dark, salty seaweed. Good for ash, broth and not much else.'],
@@ -371,15 +373,22 @@ window.LANG.en = {
     pine_resin: ['Pine resin', 'Sticky, golden and smells of the forest.'], frostcap: ['Frostcap', 'A pale blue mushroom from the icewood.'],
     iron_ore: ['Iron ore', 'A heavy lump of Greyhold ore.'], coal: ['Coal', 'Black and dusty. It burns hot.'],
     silver: ['Silver', 'A small nugget of silver from deep in the mountain. Rare.'], bog_herb: ['Bog herb', 'Bitter green leaves from the salt marsh.'],
-    whale_oil: ['Whale oil', 'A small jar of lamp oil.'], wine: ['Wine', 'A flask of southern red.'], spices: ['Spices', 'A twist of pepper and clove.']
+    whale_oil: ['Whale oil', 'A small jar of lamp oil.'], wine: ['Wine', 'A flask of southern red.'], spices: ['Spices', 'A twist of pepper and clove.'],
+    sea_glass: ['Sea glass', 'Green and blue glass worn smooth by the sea. Old wrecks give it up. Rare.']
   },
   conditions: {
     wounded: ['Wounded', '−2 maximum health. Rest to recover.'], frostbitten: ['Frostbitten', '−1 Arms and Stealth, and it gets worse every day: −1, −2, −4, then −6 health a day. Warmth, rest or a remedy cures it.'],
     poisoned: ['Poisoned', '−1 health every round of a fight, and worse every day: −1, −2, −4, then −6 health a day. An antidote or rest cures it.'], exhausted: ['Exhausted', '−1 on every check. Rest to recover.'],
     inspired: ['Inspired', '+1 on your next check.'],
-    well_fed: ['Well-fed', '+3 maximum health.'], warm: ['Warm inside', 'The cold cannot bite: no Frostbitten.']
+    well_fed: ['Well-fed', '+3 maximum health.'], warm: ['Warm inside', 'The cold cannot bite: no Frostbitten.'],
+    near_death: ['Brush with Death', '−4 maximum health and −1 on every check. Rest and remedies do not help: it passes after 3 days.']
   },
   clues: {
+    c3_ledger: 'The wreckers\' ledger and the Gilded Hind\'s manifest carry the same seal: House Corvane paid for the false light.',
+    c3_manifest: 'The Crown\'s ship, the Gilded Hind, loads House Corvane\'s blue crystal off Skerry Point, by night.',
+    c3_jorik: 'Jorik Flint works for House Corvane now. On dark nights the light on Skerry Point burns again, to guide the longboats to a hidden cove.',
+    c3_wenna: 'Old Wenna kept the false light for the House, forty years ago. A sea cave leads up into the tower at low tide.',
+    c3_signal: 'On the road you saw what House Corvane does not want seen: the Hind will wait off Skerry Point on a dark night.',
     rurik: 'Bosun Rurik will vouch for you with the Watch.',
     stilte_kennis: 'The Pale Silence is no weather. It is looking for something.',
     fake_claw: 'The claw mark at the Beacon is fake, stamped with iron.',

@@ -30,7 +30,7 @@
       text: () => '<p>A Felari peddler with a tray of curiosities purrs at you. "Charms, cures, and a cure for charms. All honest. Mostly."</p>',
       choices: [
         { t: 'Buy a healing draught (6 crowns)', need: S => S.gold >= 6, needTxt: 'Needs 6 crowns', txt: '"Cheaper than the quartermaster, and twice as red." <b>+1 Healing Draught.</b>', fx: S => { S.gold -= 6; H.give(S, 'healing_draught'); }, go: A },
-        { t: 'Buy a lucky charm (10 crowns)', need: S => S.gold >= 10, needTxt: 'Needs 10 crowns', txt: 'A tiny copper cat on a string. Silly. But when you hold it, you feel lucky. A <b>Blessing</b> card joins your deck.', fx: S => { S.gold -= 10; H.addCard(S, 'blessing'); }, go: A },
+        { t: 'Buy a lucky charm (10 crowns)', need: S => S.gold >= 10 && H.blessings(S) < window.RULES.maxBlessings, needTxt: S => S.gold < 10 ? 'Needs 10 crowns' : 'Your deck holds no more Blessings', txt: 'A tiny copper cat on a string. Silly. But when you hold it, you feel lucky. A <b>Blessing</b> card joins your deck.', fx: S => { S.gold -= 10; H.addCard(S, 'blessing'); }, go: A },
         { t: 'Haggle just for fun', check: ['persuasion', 3], ok: { txt: 'After a delightful battle of wits, she gives you a draught for nothing, "for the entertainment".', fx: S => { H.give(S, 'healing_draught'); }, go: A }, fail: { txt: 'She out-haggles you so thoroughly you end up buying a spoon. <b>−2 crowns.</b>', fx: S => { S.gold = Math.max(0, S.gold - 2); }, go: A } }
       ] },
     ev_bell: { art: 'scene_ysmund_square', title: 'City Event: The Bell',

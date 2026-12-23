@@ -69,14 +69,17 @@
     fx: S => { const p = ids(S); S.lastParty = p.map(m => m.name).join(' and '); H.sendParty(S, S.exSite, p.map(m => m.id)); }, go: 'w_exped' });
   // Selling what you made: a stall in every town, by day.
   // Selling what you made: to the innkeeper, from your Pack. Inns are open day and night.
+  // The inn of each place: its scene, its picture, and how the story names it.
+  const INN = { ysmund: ['w_ys_kettle', 'scene_frozen_kettle', 'the Frozen Kettle'], camp: ['w_camp_fire', 'scene_hvitmark', "the hunters' fire at Hvitmark"], greyhold: ['w_gh_inn', 'scene_greyhold_inn', 'the Lamp and Pick'], saltmere: ['w_sm_tavern', 'scene_saltmere_tavern', 'the Striped Sail'] };
   const exploredAll = S => ['camp', 'greyhold', 'saltmere', 'ruin'].every(p => (S.visited || {})[p]);
 
   const scenes = {
     w_travel: { art: 'scene_road_coast', title: 'On the Road', text: () => '', choices: [] },
-    ko: { art: 'scene_frozen_kettle', title: 'Carried to Safety',
-      text: () => '<p>Someone finds you in the snow and carries you to the nearest fire. You wake up stiff, bruised and a little poorer. <b>−10 crowns</b>, and a long rest.</p>',
-      enter: S => { S.gold = Math.max(0, S.gold - 10); S.hp = Math.max(1, Math.ceil(H.maxhp(S) / 2)); H.untilMorning(S); },
-      choices: [{ t: 'Get up', go: S => window.WORLD.places[S.place].hub }] },
+    // You fell. Someone carries you to the inn of the place (from the Drowned Spire: back to Ysmund).
+    ko: { art: S => INN[S.place === 'ruin' ? 'ysmund' : S.place][1], title: 'Carried to Safety',
+      enter: S => { if (S.place === 'ruin') S.place = 'ysmund'; H.knockedOut(S); H.untilMorning(S); },
+      text: S => `<p>Someone finds you in the snow and carries you to ${INN[S.place][2]}. You wake up by the fire, stiff, bruised and a little poorer. <b>−${window.RULES.death.gold} crowns. You have 1 health left, and a Brush with Death:</b> −4 maximum health and −1 on every check for ${window.RULES.death.days} days. Nothing cures it but time.</p>`,
+      choices: [{ t: 'Get up', go: S => INN[S.place][0] }] },
 
     // ---------------- YSMUND ----------------
     w_ysmund: { art: 'scene_ysmund_square', title: 'Ysmund', redirect: arrive('ysmund'),
@@ -276,7 +279,7 @@
         .concat([partyChoice(S => H.present(S).length > 1 ? H.present(S) : []), { t: 'Back', go: 'w_exped' }]) },
     w_gh_seam: { art: 'scene_greyhold_mine', title: 'The New Seam',
       enter: S => { S.flags.ch2_hook = true; },
-      text: () => '<p>Brann wipes his hands on his apron and lowers his voice. "You have been all over the coast, so you will hear it soon enough. Three days ago the night shift broke into a new seam. Blue crystal, the same as that stone of yours in Ysmund."</p><p>He looks at the dark mouth of the mine. "Since then there is a sound down there. Not knocking. Breathing. The Guild wants to dig on. The old clan wants it sealed. And two of my lads did not come up this morning."</p><p class="ch2note"><b>Chapter 2, The Hollow Below, begins here.</b> It is still being written. Until then the Rimewild is yours: trade, explore, and finish what you started.</p>',
+      text: () => '<p>Brann wipes his hands on his apron and lowers his voice. "You will hear it soon enough. Three days ago the night shift broke into a new seam. Blue crystal, the same as that stone of yours in Ysmund."</p><p>He looks at the dark mouth of the mine. "Since then there is a sound down there. Not knocking. Breathing. The Guild wants to dig on. The old clan wants it sealed. And two of my lads did not come up this morning."</p><p class="ch2note"><b>Chapter 2, The Hollow Below, begins here.</b> It is still being written. Until then the Rimewild is yours: trade, explore, and finish what you started.</p>',
       choices: [{ t: 'Back to the mine', go: 'w_gh_mine' }] },
     w_gh_deep: { art: 'scene_greyhold_mine', title: 'The Old Shaft',
       text: () => '<p>Your lantern lights rotten beams and fallen rock. Then you hear it: three knocks. And beneath them, the scrabbling of many legs.</p>',
@@ -532,10 +535,13 @@
     id: 'world', title: 'The Rimewild', place: 'the Rimewild', start: 'w_ysmund',
     hub: S => window.WORLD.places[S.place || 'ysmund'].hub,
     scenes, encounters, quests, decks,
+    // The main quest card in the journal. Between two chapters it points the way to the next one (each chapter
+    // file adds a stage to mainStages: when it applies, and the card, or null while the chapter's own quest runs).
+    // When no stage applies, this card shows: you have played all there is, and the Rimewild is yours.
     main: { title: 'The Rimewild', type: 'Between the chapters', glyph: 'R', colour: '#5E9A9B', where: 'The Rimewild coast',
-      text: S => S.flags.ch2_hook ? 'Something breathes in the new seam at Greyhold. Chapter 2 begins there. It is still being written; until then the Rimewild is yours.' : exploredAll(S) ? 'You know the coast now. Foreman Brann in Greyhold has been asking for you: something has turned up in the mine.' : 'The beacon burns, and the roads are open. Explore the coast until the next chapter calls you.',
-      steps: [['Visit Hvitmark Camp', S => !!(S.visited || {}).camp], ['Visit Greyhold', S => !!(S.visited || {}).greyhold], ['Visit Saltmere', S => !!(S.visited || {}).saltmere], ['Find the Drowned Spire', S => !!(S.visited || {}).ruin], ['Ask Foreman Brann in Greyhold about the new seam', f('ch2_hook')]],
-      choices: [[f('two_fires'), 'Learned about the two fires', 'Lore for Chapter 2']], reward: 'Chapter 2: The Hollow Below · still being written' },
+      text: () => 'The roads are open. Trade, explore and finish what you started, until the next chapter calls you.',
+      steps: [], reward: 'The next chapter is still being written' },
+    mainStages: [],
     clues: ['spire_runes', 'two_fires', 'saw_charts'],
     // Which quest a clue belongs to in the journal (the rest go with the main quest).
     clueQuest: { spire_runes: 'q_ruin', two_fires: 'q_ruin', saw_charts: 'q_letter' },

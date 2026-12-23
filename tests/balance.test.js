@@ -18,7 +18,7 @@ test('the Pale Silence is a real boss: allies weaken her, but never most of her;
   const b = g.S.fight.enemies[0];
   assert.ok(b.max >= 30); assert.ok(b.hp >= b.max * 0.6, `allies did ${b.max - b.hp} of ${b.max}`);
   b.hp = 16; g.w.H.hitEnemy(0, 2);
-  assert.equal(b.hp, 14 + 5, 'she heals 5 at half health'); assert.equal(b.dmg, 5, 'and hits harder');
+  assert.equal(b.hp, 14 + 5, 'she heals 5 at half health'); assert.equal(b.dmg, 4, 'and hits harder');
   g.w.H.hitEnemy(0, 2); assert.equal(b.hp, 17, 'only once');
   assert.match(g.S.fight.log.map(l => l.t).join(' '), /draws the cold/);
 });
@@ -82,8 +82,8 @@ test('two of a kind are not twins: variants change name and strength, never twic
 
 test('a hit you take shows: the enemy lunges, the screen flashes red, the damage pops up, the buttons wait', () => {
   const g = inWorld(); g.w.RULES.variantChance = 0;
-  g.S.place = 'ysmund'; g.S.level = 1; g.S.hp = 20; g.w.H.startFight('road_wolves_w'); g.settle();
-  assert.equal(g.q('.hitflash'), null, 'nothing yet');
+  g.S.place = 'ysmund'; g.S.level = 1; g.S.hp = 20; g.w.RULES.combat.defence = 99; g.w.H.startFight('road_wolves_w'); g.settle();
+  assert.equal(g.q('.hitflash'), null, 'nothing yet'); g.w.RULES.combat.defence = 0;      // from now on they always hit
   g.nextCards('-2', '-2');
   g.q('[data-f="0"]').click(); g.settle();
   assert.ok(g.q('.hitflash'), 'a red flash');
@@ -101,7 +101,7 @@ test('the phone vibrates when you are hit, harder for a harder hit, and not with
   const g = inWorld(); g.w.RULES.variantChance = 0;
   const calls = []; g.w.navigator.vibrate = p => { calls.push(p); return true; };
   let reduce = false; g.w.matchMedia = () => ({ matches: reduce });
-  g.S.place = 'ysmund'; g.S.hp = 20; g.w.H.startFight('road_wolves_w'); g.settle();
+  g.S.place = 'ysmund'; g.S.hp = 20; g.w.RULES.combat.defence = 99; g.w.H.startFight('road_wolves_w'); g.settle(); g.w.RULES.combat.defence = 0;
   g.nextCards('-2', '-2'); g.q('[data-f="0"]').click(); g.settle();
   assert.equal(calls.length, 1, 'one buzz for the hit');
   reduce = true; g.nextCards('-2', '-2'); g.q('[data-f="0"]').click(); g.settle();

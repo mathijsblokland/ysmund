@@ -52,6 +52,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .bar span{display:block;height:100%;border-radius:inherit}
 .num{font-family:var(--sc);font-weight:700;font-size:11px}
 /* nav */
+.qnew{display:inline-block;margin-left:8px;padding:0 6px;border-radius:8px;background:#E0A040;color:#1B1208;font-size:10px;letter-spacing:0.06em;line-height:16px}
 .screen:has(>.nav)>.main{margin-bottom:82px}
 .nav{position:absolute;left:0;right:0;bottom:0;height:82px;padding:6px 8px 22px;display:flex;gap:8px;background:#0C1117;border-top:1px solid #3A2E1C;box-shadow:0 -12px 30px rgba(0,0,0,0.45),inset 0 1px 0 rgba(201,154,74,0.18);z-index:5}
 .navb{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 0 4px;border:0;background:none}
@@ -75,10 +76,22 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .foeart.flip .ph img{transform:scaleX(-1)}
 .foe.lunge{animation:lunge 0.55s ease 0.45s both}
 @keyframes lunge{0%{transform:none}40%{transform:translateY(14px) scale(1.04)}100%{transform:none}}
-.foe.struck .foeart{animation:struck 0.4s ease both}
+.foe.struck .foeart{animation:struck 0.45s ease 0.12s both}
+.hitring{position:absolute;inset:-2px;z-index:2;border-radius:10px;pointer-events:none;border:3px solid #E0452C;box-shadow:inset 0 0 34px 10px rgba(200,40,20,0.6),0 0 18px 4px rgba(214,58,36,0.65);opacity:0;animation:hitring 1.2s ease 0.1s both}
+@keyframes hitring{0%{opacity:0}10%,65%{opacity:1}100%{opacity:0}}
+.foe[data-aim]{cursor:pointer}.foe.aim{border-color:#F2C46E!important;box-shadow:0 0 0 2px rgba(242,196,110,0.75),0 0 16px 2px rgba(224,160,64,0.4)}
+.aimtag{display:none;position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:3;align-items:center;gap:4px;padding:2px 8px;border-radius:9px;background:#F2C46E;color:#1B1208;font-family:var(--sc);font-weight:800;font-size:10.5px;letter-spacing:0.05em;box-shadow:0 2px 6px rgba(0,0,0,0.5)}.foe.aim .aimtag{display:inline-flex}
+.turns{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.turn{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 3px;border-radius:10px;background:#18212A;border:1px solid #3A4856;color:#C9D6DE;font-family:var(--sc);font-weight:700;font-size:11px;letter-spacing:0.03em}
+.turn b{min-width:17px;padding:0 3px;border-radius:8px;background:#3A4856;color:#F3EBDA;text-align:center;font-size:11px;line-height:17px}
+.turn.you{border-color:#C99A4A;color:#F2C46E}.turn.you b{background:#E0A040;color:#1B1208}.turn.out{opacity:0.45;text-decoration:line-through}
+.victory{animation:rise 0.5s ease 0.75s both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.foe.falls{animation:falls 0.4s ease 0.85s both}
+@keyframes falls{from{opacity:1}to{opacity:0.45}}
 @keyframes struck{0%,100%{transform:none;filter:none}30%{transform:translateX(-5px);filter:brightness(1.6) saturate(0.4)}60%{transform:translateX(4px)}}
 .dmgpop{position:absolute;pointer-events:none;font-family:var(--sc);font-weight:800;color:#FFE1D6;text-shadow:0 0 10px rgba(176,40,20,0.95),0 2px 0 #3A0E06;z-index:65}
-.dmgpop.foe{left:0;right:0;top:38%;text-align:center;font-size:30px;color:#F2C46E;text-shadow:0 0 8px rgba(0,0,0,0.9),0 2px 0 #1B1208;animation:popup 1s ease both}
+.dmgpop.onfoe{left:0;right:0;top:38%;text-align:center;font-size:44px;color:#FFE1D6;text-shadow:0 0 10px rgba(0,0,0,0.9),0 0 18px rgba(176,40,20,0.95),0 2px 0 #3A0E06;animation:popup 1.2s ease 0.1s both}
+.dmgpop.onfoe.miss{font-size:26px;color:#C9D6DE;text-shadow:0 0 8px rgba(0,0,0,0.9),0 2px 0 #1B1208}
 .dmgpop.you{left:0;right:0;top:34%;text-align:center;font-size:64px;animation:popup 1.3s ease 0.75s both}
 @keyframes popup{0%{opacity:0;transform:translateY(10px) scale(0.7)}20%{opacity:1;transform:translateY(0) scale(1.15)}70%{opacity:1;transform:translateY(-14px) scale(1)}100%{opacity:0;transform:translateY(-30px)}}
 .hitflash{position:absolute;inset:0;z-index:64;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 4px rgba(214,58,36,0.9),inset 0 0 90px 30px rgba(190,30,20,0.65);background:rgba(160,20,10,0.22);opacity:0;animation:hitflash 0.9s ease 0.7s both}
@@ -91,7 +104,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .act.talent{background:linear-gradient(160deg,#2A2140 0%,#1A1A2C 100%);color:#F1EAFB;border:1px solid #8C7BB8;box-shadow:inset 0 0 14px rgba(140,123,184,0.3)}
 .act.useitem{background:#141B23;color:#C9D6DE;border:1px dashed #3A4856}
 .acttag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);padding:1px 7px;border-radius:8px;background:#8C7BB8;color:#14101F;font-family:var(--sc);font-weight:800;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.foe.lunge,.foe.struck .foeart,.hudhit{animation:none}.dmgpop{animation-duration:0.01s;animation-delay:0s}}
+@media (prefers-reduced-motion:reduce){.foe.lunge,.foe.struck .foeart,.hudhit{animation:none}.dmgpop{animation-name:hitring}}
 .deathnote{position:relative;display:flex;gap:7px;align-items:flex-start;margin-bottom:8px;padding:8px 10px;border-radius:8px;background:rgba(176,74,52,0.12);border:1px solid rgba(142,53,36,0.45);font-size:13.5px;line-height:1.4;color:#6E2414}
 .neardeath{color:#F0A592}
 #app img{opacity:0;transition:opacity 0.28s ease}
@@ -167,6 +180,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .filt{flex-shrink:0;min-height:36px;padding:0 14px;border-radius:999px;background:transparent;color:#B9C6CF;border:1px solid #3A4856;font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.04em}
 .filt.on{background:#F3EBDA;color:#1B1208;border-color:#F3EBDA}
 .pgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.pgrid.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
 .pcell{position:relative;aspect-ratio:1/1;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:0;background:radial-gradient(circle at 50% 35%,#2C3A47 0%,#18212A 75%)}
 .pcell.empty{background:rgba(14,19,26,0.55);border:1.5px dashed #2C3A47}
 .pgem{position:absolute;left:6px;top:6px;width:5px;height:5px;transform:rotate(45deg)}

@@ -148,7 +148,7 @@ window.RULES = {
   },
 
   // Combat actions. skill: check skill. dmg: base damage (+ up to 2 for a strong success). aoe: hits all.
-  // stun: enemy loses its next hit. safe: no counter-hit on a miss. uses: per fight. hpCost: costs hp.
+  // stun: enemy loses its next turn. safe: from a distance, so enemies hit you less often that round. uses: per fight. hpCost: costs hp.
   actions: {
     attack: { skill: 'arms', dmg: 3, weapon: true },
     whirlwind: { skill: 'arms', dmg: 3, aoe: true, weapon: true, uses: 1 },
@@ -222,6 +222,14 @@ window.RULES = {
   scale: { hp: 0.15, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, startGear: 2, chapter2: 4, chapter3: 6,
     places: { ysmund: 1, camp: 2, saltmere: 2, greyhold: 3, ruin: 3 } },
 
+  // Turns. Initiative: a die of this size, plus your best skill of `you`, or `quick` for the kind of enemy.
+  // An enemy on its turn rolls the same die and hits when it rolls above your `defence` (6 on a die of 10 = four
+  // times in ten); `safe` is added to it after a shot from a distance.
+  combat: { die: 10, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 6, safe: 2 },
+
+  packSize: 24,         // World Bible: a Pack holds 24
+  maxBlessings: 3,      // a deck never holds more; a good night's sleep only gives one when you have none left
+
   enemies: {
     frost_wolf:  { type: 'beast', hp: 4, dmg: 2, dc: 3 },
     quay_thug:   { type: 'human', hp: 7, dmg: 2, dc: 3 },
@@ -231,7 +239,7 @@ window.RULES = {
     road_reaver: { type: 'human', hp: 7, dmg: 2, dc: 3 },
     drowned_thug:{ type: 'human', hp: 6, dmg: 2, dc: 3 },
     hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
-    pale_silence:{ type: 'silence', hp: 30, dmg: 4, dc: 3, boss: true, hit: 'frostbitten', phase: { at: 0.5, heal: 5, dmg: 1 } },
+    pale_silence:{ type: 'silence', hp: 30, dmg: 3, dc: 3, boss: true, hit: 'frostbitten', phase: { at: 0.5, heal: 5, dmg: 1 } },
     ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
     deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' },
     hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' },

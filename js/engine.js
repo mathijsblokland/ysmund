@@ -1231,28 +1231,15 @@ function heroStats() {
 // Your attacks outside a fight: the basic one of your class and those your talents give, with what they do now.
 function heroAttacks() {
   const own = (R.classes[S.cls] || {}).strike, ids = [own && R.actions['attack_' + S.cls] && skill(S, own, true) > skill(S, 'arms', true) ? 'attack_' + S.cls : 'attack'];
-  S.perks.forEach(p => { const a = ((R.perks[p] || {}).fx || {}).action; if (a && R.actions[a] && !ids.includes(a)) ids.push(a); });
-  return ids.map(id => { const a = Object.assign({ id }, R.actions[id]); const extra = [];
+  const from = {};   // an attack from a talent carries the talent's name (Ember Breath, not ember_breath)
+  S.perks.forEach(p => { const a = ((R.perks[p] || {}).fx || {}).action; if (a && R.actions[a] && !ids.includes(a)) { ids.push(a); from[a] = p; } });
+  return ids.map(id => { const a = Object.assign({ id, perk: from[id] }, R.actions[id]); const extra = [];
     let d = a.dmg || 0;
     if (a.weapon) { const w = (R.items[(S.gear || {}).main] || {}).weaponDmg || 0, pw = passive(S, 'weaponDmg') || 0; if (w) extra.push([iname(S.gear.main), w]); if (pw) extra.push([passiveFrom(S, 'weaponDmg').join(', '), pw]); d += w + pw; }
     if (a.skill) for (const sl in S.gear) { const it = R.items[S.gear[sl]] || {}; const v = (it.skillDmg || {})[a.skill]; if (v) { extra.push([iname(S.gear[sl]), v]); d += v; } }
     const tags = [a.uses ? ui('atkUses', { n: a.uses }) : a.firstRound ? ui('atkFirst') : ui('atkEvery')];
     if (a.aoe) tags.push(ui('atkAll')); if (a.stun) tags.push(ui('atkStun')); if (a.safe) tags.push(ui('atkSafe')); if (a.hpCost) tags.push(ui('atkCost', { n: a.hpCost })); if (a.heal) tags.push(ui('atkHeal', { n: a.heal }));
     return { a, d, extra, tags, label: actionLabel(a), sk: a.skill, skv: a.skill ? skill(S, a.skill, true) : null }; });
-}
-// Gear in the shops that would make an attack stronger: more of its skill, more damage with it, or a better weapon.
-function gearThatHelps(a) {
-  const town = { gh: 'Greyhold', sm: 'Saltmere', ys: 'Ysmund', camp: 'Hvitmark' }, out = [], cur = (R.items[(S.gear || {}).main] || {}).weaponDmg || 0;
-  for (const id in window.SHOPS || {}) { const sh = window.SHOPS[id]; if (sh.chapter !== 'world') continue; const t = (sh.host.match(/^w_(gh|sm|ys|camp)/) || [])[1];
-    for (const k in sh.stock) { const it = R.items[k] || {}; if (it.kind !== 'gear' || out.some(o => o.k === k) || Object.values(S.gear || {}).includes(k)) continue;
-      // Never gear that costs this attack its own skill (a war axe for a cut from the dark), nor a bow for a blade.
-      const hurts = (a.skill === 'stealth' && it.stealth < 0) || ((it.skills || {})[a.skill] || 0) < 0;
-      const fits = it.slot !== 'main' || (a.needs === 'bow' ? !!it.bow : !it.bow);
-      const rank = (it.skillDmg || {})[a.skill] ? 0 : ((it.skills || {})[a.skill] || (a.skill === 'stealth' && it.stealth > 0) || (a.skill === 'arcana' && it.arcana)) ? 1 : a.weapon && it.slot === 'main' && (it.weaponDmg || 0) > cur ? 2 : -1;
-      if (hurts || !fits || rank < 0) continue;
-      const why = [ui('helpDmg', { n: (it.skillDmg || {})[a.skill] }), ui('helpSkill', { s: sname(a.skill) }), ui('helpWeapon', { n: it.weaponDmg })][rank];
-      out.push({ k, rank, text: `${iname(k)} (${why}; ${sh.title.replace(/^The /, '')}${t ? ', ' + town[t] : ''}, ${sh.stock[k]})` }); } }
-  return out.sort((x, y) => x.rank - y.rank).slice(0, 4).map(o => o.text);
 }
 function gearTab() {
   const slotBtn = ([s, icon]) => { const id = S.gear[s]; const key = 'gear' + s + ':' + (id || '');
@@ -1274,8 +1261,7 @@ function gearTab() {
     if (st) stTip = tipCard(`${tipLab(ui('statsW'))}${tipName(`${esc(st.label)} · ${esc(String(st.value))}`)}${st.src.length ? tipText(st.src.map(([n, v]) => `${esc(n)}: ${v > 0 ? '+' : ''}${v}`).join('<br>')) : ''}${st.note ? tipText(esc(st.note)) : ''}`, st.label); }
   let atTip = '';
   if (SEL && SEL.startsWith('atk:')) { const at = atks.find(x => x.a.id === SEL.slice(4));
-    if (at) { const help = gearThatHelps(at.a);
-      atTip = tipCard(`${tipLab(ui('attacksW'))}${tipName(esc(at.label))}${tipText(`${at.sk ? esc(ui('atkTest', { s: sname(at.sk), n: at.skv })) + '<br>' : ''}${at.d ? esc(ui('atkDmgFrom', { n: at.d, b: at.a.dmg || 0 })) + at.extra.map(([n, v]) => `<br>${esc(n)}: +${v}`).join('') : ''}`)}${at.sk ? tipText(esc(ui('growSkill', { s: sname(at.sk) }))) : ''}${tipText(esc(help.length ? ui('growGear', { l: help.join('; ') }) : ui('growNone')))}`, at.label); } }
+    if (at) atTip = tipCard(`${tipLab(ui('attacksW'))}${tipName(esc(at.label))}${tipText(`${at.sk ? esc(ui('atkTest', { s: sname(at.sk), n: at.skv })) + '<br>' : ''}${at.d ? esc(ui('atkDmgFrom', { n: at.d, b: at.a.dmg || 0 })) + at.extra.map(([n, v]) => `<br>${esc(n)}: +${v}`).join('') : ''}`)}${at.sk ? tipText(esc(ui(at.a.weapon ? 'growWeapon' : 'growSkill', { s: sname(at.sk) }))) : ''}`, at.label); }
   const statRow = `<div style="position:relative"><div class="statgrid">${stats.map(st => `<button class="statcell" data-sel="stat:${st.id}" aria-expanded="${SEL === 'stat:' + st.id}">${ico(st.icon, 16, '#C9A56A')}<span style="font-family:var(--fell);font-size:20px;line-height:1;color:#F3EBDA">${esc(String(st.value))}</span><span class="lab" style="font-size:9.5px;letter-spacing:0.06em;color:#9FB0BC;text-align:center">${esc(st.label)}</span></button>`).join('')}</div>${stTip}</div>`;
   const atkList = `<div style="position:relative;display:flex;flex-direction:column;gap:8px">${atks.map(at => `<button class="atkrow" data-sel="atk:${at.a.id}" aria-expanded="${SEL === 'atk:' + at.a.id}"><span class="atkic">${ico(ACTION_ICON[at.a.id] || 'bolt', 18, '#F2C46E')}</span><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(at.label)}</span><span style="font-size:12.5px;line-height:1.3;color:#B9C6CF">${esc([at.sk ? `${sname(at.sk)} ${at.skv}` : '', at.d ? ui('atkDmg', { n: at.d }) : ''].filter(Boolean).join(' · '))}</span><span style="font-size:11.5px;line-height:1.3;color:#7D8C97">${esc(at.tags.join(' · '))}</span></span>${ico('info', 16, '#7D8C97')}</button>`).join('')}${atTip}</div>`;
   const mh = maxhp(S), need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);

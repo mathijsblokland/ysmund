@@ -74,7 +74,12 @@ test('the Gear page shows your combat numbers and your attacks, with where they 
   const t = text(g); assert.match(t, /Combat/); assert.match(t, /Armour/); assert.match(t, /Attacks/); assert.match(t, /Cut from the shadows/);
   g.q('[data-sel="stat:weapon"]').click(); assert.match(text(g), /Stiletto: \+1/);
   g.q('[data-sel="atk:attack_rogue"]').click();
-  assert.match(text(g), /put ability points into Stealth/); assert.match(text(g), /Gear that helps: .*(Dark Hood|Soft Boots)/);
+  assert.match(text(g), /put ability points into Stealth/); assert.doesNotMatch(text(g), /Gear that helps/, 'no long lists of shop items');
+});
+
+test('an attack from a talent shows the talent\'s name, not its id', () => {
+  const g = inWorld({ cls: 'fighter', race: 'drakkin' }); if (!g.S.perks.includes('ember_breath')) g.S.perks.push('ember_breath');
+  g.q('[data-nav=hero]').click(); const t = text(g); assert.match(t, /Ember Breath/); assert.doesNotMatch(t, /ember_breath/);
 });
 
 test('bought gear can be sold back where the keeper buys, for part of its price', () => {

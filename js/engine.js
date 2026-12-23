@@ -486,7 +486,7 @@ function startFight(key) {
   const lv = threat(key), seen = {};
   S.fight = { key, lv, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)) * (1 + R.scale.gearHp * gearExtra()));   // and a little tougher for every point of your gear
       // A crowd (rules: combat.crowd): three or more at once are each a little weaker, so a pack is hard, not hopeless.
-      const crowd = enc.enemies.length >= R.combat.crowd.from && !E.boss ? R.combat.crowd : null;
+      const crowd = enc.enemies.length >= R.combat.crowd.from && !E.boss && !/^th_/.test(key) ? R.combat.crowd : null;
       const hpC = crowd ? Math.max(2, Math.round(hp * crowd.hp)) : hp;
       const e = { id, n: i, hp: hpC, max: hpC, dmg: Math.max(1, E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery) + (crowd ? crowd.dmg : 0)), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false };
       return withVariant(e, enc.enemies.slice(0, i), seen); }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false, hp0: S.hp, perks: {} };
@@ -515,7 +515,7 @@ function withVariant(e, _before, seen) {
 // chapter 2 under Greyhold is 4), or your level when that is higher. Gear better than your start adds a
 // level for every few points (gearEdge): it makes you stronger, and your enemies a little too.
 function threat(key) {
-  const T_ = R.scale, area = /^c3_/.test(key) ? T_.chapter3 : /^c2_/.test(key) ? T_.chapter2 : S.world ? (T_.places[S.place] || 1) : 1;
+  const T_ = R.scale, area = (/^c3_/.test(key) ? T_.chapter3 : /^c2_/.test(key) ? T_.chapter2 : S.world ? (T_.places[S.place] || 1) : 1) + (/^th_/.test(key) ? ((chapter().encounters[key] || {}).edge ?? T_.threatEdge) : 0);
   return Math.max(area, S.level + gearEdge());
 }
 // How much better your gear is than what your class starts with: weapon damage, armour and skill damage added
@@ -1224,8 +1224,7 @@ function heroStats() {
     { id: 'hp', icon: 'heart', label: ui('statHealth'), value: maxhp(S), src: hpSrc, note: '' },
     { id: 'armour', icon: 'shield', label: ui('statArmour'), value: sum(arm), src: arm, note: ui('statArmourNote') },
     { id: 'weapon', icon: 'swords', label: ui('statWeapon'), value: '+' + sum(wpn), src: wpn, note: ui('statWeaponNote') },
-    { id: 'init', icon: 'clock', label: ui('statInit'), value: '−' + best, src: R.combat.you.map(k => [sname(k), skill(S, k, true)]), note: ui('statInitNote') },
-    { id: 'hityou', icon: 'eye', label: ui('statHitYou'), value: Math.round((R.combat.die - R.combat.defence) / R.combat.die * 100) + '%', src: [], note: ui('statHitYouNote') }
+    { id: 'init', icon: 'clock', label: ui('statInit'), value: `${Math.max(1, 1 - best)}–${R.combat.die - best}`, src: [], note: ui('statInitNote', { d: R.combat.die, b: best, k: sname(R.combat.you.reduce((a, k) => skill(S, k, true) > skill(S, a, true) ? k : a)), you: R.combat.you.map(k => `${sname(k)} ${skill(S, k, true)}`).join(', '), lo: Math.max(1, 1 - best), hi: R.combat.die - best }) }
   ];
 }
 // Your attacks outside a fight: the basic one of your class and those your talents give, with what they do now.
@@ -1262,7 +1261,7 @@ function gearTab() {
   let atTip = '';
   if (SEL && SEL.startsWith('atk:')) { const at = atks.find(x => x.a.id === SEL.slice(4));
     if (at) atTip = tipCard(`${tipLab(ui('attacksW'))}${tipName(esc(at.label))}${tipText(`${at.sk ? esc(ui('atkTest', { s: sname(at.sk), n: at.skv })) + '<br>' : ''}${at.d ? esc(ui('atkDmgFrom', { n: at.d, b: at.a.dmg || 0 })) + at.extra.map(([n, v]) => `<br>${esc(n)}: +${v}`).join('') : ''}`)}${at.sk ? tipText(esc(ui(at.a.weapon ? 'growWeapon' : 'growSkill', { s: sname(at.sk) }))) : ''}`, at.label); }
-  const statRow = `<div style="position:relative"><div class="statgrid">${stats.map(st => `<button class="statcell" data-sel="stat:${st.id}" aria-expanded="${SEL === 'stat:' + st.id}">${ico(st.icon, 16, '#C9A56A')}<span style="font-family:var(--fell);font-size:20px;line-height:1;color:#F3EBDA">${esc(String(st.value))}</span><span class="lab" style="font-size:9.5px;letter-spacing:0.06em;color:#9FB0BC;text-align:center">${esc(st.label)}</span></button>`).join('')}</div>${stTip}</div>`;
+  const statRow = `<div style="position:relative"><div class="statgrid" style="grid-template-columns:repeat(${stats.length},minmax(0,1fr))">${stats.map(st => `<button class="statcell" data-sel="stat:${st.id}" aria-expanded="${SEL === 'stat:' + st.id}">${ico(st.icon, 16, '#C9A56A')}<span style="font-family:var(--fell);font-size:20px;line-height:1;color:#F3EBDA">${esc(String(st.value))}</span><span class="lab" style="font-size:9.5px;letter-spacing:0.06em;color:#9FB0BC;text-align:center">${esc(st.label)}</span></button>`).join('')}</div>${stTip}</div>`;
   const atkList = `<div style="position:relative;display:flex;flex-direction:column;gap:8px">${atks.map(at => `<button class="atkrow" data-sel="atk:${at.a.id}" aria-expanded="${SEL === 'atk:' + at.a.id}"><span class="atkic">${ico(ACTION_ICON[at.a.id] || 'bolt', 18, '#F2C46E')}</span><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(at.label)}</span><span style="font-size:12.5px;line-height:1.3;color:#B9C6CF">${esc([at.sk ? `${sname(at.sk)} ${at.skv}` : '', at.d ? ui('atkDmg', { n: at.d }) : ''].filter(Boolean).join(' · '))}</span><span style="font-size:11.5px;line-height:1.3;color:#7D8C97">${esc(at.tags.join(' · '))}</span></span>${ico('info', 16, '#7D8C97')}</button>`).join('')}${atTip}</div>`;
   const mh = maxhp(S), need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);
   const pct = S.level >= R.maxLevel ? 100 : (S.xp - prev) / (need - prev) * 100;
@@ -2094,11 +2093,13 @@ function roadFinds(legs) {
   legs.forEach(l => { const list = CR().roads[l.deck || (l.a === 'ruin' || l.b === 'ruin' ? 'ruin' : 'coast')]; const n = 1 + Math.floor(Math.random() * 2) + extra + (crewWith(S, 'gatherer') ? 1 : 0); for (let i = 0; i < n; i++) picks.push(pickOne(list)); });
   return listMats(addMats(S, picks));
 }
-// You fell (health 0). Wherever you wake up: 1 health, a little poorer, and a Brush with Death that nothing
-// cures (rules: death). Counted for the achievements.
+// You fell (health 0). Wherever you wake up: patched up to full health, rid of what the fight did to you, with a
+// Brush with Death that nothing cures, and less liked by the faction of that place (rules: death). Counted.
 H.knockedOut = S_ => {
-  const D = R.death; S_.gold = Math.max(0, S_.gold - D.gold);
-  H.addTimed(S_, 'near_death', D.days); S_.hp = 1;
+  const D = R.death; D.cures.forEach(c => { delete S_.conditions[c]; });
+  H.addTimed(S_, 'near_death', D.days); S_.hp = maxhp(S_);
+  const f = (S_.world && Object.keys(R.factionHome || {}).find(k => R.factionHome[k] === S_.place)) || 'watch';
+  S_.rep[f] = (S_.rep[f] || 0) + D.rep; S_.lastPatched = f;
   S_.stats = S_.stats || {}; S_.stats.deaths = (S_.stats.deaths || 0) + 1;
 };
 // Timed conditions (a good meal lasts a few days).

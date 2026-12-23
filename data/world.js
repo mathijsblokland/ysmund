@@ -78,7 +78,7 @@
     // You fell. Someone carries you to the inn of the place (from the Drowned Spire: back to Ysmund).
     ko: { art: S => INN[S.place === 'ruin' ? 'ysmund' : S.place][1], title: 'Carried to Safety',
       enter: S => { if (S.place === 'ruin') S.place = 'ysmund'; H.knockedOut(S); H.untilMorning(S); },
-      text: S => `<p>Someone finds you in the snow and carries you to ${INN[S.place][2]}. You wake up by the fire, stiff, bruised and a little poorer. <b>−${window.RULES.death.gold} crowns. You have 1 health left, and a Brush with Death:</b> −4 maximum health and −1 on every check for ${window.RULES.death.days} days. Nothing cures it but time.</p>`,
+      text: S => `<p>Someone finds you in the snow and carries you to ${INN[S.place][2]}. They clean your wounds and sit you by the fire, and by morning you can stand again. Nobody asks for money, but everybody talks about it. <b>Full health, and what the fight did to you is gone. −${-window.RULES.death.rep} ${window.LANG.en.ui.factions[S.lastPatched]}. And a Brush with Death:</b> −4 maximum health and −1 on every check for ${window.RULES.death.days} days. Nothing cures it but time.</p>`,
       choices: [{ t: 'Get up', go: S => INN[S.place][0] }] },
 
     // ---------------- YSMUND ----------------

@@ -7,10 +7,11 @@ const { game } = require('./game');
 const fall = (g, ch = 'world') => { g.w.CHAPTERS[ch].scenes.ko.enter(g.S); g.at('ko'); return g; };
 const inWorld = () => { const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.gold = 50; }); g.q('#toworld').click(); g.settle(); return g; };
 
-test('falling in the open world: you wake in the inn of that place with 1 health and a Brush with Death', () => {
-  const g = inWorld(); g.S.place = 'greyhold'; g.S.visited.greyhold = 1;
+test('falling in the open world: you wake in the inn of that place, patched up, with a Brush with Death; the place thinks less of you', () => {
+  const g = inWorld(); g.S.place = 'greyhold'; g.S.visited.greyhold = 1; g.S.rep.guild = 1; g.w.H.addCondition(g.S, 'poisoned');
   fall(g);
-  assert.equal(g.S.hp, 1); assert.ok(g.S.conditions.near_death); assert.equal(g.S.gold, 40);
+  assert.equal(g.S.hp, g.w.H.maxhp(g.S), 'full health'); assert.ok(g.S.conditions.near_death); assert.ok(!g.S.conditions.poisoned, 'what the fight did is gone');
+  assert.equal(g.S.gold, 50, 'no money'); assert.equal(g.S.rep.guild, -1, 'the Guild patched you up');
   assert.match(g.q('#app').textContent, /Lamp and Pick/);
   g.pick('Get up'); assert.equal(g.S.scene, 'w_gh_inn');
   assert.equal(g.S.stats.deaths, 1);
@@ -24,9 +25,9 @@ test('a Brush with Death cannot be cured: not by rest, not by a remedy; it passe
   assert.ok(g.w.H.maxhp(g.S) > max);
 });
 
-test('falling in chapter 1: 1 health in the Kettle, not half your health', () => {
-  const g = fall(game().start().at('town', S => { S.act = 1; }), 1);
-  assert.equal(g.S.hp, 1); assert.ok(g.S.conditions.near_death);
+test('falling in chapter 1: patched up in the Kettle, and the Watch thinks less of you', () => {
+  const g = fall(game().start().at('town', S => { S.act = 1; S.rep.watch = 0; }), 1);
+  assert.equal(g.S.hp, g.w.H.maxhp(g.S)); assert.ok(g.S.conditions.near_death); assert.equal(g.S.rep.watch, -2);
   assert.match(g.q('#app').textContent, /Brush with Death/);
 });
 

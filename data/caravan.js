@@ -20,7 +20,7 @@
       cook: { skill: 'survival', icon: 'flame' }       // the crew eat well on the road (rations.cookCheer); cooks for you with their skill
     },
     eventLess: { guard: 0.15, scout: 0.1 },
-    traderBonus: 0.05,
+    traderBonus: 0.1,
 
     // Mood runs from 0 to 10. Below `leaves` they walk away when you next arrive somewhere.
     // Mood: paying wages keeps the crew with you, but it is food that keeps them happy (see rations).

@@ -1,6 +1,13 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'how-to-play', date: '2026-12-23', title: 'How to play',
+    items: [
+      'A menu behind the cog in the top bar: How to play, with a short page on every part of the game, your settings, What\'s new, and Save and quit.',
+      'The ? in the top bar opens the page that fits the screen you are on.',
+      'The first time you see a screen, a short tip tells you what it is for. You can turn tips off, or show them all again, in the menu.',
+      'You can turn vibration off in the menu.'
+    ] },
   { v: 'balance-a', date: '2026-12-23', title: 'Balance',
     items: [
       'If you fall, you are patched up to full health and the fight\'s wounds, poison and frost are gone. It costs no money, but the people who carried you think less of you (−2 reputation with the faction of that place). The Brush with Death stays.',

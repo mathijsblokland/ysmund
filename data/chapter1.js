@@ -243,7 +243,7 @@ window.CHAPTERS = window.CHAPTERS || {};
 
     ko: { art: 'scene_frozen_kettle', title: 'Awake in the Kettle',
       enter: S => { if (S.act === 2) S.nights++; S.day++; H.knockedOut(S); H.addCard(S, 'curse'); },
-      text: () => '<p>You wake by the hearth of the Frozen Kettle. Greta found you face-down in the snow. "You\'re welcome. That\'ll be ten crowns." You have lost a night and you have <b>1 health</b> left. A <b>Brush with Death</b> stays with you for 3 days (−4 maximum health, −1 on every check; nothing cures it), and a <b>Curse</b> card joins your deck.</p>',
+      text: () => '<p>You wake by the hearth of the Frozen Kettle. Greta found you face-down in the snow, and half the Watch helped carry you in. By morning your wounds are bound. You have lost a night. <b>Full health, and what the fight did to you is gone, but the Watch thinks less of you (−2 Watch).</b> A <b>Brush with Death</b> stays with you for 3 days (−4 maximum health, −1 on every check; nothing cures it), and a <b>Curse</b> card joins your deck.</p>',
       choices: [{ t: 'Continue', go: hub }] },
 
     silence_comes: { art: 'scene_pale_silence', title: 'The Mist Comes',

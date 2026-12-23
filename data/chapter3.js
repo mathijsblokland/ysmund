@@ -123,7 +123,7 @@
 
     c3_washed: { art: 'scene_harbour', title: 'Washed Ashore',
       enter: S => { H.passTime(S, 3); H.knockedOut(S); },
-      text: () => `<p>You wake on the shingle below the Ysmund cliffs with the taste of salt in your mouth. A fisherman found you in the water and has already told the whole harbour. The blue light still burns on Skerry Point. It will burn again tomorrow night.</p><p><b>You have 1 health left, −${window.RULES.death.gold} crowns, and a Brush with Death for ${window.RULES.death.days} days.</b></p>`,
+      text: S => `<p>You wake on the shingle below the Ysmund cliffs with the taste of salt in your mouth. A fisherman found you in the water and has already told the whole harbour. The blue light still burns on Skerry Point. It will burn again tomorrow night.</p><p><b>The fishermen patch you up: full health, and what the fight did to you is gone. −${-window.RULES.death.rep} ${window.LANG.en.ui.factions[S.lastPatched]}, and a Brush with Death for ${window.RULES.death.days} days.</b></p>`,
       choices: [{ t: 'Back to the harbour', go: 'w_ys_harbour' }] },
 
     c3_lamp: { art: 'scene_black_lamp', title: 'The Black Lamp',

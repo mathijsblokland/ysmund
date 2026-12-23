@@ -1,6 +1,14 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'balance-a', date: '2026-12-23', title: 'Balance',
+    items: [
+      'If you fall, you are patched up to full health and the fight\'s wounds, poison and frost are gone. It costs no money, but the people who carried you think less of you (−2 reputation with the faction of that place). The Brush with Death stays.',
+      'Mages and Alchemists start with 13 health (was 11).',
+      'The dens and camps on the map fight harder: the Wolf Den and the bear at Kelda\'s farm fight three levels above their place, the Reaver Camp one. Their rewards stay the same.',
+      'A trader in your crew gets you 10% better prices (was 5%).',
+      'The Gear page explains how initiative is worked out, and no longer shows how often enemies hit you, since nothing changes that.'
+    ] },
   { v: 'gear-1', date: '2026-12-23', title: 'Gear for sale',
     items: [
       'Every town now sells gear: the smith in Greyhold (steel, scale mail, shields, helms), the outfitter in Saltmere (stiletto, runed staff, warded robes, hoods, soft boots, a vial bandolier), the hunters at Hvitmark (longbow, studded leather, fur hat, archer\'s bracer) and the ship\'s chandler in Ysmund (boots, a lucky charm, and a new blade if you lost yours).',

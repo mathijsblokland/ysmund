@@ -74,7 +74,12 @@ test('the Gear page shows your combat numbers and your attacks, with where they 
   const t = text(g); assert.match(t, /Combat/); assert.match(t, /Armour/); assert.match(t, /Attacks/); assert.match(t, /Cut from the shadows/);
   g.q('[data-sel="stat:weapon"]').click(); assert.match(text(g), /Stiletto: \+1/);
   g.q('[data-sel="atk:attack_rogue"]').click();
-  assert.match(text(g), /put ability points into Stealth/); assert.match(text(g), /Gear that helps: .*(Dark Hood|Soft Boots)/);
+  assert.match(text(g), /put ability points into Stealth/); assert.doesNotMatch(text(g), /Gear that helps/, 'no long lists of shop items');
+});
+
+test('an attack from a talent shows the talent\'s name, not its id', () => {
+  const g = inWorld({ cls: 'fighter', race: 'drakkin' }); if (!g.S.perks.includes('ember_breath')) g.S.perks.push('ember_breath');
+  g.q('[data-nav=hero]').click(); const t = text(g); assert.match(t, /Ember Breath/); assert.doesNotMatch(t, /ember_breath/);
 });
 
 test('bought gear can be sold back where the keeper buys, for part of its price', () => {
@@ -82,4 +87,19 @@ test('bought gear can be sold back where the keeper buys, for part of its price'
   g.S.place = 'greyhold'; g.S.visited.greyhold = 1; g.at('w_gh_forge'); g.pick("Look at the smith's rack");
   const cell = g.q('[data-shop="sell:steel_sword"]'); assert.ok(cell && !cell.classList.contains('nosale'));
   cell.click(); g.q('#shopdeal').click(); assert.ok(g.S.gold > 0 && g.S.gold < 45); assert.equal(g.S.items.steel_sword, undefined);
+});
+
+test('the initiative tooltip explains the sum; no stat you cannot change', () => {
+  const g = inWorld({ cls: 'ranger' });
+  g.q('[data-nav=hero]').click(); assert.doesNotMatch(text(g), /Enemies hit/);
+  g.q('[data-sel="stat:init"]').click();
+  const b = Math.max(g.w.H.skill(g.S, 'stealth'), g.w.H.skill(g.S, 'survival'));
+  assert.match(text(g), new RegExp(`roll a die of 10 and take off your best of Stealth \\d+, Survival \\d+: ${b} \\(Survival\\)`));
+  assert.match(text(g), new RegExp(`initiative is then 1 to ${10 - b}`));
+});
+
+test('dens and camps on the map fight above the place; a trader in the crew gives 10% better prices', () => {
+  const g = inWorld({ cls: 'fighter' }); g.S.place = 'camp'; g.w.RULES.variantChance = 0;
+  g.w.H.startFight('th_wolf_den'); g.settle(); assert.equal(g.S.fight.lv, g.w.RULES.scale.places.camp + g.w.THREATS.wolf_den.edge);
+  assert.equal(g.w.CARAVAN.traderBonus, 0.1);
 });

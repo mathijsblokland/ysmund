@@ -31,10 +31,10 @@ window.RULES = {
   // strike: the skill of your class's own basic attack, when it is better than Arms (see actions.attack_<class>).
   classes: {
     fighter:   { skills: { arms: 3, intimidation: 1 }, hp: 14, gear: { main: 'sword', body: 'chain_mail' }, items: { healing_draught: 1 }, branches: ['blade', 'shield', 'warlord'], colour: '#8a3b34' },
-    mage:      { strike: 'arcana', skills: { arcana: 3, lore: 1 }, hp: 11, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
+    mage:      { strike: 'arcana', skills: { arcana: 3, lore: 1 }, hp: 13, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
     rogue:     { strike: 'stealth', skills: { deceit: 2, persuasion: 1, stealth: 2 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
     ranger:    { skills: { survival: 3, arms: 1, stealth: 1 }, hp: 13, gear: { main: 'bow', body: 'leather_armour' }, items: { healing_draught: 1 }, branches: ['archery', 'beastbond', 'wayfinding'], colour: '#4f6b3a' },
-    alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 11, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
+    alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 13, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
   },
 
   branches: {
@@ -249,7 +249,9 @@ window.RULES = {
   // level plus 1 for every 2 points your gear is better than your class's start (weapon damage, armour,
   // skill damage), whichever is higher; and every point of that gear gives enemies 6% more health (gearHp).
   // Per level above 1: +hp%, and +1 damage / difficulty every few levels.
-  scale: { hp: 0.22, gearEvery: 2, gearHp: 0.06, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
+  // threatEdge: dens and camps on the map (data/threats.js) fight this many levels above the place, and a pack
+  // there is not weakened as a crowd (combat.crowd).
+  scale: { hp: 0.22, threatEdge: 1, gearEvery: 2, gearHp: 0.06, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
     places: { ysmund: 1, camp: 2, saltmere: 2, greyhold: 3, ruin: 3 } },
 
   // Turns. Initiative: a die of this size, minus your best skill of `you`, or minus `quick` for the kind of enemy.
@@ -305,8 +307,10 @@ window.RULES = {
     // After you fall: nothing cures it, not rest, not a remedy. It passes after `death.days` days.
     near_death: { maxhp: -4, all: -1, lasting: true }
   },
-  // When you fall (health 0): you wake up in an inn with 1 health, a little poorer, with a Brush with Death.
-  death: { days: 3, gold: 10 },
+  // When you fall (health 0): you wake up in an inn, patched up to full health and rid of what the fight did to
+  // you, with a Brush with Death. It costs no money, but the people who patched you up think less of you: `rep`
+  // with the faction of that place (rules: factionHome; the Watch in Ysmund).
+  death: { days: 3, rep: -2, cures: ['wounded', 'poisoned', 'frostbitten', 'exhausted'] },
 
   factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants'],
   // Where you meet a faction, if you have not dealt with it before (Reputation shows only factions you met).

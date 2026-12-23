@@ -486,7 +486,7 @@ function startFight(key) {
   const lv = threat(key), seen = {};
   S.fight = { key, lv, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)) * (1 + R.scale.gearHp * gearExtra()));   // and a little tougher for every point of your gear
       // A crowd (rules: combat.crowd): three or more at once are each a little weaker, so a pack is hard, not hopeless.
-      const crowd = enc.enemies.length >= R.combat.crowd.from && !E.boss ? R.combat.crowd : null;
+      const crowd = enc.enemies.length >= R.combat.crowd.from && !E.boss && !/^th_/.test(key) ? R.combat.crowd : null;
       const hpC = crowd ? Math.max(2, Math.round(hp * crowd.hp)) : hp;
       const e = { id, n: i, hp: hpC, max: hpC, dmg: Math.max(1, E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery) + (crowd ? crowd.dmg : 0)), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false };
       return withVariant(e, enc.enemies.slice(0, i), seen); }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false, hp0: S.hp, perks: {} };
@@ -515,7 +515,7 @@ function withVariant(e, _before, seen) {
 // chapter 2 under Greyhold is 4), or your level when that is higher. Gear better than your start adds a
 // level for every few points (gearEdge): it makes you stronger, and your enemies a little too.
 function threat(key) {
-  const T_ = R.scale, area = /^c3_/.test(key) ? T_.chapter3 : /^c2_/.test(key) ? T_.chapter2 : S.world ? (T_.places[S.place] || 1) : 1;
+  const T_ = R.scale, area = (/^c3_/.test(key) ? T_.chapter3 : /^c2_/.test(key) ? T_.chapter2 : S.world ? (T_.places[S.place] || 1) : 1) + (/^th_/.test(key) ? ((chapter().encounters[key] || {}).edge ?? T_.threatEdge) : 0);
   return Math.max(area, S.level + gearEdge());
 }
 // How much better your gear is than what your class starts with: weapon damage, armour and skill damage added
@@ -875,6 +875,72 @@ const COND_FX = { frostbitten: 'fx-frost', poisoned: 'fx-poison', wounded: 'fx-w
 
 function screen(inner, bg) { const fx = S && S.conditions ? Object.keys(S.conditions).map(c => COND_FX[c]).filter(Boolean).join(' ') : '';
   return `<div class="screen ${fx}" style="${bg ? 'background:' + bg : ''}">${inner}${fx ? '<div class="fxrim" aria-hidden="true"></div>' : ''}</div>`; }
+// ---------- menu, how to play, and first-time tips ----------
+// Your settings and which tips you have seen live on this device (localStorage), not in a save.
+const PREFS_KEY = 'ysmund_prefs';
+let PREFS = (() => { try { return Object.assign({ vibrate: true, tips: true, seen: {} }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); } catch (e) { return { vibrate: true, tips: true, seen: {} }; } })();
+function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} }
+// The "?" in the top bar opens the page of How to play that fits the screen you are on.
+function helpTopicNow() {
+  if (!S) return null;
+  if (S.fight) return 'fights';
+  return ({ market: 'trade', craft: 'craft', recipes: 'craft', hero: heroTab === 'caravan' ? 'crew' : heroTab === 'gear' ? 'gear' : heroTab === 'pack' ? 'gear' : 'craft', deck: 'tests', map: 'travel', skills: 'levels', quests: 'reputation' })[VIEW] || null;
+}
+// Back to where you were before the menu or a help page.
+function backFromMenu() { SCREEN = null; if (VIEW === 'story') { if (RESUME) RESUME(); else render(); } else openView(VIEW); }
+function helpTopic(id) { return ((window.HELP || {}).topics || []).find(t => t.id === id); }
+function renderHelp(id, from) {
+  const t = helpTopic(id); if (!t) return backFromMenu();
+  SCREEN = 'help';
+  $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
+    <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="helpback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><span class="lab" style="color:#C9A56A">${ui('howToPlay')}</span></div>
+    ${parchment(`<div class="helpbody" style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px">${ico(t.icon, 22, '#8A5A1A')}<span style="font-family:var(--fell);font-size:24px;line-height:1.1;color:#231A12">${esc(t.title)}</span></span>${t.body}</div>`, 'padding:14px 16px 16px')}
+    <button class="btn-dark" id="helpdone" style="margin-top:auto">${from === 'menu' ? ui('backToMenu') : ui('backToGame')}</button></main>`);
+  const back = () => from === 'menu' ? renderMenu() : backFromMenu();
+  $('#helpback').onclick = back; $('#helpdone').onclick = back;
+}
+function renderMenu() {
+  SCREEN = 'menu';
+  const topics = ((window.HELP || {}).topics || []).map(t => `<button class="menurow" data-topic="${t.id}">${ico(t.icon, 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${esc(t.title)}</span>${ico('chev', 16, '#7D8C97')}</button>`).join('');
+  const toggle = (id, on, label, sub) => `<button class="menurow" id="${id}" role="switch" aria-checked="${on}"><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(label)}</span><span style="font-size:12px;color:#7D8C97">${esc(sub)}</span></span><span class="toggle ${on ? 'on' : ''}"><span></span></span></button>`;
+  $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
+    <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="menuback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('menuW')}</h1></div>
+    ${section(ui('howToPlay'), `<div style="display:flex;flex-direction:column;gap:6px">${topics}</div>`)}
+    ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
+    ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px"><button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
+    <button class="btn-gold" id="menudone">${ui('backToGame')}</button></main>`);
+  document.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => renderHelp(b.dataset.topic, 'menu'));
+  $('#prefvib').onclick = () => { PREFS.vibrate = !PREFS.vibrate; savePrefs(); renderMenu(); };
+  $('#preftips').onclick = () => { PREFS.tips = !PREFS.tips; savePrefs(); renderMenu(); };
+  $('#tipsagain').onclick = () => { PREFS.seen = {}; PREFS.tips = true; savePrefs(); renderMenu(); };
+  $('#menunews').onclick = () => renderAllNews();
+  $('#menuquit').onclick = () => { save(); title(); };
+  $('#menuback').onclick = backFromMenu; $('#menudone').onclick = backFromMenu;
+}
+function renderAllNews() {
+  SCREEN = 'news';
+  $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
+    <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="newsback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('whatsNew')}</h1></div>
+    ${(window.NEWS || []).map(n => parchment(`<span class="lab" style="color:#8A5A1A">${esc(n.date)}</span><span style="font-family:var(--fell);font-size:20px;color:#2B2118">${esc(n.title)}</span>${n.items.map(t => `<span style="font-size:14.5px;line-height:1.45">${esc(t)}</span>`).join('')}`, 'padding:12px 16px 14px')).join('')}
+    <button class="btn-dark" id="newsdone">${ui('backToMenu')}</button></main>`);
+  $('#newsback').onclick = renderMenu; $('#newsdone').onclick = renderMenu;
+}
+// The first time you see a screen: one short card with a tip, and "More" for the full page.
+function coach(key) {
+  const T = ((window.HELP || {}).tips || {})[key];
+  if (!T || !PREFS.tips || PREFS.seen[key]) return '';
+  return `<div class="coach" role="note">${ico('help', 20, '#8A5A1A')}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(T.title)}</span><span style="font-size:13.5px;line-height:1.4;color:#5A4632">${esc(T.text)}</span>
+    <span style="display:flex;gap:8px;margin-top:4px"><button class="coachbtn" data-tipok="${key}">${ui('gotIt')}</button><button class="coachbtn more" data-help="${T.topic}">${ui('moreW')}</button></span></span></div>`;
+}
+// One listener for the whole page: the menu, the "?" and the tips work on every screen.
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('#hMenu, [data-help], [data-tipok]'); if (!t || !S) return;
+  e.preventDefault(); e.stopPropagation();
+  if (t.id === 'hMenu') return renderMenu();
+  if (t.dataset.tipok) { PREFS.seen[t.dataset.tipok] = 1; savePrefs(); return backFromMenu(); }
+  if (t.dataset.help) { const tip = t.closest('.coach'); if (tip) { const k = tip.querySelector('[data-tipok]').dataset.tipok; PREFS.seen[k] = 1; savePrefs(); } return renderHelp(t.dataset.help, 'game'); }
+}, true);
+
 function hud(variant) {
   const left = (CH ? CH.maxNights : 6) - S.nights, need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);
   const pct = S.level >= R.maxLevel ? 100 : Math.max(0, Math.min(100, (S.xp - prev) / (need - prev) * 100));
@@ -887,7 +953,7 @@ function hud(variant) {
     <div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:5px"><div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-family:var(--fell);font-size:18px;line-height:1;color:#F3EBDA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(S.name)}</span><span class="lab" style="font-size:10px;color:#9FB0BC;white-space:nowrap">${ui('lv')} ${S.level} ${esc(L().classes[S.cls].name)}</span></div>
       <div style="display:flex;gap:10px;align-items:center"><div style="flex:1 1 0;display:flex;align-items:center;gap:5px;color:#F0A592">${ico('heart', 13, '#F0A592')}<div style="flex-grow:1;display:flex;gap:2px">${segs}</div><span class="num">${hp}</span></div>
       <div style="flex:1 1 0;display:flex;align-items:center;gap:5px;color:#F2C46E">${ico('star', 13, '#F2C46E')}<span class="bar"><span style="width:${pct}%;background:#E0A040"></span></span><span class="num">${S.xp}</span></div></div></div>
-    <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px">${darkChip(String(S.gold), '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', 'coin')}${S.world ? darkChip(timeLabel(), isNight() ? '#B9A6D6' : '#C9D6DE', 'rgba(14,19,26,0.6)', isNight() ? '#5E4C8E' : '#3A4856', isNight() ? 'moon' : 'sun') : S.act === 2 ? darkChip(ui('nightsLeft', { n: Math.max(0, left) }), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', 'moon') : darkChip(ui('dayN', { n: S.day || 1 }), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', 'sun')}</div></div>
+    <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px"><div style="display:flex;align-items:center;gap:6px">${helpTopicNow() ? `<button class="hbtn" data-help="${helpTopicNow()}" aria-label="${esc(ui('helpHere'))}">${ico('help', 17, '#C9D6DE')}</button>` : ''}<button class="hbtn" id="hMenu" aria-label="${esc(ui('menuW'))}">${ico('cog', 17, '#C9D6DE')}</button>${darkChip(String(S.gold), '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', 'coin')}</div>${S.world ? darkChip(timeLabel(), isNight() ? '#B9A6D6' : '#C9D6DE', 'rgba(14,19,26,0.6)', isNight() ? '#5E4C8E' : '#3A4856', isNight() ? 'moon' : 'sun') : S.act === 2 ? darkChip(ui('nightsLeft', { n: Math.max(0, left) }), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', 'moon') : darkChip(ui('dayN', { n: S.day || 1 }), '#C9D6DE', 'rgba(14,19,26,0.6)', '#3A4856', 'sun')}</div></div>
     ${conds ? `<div style="display:flex;gap:6px;overflow-x:auto">${conds}</div>` : ''}</header>`;
 }
 let VIEW = 'story';
@@ -1085,7 +1151,7 @@ function renderFight() {
     const tagTxt = a.perk ? ui(folk ? 'actFolk' : 'actTalent') : '';
     return `<button class="act ${kind}" data-f="${i}" style="${primary ? 'background:#E0A040;color:#1B1208;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,200,0.55),inset 0 0 0 4px #E0A040,inset 0 0 0 5px rgba(122,74,16,0.45)' : kind ? '' : 'background:#18212A;color:#E7ECEF;border:1px solid #3A4856'}">${tagTxt ? `<span class="acttag">${esc(tagTxt)}</span>` : ''}${ico(icon, 20, primary ? '#1B1208' : a.perk ? '#E9DDFB' : '#F2C46E')}<span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;line-height:1.1">${esc(actionLabel(a))}</span><span style="font-size:11.5px;opacity:0.85;line-height:1.2">${esc(actionSub(a))}</span></button>`; }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="overflow-y:auto">
-    ${F.over ? '' : turnRow}<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 class="h1" style="font-size:22px;color:#F3EBDA">${esc(title)}</h1>${darkChip(ui('roundN', { n: F.round }), '#F2C46E', 'rgba(224,160,64,0.14)', 'rgba(224,160,64,0.45)')}</div>
+    ${F.over ? '' : coach('fight') + turnRow}<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 class="h1" style="font-size:22px;color:#F3EBDA">${esc(title)}</h1>${darkChip(ui('roundN', { n: F.round }), '#F2C46E', 'rgba(224,160,64,0.14)', 'rgba(224,160,64,0.45)')}</div>
 <div style="display:flex;gap:10px">${foes}</div>
     <div style="position:relative;border-radius:12px;padding:12px 14px;background:#18212A;border:1px solid #2A3440;box-shadow:inset 0 1px 0 rgba(201,154,74,0.12);max-height:${F.over ? 124 : 104}px;overflow-y:auto;flex-shrink:0"><div style="display:flex;justify-content:space-between"><span class="lab" style="color:#C9A56A">${ui('battleLog')}</span><span class="lab" style="font-size:10px;color:#7D8C97">${ui('deckLeft', { n: S.pile.length })}</span></div><div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">${logHtml}</div></div>
     ${F.over ? reportBlock() : `<div class="acts ${fx && fx.hit ? 'busy' : ''}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${acts}</div>`}</main>${nav()}
@@ -1173,7 +1239,7 @@ function heroView() {
   VIEW = 'hero';
   const head = tabs([['gear', ui('gear'), null, 'armour'], ['pack', ui('pack'), null, 'pack'], ['mats', ui('materials'), null, 'bag'], ...(S.world ? [['caravan', ui('caravanW'), null, 'cart']] : [])], heroTab, 'htab');
   const body = heroTab === 'gear' ? gearTab() : heroTab === 'mats' ? matsTab() : heroTab === 'caravan' ? caravanTab() : packTab();
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${body}</main>${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${heroTab === 'caravan' ? coach('caravan') : heroTab === 'gear' ? coach('gear') : ''}${body}</main>${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
   document.querySelectorAll('[data-htab]').forEach(b => b.onclick = () => { heroTab = b.dataset.htab; SEL = null; heroView(); });
   document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { packFilter = b.dataset.pf; SEL = null; heroView(); });
   const act = $('#tipact'); if (act) act.onclick = () => itemAction(act.dataset.act);
@@ -1224,35 +1290,21 @@ function heroStats() {
     { id: 'hp', icon: 'heart', label: ui('statHealth'), value: maxhp(S), src: hpSrc, note: '' },
     { id: 'armour', icon: 'shield', label: ui('statArmour'), value: sum(arm), src: arm, note: ui('statArmourNote') },
     { id: 'weapon', icon: 'swords', label: ui('statWeapon'), value: '+' + sum(wpn), src: wpn, note: ui('statWeaponNote') },
-    { id: 'init', icon: 'clock', label: ui('statInit'), value: '−' + best, src: R.combat.you.map(k => [sname(k), skill(S, k, true)]), note: ui('statInitNote') },
-    { id: 'hityou', icon: 'eye', label: ui('statHitYou'), value: Math.round((R.combat.die - R.combat.defence) / R.combat.die * 100) + '%', src: [], note: ui('statHitYouNote') }
+    { id: 'init', icon: 'clock', label: ui('statInit'), value: `${Math.max(1, 1 - best)}–${R.combat.die - best}`, src: [], note: ui('statInitNote', { d: R.combat.die, b: best, k: sname(R.combat.you.reduce((a, k) => skill(S, k, true) > skill(S, a, true) ? k : a)), you: R.combat.you.map(k => `${sname(k)} ${skill(S, k, true)}`).join(', '), lo: Math.max(1, 1 - best), hi: R.combat.die - best }) }
   ];
 }
 // Your attacks outside a fight: the basic one of your class and those your talents give, with what they do now.
 function heroAttacks() {
   const own = (R.classes[S.cls] || {}).strike, ids = [own && R.actions['attack_' + S.cls] && skill(S, own, true) > skill(S, 'arms', true) ? 'attack_' + S.cls : 'attack'];
-  S.perks.forEach(p => { const a = ((R.perks[p] || {}).fx || {}).action; if (a && R.actions[a] && !ids.includes(a)) ids.push(a); });
-  return ids.map(id => { const a = Object.assign({ id }, R.actions[id]); const extra = [];
+  const from = {};   // an attack from a talent carries the talent's name (Ember Breath, not ember_breath)
+  S.perks.forEach(p => { const a = ((R.perks[p] || {}).fx || {}).action; if (a && R.actions[a] && !ids.includes(a)) { ids.push(a); from[a] = p; } });
+  return ids.map(id => { const a = Object.assign({ id, perk: from[id] }, R.actions[id]); const extra = [];
     let d = a.dmg || 0;
     if (a.weapon) { const w = (R.items[(S.gear || {}).main] || {}).weaponDmg || 0, pw = passive(S, 'weaponDmg') || 0; if (w) extra.push([iname(S.gear.main), w]); if (pw) extra.push([passiveFrom(S, 'weaponDmg').join(', '), pw]); d += w + pw; }
     if (a.skill) for (const sl in S.gear) { const it = R.items[S.gear[sl]] || {}; const v = (it.skillDmg || {})[a.skill]; if (v) { extra.push([iname(S.gear[sl]), v]); d += v; } }
     const tags = [a.uses ? ui('atkUses', { n: a.uses }) : a.firstRound ? ui('atkFirst') : ui('atkEvery')];
     if (a.aoe) tags.push(ui('atkAll')); if (a.stun) tags.push(ui('atkStun')); if (a.safe) tags.push(ui('atkSafe')); if (a.hpCost) tags.push(ui('atkCost', { n: a.hpCost })); if (a.heal) tags.push(ui('atkHeal', { n: a.heal }));
     return { a, d, extra, tags, label: actionLabel(a), sk: a.skill, skv: a.skill ? skill(S, a.skill, true) : null }; });
-}
-// Gear in the shops that would make an attack stronger: more of its skill, more damage with it, or a better weapon.
-function gearThatHelps(a) {
-  const town = { gh: 'Greyhold', sm: 'Saltmere', ys: 'Ysmund', camp: 'Hvitmark' }, out = [], cur = (R.items[(S.gear || {}).main] || {}).weaponDmg || 0;
-  for (const id in window.SHOPS || {}) { const sh = window.SHOPS[id]; if (sh.chapter !== 'world') continue; const t = (sh.host.match(/^w_(gh|sm|ys|camp)/) || [])[1];
-    for (const k in sh.stock) { const it = R.items[k] || {}; if (it.kind !== 'gear' || out.some(o => o.k === k) || Object.values(S.gear || {}).includes(k)) continue;
-      // Never gear that costs this attack its own skill (a war axe for a cut from the dark), nor a bow for a blade.
-      const hurts = (a.skill === 'stealth' && it.stealth < 0) || ((it.skills || {})[a.skill] || 0) < 0;
-      const fits = it.slot !== 'main' || (a.needs === 'bow' ? !!it.bow : !it.bow);
-      const rank = (it.skillDmg || {})[a.skill] ? 0 : ((it.skills || {})[a.skill] || (a.skill === 'stealth' && it.stealth > 0) || (a.skill === 'arcana' && it.arcana)) ? 1 : a.weapon && it.slot === 'main' && (it.weaponDmg || 0) > cur ? 2 : -1;
-      if (hurts || !fits || rank < 0) continue;
-      const why = [ui('helpDmg', { n: (it.skillDmg || {})[a.skill] }), ui('helpSkill', { s: sname(a.skill) }), ui('helpWeapon', { n: it.weaponDmg })][rank];
-      out.push({ k, rank, text: `${iname(k)} (${why}; ${sh.title.replace(/^The /, '')}${t ? ', ' + town[t] : ''}, ${sh.stock[k]})` }); } }
-  return out.sort((x, y) => x.rank - y.rank).slice(0, 4).map(o => o.text);
 }
 function gearTab() {
   const slotBtn = ([s, icon]) => { const id = S.gear[s]; const key = 'gear' + s + ':' + (id || '');
@@ -1274,9 +1326,8 @@ function gearTab() {
     if (st) stTip = tipCard(`${tipLab(ui('statsW'))}${tipName(`${esc(st.label)} · ${esc(String(st.value))}`)}${st.src.length ? tipText(st.src.map(([n, v]) => `${esc(n)}: ${v > 0 ? '+' : ''}${v}`).join('<br>')) : ''}${st.note ? tipText(esc(st.note)) : ''}`, st.label); }
   let atTip = '';
   if (SEL && SEL.startsWith('atk:')) { const at = atks.find(x => x.a.id === SEL.slice(4));
-    if (at) { const help = gearThatHelps(at.a);
-      atTip = tipCard(`${tipLab(ui('attacksW'))}${tipName(esc(at.label))}${tipText(`${at.sk ? esc(ui('atkTest', { s: sname(at.sk), n: at.skv })) + '<br>' : ''}${at.d ? esc(ui('atkDmgFrom', { n: at.d, b: at.a.dmg || 0 })) + at.extra.map(([n, v]) => `<br>${esc(n)}: +${v}`).join('') : ''}`)}${at.sk ? tipText(esc(ui('growSkill', { s: sname(at.sk) }))) : ''}${tipText(esc(help.length ? ui('growGear', { l: help.join('; ') }) : ui('growNone')))}`, at.label); } }
-  const statRow = `<div style="position:relative"><div class="statgrid">${stats.map(st => `<button class="statcell" data-sel="stat:${st.id}" aria-expanded="${SEL === 'stat:' + st.id}">${ico(st.icon, 16, '#C9A56A')}<span style="font-family:var(--fell);font-size:20px;line-height:1;color:#F3EBDA">${esc(String(st.value))}</span><span class="lab" style="font-size:9.5px;letter-spacing:0.06em;color:#9FB0BC;text-align:center">${esc(st.label)}</span></button>`).join('')}</div>${stTip}</div>`;
+    if (at) atTip = tipCard(`${tipLab(ui('attacksW'))}${tipName(esc(at.label))}${tipText(`${at.sk ? esc(ui('atkTest', { s: sname(at.sk), n: at.skv })) + '<br>' : ''}${at.d ? esc(ui('atkDmgFrom', { n: at.d, b: at.a.dmg || 0 })) + at.extra.map(([n, v]) => `<br>${esc(n)}: +${v}`).join('') : ''}`)}${at.sk ? tipText(esc(ui(at.a.weapon ? 'growWeapon' : 'growSkill', { s: sname(at.sk) }))) : ''}`, at.label); }
+  const statRow = `<div style="position:relative"><div class="statgrid" style="grid-template-columns:repeat(${stats.length},minmax(0,1fr))">${stats.map(st => `<button class="statcell" data-sel="stat:${st.id}" aria-expanded="${SEL === 'stat:' + st.id}">${ico(st.icon, 16, '#C9A56A')}<span style="font-family:var(--fell);font-size:20px;line-height:1;color:#F3EBDA">${esc(String(st.value))}</span><span class="lab" style="font-size:9.5px;letter-spacing:0.06em;color:#9FB0BC;text-align:center">${esc(st.label)}</span></button>`).join('')}</div>${stTip}</div>`;
   const atkList = `<div style="position:relative;display:flex;flex-direction:column;gap:8px">${atks.map(at => `<button class="atkrow" data-sel="atk:${at.a.id}" aria-expanded="${SEL === 'atk:' + at.a.id}"><span class="atkic">${ico(ACTION_ICON[at.a.id] || 'bolt', 18, '#F2C46E')}</span><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(at.label)}</span><span style="font-size:12.5px;line-height:1.3;color:#B9C6CF">${esc([at.sk ? `${sname(at.sk)} ${at.skv}` : '', at.d ? ui('atkDmg', { n: at.d }) : ''].filter(Boolean).join(' · '))}</span><span style="font-size:11.5px;line-height:1.3;color:#7D8C97">${esc(at.tags.join(' · '))}</span></span>${ico('info', 16, '#7D8C97')}</button>`).join('')}${atTip}</div>`;
   const mh = maxhp(S), need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);
   const pct = S.level >= R.maxLevel ? 100 : (S.xp - prev) / (need - prev) * 100;
@@ -1336,7 +1387,7 @@ function onTheRoad() {
 // when it flips, so we flip a hidden one, once or twice. Off with 'Reduce motion' on the phone.
 function buzz(dmg) {
   try {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!PREFS.vibrate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const hard = Math.min(3, Math.max(1, Math.ceil(dmg / 2)));
     const go = () => {
       if (navigator.vibrate) { navigator.vibrate(hard === 1 ? 40 : hard === 2 ? [50, 40, 60] : [70, 40, 70, 40, 90]); return; }
@@ -1673,7 +1724,7 @@ function mapView() {
         ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
         <div style="position:relative">${cta}</div>`;
   const th = thSel ? threatSheet(thSel) : null;
-  $('#app').innerHTML = screen(`${hud('solid')}<div class="mapwrap">
+  $('#app').innerHTML = screen(`${hud('solid')}${coach('map') ? `<div style="padding:8px 16px 0">${coach('map')}</div>` : ''}<div class="mapwrap">
       <div class="mlayer" id="mlayer"><div id="mterrain" class="mterrain"></div>${window.MAP_ART ? MAP_ART.overlay(S.known) : ''}
         <svg width="390" height="520" viewBox="0 0 390 520" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true">${lines.replace(/stroke-width="(\d)"/g, 'stroke-width="$1" vector-effect="non-scaling-stroke"')}</svg>
         <div class="mpins">${days.join('')}${allPins}</div></div>
@@ -2027,7 +2078,7 @@ function marketView() {
   const standing = modsOf(place).filter(x => x.text).map(x => `<div class="mnews">${ico('flag', 18, '#A9D6D2')}<span style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:10px;color:#A9D6D2">${ui('marketStanding')}</span><span style="font-size:14px;line-height:1.35;color:#E7ECEF">${esc(x.text)}</span></span></div>`).join('');
   const news = standing + (ev ? `<div class="mnews">${ico('flag', 18, '#F2C46E')}<span style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:10px;color:#F2C46E">${ui('marketNews')}</span><span style="font-size:14px;line-height:1.35;color:#E7ECEF">${esc(ev.text)}</span></span></div>` : '');
   const pend = side === 'buy' && mktTab === 'buy' ? basketN : 0;
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:10px">
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:10px">${coach('market')}
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(W().places[place].name)}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${esc(M.name)}</h1></div>
         ${fac ? darkChip(`${ui('repShort', { f: L().ui.factions[fac].replace(/^The /, ''), r: repLabel(rep) })}`, '#B9C6CF', 'rgba(14,19,26,0.6)', '#3A4856', 'talk', 11) : ''}</div>
       ${fac && T().rivals[fac] && metFactions().includes(T().rivals[fac]) ? `<span style="margin-top:-4px;font-size:13px;line-height:1.35;color:#9FB0BC;font-style:italic">${esc(ui('rivalNote', { f: L().ui.factions[T().rivals[fac]] }))}</span>` : ''}
@@ -2108,11 +2159,13 @@ function roadFinds(legs) {
   legs.forEach(l => { const list = CR().roads[l.deck || (l.a === 'ruin' || l.b === 'ruin' ? 'ruin' : 'coast')]; const n = 1 + Math.floor(Math.random() * 2) + extra + (crewWith(S, 'gatherer') ? 1 : 0); for (let i = 0; i < n; i++) picks.push(pickOne(list)); });
   return listMats(addMats(S, picks));
 }
-// You fell (health 0). Wherever you wake up: 1 health, a little poorer, and a Brush with Death that nothing
-// cures (rules: death). Counted for the achievements.
+// You fell (health 0). Wherever you wake up: patched up to full health, rid of what the fight did to you, with a
+// Brush with Death that nothing cures, and less liked by the faction of that place (rules: death). Counted.
 H.knockedOut = S_ => {
-  const D = R.death; S_.gold = Math.max(0, S_.gold - D.gold);
-  H.addTimed(S_, 'near_death', D.days); S_.hp = 1;
+  const D = R.death; D.cures.forEach(c => { delete S_.conditions[c]; });
+  H.addTimed(S_, 'near_death', D.days); S_.hp = maxhp(S_);
+  const f = (S_.world && Object.keys(R.factionHome || {}).find(k => R.factionHome[k] === S_.place)) || 'watch';
+  S_.rep[f] = (S_.rep[f] || 0) + D.rep; S_.lastPatched = f;
   S_.stats = S_.stats || {}; S_.stats.deaths = (S_.stats.deaths || 0) + 1;
 };
 // Timed conditions (a good meal lasts a few days).
@@ -2213,7 +2266,7 @@ function craftView() {
       : `<button class="btn-gold" id="crgo">${ico(CR().stations[CR_ST].icon, 18, '#1B1208')}${ui('verb_' + craft)} · ${esc(sname(sk))} ${skill(S, sk) + bonus + cookHelp(R_) + craftBonusOf(craft)} vs ${dc}</button>`;
   }
   const where = S.place && W().places[S.place] ? W().places[S.place].name : '';
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${coach('craft')}
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(where)}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${ui('cookCraft')}</h1></div>
         <button class="btn-dark" id="crbook" style="display:flex;align-items:center;gap:6px;background:none;box-shadow:inset 0 0 0 1px #5B6E7C;color:#F3EBDA">${ico('book', 16, '#F2C46E')}${ui('recipesW')}</button></div>
       ${stTabs}${chips}
@@ -2587,7 +2640,7 @@ function deckView() {
   const back = `<span class="card" style="width:38px;height:54px;border-radius:6px;background:repeating-linear-gradient(45deg,#1B2530 0 6px,#22303C 6px 12px)">${cardEmblem(22)}</span>`;
   const cards = order.filter(c => counts[c]).map(c => `<button class="dcard" data-sel="card:${c}" aria-expanded="${SEL === 'card:' + c}" aria-label="${esc(L().cards[c] || c)} ×${counts[c]}" style="${SEL === 'card:' + c ? 'outline:2px solid #F3EBDA;outline-offset:3px;border-radius:8px' : ''}"><span style="position:relative">${cardFaceSmall(c)}<span class="cnt">×${counts[c]}</span></span></button>`).join('');
   const tip = SEL && SEL.startsWith('card:') ? (c => tipCard(`${tipLab(ui('card'))}${tipName(esc(L().cards[c] || c))}${tipText(ui('cardTip_' + c))}${tipText(ui('inDeck', { n: counts[c] || 0 }))}`, L().cards[c]))(SEL.slice(5)) : '';
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px">
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px">${coach('deck')}
     <div style="display:flex;align-items:flex-end;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="color:#C9A56A">${ui('yourFate')}</span><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('deck')}</h1></div>
       <div style="display:flex;align-items:center;gap:6px"><span style="position:relative;width:44px;height:60px"><span style="position:absolute;left:6px;top:0">${back}</span><span style="position:absolute;left:0;top:4px">${back}</span></span><span style="display:flex;flex-direction:column"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#F3EBDA">${S.pile.length}</span><span class="lab" style="font-size:9px;color:#9FB0BC">${ui('toDraw')}</span></span><span style="width:1px;height:34px;background:#2A3440;margin:0 4px"></span><span style="display:flex;flex-direction:column"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#9FB0BC">${discarded}</span><span class="lab" style="font-size:9px;color:#7D8C97">${ui('discarded')}</span></span></div></div>
     <div style="position:relative"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;justify-items:center;padding:14px 8px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440">${cards}</div>${tip}</div>

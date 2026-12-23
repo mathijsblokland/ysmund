@@ -1,0 +1,89 @@
+// How to play: the help pages in the menu (topics), the "?" on a screen (it opens one topic), and the short
+// tips the first time you see a screen (tips). British English, short, and true to the rules in data/*.js:
+// when a rule changes there, change it here too. Tests check that every tip points to a topic that exists.
+window.HELP = {
+  topics: [
+    { id: 'tests', icon: 'deck', title: 'Tests and the Fate Deck',
+      body: `<p>When something could go either way, you make a <b>test</b>: your skill against a difficulty. You draw a card from your <b>Fate Deck</b> and add it to your skill. Reach the difficulty and you succeed.</p>
+<ul><li>The deck starts with twenty cards: mostly 0, +1 and −1, one +2, one −2, one <b>Miss</b> (you fail, whatever your skill) and one <b>×2</b> (your skill counts double).</li>
+<li>A <b>Curse</b> card makes a test fail; a <b>Blessing</b> helps. Both leave the deck once drawn.</li>
+<li>When the deck runs out it is shuffled again. Some talents take bad cards out or add good ones.</li>
+<li>Every test teaches you something: 2 xp when it works, 1 when it does not.</li></ul>
+<p>You can look at your deck any time under <b>Deck</b>.</p>` },
+    { id: 'fights', icon: 'swords', title: 'Fights',
+      body: `<p>A fight goes in turns. At the start everybody rolls for <b>initiative</b>: a die of 10, minus your best of Stealth and Survival (never below 1). The <b>lowest goes first</b>, as in Gloomhaven. The turn order stands on one line at the top.</p>
+<ul><li>On your turn you choose one action. An attack is a test: your skill plus a card against the enemy's difficulty. Your <b>basic attack</b> you can use every turn; talents add stronger ones, some only once or twice a fight.</li>
+<li>With more than one enemy you <b>tap the one you attack</b>.</li>
+<li>On its turn an enemy hits you half the time. A shot from a distance or a cut from the dark makes that less likely.</li>
+<li><b>Armour</b> takes its points off every blow, but never more than half.</li>
+<li>Three or more ordinary enemies are each a little weaker. Bosses are not, and every boss has its own way past.</li>
+<li>Enemies grow with the place, with your level, and a little with your gear.</li></ul>` },
+    { id: 'falling', icon: 'heart', title: 'Falling, and how you feel',
+      body: `<p>If your health drops to 0, you <b>fall</b>. Someone carries you to the inn of the place where you fell. You are patched up to full health, and wounds, poison, frost and exhaustion are gone.</p>
+<ul><li>It costs no money, but the people who carried you think less of you: <b>−2 reputation</b> with the faction of that place.</li>
+<li>For 3 days you have a <b>Brush with Death</b>: −4 maximum health and −1 on every test. Nothing cures it but time.</li></ul>
+<p><b>Conditions</b> such as Wounded, Frostbitten, Poisoned or Exhausted show at the top of the screen. Rest at an inn, eat something warm, or use a remedy: tap a condition on the Gear page to see what helps.</p>` },
+    { id: 'gear', icon: 'armour', title: 'Gear and the Gear page',
+      body: `<p>Under <b>Hero → Gear</b> you see what you wear, your combat numbers and your attacks. Tap any of them to see where it comes from.</p>
+<ul><li>Gear goes in slots: head, body, weapon, hands, neck, trinket, shield and feet. Wear something from your <b>Pack</b> by tapping it.</li>
+<li>A <b>weapon</b> adds damage to weapon attacks. <b>Armour</b> takes damage off every blow. Other pieces add to a skill, or to the damage of attacks with that skill.</li>
+<li>A bow, a staff or a war axe needs both hands: no shield with it.</li>
+<li>Every town sells gear: the smith in Greyhold, the outfitter in Saltmere, the hunters at Hvitmark and the ship's chandler in Ysmund. Sell what you no longer need to any keeper who buys.</li></ul>` },
+    { id: 'levels', icon: 'star', title: 'Levels, abilities and talents',
+      body: `<p>Xp comes from tests, fights, trade and crafting. Each new <b>level</b> gives you:</p>
+<ul><li><b>+2 maximum health.</b></li>
+<li><b>An ability point</b> (Hero → Gear, under Abilities): +1 to a skill. The skill you fight with makes your attacks land more often.</li>
+<li><b>A talent point</b> (Skills): a new action, a passive bonus or a better Fate Deck. Talents grow in branches; the deeper ones open at higher levels.</li></ul>` },
+    { id: 'travel', icon: 'map', title: 'Travel and the map',
+      body: `<p>After chapter 1 the <b>Map</b> opens. Tap a place to see the road, the days it takes and what you know of its market, then travel.</p>
+<ul><li>A day has four parts: morning, afternoon, evening and night. Some things only happen at night.</li>
+<li>On the road something may happen: a road event comes first, and the travel log follows when you reach town.</li>
+<li>On every road you find something: one or two materials a stretch, more with Survival 3 or a gatherer in your crew.</li>
+<li><b>Dens and camps</b> show on the map once you know the place. They fight harder than the road, and pay for it.</li>
+<li>The main quest in your journal always points to the next chapter.</li></ul>` },
+    { id: 'trade', icon: 'cart', title: 'Trade and the caravan',
+      body: `<p>Every town has a <b>market</b>. Goods go on your <b>cart</b>, not in your Pack.</p>
+<ul><li>A town sells what it makes cheaply and pays well for what it wants. Buy where a good is made, sell where it is wanted.</li>
+<li>Every crate of the same good costs a little more to buy and fetches a little less to sell. A mixed load pays better.</li>
+<li>Prices settle back over a few days. The map remembers what you saw at each market.</li>
+<li><b>Orders</b> ask you to deliver something somewhere, for crowns and reputation.</li>
+<li>The <b>Supplies</b> tab sells loose materials for cooking and crafting, and buys them back for half.</li>
+<li>A bigger cart (Caravan tab) carries more crates and more crew.</li></ul>` },
+    { id: 'crew', icon: 'party', title: 'Crew',
+      body: `<p>Crew travel with you on your cart. Each has a <b>role</b>, a wage per day and a mood.</p>
+<ul><li><b>Guard</b>: fewer road events, and strikes first in a fight. <b>Scout</b>: fewer road events, and the night is no worse. <b>Trader</b>: 10% better prices. <b>Gatherer</b>: one more find on the road and when you gather. <b>Cook</b>: the crew eat well, and helps you cook.</li>
+<li>Wages are paid every day, in town or on the road. Not paying hurts their mood badly.</li>
+<li>On the road the crew eat one raw food a day from your stores: cod, kelp, snowberries or whale fat. A hungry day makes everyone unhappier. With a cook along they eat well and are happier after every journey.</li>
+<li>Unhappy crew leave. Every crew member has a goal of their own; help them reach it.</li>
+<li>Crew can also go on <b>search parties</b> for you.</li></ul>` },
+    { id: 'craft', icon: 'hammer', title: 'Cooking and crafting',
+      body: `<p>Under <b>Cook &amp; Craft</b> you make food, remedies, gear and trade goods from <b>materials</b>.</p>
+<ul><li>You need a <b>recipe</b>. Learn them from people (look for "teach", "ask how"), buy them, take an item apart, or <b>experiment</b>: put materials together and see what happens. A wrong guess gives a hint.</li>
+<li>Each craft needs a workplace: the campfire is everywhere; forges, workbenches, the alchemy table and the rune stones are in certain towns.</li>
+<li>Making something is a test with that craft's skill. A very good card (×2, or 3 above the difficulty) makes one extra. If it fails, your next try gets +1.</li>
+<li>The more you make, the better you get: each craft has its own level, and some recipes need a higher one.</li>
+<li>Materials come from gathering in towns, the road, the Supplies tab and search parties.</li></ul>` },
+    { id: 'search', icon: 'compass', title: 'Search parties',
+      body: `<p>From some towns you can send crew to search a ruin, a wreck or a deep mine. They are gone for a few days.</p>
+<ul><li>Pick crew with the right roles and skill for the site; a good search brings materials, crowns and sometimes something unique.</li>
+<li>Some sites are more dangerous than others: send the roles the site asks for.</li>
+<li>A site has only so much to give; after a few good searches it needs time to fill up again.</li>
+<li>When they are back, you hear their report the next time you are in that town.</li></ul>` },
+    { id: 'reputation', icon: 'flag', title: 'Reputation and factions',
+      body: `<p>The people of the coast belong to <b>factions</b>: the Watch, the Sunken Quay, the Rimeborn Clans, the Greyhold Guild and the Saltmere Merchants. You see a faction once you have met them.</p>
+<ul><li>Your choices, deliveries and hunts change your <b>reputation</b> with them. Helping one can anger its rival.</li>
+<li>Good standing gives better prices in their town and opens choices; bad standing closes doors.</li>
+<li>Falling costs reputation with the faction that patched you up.</li></ul>
+<p>See your standing in the journal under <b>Reputation</b>.</p>` }
+  ],
+  // The first time you see a screen: one short card. topic: the page "More" opens.
+  tips: {
+    fight: { title: 'Your first fight', text: 'Lowest initiative goes first. Pick an action; with more enemies, tap the one you attack. Your basic attack works every turn.', topic: 'fights' },
+    market: { title: 'The market', text: 'Buy what this town makes, sell it where it is wanted. Goods go on your cart. A mixed load pays better than one kind.', topic: 'trade' },
+    caravan: { title: 'Your caravan', text: 'Crew cost wages every day and eat one raw food a day on the road. Keep some cod or kelp in your bag.', topic: 'crew' },
+    craft: { title: 'Cook and craft', text: 'You need a recipe, the materials and the right workplace. Or experiment: put materials together and see what happens.', topic: 'craft' },
+    gear: { title: 'The Gear page', text: 'What you wear, your combat numbers and your attacks. Tap anything to see where it comes from.', topic: 'gear' },
+    deck: { title: 'Your Fate Deck', text: 'Every test draws a card from this deck and adds it to your skill. Talents can make it better.', topic: 'tests' },
+    map: { title: 'The map', text: 'Tap a place to see the road and what you know of its market. Dens and camps show once you know the place.', topic: 'travel' }
+  }
+};

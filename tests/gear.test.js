@@ -67,3 +67,19 @@ test('a road event comes first; the travel log follows once you are in town', ()
   g.S.scene = 'w_camp'; g.q('[data-nav=hero]').click(); g.q('[data-nav=story]').click();
   assert.match(g.q('#app').textContent, /Ysmund|Hvitmark/); assert.equal(g.S.arrival, null);
 });
+
+test('the Gear page shows your combat numbers and your attacks, with where they come from and how to grow them', () => {
+  const g = inWorld({ cls: 'rogue' }); g.S.gear.main = 'stiletto';
+  g.q('[data-nav=hero]').click(); const gearTab = g.q('[data-htab=gear]'); if (gearTab) gearTab.click();
+  const t = text(g); assert.match(t, /Combat/); assert.match(t, /Armour/); assert.match(t, /Attacks/); assert.match(t, /Cut from the shadows/);
+  g.q('[data-sel="stat:weapon"]').click(); assert.match(text(g), /Stiletto: \+1/);
+  g.q('[data-sel="atk:attack_rogue"]').click();
+  assert.match(text(g), /put ability points into Stealth/); assert.match(text(g), /Gear that helps: .*(Dark Hood|Soft Boots)/);
+});
+
+test('bought gear can be sold back where the keeper buys, for part of its price', () => {
+  const g = inWorld({ cls: 'fighter' }, 0); g.S.items.steel_sword = 1;
+  g.S.place = 'greyhold'; g.S.visited.greyhold = 1; g.at('w_gh_forge'); g.pick("Look at the smith's rack");
+  const cell = g.q('[data-shop="sell:steel_sword"]'); assert.ok(cell && !cell.classList.contains('nosale'));
+  cell.click(); g.q('#shopdeal').click(); assert.ok(g.S.gold > 0 && g.S.gold < 45); assert.equal(g.S.items.steel_sword, undefined);
+});

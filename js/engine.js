@@ -1208,6 +1208,52 @@ function itemAction(a) {
   if (a !== 'drop') DROPPING = null;
   reconcile(S); save(); heroView();
 }
+// ---------- hero: what your gear and skills add up to ----------
+// The combat numbers on the Gear page, each with where it comes from (tap for the sources).
+function heroStats() {
+  const cls = R.classes[S.cls] || {}, gearOf = f => Object.keys(S.gear || {}).map(sl => [S.gear[sl], (R.items[S.gear[sl]] || {})]).filter(([, it]) => f(it));
+  const hpSrc = [[ui('srcClass', { c: L().classes[S.cls].name }), cls.hp]]; if (S.level > 1) hpSrc.push([ui('srcLevels', { n: S.level - 1 }), (S.level - 1) * 2]);
+  const rest = S.baseHp - cls.hp - (S.level - 1) * 2; if (rest) hpSrc.push([ui('srcFolk'), rest]);
+  S.perks.forEach(p => { const m = ((R.perks[p] || {}).fx || {}).maxhp; if (m) hpSrc.push([pname(p), m]); });
+  for (const c in S.conditions) { const m = (R.conditions[c] || {}).maxhp; if (m) hpSrc.push([(L().conditions[c] || [c])[0], m]); }
+  const arm = gearOf(it => it.armour).map(([k, it]) => [iname(k), it.armour]); passiveFrom(S, 'dmgReduce').forEach(n => arm.push([n, passive(S, 'dmgReduce')]));
+  const wpn = []; const main = (R.items[(S.gear || {}).main] || {}); if (main.weaponDmg) wpn.push([iname(S.gear.main), main.weaponDmg]); passiveFrom(S, 'weaponDmg').forEach(n => wpn.push([n, passive(S, 'weaponDmg')]));
+  const best = Math.max(...R.combat.you.map(k => skill(S, k, true)));
+  const sum = l => l.reduce((n, x) => n + x[1], 0);
+  return [
+    { id: 'hp', icon: 'heart', label: ui('statHealth'), value: maxhp(S), src: hpSrc, note: '' },
+    { id: 'armour', icon: 'shield', label: ui('statArmour'), value: sum(arm), src: arm, note: ui('statArmourNote') },
+    { id: 'weapon', icon: 'swords', label: ui('statWeapon'), value: '+' + sum(wpn), src: wpn, note: ui('statWeaponNote') },
+    { id: 'init', icon: 'clock', label: ui('statInit'), value: '−' + best, src: R.combat.you.map(k => [sname(k), skill(S, k, true)]), note: ui('statInitNote') },
+    { id: 'hityou', icon: 'eye', label: ui('statHitYou'), value: Math.round((R.combat.die - R.combat.defence) / R.combat.die * 100) + '%', src: [], note: ui('statHitYouNote') }
+  ];
+}
+// Your attacks outside a fight: the basic one of your class and those your talents give, with what they do now.
+function heroAttacks() {
+  const own = (R.classes[S.cls] || {}).strike, ids = [own && R.actions['attack_' + S.cls] && skill(S, own, true) > skill(S, 'arms', true) ? 'attack_' + S.cls : 'attack'];
+  S.perks.forEach(p => { const a = ((R.perks[p] || {}).fx || {}).action; if (a && R.actions[a] && !ids.includes(a)) ids.push(a); });
+  return ids.map(id => { const a = Object.assign({ id }, R.actions[id]); const extra = [];
+    let d = a.dmg || 0;
+    if (a.weapon) { const w = (R.items[(S.gear || {}).main] || {}).weaponDmg || 0, pw = passive(S, 'weaponDmg') || 0; if (w) extra.push([iname(S.gear.main), w]); if (pw) extra.push([passiveFrom(S, 'weaponDmg').join(', '), pw]); d += w + pw; }
+    if (a.skill) for (const sl in S.gear) { const it = R.items[S.gear[sl]] || {}; const v = (it.skillDmg || {})[a.skill]; if (v) { extra.push([iname(S.gear[sl]), v]); d += v; } }
+    const tags = [a.uses ? ui('atkUses', { n: a.uses }) : a.firstRound ? ui('atkFirst') : ui('atkEvery')];
+    if (a.aoe) tags.push(ui('atkAll')); if (a.stun) tags.push(ui('atkStun')); if (a.safe) tags.push(ui('atkSafe')); if (a.hpCost) tags.push(ui('atkCost', { n: a.hpCost })); if (a.heal) tags.push(ui('atkHeal', { n: a.heal }));
+    return { a, d, extra, tags, label: actionLabel(a), sk: a.skill, skv: a.skill ? skill(S, a.skill, true) : null }; });
+}
+// Gear in the shops that would make an attack stronger: more of its skill, more damage with it, or a better weapon.
+function gearThatHelps(a) {
+  const town = { gh: 'Greyhold', sm: 'Saltmere', ys: 'Ysmund', camp: 'Hvitmark' }, out = [], cur = (R.items[(S.gear || {}).main] || {}).weaponDmg || 0;
+  for (const id in window.SHOPS || {}) { const sh = window.SHOPS[id]; if (sh.chapter !== 'world') continue; const t = (sh.host.match(/^w_(gh|sm|ys|camp)/) || [])[1];
+    for (const k in sh.stock) { const it = R.items[k] || {}; if (it.kind !== 'gear' || out.some(o => o.k === k) || Object.values(S.gear || {}).includes(k)) continue;
+      // Never gear that costs this attack its own skill (a war axe for a cut from the dark), nor a bow for a blade.
+      const hurts = (a.skill === 'stealth' && it.stealth < 0) || ((it.skills || {})[a.skill] || 0) < 0;
+      const fits = it.slot !== 'main' || (a.needs === 'bow' ? !!it.bow : !it.bow);
+      const rank = (it.skillDmg || {})[a.skill] ? 0 : ((it.skills || {})[a.skill] || (a.skill === 'stealth' && it.stealth > 0) || (a.skill === 'arcana' && it.arcana)) ? 1 : a.weapon && it.slot === 'main' && (it.weaponDmg || 0) > cur ? 2 : -1;
+      if (hurts || !fits || rank < 0) continue;
+      const why = [ui('helpDmg', { n: (it.skillDmg || {})[a.skill] }), ui('helpSkill', { s: sname(a.skill) }), ui('helpWeapon', { n: it.weaponDmg })][rank];
+      out.push({ k, rank, text: `${iname(k)} (${why}; ${sh.title.replace(/^The /, '')}${t ? ', ' + town[t] : ''}, ${sh.stock[k]})` }); } }
+  return out.sort((x, y) => x.rank - y.rank).slice(0, 4).map(o => o.text);
+}
 function gearTab() {
   const slotBtn = ([s, icon]) => { const id = S.gear[s]; const key = 'gear' + s + ':' + (id || '');
     const sel = SEL === key; const c = id ? '#E0A040' : '#3A4856';
@@ -1222,6 +1268,16 @@ function gearTab() {
   let abTip = '';
   if (SEL && SEL.startsWith('abil:')) { const k = SEL.slice(5), can = S.abilityPts > 0 && S.skills[k] < R.maxSkill;
     abTip = tipCard(`${tipLab(ui('abilities'), SKILL_STYLE[k].label)}${tipName(`${esc(sname(k))} · ${skill(S, k)}`)}${tipText(esc((L().skillDesc || {})[k] || ''))}${tipText(ui('abilityTip', { s: esc(sname(k)) }))}${can ? `<div style="margin-top:4px"><button class="btn-dark" id="tipact" data-act="raise">${ui('raise1')}</button></div>` : ''}`, sname(k)); }
+  const stats = heroStats(), atks = heroAttacks();
+  let stTip = '';
+  if (SEL && SEL.startsWith('stat:')) { const st = stats.find(x => x.id === SEL.slice(5));
+    if (st) stTip = tipCard(`${tipLab(ui('statsW'))}${tipName(`${esc(st.label)} · ${esc(String(st.value))}`)}${st.src.length ? tipText(st.src.map(([n, v]) => `${esc(n)}: ${v > 0 ? '+' : ''}${v}`).join('<br>')) : ''}${st.note ? tipText(esc(st.note)) : ''}`, st.label); }
+  let atTip = '';
+  if (SEL && SEL.startsWith('atk:')) { const at = atks.find(x => x.a.id === SEL.slice(4));
+    if (at) { const help = gearThatHelps(at.a);
+      atTip = tipCard(`${tipLab(ui('attacksW'))}${tipName(esc(at.label))}${tipText(`${at.sk ? esc(ui('atkTest', { s: sname(at.sk), n: at.skv })) + '<br>' : ''}${at.d ? esc(ui('atkDmgFrom', { n: at.d, b: at.a.dmg || 0 })) + at.extra.map(([n, v]) => `<br>${esc(n)}: +${v}`).join('') : ''}`)}${at.sk ? tipText(esc(ui('growSkill', { s: sname(at.sk) }))) : ''}${tipText(esc(help.length ? ui('growGear', { l: help.join('; ') }) : ui('growNone')))}`, at.label); } }
+  const statRow = `<div style="position:relative"><div class="statgrid">${stats.map(st => `<button class="statcell" data-sel="stat:${st.id}" aria-expanded="${SEL === 'stat:' + st.id}">${ico(st.icon, 16, '#C9A56A')}<span style="font-family:var(--fell);font-size:20px;line-height:1;color:#F3EBDA">${esc(String(st.value))}</span><span class="lab" style="font-size:9.5px;letter-spacing:0.06em;color:#9FB0BC;text-align:center">${esc(st.label)}</span></button>`).join('')}</div>${stTip}</div>`;
+  const atkList = `<div style="position:relative;display:flex;flex-direction:column;gap:8px">${atks.map(at => `<button class="atkrow" data-sel="atk:${at.a.id}" aria-expanded="${SEL === 'atk:' + at.a.id}"><span class="atkic">${ico(ACTION_ICON[at.a.id] || 'bolt', 18, '#F2C46E')}</span><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(at.label)}</span><span style="font-size:12.5px;line-height:1.3;color:#B9C6CF">${esc([at.sk ? `${sname(at.sk)} ${at.skv}` : '', at.d ? ui('atkDmg', { n: at.d }) : ''].filter(Boolean).join(' · '))}</span><span style="font-size:11.5px;line-height:1.3;color:#7D8C97">${esc(at.tags.join(' · '))}</span></span>${ico('info', 16, '#7D8C97')}</button>`).join('')}${atTip}</div>`;
   const mh = maxhp(S), need = xpForLevel(S.level + 1), prev = xpForLevel(S.level);
   const pct = S.level >= R.maxLevel ? 100 : (S.xp - prev) / (need - prev) * 100;
   return `<div style="position:relative"><div style="display:flex;justify-content:center;align-items:flex-start;gap:12px">
@@ -1232,6 +1288,8 @@ function gearTab() {
       <div style="display:flex;flex-direction:column;gap:9px">${GEAR_SLOTS.right.map(slotBtn).join('')}</div></div>${tip}</div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><div style="font-family:var(--fell);font-size:24px;line-height:1;color:#F3EBDA">${esc(S.name)}</div><div class="lab" style="font-size:11px;letter-spacing:0.1em;color:#C9A56A">${esc(L().races[S.race].name.replace(' (Northfolk)', ''))} · ${esc(L().classes[S.cls].name)} · ${esc(L().backgrounds[S.bg].name)}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px">${darkChip(`${Math.max(0, S.hp)}/${mh} ${ui('health')}`, '#F0A592', 'rgba(176,74,52,0.12)', '#B04A3466', 'heart', 11)}${darkChip(`${ui('lv')} ${S.level} · ${S.xp}/${need} xp`, '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', 'star', 11)}</div></div>
+    ${section(ui('statsW'), statRow)}
+    ${section(ui('attacksW'), atkList)}
     ${section(ui('abilities'), `<div style="position:relative"><div class="abgrid">${abil}</div>${abTip}</div>`, S.abilityPts ? darkChip(ui('pointsToSpend', { n: S.abilityPts }), '#1B1208', '#E0A040', '#E0A040', null, 11) : '')}
     ${conds ? section(ui('conditions'), conds) : ''}`;
 }
@@ -1301,11 +1359,11 @@ const packCap = () => R.packSize || 24;
 function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
 function shopMax(sh, side, k) {
   if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / sh.stock[k]), packCap() - packUsed()));
-  return sh.buys && CR().sell.value[k] ? S.items[k] || 0 : 0;
+  return sh.buys && itemValue(k) ? S.items[k] || 0 : 0;
 }
 function shopCell(sh, side, k) {
   const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})['item_' + k];
-  const price = side === 'buy' ? sh.stock[k] : sh.buys && CR().sell.value[k] ? makePrice(shopPlace(sh), k) : 0;
+  const price = side === 'buy' ? sh.stock[k] : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
   const n = side === 'sell' ? S.items[k] : 0;
   return `<button class="pcell ${side === 'buy' ? 'scell' : ''} ${side === 'sell' && !price ? 'nosale' : ''}" data-shop="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${n > 1 ? ' ×' + n : ''}${price ? ' · ' + price : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid ' + (side === 'buy' ? '#2B2118' : '#F3EBDA') + ';outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${n > 1 ? `<span class="pqty">${n}</span>` : ''}${price ? `<span class="ptag">${price}</span>` : ''}</button>`;
 }
@@ -1329,12 +1387,12 @@ function shopPanel(sc) {
     <div style="position:relative"><div class="pgrid">${goods.map(g => shopCell(sh, 'buy', g)).join('')}</div>${buyTip}</div></div>`;
   let sell = '';
   if (sh.buys) {
-    const inv = Object.keys(S.items).filter(x => S.items[x] > 0).sort((a, b) => (CR().sell.value[b] ? 1 : 0) - (CR().sell.value[a] ? 1 : 0));
+    const inv = Object.keys(S.items).filter(x => S.items[x] > 0).sort((a, b) => (itemValue(b) ? 1 : 0) - (itemValue(a) ? 1 : 0));
     const cells = Math.max(5, Math.ceil(inv.length / 5) * 5);
     const grid = Array.from({ length: cells }, (_, i) => inv[i] ? shopCell(sh, 'sell', inv[i]) : `<span class="pcell empty" aria-hidden="true"></span>`).join('');
     const sellTip = side === 'sell' && S.items[k] > 0 ? shopTip(sh, 'sell', k) : '';
     sell = `<div class="shopsell"><div class="shophead"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#A9D6D2">${ico('pack', 14, '#A9D6D2')}${ui('shopSell')} · ${ui('packCap', { a: packUsed(), b: packCap() })}</span><span class="bar" style="height:6px;flex-grow:1;max-width:120px"><span style="width:${Math.min(100, packUsed() / packCap() * 100)}%;background:#5E9A9B"></span></span></div>
-      ${inv.some(x => CR().sell.value[x]) ? '' : `<span style="font-size:13px;color:#9FB0BC">${esc(ui('shopNothing'))}</span>`}
+      ${inv.some(x => itemValue(x)) ? '' : `<span style="font-size:13px;color:#9FB0BC">${esc(ui('shopNothing'))}</span>`}
       <div style="position:relative"><div class="pgrid">${grid}</div>${sellTip}</div></div>`;
   }
   return `<div class="shop">${buy}${sell}</div>`;
@@ -2075,13 +2133,21 @@ function useItem(k) {
 function soldHere(place) { S.sold = S.sold || {}; const st = S.sold[place] = S.sold[place] || { day: today(S), p: {} }; const SL = CR().sell;
   const days = today(S) - st.day; if (days > 0) { for (const k in st.p) { st.p[k] = Math.max(0, st.p[k] - days * SL.recover / SL.drop); if (!st.p[k]) delete st.p[k]; } st.day = today(S); }
   return st; }
-function makePrice(place, k, extra = 0) { const SL = CR().sell, v = SL.value[k]; if (!v) return 0;
+// What a thing is worth to a buyer: its value in crafting.js (sell), or else what the cheapest shop asks for it
+// (bought gear, for one), or its price in the rules. Keepsakes and key items have none and are not for sale.
+function itemValue(k) {
+  const v = CR().sell.value[k]; if (v) return v;
+  if ((R.items[k] || {}).kind === 'key') return 0;
+  let best = 0; for (const id in window.SHOPS || {}) { const p = (window.SHOPS[id].stock || {})[k]; if (p && (!best || p < best)) best = p; }
+  return best || (R.items[k] || {}).price || 0;
+}
+function makePrice(place, k, extra = 0) { const SL = CR().sell, v = itemValue(k); if (!v) return 0;
   const liked = (SL.likes[place] || []).includes(k), p = (soldHere(place).p[k] || 0) + extra;
   return Math.max(1, Math.round(v * SL.share * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
 H.iname = k => iname(k);
 H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 H.skill = (S_, k) => skill(S_, k);
-H.sellable = S_ => Object.keys(S_.items || {}).filter(k => S_.items[k] > 0 && CR().sell.value[k]).sort((a, b) => makePrice(S_.place, b) - makePrice(S_.place, a));
+H.sellable = S_ => Object.keys(S_.items || {}).filter(k => S_.items[k] > 0 && itemValue(k)).sort((a, b) => makePrice(S_.place, b) - makePrice(S_.place, a));
 H.makePrice = (S_, k) => makePrice(S_.place, k);
 H.likedHere = (S_, k) => (CR().sell.likes[S_.place] || []).includes(k);
 H.sellMade = (S_, k) => { if (!(S_.items[k] > 0)) return 0; const n = makePrice(S_.place, k); H.take(S_, k); S_.gold += n; const st = soldHere(S_.place); st.p[k] = (st.p[k] || 0) + 1;

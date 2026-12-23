@@ -203,12 +203,34 @@ window.RULES = {
     resin_bandage: { kind: 'use', heal: 2, cures: 'wounded', price: 6 },
     oilskin_coat: { kind: 'gear', slot: 'body', armour: 0, skills: { survival: 1, stealth: 1 } },
     clear_lens: { kind: 'gear', slot: 'neck', skills: { lore: 1, arcana: 1 } },
+    // Gear. slot: where it goes (head, body, main, hands, neck, trinket, off, feet). weaponDmg: on weapon attacks.
+    // armour: off every blow, never more than half of it (combat.armourCap). skillDmg: on attacks with that skill.
+    // skills: on tests. twoHanded: no shield with it. price: in the shops (data/shops.js).
     sword: { kind: 'gear', slot: 'main', weaponDmg: 1 },
     axe: { kind: 'gear', slot: 'main', weaponDmg: 2 },
     spear: { kind: 'gear', slot: 'main', weaponDmg: 1 },
     dagger: { kind: 'gear', slot: 'main', weaponDmg: 0 },
-    bow: { kind: 'gear', slot: 'main', weaponDmg: 1, bow: true },
-    staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1 },
+    bow: { kind: 'gear', slot: 'main', weaponDmg: 1, bow: true, twoHanded: true },
+    staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1, twoHanded: true },
+    // Bought gear (data/shops.js), a step up from what you start with.
+    steel_sword: { kind: 'gear', slot: 'main', weaponDmg: 2 },
+    war_axe: { kind: 'gear', slot: 'main', weaponDmg: 3, twoHanded: true, stealth: -1 },
+    stiletto: { kind: 'gear', slot: 'main', weaponDmg: 1, skills: { stealth: 1 } },
+    longbow: { kind: 'gear', slot: 'main', weaponDmg: 2, bow: true, twoHanded: true },
+    runed_staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1, skillDmg: { arcana: 1 }, twoHanded: true },
+    studded_leather: { kind: 'gear', slot: 'body', armour: 1 },
+    scale_mail: { kind: 'gear', slot: 'body', armour: 2, stealth: -1 },
+    warded_robes: { kind: 'gear', slot: 'body', armour: 1, skills: { arcana: 1 } },
+    round_shield: { kind: 'gear', slot: 'off', armour: 1 },
+    iron_helm: { kind: 'gear', slot: 'head', armour: 1, stealth: -1 },
+    fur_hat: { kind: 'gear', slot: 'head', skills: { survival: 1 } },
+    dark_hood: { kind: 'gear', slot: 'head', skills: { stealth: 1 } },
+    work_gloves: { kind: 'gear', slot: 'hands', skills: { craft: 1 } },
+    archers_bracer: { kind: 'gear', slot: 'hands', skillDmg: { arms: 1 } },
+    sea_boots: { kind: 'gear', slot: 'feet', skills: { survival: 1 } },
+    soft_boots: { kind: 'gear', slot: 'feet', skills: { stealth: 1 } },
+    vial_bandolier: { kind: 'gear', slot: 'trinket', skillDmg: { craft: 1 } },
+    lucky_charm: { kind: 'gear', slot: 'trinket', skills: { persuasion: 1 } },
     wool_robes: { kind: 'gear', slot: 'body', armour: 0 },
     leather_armour: { kind: 'gear', slot: 'body', armour: 0 },
     chain_mail: { kind: 'gear', slot: 'body', armour: 1, stealth: -1 },
@@ -232,7 +254,8 @@ window.RULES = {
   // The lowest number goes first (as in Gloomhaven), never below 1.
   // An enemy on its turn rolls the same die and hits when it rolls above your `defence` (5 on a die of 10 = half
   // the time); `safe` is added to it after a shot from a distance or a cut from the dark.
-  combat: { die: 10, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2 },
+  combat: { die: 10, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2, armourCap: 0.5,
+    crowd: { from: 3, dmg: -1, hp: 0.8 } },   // three or more ordinary enemies: each −1 damage and 80% health
 
   packSize: 24,         // World Bible: a Pack holds 24
   maxBlessings: 3,      // a deck never holds more; a good night's sleep only gives one when you have none left

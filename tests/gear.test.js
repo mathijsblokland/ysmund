@@ -1,0 +1,61 @@
+// Gear you can buy: a shop in each town, two hands, armour that never takes off more than half,
+// skill damage, a crowd of enemies, and loose materials you can sell back.
+// Run: npm test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { game } = require('./game');
+function inWorld(o, gold = 200) {
+  const g = game().start(o).at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.gold = gold; });
+  g.q('#toworld').click(); g.settle();
+  g.w.Math.random = () => 0.99; g.S.pendingCity = false; g.S.flags.craft_open = true; g.at('w_ysmund');
+  return g;
+}
+const text = g => g.q('#app').textContent.replace(/\s+/g, ' ');
+
+test('every town has a gear shop, and what you buy goes into your Pack to wear', () => {
+  const g = inWorld({ cls: 'fighter' });
+  for (const [place, scene, open] of [['greyhold', 'w_gh_forge', "Look at the smith's rack"], ['saltmere', 'w_sm_market', "Visit the outfitter's stall"], ['ysmund', 'w_ys_harbour', "Look in at the ship's chandler"], ['camp', 'w_camp_fire', 'Trade with the hunters']]) {
+    g.S.place = place; g.S.visited[place] = 1; g.at(scene); g.pick(open); assert.ok(g.all('.shopbuy [data-shop]').some(b => g.w.RULES.items[b.dataset.shop.slice(4)].kind === 'gear'), place);
+  }
+  g.S.place = 'greyhold'; g.at('w_gh_forge'); g.pick("Look at the smith's rack");
+  g.q('[data-shop="buy:steel_sword"]').click(); g.q('#shopdeal').click();
+  assert.equal(g.S.items.steel_sword, 1); assert.equal(g.S.gold, 200 - g.w.SHOPS.smith.stock.steel_sword);
+});
+
+test('a shield needs a free hand: not with a bow, a staff or a great axe', () => {
+  const g = inWorld({ cls: 'ranger' }); g.S.items.round_shield = 1;
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:round_shield"]').click();
+  const wear = g.all('#app button').find(b => /Wear|Equip/i.test(b.textContent)); wear.click();
+  assert.equal(g.S.gear.off, undefined); assert.match(text(g), /needs both hands/);
+  g.S.gear.main = 'sword'; g.S.gear.off = 'round_shield'; delete g.S.items.round_shield; g.S.items.war_axe = 1;
+  g.q('[data-nav=story]').click(); g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click();
+  g.q('[data-sel="pack:war_axe"]').click(); g.all('#app button').find(b => /Wear|Equip/i.test(b.textContent)).click();
+  assert.equal(g.S.gear.main, 'war_axe'); assert.equal(g.S.gear.off, undefined); assert.equal(g.S.items.round_shield, 1, 'the shield goes back in your Pack');
+});
+
+test('armour never takes off more than half a blow', () => {
+  const g = inWorld({ cls: 'fighter' }); g.w.RULES.variantChance = 0;
+  Object.assign(g.S.gear, { body: 'scale_mail', off: 'round_shield', head: 'iron_helm' });   // armour 4
+  g.w.H.startFight('c3_wardens'); g.settle(); const F = g.S.fight;
+  F.enemies.forEach(e => { e.dmg = 6; e.hp = 99; }); g.S.baseHp = g.S.hp = 40; g.w.RULES.combat.defence = 0;
+  g.all('#app [data-f]')[0].click(); g.settle();
+  assert.equal(40 - g.S.hp, 6, 'two blows of 6: each 3, not 2');
+});
+
+test('a runed staff adds to Arcana attacks; a crowd of three ordinary enemies is a little weaker each', () => {
+  const g = inWorld({ cls: 'mage' }); g.w.RULES.variantChance = 0;
+  g.w.H.startFight('c3_wardens'); g.settle(); const two = g.S.fight.enemies[0]; g.S.fight = null;
+  g.w.CHAPTERS.world.encounters.c3_three = { enemies: ['lampwarden', 'lampwarden', 'lampwarden'], win: 'w_ysmund' };
+  g.w.H.startFight('c3_three'); g.settle(); const three = g.S.fight.enemies[0];
+  assert.ok(three.max < two.max); assert.equal(three.dmg, Math.max(1, two.dmg - 1));
+  assert.equal(g.w.RULES.items.runed_staff.skillDmg.arcana, 1);
+});
+
+test('loose materials can be sold back at a market, for half what they are worth', () => {
+  const g = inWorld({ cls: 'fighter' }, 0); g.w.H.giveMat(g.S, 'cod', 3); g.w.H.giveMat(g.S, 'pearl', 1);
+  g.pick('Trade at the harbour market'); g.q('[data-mtab=supplies]').click(); g.q('[data-supside=sell]').click();
+  assert.match(text(g), /half of what they are worth/);
+  g.q('.mplus[data-mq="cod"]').click(); g.q('.mplus[data-mq="cod"]').click(); g.q('.mplus[data-mq="pearl"]').click();
+  g.q('#mktok').click();
+  assert.equal(g.w.H.mat(g.S, 'cod'), 1); assert.equal(g.w.H.mat(g.S, 'pearl'), 0); assert.equal(g.S.gold, 1 + 1 + 6);
+});

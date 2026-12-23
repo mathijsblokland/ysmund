@@ -43,7 +43,8 @@ test('gathering in a place takes time and fills the bag', () => {
 });
 
 test('travelling finds materials along the road', () => {
-  const g = inWorld({ cls: 'ranger' });                  // Survival 3: one extra find per leg
+  const g = inWorld({ cls: 'ranger' });                  // always 1 or 2 a leg, and Survival 3: one extra
+  g.w.Math.random = () => 0.01;
   g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click(); g.q('#mapgo').click();
   assert.match(g.S.inter, /On the way you gathered 2 /);
   g.settle();

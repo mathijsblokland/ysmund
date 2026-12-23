@@ -29,7 +29,17 @@
       stock: { healing_draught: 9, antidote: 10 }, buys: true },
     hunters: { chapter: 'world', host: 'w_camp_fire', open: 'Trade with the hunters',
       title: 'By the Fire', hello: 'The hunters make room on a log. Out here, people swap what they have for what they need.',
-      stock: { healing_draught: 9, frost_salve: 11 }, buys: true }
+      stock: { healing_draught: 9, frost_salve: 11, longbow: 50, studded_leather: 35, fur_hat: 12, archers_bracer: 30 }, buys: true },
+    // Gear: weapons, armour and the rest, one shop in each town, each with what that town is good at.
+    smith: { chapter: 'world', host: 'w_gh_forge', open: "Look at the smith's rack", leave: 'Back to the forge',
+      title: "The Smith's Rack", hello: 'The smith puts down her hammer. "Guild steel. Pay what it says, or go and buy rubbish in Saltmere."',
+      stock: { steel_sword: 45, war_axe: 75, scale_mail: 90, round_shield: 30, iron_helm: 35, work_gloves: 15 }, buys: false },
+    outfitter: { chapter: 'world', host: 'w_sm_market', open: "Visit the outfitter's stall", leave: 'Back to the market',
+      title: "The Outfitter's Stall", hello: 'A Felari tailor with pins in her mouth waves you closer. "Southern cut, northern cloth. Try anything on."',
+      stock: { stiletto: 40, runed_staff: 60, warded_robes: 55, dark_hood: 18, soft_boots: 18, vial_bandolier: 45 }, buys: false },
+    chandler: { chapter: 'world', host: 'w_ys_harbour', open: "Look in at the ship's chandler", leave: 'Back to the harbour',
+      title: "The Ship's Chandler", hello: 'Ropes, lamps and oilcloth hang from every beam. The chandler does not look up. "Sea boots, charms, a blade if you lost yours."',
+      stock: { sea_boots: 14, lucky_charm: 15, sword: 15, dagger: 8, leather_armour: 12 }, buys: false }
   };
 
   for (const id in window.SHOPS) {

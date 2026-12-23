@@ -485,7 +485,10 @@ function startFight(key) {
   const enc = chapter().encounters[key];
   const lv = threat(key), seen = {};
   S.fight = { key, lv, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)));
-      const e = { id, n: i, hp, max: hp, dmg: E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false };
+      // A crowd (rules: combat.crowd): three or more at once are each a little weaker, so a pack is hard, not hopeless.
+      const crowd = enc.enemies.length >= R.combat.crowd.from && !E.boss ? R.combat.crowd : null;
+      const hpC = crowd ? Math.max(2, Math.round(hp * crowd.hp)) : hp;
+      const e = { id, n: i, hp: hpC, max: hpC, dmg: Math.max(1, E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery) + (crowd ? crowd.dmg : 0)), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false };
       return withVariant(e, enc.enemies.slice(0, i), seen); }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false, hp0: S.hp, perks: {} };
   if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= Math.min(r.dmg, Math.floor(b.max * R.scale.allyCap)); /* allies weaken a boss, never most of it */ S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
   if (lv > 1) S.fight.log.unshift({ r: 1, t: ui('foesLevel', { n: lv }), k: 'bad' });
@@ -604,7 +607,8 @@ function enemyTurns(list, safe) {
     let d = eDmg(e), red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
     for (const slot in S.gear) { const ar = (R.items[S.gear[slot]] || {}).armour || 0; if (ar) { red += ar; edge(iname(S.gear[slot])); } }
     if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) { red += 1; passiveFrom(S, 'stubborn').forEach(edge); }
-    d = Math.max(1, d - red); if (F.guard) d = Math.max(1, Math.floor(d / 2));
+    // Armour takes off its points, but never more than half a blow (rules: combat.armourCap): it pays, it does not make you untouchable.
+    d = Math.max(1, Math.ceil(d * (1 - R.combat.armourCap)), d - red); if (F.guard) d = Math.max(1, Math.floor(d / 2));
     S.hp -= d; log(ui('hitsYou', { e: foeName(e), n: d }), 'bad');
     const fx = F.fx = F.fx || { foes: {} }; fx.hit = (fx.hit || 0) + d; (fx.by = fx.by || []).push(e.n);
     const hit = R.enemies[e.id].hit; if (hit) H.addCondition(S, hit);
@@ -656,6 +660,8 @@ function fightAct(i) {
       if (a.execute) { damage(t, t.hp <= a.execute ? t.hp : 2); return; }
       let d = (a.dmg || 0) + extra;
       if (a.weapon) { d += ((R.items[S.gear.main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0); if (passive(S, 'weaponDmg')) passiveFrom(S, 'weaponDmg').forEach(edge); }
+      // Gear that sharpens a skill's attacks (skillDmg): a runed staff for Arcana, a bandolier of vials for Craft.
+      if (a.skill) for (const slot in S.gear) { const it = R.items[S.gear[slot]] || {}; if ((it.skillDmg || {})[a.skill]) { d += it.skillDmg[a.skill]; edge(iname(S.gear[slot])); } }
       if (a.fire && R.enemies[t.id].type === 'silence') d += 2;
       if (a.weapon && R.enemies[t.id].type === 'silence') d += (R.items[S.gear.main] || {}).silenceDmg || 0;
       if (d > 0) damage(t, d);
@@ -1152,7 +1158,7 @@ function section(label, inner, extra) { return `<section style="display:flex;fle
 let heroTab = 'gear', packFilter = 'all';
 const GEAR_SLOTS = { left: [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['hands', 'glove']], right: [['neck', 'amulet'], ['trinket', 'gem'], ['off', 'shield'], ['feet', 'boot']] };
 const ITEM_ICON = { miners_pie: 'flame', frost_salve: 'flask', silver_blade: 'sword', fur_cloak: 'hood', tide_amulet: 'amulet', wreckers_ledger: 'scroll', blue_shard: 'diamondgem', fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
-function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[k] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'gear' ? (it.slot === 'body' ? 'armour' : 'sword') : 'scroll'); }
+function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[k] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'gear' ? ({ body: 'armour', head: 'hood', hands: 'glove', feet: 'boot', off: 'shield', neck: 'amulet', trinket: 'gem' }[it.slot] || (it.bow ? 'eye' : 'sword')) : 'scroll'); }
 function itemColour(k) { const it = R.items[k] || {}; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; }
 const itemKind = k => ui('kind_' + ((R.items[k] || {}).kind || 'key'));
 function heroView() {
@@ -1183,7 +1189,11 @@ function itemNeed(k) {
 function itemAction(a) {
   const [where, k] = SEL.split(':'); const it = R.items[k] || {};
   if (a === 'use') { useItem(k); if (!S.items[k]) SEL = null; }
-  if (a === 'equip') { const old = S.gear[it.slot]; S.gear[it.slot] = k; H.take(S, k); if (old) H.give(S, old); SEL = null; }
+  if (a === 'equip') {
+    // Two hands: a bow, a staff or a great axe leave no hand for a shield, and the other way round.
+    if (it.slot === 'off' && (R.items[S.gear.main] || {}).twoHanded) { PACKMSG = ui('needsHand', { w: iname(S.gear.main) }); return heroView(); }
+    if (it.twoHanded && S.gear.off) { H.give(S, S.gear.off); delete S.gear.off; }
+    const old = S.gear[it.slot]; S.gear[it.slot] = k; H.take(S, k); if (old) H.give(S, old); SEL = null; }
   if (a === 'unequip') { const s = where.replace('gear', '') || Object.keys(S.gear).find(x => S.gear[x] === k); delete S.gear[s]; H.give(S, k); SEL = null; }
   if (a === 'raise') { if (S.abilityPts > 0 && S.skills[k] < R.maxSkill) { S.skills[k]++; S.abilityPts--; } }
   if (a === 'openpack') { heroTab = 'pack'; SEL = null; }
@@ -1863,7 +1873,9 @@ H.tradeClosed = (S_, place) => tradeClosed(place);
 H.trade = { market, unitPrice, dealTotal, buy: buyGoods, sell: sellGoods, cartUsed, offerAt, takeOrder, deliver: deliverOrder, remember, evOf, ensure: () => ensureTrade(S) };
 
 // ---------- market screen ----------
-let mktTab = 'buy', BASKET = {}, DEAL = '';
+let mktTab = 'buy', BASKET = {}, DEAL = '', SUPSIDE = 'buy';
+// What a loose material fetches at a market (crafting.js: matSale).
+const matSalePrice = m => { const MS = CR().matSale; let v = MS.rare[m] || 0; if (!v) for (const p in CR().supplies) v = Math.max(v, CR().supplies[p][m] || 0); return Math.max(1, Math.floor((v || MS.other) * MS.share)); };
 function goodPic(g, size) { const src = (window.IMAGES || {})[T().goods[g].img]; return src ? `<img src="${esc(src)}" alt="" style="width:86%;height:86%;object-fit:contain">` : ico(T().goods[g].icon, size || 22, '#EDE3CC'); }
 function marketView() {
   const place = S.place, M = T().markets[place];
@@ -1874,7 +1886,7 @@ function marketView() {
   const goods = mktTab === 'buy' ? Object.keys(M.makes) : mktTab === 'sell' ? Object.keys(c.goods) : [];
   const basketN = Object.values(BASKET).reduce((a, b) => a + b, 0);
   const SUP = (window.CRAFT && S.flags.craft_open && CR().supplies[place]) || {};
-  const total = mktTab === 'supplies' ? Object.keys(BASKET).reduce((t, m) => t + SUP[m] * BASKET[m], 0) : Object.keys(BASKET).reduce((t, g) => t + dealTotal(place, g, side, BASKET[g]), 0);
+  const total = mktTab === 'supplies' ? Object.keys(BASKET).reduce((t, m) => t + (SUPSIDE === 'sell' ? matSalePrice(m) : SUP[m]) * BASKET[m], 0) : Object.keys(BASKET).reduce((t, g) => t + dealTotal(place, g, side, BASKET[g]), 0);
   const coinI = (size, col) => ico('coin', size, col || '#8A5A1A');
   const fac = M.faction, rep = repOf(place);
   const row = g => {
@@ -1909,9 +1921,20 @@ function marketView() {
       <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:#6A5440">${esc(ui('inBag', { n: H.mat(S, m) }))}</span></span>
       <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${SUP[m]}</span>
         <span class="mstep"><button data-mq="${m}" data-d="-1" aria-label="${ui('less')} ${esc(mname(m))}" ${q ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" data-mq="${m}" data-d="1" aria-label="${ui('more')} ${esc(mname(m))}" ${canMore ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span></span></div>`; };
-  if (mktTab === 'supplies') {
+  // Selling loose materials: everything in your bag, at half what it is worth (matSalePrice).
+  const sellRow = m => { const q = BASKET[m] || 0, have = H.mat(S, m);
+    return `<div class="mrow"><span class="mgood" style="border-color:#A9894E">${ico(CR().mats[m].icon, 22, '#EDE3CC')}</span>
+      <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:#6A5440">${esc(ui('inBag', { n: have }))}</span></span>
+      <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${matSalePrice(m)}</span>
+        <span class="mstep"><button data-mq="${m}" data-d="-1" aria-label="${ui('less')} ${esc(mname(m))}" ${q ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" data-mq="${m}" data-d="1" aria-label="${ui('more')} ${esc(mname(m))}" ${q < have ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span></span></div>`; };
+  if (mktTab === 'supplies' && SUPSIDE === 'sell') {
+    const ms = Object.keys(CR().mats).filter(m => H.mat(S, m) > 0);
+    body = `${parchment(`<div style="position:relative;display:flex;flex-direction:column"><div class="supside" style="display:flex;gap:6px;padding-top:10px"><button data-supside="buy" class="btn-dark" style="flex:1;min-height:34px">${ui('buy')}</button><button data-supside="sell" class="btn-gold" style="flex:1;min-height:34px">${ui('sell')}</button></div><span style="padding-top:10px;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${ui('suppliesSellHelp')}</span>${ms.map(sellRow).join('') || `<p class="mempty" style="color:#5A4632">${ui('bagEmpty')}</p>`}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px"><span class="lab" style="font-size:11px;color:#8A5A1A">${ui('totalPieces', { n: basketN })}</span><span style="display:flex;align-items:center;gap:4px;font-family:var(--fell);font-size:22px;color:#231A12">${coinI(18)}${total}</span></div></div>`, 'padding:4px 14px 12px')}
+      <button class="btn-gold" id="mktok" ${basketN ? '' : 'disabled style="opacity:0.55"'}>${ico('coin', 18, '#1B1208')}${basketN ? ui('sellFor', { n: total }) : ui('pickToSell')}</button>`;
+  } else if (mktTab === 'supplies') {
     const ms = Object.keys(SUP);
-    body = `${parchment(`<div style="position:relative;display:flex;flex-direction:column"><span style="padding-top:10px;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${ui('suppliesHelp')}</span>${ms.map(supRow).join('')}
+    body = `${parchment(`<div style="position:relative;display:flex;flex-direction:column"><div class="supside" style="display:flex;gap:6px;padding-top:10px"><button data-supside="buy" class="btn-gold" style="flex:1;min-height:34px">${ui('buy')}</button><button data-supside="sell" class="btn-dark" style="flex:1;min-height:34px">${ui('sell')}</button></div><span style="padding-top:10px;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${ui('suppliesHelp')}</span>${ms.map(supRow).join('')}
         <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px"><span class="lab" style="font-size:11px;color:#8A5A1A">${ui('totalPieces', { n: basketN })}</span><span style="display:flex;align-items:center;gap:4px;font-family:var(--fell);font-size:22px;color:#231A12">${coinI(18)}${total}</span></div></div>`, 'padding:4px 14px 12px')}
       <button class="btn-gold" id="mktok" ${basketN && total <= S.gold ? '' : 'disabled style="opacity:0.55"'}>${ico('coin', 18, '#1B1208')}${basketN ? ui('buyFor', { n: total }) : ui('pickToBuy')}</button>`;
   } else if (mktTab === 'orders') {
@@ -1947,9 +1970,12 @@ function marketView() {
       ${body}
       <button class="btn-dark" id="mktleave" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui('leaveMarket')}</button></main>${nav()}`, 'radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%)');
   document.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { mktTab = b.dataset.mtab; BASKET = {}; SEL = null; DEAL = ''; marketView(); });
+  document.querySelectorAll('[data-supside]').forEach(b => b.onclick = () => { SUPSIDE = b.dataset.supside; BASKET = {}; DEAL = ''; marketView(); });
   document.querySelectorAll('[data-mq]').forEach(b => b.onclick = () => { const g = b.dataset.mq; BASKET[g] = Math.max(0, (BASKET[g] || 0) + Number(b.dataset.d)); if (!BASKET[g]) delete BASKET[g]; DEAL = ''; marketView(); });
   const ok = $('#mktok'); if (ok) ok.onclick = () => {
     let n = 0, sum = 0; const names = []; REPNOTE = [];
+    if (mktTab === 'supplies' && SUPSIDE === 'sell') { for (const m in BASKET) { const q = Math.min(BASKET[m], H.mat(S, m)); if (q) { takeMat(S, m, q); const t = matSalePrice(m) * q; S.gold += t; n += q; sum += t; names.push(`${q} ${mname(m)}`); } }
+      BASKET = {}; DEAL = n ? ui('soldDeal', { g: names.join(', '), n: sum }) : ''; save(); return marketView(); }
     if (mktTab === 'supplies') { for (const m in BASKET) { const got = giveMat(S, m, BASKET[m]); if (got) { S.gold -= SUP[m] * got; n += got; sum += SUP[m] * got; names.push(`${got} ${mname(m)}`); } }
       BASKET = {}; DEAL = n ? ui('boughtDeal', { g: names.join(', '), n: sum }) : ''; save(); return marketView(); }
     for (const g in BASKET) { const q = BASKET[g], t = side === 'buy' ? buyGoods(place, g, q) : sellGoods(place, g, q); if (t) { n += q; sum += t; names.push(`${q} ${gname(g)}`); } }
@@ -2009,9 +2035,10 @@ H.gather = (S_, place, ok) => {
   craftQuestCheck(S_);
   return got.length ? listMats(got) : ui('bagFull');
 };
+// On every road you find something: 1 or 2 things a leg, more with Survival 3 or a gatherer along.
 function roadFinds(legs) {
   const picks = [], extra = skill(S, 'survival') >= 3 ? 1 : 0;
-  legs.forEach(l => { const list = CR().roads[l.deck || (l.a === 'ruin' || l.b === 'ruin' ? 'ruin' : 'coast')]; const n = Math.floor(Math.random() * 2) + extra + (crewWith(S, 'gatherer') ? 1 : 0); for (let i = 0; i < n; i++) picks.push(pickOne(list)); });
+  legs.forEach(l => { const list = CR().roads[l.deck || (l.a === 'ruin' || l.b === 'ruin' ? 'ruin' : 'coast')]; const n = 1 + Math.floor(Math.random() * 2) + extra + (crewWith(S, 'gatherer') ? 1 : 0); for (let i = 0; i < n; i++) picks.push(pickOne(list)); });
   return listMats(addMats(S, picks));
 }
 // You fell (health 0). Wherever you wake up: 1 health, a little poorer, and a Brush with Death that nothing

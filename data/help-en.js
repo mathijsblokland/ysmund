@@ -17,6 +17,8 @@ window.HELP = {
 <li>On its turn an enemy hits you half the time. A shot from a distance or a cut from the dark makes that less likely.</li>
 <li><b>Armour</b> takes its points off every blow, but never more than half.</li>
 <li>Three or more ordinary enemies are each a little weaker. Bosses are not, and every boss has its own way past.</li>
+<li>No test in a fight is out of reach: the difficulty is never more than your skill +2, so the best card always does it.</li>
+<li><b>Run for it</b> uses your best of Stealth and Survival. It is never harder than your skill +1, and every try that fails makes the next one easier. You cannot run from a boss.</li>
 <li>Enemies grow with the place, with your level, and a little with your gear.</li></ul>` },
     { id: 'falling', icon: 'heart', title: 'Falling, and how you feel',
       body: `<p>If your health drops to 0, you <b>fall</b>. Someone carries you to the inn of the place where you fell. You are patched up to full health, and wounds, poison, frost and exhaustion are gone.</p>

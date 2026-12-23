@@ -98,7 +98,7 @@ test('after chapter 2 the way on is marked too', () => {
 
 test('the Pack shows as many places as it holds', () => {
   const g = game().start(); g.q('[data-nav=hero]').click(); const tab = g.all('button').find(b => /^Pack/.test(b.textContent.trim())); if (tab) tab.click();
-  assert.equal(g.all('.pcell').length, g.w.RULES.packSize); assert.match(g.q('main').textContent, new RegExp(`/ ${g.w.RULES.packSize}`));
+  assert.equal(g.w.RULES.packSize, 24, 'World Bible'); assert.equal(g.all('.pcell').length, 24); assert.match(g.q('main').textContent, new RegExp(`/ ${g.w.RULES.packSize}`));
 });
 test('sleeping gives a Blessing only when you have none; a deck holds 3; old decks go back to the limit', () => {
   const g = at('kettle', 1, S => { S.flags.free_rooms = true; S.extra = []; }); const n = () => g.w.H.blessings(g.S);

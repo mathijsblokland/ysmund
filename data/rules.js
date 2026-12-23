@@ -227,7 +227,7 @@ window.RULES = {
   // times in ten); `safe` is added to it after a shot from a distance.
   combat: { die: 10, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 6, safe: 2 },
 
-  packSize: 25,
+  packSize: 24,         // World Bible: a Pack holds 24
   maxBlessings: 3,      // a deck never holds more; a good night's sleep only gives one when you have none left
 
   enemies: {

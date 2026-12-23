@@ -8,7 +8,7 @@ window.NEWS = [
       'After a fight you stay on the page: look at the fallen, read the battle log, then go on.',
       'Tasks in Ysmund no longer get stuck: wolves you only slipped past are still there, and Hedda, Mira and Ilvi can be found in every part of Chapter 1.',
       'The way to the next chapter is always on top, in its own colour.',
-      'Your Pack shows all 25 places. Sleeping gives a Blessing only when you have none left, and a deck holds 3 at most.'
+      'Your Pack shows all 24 places. Sleeping gives a Blessing only when you have none left, and a deck holds 3 at most.'
     ] },
   { v: 'polish-2', date: '2026-12-23', title: 'Know what to do next',
     items: [

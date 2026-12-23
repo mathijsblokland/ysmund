@@ -1222,7 +1222,7 @@ function packTab() {
   const cat = k => { const kind = (R.items[k] || {}).kind; return kind === 'gear' ? 'gear' : kind === 'use' ? 'use' : 'keep'; };
   const shown = inv.filter(k => packFilter === 'all' || cat(k) === packFilter);
   const used = inv.reduce((n, k) => n + S.items[k], 0), cap = packCap();
-  const cells = Math.max(Math.ceil(cap / 5) * 5, Math.ceil(shown.length / 5) * 5);   // as many places as the Pack holds
+  const cells = Math.max(cap, Math.ceil(shown.length / 6) * 6);   // as many places as the Pack holds
   const grid = Array.from({ length: cells }, (_, i) => { const k = shown[i];
     if (!k) return `<span class="pcell empty" aria-hidden="true"></span>`;
     const key = 'pack:' + k, sel = SEL === key, c = itemColour(k);
@@ -1240,7 +1240,7 @@ function packTab() {
   const msg = PACKMSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(PACKMSG)}</span></div>` : ''; PACKMSG = '';
   return `${msg}<div class="filters">${filters.map(([id, l]) => `<button class="filt ${packFilter === id ? 'on' : ''}" aria-pressed="${packFilter === id}" data-pf="${id}">${l}</button>`).join('')}</div>
     <div style="display:flex;align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#A9D6D2">${ico('pack', 14, '#A9D6D2')}${ui('packCap', { a: used, b: cap })}</span><span class="bar" style="height:6px"><span style="width:${Math.min(100, used / cap * 100)}%;background:#5E9A9B"></span></span></div>
-    <div style="position:relative"><div class="pgrid">${grid}</div>${tip}</div>`;
+    <div style="position:relative"><div class="pgrid six">${grid}</div>${tip}</div>`;
 }
 
 // On the road: travelling, or in an event from a road deck (every deck but the city_ ones).
@@ -1274,7 +1274,7 @@ let SHOPSEL = null, SHOPQ = 1, SHOPMSG = '', SHOPAT = null;
 const shopOf = sc => (window.SHOPS || {})[sc.shop];
 const shopPlace = sh => S.world ? S.place : sh.place || 'ysmund';
 const packUsed = () => Object.values(S.items).reduce((n, v) => n + (v > 0 ? v : 0), 0);
-const packCap = () => R.packSize || 25;
+const packCap = () => R.packSize || 24;
 function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
 function shopMax(sh, side, k) {
   if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / sh.stock[k]), packCap() - packUsed()));

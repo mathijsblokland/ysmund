@@ -4,6 +4,8 @@ window.NEWS = [
   { v: 'polish-2', date: '2026-12-23', title: 'Know what to do next',
     items: [
       'A new task puts a number on the Quests tab. The journal opens at that task, so you see at once what to do.',
+      'Your blows show on the enemy again: a red edge and the damage, the last blow included. A miss shows too.',
+      'Pictures load once and then stay, also when you go to another tab or draw a card and come back.',
       'Pictures start below the top bar, so you see faces again.',
       'Chapter 1: once Jorik has confessed, you can hand him over to Commander Hedda. In time, that stops the attack on the Rimeborn camp.'
     ] },

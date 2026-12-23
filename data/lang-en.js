@@ -151,7 +151,7 @@ window.LANG.en = {
     merchant: ['Merchant', 'Make {n} deals at the markets.'], profiteer: ['Profiteer', 'Earn {n} crowns of trading profit.'], courier: ['Courier', 'Orders delivered: {n}.'], stallholder: ['Stallholder', 'Earn {n} crowns selling what you made.'],
     cook: ['Cook', 'Reach Cooking level {n}.'], alchemist: ['Alchemist', 'Reach Alchemy level {n}.'], smith: ['Smith', 'Reach Smithing level {n}.'], tanner: ['Tanner', 'Reach Leatherwork level {n}.'], runecarver: ['Runecarver', 'Reach Runecraft level {n}.'],
     inventor: ['Inventor', 'Know {n} recipes.'], maker: ['Maker', 'Make {n} things.'],
-    captain: ['Captain', 'Crew members hired or taken on: {n}.'], farewells: ['Fond Farewells', 'Crew members who fulfilled their life motto: {n}.'], explorer: ['Explorer', 'Search parties come home: {n}.'],
+    captain: ['Captain', 'Crew members hired or taken on: {n}.'], back_up: ['Back on Your Feet', 'Times you fell and got up again: {n}.'], farewells: ['Fond Farewells', 'Crew members who fulfilled their life motto: {n}.'], explorer: ['Explorer', 'Search parties come home: {n}.'],
     sharp: ['Sharp Mind', 'Pass {n} tests.'], seasoned: ['Seasoned', 'Reach level {n}.'], questor: ['Questor', 'Finish {n} quests.'], sleuth: ['Sleuth', 'Find {n} clues.']
   },
   sites: {
@@ -380,7 +380,8 @@ window.LANG.en = {
     wounded: ['Wounded', '−2 maximum health. Rest to recover.'], frostbitten: ['Frostbitten', '−1 Arms and Stealth, and it gets worse every day: −1, −2, −4, then −6 health a day. Warmth, rest or a remedy cures it.'],
     poisoned: ['Poisoned', '−1 health every round of a fight, and worse every day: −1, −2, −4, then −6 health a day. An antidote or rest cures it.'], exhausted: ['Exhausted', '−1 on every check. Rest to recover.'],
     inspired: ['Inspired', '+1 on your next check.'],
-    well_fed: ['Well-fed', '+3 maximum health.'], warm: ['Warm inside', 'The cold cannot bite: no Frostbitten.']
+    well_fed: ['Well-fed', '+3 maximum health.'], warm: ['Warm inside', 'The cold cannot bite: no Frostbitten.'],
+    near_death: ['Brush with Death', '−4 maximum health and −1 on every check. Rest and remedies do not help: it passes after 3 days.']
   },
   clues: {
     c3_ledger: 'The wreckers\' ledger and the Gilded Hind\'s manifest carry the same seal: House Corvane paid for the false light.',

@@ -9,6 +9,7 @@
     list: [
       { id: 'slayer', group: 'battle', icon: 'sword', at: [5, 25, 100], n: st('fights') },
       { id: 'giant', group: 'battle', icon: 'swords', at: [1, 2, 4], n: st('bosses') },
+      { id: 'back_up', group: 'battle', icon: 'heart', at: [1, 3, 10], n: st('deaths') },
       { id: 'survivor', group: 'battle', icon: 'shield', at: [5, 20, 50], n: st('eventsWon') },
       { id: 'wanderer', group: 'road', icon: 'map', at: [5, 20, 60], n: st('journeys') },
       { id: 'longroad', group: 'road', icon: 'compass', at: [10, 50, 150], n: st('roadDays') },

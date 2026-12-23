@@ -118,9 +118,10 @@ test('the map is new after chapter 1: a New mark until you open it', () => {
 
 test('the Rimewild quest leads to Greyhold, where Chapter 2 begins', () => {
   const g = inWorld();
-  g.S.visited = { ysmund: 1, camp: 1, greyhold: 1, saltmere: 1, ruin: 1 };
   g.q('[data-nav=quests]').click();
-  assert.match(g.q('main').textContent, /Foreman Brann in Greyhold has been asking for you/);
+  assert.match(g.q('main').textContent, /Foreman Brann has been asking for you/);
+  assert.match(g.q('main').textContent, /Main quest · Chapter 2/);
+  assert.match(g.q('main').textContent, /Chapter 2: The Hollow Below/, 'the reward is the next chapter, not chapter 3');
   g.q('[data-nav=story]').click();
   g.S.place = 'greyhold'; g.at('w_gh_mine'); g.pick('Ask Brann about the new seam');
   assert.equal(g.S.flags.ch2_hook, true);

@@ -33,7 +33,7 @@ function fight(g, key) {
     const many = S.fight.enemies.filter(e => e.hp > 0).length > 1;
     const pick = (low && info.find(x => /Draught|Mending|Stew/.test(x.t))) || info.find(x => /Firepot|Flare/.test(x.t)) ||
       (many && info.find(x => /Firestorm|Volley|Whirlwind|Winter|Firepot Toss|Detonation/i.test(x.t) && x.edge >= 0)) ||
-      info.filter(x => x.edge != null && !/Run for it|Brace|Rally/.test(x.t)).sort((a, b) => b.edge - a.edge)[0] || info[0];
+      info.filter(x => x.edge != null && !/Run for it|Brace|Rally/.test(x.t)).sort((a, b) => b.edge - a.edge || /^Talent/.test(b.t) - /^Talent/.test(a.t))[0] || info[0];   // on equal odds, a talent: it usually hits harder
     pick.b.click(); g.settle();
   }
   if (S.fight && S.fight.over) return !!g.q('#victory');
@@ -42,7 +42,7 @@ function fight(g, key) {
 const rows = [];
 for (const [key, lvl] of FIGHTS) {
   const row = { fight: `${key} (lv ${lvl})` };
-  for (const cls of Object.keys(MAIN)) { let w = 0; for (let r = 0; r < N; r++) if (fight(hero(cls, lvl, r * 7919 + 13), key)) w++; row[cls] = `${w}/${N}`; }
+  for (const cls of (process.env.CL ? process.env.CL.split(',') : Object.keys(MAIN))) { let w = 0; for (let r = 0; r < N; r++) if (fight(hero(cls, lvl, r * 7919 + 13), key)) w++; row[cls] = `${w}/${N}`; }
   rows.push(row); console.log(Object.values(row).join('  '));
 }
 console.table(rows);

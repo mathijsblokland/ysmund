@@ -222,7 +222,8 @@ window.RULES = {
   scale: { hp: 0.15, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, startGear: 2, chapter2: 4, chapter3: 6,
     places: { ysmund: 1, camp: 2, saltmere: 2, greyhold: 3, ruin: 3 } },
 
-  // Turns. Initiative: a die of this size, plus your best skill of `you`, or `quick` for the kind of enemy.
+  // Turns. Initiative: a die of this size, minus your best skill of `you`, or minus `quick` for the kind of enemy.
+  // The lowest number goes first (as in Gloomhaven), never below 1.
   // An enemy on its turn rolls the same die and hits when it rolls above your `defence` (6 on a die of 10 = four
   // times in ten); `safe` is added to it after a shot from a distance.
   combat: { die: 10, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 6, safe: 2 },

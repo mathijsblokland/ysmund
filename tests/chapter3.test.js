@@ -232,3 +232,26 @@ test('no new scene or event in chapter 3 retells a moment that was already in th
   const titles = Object.values(sc).map(s => typeof s.title === 'string' ? s.title : '').filter(t => /Event/.test(t));
   assert.equal(new Set(titles).size, titles.length, 'every event has its own title');
 });
+
+test('the Lamplighter fight has its own way past, not the bowl from chapter 1', () => {
+  const g = toSkerry(after2());
+  g.pick('Climb the tower');
+  const labels = g.all('#app [data-f]').map(b => b.textContent);
+  assert.ok(labels.some(t => /Get past him to the black lamp/.test(t)), labels.join(' | '));
+  assert.ok(!labels.some(t => /bowl/.test(t)), 'no bowl outside chapter 1');
+});
+
+test('the wreckers\' ledger and the Watch post from Rurik\'s story carry on into chapter 3', () => {
+  const g = after2(S => { S.items.wreckers_ledger = 1; S.flags.hedda_ledger = true; S.flags.c3_manifest = true; S.flags.c3_flint = true; S.quests.q_crown = 'active'; });
+  at(g, 'ysmund', 'w_ys_watch', 1);
+  g.pick("Tell Hedda about the Crown's ship");
+  assert.match(text(g), /I had a post on that rock/);
+  const watch = g.S.rep.watch || 0;
+  g.pick("Lay the wreckers' ledger beside");
+  assert.ok(g.S.flags.c3_ledger, 'the ledger is a lead');
+  assert.equal(g.S.rep.watch, watch + 1);
+  at(g, 'ysmund', 'w_ys_harbour', 3);
+  good(g); g.pick('Row out to Skerry Point');
+  assert.equal(g.S.scene, 'c3_crossing', 'manifest and ledger are two leads');
+  assert.match(text(g), /Watch hut below it is dark/);
+});

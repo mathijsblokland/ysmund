@@ -40,11 +40,6 @@
     floor: 0.45, ceiling: 1.9,
     hostile: -3,        // at this reputation a market will not trade with you
 
-    cart: {
-      start: { kind: 'handcart', cap: 6 },
-      upgrade: { kind: 'cart', cap: 12, price: 40 }
-    },
-
     // Market news. Each day a quiet market has a small chance of one of these. factor changes the price of one good.
     eventChance: 0.12,
     events: {

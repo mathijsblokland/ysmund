@@ -321,7 +321,7 @@ window.LANG.en = {
     old_blood: ['Old Blood', 'Nobles and officers listen to you.']
   },
   actions: {
-    attack: 'Strike with your weapon', climb: 'Fight your way up to the bowl', intimidate: 'Intimidate them into fleeing', flee: 'Run for it'
+    attack: 'Strike with your weapon', climb_silence: 'Fight your way up to the bowl', climb_c3_lamplighter: 'Get past him to the black lamp', climb_any: 'Look for an opening', intimidate: 'Intimidate them into fleeing', flee: 'Run for it'
   },
   goods: {
     whale_oil: ['Whale oil', 'Thick, stinking and precious. Every lamp in the north burns it.'],
@@ -383,6 +383,7 @@ window.LANG.en = {
     well_fed: ['Well-fed', '+3 maximum health.'], warm: ['Warm inside', 'The cold cannot bite: no Frostbitten.']
   },
   clues: {
+    c3_ledger: 'The wreckers\' ledger and the Gilded Hind\'s manifest carry the same seal: House Corvane paid for the false light.',
     c3_manifest: 'The Crown\'s ship, the Gilded Hind, loads House Corvane\'s blue crystal off Skerry Point, by night.',
     c3_jorik: 'Jorik Flint works for House Corvane now. On dark nights the light on Skerry Point burns again, to guide the longboats to a hidden cove.',
     c3_wenna: 'Old Wenna kept the false light for the House, forty years ago. A sea cave leads up into the tower at low tide.',

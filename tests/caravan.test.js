@@ -150,3 +150,12 @@ test('parting ways with a crew member', () => {
   caravan(g); g.q('[data-sel="crew:aslak"]').click(); g.q('#cvdismiss').click(); g.q('#cvdismiss').click();
   assert.equal(g.S.crew.length, 0);
 });
+
+test('a new cart is the handcart from data/caravan.js', () => {
+  const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; });
+  g.q('#toworld').click(); g.settle();
+  delete g.S.cart; g.at('w_ysmund'); g.pick('Trade at the harbour market');
+  assert.equal(g.S.cart.kind, 'handcart');
+  assert.equal(g.S.cart.cap, g.w.CARAVAN.carts.handcart.cap);
+  assert.equal(g.w.TRADE.cart, undefined, 'no second list of carts');
+});

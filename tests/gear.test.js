@@ -103,3 +103,20 @@ test('dens and camps on the map fight above the place; a trader in the crew give
   g.w.H.startFight('th_wolf_den'); g.settle(); assert.equal(g.S.fight.lv, g.w.RULES.scale.places.camp + g.w.THREATS.wolf_den.edge);
   assert.equal(g.w.CARAVAN.traderBonus, 0.1);
 });
+
+test('in a fight every attack shows its damage, the weapon included', () => {
+  const g = inWorld({ cls: 'fighter' }); g.w.RULES.variantChance = 0; g.S.gear.main = 'sword';
+  g.w.H.startFight('c3_wardens'); g.settle();
+  const strike = g.all('button.act').find(b => /Strike with your weapon/.test(b.textContent));
+  const want = g.w.RULES.actions.attack.dmg + g.w.RULES.items.sword.weaponDmg;
+  assert.match(strike.textContent, new RegExp(want + ' damage'));
+  const run = g.all('button.act').find(b => /Run for it/.test(b.textContent));
+  assert.doesNotMatch(run.textContent, /damage/);
+});
+
+test('the Gear page: conditions first, then combat, abilities, attacks', () => {
+  const g = inWorld({ cls: 'fighter' }); g.S.conditions.wounded = true;
+  g.q('[data-nav=story]').click(); g.q('[data-nav=hero]').click();
+  const t = g.q('#app').textContent, at = w => t.search(new RegExp(w, 'i'));
+  assert.ok(at('Conditions') < at('Combat') && at('Combat') < at('Abilities') && at('Abilities') < at('Attacks'));
+});

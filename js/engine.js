@@ -561,11 +561,23 @@ function actionSub(a) {
   const F = S.fight;
   if (a.item) return `${ui('item')} ×${S.items[a.item]}`;
   if (a.id === 'flee' && a.auto) return ui('always');
-  if (a.auto) return a.uses ? ui('usesLeft', { n: a.uses - (F.uses[a.id] || 0) }) : '';
+  const d = a.item ? 0 : attackDmg(a, aimed());
+  if (a.auto) return [a.uses ? ui('usesLeft', { n: a.uses - (F.uses[a.id] || 0) }) : '', d ? ui('atkDmg', { n: d }) : ''].filter(Boolean).join(' · ');
   let s = `${sname(a.skill)} ${skill(S, a.skill, true)} vs ${actionDc(a)}`;
+  if (d) s += ` · ${ui(a.aoe ? 'atkDmgEach' : 'atkDmg', { n: d })}`;
   if (a.hpCost) s += ` · −${a.hpCost}♥`;
   if (a.uses) s += ` · ${a.uses - (F.uses[a.id] || 0)}×`;
   return s;
+}
+// The damage an attack does before the card: its own, the weapon's, gear that sharpens its skill, and against the
+// Silence fire and silver. A good card adds up to 2 on top (see act).
+function attackDmg(a, t) {
+  if (a.execute || a.heal || a.guard || a.inspire || a.flee || a.escape) return 0;
+  let d = a.dmg || 0;
+  if (a.weapon) d += ((R.items[(S.gear || {}).main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0);
+  if (a.skill) for (const sl in S.gear || {}) d += ((R.items[S.gear[sl]] || {}).skillDmg || {})[a.skill] || 0;
+  if (t && R.enemies[t.id].type === 'silence') { if (a.fire) d += 2; if (a.weapon) d += (R.items[S.gear.main] || {}).silenceDmg || 0; }
+  return d;
 }
 function actionDc(a) {
   const t = aimed(); const base = t ? eDc(t) : 3;
@@ -1339,10 +1351,10 @@ function gearTab() {
       <div style="display:flex;flex-direction:column;gap:9px">${GEAR_SLOTS.right.map(slotBtn).join('')}</div></div>${tip}</div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><div style="font-family:var(--fell);font-size:24px;line-height:1;color:#F3EBDA">${esc(S.name)}</div><div class="lab" style="font-size:11px;letter-spacing:0.1em;color:#C9A56A">${esc(L().races[S.race].name.replace(' (Northfolk)', ''))} · ${esc(L().classes[S.cls].name)} · ${esc(L().backgrounds[S.bg].name)}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px">${darkChip(`${Math.max(0, S.hp)}/${mh} ${ui('health')}`, '#F0A592', 'rgba(176,74,52,0.12)', '#B04A3466', 'heart', 11)}${darkChip(`${ui('lv')} ${S.level} · ${S.xp}/${need} xp`, '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.4)', 'star', 11)}</div></div>
+    ${conds ? section(ui('conditions'), conds) : ''}
     ${section(ui('statsW'), statRow)}
-    ${section(ui('attacksW'), atkList)}
     ${section(ui('abilities'), `<div style="position:relative"><div class="abgrid">${abil}</div>${abTip}</div>`, S.abilityPts ? darkChip(ui('pointsToSpend', { n: S.abilityPts }), '#1B1208', '#E0A040', '#E0A040', null, 11) : '')}
-    ${conds ? section(ui('conditions'), conds) : ''}`;
+    ${section(ui('attacksW'), atkList)}`;
 }
 let PACKMSG = '';
 function takeApart(k) {

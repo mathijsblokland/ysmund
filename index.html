@@ -81,7 +81,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 @keyframes hitring{0%{opacity:0}10%,65%{opacity:1}100%{opacity:0}}
 .foe[data-aim]{cursor:pointer}.foe.aim{border-color:#F2C46E!important;box-shadow:0 0 0 2px rgba(242,196,110,0.75),0 0 16px 2px rgba(224,160,64,0.4)}
 .aimtag{display:none;position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:3;align-items:center;gap:4px;padding:2px 8px;border-radius:9px;background:#F2C46E;color:#1B1208;font-family:var(--sc);font-weight:800;font-size:10.5px;letter-spacing:0.05em;box-shadow:0 2px 6px rgba(0,0,0,0.5)}.foe.aim .aimtag{display:inline-flex}
-.turns{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.turns{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;overflow:hidden;white-space:nowrap;min-height:21px}.turns .lab{flex-shrink:0}.turn{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .turn{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 3px;border-radius:10px;background:#18212A;border:1px solid #3A4856;color:#C9D6DE;font-family:var(--sc);font-weight:700;font-size:11px;letter-spacing:0.03em}
 .turn b{min-width:17px;padding:0 3px;border-radius:8px;background:#3A4856;color:#F3EBDA;text-align:center;font-size:11px;line-height:17px}
 .turn.you{border-color:#C99A4A;color:#F2C46E}.turn.you b{background:#E0A040;color:#1B1208}.turn.out{opacity:0.45;text-decoration:line-through}

@@ -21,27 +21,27 @@ test('a hit does not keep the turn: every living enemy acts each round, hit or m
   assert.equal(g.all('.foe.lunge').length, 2);
 });
 test('initiative: the quicker ones strike before your first move, the slower ones wait', () => {
-  let g = fight('road_wolves', [1, 10]); assert.ok(g.S.fight.init < g.S.fight.enemies[0].init); assert.equal(g.S.hp, 56); assert.equal(g.S.fight.round, 1);
-  g = fight('road_wolves', [10, 1]); assert.equal(g.S.hp, 60);
+  let g = fight('road_wolves', [1, 1, 10, 1, 1, 10]); assert.ok(g.S.fight.init > g.S.fight.enemies[0].init, 'lowest goes first'); assert.equal(g.S.hp, 56); assert.equal(g.S.fight.round, 1);
+  g = fight('road_wolves', [1, 1, 1, 10, 10, 1]); assert.equal(g.S.hp, 60);
   assert.match(g.q('.turns').textContent, /You/); assert.equal(g.all('.turn').length, 3); assert.match(log(g).join(' '), /Initiative: you \d+/);
 });
 test('a low roll of an enemy misses, and the log says so', () => {
-  const g = fight('road_wolves', [10, 1]); g.S.fight.enemies.forEach(e => { e.hp = 40; }); move(g, 'miss'); assert.equal(g.S.hp, 60); assert.match(log(g).join(' '), /misses you/);
+  const g = fight('road_wolves', [1, 1, 1, 10, 10, 1]); g.S.fight.enemies.forEach(e => { e.hp = 40; }); move(g, 'miss'); assert.equal(g.S.hp, 60); assert.match(log(g).join(' '), /misses you/);
 });
 test('a stunned enemy loses one turn, and cannot be held for ever', () => {
-  const g = fight('hollowed_one', [10, 1, 10], S => { S.perks.push('frostbind'); S.skills.arcana = 6; }); const e = g.S.fight.enemies[0]; e.hp = e.max = 60;
+  const g = fight('hollowed_one', [1, 10, 10], S => { S.perks.push('frostbind'); S.skills.arcana = 6; }); const e = g.S.fight.enemies[0]; e.hp = e.max = 60;
   const i = g.all('[data-f]').findIndex(b => /Frostbind/i.test(b.textContent)); assert.ok(i > -1, g.all('[data-f]').map(b => b.textContent).join('|'));
   const hp = g.S.hp; move(g, '+2', i); assert.equal(g.S.hp, hp, 'it lost its turn'); move(g, '+2', i); assert.ok(g.S.hp < hp, 'on its guard: it acts again');
 });
 test('tap an enemy to attack that one; the mark moves on when it falls', () => {
-  const g = fight('road_wolves', [10, 1]); assert.equal(g.q('.foe.aim').dataset.foe, '0');
+  const g = fight('road_wolves', [1, 1, 1, 10, 10, 1]); assert.equal(g.q('.foe.aim').dataset.foe, '0');
   g.q('[data-aim="1"]').click(); assert.equal(g.q('.foe.aim').dataset.foe, '1');
   g.S.fight.enemies[1].hp = 1; move(g, '+2');
   assert.equal(g.S.fight.enemies[0].hp, g.S.fight.enemies[0].max); assert.equal(g.S.fight.enemies[1].hp <= 0, true);
-  assert.equal(g.q('.foe.aim'), null, 'one left: no mark needed'); move(g, '+2'); assert.ok(g.S.fight.enemies[0].hp < g.S.fight.enemies[0].max);
+  assert.equal(g.q('.foe.aim').dataset.foe, '0', 'the last one standing still shows the mark'); move(g, '+2'); assert.ok(g.S.fight.enemies[0].hp < g.S.fight.enemies[0].max);
 });
 test('victory comes on the page of the fight: the enemies and the whole log stay, the moves go', () => {
-  const g = fight('road_wolves', [10, 1]); g.S.fight.enemies.forEach(e => { e.hp = 1; }); move(g, '+2'); move(g, '+2');
+  const g = fight('road_wolves', [1, 1, 1, 10, 10, 1]); g.S.fight.enemies.forEach(e => { e.hp = 1; }); move(g, '+2'); move(g, '+2');
   assert.ok(g.q('#victory')); assert.equal(g.all('.foe').length, 2); assert.equal(g.all('[data-f]').length, 0);
   assert.match(g.q('.main').textContent, /The fight begins/); assert.match(g.q('#repgo').textContent, /Go on|journey/);
   const xp = g.S.xp; g.q('[data-nav=hero]').click(); g.q('[data-nav=story]').click(); assert.ok(g.q('#victory')); assert.equal(g.S.xp, xp, 'rewarded once');
@@ -106,4 +106,10 @@ test('sleeping gives a Blessing only when you have none; a deck holds 3; old dec
   for (let i = 0; i < 9; i++) g.w.H.addCard(g.S, 'blessing'); assert.equal(n(), 3);
   g.S.extra = Array(250).fill('blessing').concat('curse'); g.S.pile = g.S.pile.concat(Array(250).fill('blessing'));
   const r = g.reload(); assert.equal(r.w.H.blessings(r.S), 3); assert.ok(r.S.extra.includes('curse')); assert.ok(r.S.pile.length < 40);
+});
+
+test('one enemy from the start: no target mark; the turn order is its own line above the title', () => {
+  const g = fight('hollowed_one', [1, 10, 10]); assert.equal(g.q('.foe.aim'), null); assert.equal(g.q('[data-aim]'), null);
+  const main = g.q('.main'); assert.equal(main.firstElementChild.className, 'turns');
+  assert.equal(g.all('.foe .lab').length >= 1, true, 'the line for young, scarred and so on is always there');
 });

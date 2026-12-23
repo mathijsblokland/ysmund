@@ -436,7 +436,8 @@ function drawEvent(deck, after) {
 }
 H.drawEvent = (S_, deck, after) => drawEvent(deck, after);
 H.deckAdd = (S_, deck, id) => { S_.decks = S_.decks || {}; S_.decks[deck] = S_.decks[deck] || []; if (!S_.decks[deck].includes(id)) { S_.decks[deck].push(id); shuffle(S_.decks[deck]); } };
-H.quest = (S_, id, state) => { S_.quests = S_.quests || {}; S_.quests[id] = state; };
+// A new task is counted on the Quests tab (questNew) until you look at it there.
+H.quest = (S_, id, state) => { S_.quests = S_.quests || {}; const fresh = (S_.questNew || []).filter(k => k !== id); if (state === 'active' && S_.quests[id] !== 'active') fresh.push(id); S_.questNew = fresh; S_.quests[id] = state; };
 function resolve(o, before) {
   if (o.fx) o.fx(S);
   if (S.pendingCool) { const { key, days } = S.pendingCool, st = coolState(key); S.cool = S.cool || {}; S.cool[key] = { n: st.n + 1, until: st.until || nowDay() + days }; S.pendingCool = null; } if (o.xp) addXp(S, o.xp); clamp(); save();
@@ -658,15 +659,24 @@ const PLAIN_COLOUR = '#2B2118';   // ink: a choice without a test
 const COND_STYLE = { well_fed: ['#8FB56A', 'leaf'], warm: ['#E0A040', 'flame'], wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'] };
 
 // ---------- pictures: real image, or its description in a placeholder ----------
-// below: start the picture this many pixels lower, keeping its size, so the top bar does not hide the top of it
-// (faces); the bottom slides behind the story paper instead.
+// below: the picture starts under the top bar, so the bar does not hide the top of it (faces). placeArt puts it
+// in place once the bar is on screen: its height differs per phone (status bar) and grows with conditions.
 // An event (ev_ in chapter 1, wv_ in the open world) shows its own picture, event_<id without prefix>, once that
 // picture exists in data/images.js; until then it shares the picture of its place.
 const eventArt = id => 'event_' + String(id).replace(/^(ev|wv)_/, '');
 function artOf(id, sc) { const own = /^(ev|wv)_/.test(id) && eventArt(id); return own && (window.IMAGES || {})[own] ? own : val(sc.art, S); }
+const ART_H = 240, ART_SHOW = 172, ART_TOP = 88;   // picture height, how much of it shows above the paper, top without a measured bar
+function placeArt(art) {
+  const hudEl = document.querySelector('.hud'), h = hudEl ? hudEl.offsetHeight : 0;
+  const y = h ? h - 16 : ART_TOP;            // the bar ends in 20px of fade: start just under its content
+  const img = art.querySelector('img'), fade = art.querySelector('.artfade'), ph = art.querySelector('.ph');
+  if (img) { img.style.top = y + 'px'; if (fade) fade.style.top = y + 'px'; } else if (ph) ph.style.paddingTop = (y + 14) + 'px';
+  art.style.height = (y + ART_H) + 'px';
+  return [y + ART_H, y + ART_SHOW];
+}
 function slot(id, extraStyle, text, below) {
   const src = (window.IMAGES || {})[id];
-  if (src && below) return `<div class="ph" style="${extraStyle || ''};padding:0;background:#141A22"><img src="${esc(src)}" alt="" style="position:absolute;left:0;top:${below}px;width:100%;height:294px;object-fit:cover;display:block"><div style="position:absolute;left:0;right:0;top:${below}px;height:40px;background:linear-gradient(180deg,#141A22 0%,rgba(20,26,34,0) 100%)"></div></div>`;
+  if (src && below) return `<div class="ph" style="${extraStyle || ''};padding:0;background:#141A22"><img src="${esc(src)}" alt="" style="position:absolute;left:0;top:${below}px;width:100%;height:${ART_H}px;object-fit:cover;display:block"><div class="artfade" style="position:absolute;left:0;right:0;top:${below}px;height:24px;background:linear-gradient(180deg,#141A22 0%,rgba(20,26,34,0) 100%)"></div></div>`;
   if (src) return `<div class="ph" style="${extraStyle || ''};padding:0"><img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit"></div>`;
   const t = text || (window.PICTURE_TEXT || {})[id] || 'Watercolour scene';
   return `<div class="ph" style="${extraStyle || ''}">${esc(t)}</div>`;
@@ -817,7 +827,7 @@ let VIEW = 'story';
 function nav() {
   const items = [['story', 'book', ui('story2')], ...(S.world ? [['map', 'map', ui('map')]] : []), ['quests', 'quests', ui('quests')], ['hero', 'hero', ui('hero2')], ['skills', 'skills', ui('skills2')], ['deck', 'deck', ui('deck2')]];
   return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id || (id === 'story' && (VIEW === 'market' || VIEW === 'craft')) || (id === 'hero' && VIEW === 'recipes'); const col = on ? '#F2C46E' : '#9FB0BC';
-    const badge = id === 'skills' && S.talentPts ? S.talentPts : id === 'hero' && S.abilityPts ? S.abilityPts : 0;
+    const badge = id === 'skills' && S.talentPts ? S.talentPts : id === 'hero' && S.abilityPts ? S.abilityPts : id === 'quests' ? newQuests().length : 0;
     const fresh = id === 'map' && !(S.flags || {}).map_seen && !on;   // the map is new: a dot until you open it
     return `<button class="navb" data-nav="${id}" style="color:${col}" ${on ? 'aria-current="page"' : ''}>${on ? '<span class="navdia"></span>' : ''}${badge ? `<span class="navbadge">${badge}</span>` : fresh ? `<span class="navnew" aria-label="${esc(ui('newW'))}">${esc(ui('newW'))}</span>` : ''}${ico(icon, 23, col)}<span class="navl">${label}</span></button>`; }).join('')}</nav>`;
 }
@@ -825,6 +835,7 @@ function openView(v) {
   SEL = null;
   if (v === 'story') { VIEW = 'story'; return RESUME ? RESUME() : render(); }
   if (v === 'map') S.flags.map_seen = true;
+  if (v === 'quests') { questFresh = newQuests(); if (questFresh.length) { questTab = 'quests'; questOpen = questFresh[questFresh.length - 1]; } }
   VIEW = v; ({ craft: craftView, recipes: recipesView, market: marketView, map: mapView, quests: questsView, hero: heroView, skills: treeView, deck: deckView })[v]();
 }
 function bindChrome() {
@@ -876,9 +887,9 @@ function render() {
     const badge = act ? `<span class="backbadge actbadge" aria-hidden="true" style="box-shadow:inset 0 0 0 1.5px ${act[1]}">${ico(act[0], 18, act[1], 1.8)}</span>` : ok && isBack(c) ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${++shieldN}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
     const lab = act ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${c.crew ? esc(H.crewName(S, c.crew)) + ' · ' : ''}${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
     return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''} ${act && (c.badge || c.go) === '@chapter' ? 'start' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
-  $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:294px;overflow:hidden">${slot(artOf(S.scene, sc), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 118 : 88}px`, null, (Object.keys(S.conditions).length ? 118 : 88) - 34)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
+  $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:${ART_TOP + ART_H}px;overflow:hidden">${slot(artOf(S.scene, sc), 'position:absolute;inset:0;height:100%', null, ART_TOP)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
     ${hud('over')}
-    <section id="scenebox" style="position:absolute;left:0;right:0;top:260px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
+    <section id="scenebox" style="position:absolute;left:0;right:0;top:${ART_TOP + ART_SHOW}px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
       <div style="position:relative;flex-grow:1;min-height:0;background:#EFE6D2;color:#2B2118;box-shadow:inset 0 0 60px rgba(150,110,50,0.28)">${grain(0.4)}
         <div id="scroll" style="position:relative;height:100%;overflow-y:auto;padding:4px 18px 30px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#8A5A1A">${S.world ? ui('worldLabel', { t: when }) : ui('chapterLabel', { n: roman(S.chapter), t: when })}</span><h1 class="h1" style="font-size:27px;color:#231A12">${esc(sc.title)}</h1>${divider(150, '#B08A4E')}</div>
@@ -889,7 +900,7 @@ function render() {
   document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choose(+b.dataset.c));
   bindShop(sc);
   bindChrome();
-  shrinkArtOnScroll($('#scroll'), $('#sceneart'), $('#scenebox'), 294, 260);
+  shrinkArtOnScroll($('#scroll'), $('#sceneart'), $('#scenebox'), ...placeArt($('#sceneart')));
   if (S.pendingLevel > 0) showLevelUp(render);
 }
 // When you scroll the story text down, the picture above it shrinks, so the text gets more room.
@@ -953,9 +964,9 @@ function renderInter(next) {
   const sc = chapter().scenes[S.scene]; const lc = S.lastCheck; const ch = S.interChanges || [];
   const title = sc.title.replace(/^(City|Road) Event: /, '');
   const chipsHtml = ch.map(([t, s]) => chip(s, t === 'bad' ? 'bad' : 'good')).join('');
-  $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:324px;overflow:hidden">${slot(artOf(S.scene, sc), `position:absolute;inset:0;height:100%;padding-top:${Object.keys(S.conditions).length ? 128 : 98}px`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,34,0) 40%,#141A22 100%)"></div></div>
+  $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:${ART_TOP + ART_H}px;overflow:hidden">${slot(artOf(S.scene, sc), 'position:absolute;inset:0;height:100%', null, ART_TOP)}<div style="position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,#141A22 100%)"></div></div>
     ${hud('over')}
-    <div id="outclip" style="position:absolute;left:16px;right:16px;top:214px;bottom:100px;overflow:hidden">
+    <div id="outclip" style="position:absolute;left:16px;right:16px;top:${ART_TOP + ART_SHOW}px;bottom:100px;overflow:hidden">
     <div id="outbox" style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:4px">
       ${lc ? `<div style="align-self:center;position:relative;z-index:2;margin-bottom:-34px;flex-shrink:0">${sealOk(lc.ok)}</div>` : ''}
       ${parchment(`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:${lc ? 26 : 4}px;text-align:center">${lc ? `<span class="lab" style="color:${lc.ok ? '#2E6566' : '#8E3524'}">${esc(sname(lc.skill))} ${ui('test')} · ${lc.ok ? ui('success').toLowerCase() : ui('failure').toLowerCase()}</span>` : ''}<h1 class="h1" style="font-size:28px;color:#231A12">${esc(title)}</h1>${divider(150, '#B08A4E')}</div>
@@ -965,7 +976,7 @@ function renderInter(next) {
     <div style="position:absolute;left:16px;right:16px;bottom:100px;z-index:3">${goldBtn(ui('continueBtn'), 'cont')}</div>${nav()}`);
   $('#cont').onclick = () => { RESUME = null; S.inter = null; S.lastCheck = null; levelGate(next); };
   bindChrome();
-  shrinkArtOnScroll($('#outbox'), $('#outart'), $('#outbox'), 324, 214, $('#outclip'));
+  shrinkArtOnScroll($('#outbox'), $('#outart'), $('#outbox'), ...placeArt($('#outart')), $('#outclip'));
 }
 function renderFight() {
   SCREEN = 'fight:' + S.fight.key;
@@ -1271,13 +1282,16 @@ function shopToast() {
 }
 
 // ---------- quest journal ----------
-let questTab = 'quests', questOpen = 'main';
+// questFresh: the tasks that were new when you opened the journal; they keep their label until you leave it.
+let questTab = 'quests', questOpen = 'main', questFresh = [];
+function newQuests() { const Q = chapter().quests || {}; return (S.questNew || []).filter(k => Q[k] && (S.quests || {})[k] === 'active'); }
 function questsView() {
   SCREEN = 'quests:' + questTab;
   VIEW = 'quests';
   const C = chapter(), Q = C.quests || {}, ids = Object.keys(S.quests || {}).filter(k => Q[k]);
   const active = ids.filter(k => S.quests[k] === 'active'), doneQ = ids.filter(k => S.quests[k] === 'done');
   if (!['quests', 'rep', 'achieve'].includes(questTab)) questTab = 'quests';
+  if (questTab === 'quests' && (S.questNew || []).length) { S.questNew = []; save(); }
   const got = achievements().filter(a => a.tier > 0).length;
   const head = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('questJournal')}</h1>${divider(160, '#C99A4A')}</div>
     ${tabs([['quests', ui('quests'), active.length + 1], ['rep', ui('tabRep')], ['achieve', ui('tabAchieve'), got]], questTab, 'qtab')}`;
@@ -1347,7 +1361,7 @@ function questCard(id, q, isDone) {
   const colour = q.colour || '#3F7778';
   const seal = `<span style="position:relative;flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.35))"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" style="position:absolute;inset:0"><path d="${SEAL_PATH}" fill="${isDone ? '#5B6E7C' : colour}"></path></svg><span style="position:relative;font-family:var(--fell);font-size:20px;color:#FFF4DE">${isDone ? '✓' : esc(q.glyph || q.title.charAt(0))}</span></span>`;
   const inner = `<button data-qopen="${id}" aria-expanded="${open}" style="position:relative;width:100%;display:flex;align-items:center;gap:12px;padding:0;background:none;border:0;text-align:left;min-height:52px">${seal}
-      <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:11px;letter-spacing:0.12em;color:${open ? '#8A5A1A' : '#C9A56A'}">${esc(q.type || ui('sideQuest'))}</span><span style="font-family:var(--fell);font-size:20px;line-height:1.1;color:${open ? '#231A12' : '#F3EBDA'}">${esc(q.title)}</span><span style="font-size:13.5px;color:${open ? '#5A4632' : '#9FB0BC'}">${esc(q.where || '')}${steps.length ? ` · ${nDone}/${steps.length}` : ''}</span></span>
+      <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:11px;letter-spacing:0.12em;color:${open ? '#8A5A1A' : '#C9A56A'}">${esc(q.type || ui('sideQuest'))}${!isDone && questFresh.includes(id) ? `<span class="qnew">${esc(ui('newW'))}</span>` : ''}</span><span style="font-family:var(--fell);font-size:20px;line-height:1.1;color:${open ? '#231A12' : '#F3EBDA'}">${esc(q.title)}</span><span style="font-size:13.5px;color:${open ? '#5A4632' : '#9FB0BC'}">${esc(q.where || '')}${steps.length ? ` · ${nDone}/${steps.length}` : ''}</span></span>
       <span style="flex-shrink:0;display:flex;transform:rotate(${open ? 90 : 0}deg)">${ico('chev', 18, open ? '#8A5A1A' : '#8FA3B0')}</span></button>
     ${open ? `<div style="position:relative;display:flex;flex-direction:column;gap:12px;padding-top:12px">
       <p style="margin:0;font-size:15px;line-height:1.55;color:#3A2C1E">${esc(val(q.text, S))}</p>

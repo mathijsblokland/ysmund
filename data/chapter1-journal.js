@@ -29,7 +29,9 @@
       [f('camp_spared'), 'Spared the Rimeborn camp', '+ Rimeborn'],
       [f('rime_ally'), 'Won the Rimeborn as allies', 'Help at the beacon'],
       [f('war'), 'Chose the raid on Hvitmark', '− Rimeborn'],
-      [f('confession'), 'Got a confession', 'You know the truth']
+      [f('confession'), 'Got a confession', 'You know the truth'],
+      [S => S.flags.jorik_jailed && S.flags.jorik_when === 'before', 'Handed Jorik to Commander Hedda', 'The attack was called off'],
+      [S => S.flags.jorik_jailed && S.flags.jorik_when !== 'before', 'Handed Jorik to Commander Hedda', '+ Watch']
     ],
     reward: 'The fate of Ysmund'
   };

@@ -160,11 +160,11 @@ test('scene: the picture shrinks when you scroll the story text, and comes back'
   const sc = g.q('#scroll'), art = g.q('#sceneart'), box = g.q('#scenebox');
   Object.defineProperty(sc, 'scrollTop', { configurable: true, writable: true, value: 120 });
   sc.dispatchEvent(new g.w.Event('scroll'));
-  assert.equal(art.style.height, '174px');
+  assert.equal(art.style.height, '208px');
   assert.equal(box.style.top, '6px', 'the box itself never changes size or place');
   assert.equal(box.style.transform, `translateY(${254 - 120}px)`);
   sc.scrollTop = 0; sc.dispatchEvent(new g.w.Event('scroll'));
-  assert.equal(art.style.height, '294px'); assert.equal(box.style.transform, 'translateY(254px)');
+  assert.equal(art.style.height, '328px'); assert.equal(box.style.transform, 'translateY(254px)');
 });
 
 test('top bar: no fixed 50px gap above it, only the device safe area plus a small margin', () => {

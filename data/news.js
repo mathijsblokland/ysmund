@@ -1,6 +1,12 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'polish-2', date: '2026-12-23', title: 'Know what to do next',
+    items: [
+      'A new task puts a number on the Quests tab. The journal opens at that task, so you see at once what to do.',
+      'Pictures start below the top bar, so you see faces again.',
+      'Chapter 1: once Jorik has confessed, you can hand him over to Commander Hedda. In time, that stops the attack on the Rimeborn camp.'
+    ] },
   { v: 'chapter3-1', date: '2026-12-22', title: "Chapter 3: The Crown's Bargain",
     items: [
       'A new chapter in Saltmere. Once Greyhold is quiet again, ask at the Salt Exchange what the merchant houses want with the Watch\'s crystals.',

@@ -1,0 +1,48 @@
+// Fight simulation: how often each class wins the big fights, at the level a player usually has there.
+// Run: npm run fightsim  (optional: npm run fightsim -- 40   for 40 fights per class and fight)
+// Each hero levels up the real way, puts every skill point into the skill its class fights with, and learns
+// talents in its first branch. In the fight it heals when low, hits a group with a move that hits them all, and
+// otherwise takes the move with the best odds.
+// A crude player, so read the patterns, not the exact numbers. Aim: every class wins most of these fights.
+const { game } = require('./game');
+const N = +process.argv[2] || 20;
+const FIGHTS = [['road_wolves', 3], ['silence', 4], ['c2_crawlers', 5], ['c3_lamplighter', 7]];
+const MAIN = { fighter: 'arms', mage: 'arcana', rogue: 'stealth', ranger: 'arms', alchemist: 'craft' };
+function hero(cls, lvl, seed) {
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const g = game(); g.w.Math.random = rnd; g.start({ cls });
+  const S = g.S, R = g.w.RULES;
+  let xp = 0; for (let i = 1; i < lvl; i++) xp += R.xpToNext(i); S.xp = xp;
+  g.q('[data-nav=hero]').click(); g.q('[data-nav=story]').click();
+  for (let k = 0; k < 30 && g.q('#lvok'); k++) { const o = g.all('[data-pk]'); if (o.length) o[0].click(); g.q('#lvok').click(); }
+  while (S.level < lvl) { S.level++; S.abilityPts++; S.talentPts++; S.baseHp += 2; }
+  while (S.abilityPts > 0) { S.skills[MAIN[cls]] = (S.skills[MAIN[cls]] || 0) + 1; S.abilityPts--; }
+  g.q('[data-nav=skills]').click();
+  for (let k = 0; k < 40 && S.talentPts > 0; k++) { let done = false; for (const b of g.all('[data-sel]')) { b.click(); const L = g.q('#learn'); if (L && !L.disabled) { L.click(); done = true; break; } } if (!done) break; }
+  g.q('[data-nav=story]').click(); S.hp = g.w.H.maxhp(S);
+  return g;
+}
+function fight(g, key) {
+  const S = g.S;
+  if (/^c\d_/.test(key)) { g.at('chapter_end', s => { s.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); S.place = key.startsWith('c3') ? 'saltmere' : 'greyhold'; S.hp = g.w.H.maxhp(S); }
+  g.w.H.startFight(key); g.settle();
+  for (let i = 0; i < 80 && S.fight && !S.fight.over; i++) {
+    const bs = g.all('#app [data-f]'); if (!bs.length) { g.settle(); continue; }
+    const info = bs.map(b => { const t = b.textContent.replace(/\s+/g, ' '), m = t.match(/(\d+) vs (\d+)/); return { b, t, edge: m ? +m[1] - +m[2] : null }; });
+    const low = S.hp < g.w.H.maxhp(S) * 0.4;
+    const many = S.fight.enemies.filter(e => e.hp > 0).length > 1;
+    const pick = (low && info.find(x => /Draught|Mending|Stew/.test(x.t))) || info.find(x => /Firepot|Flare/.test(x.t)) ||
+      (many && info.find(x => /Firestorm|Volley|Whirlwind|Winter|Firepot Toss|Detonation/i.test(x.t) && x.edge >= 0)) ||
+      info.filter(x => x.edge != null && !/Run for it|Brace|Rally/.test(x.t)).sort((a, b) => b.edge - a.edge)[0] || info[0];
+    pick.b.click(); g.settle();
+  }
+  if (S.fight && S.fight.over) return !!g.q('#victory');
+  return !S.fight && S.hp > 0 && !/ko|washed|end_silence|cold/.test(S.scene);
+}
+const rows = [];
+for (const [key, lvl] of FIGHTS) {
+  const row = { fight: `${key} (lv ${lvl})` };
+  for (const cls of Object.keys(MAIN)) { let w = 0; for (let r = 0; r < N; r++) if (fight(hero(cls, lvl, r * 7919 + 13), key)) w++; row[cls] = `${w}/${N}`; }
+  rows.push(row); console.log(Object.values(row).join('  '));
+}
+console.table(rows);

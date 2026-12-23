@@ -28,12 +28,13 @@ window.RULES = {
     noble:    { skills: { persuasion: 1, intimidation: 1 }, gold: 40, items: { signet_ring: 1 }, perk: 'old_blood' }
   },
 
+  // strike: the skill of your class's own basic attack, when it is better than Arms (see actions.attack_<class>).
   classes: {
     fighter:   { skills: { arms: 3, intimidation: 1 }, hp: 16, gear: { main: 'sword', body: 'chain_mail' }, items: { healing_draught: 1 }, branches: ['blade', 'shield', 'warlord'], colour: '#8a3b34' },
-    mage:      { skills: { arcana: 3, lore: 1 }, hp: 11, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
-    rogue:     { skills: { deceit: 2, persuasion: 2, stealth: 1 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
+    mage:      { strike: 'arcana', skills: { arcana: 3, lore: 1 }, hp: 11, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
+    rogue:     { strike: 'stealth', skills: { deceit: 2, persuasion: 1, stealth: 2 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
     ranger:    { skills: { survival: 3, arms: 1, stealth: 1 }, hp: 13, gear: { main: 'bow', body: 'leather_armour' }, items: { healing_draught: 1 }, branches: ['archery', 'beastbond', 'wayfinding'], colour: '#4f6b3a' },
-    alchemist: { skills: { craft: 3, lore: 1, arcana: 1 }, hp: 11, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
+    alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 11, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
   },
 
   branches: {
@@ -151,6 +152,10 @@ window.RULES = {
   // stun: enemy loses its next turn. safe: from a distance, so enemies hit you less often that round. uses: per fight. hpCost: costs hp.
   actions: {
     attack: { skill: 'arms', dmg: 3, weapon: true },
+    // The basic attack of a class that does not fight with Arms. Always there, as often as you like.
+    attack_rogue: { skill: 'stealth', dmg: 4, weapon: true },      // a quick cut where they do not look: a dagger hits harder from the dark
+    attack_mage: { skill: 'arcana', dmg: 3 },                       // a bolt of raw arcane force
+    attack_alchemist: { skill: 'craft', dmg: 3, aoe: false },       // a stinging vial
     whirlwind: { skill: 'arms', dmg: 3, aoe: true, weapon: true, uses: 1 },
     brace: { skill: 'arms', guard: true, dc: -1 },
     rally: { skill: 'intimidation', inspire: true, dc: -1 },
@@ -218,8 +223,8 @@ window.RULES = {
   },
 
   // How strong enemies are (see threat() in the engine). A fight's level is the place's level or your own
-  // strength, whichever is higher. Per level above 1: +hp%, and +1 damage / difficulty every few levels.
-  scale: { hp: 0.15, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, startGear: 2, chapter2: 4, chapter3: 6,
+  // level, whichever is higher (your gear does not count). Per level above 1: +hp%, and +1 damage / difficulty every few levels.
+  scale: { hp: 0.15, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
     places: { ysmund: 1, camp: 2, saltmere: 2, greyhold: 3, ruin: 3 } },
 
   // Turns. Initiative: a die of this size, minus your best skill of `you`, or minus `quick` for the kind of enemy.

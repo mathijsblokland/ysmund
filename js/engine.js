@@ -509,12 +509,11 @@ function withVariant(e, _before, seen) {
   return e;
 }
 // How strong the enemies of a fight are: the place you are in (data/rules.js, scale.places; chapter 1 is 1,
-// chapter 2 under Greyhold is 4), or your own strength when that is higher: your level, and half of what
-// your weapon and armour add.
+// chapter 2 under Greyhold is 4), or your level when that is higher. Your weapon and armour do not count:
+// better gear should make you stronger, not your enemies.
 function threat(key) {
   const T_ = R.scale, area = /^c3_/.test(key) ? T_.chapter3 : /^c2_/.test(key) ? T_.chapter2 : S.world ? (T_.places[S.place] || 1) : 1;
-  let gear = 0; for (const slot in S.gear || {}) { const it = R.items[S.gear[slot]] || {}; gear += (it.weaponDmg || 0) + (it.armour || 0); }
-  return Math.max(area, S.level + Math.floor(Math.max(0, gear - T_.startGear) / 2));
+  return Math.max(area, S.level);   // better gear makes YOU stronger, not your enemies
 }
 const eDmg = e => e.dmg != null ? e.dmg : R.enemies[e.id].dmg;
 const eDc = e => e.dc != null ? e.dc : R.enemies[e.id].dc;
@@ -522,7 +521,10 @@ function isBoss() { return !!chapter().encounters[S.fight.key].boss; }
 function fightActions() {
   const F = S.fight, acts = [];
   const add = (id, extra) => acts.push(Object.assign({ id }, R.actions[id] || {}, extra || {}));
-  add('attack');
+  // Your basic attack: with Arms, or with the skill your class fights with (rules: classes.strike) when that is
+  // better. A Rogue cuts from the shadows with Stealth, a Mage casts with Arcana, an Alchemist throws a vial.
+  const own = (R.classes[S.cls] || {}).strike;
+  add(own && R.actions['attack_' + S.cls] && skill(S, own, true) > skill(S, 'arms', true) ? 'attack_' + S.cls : 'attack');
   S.perks.forEach(p => { const a = ((R.perks[p] || {}).fx || {}).action; if (a && R.actions[a]) add(a, { perk: p }); });
   if (isBoss()) { const best = R.actions.climb.best.reduce((a, b) => skill(S, b, true) > skill(S, a, true) ? b : a); add('climb', { skill: best }); }
   const allSilence = living().every(e => R.enemies[e.id].type === 'silence');
@@ -1086,7 +1088,7 @@ function aimAt(n) {
   if (!$('.acts.busy')) return render();
   document.querySelectorAll('.foe').forEach(f => { const on = +f.dataset.foe === n; f.classList.toggle('aim', on); if (f.hasAttribute('data-aim')) f.setAttribute('aria-pressed', on); });
 }
-const ACTION_ICON = { attack: 'swords', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield' };
+const ACTION_ICON = { attack: 'swords', attack_rogue: 'sword', attack_mage: 'bolt', attack_alchemist: 'flame', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield' };
 function repLabel(v) { const k = v <= -3 ? '-2' : v < 0 ? '-1' : v < 2 ? '0' : v < 4 ? '1' : '2'; return L().ui.rep[k]; }
 function renderEnd(sc) {
   // Where the story goes after this ending: 'world' (chapter 1), a scene (the failsafe while the next chapter is

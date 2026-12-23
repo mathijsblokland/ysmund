@@ -321,7 +321,7 @@ window.LANG.en = {
     old_blood: ['Old Blood', 'Nobles and officers listen to you.']
   },
   actions: {
-    attack: 'Strike with your weapon', climb_silence: 'Fight your way up to the bowl', climb_c3_lamplighter: 'Get past him to the black lamp', climb_any: 'Look for an opening', intimidate: 'Intimidate them into fleeing', flee: 'Run for it'
+    attack: 'Strike with your weapon', attack_rogue: 'Cut from the shadows', attack_mage: 'Arcane bolt', attack_alchemist: 'Throw a stinging vial', climb_silence: 'Fight your way up to the bowl', climb_c3_lamplighter: 'Get past him to the black lamp', climb_any: 'Look for an opening', intimidate: 'Intimidate them into fleeing', flee: 'Run for it'
   },
   goods: {
     whale_oil: ['Whale oil', 'Thick, stinking and precious. Every lamp in the north burns it.'],

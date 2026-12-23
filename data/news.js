@@ -1,6 +1,11 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'fixes-1', date: '2026-12-23', title: 'Loose ends',
+    items: [
+      'Each boss fight now has its own way past the boss. No more climbing to a bowl on Skerry Point.',
+      'If you gave Hedda the wreckers\' ledger, chapter 3 remembers: her old post on Skerry Point, and a new lead that ties the ledger to House Corvane.'
+    ] },
   { v: 'turns-1', date: '2026-12-23', title: 'Your turn, their turn',
     items: [
       'Fights go turn by turn. Everybody rolls for initiative, and every enemy gets its own turn each round, whether you hit or miss.',

@@ -543,6 +543,8 @@ function fightActions() {
 function actionLabel(a) {
   if (a.item) return iname(a.item);
   if (a.perk) return pname(a.perk);
+  // Each boss has its own way past: "climb" is worded per encounter (actions.climb_<encounter>).
+  if (a.id === 'climb' && S.fight) return L().actions['climb_' + S.fight.key] || L().actions.climb_any;
   return L().actions[a.id] || a.id;
 }
 function actionSub(a) {
@@ -1712,7 +1714,7 @@ const gdesc = g => (L().goods[g] || ['', ''])[1];
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 const today = S_ => S_.time ? S_.time.day : (S_.day || 1);
 function ensureTrade(S_) {
-  if (!S_.cart) S_.cart = { kind: T().cart.start.kind, cap: T().cart.start.cap, goods: {}, cost: {}, orders: [] };
+  if (!S_.cart) S_.cart = { kind: 'handcart', cap: CV().carts.handcart.cap, goods: {}, cost: {}, orders: [] };   // carts and their upgrades: data/caravan.js
   const c = S_.cart; c.goods = c.goods || {}; c.cost = c.cost || {}; c.orders = c.orders || [];   // older or damaged saves
   S_.markets = S_.markets || {}; S_.seen = S_.seen || {}; S_.offers = S_.offers || {}; S_.stats = S_.stats || {};
   R.factions.forEach(f => { if (S_.rep[f] == null) S_.rep[f] = 0; });
@@ -1846,7 +1848,6 @@ H.cargo = S_ => { const c = ensureTrade(S_); return Object.values(c.goods).reduc
 H.loseCargo = (S_, n) => { const c = ensureTrade(S_), lost = [];
   for (let i = 0; i < n; i++) { const gs = Object.keys(c.goods); if (!gs.length) break; const g = pickOne(gs); c.goods[g]--; if (!c.goods[g]) { delete c.goods[g]; delete c.cost[g]; } lost.push(gname(g)); }
   return lost.join(', ') || ui('nothing'); };
-H.upgradeCart = S_ => { const c = ensureTrade(S_), u = T().cart.upgrade; c.kind = u.kind; c.cap = u.cap; };
 H.tradeClosed = (S_, place) => tradeClosed(place);
 H.trade = { market, unitPrice, dealTotal, buy: buyGoods, sell: sellGoods, cartUsed, offerAt, takeOrder, deliver: deliverOrder, remember, evOf, ensure: () => ensureTrade(S) };
 

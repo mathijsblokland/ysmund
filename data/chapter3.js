@@ -18,7 +18,9 @@
   const f = k => S => !!S.flags[k];
   const here = (S, id) => (S.crew || []).some(m => m.id === id && !m.away);
   const on = S => (S.quests || {}).q_crown === 'active' && !S.flags.outcome3;
-  const leads = S => ['c3_manifest', 'c3_jorik', 'c3_wenna', 'c3_signal'].filter(k => S.flags[k]).length;
+  // Rurik's ledger put a Watch post on Skerry Point (world.js). Chapter 3 tells what became of it.
+  const posted = S => !!(S.flags.rurik_harbourmaster || S.flags.hedda_ledger);
+  const leads = S => ['c3_manifest', 'c3_jorik', 'c3_wenna', 'c3_signal', 'c3_ledger'].filter(k => S.flags[k]).length;
   const stirs = S => !!S.flags.silence_stirs || ['The Blue Rush', 'The Hollow Wakes'].includes(S.flags.outcome2);
   // How much blue crystal the House has gathered depends on what happened under Greyhold.
   const hoard = S => S.flags.outcome2 === 'The Blue Rush' || S.flags.outcome2 === 'The Hollow Wakes' ? 'forty crates' : S.flags.outcome2 === 'The Light Returned' ? 'a handful of crates, most of them gone dull and grey' : 'a dozen crates';
@@ -79,9 +81,10 @@
 
     // ---------------- YSMUND ----------------
     c3_hedda: { art: 'scene_watchtower', title: 'The Watchtower',
-      text: S => `<p>Commander Hedda Holm listens without moving. When you say <i>Skerry Point</i>, she closes her eyes.</p><p>"${S.flags.false_light ? 'So the ledger was not the end of it.' : 'The old wreckers\' tower.'} If the Crown's ship takes lamp-stone south past my harbour, the Watch has an old rule for that: we seize it." She looks out of the window at the sea. "But I need to know the night, and I need someone on that rock who can give us a sign."</p>`,
+      text: S => `<p>Commander Hedda Holm listens without moving. When you say <i>Skerry Point</i>, she closes her eyes.</p>${posted(S) ? '<p>"I had a post on that rock," she says. "Two men and a horn, ever since the ledger. In the autumn the harbour council took them off. Too dear, they said. The Salt Exchange pays half that council\'s wages."</p>' : ''}<p>"${S.flags.false_light ? 'So the ledger was not the end of it.' : 'The old wreckers\' tower.'} If the Crown's ship takes lamp-stone south past my harbour, the Watch has an old rule for that: we seize it." She looks out of the window at the sea. "But I need to know the night, and I need someone on that rock who can give us a sign."</p>`,
       choices: [
         { t: 'Promise her a sign from Skerry Point', show: S => !S.flags.c3_hedda, need: S => (S.rep.watch || 0) >= 0 || S.flags.false_light, needTxt: 'The Watch does not trust you', txt: '"Fire anything bright from the top of that tower," Hedda says, "and my boats will be there before it goes out." She gives you two of the Watch\'s signal flares, and shows you how they are made: whale oil and a pinch of spice. "It burns red. Nothing else on this coast does." <b>The Watch will come. +2 Signal Flares. New recipe: Signal Flare.</b>', fx: S => { S.flags.c3_hedda = true; H.give(S, 'signal_flare', 2); H.learn(S, 'signal_flare'); rep(S, 'watch', 1); }, xp: 3, go: 'c3_hedda' },
+        { t: "Lay the wreckers' ledger beside the Gilded Hind's manifest", show: S => has(S, 'wreckers_ledger') && S.flags.c3_manifest, once: 'c3_ledger', txt: 'Hedda puts the two side by side on her table. Thirty years apart, and the same hand wrote "for lamp oil" in both, and the same small seal sits under the sums: a corvid, wings closed. <i>Corvane.</i> "Now I can prove it," Hedda says quietly. <b>A new lead: the House paid the wreckers. +1 Watch.</b>', fx: S => { S.flags.c3_ledger = true; rep(S, 'watch', 1); }, xp: 2, go: 'c3_hedda' },
         { t: 'Ask Hedda what she knows about House Corvane', once: 'c3_hedda_house', txt: '"Rich," Hedda says. "Polite. Every ten years one of their ships is lost, and every ten years they are a little richer." She does not smile. "I have never been able to prove anything."', xp: 1, go: 'c3_hedda' },
         { t: 'Back to the square', go: 'w_ysmund' }
       ] },
@@ -97,7 +100,7 @@
     // ---------------- SKERRY POINT ----------------
     c3_crossing: { art: 'scene_skerry_night', title: 'Skerry Point',
       enter: S => { S.flags.c3_out = true; },
-      text: S => `<p>No moon. ${here(S, 'rurik') || S.flags.rurik_harbourmaster ? 'Rurik rows, as quietly as a man that size can row.' : 'The fisherman you paid rows without a word.'} Ahead, on the black rocks, the old tower is alive again: at the top burns a light of a colour no honest lamp has. Blue, cold and bright.</p><p>Below it, in a cove you would never have seen in daylight, lanterns move. Longboats. Crates. And out on the sea, the mist has noticed. It is coming in, slowly, the way a cat crosses a room.</p>`,
+      text: S => `<p>No moon. ${here(S, 'rurik') || S.flags.rurik_harbourmaster ? 'Rurik rows, as quietly as a man that size can row.' : 'The fisherman you paid rows without a word.'} Ahead, on the black rocks, the old tower is alive again${posted(S) ? ', and the Watch hut below it is dark: nobody has kept it since the autumn' : ''}: at the top burns a light of a colour no honest lamp has. Blue, cold and bright.</p><p>Below it, in a cove you would never have seen in daylight, lanterns move. Longboats. Crates. And out on the sea, the mist has noticed. It is coming in, slowly, the way a cat crosses a room.</p>`,
       choices: [
         { t: "Take Wenna's way: the sea cave at low tide", show: f('c3_wenna'), repeat: true, check: ['survival', 4],
           ok: { txt: 'The cave is exactly where Wenna drew it. Water to your waist, then to your knees, then a stair in the rock, slick with weed. You climb in the dark, right up under the lamp. Nobody has seen you.', fx: S => { S.flags.c3_surprise = true; }, go: 'c3_cove' },
@@ -218,7 +221,7 @@
     ],
     choices: [[f('c3_hedda'), 'Told Hedda about the ship', 'The Watch came'], [f('c3_jorik_ally'), 'Made a deal with Jorik Flint', 'He kept it'], [f('c3_rurik_wenna'), 'Rurik met Wenna', 'He forgave her'], [f('c3_mira'), "Made a deal with Mira", 'Smugglers are honest, sometimes']],
     reward: 'Crowns, and who rules the coast trade' };
-  C.clues.push('c3_manifest', 'c3_jorik', 'c3_wenna', 'c3_signal');
+  C.clues.push('c3_manifest', 'c3_jorik', 'c3_wenna', 'c3_signal', 'c3_ledger');
   Object.assign(C.clueQuest = C.clueQuest || {}, { c3_manifest: 'q_crown', c3_jorik: 'q_crown', c3_wenna: 'q_crown', c3_signal: 'q_crown' });
 
   const mainText = C.main.text;

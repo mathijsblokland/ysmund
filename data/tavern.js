@@ -27,7 +27,7 @@
   const stakeNow = S => TAV.stake * Math.pow(2, Math.min(played(S), TAV.games - 1));
   const houseRules = S => open(S) ? `Game ${played(S) + 1} of ${TAV.games} today. The stake doubles every game, and so does your rival's grin. After today the table is closed to you for a week.`
     : `The table is closed to you until day ${evening(S).day + TAV.week}.`;
-  const again = go => ({ t: S => `Double the stake (${stakeNow(S)} crowns)`, show: S => open(S), repeat: true, need: S => S.gold >= stakeNow(S), needTxt: S => `Needs ${stakeNow(S)} crowns`, go });
+  const again = go => ({ t: S => `Double the stake (${stakeNow(S)} crowns)`, badge: '@game', show: S => open(S), repeat: true, need: S => S.gold >= stakeNow(S), needTxt: S => `Needs ${stakeNow(S)} crowns`, go });
   const stat = (S, k) => { S.stats = S.stats || {}; S.stats[k] = (S.stats[k] || 0) + 1; };
   TAV.played = played; TAV.stakeNow = stakeNow;
 

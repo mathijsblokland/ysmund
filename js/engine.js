@@ -1030,7 +1030,7 @@ function helpTopicNow() {
   if (!S) return null;
   if (S.fight) return 'fights';
   if (VIEW === 'story' && /^w_(drink|eye|dice|arm|game_end)/.test(S.scene || '')) return 'tavern';
-  return ({ market: 'trade', craft: 'craft', recipes: 'craft', hero: heroTab === 'caravan' ? 'crew' : heroTab === 'gear' ? 'gear' : heroTab === 'pack' ? 'gear' : 'craft', deck: 'tests', map: 'travel', skills: 'levels', quests: 'reputation' })[VIEW] || null;
+  return ({ market: 'trade', craft: 'craft', recipes: 'craft', hero: heroTab === 'caravan' ? 'crew' : heroTab === 'gear' ? 'gear' : heroTab === 'pack' ? 'gear' : 'craft', story: 'choices', deck: 'tests', map: 'travel', skills: 'levels', quests: 'reputation' })[VIEW] || null;
 }
 // Back to where you were before the menu or a help page.
 function backFromMenu() { SCREEN = null; if (VIEW === 'story') { if (RESUME) RESUME(); else render(); } else openView(VIEW); }
@@ -1040,7 +1040,7 @@ function renderHelp(id, from) {
   SCREEN = 'help';
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="helpback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><span class="lab" style="color:#C9A56A">${ui('howToPlay')}</span></div>
-    ${parchment(`<div class="helpbody" style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px">${ico(t.icon, 22, '#8A5A1A')}<span style="font-family:var(--fell);font-size:24px;line-height:1.1;color:#231A12">${esc(t.title)}</span></span>${t.body}</div>`, 'padding:14px 16px 16px')}
+    ${parchment(`<div class="helpbody" style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px">${ico(t.icon, 22, '#8A5A1A')}<span style="font-family:var(--fell);font-size:24px;line-height:1.1;color:#231A12">${esc(t.title)}</span></span>${typeof t.body === 'function' ? t.body() : t.body}</div>`, 'padding:14px 16px 16px')}
     <button class="btn-dark" id="helpdone" style="margin-top:auto">${from === 'menu' ? ui('backToMenu') : ui('backToGame')}</button></main>`);
   const back = () => from === 'menu' ? renderMenu() : backFromMenu();
   $('#helpback').onclick = back; $('#helpdone').onclick = back;
@@ -1175,10 +1175,10 @@ function render() {
   const when = S.world ? timeLabel() : S.act === 2 ? ui('nightN', { n: S.nights + 1 }) : ui('dayN', { n: S.day || 1 });
   let shieldN = 0;
   const choices = list.map((c, i) => { const { ok, chips } = choiceParts(c); const sk = c.check ? SKILL_STYLE[c.check[0]] : null;
-    const act = ok && ACTION_BADGE[c.badge || c.go];
-    const badge = act ? `<span class="backbadge actbadge" aria-hidden="true" style="box-shadow:inset 0 0 0 1.5px ${act[1]}">${ico(act[0], 18, act[1], 1.8)}</span>` : ok && isBack(c) ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${++shieldN}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
-    const lab = act ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${c.crew ? esc(H.crewName(S, c.crew)) + ' · ' : ''}${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
-    return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''} ${act && (c.badge || c.go) === '@chapter' ? 'start' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
+    const kind = ok ? choiceKind(c) : null, act = kind && (ACTION_BADGE[kind] || KIND_BADGE[kind]);
+    const badge = act ? `<span class="backbadge actbadge" aria-hidden="true" style="box-shadow:inset 0 0 0 1.5px ${act[1]}">${ico(act[0], 18, act[1], 1.8)}</span>` : kind === '@back' ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${++shieldN}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
+    const lab = act && act[3] ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : act ? '' : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${c.crew ? esc(H.crewName(S, c.crew)) + ' · ' : ''}${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
+    return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''} ${kind === '@chapter' ? 'start' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
   $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:${ART_TOP + ART_H}px;overflow:hidden">${slot(artOf(S.scene, sc), 'position:absolute;inset:0;height:100%', null, ART_TOP)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
     ${hud('over')}
     <section id="scenebox" style="position:absolute;left:0;right:0;top:${ART_TOP + ART_SHOW}px;bottom:82px;display:flex;flex-direction:column"><div style="flex-shrink:0;filter:drop-shadow(0 -6px 8px rgba(0,0,0,0.35))">${TORN}</div>
@@ -1222,6 +1222,37 @@ function shrinkArtOnScroll(scroller, art, box, artH, top, frame) {
   apply();
 }
 // Choices that open another screen get their own badge instead of a numbered shield.
+// Every choice shows what kind of choice it is. Tests and fights keep their numbered shield; everything else gets an
+// icon (and a label, but story and talk go without). See choiceKind; a choice can name its kind with badge: '@rest'.
+const KIND_BADGE = { '@talk': ['talk', '#E9DCC0', null, null], '@visit': ['pin', '#7FC0C1', '#2E6566', 'actVisit'], '@rest': ['moon', '#A9B6E0', '#4A5A85', 'actRest'],
+  '@wait': ['clock', '#A9B6E0', '#4A5A85', 'actWait'], '@crew': ['party', '#9CCB9F', '#3F6B4E', 'actCrew'], '@search': ['flag', '#9CCB9F', '#3F6B4E', 'actSearch'],
+  '@learn': ['scroll', '#C7A9E0', '#6B4A85', 'actLearn'], '@game': ['dice', '#F2C46E', '#8A5A1A', 'actGame'], '@wagon': ['cart', '#F2C46E', '#8A5A1A', 'actWagon'],
+  '@buy': ['coin', '#F2C46E', '#8A5A1A', 'actBuy'] };
+const KIND_SCENE = { w_hire: '@crew', w_exped: '@search', w_exped_site: '@search', w_drink: '@game', w_eye: '@game', w_dice: '@game', w_arm: '@game' };
+// What kind a choice is, for its icon: its own badge, where it goes, or what it says. null = the numbered shield.
+function choiceKind(c) {
+  if (c.badge) return c.badge;
+  const go = typeof c.go === 'string' ? c.go : '';
+  if (go.startsWith('@') && ACTION_BADGE[go]) return go;
+  if (c.check || c.fight) return null;
+  if (isBack(c)) return '@back';
+  if (KIND_SCENE[go]) return KIND_SCENE[go];
+  const t = typeof c.t === 'string' ? c.t : val(c.t, S) || '';
+  if (/until morning|Sleep\b|Rest\b|Take a room/i.test(t)) return '@rest';
+  if (/until nightfall|^Wait\b/i.test(t)) return '@wait';
+  if (/teach you|recipe|blueprint|\blearn\b/i.test(t)) return '@learn';
+  if (/\b(cart|wagon)\b/i.test(t) && /\b(Buy|repair)\b/i.test(t)) return '@wagon';
+  const hubScene = S.world && chapter().hub && chapter().hub(S);
+  if (S.world && S.scene === hubScene && /^w_/.test(go) && !c.txt && !c.fx && !c.cost) return '@visit';
+  if (/^(Buy|Haggle|Bid)\b/.test(t)) return '@buy';
+  return '@talk';
+}
+// For How to play: one row per kind of choice, with its icon as it looks on a choice.
+// '#test' and '#fight' draw the numbered shield.
+function kindRows(rows) { return rows.map(([k, text]) => { const b = ACTION_BADGE[k] || KIND_BADGE[k];
+  const badge = k === '@back' ? `<span class="backbadge" style="position:static">${ico('goback', 18, '#F2C46E', 2)}</span>` : k[0] === '#' ? `<span class="shield" style="width:30px;height:34px;flex-shrink:0">${shieldBadge(30, 34, k === '#fight' ? FIGHT_COLOUR : SKILL_STYLE.lore.badge)}<span class="shn">1</span></span>` : `<span class="backbadge actbadge" style="position:static;box-shadow:inset 0 0 0 1.5px ${b[1]}">${ico(b[0], 18, b[1], 1.8)}</span>`;
+  return `<div style="display:flex;align-items:center;gap:10px;margin:6px 0">${badge}<span>${text}</span></div>`; }).join(''); }
+// (H.kindNames, for the tests: every kind a badge exists for)
 const ACTION_BADGE = { '@chapter': ['book', '#A9E0DF', '#A9E0DF', 'actChapter'], '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@shop': ['coin', '#F2C46E', '#8A5A1A', 'actShop'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'] };
 function isBack(c) {
   if (c.check || c.fight) return false;
@@ -2443,6 +2474,7 @@ function makePrice(place, k, extra = 0) { const SL = CR().sell, v = itemValue(k)
 H.iname = k => iname(k);
 H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 H.skill = (S_, k) => skill(S_, k);
+H.kindNames = () => Object.assign({ '@back': 1 }, ACTION_BADGE, KIND_BADGE);
 H.classTalentsOf = S_ => S_.perks.filter(id => classTalents(S_.cls).includes(id));
 H.canRethink = S_ => S_.perks.some(id => classTalents(S_.cls).includes(id)); H.rethinkPrice = S_ => R.respecPrice * S_.level; H.rethink = S_ => forgetTalents(S_);
 H.learnTalent = (S_, id) => learn(S_, id); H.canLearnTalent = (S_, id) => canLearn(S_, id); H.baseDeck = S_ => baseDeck(S_); H.attackDmg = (id, t) => attackDmg(Object.assign({ id }, R.actions[id]), t);

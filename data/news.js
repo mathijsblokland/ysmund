@@ -1,6 +1,12 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'choice-icons', date: '2026-12-24', title: 'Choices with icons',
+    items: [
+      'Every choice now shows what kind it is: a speech bubble for the story, and its own icon and label for visiting a place, resting, waiting, hiring crew, search parties, learning, buying, wagons and tavern games.',
+      'Tests and fights keep their numbered shield.',
+      'How to play has a new page, Reading your choices. The ? in the story opens it.'
+    ] },
   { v: 'fair-games', date: '2026-12-24', title: 'Fairer fights, wilder evenings',
     items: [
       'Fights against three or more at once are easier, also the ones on the map, and hitting an ordinary enemy is never harder than your ability +1.',

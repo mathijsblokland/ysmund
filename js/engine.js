@@ -336,7 +336,7 @@ const H = window.H = {
   addCard, addXp, blessings,
   addCondition(S, c) { if (immuneTo(S, c)) return; if (!S.conditions[c]) { S.condFrom = S.condFrom || {}; S.condFrom[c] = nowDayOf(S); } S.conditions[c] = true; reconcile(S); },
   removeCondition(S, c) { delete S.conditions[c]; },
-  rest(S) { ['wounded', 'exhausted', 'frostbitten', 'poisoned'].forEach(c => delete S.conditions[c]); S.hp = maxhp(S); }
+  rest(S) { ['wounded', 'exhausted', 'frostbitten', 'poisoned'].forEach(c => delete S.conditions[c]); S.hp = maxhp(S); delete S.sore; }   // sore: tries that need a rest first (the Spire chest)
 };
 
 // ---------- new hero ----------

@@ -79,7 +79,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>Each craft needs a workplace: the campfire is everywhere; forges, workbenches, the alchemy table and the rune stones are in certain towns.</li>
 <li>Making something is a test with that craft's ability. A very good card (×2, or 3 above the difficulty) makes one extra. If it fails, your next try gets +1.</li>
 <li>The more you make, the better you get: each craft has its own level, and some recipes need a higher one.</li>
-<li>Materials come from gathering in towns, the road, the Supplies tab and search parties.</li></ul>` },
+<li>Materials come from gathering, the road, the Supplies tab and search parties. You gather at the harbour in Ysmund, the hunters' fire at Hvitmark, the mine in Greyhold and the salt flats at Saltmere: half a day, three tries a day at each place, and a failed try finds nothing.</li></ul>` },
     { id: 'search', icon: 'compass', title: 'Search parties',
       body: `<p>From some towns you can send crew to search a ruin, a wreck or a deep mine. They are gone for a few days.</p>
 <ul><li>Pick crew with the right roles and ability for the site; a good search brings materials, crowns and sometimes something unique.</li>

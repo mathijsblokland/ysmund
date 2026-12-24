@@ -140,6 +140,7 @@ window.PICTURE_TEXT = {
   scene_goblins_eye: 'Watercolour scene: knives and hand-axes in a painted stump in the back room of a stone inn',
   scene_dragons_dice: 'Watercolour scene: two bone dice tumbling across a tavern table, coins and a grinning dealer',
   scene_arm_wrestling: 'Watercolour scene: two hunters arm-wrestling on a log by a camp fire at night',
+  scene_salt_flats: 'Watercolour scene: grey mud flats and white salt crusts south of Saltmere, salt-rakers in wide hats at low tide',
   scene_drinking_contest: 'Watercolour scene: a drinking contest at a long table in the Frozen Kettle, a tally on the wall',
   scene_sunken_quay: 'Watercolour scene: the smugglers’ den beneath the frozen pier',
   scene_icewood: 'Watercolour scene: the silent pines of the Icewood',

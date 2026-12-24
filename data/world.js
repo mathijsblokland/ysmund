@@ -5,6 +5,15 @@
 (function () {
   const A = '@after';
   const has = (S, item) => (S.items[item] || 0) > 0;
+  // Gathering: at its own place (the harbour, the hunters' fire, the mine, the salt flats), up to `perDay` tries a day
+  // at each place, and a failed try finds nothing.
+  const GATHER = { perDay: 3 };
+  const triedToday = (S, k) => { const g = S.gathered || {}; return g.day === (S.time ? S.time.day : 1) ? (g[k] || 0) : 0; };
+  const tryOnce = (S, k) => { const day = S.time ? S.time.day : 1; if ((S.gathered || {}).day !== day) S.gathered = { day }; S.gathered[k] = (S.gathered[k] || 0) + 1; };
+  const gatherAt = (place, back, t, skill, okTxt, failTxt, doneTxt) => ({ id: 'gather_' + place, t: S => `${t} (${GATHER.perDay - triedToday(S, place)} of ${GATHER.perDay} left today)`, show: S => !!S.flags.craft_open, day: true, time: 2, repeat: true, check: [skill, 3],
+    need: S => triedToday(S, place) < GATHER.perDay, needTxt: doneTxt,
+    ok: { txt: S => `${okTxt} <b>Found: ${S.lastFind}.</b>`, fx: S => { tryOnce(S, place); S.lastFind = H.gather(S, place, true); }, go: back },
+    fail: { txt: `${failTxt} <b>You come back empty-handed.</b>`, fx: S => tryOnce(S, place), go: back } });
   const q = (S, id) => (S.quests || {})[id];
   const active = (S, id) => q(S, id) === 'active';
   const done = (S, id) => q(S, id) === 'done';
@@ -49,6 +58,7 @@
   const leave = { t: 'Take the road', go: '@map' };
   const outcome = S => S.flags.outcome || 'The True Light';
   const CHEST = 'Inside, wrapped in oilcloth, lies a small stone tablet: a rune carved into silver and frost crystal, step by step. Beside it, a nugget of silver and a blue shard. <b>New recipe: Frostward Charm. +1 Silver, +1 Frost crystal, +5 crowns.</b>';
+  const SORE = 3, sore = S => (S.sore || {}).spire || 0, strain = S => { S.sore = S.sore || {}; S.sore.spire = sore(S) + 1; };
   const chestFx = S => { S.flags.spire_chest = true; H.learn(S, 'frostward_charm'); H.giveMat(S, 'silver', 1); H.giveMat(S, 'frost_crystal', 1); S.gold += 5; };
   // Cooking, crafting and gathering open with a short quest (q_craft), started from the first "Cook and craft".
   const open_ = S => !!S.flags.craft_open;
@@ -89,9 +99,6 @@
         { t: 'Go to the harbour', go: 'w_ys_harbour' },
         { t: 'Climb to the beacon', go: 'w_ys_beacon' },
         { t: 'Visit the Watchtower', day: true, go: 'w_ys_watch' },
-        { t: 'Fish off the harbour wall', show: open_, day: true, time: 2, repeat: true, check: ['survival', 3],
-          ok: { txt: S => `You spend hours with a line and a basket. The gulls are jealous. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'ysmund', true); }, go: 'w_ysmund' },
-          fail: { txt: S => `The fish are smarter than you today. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'ysmund', false); }, go: 'w_ysmund' } },
         searchChoice,
         ...craftChoice,
         { t: 'Trade at the harbour market', day: true, need: S => !H.tradeClosed(S, 'ysmund'), needTxt: 'They will not trade with you', go: '@market' },
@@ -122,6 +129,7 @@
         { t: 'Ask Rurik about the light on the sea stack', show: S => active(S, 'q_ruin') && !S.known.ruin, txt: '"The Drowned Spire," he says at once. "North, a day along the cliffs. My grandfather said the Vael built it, same as our beacon. And that there was a fire on top once. Only go at low tide, in daylight. The sea takes the causeway at night." <b>The Drowned Spire is on your map.</b>', fx: S => { S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 2, go: 'w_ys_harbour' },
         { t: "Give Rurik his brother's compass", show: S => has(S, 'brass_compass'), repeat: true, txt: 'Rurik turns the compass over in his big hands and does not say anything for a while. "He would have liked you," he says at last. "Keep your crowns. Next time you need a boat, you have one." <b>+1 Sunken Quay.</b>',
           fx: S => { H.take(S, 'brass_compass'); H.quest(S, 'q_compass', 'done'); S.flags.rurik_friend = true; S.rep.quay = (S.rep.quay || 0) + 1; }, xp: 2, go: 'w_ys_harbour' },
+        gatherAt('ysmund', 'w_ys_harbour', 'Fish off the harbour wall', 'survival', 'You spend hours with a line and a basket. The gulls are jealous.', 'The fish are smarter than you today.', 'The fish have moved on for today'),
         { t: 'Help haul the morning catch', day: true, time: 1, check: ['arms', 2], ok: { txt: 'Your arms ache, your boots are full of seawater, and Rurik pays you in coins and fish. <b>+6 crowns, +2 Cod.</b>', fx: S => { S.gold += 6; H.giveMat(S, 'cod', 2); }, go: 'w_ys_harbour' }, fail: { txt: 'You drop half a net of cod back into the sea. Rurik laughs so hard he has to sit down.', go: 'w_ys_harbour' } },
         { t: 'Back to the square', go: 'w_ysmund' }
       ] },
@@ -161,9 +169,6 @@
       choices: [
         { t: "Go to the elder's tent", go: 'w_camp_elder' },
         { t: "Sit at the hunters' fire", go: 'w_camp_fire' },
-        { t: 'Hunt and forage on the white plain', show: open_, day: true, time: 2, repeat: true, check: ['survival', 3],
-          ok: { txt: S => `You come back with frost in your eyebrows and a full bag. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'camp', true); }, go: 'w_camp' },
-          fail: { txt: S => `The plain is empty and white and laughs at you. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'camp', false); }, go: 'w_camp' } },
         searchChoice,
         ...craftChoice,
         { t: 'Trade at the clan fires', day: true, need: S => !H.tradeClosed(S, 'camp'), needTxt: 'The clans will not trade with you', go: '@market' },
@@ -191,6 +196,7 @@
         { t: 'Follow the missing hunters\' trail', show: S => active(S, 'q_hunt') && !S.flags.hunters_found, day: true, time: 2, check: ['survival', 3], bonus: S => S.race === 'rimeborn' || S.bg === 'hunter' ? 1 : 0,
           ok: { txt: 'The trail is faint, but you keep it. By afternoon you hear shouting from a ravine.', go: 'w_camp_ravine' },
           fail: { txt: 'You lose the trail twice and the cold bites deep. You find them in the end, but you are <b>Frostbitten</b>.', fx: S => { H.addCondition(S, 'frostbitten'); }, go: 'w_camp_ravine' } },
+        gatherAt('camp', 'w_camp_fire', 'Go out hunting and foraging with the hunters', 'survival', 'You come back with frost in your eyebrows and a full bag.', 'The plain is empty and white and laughs at you.', 'The hunters have gone out without you today'),
         { t: 'Trade stories for a hunting trick', time: 1, check: ['persuasion', 3], ok: { txt: 'They teach you to read wind on snow, and how they tie their snares. You feel <b>Inspired</b>. <b>New recipe: Hunter\'s Snare.</b>', fx: S => { S.conditions.inspired = true; H.learn(S, 'hunters_snare'); }, go: 'w_camp_fire' }, fail: { txt: 'They listen politely and teach you nothing.', go: 'w_camp_fire' } },
         { t: 'Back to the camp', go: 'w_camp' }
       ] },
@@ -220,9 +226,6 @@
         { t: 'Go to the Lamp and Pick', go: 'w_gh_inn' },
         { t: 'Go to the mine', go: 'w_gh_mine' },
         { t: 'Visit the forge', day: true, go: 'w_gh_forge' },
-        { t: 'Dig through the spoil heaps', show: open_, day: true, time: 2, repeat: true, check: ['arms', 3],
-          ok: { txt: S => `The miners throw away more than you would think. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'greyhold', true); }, go: 'w_greyhold' },
-          fail: { txt: S => `Mostly you find rock. Grey rock. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'greyhold', false); }, go: 'w_greyhold' } },
         searchChoice,
         ...craftChoice,
         { t: 'Trade at the Guild market', day: true, need: S => !H.tradeClosed(S, 'greyhold'), needTxt: 'The Guild will not trade with you', go: '@market' },
@@ -240,6 +243,7 @@
     w_gh_mine: { art: 'scene_greyhold_mine', title: 'The Mine',
       text: () => '<p>Foreman Brann, a Drakkin with soot in his scales, blocks the entrance to the old shaft with his arms crossed.</p>',
       choices: [
+        gatherAt('greyhold', 'w_gh_mine', 'Dig through the spoil heaps', 'arms', 'The miners throw away more than you would think.', 'Mostly you find rock. Grey rock.', 'Your back has had enough of the spoil heaps for today'),
         { t: 'Ask Brann about the knocking', show: S => !q(S, 'q_mine'), txt: '"So you heard." He sighs. "Three knocks, every night, from a shaft that caved in forty years ago. My men won\'t go down. Will you?" <b>New task.</b> "Only at night. That\'s when it knocks."', fx: S => { H.quest(S, 'q_mine', 'active'); }, xp: 1, go: 'w_gh_mine' },
         { t: 'Go down the old shaft', show: S => active(S, 'q_mine') && !S.flags.mine_done, need: S => night(S), needTxt: 'Only at night', go: 'w_gh_deep' },
         { t: 'Wait at the mine until nightfall', show: S => active(S, 'q_mine') && !night(S), repeat: true, txt: 'You sit on an ore cart and watch the shifts change. When it is dark, Brann hands you a lantern.', fx: S => { S.time.phase = 3; }, go: 'w_gh_mine' },
@@ -252,7 +256,7 @@
       text: S => { const m = MENTOR[S.place] || MENTOR.ysmund; return `<p>${m[0]} ${m[1]}</p>
         <p>"What you need comes from the land, not the market. Fish, hunt, dig, pick berries. Keep it in a bag, not on your cart. Then you cook it, brew it, forge it. And when you don't know how, you try things until something works."</p>
         <p class="note"><b>Cooking and crafting are open.</b></p><ul class="howto">
-        <li><b>Gather</b> in every place (it takes half a day), and find things on the road while you travel. Markets sell loose <b>Supplies</b> too.</li>
+        <li><b>Gather</b> in every town: at the harbour, the hunters' fire, the mine or the salt flats (half a day, three tries a day), and find things on the road while you travel. Markets sell loose <b>Supplies</b> too.</li>
         <li>Materials go in your <b>bag</b>: Hero → Materials.</li>
         <li><b>Cook and craft</b> at a station: a campfire anywhere, a forge, a workbench, an alchemy table, a runestone.</li>
         <li>Learn <b>recipes</b> from people, by tasting food, by buying them, by taking things apart, by finding them, or by <b>experimenting</b>.</li></ul>
@@ -299,7 +303,7 @@
     w_gh_forge: { art: 'scene_greyhold_forge', title: 'The Forge',
       text: () => '<p>The smith works with her back to you, hammering a glowing bar. "If you want something made, wait. If you want to work, take a hammer."</p>',
       choices: [
-        { t: 'Work the bellows for a day', time: 2, check: ['craft', 2], ok: { txt: S => `By evening your arms are on fire and the smith nods at you once. That is a lot, from her. <b>+8 crowns.</b>${S.flags.spikes_taught ? ' She shows you how she makes iron spikes for the ice. <b>New recipe: Iron Spikes.</b>' : ''}`, fx: S => { S.gold += 8; if (H.learn(S, 'iron_spikes')) S.flags.spikes_taught = true; else S.flags.spikes_taught = false; }, go: 'w_gh_forge' }, fail: { txt: 'You burn your sleeve and nearly the smith. She pays you to leave. <b>+2 crowns.</b>', fx: S => { S.gold += 2; }, go: 'w_gh_forge' } },
+        { t: 'Work the bellows for a day', time: 2, check: ['craft', 2], ok: { txt: S => `By evening your arms are on fire and the smith nods at you once. That is a lot, from her. <b>+8 crowns.</b>${S.flags.spikes_taught ? ' She shows you how she makes iron spikes for the ice. <b>New recipe: Iron Spikes.</b>' : ''}`, fx: S => { S.gold += 8; if (H.learn(S, 'iron_spikes')) S.flags.spikes_taught = true; else S.flags.spikes_taught = false; }, go: 'w_gh_forge' }, fail: { txt: 'You burn your sleeve and nearly the smith. She sends you away without a coin.', go: 'w_gh_forge' } },
         { t: 'Back to the street', go: 'w_greyhold' }
       ] },
 
@@ -308,12 +312,10 @@
       text: S => `<p>After the north, Saltmere feels almost warm. Merchant houses painted yellow and blue lean over the harbour, and somebody is always singing.</p><p>${night(S) ? 'The market stalls are shuttered. Music drifts from the taverns along the quay.' : 'The market is loud with spices, cloth and arguments.'}</p>`,
       choices: [
         { t: 'Walk through the market', day: true, go: 'w_sm_market' },
-        { t: 'Comb the salt flats at low tide', show: open_, day: true, time: 2, repeat: true, check: ['survival', 3],
-          ok: { txt: S => `Mud to your knees, salt in your hair, and something to show for it. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'saltmere', true); }, go: 'w_saltmere' },
-          fail: { txt: S => `The tide comes in faster than you thought. <b>Found: ${S.lastFind}.</b>`, fx: S => { S.lastFind = H.gather(S, 'saltmere', false); }, go: 'w_saltmere' } },
         searchChoice,
         ...craftChoice,
         { t: 'Trade at the Salt Exchange', day: true, need: S => !H.tradeClosed(S, 'saltmere'), needTxt: 'The merchants will not trade with you', go: '@market' },
+        { t: 'Walk out to the salt flats', day: true, go: 'w_sm_flats' },
         { t: 'Visit Saltmere Abbey', day: true, go: 'w_sm_abbey' },
         { t: 'Go to the Striped Sail tavern', go: 'w_sm_tavern' },
         leave
@@ -325,6 +327,12 @@
         { t: 'Buy the recipe for healing draughts (10 crowns)', show: S => !H.knows(S, 'healing_draught'), need: S => S.gold >= 10, needTxt: 'Needs 10 crowns', txt: 'A herb-seller writes it down for you, slowly, with her tongue between her teeth. <b>New recipe: Healing Draught.</b> Brew it at an alchemy table.', fx: S => { S.gold -= 10; H.learn(S, 'healing_draught'); }, go: 'w_sm_market' },
         { t: 'Haggle for a healing draught (6 crowns)', repeat: true, need: S => S.gold >= 6, needTxt: 'Needs 6 crowns', txt: 'The seller sighs as if you have broken her heart. <b>+1 Healing Draught.</b>', fx: S => { S.gold -= 6; H.give(S, 'healing_draught'); }, go: 'w_sm_market' },
         { t: 'Listen to the merchants', time: 1, txt: '"Northern furs sell for double here," a cloth merchant tells you. "And whale oil. If you ever have a cart, come and see me." <i>Trade arrives in a later update.</i>', go: 'w_sm_market' },
+        { t: 'Back to the harbour', go: 'w_saltmere' }
+      ] },
+    w_sm_flats: { art: 'scene_salt_flats', title: 'The Salt Flats',
+      text: () => '<p>South of the town the land gives up and becomes mud, pools and white crusts of salt. Salt-rakers in wide hats walk out with the tide, and come back before it.</p>',
+      choices: [
+        gatherAt('saltmere', 'w_sm_flats', 'Comb the salt flats at low tide', 'survival', 'Mud to your knees, salt in your hair, and something to show for it.', 'The tide comes in faster than you thought.', 'The tide is in. The rakers say: tomorrow'),
         { t: 'Back to the harbour', go: 'w_saltmere' }
       ] },
     w_sm_abbey: { art: 'scene_saltmere_abbey', title: 'Saltmere Abbey',
@@ -363,11 +371,19 @@
     w_spire_in: { art: 'scene_spire_stairs', title: 'Inside the Spire',
       text: () => '<p>Stairs spiral up through the inside of the tower. The walls are carved with runes, and some of them still glow faintly.</p>',
       choices: [
-        { t: 'Pick the lock of the rusted chest', show: S => !S.flags.spire_chest && has(S, 'lockpicks'), txt: CHEST, fx: chestFx, go: 'w_spire_in' },
+        // The chest: pick the lock (a test; a failed one breaks the picks), or force it. Forcing hurts, and after
+        // three tries your hands and shoulders need a rest (S.sore, cleared by H.rest).
+        { t: 'Pick the lock of the rusted chest', show: S => !S.flags.spire_chest, repeat: true, need: S => has(S, 'lockpicks'), needTxt: 'Needs Iron Lockpicks', check: ['stealth', 3], bonus: S => S.bg === 'thief' ? 1 : 0,
+          ok: { txt: 'The lock is old and full of salt, but it remembers how to open. Click. ' + CHEST, fx: chestFx, go: 'w_spire_in' },
+          fail: { txt: 'Salt and rust. Something snaps inside the lock, and it is your pick. <b>−1 Iron Lockpicks.</b>', fx: S => { H.take(S, 'lockpicks'); }, go: 'w_spire_in' } },
         { id: 'guardchest', t: S => `Let ${H.crewName(S, 'guard')} force the chest`, crew: 'guard', show: S => !S.flags.spire_chest, repeat: true, check: ['arms', 4],
-          ok: { txt: S => `${H.crewName(S, 'guard')} grunts once and the lid gives. ` + CHEST, fx: chestFx, go: 'w_spire_in' }, fail: { txt: 'Not even a creak.', go: 'w_spire_in' } },
+          need: S => sore(S) < SORE, needTxt: 'Your hands and shoulders need a rest first',
+          ok: { txt: S => `${H.crewName(S, 'guard')} grunts once and the lid gives. ` + CHEST, fx: chestFx, go: 'w_spire_in' },
+          fail: { txt: S => `Not even a creak. You both lean on it, and something in your shoulder says no. <b>−2 health.</b>`, fx: S => { S.hp -= 2; strain(S); }, go: 'w_spire_in' } },
         { t: 'Force open the rusted chest under the stairs', show: S => !S.flags.spire_chest, repeat: true, check: ['arms', 4],
-          ok: { txt: CHEST, fx: chestFx, go: 'w_spire_in' }, fail: { txt: 'The lid will not move, and your fingers will not forget it. <b>−1 health.</b>', fx: S => { S.hp -= 1; }, go: 'w_spire_in' } },
+          need: S => sore(S) < SORE, needTxt: 'Your hands and shoulders need a rest first',
+          ok: { txt: CHEST, fx: chestFx, go: 'w_spire_in' },
+          fail: { txt: S => `The lid will not move, and your fingers will not forget it. <b>−2 health.</b>${sore(S) + 1 >= SORE ? ' Your hands are shaking. You need to rest before you try again.' : ''}`, fx: S => { S.hp -= 2; strain(S); }, go: 'w_spire_in' } },
         { t: 'Read the runes', check: ['lore', 3], bonus: S => S.flags.saw_charts || has(S, 'sea_chart') ? 1 : 0,
           ok: { txt: '<i>Two fires keep the dark: one on the land, one on the sea.</i> The words are old, but you are sure of them.', fx: S => { S.flags.spire_runes = true; }, xp: 2, go: 'w_spire_top' },
           fail: { txt: 'The runes make no sense to you. You climb on.', go: 'w_spire_top' } },

@@ -66,7 +66,7 @@ window.LANG.en = {
     statInitNote: 'At the start of every fight you roll a die of {d} and take off your best of {you}: {b} ({k}). Your initiative is then {lo} to {hi}, never below 1. Lowest goes first, so the higher your {k}, the sooner you act. Enemies roll the same die; quick ones (beasts, bosses) take a little off too.',
     srcClass: '{c}', srcLevels: 'Levels ({n})', srcFolk: 'Folk and background',
     attacksW: 'Attacks', atkEvery: 'every turn', atkUses: '{n}× a fight', atkFirst: 'first round only', atkAll: 'hits all', atkStun: 'stuns', atkSafe: 'hard to hit back', atkCost: 'costs {n} health', atkHeal: 'heals {n}',
-    atkDmg: '{n} damage', atkTest: 'Test: {s} {n} against the enemy\'s difficulty.', atkDmgFrom: '{n} damage: {b} from the attack',
+    atkDmg: '{n} damage', atkDmgEach: '{n} damage each', atkTest: 'Test: {s} {n} against the enemy\'s difficulty.', atkDmgFrom: '{n} damage: {b} from the attack',
     growSkill: 'Stronger: put ability points into {s}, or wear gear that adds {s} or damage with it.', growWeapon: 'Stronger: put ability points into {s}, or carry a better weapon.',
     needsHand: 'Your {w} needs both hands: there is no hand free for this.', suppliesSellHelp: 'Sell loose materials from your bag, for half of what they are worth.', bagEmpty: 'Your bag is empty.', totalPieces: 'Total · {n}', rivalNote: 'Their rivals, {f}, notice who you trade with.', jobOffer: 'A job', carryX: 'Carry {n} {g} to {p}', jobFrom: '{w} gives you the crates. {n} crowns when they arrive, by day {d}. The road takes {t}.',
     takeJob: 'Take the job', noRoom: 'Not enough room in your cart', noJobs: 'Nobody here needs a carrier today. Come back in a day or two.',

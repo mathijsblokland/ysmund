@@ -26,7 +26,7 @@
       won: 'Kelda presses a pot of honey and some coins into your hands. Her children want to touch the bear.',
       reward: { gold: 10, mats: { whale_fat: 1 }, rep: { merchants: 1 } } },
     barrow: { name: 'The Restless Barrow', kind: 'Haunted barrow', near: 'ysmund', x: 50, y: 292, art: 'scene_pale_silence',
-      enemies: ['hollowed', 'hollowed'], time: 1, respawn: 6, night: true, edge: 0,
+      enemies: ['barrow_shade', 'barrow_shade'], time: 1, respawn: 6, night: true, edge: 0,
       desc: 'An old grave mound south of Ysmund. On dark nights, frost-white figures walk around it.',
       text: 'The barrow is white with frost, though no snow fell tonight. Two figures stand at its foot, perfectly still, waiting.',
       won: 'The figures fall to frost and drift away. In the grass where they stood lies a shard of blue ice.',

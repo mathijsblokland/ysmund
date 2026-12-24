@@ -26,6 +26,7 @@ window.IMAGES = {
   enemy_drowned_thug: 'images/enemy_drowned_thug.webp',
   enemy_frost_wolf: 'images/enemy_frost_wolf.webp',
   enemy_hollowed: 'images/enemy_hollowed.webp',
+  enemy_barrow_shade: 'images/enemy_hollowed.webp',
   enemy_ice_bear: 'images/enemy_ice_bear.webp',
   enemy_jorik: 'images/enemy_jorik.webp',
   enemy_mira_crew: 'images/enemy_mira_crew.webp',

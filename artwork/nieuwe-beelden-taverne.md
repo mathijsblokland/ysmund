@@ -81,3 +81,23 @@ A thin, frost-white figure from an old grave mound: what is left of a warrior bu
 
 If supplied, use these references only for the indicated details. enemy_hollowed.png — mist movement and the painting treatment.
 ```
+
+## Erbij: de zoutvlakte bij Saltmere
+
+Verzamelen in Saltmere gebeurt nu op een eigen plek, The Salt Flats. Tot het beeld er is, toont de game de beschrijving.
+
+```text
+| 264 | P3 | `scene_salt_flats.png` | Scène | 16:9 | Te maken | 102 |
+```
+
+### 264 · The Salt Flats
+
+Scène · 16:9 · 1920 × 1080 px aanbevolen
+
+```text
+scene_salt_flats.png · 16:9 · transparent PNG
+
+The salt flats south of Saltmere at low tide. Wide grey mud and shallow pools stretch towards a pale sea, crusted with white salt in rough patches. Two salt-rakers in wide straw hats and rolled-up trousers drag long wooden rakes; baskets of grey salt stand on a plank walkway. Far behind, the yellow and blue houses of Saltmere and its masts sit small on the horizon. Low silver light, a big pale sky, a few gulls. No readable writing.
+
+If supplied, use these references only for the indicated details. scene_saltmere_tavern.png — the colours of Saltmere's houses.
+```

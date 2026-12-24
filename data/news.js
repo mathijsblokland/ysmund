@@ -1,6 +1,12 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'gather-places', date: '2026-12-24', title: 'Gathering has its own places',
+    items: [
+      'You gather at the harbour in Ysmund, the hunters\' fire at Hvitmark, the mine in Greyhold, and the new Salt Flats at Saltmere. Three tries a day at each place.',
+      'A failed test finds nothing, and earns nothing.',
+      'The chest in the Drowned Spire: pick the lock (a failed try breaks your picks) or force it. Forcing hurts, and after three tries you need a rest.'
+    ] },
   { v: 'choice-icons', date: '2026-12-24', title: 'Choices with icons',
     items: [
       'Every choice now shows what kind it is: a speech bubble for the story, and its own icon and label for visiting a place, resting, waiting, hiring crew, search parties, learning, buying, wagons and tavern games.',

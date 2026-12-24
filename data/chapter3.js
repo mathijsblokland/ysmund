@@ -263,7 +263,7 @@
     ],
     coast: [
       road('wv_co_pools', 'Rock Pools', 'scene_road_coast', 'At low tide the coast road runs past a field of rock pools. In the clear water lie pieces of green and blue glass, worn smooth by the sea.', [
-        { t: 'Wade in and pick out the best pieces', check: ['survival', 3], ok: { txt: 'Cold hands, full pockets. <b>+2 Sea glass.</b>', fx: S => { H.giveMat(S, 'sea_glass', 2); }, go: A }, fail: { txt: 'A crab finds your toe before you find the glass. <b>+1 Sea glass</b>, and a limp.', fx: S => { H.giveMat(S, 'sea_glass', 1); }, go: A } },
+        { t: 'Wade in and pick out the best pieces', check: ['survival', 3], ok: { txt: 'Cold hands, full pockets. <b>+2 Sea glass.</b>', fx: S => { H.giveMat(S, 'sea_glass', 2); }, go: A }, fail: { txt: 'A crab finds your toe before you find the glass. You limp back to the road with nothing but the limp.', go: A } },
         { t: 'Keep walking', txt: 'The tide comes in behind you and covers the pools again.', go: A }]),
       road('wv_co_whale', 'A Stranded Whale', 'scene_road_coast', 'A young whale lies in the shallows, breathing hard. The tide is going out. Gulls are already gathering.', [
         { t: 'Dig a channel and push it back to the sea', check: ['arms', 4], ok: { txt: 'It takes all morning. Then the whale slides free, rolls once, and blows a fountain over you on its way out. You laugh like a child. You feel <b>Inspired</b>.', fx: S => { S.conditions.inspired = true; }, xp: 3, go: A }, fail: { txt: 'It is too heavy. You sit with it until the end. You do not take anything from it.', go: A } },

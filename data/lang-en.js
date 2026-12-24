@@ -91,7 +91,7 @@ window.LANG.en = {
     reputation: 'Reputation', clues: 'Clues', conditions: 'Conditions', nothingYet: 'Nothing discovered yet.',
     deckHelp: 'Every check draws a card and adds it to your skill. MISS always fails and ×2 doubles. After a MISS or ×2 the deck is reshuffled. Talents can improve your deck.',
     fightStart: 'The fight begins!', youHit: 'Hit! {e} takes {n}.', youMiss: 'You miss.', hitsYou: '{e} hits you for {n}.', defeated: '{e} falls.',
-    flees: '{e} flees!', laughed: 'They laugh at you.', escaped: 'You slip away and flee back to the square.', stumbled: 'You stumble as you try to run.',
+    flees: '{e} flees!', laughed: 'They laugh at you.', escaped: 'You slip away and flee back to the square.', stumbled: 'You stumble as you try to run. The next try is easier.',
     stunned: '{e} is frozen in place.', guard: 'You raise your guard.', inspiredMsg: 'Your war cry fires you up.', healed: 'You recover {n} health.',
     hpCost: '(costs {n} health)', always: 'always', usesLeft: '{n} left',
     lastStand: 'You refuse to fall, and stand with 1 health!',

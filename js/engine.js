@@ -537,7 +537,7 @@ function fightActions() {
   if (isBoss()) { const best = R.actions.climb.best.reduce((a, b) => skill(S, b, true) > skill(S, a, true) ? b : a); add('climb', { skill: best }); }
   const allSilence = living().every(e => R.enemies[e.id].type === 'silence');
   if (!isBoss() && !allSilence) add('intimidate');
-  if (!isBoss()) add('flee', { auto: !!passive(S, 'fleeAuto') });
+  if (!isBoss()) add('flee', { auto: !!passive(S, 'fleeAuto'), skill: fleeSkill() });
   // Anything in your Pack that heals, hurts or gets you out, but not food.
   Object.keys(S.items).filter(k => S.items[k] > 0).forEach(k => { const it = R.items[k] || {};
     if (it.kind !== 'use' || it.food || !(it.heal || it.dmg || it.escape || it.stun) || (it.escape && isBoss())) return;
@@ -579,12 +579,17 @@ function attackDmg(a, t) {
   if (t && R.enemies[t.id].type === 'silence') { if (a.fire) d += 2; if (a.weapon) d += (R.items[S.gear.main] || {}).silenceDmg || 0; }
   return d;
 }
+// Running uses your best of Stealth and Survival, as initiative does.
+const fleeSkill = () => R.combat.you.reduce((b, k) => skill(S, k, true) > skill(S, b, true) ? k : b, R.combat.you[0]);
+// No test in a fight is out of reach: the best card gives your skill +2, so the difficulty never goes above that
+// (rules: combat.reach). Running is easier still: never above your skill +1, and every try that fails makes the next one 1 easier.
 function actionDc(a) {
-  const t = aimed(); const base = t ? eDc(t) : 3;
-  if (a.id === 'intimidate') return Math.max(...living().map(eDc)) + 2;
-  if (a.id === 'flee') return Math.max(...living().map(eDc)) - 1;
-  if (a.guard || a.inspire || a.heal) return a.dc != null && a.dc > 0 ? a.dc : 2;
-  return base;
+  const F = S.fight, t = aimed(), sk = a.skill ? skill(S, a.skill, true) : 0;
+  let dc = t ? eDc(t) : 3;
+  if (a.id === 'intimidate') dc = Math.max(...living().map(eDc)) + 2;
+  else if (a.id === 'flee') return Math.max(0, Math.min(Math.max(...living().map(eDc)) - 1, sk + R.combat.fleeReach) - (F.fleeTries || 0));
+  else if (a.guard || a.inspire || a.heal) dc = a.dc != null && a.dc > 0 ? a.dc : 2;
+  return a.skill ? Math.min(dc, sk + R.combat.reach) : dc;
 }
 function log(t, k) { S.fight.log.unshift({ r: S.fight.round, t, k: k || '' }); }
 function damage(e, d) {
@@ -664,7 +669,7 @@ function fightAct(i) {
   if (a.hpCost) S.hp -= a.hpCost;
   const dc = actionDc(a);
   showCheck(a.skill, dc, 0, true, (ok, r) => {
-    if (a.id === 'flee') { if (ok) return flee(); log(ui('stumbled'), 'bad'); return end(); }
+    if (a.id === 'flee') { if (ok) return flee(); F.fleeTries = (F.fleeTries || 0) + 1; log(ui('stumbled'), 'bad'); return end(); }
     if (a.id === 'intimidate') { if (ok) { living().forEach(e => { log(ui('flees', { e: foeName(e) }), 'good'); e.hp = 0; }); return end(); } log(ui('laughed'), 'bad'); return end(); }
     if (!ok) { log(ui('youMiss'), 'bad'); (F.fx = F.fx || { foes: {} }).miss = aimed().n; return end(); }
     if (a.guard) { F.guard = true; log(ui('guard'), 'good'); return end(); }

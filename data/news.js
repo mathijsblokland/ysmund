@@ -1,6 +1,13 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'small-stories', date: '2026-12-24', title: 'Four small stories',
+    items: [
+      'The Empty Chair: sit down in the wrong chair in the Frozen Kettle, and find out why Greta keeps it free.',
+      'Honest Smugglers: go to the harbour in Ysmund at night. Somebody is talking to the Watch, and Mira wants to know who.',
+      'Supper\'s Cold: after Chapter 2, somebody in the Lamp and Pick wants to talk to you about Pell. The story depends on what you did in the Hollow.',
+      'A Matter of Business: after Chapter 3, Lady Ismay Corvane has a job for you in Saltmere. She remembers what you said to her.'
+    ] },
   { v: 'class-crafts', date: '2026-12-24', title: 'A craft for every class',
     items: [
       'Your class has its own craft, tested with your own ability: Smithing with Arms for the Fighter, Runecraft with Arcana for the Mage, Leatherwork with Survival for the Ranger, Alchemy with Craft for the Alchemist. The Rogue makes lockpicks, smokebombs and knives with Stealth.',

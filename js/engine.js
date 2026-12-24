@@ -1759,7 +1759,7 @@ function mainCard(C) {
 }
 function questCard(id, q, isDone) {
   const open = questOpen === id;
-  const steps = (q.steps || []).map(([t, f]) => [t, !!f(S)]);
+  const steps = (q.steps || []).map(([t, f]) => [val(t, S), !!f(S)]);
   const shown = []; for (const st of steps) { shown.push(st); if (!st[1]) break; }
   const nDone = steps.filter(s => s[1]).length;
   const choices = (q.choices || []).filter(([w]) => w(S));

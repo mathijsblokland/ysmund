@@ -18,7 +18,7 @@ test('"Take the road" and "Trade" have their own badges, not a numbered shield',
   assert.ok(road.querySelector('.actbadge') && !road.querySelector('.shield'));
   assert.match(road.textContent, /Travel/);
   assert.ok(trade.querySelector('.actbadge')); assert.match(trade.textContent, /Trade/);
-  assert.ok(kettle.querySelector('.shield'), 'ordinary choices keep the shield');
+  assert.ok(kettle.querySelector('.actbadge') && !kettle.querySelector('.shield'), 'a place in town has its own badge too (Visit)');
 });
 
 test('the Drowned Spire: you can cross again after turning back, and camp only while it is unfinished', () => {

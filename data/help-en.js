@@ -3,6 +3,20 @@
 // when a rule changes there, change it here too. Tests check that every tip points to a topic that exists.
 window.HELP = {
   topics: [
+    { id: 'choices', icon: 'talk', title: 'Reading your choices',
+      body: () => `<p>The badge in front of a choice tells you what kind of choice it is, before you pick it.</p>
+${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the story on.'],
+  ['#test', '<b>A test</b>, numbered, in the colour of its skill. The label says which skill.'],
+  ['#fight', '<b>A fight.</b>'],
+  ['@visit', '<b>Visit</b> a place in town: an inn, the harbour, the forge.'],
+  ['@rest', '<b>Rest</b> until morning.'], ['@wait', '<b>Wait</b>: time passes.'],
+  ['@crew', '<b>Crew</b>: hire people.'], ['@search', '<b>Search party</b>: send your crew out, or plan where.'],
+  ['@learn', '<b>Learn</b> a recipe or blueprint.'], ['@buy', '<b>Buy</b> something on the spot.'],
+  ['@wagon', '<b>Wagon</b>: buy or repair a cart.'], ['@game', '<b>Tavern game</b>.'],
+  ['@market', '<b>Trade</b> at the market, or <b>Shop</b> for gear.'], ['@craft', '<b>Craft</b> or cook.'],
+  ['@map', '<b>Travel</b>: open the map.'], ['@chapter', '<b>A new chapter</b> of the story.'],
+  ['@back', '<b>Back</b> to where you came from.']])}
+<p>A <b>lock</b> means you cannot pick it yet: it says what you need.</p>` },
     { id: 'tests', icon: 'deck', title: 'Tests and the Fate Deck',
       body: `<p>When something could go either way, you make a <b>test</b>: your skill against a difficulty. You draw a card from your <b>Fate Deck</b> and add it to your skill. Reach the difficulty and you succeed.</p>
 <ul><li>The deck starts with twenty cards: mostly 0, +1 and −1, one +2, one −2, one <b>Miss</b> (you fail, whatever your skill) and one <b>×2</b> (your skill counts double).</li>

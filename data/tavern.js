@@ -93,7 +93,7 @@
         : `${e.rival} collects the coins and buys the next round with them. <b>−${e.stake} crowns.</b>`;
       return `<p>${head}</p>${e.sick ? '<p>Tomorrow is going to hurt. <b>Hangover for a day: −1 on every check.</b></p>' : ''}`; },
     choices: [
-      { t: 'Another game', show: S => played(S) < TAV.perDay, fx: S => { S.drinks = 0; }, go: 'w_drink' },
+      { t: 'Another game', badge: '@game', show: S => played(S) < TAV.perDay, fx: S => { S.drinks = 0; }, go: 'w_drink' },
       { t: 'Back to the bar', fx: S => { S.drinks = 0; }, go: D.inn }
     ] };
 
@@ -210,8 +210,8 @@
     text: S => { const e = S.gameEnd; if (!e) return '';
       return `<p>${e.line} <b>${e.back > e.stake ? `+${e.back - e.stake}` : e.back === e.stake ? '±0' : `−${e.stake}`} crowns.</b></p>`; },
     choices: [
-      { t: 'Another game', show: S => played(S) < TAV.perDay, go: S => 'w_' + S.gameEnd.id },
-      { t: 'Back to the bar', go: S => back[S.gameEnd.id].inn }] };
+      { t: 'Another game', badge: '@game', show: S => played(S) < TAV.perDay, go: S => 'w_' + (S.gameEnd || { id: 'eye' }).id },
+      { t: 'Back to the bar', go: S => (back[(S.gameEnd || {}).id] || E).inn }] };
 
   const add = (id, choice) => { const s = sc[id]; s.choices.splice(s.choices.length - 1, 0, choice); };
   add(E.inn, { t: "Play Goblin's Eye at the back", go: 'w_eye' });

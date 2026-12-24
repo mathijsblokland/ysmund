@@ -392,7 +392,7 @@ window.LANG.en = {
   variants: { young: 'Young', scarred: 'Scarred', savage: 'Savage', alpha: 'Alpha', green: 'Green', veteran: 'Veteran', brutal: 'Brutal', faded: 'Faded', deep: 'Deep-frozen' },
   enemies: {
     frost_wolf: 'Frost Wolf', quay_thug: 'The Doorman', mira_crew: "Mira's Crew", rimeborn_spear: 'Rimeborn Spear',
-    jorik: 'Jorik Flint, knife drawn', road_reaver: 'Road Reaver', drowned_thug: 'Tunnel Smuggler', hollowed: 'Hollowed', pale_silence: 'The Pale Silence',
+    jorik: 'Jorik Flint, knife drawn', road_reaver: 'Road Reaver', drowned_thug: 'Tunnel Smuggler', hollowed: 'Hollowed', barrow_shade: 'Barrow Shade', pale_silence: 'The Pale Silence',
     ice_bear: 'Great White Bear', deepcrawler: 'Deepcrawler', hollow_miner: 'Hollowed Miner', lampwarden: 'Lampwarden', lamplighter: 'The Lamplighter'
   },
   mats: {

@@ -34,3 +34,17 @@ test('an attack is never harder than your skill +2', () => {
   g.S.fight.enemies.forEach(e => { e.dc = 2; });
   assert.equal(g.w.eval('actionDc')({ id: 'attack', skill: 'arms' }), 2, 'an easy enemy stays easy');
 });
+
+test('a test in the story is never above your skill +2, and the choice shows that', () => {
+  const g = game().start({ cls: 'fighter' }); g.S.skills.lore = 0;
+  const c = { t: 'Read the runes', check: ['lore', 5] };
+  const want = g.w.eval('skill')(g.S, 'lore') + g.w.RULES.combat.reach;
+  assert.equal(g.w.eval('storyDc')(c), Math.min(5, want));
+  assert.equal(g.w.eval('storyDc')({ check: ['lore', 1] }), 1, 'an easy test stays easy');
+});
+
+test('the Restless Barrow has its own, easier shades', () => {
+  const g = game(); const E = g.w.RULES.enemies;
+  assert.deepEqual([...g.w.THREATS.barrow.enemies], ['barrow_shade', 'barrow_shade']);
+  assert.ok(E.barrow_shade.dc < E.hollowed.dc);
+});

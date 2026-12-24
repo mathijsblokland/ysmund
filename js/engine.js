@@ -430,7 +430,7 @@ function choose(i) {
   S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
   if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
   if (c.time && S.world) passTime(S, c.time);
-  if (c.check) { const bonus = choiceBonus(c); PRACTICE = !!(c.repeat || c.cooldown || (S.tried || {})[S.lastTry]); showCheck(c.check[0], c.check[1], bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; if (ok && /^wv_/.test(S.scene)) { S.stats = S.stats || {}; S.stats.eventsWon = (S.stats.eventsWon || 0) + 1; } resolve(ok ? c.ok : c.fail, before); }); }
+  if (c.check) { const bonus = choiceBonus(c); PRACTICE = !!(c.repeat || c.cooldown || (S.tried || {})[S.lastTry]); showCheck(c.check[0], storyDc(c), bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; if (ok && /^wv_/.test(S.scene)) { S.stats = S.stats || {}; S.stats.eventsWon = (S.stats.eventsWon || 0) + 1; } resolve(ok ? c.ok : c.fail, before); }); }
   else { S.lastCheck = null; resolve(c, before); }
 }
 function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
@@ -582,7 +582,7 @@ function attackDmg(a, t) {
 // Running uses your best of Stealth and Survival, as initiative does.
 const fleeSkill = () => R.combat.you.reduce((b, k) => skill(S, k, true) > skill(S, b, true) ? k : b, R.combat.you[0]);
 // No test in a fight is out of reach: the best card gives your skill +2, so the difficulty never goes above that
-// (rules: combat.reach). Running is easier still: never above your skill +1, and every try that fails makes the next one 1 easier.
+// (rules: combat.reach, which story tests use too: storyDc). Running is easier still: never above your skill +1, and every try that fails makes the next one 1 easier.
 function actionDc(a) {
   const F = S.fight, t = aimed(), sk = a.skill ? skill(S, a.skill, true) : 0;
   let dc = t ? eDc(t) : 3;
@@ -1003,9 +1003,11 @@ function bindChrome() {
 // ---------- story screens ----------
 // City and road events (chapter 1: ev_, the open world: wv_) get the event card from the design study.
 function sceneKind(id, sc) { if (/^(ev|wv)_/.test(id) && /^(City|Road) Event/.test(sc.title || '')) return sc.title.startsWith('Road') ? 'road' : 'city'; return 'scene'; }
+// A test in the story is never out of reach either: never above your skill (with what the choice adds) +2 (rules: combat.reach).
+function storyDc(c) { return Math.min(c.check[1], skill(S, c.check[0]) + choiceBonus(c) + R.combat.reach); }
 function choiceParts(c) {
   const ok = meets(c); const chips = [];
-  if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + choiceBonus(c), d: c.check[1] }), 'skill:' + c.check[0], 'deck'));
+  if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + choiceBonus(c), d: storyDc(c) }), 'skill:' + c.check[0], 'deck'));
   if (c.fight) chips.push(chip(ui('fight'), 'bad', 'swords'));
   if (c.cost) chips.push(chip(S.act === 2 ? (c.cost === 1 ? ui('oneNight') : ui('nightsN', { n: c.cost })) : (c.cost === 1 ? ui('oneDay') : ui('daysN', { n: c.cost })), 'cost', S.act === 2 ? 'moon' : 'sun'));
   if (c.time && S.world) chips.push(chip(c.time === 1 ? ui('onePart') : ui('nParts', { n: c.time }), 'cost', 'clock'));

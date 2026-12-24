@@ -69,7 +69,7 @@ window.RULES = {
   perks: {
     // Fighter
     keen_edge: { type: 'action', fx: { passive: { weaponDmg: 1 } } },
-    steady_hand: { type: 'card', fx: { deck: { remove: ['-1', '-1'] } } },
+    steady_hand: { type: 'card', fx: { deck: { remove: ['-1', '-1'] }, passive: { homeCraft: 1 } } },
     cleave: { type: 'card', fx: { deck: { swap: ['0', 'c_cleave', 2] } } },
     riposte: { type: 'action', fx: { passive: { riposte: 2 } } },
     whirlwind: { type: 'action', fx: { action: 'whirlwind' } },
@@ -109,7 +109,7 @@ window.RULES = {
     deep_cold: { type: 'action', fx: { passive: { deepCold: 2 } } },
     winters_grasp: { type: 'action', fx: { action: 'winters_grasp' } },
     heart_of_ice: { type: 'passive', fx: { passive: { silenceReduce: 2 } } },
-    rune_sight: { type: 'key', fx: { skill: { lore: 1 }, key: 'rune_sight' } },
+    rune_sight: { type: 'key', fx: { skill: { lore: 1 }, key: 'rune_sight', passive: { homeCraft: 1 } } },
     ward_rune: { type: 'passive', fx: { passive: { ward: true } } },
     warding_glyph: { type: 'key', fx: { passive: { roadSafe: 0.2 } } },
     rune_of_luck: { type: 'card', fx: { deck: { swap: ['-1', '0', 2] } } },
@@ -137,7 +137,7 @@ window.RULES = {
     smoke_and_mirrors: { type: 'action', fx: { action: 'smoke_and_mirrors' } },
     lucky_coin: { type: 'card', fx: { passive: { chapterBless: true } } },
     marked_cards: { type: 'card', fx: { passive: { markedCards: 2 } } },
-    fence: { type: 'key', fx: { passive: { fence: 0.1 } } },
+    fence: { type: 'key', fx: { passive: { fence: 0.1, homeCraft: 1 } } },
     loaded_dice: { type: 'card', fx: { deck: { swap: ['miss', '0', 1] } } },
     sleight_of_hand: { type: 'card', fx: { passive: { swapCard: true } } },
     trade_empire: { type: 'key', fx: { passive: { tradeSell: 0.1, cartRoom: 1 } } },
@@ -160,7 +160,7 @@ window.RULES = {
     spirit_of_the_wild: { type: 'key', fx: { key: 'spirit_of_the_wild', out: { survival: 2 } } },
     alpha: { type: 'action', fx: { passive: { alpha: 3 } } },
     pathfinder: { type: 'key', fx: { passive: { fastRoad: 1 } } },
-    forager: { type: 'key', fx: { passive: { forage: 1 } } },
+    forager: { type: 'key', fx: { passive: { forage: 1, homeCraft: 1 } } },
     weatherwise: { type: 'key', fx: { passive: { nightRoad: true } } },
     ambush: { type: 'action', fx: { passive: { firstRoundDmg: 2 } } },
     secret_roads: { type: 'key', fx: { passive: { safeRoad: 1 } } },
@@ -291,10 +291,10 @@ window.RULES = {
     steel_sword: { kind: 'gear', slot: 'main', weaponDmg: 2 },
     war_axe: { kind: 'gear', slot: 'main', weaponDmg: 3, twoHanded: true, stealth: -1 },
     stiletto: { kind: 'gear', slot: 'main', weaponDmg: 1, skills: { stealth: 1 } },
-    longbow: { kind: 'gear', slot: 'main', weaponDmg: 2, bow: true, twoHanded: true },
+    longbow: { kind: 'gear', slot: 'main', weaponDmg: 2, bow: true, twoHanded: true, skills: { arms: 1 } },
     runed_staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1, skillDmg: { arcana: 1 }, twoHanded: true },
     studded_leather: { kind: 'gear', slot: 'body', armour: 1 },
-    scale_mail: { kind: 'gear', slot: 'body', armour: 2, stealth: -1 },
+    scale_mail: { kind: 'gear', slot: 'body', armour: 2, stealth: -1, skills: { arcana: -1 } },
     warded_robes: { kind: 'gear', slot: 'body', armour: 1, skills: { arcana: 1 } },
     round_shield: { kind: 'gear', slot: 'off', armour: 1 },
     iron_helm: { kind: 'gear', slot: 'head', armour: 1, stealth: -1 },
@@ -308,7 +308,23 @@ window.RULES = {
     lucky_charm: { kind: 'gear', slot: 'trinket', skills: { persuasion: 1 } },
     wool_robes: { kind: 'gear', slot: 'body', armour: 0 },
     leather_armour: { kind: 'gear', slot: 'body', armour: 0 },
-    chain_mail: { kind: 'gear', slot: 'body', armour: 1, stealth: -1 },
+    chain_mail: { kind: 'gear', slot: 'body', armour: 1, stealth: -1, skills: { arcana: -1 } },
+    // Anyone can wear anything; heavy metal costs a little Stealth and Arcana.
+    ash_wand: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1 },                     // one hand free for a shield
+    rune_band: { kind: 'gear', slot: 'hands', skillDmg: { arcana: 1 } },
+    brass_goggles: { kind: 'gear', slot: 'head', skills: { craft: 1 } },
+    pestle_mace: { kind: 'gear', slot: 'main', weaponDmg: 1, skillDmg: { craft: 1 } },
+    // Class work: two pieces a class, made by that class only (data/crafting.js: recipes with cls). Anyone can wear them.
+    spiked_shield: { kind: 'gear', slot: 'off', armour: 1, skillDmg: { arms: 1 } },
+    oathblade: { kind: 'gear', slot: 'main', weaponDmg: 3, skills: { intimidation: 1 } },
+    ember_rune: { kind: 'gear', slot: 'trinket', skillDmg: { arcana: 1 } },
+    frostglass_staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 2, skillDmg: { arcana: 1 }, twoHanded: true },
+    knife_harness: { kind: 'gear', slot: 'trinket', skillDmg: { stealth: 1 } },
+    night_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { stealth: 1, deceit: 1 } },
+    fletched_quiver: { kind: 'gear', slot: 'trinket', skills: { arms: 1 } },
+    storm_bow: { kind: 'gear', slot: 'main', weaponDmg: 3, bow: true, twoHanded: true, skills: { arms: 1 } },
+    vial_launcher: { kind: 'gear', slot: 'main', weaponDmg: 0, skillDmg: { craft: 1 }, skills: { craft: 1 } },
+    quicksilver_coat: { kind: 'gear', slot: 'body', armour: 1, skills: { craft: 1, lore: 1 } },
     signet_ring: { kind: 'key' },
     black_shell: { kind: 'key' },
     ice_feather: { kind: 'key' },
@@ -321,8 +337,8 @@ window.RULES = {
   },
 
   // How strong enemies are (see threat() in the engine). A fight's level is the place's level or your own
-  // level plus 1 for every 2 points your gear is better than your class's start (weapon damage, armour,
-  // skill damage), whichever is higher; and every point of that gear gives enemies 6% more health (gearHp).
+  // level plus 1 for every 2 points your gear is better than your class's start (armour, and the weapon and
+  // skill damage your class really fights with), whichever is higher; and every point of that gear gives enemies 6% more health (gearHp).
   // Per level above 1: +hp%, and +1 damage / difficulty every few levels.
   // threatEdge: dens and camps on the map (data/threats.js) fight this many levels above the place, and a pack
   // there is not weakened as a crowd (combat.crowd).

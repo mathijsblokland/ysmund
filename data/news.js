@@ -1,6 +1,13 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'class-crafts', date: '2026-12-24', title: 'A craft for every class',
+    items: [
+      'Your class has its own craft, tested with your own ability: Smithing with Arms for the Fighter, Runecraft with Arcana for the Mage, Leatherwork with Survival for the Ranger, Alchemy with Craft for the Alchemist. The Rogue makes lockpicks, smokebombs and knives with Stealth.',
+      'Every class can make two pieces of gear that nobody else can. Anyone can wear them.',
+      'New in the shops: a Pestle Mace and Brass Goggles in Greyhold, an Ash Wand and a Rune Band in Saltmere.',
+      'The Longbow gives +1 Arms. Enemies only grow with gear that really helps your class. Chain and scale mail cost 1 Arcana.'
+    ] },
   { v: 'gather-places', date: '2026-12-24', title: 'Gathering has its own places',
     items: [
       'You gather at the harbour in Ysmund, the hunters\' fire at Hvitmark, the mine in Greyhold, and the new Salt Flats at Saltmere. Three tries a week at each place.',

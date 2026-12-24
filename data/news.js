@@ -1,6 +1,15 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'drinking-contest', date: '2026-12-24', title: 'A drinking contest',
+    items: [
+      'The Frozen Kettle in Ysmund has a drinking contest: a Survival test every round, each one harder. Win and you take both stakes.',
+      'Every drink blurs the edge of your screen. Drink a lot and you get a hangover, or black out until the morning.',
+      'A new achievement group: The tavern.',
+      'No test is out of reach any more, in a fight or in the story: never above your skill +2.',
+      'Run for it uses your best of Stealth and Survival, and gets easier after every try.',
+      'The Restless Barrow near Ysmund has its own Barrow Shades, a little easier to hit.'
+    ] },
   { v: 'how-to-play', date: '2026-12-23', title: 'How to play',
     items: [
       'A menu behind the cog in the top bar: How to play, with a short page on every part of the game, your settings, What\'s new, and Save and quit.',

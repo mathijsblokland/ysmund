@@ -740,7 +740,7 @@ const SKILL_STYLE = {
 };
 const FIGHT_COLOUR = '#5E1F1A';   // dark maroon: a choice that starts a fight
 const PLAIN_COLOUR = '#2B2118';   // ink: a choice without a test
-const COND_STYLE = { near_death: ['#B9A6D6', 'moon'], well_fed: ['#8FB56A', 'leaf'], warm: ['#E0A040', 'flame'], wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'] };
+const COND_STYLE = { hungover: ['#C9A55A', 'drop'], near_death: ['#B9A6D6', 'moon'], well_fed: ['#8FB56A', 'leaf'], warm: ['#E0A040', 'flame'], wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'] };
 
 // ---------- pictures: real image, or its description in a placeholder ----------
 // below: the picture starts under the top bar, so the bar does not hide the top of it (faces). placeArt puts it
@@ -888,10 +888,14 @@ function showLevelUp(next) {
 
 // ---------- chrome ----------
 // Harmful conditions show around the whole screen: a frozen rim, a green pulse, a red edge.
-const COND_FX = { frostbitten: 'fx-frost', poisoned: 'fx-poison', wounded: 'fx-wound' };
+const COND_FX = { frostbitten: 'fx-frost', poisoned: 'fx-poison', wounded: 'fx-wound', hungover: 'fx-hangover' };
 
+// A drinking contest (data/tavern.js) blurs the edge of the screen more with every drink (S.drinks), and a scene
+// marked dark (you blacked out) fades to black.
 function screen(inner, bg) { const fx = S && S.conditions ? Object.keys(S.conditions).map(c => COND_FX[c]).filter(Boolean).join(' ') : '';
-  return `<div class="screen ${fx}" style="${bg ? 'background:' + bg : ''}">${inner}${fx ? '<div class="fxrim" aria-hidden="true"></div>' : ''}</div>`; }
+  const n = S && S.drinks ? Math.min(S.drinks, 4) : 0, sc = S && S.scene && chapter() ? chapter().scenes[S.scene] : null, dark = sc && sc.dark && VIEW === 'story';
+  const drunk = n ? `<div class="drunkrim d${n}" aria-hidden="true"></div>` : '', black = dark ? `<div class="blackout"><button class="choice plain" id="wake">${ui('wakeUp')}</button></div>` : '';
+  return `<div class="screen ${fx} ${n >= 3 ? 'sway' : ''}" style="${bg ? 'background:' + bg : ''}">${inner}${fx ? '<div class="fxrim" aria-hidden="true"></div>' : ''}${drunk}${black}</div>`; }
 // ---------- menu, how to play, and first-time tips ----------
 // Your settings and which tips you have seen live on this device (localStorage), not in a save.
 const PREFS_KEY = 'ysmund_prefs';
@@ -901,6 +905,7 @@ function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREF
 function helpTopicNow() {
   if (!S) return null;
   if (S.fight) return 'fights';
+  if (VIEW === 'story' && /^w_drink/.test(S.scene || '')) return 'tavern';
   return ({ market: 'trade', craft: 'craft', recipes: 'craft', hero: heroTab === 'caravan' ? 'crew' : heroTab === 'gear' ? 'gear' : heroTab === 'pack' ? 'gear' : 'craft', deck: 'tests', map: 'travel', skills: 'levels', quests: 'reputation' })[VIEW] || null;
 }
 // Back to where you were before the menu or a help page.
@@ -951,9 +956,10 @@ function coach(key) {
 }
 // One listener for the whole page: the menu, the "?" and the tips work on every screen.
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('#hMenu, [data-help], [data-tipok]'); if (!t || !S) return;
+  const t = e.target.closest && e.target.closest('#hMenu, [data-help], [data-tipok], #wake'); if (!t || !S) return;
   e.preventDefault(); e.stopPropagation();
   if (t.id === 'hMenu') return renderMenu();
+  if (t.id === 'wake') { const b = $('#app [data-c="0"]'); if (b) b.click(); return; }   // the dark scene's one way out
   if (t.dataset.tipok) { PREFS.seen[t.dataset.tipok] = 1; savePrefs(); return backFromMenu(); }
   if (t.dataset.help) { const tip = t.closest('.coach'); if (tip) { const k = tip.querySelector('[data-tipok]').dataset.tipok; PREFS.seen[k] = 1; savePrefs(); } return renderHelp(t.dataset.help, 'game'); }
 }, true);

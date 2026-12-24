@@ -71,6 +71,11 @@ window.HELP = {
 <li>Some sites are more dangerous than others: send the roles the site asks for.</li>
 <li>A site has only so much to give; after a few good searches it needs time to fill up again.</li>
 <li>When they are back, you hear their report the next time you are in that town.</li></ul>` },
+    { id: 'tavern', icon: 'coin', title: 'Games at the inns',
+      body: `<p>Some inns have a game for a few crowns. You play it with your <b>Fate Deck</b>, like any test, but it gives no experience.</p>
+<ul><li><b>The drinking contest</b> at the Frozen Kettle in Ysmund: a Survival test every round, and every round 1 harder. The first one who cannot finish loses, and the winner takes both stakes. The higher your stake, the tougher the drinker who takes you on.</li>
+<li>Every drink blurs the edge of your screen a little more. Three drinks or more give you a <b>hangover</b> for a day: −1 on every check. Lose after four and you black out until the next morning.</li>
+<li>An inn lets you play <b>three games a day</b>. You can always give up between rounds, and lose only your stake.</li></ul>` },
     { id: 'reputation', icon: 'flag', title: 'Reputation and factions',
       body: `<p>The people of the coast belong to <b>factions</b>: the Watch, the Sunken Quay, the Rimeborn Clans, the Greyhold Guild and the Saltmere Merchants. You see a faction once you have met them.</p>
 <ul><li>Your choices, deliveries and hunts change your <b>reputation</b> with them. Helping one can anger its rival.</li>

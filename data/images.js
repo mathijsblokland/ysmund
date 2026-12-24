@@ -137,6 +137,7 @@ window.PICTURE_TEXT = {
   scene_ysmund_square: 'Watercolour scene: the snowy square of Ysmund at dusk',
   scene_watchtower: 'Watercolour scene: the grey Watchtower with red banners',
   scene_frozen_kettle: 'Watercolour scene: inside the Frozen Kettle, by the hearth',
+  scene_drinking_contest: 'Watercolour scene: a drinking contest at a long table in the Frozen Kettle, a tally on the wall',
   scene_sunken_quay: 'Watercolour scene: the smugglers’ den beneath the frozen pier',
   scene_icewood: 'Watercolour scene: the silent pines of the Icewood',
   scene_ice_shrine: 'Watercolour scene: the blue ice cave and its single candle',

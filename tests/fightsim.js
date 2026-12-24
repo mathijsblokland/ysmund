@@ -42,7 +42,7 @@ function fight(g, key) {
     const many = S.fight.enemies.filter(e => e.hp > 0).length > 1;
     const pick = (low && info.find(x => /Draught|Mending|Stew/.test(x.t))) || info.find(x => /Firepot|Flare/.test(x.t)) ||
       (many && info.find(x => /Firestorm|Volley|Whirlwind|Winter|Firepot Toss|Detonation/i.test(x.t) && x.edge >= 0)) ||
-      info.filter(x => x.edge != null && !/Run for it|Brace|Rally/.test(x.t)).sort((a, b) => b.edge - a.edge || /^Talent/.test(b.t) - /^Talent/.test(a.t))[0] || info[0];   // on equal odds, a talent: it usually hits harder
+      info.filter(x => x.edge != null && !/Run for it|Brace|Rally/.test(x.t)).sort((a, b) => b.edge - a.edge || /^Skill/.test(b.t) - /^Skill/.test(a.t))[0] || info[0];   // on equal odds, a talent: it usually hits harder
     pick.b.click(); g.settle();
   }
   if (S.fight && S.fight.over) return !!g.q('#victory');

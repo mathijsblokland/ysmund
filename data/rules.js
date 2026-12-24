@@ -7,12 +7,12 @@ window.RULES = {
   maxLevel: 30,
   xpToNext: L => 12 + 8 * L,          // xp needed to go from level L to L+1
   tiers: { 1: { level: 1, cost: 1 }, 2: { level: 4, cost: 1 }, 3: { level: 8, cost: 2 }, 4: { level: 15, cost: 3 } },
-  respecPrice: 5,                     // crowns per level, to choose your class talents again at an inn
+  respecPrice: 5,                     // crowns per level, to choose your class skills again (the pool under Saltmere Abbey)
   saveSlots: 3,
 
   deck: ['0', '0', '0', '0', '0', '0', '+1', '+1', '+1', '+1', '+1', '-1', '-1', '-1', '-1', '-1', '-2', '+2', 'miss', 'x2'],
 
-  // Class cards: from talents that swap ordinary 0 cards for these. They count as 0 in every test, so you do not
+  // Class cards: from skills that swap ordinary 0 cards for these. They count as 0 in every test, so you do not
   // hit more often, but in a fight they do something extra (see cardEffect in the engine).
   classCards: ['c_cleave', 'c_slam', 'c_drums', 'c_smoulder', 'c_chill', 'c_cut', 'c_split', 'c_bite', 'c_refresh', 'c_splash'],
 
@@ -42,8 +42,8 @@ window.RULES = {
     alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 13, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
   },
 
-  // Each path has four steps, and at each step you choose ONE of two talents; the other closes for good (or until
-  // you rethink your talents at an inn). Step 4 is the mastery, and a hero has only one (see canLearn).
+  // Each path has four steps, and at each step you choose ONE of two skills; the other closes for good (or until
+  // you choose again under Saltmere Abbey). Step 4 is the mastery, and a hero has only one (see canLearn).
   branches: {
     blade: [['keen_edge', 'steady_hand'], ['cleave', 'riposte'], ['whirlwind', 'relentless'], ['perfect_strike', 'duelist']],
     shield: [['bulwark', 'brace'], ['shield_slam', 'unbroken'], ['stand_firm', 'shield_wall'], ['last_stand', 'living_fortress']],
@@ -333,7 +333,7 @@ window.RULES = {
   // The lowest number goes first (as in Gloomhaven), never below 1.
   // An enemy on its turn rolls the same die and hits when it rolls above your `defence` (5 on a die of 10 = half
   // the time); `safe` is added to it after a shot from a distance or a cut from the dark.
-  combat: { die: 10, reach: 2, /* no test, in a fight or in the story, above your skill +2 */ fleeReach: 1, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2, armourCap: 0.5,
+  combat: { die: 10, reach: 2, /* no test, in a fight or in the story, above your skill +2 */ hitReach: 1, /* and no attack on an ordinary enemy above your skill +1 */ fleeReach: 1, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2, armourCap: 0.5,
     crowd: { from: 3, dmg: -1, hp: 0.8 } },   // three or more ordinary enemies: each −1 damage and 80% health
 
   packSize: 24,         // World Bible: a Pack holds 24
@@ -382,7 +382,9 @@ window.RULES = {
     warm: { immune: ['frostbitten'] },
     // After you fall: nothing cures it, not rest, not a remedy. It passes after `death.days` days.
     near_death: { maxhp: -4, all: -1, lasting: true },
-    // After a long drinking contest (data/tavern.js): a day, and nothing helps but time.
+    // Drink (data/tavern.js): tipsy after one game, drunk after two, a hangover if you slept it off. Only time helps.
+    tipsy: { skills: { persuasion: 1, stealth: -1 }, lasting: true },
+    drunk: { all: -1, lasting: true },
     hungover: { all: -1, lasting: true }
   },
   // When you fall (health 0): you wake up in an inn, patched up to full health and rid of what the fight did to

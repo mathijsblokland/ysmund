@@ -104,3 +104,23 @@ test('arm wrestling: best of three, and a stare that loosens their grip', () => 
   card(g, '+2'); g.pick('Wrestle'); cont(g); card(g, 'miss'); g.pick('Wrestle'); cont(g); card(g, '+2'); g.pick('Wrestle'); cont(g);
   assert.equal(g.S.scene, 'w_game_end'); assert.equal(g.S.gold, 105); assert.equal(g.S.stats.tavernWins, 1);
 });
+
+test('sleeping it off: a bed always takes you to a new morning, also when it is morning already, and says how long your head hurts', () => {
+  const g = kettle(), lie = t => g.all('#app .choice').find(b => b.textContent.includes(t)).click();   // without clicking the outcome away
+  g.S.time = { day: 5, phase: 0 }; g.w.H.addTimed(g.S, 'hungover', 1); g.at('w_ys_kettle');
+  lie('Take a room until tomorrow morning (5 crowns)'); assert.match(text(g), /Your head still hurts: −1 on every check today\. Tomorrow it is over/); g.settle();
+  assert.deepEqual({ ...g.S.time }, { day: 6, phase: 0 }); assert.equal(g.S.gold, 95);
+  lie('Take a room until tomorrow morning'); assert.doesNotMatch(text(g), /still hurts/); g.settle(); assert.equal(g.S.time.day, 7); assert.ok(!g.S.conditions.hungover, 'slept off');
+  g.S.time = { day: 9, phase: 2 }; g.w.H.addTimed(g.S, 'drunk', 2); g.at('w_ys_kettle'); lie('Take a room until morning (5 crowns)');
+  assert.match(text(g), /still a little drunk: −1 on every check until the end of day 11/); assert.deepEqual({ ...g.S.time }, { day: 10, phase: 0 });
+});
+
+test('every bed on the coast works while you are drunk or hungover, morning or evening', () => {
+  const beds = { w_ys_kettle: ['ysmund', /Take a room/], w_camp: ['camp', /Sleep by the fire/], w_gh_inn: ['greyhold', /Take a room/], w_sm_tavern: ['saltmere', /Take a room/] };
+  for (const [scene, [place, re]] of Object.entries(beds)) for (const phase of [0, 2]) for (const c of ['drunk', 'hungover']) {
+    const g = kettle(); g.S.place = place; g.S.rep.rimeborn = 1; g.S.time = { day: 5, phase }; g.w.H.addTimed(g.S, c, 1); g.at(scene);
+    if (!g.all('#app .choice').some(b => re.test(b.textContent))) { const s = Object.keys(g.w.CHAPTERS.world.scenes).find(k => k !== scene && /camp/.test(k) && g.w.CHAPTERS.world.scenes[k].choices.some && g.w.CHAPTERS.world.scenes[k].choices.some(x => re.test(typeof x.t === 'function' ? x.t(g.S) : x.t))); g.at(s); }
+    const b = g.all('#app .choice').find(x => re.test(x.textContent)); assert.ok(b && !b.disabled, scene); b.click(); g.settle();
+    assert.deepEqual({ ...g.S.time }, { day: 6, phase: 0 }, `${scene} ${phase} ${c}`);
+  }
+});

@@ -94,7 +94,10 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
       }
       if (q('#flipcard') && !q('#ckgo')) { q('#flipcard').click(); continue; }
       if (q('#ckgo')) { q('#ckgo').click(); continue; }
-      if (q('#lvok')) { const o = all('[data-pk]'); if (o.length) rnd(o).click(); q('#lvok').click(); continue; }
+      if (q('#lvtree')) {      // a level: choose talents in the tree, then back to the story
+        q('#lvtree').click(); for (let k = 0; k < 9; k++) { const c = all('.tn.can'); if (!c.length) break; rnd(c).click(); if (q('#learn')) q('#learn').click(); if (q('#popclose')) q('#popclose').click(); }
+        q('[data-nav=story]').click(); q('#lvok').click(); continue; }
+      if (q('#lvok')) { q('#lvok').click(); continue; }
       if (q('#restart')) { const t = w.__ysmund.S.flags.outcome || '?', e = smart && !worldRun ? careful : endings; e[t] = (e[t] || 0) + 1; steps.push(n); break; }
       if (q('#cont')) { q('#cont').click(); continue; }
       if (q('#repgo')) { q('#repgo').click(); continue; }

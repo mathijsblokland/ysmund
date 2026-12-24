@@ -154,6 +154,8 @@ function fixup(s) {
   if (!s.memV) { const all = {}; for (const k in window.CHAPTERS) Object.assign(all, window.CHAPTERS[k].scenes || {});
     const m = {}; for (const k in s.mem || {}) { const x = k.match(/^(.*)#(\d+)$/), c = x && all[x[1]] && (all[x[1]].choices || [])[+x[2]];
       m[c ? memKey(x[1], c, +x[2]) : k] = s.mem[k]; } s.mem = m; s.memV = 2; }
+  // Talents from before the tree of choices: back to points, once, to spend again.
+  if (s.treeV !== 2) { if (s.perks.some(id => classTalents(s.cls).includes(id))) { forgetTalents(s); s.treeNews = true; } s.treeV = 2; }
   s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
   return reconcile(s);
 }
@@ -178,13 +180,14 @@ function passive(S, k) {
 const nowDayOf = S_ => S_.time ? S_.time.day : (S_.day || 1);
 // Frostbite and poison get worse every day you do not rest or take a remedy (rules: condTicks). Health never
 // drops below 1 this way: you can barely stand, but it is the cold that decides, not a dice roll.
+function condTick(c, k) { const n = R.condTicks[c][Math.min(k, R.condTicks[c].length) - 1]; return c === 'frostbitten' && passive(S, 'frostHalf') ? Math.ceil(n / 2) : n; }
 function condTicks() {
   const T_ = R.condTicks, day = nowDayOf(S), out = []; S.condFrom = S.condFrom || {}; S.condSeen = S.condSeen || {};
   for (const c in S.conditions) {
     if (!T_[c]) continue;
     if (S.condFrom[c] == null) S.condFrom[c] = day;
     const last = S.condSeen[c] != null ? S.condSeen[c] : S.condFrom[c]; if (day <= last) continue;
-    let lost = 0; for (let d = last + 1; d <= day; d++) { const k = d - S.condFrom[c]; lost += T_[c][Math.min(k, T_[c].length) - 1]; }
+    let lost = 0; for (let d = last + 1; d <= day; d++) { const k = d - S.condFrom[c]; lost += condTick(c, k); }
     S.condSeen[c] = day; const before = S.hp; S.hp = Math.max(1, S.hp - lost);
     out.push(`<p>${esc(ui('condWorse_' + c, { n: before - S.hp, d: day - S.condFrom[c] }))}</p>`);
   }
@@ -196,7 +199,7 @@ function condTicks() {
 function condLossAhead(days) {
   const T_ = R.condTicks, day = nowDayOf(S); let lost = 0;
   for (const c in S.conditions) { if (!T_[c]) continue; const from = (S.condFrom || {})[c] != null ? S.condFrom[c] : day;
-    for (let d = day + 1; d <= day + days; d++) { const k = d - from; if (k >= 1) lost += T_[c][Math.min(k, T_[c].length) - 1]; } }
+    for (let d = day + 1; d <= day + days; d++) { const k = d - from; if (k >= 1) lost += condTick(c, k); } }
   return lost;
 }
 // Too weak to go on: one more day of the conditions would be the end of you.
@@ -209,6 +212,7 @@ function skill(S, k, inFight) {
   let v = S.skills[k] || 0;
   for (const c in S.conditions) { const C = R.conditions[c]; if (!C) continue; if (C.skills && C.skills[k]) v += C.skills[k]; if (C.all) v += C.all; }
   for (const slot in S.gear) { const it = R.items[S.gear[slot]]; if (!it) continue; if (k === 'stealth' && it.stealth) v += it.stealth; if (inFight && k === 'arcana' && it.arcana) v += it.arcana; if (it.skills && it.skills[k]) v += it.skills[k]; }
+  if (!inFight) perkFx(S).forEach(fx => { if (fx.out && fx.out[k]) v += fx.out[k]; });   // talents that help in the story, not in a fight
   return Math.max(0, v);
 }
 // One place where effects are squared with each other. Runs after every change to the hero:
@@ -230,9 +234,9 @@ function baseDeck(S) {
   const d = R.deck.slice();
   perkFx(S).forEach(fx => {
     if (!fx.deck) return;
-    if (fx.deck.remove) { const i = d.indexOf(fx.deck.remove); if (i > -1) d.splice(i, 1); }
+    (fx.deck.remove || []).forEach(c => { const i = d.indexOf(c); if (i > -1) d.splice(i, 1); });
     if (fx.deck.add) d.push(...fx.deck.add);
-    if (fx.deck.replace) { const i = d.indexOf(fx.deck.replace[0]); if (i > -1) d[i] = fx.deck.replace[1]; }
+    if (fx.deck.swap) for (let n = 0; n < fx.deck.swap[2]; n++) { const i = d.indexOf(fx.deck.swap[0]); if (i > -1) d[i] = fx.deck.swap[1]; }
   });
   return d;
 }
@@ -247,15 +251,17 @@ function draw(S) {
   if ((c === 'blessing' || c === 'curse') && S.extra) { const i = S.extra.indexOf(c); if (i > -1) S.extra.splice(i, 1); }
   return c;
 }
+const isClassCard = c => R.classCards.includes(c);   // counts as 0; does more in a fight (cardEffect)
 function cardTotal(c, base) {
   if (c === 'miss' || c === 'curse') return null;
   if (c === 'x2' || c === 'blessing') return Math.max(base * 2, base + 2);
-  return base + parseInt(c, 10);
+  return isClassCard(c) ? base : base + parseInt(c, 10);
 }
 function doCheck(S, k, dc, bonus, inFight) {
   let insp = 0; if (S.conditions.inspired) { insp = 1; delete S.conditions.inspired; }
+  if (S.marked) { insp += passive(S, 'markedCards') || 0; S.marked = false; }
   const base = skill(S, k, inFight) + (bonus || 0) + insp;
-  const card = draw(S); const total = cardTotal(card, base); const ok = total !== null && total >= dc;
+  const card = draw(S); if (card === 'miss' && passive(S, 'markedCards')) S.marked = true; const total = cardTotal(card, base); const ok = total !== null && total >= dc;
   return { card, total, ok, base, bonus: (bonus || 0) + insp };
 }
 
@@ -266,20 +272,27 @@ function addXp(S, n) {
   while (S.level < R.maxLevel && S.xp >= xpForLevel(S.level + 1)) { S.level++; S.abilityPts = (S.abilityPts || 0) + 1; S.baseHp += 2; S.hp += 2; S.talentPts++; S.pendingLevel = (S.pendingLevel || 0) + 1; }
 }
 function perkSource(S, id) {
-  for (const b of R.classes[S.cls].branches) { const i = R.branches[b].indexOf(id); if (i > -1) return { kind: 'class', branch: b, tier: i + 1 }; }
-  if (R.races[S.race].branch.includes(id)) return { kind: 'race', tier: 1 };
+  for (const b of R.classes[S.cls].branches) { const i = R.branches[b].findIndex(f => f.includes(id)); if (i > -1) return { kind: 'class', branch: b, tier: i + 1, other: R.branches[b][i].find(x => x !== id) }; }
+  const i = R.races[S.race].branch.indexOf(id); if (i > -1) return { kind: 'race', tier: 1, before: R.races[S.race].branch[i - 1] };
   return null;
 }
+// The one talent you took at a step of a path, and the path whose mastery (step 4) you have.
+const pickAt = (S, b, tier) => R.branches[b][tier - 1].find(id => S.perks.includes(id));
+const masteryOf = S => R.classes[S.cls].branches.find(b => pickAt(S, b, 4));
+const classTalents = cls => R.classes[cls].branches.flatMap(b => R.branches[b].flat());
 function perkCost(src) { return src.kind === 'race' ? 1 : R.tiers[src.tier].cost; }
 function canLearn(S, id) {
   if (S.perks.includes(id)) return { ok: false, why: ui('owned') };
   const src = perkSource(S, id); if (!src) return { ok: false, why: ui('locked') };
   if (src.kind === 'class') {
+    // One of two at every step, and one mastery for every hero.
+    if (S.perks.includes(src.other)) return { ok: false, closed: true, why: ui('closedW') };
+    const m = src.tier === 4 && masteryOf(S); if (m) return { ok: false, closed: true, why: ui('youAreA', { m: L().masteries[m] }) };
+    if (src.tier > 1 && !pickAt(S, src.branch, src.tier - 1)) return { ok: false, why: ui('needStep', { n: src.tier - 1 }) };
     const need = R.tiers[src.tier].level;
-    if (S.level < need) return { ok: false, why: ui('needLevel', { n: need }) };
-    if (src.tier > 1 && !S.perks.includes(R.branches[src.branch][src.tier - 2])) return { ok: false, why: ui('needPrev') };
-  }
-  if (S.talentPts < perkCost(src)) return { ok: false, why: ui('notEnough') };
+    if (S.level < need) return { ok: false, why: ui('fromLevel', { n: need }) };
+  } else if (src.before && !S.perks.includes(src.before)) return { ok: false, why: ui('needBefore') };
+  if (S.talentPts < perkCost(src)) return { ok: false, why: ui(perkCost(src) === 1 ? 'needsPoint' : 'needsPoints', { n: perkCost(src) }) };
   return { ok: true };
 }
 function applyPerk(S, id) {
@@ -288,9 +301,28 @@ function applyPerk(S, id) {
   if (fx.maxhp) S.hp += fx.maxhp;
   if (fx.tree) S.talentPts += fx.tree;
   if (fx.rep) for (const k in fx.rep) S.rep[k] = (S.rep[k] || 0) + fx.rep[k];
+  if (fx.recipe) learnRecipe(S, fx.recipe);
+  S.gifts = S.gifts || {};
+  if (fx.gift && !S.gifts[id]) { S.gifts[id] = 1; for (const k in fx.gift) H.give(S, k, fx.gift[k]); }   // once, also after you rethink your talents
+  chapterBlessing(S);
   if (fx.deck) reshuffle(S);
   if (fx.cures) { fx.cures.forEach(c => delete S.conditions[c]); S.cured = S.cured || []; if (!S.cured.includes(id)) S.cured.push(id); }
   reconcile(S);
+}
+// Lucky Coin and Elixir of Fate: one Blessing for every chapter you are in, never two for the same one.
+function chapterBlessing(S) {
+  if (!passive(S, 'chapterBless')) return; const n = (S.chapters || []).length + 1;
+  if (S.blessedCh === n) return; S.blessedCh = n; addCard(S, 'blessing');
+}
+// Gives back every class talent and its points (your folk's talents stay). At an inn for crowns, and once for
+// free for heroes from before you chose one of two at every step.
+function forgetTalents(S) {
+  const mine = S.perks.filter(id => classTalents(S.cls).includes(id));
+  mine.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; for (const k in fx.skill || {}) S.skills[k] = Math.max(0, (S.skills[k] || 0) - fx.skill[k]); });
+  S.perks = S.perks.filter(id => !mine.includes(id));
+  const folk = R.races[S.race].branch.filter(id => S.perks.includes(id));
+  S.talentPts = S.level + (R.races[S.race].treePoints || 0) + folk.reduce((n, id) => n + ((R.perks[id].fx || {}).tree || 0), 0) - folk.length;
+  reshuffle(S); reconcile(S);
 }
 function learn(S, id) { const c = canLearn(S, id); if (!c.ok) return false; S.talentPts -= perkCost(perkSource(S, id)); S.perks.push(id); applyPerk(S, id); save(); return true; }
 
@@ -311,7 +343,7 @@ function newHero(slot, name, race, bg, cls, extra) {
   const add = o => { for (const k in o) sk[k] += o[k]; };
   add(R.classes[cls].skills); add(R.races[race].skills); add(R.backgrounds[bg].skills); add(extra);
   const hp = R.classes[cls].hp + (R.races[race].hp || 0);
-  const s = { v: 3, memV: 2, slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
+  const s = { v: 3, memV: 2, treeV: 2, slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
     xp: 0, level: 1, abilityPts: 0, talentPts: 1 + (R.races[race].treePoints || 0), pendingLevel: 0,
     perks: [R.backgrounds[bg].perk], items: {}, gear: Object.assign({}, R.classes[cls].gear), conditions: {}, flags: {},
     rep: { watch: 0, quay: 0, rimeborn: 0 }, nights: 0, pile: [], extra: [], needShuffle: false, fight: null, inter: null };
@@ -489,7 +521,7 @@ function startFight(key) {
       const crowd = enc.enemies.length >= R.combat.crowd.from && !E.boss && !/^th_/.test(key) ? R.combat.crowd : null;
       const hpC = crowd ? Math.max(2, Math.round(hp * crowd.hp)) : hp;
       const e = { id, n: i, hp: hpC, max: hpC, dmg: Math.max(1, E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery) + (crowd ? crowd.dmg : 0)), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false };
-      return withVariant(e, enc.enemies.slice(0, i), seen); }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: false, lastStand: false, hp0: S.hp, perks: {} };
+      return withVariant(e, enc.enemies.slice(0, i), seen); }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: !!passive(S, 'shieldWall'), lastStand: false, hp0: S.hp, perks: {} };
   if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= Math.min(r.dmg, Math.floor(b.max * R.scale.allyCap)); /* allies weaken a boss, never most of it */ S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
   if (lv > 1) S.fight.log.unshift({ r: 1, t: ui('foesLevel', { n: lv }), k: 'bad' });
   const g = window.CARAVAN && S.crew && crewWith(S, 'guard'); if (g) { const b = S.fight.enemies[0]; b.hp -= g.lv; S.fight.log.unshift({ r: 1, t: ui('guardStrikes', { n: g.name, d: g.lv }), k: 'good' }); }
@@ -547,6 +579,9 @@ function fightActions() {
     if (a.uses && (F.uses[a.id] || 0) >= a.uses) return false;
     if (a.firstRound && F.round > 1) return false;
     if ((a.escape) && isBoss()) return false;
+    if (a.crew && !(S.crew || []).some(m => !m.away)) return false;
+    if (a.pay && S.gold < a.pay) return false;
+    if (a.leaves) { const t = aimed(); if (!t || R.enemies[t.id].type !== 'human' || R.enemies[t.id].boss) return false; }
     return true;
   });
 }
@@ -562,22 +597,36 @@ function actionSub(a) {
   if (a.item) return `${ui('item')} ×${S.items[a.item]}`;
   if (a.id === 'flee' && a.auto) return ui('always');
   const d = a.item ? 0 : attackDmg(a, aimed());
-  if (a.auto) return [a.uses ? ui('usesLeft', { n: a.uses - (F.uses[a.id] || 0) }) : '', d ? ui('atkDmg', { n: d }) : ''].filter(Boolean).join(' · ');
+  if (a.auto) return [a.pay ? ui('payN', { n: a.pay }) : '', a.uses ? ui('usesLeft', { n: a.uses - (F.uses[a.id] || 0) }) : '', d ? ui('atkDmg', { n: d }) : ''].filter(Boolean).join(' · ');
   let s = `${sname(a.skill)} ${skill(S, a.skill, true)} vs ${actionDc(a)}`;
   if (d) s += ` · ${ui(a.aoe ? 'atkDmgEach' : 'atkDmg', { n: d })}`;
-  if (a.hpCost) s += ` · −${a.hpCost}♥`;
+  const hc = hpCostOf(a); if (hc) s += ` · −${hc}♥`;
   if (a.uses) s += ` · ${a.uses - (F.uses[a.id] || 0)}×`;
   return s;
 }
 // The damage an attack does before the card: its own, the weapon's, gear that sharpens its skill, and against the
 // Silence fire and silver. A good card adds up to 2 on top (see act).
 function attackDmg(a, t) {
-  if (a.execute || a.heal || a.guard || a.inspire || a.flee || a.escape) return 0;
+  if (a.execute || a.heal || a.guard || a.inspire || a.flee || a.escape || a.leaves || !a.dmg) return 0;
   let d = a.dmg || 0;
   if (a.weapon) d += ((R.items[(S.gear || {}).main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0);
   if (a.skill) for (const sl in S.gear || {}) d += ((R.items[S.gear[sl]] || {}).skillDmg || {})[a.skill] || 0;
   if (t && R.enemies[t.id].type === 'silence') { if (a.fire) d += 2; if (a.weapon) d += (R.items[S.gear.main] || {}).silenceDmg || 0; }
-  return d;
+  return d + talentDmg(a, t).reduce((n, x) => n + x[1], 0);
+}
+const isSpell = a => a.skill === 'arcana' && !!a.dmg;             // Fuel the Fire, Wildfire and the like
+const isVial = a => a.skill === 'craft' && !!a.dmg;               // vials and bombs
+const hpCostOf = a => (a.hpCost || 0) + (isSpell(a) && passive(S, 'fuelFire') ? 1 : 0);
+// What your talents add to an attack right now: [passive, damage] for each that counts. Without a fight (the
+// Gear page) only what always counts.
+function talentDmg(a, t) {
+  const F = S.fight, out = [], add = (k, on) => { const v = passive(S, k); if (v && on) out.push([k, v]); };
+  const silence = t && R.enemies[t.id].type === 'silence';
+  add('firstRoundDmg', F && F.round === 1); add('duelist', F && living().length === 1); add('killRage', F && F.rage);
+  if (isSpell(a)) { add('fuelFire', true); add('spellDmg', true); add('spellSilence', silence); }
+  if (isVial(a)) { add('vialDmg', true); add('shortFuse', F && F.round === 1); add('vialSilence', silence); }
+  if (a.id === 'shatter' && t && t.stun) out.push(['', 2]);
+  return out;
 }
 // Running uses your best of Stealth and Survival, as initiative does.
 const fleeSkill = () => R.combat.you.reduce((b, k) => skill(S, k, true) > skill(S, b, true) ? k : b, R.combat.you[0]);
@@ -593,9 +642,10 @@ function actionDc(a) {
 }
 function log(t, k) { S.fight.log.unshift({ r: S.fight.round, t, k: k || '' }); }
 function damage(e, d) {
+  if (passive(S, 'mark') && e === aimed()) d += passive(S, 'mark');      // Hunter's Mark
   e.hp -= d; const fx = S.fight.fx = S.fight.fx || { foes: {} }; fx.foes[e.n] = (fx.foes[e.n] || 0) + d;
   log(ui('youHit', { e: foeName(e), n: d }), 'good');
-  if (e.hp <= 0) { log(ui('defeated', { e: foeName(e) }), 'good'); const ph = passive(S, 'healOnKill'); if (ph) { S.hp = Math.min(maxhp(S), S.hp + ph); log(ui('healed', { n: ph }), 'good'); passiveFrom(S, 'healOnKill').forEach(edge); } }
+  if (e.hp <= 0) { log(ui('defeated', { e: foeName(e) }), 'good'); if (passive(S, 'killRage')) S.fight.rage = true; const ph = passive(S, 'healOnKill'); if (ph) { S.hp = Math.min(maxhp(S), S.hp + ph); log(ui('healed', { n: ph }), 'good'); passiveFrom(S, 'healOnKill').forEach(edge); } }
   bossPhase(e);
 }
 // A boss with a second phase (rules: phase) gathers itself once, at a part of its health: it heals and hits harder.
@@ -610,7 +660,7 @@ function bossPhase(e) {
 // quicker than you strike before your first move; after that every living enemy acts between your moves.
 const die = () => 1 + Math.floor(Math.random() * R.combat.die);
 function rollInitiative(F) {
-  F.init = Math.max(1, die() - Math.max(...R.combat.you.map(k => skill(S, k, true))));
+  F.init = passive(S, 'actFirst') ? 1 : Math.max(1, die() - Math.max(...R.combat.you.map(k => skill(S, k, true))) - (passive(S, 'quick') || 0));
   F.enemies.forEach(e => { const E = R.enemies[e.id]; e.init = Math.max(1, die() - (R.combat.quick[E.type] || 0) - (E.boss ? R.combat.bossQuick : 0)); });
 }
 const byInit = l => l.slice().sort((a, b) => a.init - b.init || a.n - b.n);
@@ -618,17 +668,25 @@ const quicker = e => e.init < S.fight.init;
 // Who you attack: the enemy you picked, as long as it stands, or else the first one.
 function aimed() { const l = living(); return l.find(e => e.n === S.fight.target) || l[0]; }
 // A stunned enemy loses its next turn. Right after that it is on its guard, so nobody can be held for ever.
-function stunFoe(e) { if (e.wary) { log(ui('shakesOff', { e: foeName(e) })); return; } e.stun = true; log(ui('stunned', { e: foeName(e) })); }
+function stunFoe(e) { if (e.wary) { log(ui('shakesOff', { e: foeName(e) })); return; } e.stun = true; log(ui('stunned', { e: foeName(e) }));
+  const dc = passive(S, 'deepCold'); if (dc) { passiveFrom(S, 'deepCold').forEach(edge); damage(e, dc); } }
 function enemyTurns(list, safe) {
   const F = S.fight;
   byInit(list).forEach(e => {
     if (e.hp <= 0 || S.hp <= 0) return;
     if (e.stun) { e.stun = false; e.wary = true; log(ui('losesTurn', { e: foeName(e) })); return; }
     e.wary = false;
-    if (die() <= R.combat.defence + (safe ? R.combat.safe : 0)) { log(ui('missesYou', { e: foeName(e) })); return; }
+    // Talents of the first round: Snow Ghost (nobody finds you), Calm the Wild (beasts hold back).
+    const hush = F.round === 1 && (passive(S, 'snowGhost') ? 'snowGhost' : passive(S, 'calmBeasts') && R.enemies[e.id].type === 'beast' ? 'calmBeasts' : '');
+    if (hush) { passiveFrom(S, hush).forEach(edge); log(ui('missesYou', { e: foeName(e) })); return; }
+    if (die() <= R.combat.defence + (passive(S, 'evasion') || 0) + (safe ? R.combat.safe : 0)) { log(ui('missesYou', { e: foeName(e) })); return; }
+    if (passive(S, 'ward') && !F.warded) { F.warded = true; passiveFrom(S, 'ward').forEach(edge); log(ui('warded', { e: foeName(e) }), 'good'); return; }
     let d = eDmg(e), red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
     for (const slot in S.gear) { const ar = (R.items[S.gear[slot]] || {}).armour || 0; if (ar) { red += ar; edge(iname(S.gear[slot])); } }
     if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) { red += 1; passiveFrom(S, 'stubborn').forEach(edge); }
+    if (passive(S, 'lowReduce') && S.hp < maxhp(S) / 2) { red += passive(S, 'lowReduce'); passiveFrom(S, 'lowReduce').forEach(edge); }
+    if (passive(S, 'silenceReduce') && R.enemies[e.id].type === 'silence') { red += passive(S, 'silenceReduce'); passiveFrom(S, 'silenceReduce').forEach(edge); }
+    if (F.shell) { red += passive(S, 'rimeShell') || 0; F.shell = false; passiveFrom(S, 'rimeShell').forEach(edge); }
     // Armour takes off its points, but never more than half a blow (rules: combat.armourCap): it pays, it does not make you untouchable.
     d = Math.max(1, Math.ceil(d * (1 - R.combat.armourCap)), d - red); if (F.guard) d = Math.max(1, Math.floor(d / 2));
     S.hp -= d; log(ui('hitsYou', { e: foeName(e), n: d }), 'bad');
@@ -642,11 +700,16 @@ function fightAct(i) {
   if (!living().length) return;
   // Your move is done: the slower enemies act, a new round begins, and the quicker ones act before you do again.
   const end = () => {
+    // Between your move and theirs: bleeding and burning, and a beast with a turn of its own.
+    living().forEach(e => { if (e.dot) { e.dot--; log(ui('dotTick', { e: foeName(e) })); damage(e, 1); } });
+    if (passive(S, 'alpha') && living().length) { passiveFrom(S, 'alpha').forEach(edge); damage(aimed(), passive(S, 'alpha')); }
     if (living().length) {
       const l = living(), slow = l.filter(e => !quicker(e)), fast = l.filter(quicker);
       F.riposted = false; enemyTurns(slow, a.safe); F.round++; enemyTurns(fast, a.safe); F.guard = false;
     }
     if (S.conditions.poisoned) { S.hp -= 1; }
+    if (S.hp <= 0 && passive(S, 'secondWind') && !F.wind) { const k = Object.keys(S.items).find(x => S.items[x] > 0 && (R.items[x] || {}).heal && !R.items[x].food);
+      if (k) { F.wind = true; H.take(S, k); S.hp = Math.max(0, S.hp); log(ui('healed', { n: drinkUp(k) }), 'good'); passiveFrom(S, 'secondWind').forEach(edge); } }
     if (S.hp <= 0 && passive(S, 'lastStand') && !F.lastStand) { F.lastStand = true; S.hp = 1; log(ui('lastStand'), 'bad'); passiveFrom(S, 'lastStand').forEach(edge); }
     clamp(); save();
     if (S.hp <= 0) return lose();
@@ -657,7 +720,7 @@ function fightAct(i) {
   (a.cures || []).forEach(c => { if (S.conditions[c]) { delete S.conditions[c]; log(ui('cured', { c: (L().conditions[c] || [c])[0] }), 'good'); } });
   if (a.item) {
     H.take(S, a.item); const it = R.items[a.item];
-    if (it.heal) { const h = it.heal + (passive(S, 'potentBrews') ? 3 : 0); S.hp = Math.min(maxhp(S), S.hp + h); log(ui('healed', { n: h }), 'good'); }
+    if (it.heal) { log(ui('healed', { n: drinkUp(a.item) }), 'good'); if (passive(S, 'quickSip') && !F.sip) { F.sip = true; passiveFrom(S, 'quickSip').forEach(edge); clamp(); save(); return render(); } }
     if (it.escape) return flee();
     if (it.dmg) living().forEach(e => damage(e, it.dmg + (it.fire && R.enemies[e.id].type === 'silence' ? 2 : 0)));
     if (it.stun) living().forEach(e => { if (!R.enemies[e.id].boss && e.hp > 0) stunFoe(e); });   // a flash: every ordinary enemy loses a turn
@@ -665,33 +728,78 @@ function fightAct(i) {
   }
   if (a.id === 'flee' && a.auto) return flee();
   if (a.escape) return flee();
-  if (a.auto) { const t = aimed(); if (a.dmg && t) damage(t, a.dmg); return end(); }
+  const leaves = t => { log(ui('flees', { e: foeName(t) }), 'good'); t.hp = 0; };
+  if (a.pay) S.gold -= a.pay;
+  if (a.auto) { const t = aimed(); if (a.leaves && t) leaves(t); else if (a.dmg && t) damage(t, a.dmg); return end(); }
+  // One swing: the test, and what your attack, the card and your talents do. `free` is an extra blow from a ×2.
+  const swing = (a, free) => {
   if (a.hpCost) S.hp -= a.hpCost;
-  const dc = actionDc(a);
+  if (hpCostOf(a) > (a.hpCost || 0) && S.hp > 1) { S.hp -= 1; }
+  const dc = actionDc(a), attack = !!(a.dmg || a.execute), sure = attack && !F.struck && !!passive(S, 'unseen');
+  if (attack) F.struck = true;
   showCheck(a.skill, dc, 0, true, (ok, r) => {
+    if (r.card === 'c_refresh') { const h = Math.min(2, maxhp(S) - S.hp); S.hp += h; log(ui('healed', { n: h }), 'good'); }
+    if (r.card === 'c_drums') { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); }
     if (a.id === 'flee') { if (ok) return flee(); F.fleeTries = (F.fleeTries || 0) + 1; log(ui('stumbled'), 'bad'); return end(); }
-    if (a.id === 'intimidate') { if (ok) { living().forEach(e => { log(ui('flees', { e: foeName(e) }), 'good'); e.hp = 0; }); return end(); } log(ui('laughed'), 'bad'); return end(); }
+    if (a.id === 'intimidate') { if (ok) { living().forEach(leaves); return end(); } log(ui('laughed'), 'bad'); return end(); }
     if (!ok) { log(ui('youMiss'), 'bad'); (F.fx = F.fx || { foes: {} }).miss = aimed().n; return end(); }
     if (a.guard) { F.guard = true; log(ui('guard'), 'good'); return end(); }
     if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
     if (a.heal) { S.hp = Math.min(maxhp(S), S.hp + a.heal); log(ui('healed', { n: a.heal }), 'good'); return end(); }
-    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc));
-    const targets = a.aoe ? living() : [aimed()];
-    targets.forEach(t => {
+    if (a.leaves) { leaves(aimed()); return end(); }
+    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2';
+    // A ×2 can turn one arrow or one spell into a storm.
+    const storm = twice && !a.aoe && (passive(S, 'arrowStorm') && a.skill === 'arms' && (R.items[S.gear.main] || {}).bow && a.dmg ? 'arrowStorm' : passive(S, 'wildfire') && isSpell(a) ? 'wildfire' : '');
+    if (storm) passiveFrom(S, storm).forEach(edge);
+    const used = [], raged = F.rage;
+    let dealt = 0;
+    (a.aoe || storm ? living() : [first]).forEach(t => {
       if (!t) return;
       if (a.execute) { damage(t, t.hp <= a.execute ? t.hp : 2); return; }
-      let d = (a.dmg || 0) + extra;
-      if (a.weapon) { d += ((R.items[S.gear.main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0); if (passive(S, 'weaponDmg')) passiveFrom(S, 'weaponDmg').forEach(edge); }
-      // Gear that sharpens a skill's attacks (skillDmg): a runed staff for Arcana, a bandolier of vials for Craft.
-      if (a.skill) for (const slot in S.gear) { const it = R.items[S.gear[slot]] || {}; if ((it.skillDmg || {})[a.skill]) { d += it.skillDmg[a.skill]; edge(iname(S.gear[slot])); } }
-      if (a.fire && R.enemies[t.id].type === 'silence') d += 2;
-      if (a.weapon && R.enemies[t.id].type === 'silence') d += (R.items[S.gear.main] || {}).silenceDmg || 0;
-      if (d > 0) damage(t, d);
-      if (a.stun && t.hp > 0) stunFoe(t);
+      if (a.dmg) {
+        const d = attackDmg(a, t) + extra; talentDmg(a, t).forEach(x => used.push(x[0]));
+        if (a.weapon && passive(S, 'weaponDmg')) used.push('weaponDmg');
+        for (const slot in S.gear) { const it = R.items[S.gear[slot]] || {}; if ((it.skillDmg || {})[a.skill]) edge(iname(S.gear[slot])); }
+        if (t === first) dealt = d;
+        damage(t, d);
+        if (F.round === 1 && passive(S, 'twinBlades') && t.hp > 0) { used.push('twinBlades'); damage(t, passive(S, 'twinBlades')); }
+        if (isVial(a) && passive(S, 'shrapnel') && t.hp > 0) { used.push('shrapnel'); t.dot = passive(S, 'shrapnel'); }
+      }
+      if ((a.stun || (twice && isSpell(a) && passive(S, 'deepCold'))) && t.hp > 0) stunFoe(t);
     });
-    const comp = passive(S, 'companion'); if (comp && aimed()) damage(aimed(), comp);
+    if (raged) F.rage = living().length < F.enemies.length && first.hp <= 0;   // spent, unless this blow felled another
+    if (isSpell(a) && passive(S, 'rimeShell')) F.shell = true;
+    [...new Set(used)].filter(Boolean).forEach(k => passiveFrom(S, k).forEach(edge));
+    if (attack) cardEffect(r.card, first, dealt);
+    const comp = passive(S, 'companion'); if (attack && comp && aimed()) damage(aimed(), comp);
+    // Perfect Strike and Chain Reaction: a ×2 gives your basic attack once more, at once. Never more than one.
+    if (twice && !free && living().length && ((passive(S, 'perfectStrike') && attack) || (passive(S, 'chainReaction') && isVial(a)))) {
+      [...passiveFrom(S, 'perfectStrike'), ...passiveFrom(S, 'chainReaction')].forEach(edge); log(ui('onceMore'), 'good');
+      return swing(fightActions()[0], true);
+    }
     end();
-  });
+  }, null, sure);
+  };
+  swing(a);
+}
+// What a class card does when it lands with an attack (rules: classCards). t: who you hit, d: how hard.
+function cardEffect(card, t, d) {
+  if (!isClassCard(card)) return;
+  const others = () => living().filter(e => e !== t);
+  if (card !== 'c_refresh' && card !== 'c_drums') edge(L().cards[card]);
+  if (card === 'c_cleave' && t.hp < 0 && others()[0]) damage(others()[0], -t.hp);
+  if (card === 'c_split' && others()[0] && d) damage(others()[0], Math.ceil(d / 2));
+  if (card === 'c_splash') others().forEach(e => damage(e, 1));
+  if (t.hp <= 0) return;
+  if (card === 'c_slam' || card === 'c_chill') stunFoe(t);
+  if (card === 'c_smoulder' || card === 'c_cut') { t.dot = 2; log(ui(card === 'c_cut' ? 'bleeds' : 'burns', { e: foeName(t) }), 'good'); }
+  if (card === 'c_bite') damage(t, 2);
+}
+// Drinking something that heals: how much, and what your talents add. Returns the health it gives.
+function drinkUp(k) {
+  const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? 3 : 0); S.hp = Math.min(maxhp(S), S.hp + h);
+  if (!it.food && passive(S, 'panacea')) { for (const c in S.conditions) if (!(R.conditions[c] || {}).lasting && c !== 'inspired' && c !== 'well_fed' && c !== 'warm') delete S.conditions[c]; S.extra = (S.extra || []).filter(c => c !== 'curse'); S.pile = S.pile.filter(c => c !== 'curse'); }
+  return h;
 }
 function win() { if (S.fight.over) return; const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; if (enc.boss) S.stats.bosses = (S.stats.bosses || 0) + 1;
   // A battle report before the story goes on: who fell, what it cost, what you earned.
@@ -808,79 +916,87 @@ function checkEdges(k, inFight) {
   if (inFight) out.filter(x => x[1]).forEach(x => edge(x[0].split(':')[0]));
   return out;
 }
-function showCheck(k, dc, bonus, inFight, cb, label) {
+function showCheck(k, dc, bonus, inFight, cb, label, sure) {
   SCREEN = 'test';
-  const r = doCheck(S, k, dc, bonus, inFight); if (!PRACTICE) addXp(S, r.ok ? 2 : 1); PRACTICE = false;
+  const r = doCheck(S, k, dc, bonus, inFight);
+  // A talent can make it certain: the first attack of Unseen, and one lie a chapter for a Spymaster.
+  const lieCh = (S.chapters || []).length + 1;
+  const certain = () => { if (r.ok) return; if (sure) { r.ok = true; r.sure = passiveFrom(S, 'unseen')[0]; } else if (!inFight && k === 'deceit' && passive(S, 'masterLie') && S.liedCh !== lieCh) { S.liedCh = lieCh; r.ok = true; r.sure = passiveFrom(S, 'masterLie')[0]; } };
+  certain(); const practice = PRACTICE; if (!PRACTICE) addXp(S, r.ok ? 2 : 1); PRACTICE = false;
   S.stats = S.stats || { tests: 0, passed: 0 }; S.stats.tests++; if (r.ok) S.stats.passed++;
   save();
   const st = SKILL_STYLE[k];
-  const face = cardFaceBig(r.card);
-  let flipped = false;
+  let flipped = false, peek = false;
+  // Talents that change the card you drew, once a fight: another card (Sleight of Hand), +2 (Spark Core), or a look
+  // at it before you draw (Foresight).
+  const F = inFight ? S.fight : null;
+  const recard = c => { const was = r.ok; r.card = c; r.total = cardTotal(c, r.base); r.ok = r.total !== null && r.total >= dc; r.sure = null; certain();
+    if (r.ok !== was) { S.stats.passed += r.ok ? 1 : -1; if (r.ok && !practice) addXp(S, 1); } save(); paint(); };
+  const cardMoves = () => !F ? '' : [flipped && passive(S, 'swapCard') && !F.swapped ? ['cswap', ui('swapCard')] : 0, flipped && passive(S, 'sparkCore') && !F.sparked && r.card !== 'x2' ? ['cspark', ui('sparkCard')] : 0,
+    !flipped && passive(S, 'foresight') && !F.foreseen ? ['cpeek', ui('peekCard')] : 0, !flipped && peek ? ['cthrow', ui('throwCard')] : 0].filter(Boolean).map(([id, t]) => `<button class="btn-line" id="${id}" style="flex:1">${ico('deck', 16, '#F2C46E')}${esc(t)}</button>`).join('');
   const paint = () => {
     VIEW = 'story'; RESUME = paint;
     const result = flipped ? parchment(`<div style="display:flex;align-items:center;justify-content:space-between"><span class="lab" style="color:#8A5A1A">${ui('result')}</span>${darkChip(r.ok ? ui('success') : ui('failure'), '#FFFFFF', r.ok ? '#3F7778' : '#A8432F', r.ok ? '#3F7778' : '#A8432F', r.ok ? 'check' : 'minus')}</div>
-      <div style="display:flex;align-items:baseline;justify-content:center;gap:10px;font-family:var(--fell);color:#231A12"><span style="font-size:30px">${r.total === null ? ui('missed') : `${r.base} ${cardSign(r.card)} = ${r.total}`}</span><span style="font-size:20px;color:#6A5440">${r.ok ? '≥' : '<'} ${dc}</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:center;gap:10px;font-family:var(--fell);color:#231A12"><span style="font-size:30px">${r.total === null ? ui('missed') : `${r.base} ${cardSign(r.card)} = ${r.total}`}</span><span style="font-size:20px;color:#6A5440">${r.sure ? esc(r.sure) : `${r.ok ? '≥' : '<'} ${dc}`}</span></div>
       ${(() => { const ed = checkEdges(k, inFight); return ed.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${ed.map(([t, good]) => chip(t, good ? 'good' : 'bad', good ? 'star' : 'drop')).join('')}</div>` : ''; })()}
       <p style="margin:0;font-size:14px;line-height:1.45;color:#5A4632;text-align:center">${ui(r.card === 'miss' || r.card === 'x2' ? 'reshuffle' : r.card === 'blessing' || r.card === 'curse' ? 'tempGone' : 'discardNote', { c: L().cards[r.card] })}</p>`, 'padding:14px 16px')
-      : `<p style="margin:0;text-align:center;font-size:15px;color:#B9C6CF">${ui('tapCard')}</p>`;
+      : `<p style="margin:0;text-align:center;font-size:15px;color:#B9C6CF">${peek ? esc(ui('peeked', { c: L().cards[r.card] })) : ui('tapCard')}</p>`;
     $('#app').innerHTML = screen(`${hud('solid')}<div class="glowbg"></div><main class="main" style="gap:16px">
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#C9A56A">${ui('testOf')}</span><h1 class="h1" style="font-size:34px;color:#F3EBDA">${esc(sname(k))}</h1>${divider(150, '#C99A4A')}${label ? `<p style="margin:4px 0 0;font-size:15px;line-height:1.45;color:#B9C6CF;max-width:300px">${esc(label)}</p>` : ''}</div>
       <div style="display:flex;align-items:center;justify-content:center;gap:10px">
         <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="shield" style="width:54px;height:60px">${shieldBadge(54, 60, st.badge)}<span class="shn">${r.base}</span></span><span class="lab" style="font-size:10px;color:#C4B8E6">${ui('yourSkill', { s: sname(k) })}</span>${r.bonus ? `<span class="lab" style="font-size:10px;color:#F2C46E">${ui('inclBonus', { n: r.bonus })}</span>` : ''}</div>
         <span style="font-family:var(--fell);font-size:30px;color:#C99A4A">+</span>
-        <button id="flipcard" aria-label="${ui('drawCard')}" style="position:relative;width:108px;height:156px;padding:0;border:0;background:none;cursor:pointer;perspective:800px"><span class="flipper ${flipped ? 'on' : ''}"><span class="face"><span class="card" style="width:108px;height:156px;border-radius:13px;background:repeating-linear-gradient(45deg,#1B2530 0 6px,#22303C 6px 12px)">${cardEmblem(64)}</span></span><span class="face back">${face}</span></span></button>
+        <button id="flipcard" aria-label="${ui('drawCard')}" style="position:relative;width:108px;height:156px;padding:0;border:0;background:none;cursor:pointer;perspective:800px"><span class="flipper ${flipped ? 'on' : ''}"><span class="face"><span class="card" style="width:108px;height:156px;border-radius:13px;background:repeating-linear-gradient(45deg,#1B2530 0 6px,#22303C 6px 12px)">${cardEmblem(64)}</span></span><span class="face back">${cardFaceBig(r.card)}</span></span></button>
         <span style="font-family:var(--fell);font-size:30px;color:#C99A4A">vs</span>
         <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="shield" style="width:54px;height:60px">${shieldBadge(54, 60, '#2B2118')}<span class="shn">${dc}</span></span><span class="lab" style="font-size:10px;color:#9FB0BC">${ui('difficulty')}</span></div>
       </div>${result}
-      <div style="margin-top:auto;display:flex;gap:8px">${flipped ? goldBtn(ui('continueBtn'), 'ckgo') : ''}</div></main>${nav()}`);
+      ${cardMoves() ? `<div style="margin-top:auto;display:flex;gap:8px">${cardMoves()}</div>` : ''}<div style="${cardMoves() ? '' : 'margin-top:auto;'}display:flex;gap:8px">${flipped ? goldBtn(ui('continueBtn'), 'ckgo') : ''}</div></main>${nav()}`);
     $('#flipcard').onclick = () => { if (!flipped) { flipped = true; paint(); } };
+    const mv = (id, f) => { const b = $(id); if (b) b.onclick = f; };
+    mv('#cswap', () => { F.swapped = true; passiveFrom(S, 'swapCard').forEach(edge); recard(draw(S)); });
+    mv('#cspark', () => { F.sparked = true; passiveFrom(S, 'sparkCore').forEach(edge); recard('+2'); });
+    mv('#cpeek', () => { F.foreseen = true; peek = true; passiveFrom(S, 'foresight').forEach(edge); save(); paint(); });
+    mv('#cthrow', () => { peek = false; recard(draw(S)); });
     const g = $('#ckgo'); if (g) g.onclick = () => { RESUME = null; cb(r.ok, r); };
     bindChrome();
   };
   paint();
 }
-function cardSign(c) { return c === 'x2' || c === 'blessing' ? '×2' : c.startsWith('-') ? '− ' + c.slice(1) : '+ ' + c.replace('+', ''); }
+function cardSign(c) { return isClassCard(c) ? '+ 0' : c === 'x2' || c === 'blessing' ? '×2' : c.startsWith('-') ? '− ' + c.slice(1) : '+ ' + c.replace('+', ''); }
+const CLASS_CARD = ['#6E5C9E', '#F1EAFB', '+0'];
 const CARD_STYLE = {
   '0': ['#5B6E7C', '#EEF2F4', '+0'], '+1': ['#3F7778', '#EAF4F2', '+1'], '+2': ['#3F7778', '#EAF4F2', '+2'], '-1': ['#8E3524', '#FBEDE8', '−1'], '-2': ['#8E3524', '#FBEDE8', '−2'],
   x2: ['#B8752A', '#FFF4DE', '×2'], miss: ['#2B2118', '#F3EBDA', '✕'], blessing: ['#C99A4A', '#FFF4DE', '★'], curse: ['#4A1A14', '#F3EBDA', '✕']
 };
-function cardFaceBig(c) { const s = CARD_STYLE[c]; return `<span class="card" style="width:108px;height:156px;border-radius:13px;background:radial-gradient(circle at 50% 40%,${s[0]} 0%,#141A22 140%)"><span style="font-family:var(--fell);font-size:56px;line-height:1;color:${s[1]};text-shadow:0 2px 6px rgba(0,0,0,0.4)">${s[2]}</span><span class="cd t"></span><span class="cd b"></span></span>`; }
-function cardFaceSmall(c) { const s = CARD_STYLE[c]; return `<span class="card" style="width:66px;height:94px;border-radius:8px;background:radial-gradient(circle at 50% 40%,${s[0]} 0%,#141A22 140%)"><span style="font-family:var(--fell);font-size:33px;line-height:1;color:${s[1]};text-shadow:0 2px 6px rgba(0,0,0,0.4)">${s[2]}</span><span class="cd t"></span><span class="cd b"></span></span>`; }
+// A class card has its own colour and carries its name.
+const cardName = (c, size) => isClassCard(c) ? `<span style="position:absolute;left:2px;right:2px;bottom:${size}px;text-align:center;font-family:var(--sc);font-weight:800;font-size:${size > 20 ? 13 : 10}px;line-height:1;color:#F2C46E">${esc(L().cards[c])}</span>` : '';
+function cardFaceBig(c) { const s = CARD_STYLE[c] || CLASS_CARD; return `<span class="card" style="width:108px;height:156px;border-radius:13px;background:radial-gradient(circle at 50% 40%,${s[0]} 0%,#141A22 140%)"><span style="font-family:var(--fell);font-size:56px;line-height:1;color:${s[1]};text-shadow:0 2px 6px rgba(0,0,0,0.4)">${s[2]}</span>${cardName(c, 26)}<span class="cd t"></span><span class="cd b"></span></span>`; }
+function cardFaceSmall(c) { const s = CARD_STYLE[c] || CLASS_CARD; return `<span class="card" style="width:66px;height:94px;border-radius:8px;background:radial-gradient(circle at 50% 40%,${s[0]} 0%,#141A22 140%)"><span style="font-family:var(--fell);font-size:33px;line-height:1;color:${s[1]};text-shadow:0 2px 6px rgba(0,0,0,0.4)">${s[2]}</span>${cardName(c, 15)}<span class="cd t"></span><span class="cd b"></span></span>`; }
 
 // ---------- level up ----------
 function levelGate(next) { if (S.pendingLevel > 0) showLevelUp(next); else next(); }
 function levelChoices() {
   const out = [];
-  R.classes[S.cls].branches.forEach(b => R.branches[b].forEach(id => { if (canLearn(S, id).ok) out.push(id); }));
+  classTalents(S.cls).forEach(id => { if (canLearn(S, id).ok) out.push(id); });
   R.races[S.race].branch.forEach(id => { if (canLearn(S, id).ok) out.push(id); });
   return out.slice(0, 3);
-}
-function perkWhere(id) {
-  const src = perkSource(S, id); if (!src) return [L().backgrounds[S.bg].name, '#8C7BB8'];
-  if (src.kind === 'race') return [L().races[S.race].name.replace(' (Northfolk)', ''), '#5E9A9B'];
-  return [`${L().classes[S.cls].name} · ${L().branches[src.branch]}`, '#E0A040'];
 }
 function perkIcon(id) { const t = (R.perks[id] || {}).type; return { action: 'swords', card: 'deck', stat: 'star', key: 'compass', passive: 'shield' }[t] || 'gem'; }
 function showLevelUp(next) {
   SCREEN = 'levelup';
-  const lv = S.level - S.pendingLevel + 1; const opts = levelChoices(); let pick = opts[0] || null;
+  const lv = S.level - S.pendingLevel + 1;
   const paint = () => {
     VIEW = 'story'; RESUME = paint;
     const rays = Array.from({ length: 16 }, (_, i) => `<span style="position:absolute;left:50%;top:50%;width:2px;height:120px;margin-left:-1px;margin-top:-120px;transform-origin:50% 100%;transform:rotate(${Math.round(i * 22.5)}deg);background:linear-gradient(180deg,rgba(224,160,64,0) 0%,rgba(224,160,64,0.35) 100%)"></span>`).join('');
-    const card = id => { const sel = id === pick; const [where, col] = perkWhere(id);
-      return `<button class="lvopt" data-pk="${id}" style="${sel ? 'background:#EFE6D2;border:1px solid #C99A4A;box-shadow:0 0 0 3px rgba(224,160,64,0.35),0 12px 26px rgba(0,0,0,0.45)' : 'background:#18212A;border:1px solid #2A3440'}">
-        <span class="orb" style="width:52px;height:52px;${sel ? 'background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,#E0A040 70%);border:2px solid #C99A4A;box-shadow:0 0 0 3px #141A22,0 0 14px #E0A04080' : `background:#18212A;border:2px solid ${col};box-shadow:0 0 0 3px #141A22,0 0 16px 2px ${col}90`}">${ico(perkIcon(id), 23, sel ? '#141A22' : '#F3EBDA', 1.7)}</span>
-        <span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:10px;color:${sel ? '#8A5A1A' : col}">${esc(where)}</span><span style="font-family:var(--fell);font-size:20px;line-height:1.1;color:${sel ? '#231A12' : '#F3EBDA'}">${esc(pname(id))}</span><span style="font-size:14px;line-height:1.4;color:${sel ? '#3A2C1E' : '#B9C6CF'}">${esc(pdesc(id))}</span></span>
-        ${sel ? `<span style="position:absolute;right:10px;top:10px">${darkChip(ui('chosen'), '#FFFFFF', '#3F7778', '#3F7778', 'check', 10)}</span>` : ''}</button>`; };
+    const can = levelChoices().length;
     $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="overflow-y:auto">
       <div style="position:relative;height:170px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="position:absolute;left:50%;top:50%;width:0;height:0" aria-hidden="true">${rays}</div>
         <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('grownStronger')}</span><span style="font-family:var(--fell);font-size:64px;line-height:1;color:#F3EBDA;text-shadow:0 0 30px rgba(224,160,64,0.55)">${ui('levelN', { n: lv })}</span>
         <div style="display:flex;gap:6px">${darkChip(ui('plusHealth', { n: 2 }), '#F0A592', 'rgba(176,74,52,0.15)', '#B04A3488', 'heart')}${darkChip(ui('plusAbility'), '#F2C46E', 'rgba(224,160,64,0.14)', 'rgba(224,160,64,0.45)')}</div></div></div>
-      <span class="lab" style="color:#C9A56A;text-align:center">${opts.length ? ui('chooseSkill') : ui('noSkillNow')}</span>
-      ${opts.map(card).join('')}
-      <div style="margin-top:auto">${goldBtn(pick ? ui('learnX', { s: pname(pick) }) : ui('continueBtn'), 'lvok', pick ? 'check' : 'arrow')}</div></main>${nav()}`);
-    document.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { pick = b.dataset.pk; paint(); });
-    $('#lvok').onclick = () => { RESUME = null; if (pick) learn(S, pick); S.pendingLevel--; save(); if (S.pendingLevel > 0) showLevelUp(next); else next(); };
+      ${parchment(`<span style="font-size:16px;line-height:1.5;color:#3A2C1E;text-align:center">${esc(can ? ui('lvTalent', { n: S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: S.talentPts }) }) : S.talentPts ? ui('lvSave', { n: S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: S.talentPts }) }) : ui('noSkillNow'))}</span>`, 'padding:16px')}
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${can ? goldBtn(ui('openTree'), 'lvtree', 'skills') + `<button class="btn-line" id="lvok" style="width:100%">${ui('lvLater')}</button>` : goldBtn(ui('continueBtn'), 'lvok')}</div></main>${nav()}`);
+    const t = $('#lvtree'); if (t) t.onclick = () => openView('skills');   // the Story tab brings you back here
+    $('#lvok').onclick = () => { RESUME = null; S.pendingLevel--; save(); if (S.pendingLevel > 0) showLevelUp(next); else next(); };
     bindChrome();
   };
   paint();
@@ -1193,7 +1309,7 @@ function aimAt(n) {
   if (!$('.acts.busy')) return render();
   document.querySelectorAll('.foe').forEach(f => { const on = +f.dataset.foe === n; f.classList.toggle('aim', on); if (f.hasAttribute('data-aim')) f.setAttribute('aria-pressed', on); });
 }
-const ACTION_ICON = { attack: 'swords', attack_rogue: 'sword', attack_mage: 'bolt', attack_alchemist: 'flame', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield' };
+const ACTION_ICON = { attack: 'swords', attack_rogue: 'sword', attack_mage: 'bolt', attack_alchemist: 'flame', whirlwind: 'swords', brace: 'shield', rally: 'bolt', firebolt: 'flame', firestorm: 'flame', ember_breath: 'flame', frostbind: 'frost', shatter: 'frost', winters_grasp: 'frost', frost_flask: 'frost', backstab: 'sword', assassins_mark: 'sword', smoke_and_mirrors: 'run', aimed_shot: 'eye', volley: 'eye', heartseeker: 'eye', firepot_toss: 'flame', grand_detonation: 'flame', minor_mending: 'heart', intimidate: 'mask', flee: 'run', climb: 'shield', crew_strike: 'party', distract: 'mask', turncoat: 'mask', golden_handshake: 'coin', pinning_shot: 'eye' };
 function repLabel(v) { const k = v <= -3 ? '-2' : v < 0 ? '-1' : v < 2 ? '0' : v < 4 ? '1' : '2'; return L().ui.rep[k]; }
 function renderEnd(sc) {
   // Where the story goes after this ending: 'world' (chapter 1), a scene (the failsafe while the next chapter is
@@ -1328,8 +1444,9 @@ function heroAttacks() {
     let d = a.dmg || 0;
     if (a.weapon) { const w = (R.items[(S.gear || {}).main] || {}).weaponDmg || 0, pw = passive(S, 'weaponDmg') || 0; if (w) extra.push([iname(S.gear.main), w]); if (pw) extra.push([passiveFrom(S, 'weaponDmg').join(', '), pw]); d += w + pw; }
     if (a.skill) for (const sl in S.gear) { const it = R.items[S.gear[sl]] || {}; const v = (it.skillDmg || {})[a.skill]; if (v) { extra.push([iname(S.gear[sl]), v]); d += v; } }
+    if (a.dmg && !S.fight) talentDmg(a, null).forEach(([k, v]) => { extra.push([passiveFrom(S, k).join(', '), v]); d += v; });
     const tags = [a.uses ? ui('atkUses', { n: a.uses }) : a.firstRound ? ui('atkFirst') : ui('atkEvery')];
-    if (a.aoe) tags.push(ui('atkAll')); if (a.stun) tags.push(ui('atkStun')); if (a.safe) tags.push(ui('atkSafe')); if (a.hpCost) tags.push(ui('atkCost', { n: a.hpCost })); if (a.heal) tags.push(ui('atkHeal', { n: a.heal }));
+    if (a.aoe) tags.push(ui('atkAll')); if (a.stun) tags.push(ui('atkStun')); if (a.safe) tags.push(ui('atkSafe')); if (hpCostOf(a)) tags.push(ui('atkCost', { n: hpCostOf(a) })); if (a.heal) tags.push(ui('atkHeal', { n: a.heal }));
     return { a, d, extra, tags, label: actionLabel(a), sk: a.skill, skv: a.skill ? skill(S, a.skill, true) : null }; });
 }
 function gearTab() {
@@ -1552,7 +1669,8 @@ function cluesOf(id) { const C = chapter(); return (C.clues || []).filter(k => S
 const TIER = [['#5B6E7C', ''], ['#B07A4A', 'bronze'], ['#B9C6CF', 'silver'], ['#E0A040', 'gold']];
 function achievements() { return (window.ACHIEVEMENTS || { list: [] }).list.map(a => { const n = a.n(S); const tier = a.at.filter(x => n >= x).length; return Object.assign({ cur: n, tier, next: a.at[tier] }, a); }); }
 // When a chapter is over, its end page is kept, to look back at in the journal.
-function snapChapter(n, title, outcome, stars) {
+function snapChapter(n, title, outcome, stars) { takeSnap(n, title, outcome, stars); chapterBlessing(S); }
+function takeSnap(n, title, outcome, stars) {
   S.chapters = S.chapters || []; if (S.chapters.some(c => c.n === n)) return;
   const st = S.stats || {};
   S.chapters.push({ n, title, outcome, stars: stars || 2, level: S.level, day: S.world ? S.time.day : (S.day || 1), tests: st.tests || 0, passed: st.passed || 0, fights: st.fights || 0,
@@ -1609,38 +1727,125 @@ function questCard(id, q, isDone) {
 }
 
 // ---------- skill tree ----------
-// One page: the three class branches side by side (level 1 at the top), your folk's branch
-// below them and your origin skill underneath. Tap a skill for its tooltip.
+// Your class in the middle, three paths outwards (design study, boards 08b). Every step of a path is a fork: choose
+// one of two, and both lines meet again in the diamond before the next step. Your folk's own path runs straight down,
+// with your origin skill at its end. Drag, pinch or use the buttons to move; tap a talent to see its fork from close
+// by and choose. All measures are those of the design (a 390 × 655 board) and grow or shrink with the screen.
+const TREE = { rad: [112, 214, 316, 424], joint: [0, 163, 265, 370], off: 52, ang: [-90, 45, 135].map(a => a * Math.PI / 180), folkY: i => 186 + i * 76, w: 390, h: 655, fit: { x: 195, y: 338, z: 0.53 }, min: 0.45, max: 1.5, near: 0.8 };
+const CLASS_ICON = { fighter: 'swords', mage: 'flame', rogue: 'mask', ranger: 'target', alchemist: 'flask' };
+const anA = w => (/^[AEIOU]/.test(w) ? 'an ' : 'a ') + w;
+let TREEV = null, TREELAST = null, TREEFOR = null;      // where you look (null: the whole tree), where you looked before, and whose tree it is
+const n1 = n => Math.round(n * 10) / 10;
+const treeAt = (p, s, o) => { const a = TREE.ang[p], u = [Math.cos(a), Math.sin(a)], side = (o ? 1 : -1) * (p === 1 ? -1 : 1) * TREE.off; return [u[0] * TREE.rad[s] - u[1] * side, u[1] * TREE.rad[s] + u[0] * side]; };
+const treeJoint = (p, s) => [Math.cos(TREE.ang[p]) * TREE.joint[s], Math.sin(TREE.ang[p]) * TREE.joint[s]];
+const talentState = id => { if (S.perks.includes(id)) return 'own'; const c = canLearn(S, id); return c.ok ? 'can' : c.closed ? 'closed' : 'lock'; };
+// Where a talent sits in the tree, to look at its fork from close by.
+function treeSpot(id) {
+  const src = perkSource(S, id), p = src && src.kind === 'class' ? R.classes[S.cls].branches.indexOf(src.branch) : -1;
+  if (p >= 0) { const a = treeAt(p, src.tier - 1, 0), b = treeAt(p, src.tier - 1, 1); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+  const i = R.races[S.race].branch.indexOf(id); return [0, TREE.folkY(i < 0 ? R.races[S.race].branch.length : i)];
+}
+function treeBox() { const e = $('#treepan'), w = (e && e.clientWidth) || TREE.w, h = (e && e.clientHeight) || TREE.h; return { w, h, k: Math.min(w / TREE.w, h / TREE.h) }; }
+function treeLook(x, y, z, sy) { const b = treeBox(), s = z * b.k; return { z: s, x: b.w / 2 - x * s, y: sy * b.h / TREE.h - y * s }; }
+const treeFit = () => { const b = treeBox(), z = TREE.fit.z * b.k; return { z, x: b.w * TREE.fit.x / TREE.w, y: b.h * TREE.fit.y / TREE.h }; };
+function treeShow(v, glide) {
+  const w = $('#treeworld'), m = $('#treemain'); if (!w) return; const b = treeBox();
+  w.style.transition = glide ? '' : 'none'; w.style.transform = `translate(${n1(v.x)}px, ${n1(v.y)}px) scale(${Math.round(v.z * 1000) / 1000})`;
+  w.style.setProperty('--inv', Math.round(1000 * b.k / Math.max(v.z, TREE.min * b.k)) / 1000); m.classList.toggle('near', v.z >= TREE.near * b.k); TREELAST = v;
+}
 function treeView() {
   VIEW = 'skills';
   SCREEN = 'skills';
-  const cls = R.classes[S.cls];
-  const status = id => S.perks.includes(id) ? 'own' : canLearn(S, id).ok ? 'can' : 'lock';
-  const node = (id, size, tint) => { const st = status(id), sel = SEL === 'perk:' + id;
-    const ring = st === 'own' ? `background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,${tint} 70%);border:2px solid #C99A4A;box-shadow:0 0 0 3px #141A22,0 0 14px ${tint}80` : st === 'can' ? `background:#18212A;border:2px solid ${tint};box-shadow:0 0 0 3px #141A22,0 0 16px 2px ${tint}90` : 'background:#141A22;border:1.5px dashed #3A4856';
-    return `<button class="node" data-sel="perk:${id}" aria-expanded="${sel}" aria-label="${esc(pname(id))}, ${st === 'own' ? ui('learned') : st === 'can' ? ui('canLearn') : ui('lockedW')}"><span class="orb" style="width:${size}px;height:${size}px;${ring}${sel ? ';outline:2px solid #F3EBDA;outline-offset:3px' : ''}">${ico(st === 'lock' ? 'lock' : perkIcon(id), size === 40 ? 18 : 17, st === 'own' ? '#141A22' : st === 'can' ? '#F3EBDA' : '#5B6E7C', 1.7)}</span><span style="font-family:var(--sc);font-weight:700;font-size:${size === 40 ? 11.5 : 11}px;line-height:1.1;color:${st === 'lock' ? '#8FA3B0' : '#E7ECEF'};text-align:center">${esc(pname(id))}</span></button>`; };
-  const col = b => `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center"><div style="display:flex;flex-direction:column;align-items:center;gap:1px;margin-bottom:8px"><span class="lab" style="font-size:9px;color:#7D8C97">${ui('branch')}</span><span style="font-family:var(--fell);font-size:17px;color:#F3EBDA">${esc(L().branches[b])}</span></div>${R.branches[b].map((id, i) => (i ? `<span style="width:0;height:9px;${S.perks.includes(R.branches[b][i - 1]) ? 'border-left:3px solid #E0A040' : 'border-left:2px dashed #3A4856'}"></span>` : '') + node(id, 40, '#E0A040')).join('')}</div>`;
-  const levels = `<div id="tlevels" style="position:relative;flex-shrink:0;width:30px">${[1, 2, 3, 4].map(t => `<span class="lab" data-tier="${t}" style="position:absolute;left:0;top:${30 + (t - 1) * 67}px;font-size:10px;letter-spacing:0;color:#7D8C97">${ui('lv')} ${R.tiers[t].level}</span>`).join('')}</div>`;
-  const rb = R.races[S.race].branch; const owned = rb.filter(id => S.perks.includes(id)).length;
-  const race = rb.map((id, i) => (i ? `<span style="flex-grow:1;height:0;margin-top:18px;${S.perks.includes(rb[i - 1]) && S.perks.includes(id) ? 'border-top:3px solid #5E9A9B' : 'border-top:2px dashed #3A4856'}"></span>` : '') + `<div style="width:78px;display:flex;justify-content:center">${node(id, 38, '#5E9A9B')}</div>`).join('');
-  let tip = '';
-  if (SEL && SEL.startsWith('perk:')) { const id = SEL.slice(5), st = status(id), c = canLearn(S, id), src = perkSource(S, id);
-    const pill = { own: [ui('learned'), '#2E6566'], can: [ui('canLearn'), '#8A5A1A'], lock: [ui('lockedW'), '#5A4F45'] }[st];
-    const cost = src ? perkCost(src) : 1; const [where] = perkWhere(id);
-    tip = tipCard(`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${tipLab(esc(where + (src && src.kind === 'class' ? ` · ${ui('lv')} ${R.tiers[src.tier].level}` : '')))}<span style="font-family:var(--sc);font-weight:800;font-size:11px;letter-spacing:0.08em;color:#FFFFFF;background:${pill[1]};padding:2px 8px;border-radius:4px">${pill[0]}</span></div>${tipName(esc(pname(id)))}${tipText(esc(pdesc(id)))}${tipText(`<i>${esc(ui('type_' + ((R.perks[id] || {}).type || 'passive')))}</i>`)}${st === 'can' ? `<div style="margin-top:4px"><button class="btn-dark" id="learn">${ui(cost === 1 ? 'learnCost' : 'learnCosts', { n: cost })}</button></div>` : st === 'lock' ? `<span style="font-family:var(--sc);font-weight:800;font-size:12px;color:#8E3524">${esc(c.why)}</span>` : ''}`, pname(id)); }
-  const originId = R.backgrounds[S.bg].perk, oSel = SEL === 'origin:' + originId;
-  const origin = `<div style="position:relative"><button class="originrow" data-sel="origin:${originId}" aria-expanded="${oSel}"><span class="orb" style="width:34px;height:34px;background:radial-gradient(circle at 50% 35%,#F7E3B5 0%,#8C7BB8 70%);border:2px solid #C99A4A">${ico('map', 16, '#141A22', 1.7)}</span><span style="display:flex;flex-direction:column;align-items:flex-start"><span class="lab" style="font-size:9.5px;color:#B9A6D6">${ui('origin')} · ${esc(L().backgrounds[S.bg].name)}</span><span style="font-family:var(--fell);font-size:16px;color:#F3EBDA">${esc(pname(originId))}</span></span><span style="margin-left:auto">${ico('info', 18, '#7D8C97')}</span></button>${oSel ? tipCard(`${tipLab(ui('originSkillOf', { b: L().backgrounds[S.bg].name }), '#5A4A8A')}${tipName(esc(pname(originId)))}${tipText(esc(pdesc(originId)))}`, pname(originId)) : ''}</div>`;
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">
-    <div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="color:#C9A56A">${ui('classTree')}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${esc(L().classes[S.cls].name)}</h1></div><span class="ptspill"><span style="width:8px;height:8px;transform:rotate(45deg);background:#E0A040;box-shadow:0 0 8px #E0A040"></span>${S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: S.talentPts })}</span></div>
-    <div style="position:relative;display:flex;flex-direction:column;gap:12px">
-      <div style="display:flex;gap:2px;padding:12px 6px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440">${levels}${cls.branches.map(col).join('')}</div>
-      <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between"><span class="lab" style="color:#A9D6D2">${ui('racialBranch')} · ${esc(L().races[S.race].name.replace(' (Northfolk)', ''))}</span><span class="lab" style="font-size:10px;color:#7D8C97">${ui('ofN', { a: owned, b: rb.length })}</span></div>
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:10px 8px;border-radius:14px;background:rgba(14,19,26,0.55);border:1px solid #2A3440">${race}</div></div>${tip}</div>
-    ${origin}</main>${nav()}`);
-  // Put each level label level with the skills of that level.
-  const lv = $('#tlevels'); if (lv) { const box = lv.getBoundingClientRect(); R.branches[cls.branches[0]].forEach((id, i) => { const orb = document.querySelector(`[data-sel="perk:${id}"] .orb`), lab = lv.querySelector(`[data-tier="${i + 1}"]`); if (orb && lab && orb.offsetHeight) { const o = orb.getBoundingClientRect(); lab.style.top = (o.top - box.top + o.height / 2 - lab.offsetHeight / 2) + 'px'; } }); }
-  const l = $('#learn'); if (l) l.onclick = () => { learn(S, SEL.slice(5)); treeView(); };
-  bindSel(treeView); bindChrome();
+  const who = S.slot + S.cls + S.name; if (TREEFOR !== who) { TREEFOR = who; TREEV = TREELAST = null; }
+  const paths = R.classes[S.cls].branches, folk = R.races[S.race].branch, originId = R.backgrounds[S.bg].perk;
+  const sel = SEL && /^(perk|origin):/.test(SEL) ? SEL.split(':')[1] : null, selFork = sel && perkSource(S, sel) ? [sel, perkSource(S, sel).other] : [sel];
+  const lines = { own: '', can: '', dim: '', off: '', folk: '', folkDim: '', gem: '', gemDim: '' };
+  const seg = (A, B) => `M${n1(A[0])} ${n1(A[1])}L${n1(B[0])} ${n1(B[1])}`, dia = (x, y, r) => `M${n1(x)} ${n1(y - r)}L${n1(x + r)} ${n1(y)}L${n1(x)} ${n1(y + r)}L${n1(x - r)} ${n1(y)}Z`;
+  const node = (id, at, w, state, tint, o = {}) => { const shift = o.shift || [0, 0], my = n1(at[1] + (shift[1] ? -1 : 1) * (w / 2 + (o.mastery ? 15 : 7)));
+    const word = { own: ui('learned'), can: ui('canLearn'), lock: ui('lockedW'), closed: ui('closedW') }[state];
+    return `<button class="tn ${state} ${o.mastery ? 'mastery' : ''} ${selFork.includes(id) ? 'sel' : ''}" data-sel="${o.icon ? 'origin' : 'perk'}:${id}" aria-label="${esc(pname(id))}, ${esc(word)}" style="left:${n1(at[0])}px;top:${n1(at[1])}px;width:${w}px;height:${w}px;margin:${-w / 2}px 0 0 ${-w / 2}px;--t:${tint}"><span class="tnb"></span>${ico(o.icon || perkIcon(id), o.mastery ? 27 : w > 45 ? 24 : 20, { own: '#141A22', can: '#F3EBDA', lock: '#8FA3B0', closed: '#4A5966' }[state], 1.7)}</button>
+      <span class="tnl ${state}" style="left:${n1(at[0] + shift[0])}px;top:${my}px;transform:translateY(${shift[1] ? '-100%' : '0'})">${esc(pname(id))}</span>`; };
+  const nodes = paths.map((b, p) => R.branches[b].map((fork, s) => {
+    const pick = pickAt(S, b, s + 1), J = treeJoint(p, s), K = s < 3 ? treeJoint(p, s + 1) : null;
+    if (s) lines[pickAt(S, b, s) ? 'gem' : 'gemDim'] += dia(J[0], J[1], 8);
+    return fork.map((id, o) => { const N = treeAt(p, s, o), st = talentState(id), kind = st === 'own' ? 'own' : st === 'closed' ? 'off' : st === 'can' ? 'can' : 'dim';
+      lines[kind] += seg(J, N); if (K) lines[kind === 'can' ? 'dim' : kind] += seg(N, K);
+      // The name goes where no line runs: outwards on the upper path, above the outer talent of the lower ones.
+      const shift = p === 0 ? [o ? 14 : -14, 0] : Math.abs(N[0]) > Math.abs(N[1]) ? [0, 1] : [s ? 0 : Math.sign(N[0]) * 8, 0];
+      return node(id, N, s === 3 ? 50 : 52, st, '#E0A040', { mastery: s === 3, shift }); }).join('');
+  }).join('')).join('')
+    + folk.map((id, i) => { const y = TREE.folkY(i); lines[S.perks.includes(id) ? 'folk' : 'folkDim'] += `M0 ${i ? y - 55 : 48}V${y - 21}`; return node(id, [0, y], 42, talentState(id), '#5E9A9B'); }).join('')
+    + node(originId, [0, TREE.folkY(folk.length)], 42, 'own', '#8C7BB8', { icon: 'map' });
+  const line = (d, attrs) => d ? `<path d="${d}" fill="none" ${attrs}></path>` : '';
+  const rings = TREE.rad.map((q, i) => { const x = 26 + Math.sqrt(q * q / 2 - 676); return `<span class="tring" style="left:${n1(x)}px;top:${n1(52 - x)}px">${ui('lv')} ${R.tiers[i + 1].level}</span>`; }).join('');
+  const titles = paths.map((b, p) => `<button class="tpath ${p ? 'low' : ''}" data-path="${p}" style="left:${[0, 255, -255][p]}px"><span>${esc(L().branches[b])}</span><small>${esc(L().masteries[b])}</small></button>`).join('');
+  const zbtn = (id, label, icon) => `<button class="tzoom" id="${id}" aria-label="${esc(label)}">${ico(icon, 20, '#F2C46E')}</button>`;
+  const legend = [['deck', 'deck'], ['swords', 'attack'], ['shield', 'body'], ['compass', 'story']].map(([i, k]) => `<span>${ico(i, 14, '#C9A56A')}${esc(ui('kind_' + k))}</span>`).join('');
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main treemain" id="treemain">
+    <div class="treepan" id="treepan"><div class="treeworld" id="treeworld">
+      <span class="tstars" aria-hidden="true" style="box-shadow:${treeStars(S.cls)}"></span>
+      <svg aria-hidden="true" width="1200" height="1200" viewBox="-600 -600 1200 1200" class="tlines">
+        <g fill="none" stroke="#C99A4A" stroke-opacity="0.2"><circle r="112" stroke-width="1.4"></circle><circle r="214" stroke-width="1.4"></circle><circle r="316" stroke-width="1.4"></circle><circle r="424" stroke-width="1.6"></circle><circle r="432" stroke-width="1" stroke-dasharray="2 9"></circle></g>
+        ${line(lines.off, 'stroke="#2C3844" stroke-width="2"')}${line(lines.dim, 'stroke="#465666" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"')}${line(lines.can, 'stroke="#C99A4A" stroke-width="3" stroke-linecap="round"')}${line(lines.own, 'stroke="#E0A040" stroke-opacity="0.28" stroke-width="13" stroke-linecap="round"')}${line(lines.own, 'stroke="#F2C46E" stroke-width="4.5" stroke-linecap="round"')}${line(lines.folkDim, 'stroke="#465666" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"')}${line(lines.folk, 'stroke="#5E9A9B" stroke-width="4.5" stroke-linecap="round"')}
+        ${lines.gemDim ? `<path d="${lines.gemDim}" fill="#141A22" stroke="#465666" stroke-width="2"></path>` : ''}${lines.gem ? `<path d="${lines.gem}" fill="#F2C46E" stroke="#7A4A10" stroke-width="1.5"></path>` : ''}</svg>
+      ${rings}<div class="tcore"><span></span>${ico(CLASS_ICON[S.cls], 46, '#141A22', 1.6)}</div>${nodes}${titles}</div></div>
+    <div class="tscrim" aria-hidden="true"></div>
+    <div class="thead"><span>${ui('classTreeW')}</span><h1 class="h1">${esc(L().classes[S.cls].name)}</h1></div>
+    <span class="ptspill treepts"><span></span>${S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: S.talentPts })}</span>
+    ${sel ? treeSheet(sel) : `<div class="tzooms">${zbtn('tzin', ui('zoomIn'), 'plus')}${zbtn('tzout', ui('zoomOut'), 'minus')}${zbtn('tzfit', ui('wholeTree'), 'fit')}</div>${S.treeNews ? `<section class="tsheet" id="treenews"><p>${esc(ui('treeNews', { n: S.talentPts }))}</p><button class="btn-dark" id="treeok">${ui('treeNewsOk')}</button></section>` : ''}<div class="tlegend">${legend}</div>`}</main>${nav()}`);
+  bindTree(sel); bindChrome();
+}
+// The stars behind the tree: always the same ones for a class.
+const TSTARS = {};
+function treeStars(cls) {
+  if (TSTARS[cls]) return TSTARS[cls]; let q = [...cls].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 2147483647; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647;
+  return TSTARS[cls] = Array.from({ length: 150 }, () => `${Math.round(rnd() * 1040 - 520)}px ${Math.round(rnd() * 1080 - 560)}px 0 ${rnd() > 0.67 ? 0.6 : 0}px rgba(231,236,239,${[0.18, 0.3, 0.5][Math.floor(rnd() * 3)]})`).join(',');
+}
+// The parchment at the bottom: the two talents of a fork side by side, or one of your folk or origin.
+function treeSheet(id) {
+  const src = perkSource(S, id), race = src && src.kind === 'race', cost = src ? perkCost(src) : 0, ptsW = cost === 1 ? ui('pointOne') : ui('pointsN', { n: cost });
+  const kindW = { deck: 'deck', swords: 'attack', shield: 'body', compass: 'story', star: 'body' };
+  const card = x => { const st = talentState(x), c = canLearn(S, x), icon = src ? perkIcon(x) : 'map';
+    return `<div class="tcard ${st}" data-card="${x}"><span class="tkind">${ico(icon, 14, '#7A4A10', 1.8)}${esc(src ? ui('kind_' + (kindW[icon] || 'body')) : ui('origin'))}</span><span class="tname">${esc(pname(x))}</span><span class="ttext">${esc(pdesc(x))}</span><span style="flex-grow:1"></span>${st === 'can' ? `<button class="tlearn" ${x === id ? 'id="learn"' : ''} data-learn="${x}">${ui(cost === 1 ? 'learnCost' : 'learnCosts', { n: cost })}</button>` : `<span class="tstat">${st === 'own' ? ui('learned') : esc(c.why)}</span>`}</div>`; };
+  const fork = src && src.kind === 'class' ? R.branches[src.branch][src.tier - 1] : [id], pick = fork.length > 1 && fork.some(x => S.perks.includes(x));
+  const where = !src ? `${ui('origin')} · ${L().backgrounds[S.bg].name}` : race ? `${ui('race2')} · ${ptsW}` : `${L().branches[src.branch]} · ${src.tier === 4 ? ui('masteryW') : ui('stepN', { n: src.tier })} · ${ui('lv')} ${R.tiers[src.tier].level} · ${ptsW}`;
+  const head = !src ? ui('originSkill') : race ? L().races[S.race].name.replace(' (Northfolk)', '') : src.tier === 4 ? ui('becomeA', { m: anA(L().masteries[src.branch]) }) : ui('chooseOne');
+  const note = !src ? ui('originNote') : race ? ui('folkNote') : pick ? ui('madeChoice') : src.tier === 4 ? ui('oneMastery') : ui('otherCloses');
+  return `<section class="tsheet" id="pop" aria-label="${esc(pname(id))}">${corners()}<div class="tshead"><div><span>${esc(where)}</span><b>${esc(head)}</b></div><button id="popclose" aria-label="${ui('close')}">${ico('close', 20, '#5A4632', 1.9)}</button></div>
+    <div class="tcards">${fork.map(card).join('')}${fork.length > 1 ? `<span class="tor" aria-hidden="true">${ui('orW')}</span>` : ''}</div><p>${esc(note)}</p></section>`;
+}
+function bindTree(sel) {
+  const pan = $('#treepan'), zmin = () => TREE.min * treeBox().k, zmax = () => TREE.max * treeBox().k;
+  // Glide from where you looked to where you look now: the page was drawn again, so start from the old spot.
+  const from = TREELAST, to = sel ? treeLook(...treeSpot(sel), 1.05, 178) : TREEV || treeFit();
+  if (from && (from.x !== to.x || from.y !== to.y || from.z !== to.z)) { treeShow(from); void pan.offsetWidth; treeShow(to, true); } else treeShow(to);
+  let v = to, moved = 0, pts = new Map(), last = null;
+  const set = (nv, glide) => { v = nv; TREEV = nv; treeShow(nv, glide); };
+  const zoom = (f, cx, cy, glide) => { const z = Math.max(zmin(), Math.min(zmax(), v.z * f)), q = z / v.z; set({ z, x: cx - (cx - v.x) * q, y: cy - (cy - v.y) * q }, glide); };
+  const choose_ = key => { SEL = key; if (!key) TREEV = null; treeView(); };
+  document.querySelectorAll('.tn').forEach(b => b.onclick = () => choose_(b.dataset.sel));
+  document.querySelectorAll('[data-path]').forEach(b => b.onclick = () => { const a = TREE.ang[+b.dataset.path]; if (SEL) { SEL = null; TREEV = treeLook(Math.cos(a) * 240, Math.sin(a) * 240, 0.95, 320); return treeView(); } set(treeLook(Math.cos(a) * 240, Math.sin(a) * 240, 0.95, 320), true); });
+  document.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { S.treeNews = false; learn(S, b.dataset.learn); treeView(); });
+  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; }, mid = f => () => { const b = treeBox(); zoom(f, b.w / 2, b.h / 2, true); };
+  on('#popclose', () => choose_(null)); on('#tzin', mid(1.35)); on('#tzout', mid(1 / 1.35)); on('#tzfit', () => { set(treeFit(), true); TREEV = null; });
+  on('#treeok', () => { S.treeNews = false; save(); treeView(); });
+  const where = () => { const a = [...pts.values()], r = pan.getBoundingClientRect(), x = a.reduce((n, p) => n + p.x, 0) / a.length - r.left, y = a.reduce((n, p) => n + p.y, 0) / a.length - r.top; return { x, y, d: a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; };
+  pan.onpointerdown = e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; last = where(); };
+  pan.onpointermove = e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const now = where();
+    moved += Math.hypot(now.x - last.x, now.y - last.y) + Math.abs(now.d - last.d); if (moved < 6) { last = now; return; }
+    if (!pan.hasPointerCapture(e.pointerId)) try { pan.setPointerCapture(e.pointerId); } catch (err) { /* the pointer is gone */ }
+    if (now.d && last.d) zoom(now.d / last.d, now.x, now.y);
+    const b = treeBox(), lim = (n, a, c) => Math.max(a, Math.min(c, n)), far = 440 * v.z;      // the tree never leaves the screen
+    set({ z: v.z, x: lim(v.x + now.x - last.x, -far + b.w * 0.2, far + b.w * 0.8), y: lim(v.y + now.y - last.y, -far + b.h * 0.2, far + b.h * 0.8) }); last = now;
+  };
+  const up = e => { pts.delete(e.pointerId); if (pts.size) last = where(); };
+  pan.onpointerup = up; pan.onpointercancel = up;
+  if (pan.__click) { pan.removeEventListener('click', pan.__click, true); pan.removeEventListener('wheel', pan.__wheel); }   // the page is reused
+  pan.__click = e => { if (moved >= 6) { moved = 0; e.stopPropagation(); e.preventDefault(); } };
+  pan.addEventListener('click', pan.__click, true);
+  pan.__wheel = e => { e.preventDefault(); const r = pan.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * 0.002), e.clientX - r.left, e.clientY - r.top); };
+  pan.addEventListener('wheel', pan.__wheel, { passive: false });
 }
 
 // ---------- the open world: map and travel ----------
@@ -1665,7 +1870,8 @@ function findRoute(from, to) {
   }
   if (dist[to] == null) return null;
   const legs = []; for (let p = to; p !== from; p = prev[p].from) legs.unshift(prev[p].r);
-  return { days: dist[to], legs, danger: Math.max(...legs.map(l => l.danger)) };
+  // Pathfinder: a day less, never less than one. Secret Roads: one step safer.
+  return { days: Math.max(1, dist[to] - (S.perks ? passive(S, 'fastRoad') || 0 : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
 }
 const DANGER = ['low', 'moderate', 'high'];
 function travel(to) {
@@ -1678,7 +1884,7 @@ function travel(to) {
   S.stats = S.stats || {}; S.stats.journeys = (S.stats.journeys || 0) + 1; S.stats.roadDays = (S.stats.roadDays || 0) + route.days;
   ensureCaravan(S);
   const less = Object.keys(CV().eventLess).reduce((n, r) => n + (crewWith(S, r) ? CV().eventLess[r] : 0), 0);
-  const chance = [0.35, 0.6, 0.85][route.danger] + (night && !crewWith(S, 'scout') ? 0.25 : 0) - less;
+  const chance = [0.35, 0.6, 0.85][route.danger] + (night && !crewWith(S, 'scout') && !passive(S, 'nightRoad') ? 0.25 : 0) - less - (passive(S, 'roadSafe') || 0);
   const decks = [...(night ? ['night'] : []), ...route.legs.map(l => l.deck).filter(Boolean), 'road'];
   let ev = null;
   if (Math.random() < chance) for (const d of decks) { ev = drawEvent(d, W().places[to].hub); if (ev) break; }
@@ -1913,7 +2119,8 @@ const modsOf = place => (T().mods || []).filter(x => x.place === place && (!x.wh
 const modFactor = (place, g) => modsOf(place).filter(x => x.good === g).reduce((f, x) => f * x.factor, 1);
 function repOf(place) { const f = T().markets[place].faction; return f ? (S.rep[f] || 0) : 0; }
 function repAdj(place, side) { const r = Math.max(-2, Math.min(4, repOf(place))); const t = (S.crew || []).some(m => m.role === 'trader') || (place === 'ysmund' && S.flags.rurik_harbourmaster) ? CV().traderBonus : 0;
-  return side === 'buy' ? (1 - 0.04 * r) * (1 - t) : (1 + 0.03 * r) * (1 + t); }
+  const t2 = t + (passive(S, 'haggle') || 0) + (side === 'sell' ? passive(S, 'tradeSell') || 0 : 0);
+  return side === 'buy' ? (1 - 0.04 * r) * (1 - t2) : (1 + 0.03 * r) * (1 + t2); }
 // One crate, after n crates already in the same deal.
 function unitPrice(place, g, side, n) {
   const x = midPrice(place, g, side === 'buy' ? (n || 0) : -(n || 0)) * repAdj(place, side);
@@ -1959,7 +2166,7 @@ let REPNOTE = [];
 function befriend(f) {
   if (!f || (S.rep[f] || 0) >= 2) return;
   S.rep[f] = (S.rep[f] || 0) + 1; REPNOTE.push([f, 1]);
-  const r = T().rivals[f];
+  const r = passive(S, 'noRival') ? null : T().rivals[f];
   if (r && (S.rep[r] || 0) > T().rivalFloor) { S.rep[r] = (S.rep[r] || 0) - 1; REPNOTE.push([r, -1]); }
 }
 const repNoteText = () => REPNOTE.map(([f, d]) => `${d > 0 ? '+' : '−'}1 ${L().ui.factions[f].replace(/^The /, '')}`).join(', ');
@@ -2019,9 +2226,10 @@ H.trade = { market, unitPrice, dealTotal, buy: buyGoods, sell: sellGoods, cartUs
 // ---------- market screen ----------
 let mktTab = 'buy', BASKET = {}, DEAL = '', SUPSIDE = 'buy';
 // What a loose material fetches at a market (crafting.js: matSale).
-const matSalePrice = m => { const MS = CR().matSale; let v = MS.rare[m] || 0; if (!v) for (const p in CR().supplies) v = Math.max(v, CR().supplies[p][m] || 0); return Math.max(1, Math.floor((v || MS.other) * MS.share)); };
+const matSalePrice = m => { const MS = CR().matSale; let v = MS.rare[m] || 0; if (!v) for (const p in CR().supplies) v = Math.max(v, CR().supplies[p][m] || 0); return Math.max(1, Math.floor((v || MS.other) * MS.share * (1 + (passive(S, 'matSale') || 0)))); };
 function goodPic(g, size) { const src = (window.IMAGES || {})[T().goods[g].img]; return src ? `<img src="${esc(src)}" alt="" style="width:86%;height:86%;object-fit:contain">` : ico(T().goods[g].icon, size || 22, '#EDE3CC'); }
 function marketView() {
+  if (passive(S, 'contacts')) Object.keys(T().markets).filter(p => S.known[p]).forEach(remember);   // word from every town
   const place = S.place, M = T().markets[place];
   if (!M) { VIEW = 'story'; return render(); }
   SCREEN = 'market:' + mktTab; VIEW = 'market';
@@ -2173,6 +2381,7 @@ H.gather = (S_, place, ok) => {
   const n = ok ? 3 : 1; for (let i = 0; i < n; i++) picks.push(pickOne(G.common));
   if (ok && (S_.items.hunters_snare || 0) > 0) picks.push(pickOne(G.common));
   if (ok && (S_.crew || []).some(m => m.role === 'gatherer')) picks.push(pickOne(G.common));
+  if (ok && S_.perks && passive(S_, 'forage')) picks.push(pickOne(G.common));
   if (ok && Math.random() < 0.3) picks.push(pickOne(G.rare));
   const got = addMats(S_, picks);
   if (got.length) S_.flags.craft_gathered = true;
@@ -2182,7 +2391,7 @@ H.gather = (S_, place, ok) => {
 // On every road you find something: 1 or 2 things a leg, more with Survival 3 or a gatherer along.
 function roadFinds(legs) {
   const picks = [], extra = skill(S, 'survival') >= 3 ? 1 : 0;
-  legs.forEach(l => { const list = CR().roads[l.deck || (l.a === 'ruin' || l.b === 'ruin' ? 'ruin' : 'coast')]; const n = 1 + Math.floor(Math.random() * 2) + extra + (crewWith(S, 'gatherer') ? 1 : 0); for (let i = 0; i < n; i++) picks.push(pickOne(list)); });
+  legs.forEach(l => { const list = CR().roads[l.deck || (l.a === 'ruin' || l.b === 'ruin' ? 'ruin' : 'coast')]; const n = 1 + Math.floor(Math.random() * 2) + extra + (crewWith(S, 'gatherer') ? 1 : 0) + (passive(S, 'forage') || 0); for (let i = 0; i < n; i++) picks.push(pickOne(list)); });
   return listMats(addMats(S, picks));
 }
 // You fell (health 0). Wherever you wake up: patched up to full health, rid of what the fight did to you, with a
@@ -2199,7 +2408,7 @@ H.addTimed = (S_, c, days) => { if (immuneTo(S_, c)) return; ensureCraft(S_); S_
 // Eat, drink or use an item from the Pack outside a fight.
 function useItem(k) {
   const it = R.items[k] || {}; H.take(S, k);
-  if (it.heal) S.hp = Math.min(maxhp(S), S.hp + it.heal + (!it.food && passive(S, 'potentBrews') ? 3 : 0));
+  if (it.heal) drinkUp(k);
   if (it.cures) delete S.conditions[it.cures];
   if (it.cond) { if (it.days) H.addTimed(S, it.cond, it.days); else H.addCondition(S, it.cond); }
   if (it.cures && it.cond === 'warm') delete S.conditions.frostbitten;
@@ -2222,10 +2431,12 @@ function itemValue(k) {
 }
 function makePrice(place, k, extra = 0) { const SL = CR().sell, v = itemValue(k); if (!v) return 0;
   const liked = (SL.likes[place] || []).includes(k), p = (soldHere(place).p[k] || 0) + extra;
-  return Math.max(1, Math.round(v * SL.share * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
+  return Math.max(1, Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
 H.iname = k => iname(k);
 H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 H.skill = (S_, k) => skill(S_, k);
+H.canRethink = S_ => S_.perks.some(id => classTalents(S_.cls).includes(id)); H.rethinkPrice = S_ => R.respecPrice * S_.level; H.rethink = S_ => forgetTalents(S_);
+H.learnTalent = (S_, id) => learn(S_, id); H.canLearnTalent = (S_, id) => canLearn(S_, id); H.baseDeck = S_ => baseDeck(S_); H.attackDmg = (id, t) => attackDmg(Object.assign({ id }, R.actions[id]), t);
 H.sellable = S_ => Object.keys(S_.items || {}).filter(k => S_.items[k] > 0 && itemValue(k)).sort((a, b) => makePrice(S_.place, b) - makePrice(S_.place, a));
 H.makePrice = (S_, k) => makePrice(S_.place, k);
 H.likedHere = (S_, k) => (CR().sell.likes[S_.place] || []).includes(k);
@@ -2324,9 +2535,9 @@ function makeRecipe(r) {
     if (ok) {
       S.craftBonus = 0;
       S.craftXp = S.craftXp || {}; S.craftXp[R_.craft] = craftXp(R_.craft) + (S.made[r] ? 1 : CR().levels.xpFirst);
-      const fine = res && (res.card === 'x2' || res.total - R_.dc >= 3) && R_.makes;
+      const fine = res && (res.card === 'x2' || res.total - R_.dc >= 3 - (passive(S, 'refine') || 0)) && R_.makes;
       const skilled = R_.makes && lvBefore >= CR().levels.extraFrom && Math.random() < CR().levels.extraChance;
-      const n = R_.n + (fine ? 1 : 0) + (skilled ? 1 : 0);
+      const n = R_.n + (fine ? 1 : 0) + (skilled ? 1 : 0) + (r === 'healing_draught' ? passive(S, 'brewMore') || 0 : 0);
       if (R_.makes) H.give(S, R_.makes, n);
       if (R_.crate) { const c = ensureTrade(S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
         c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
@@ -2403,14 +2614,14 @@ function ensureCaravan(S_) {
   return S_;
 }
 // Space you can use right now: a damaged cart carries half.
-function capNow(S_ = S) { const c = ensureCaravan(S_).cart; return c.cond === 'damaged' ? Math.floor(c.cap / 2) : c.cap; }
+function capNow(S_ = S) { const c = ensureCaravan(S_).cart; return (c.cond === 'damaged' ? Math.floor(c.cap / 2) : c.cap) + (passive(S_, 'cartRoom') || 0); }
 const seats = (S_ = S) => (CV().carts[ensureCaravan(S_).cart.kind] || CV().carts.handcart).seats;
 const crewWith = (S_, role) => (ensureCaravan(S_).crew || []).find(m => m.role === role && !m.away) || null;
 const crewSkill = (m, k) => m.skills && m.skills[k] != null ? m.skills[k] : m.lv + 1;
 const moodKey = n => n >= 7 ? 'content' : n > CV().mood.leaves + 1 ? 'restless' : 'unhappy';
 const roleName = r => ui('role_' + r);
 const wages = () => S.crew.reduce((n, m) => n + m.wage, 0);
-function moodAll(d, all) { S.crew.filter(m => all || !m.away).forEach(m => { m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + d)); }); }
+function moodAll(d, all) { if (d < -1 && passive(S, 'cheapCrew')) d += 1; S.crew.filter(m => all || !m.away).forEach(m => { m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + d)); }); }
 function joinCrew(m) {
   ensureCaravan(S); if (S.crew.length >= seats() || S.crew.some(x => x.id === m.id)) return false;
   if (!S.crew.length) S.wagesPaid = today(S);            // wages start counting today
@@ -2489,7 +2700,7 @@ function settleWages(where) {
   if (S.wagesPaid == null) S.wagesPaid = today(S);
   const days = today(S) - S.wagesPaid; if (days <= 0) return '';
   S.wagesPaid = today(S);
-  const here = present(), due = here.reduce((n, m) => n + m.wage, 0) * days, out = [];
+  const here = present(), due = Math.ceil(here.reduce((n, m) => n + m.wage, 0) * days * (1 - (passive(S, 'cheapCrew') || 0))), out = [];
   if (!due) return '';
   if (S.gold >= due) { S.gold -= due; here.forEach(m => { m.prog.earned = (m.prog.earned || 0) + m.wage * days; }); moodAll(CV().mood.paid); out.push(ui('paidCrew', { n: due, d: days })); }
   else { const paid = S.gold; S.gold = 0; here.forEach(m => { m.prog.earned = (m.prog.earned || 0) + Math.floor(paid * m.wage / (due / days) / days); }); moodAll(CV().mood.unpaid); out.push(ui('unpaidCrew', { n: paid, d: due })); }
@@ -2597,7 +2808,7 @@ function partyScore(id, party) {
 // The search adds 0 to 3 (luck) to the score. The chance in percent that it reaches the difficulty.
 const partyChance = (id, party) => { const need = EX().sites[id].dc - partyScore(id, party); return Math.round(100 * Math.max(0, Math.min(4, 4 - need)) / 4); };
 // They are paid up front for the days they are away.
-const partyCost = (id, ids) => present().filter(m => ids.includes(m.id)).reduce((n, m) => n + m.wage, 0) * EX().sites[id].days;
+const partyCost = (id, ids) => Math.ceil(present().filter(m => ids.includes(m.id)).reduce((n, m) => n + m.wage, 0) * EX().sites[id].days * (1 - (passive(S, 'cheapCrew') || 0)));
 function sendParty(id, ids) {
   const site = EX().sites[id]; if (!site || pickedClean(id) || partyAt(id).length) return false;
   const party = present().filter(m => ids.includes(m.id)); if (!party.length) return false;
@@ -2661,11 +2872,11 @@ function deckView() {
   VIEW = 'deck';
   const counts = {}; S.pile.forEach(c => counts[c] = (counts[c] || 0) + 1);
   const total = baseDeck(S).length + (S.extra || []).length; const discarded = Math.max(0, total - S.pile.length);
-  const order = ['0', '+1', '+2', '-1', '-2', 'x2', 'miss', 'blessing', 'curse'];
-  const cardPerks = [...R.classes[S.cls].branches.flatMap(b => R.branches[b]), ...R.races[S.race].branch].filter(id => (R.perks[id] || {}).type === 'card');
+  const order = [...R.classCards, '0', '+1', '+2', '-1', '-2', 'x2', 'miss', 'blessing', 'curse'];
+  const cardPerks = [...classTalents(S.cls), ...R.races[S.race].branch].filter(id => (R.perks[id] || {}).type === 'card');
   const back = `<span class="card" style="width:38px;height:54px;border-radius:6px;background:repeating-linear-gradient(45deg,#1B2530 0 6px,#22303C 6px 12px)">${cardEmblem(22)}</span>`;
   const cards = order.filter(c => counts[c]).map(c => `<button class="dcard" data-sel="card:${c}" aria-expanded="${SEL === 'card:' + c}" aria-label="${esc(L().cards[c] || c)} ×${counts[c]}" style="${SEL === 'card:' + c ? 'outline:2px solid #F3EBDA;outline-offset:3px;border-radius:8px' : ''}"><span style="position:relative">${cardFaceSmall(c)}<span class="cnt">×${counts[c]}</span></span></button>`).join('');
-  const tip = SEL && SEL.startsWith('card:') ? (c => tipCard(`${tipLab(ui('card'))}${tipName(esc(L().cards[c] || c))}${tipText(ui('cardTip_' + c))}${tipText(ui('inDeck', { n: counts[c] || 0 }))}`, L().cards[c]))(SEL.slice(5)) : '';
+  const tip = SEL && SEL.startsWith('card:') ? (c => tipCard(`${tipLab(ui('card'))}${tipName(esc(L().cards[c] || c))}${tipText(isClassCard(c) ? esc(ui('cardTip_c', { d: (pdesc(classTalents(S.cls).find(p => (((R.perks[p].fx || {}).deck || {}).swap || [])[1] === c)).split(': ')[1] || '') })) : ui('cardTip_' + c))}${tipText(ui('inDeck', { n: counts[c] || 0 }))}`, L().cards[c]))(SEL.slice(5)) : '';
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px">${coach('deck')}
     <div style="display:flex;align-items:flex-end;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="color:#C9A56A">${ui('yourFate')}</span><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('deck')}</h1></div>
       <div style="display:flex;align-items:center;gap:6px"><span style="position:relative;width:44px;height:60px"><span style="position:absolute;left:6px;top:0">${back}</span><span style="position:absolute;left:0;top:4px">${back}</span></span><span style="display:flex;flex-direction:column"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#F3EBDA">${S.pile.length}</span><span class="lab" style="font-size:9px;color:#9FB0BC">${ui('toDraw')}</span></span><span style="width:1px;height:34px;background:#2A3440;margin:0 4px"></span><span style="display:flex;flex-direction:column"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#9FB0BC">${discarded}</span><span class="lab" style="font-size:9px;color:#7D8C97">${ui('discarded')}</span></span></div></div>

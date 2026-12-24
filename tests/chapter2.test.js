@@ -60,7 +60,7 @@ test('the whole way down to the best ending: the light returned', () => {
   assert.equal(g.q('h1').textContent, 'The Heartstone');
   const gold = g.S.gold;
   g.pick('Give the light back to the Silence');
-  assert.equal(g.S.flags.outcome2, 'The Light Returned'); assert.equal(g.S.quests.q_hollow, 'active', 'the last step waits for chapter 3');
+  assert.equal(g.S.flags.outcome2, 'The Light Returned'); assert.equal(g.S.quests.q_hollow, 'done', 'chapter 3 exists, so chapter 2 can be done');
   assert.equal(g.S.gold, gold + 40);
   assert.match(text(g), /Pell walks out of the mine/);
   g.pick('Climb back up into the light'); assert.ok(g.S.flags.ch2_done);
@@ -92,7 +92,7 @@ test('the Guild gets rich, unless the Silence already hates you: then the Hollow
 });
 
 test('taking the light yourself is an ending of its own, but while chapter 3 is unwritten your hero lives on', () => {
-  const g = atSeam(); g.S.quests.q_hollow = 'active'; g.at('c2_heart');
+  const g = atSeam(); delete g.w.CHAPTERS.world.written[3]; g.S.quests.q_hollow = 'active'; g.at('c2_heart');
   g.pick('take its light');
   assert.equal(g.S.flags.outcome2, 'The Cold Heart');
   assert.match(text(g), /thief/);
@@ -105,16 +105,16 @@ test('taking the light yourself is an ending of its own, but while chapter 3 is 
 });
 
 test('once chapter 3 exists, the Cold Heart ends the game again', () => {
-  const g = atSeam(); g.w.CHAPTERS[3] = { id: 3, scenes: {} }; g.S.quests.q_hollow = 'active'; g.at('c2_heart');
+  const g = atSeam(); g.S.quests.q_hollow = 'active'; g.at('c2_heart');   // chapter 3 exists now
   g.pick('take its light');
   assert.ok(g.q('#restart')); assert.equal(g.q('#endback'), null);
 });
 
 test('the last step of chapter 2 stays open until chapter 3 exists; Brann gives a hint about what comes next', () => {
-  const g = atSeam(); g.S.quests.q_hollow = 'active'; g.S.flags.outcome2 = 'The Sealed Deep'; g.at('w_gh_mine');
+  const g = atSeam(); delete g.w.CHAPTERS.world.written[3]; g.S.quests.q_hollow = 'active'; g.S.flags.outcome2 = 'The Sealed Deep'; g.at('w_gh_mine');
   assert.ok(g.has('Ask Brann what comes next'));
   g.all('#app .choice').find(b => /what comes next/.test(b.textContent)).click();
-  assert.match(text(g), /Vael silver/); assert.match(text(g), /still being written/);
+  assert.match(text(g), /Vael silver/);
   g.settle(); g.at('w_gh_mine'); assert.ok(g.has('Ask Brann what comes next'), 'you can ask again');
   assert.equal(g.S.quests.q_hollow, 'active');
   const last = g.w.CHAPTERS.world.quests.q_hollow.steps.slice(-1)[0];
@@ -193,16 +193,12 @@ test('the start of chapter 2 stands first, in its own colour', () => {
   assert.ok(g.all('#app .choice')[0].classList.contains('start'));
 });
 
-test('Brann sends you away until you know the coast, and the step stays open', () => {
-  const g = atSeam(S => { S.visited = { ysmund: 1, greyhold: 1, camp: 1 }; });
-  g.all('#app .choice').find(b => /new seam/.test(b.textContent)).click();
-  assert.match(text(g), /Go and see Saltmere and the Drowned Spire first/);
-  assert.ok(!g.S.flags.ch2_hook);
-  g.settle(); g.at('w_gh_mine');
-  assert.ok(g.has('Ask Brann about the new seam'), 'you can ask him again');
-  assert.equal(g.q('#app .choice.start'), null);
-  g.S.visited.saltmere = 1; g.S.visited.ruin = 1; g.at('w_gh_mine');
-  assert.ok(g.all('#app .choice')[0].classList.contains('start'));
+test('chapter 2 starts as soon as you reach Greyhold: the way to Brann is green until you promise him', () => {
+  const g = atSeam(S => { S.visited = { ysmund: 1, greyhold: 1 }; });
+  assert.ok(g.all('#app .choice')[0].classList.contains('start'), 'first and green in the mine');
+  g.S.place = 'greyhold'; g.at('w_greyhold');
+  const first = g.all('#app .choice')[0]; assert.match(first.textContent, /Brann is asking for you/); assert.ok(first.classList.contains('start'));
+  first.click(); g.settle(); assert.ok(g.S.flags.ch2_hook);
 });
 
 test('an old save that heard about the seam can still start chapter 2', () => {
@@ -210,4 +206,12 @@ test('an old save that heard about the seam can still start chapter 2', () => {
   assert.ok(g.has('Ask Brann about the new seam'));
   g.pick('Ask Brann about the new seam'); g.pick('Promise Brann');
   assert.equal(g.S.quests.q_hollow, 'active');
+});
+
+test('now that chapter 3 exists, Brann sends you to Saltmere and the last step of chapter 2 ticks', () => {
+  const g = atSeam(); g.S.quests.q_hollow = 'active'; g.S.flags.outcome2 = 'The Sealed Deep'; g.at('w_gh_mine');
+  g.all('#app .choice').find(b => /what comes next/.test(b.textContent)).click();
+  assert.match(text(g), /Salt Exchange/); assert.ok(!/still being written/.test(text(g)));
+  const last = g.w.CHAPTERS.world.quests.q_hollow.steps.slice(-1)[0];
+  assert.equal(last[1](g.S), true);
 });

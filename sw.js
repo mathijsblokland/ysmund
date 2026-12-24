@@ -1,5 +1,5 @@
 // The game as an app on your phone: this keeps a copy of the game, so it also opens without a connection.
-// Network first: online you always get the newest version; offline you get the last copy you played.
+// Network first (except pictures): online you always get the newest version; offline you get the last copy you played.
 // Every copy of the game (main and /develop/) keeps its own cache.
 const CACHE = 'ysmund-' + new URL(self.registration.scope).pathname;
 self.addEventListener('install', () => self.skipWaiting());
@@ -10,6 +10,12 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // A copy of the game in a deeper folder (the test version) looks after itself.
   if (url.origin === location.origin && !url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
+  // Pictures: the kept copy at once, and a fresh one fetched in the background for the next time.
+  if (url.origin === location.origin && /\.(webp|png|jpe?g|svg)$/.test(url.pathname)) {
+    const fresh = fetch(req).then(res => { if (res && res.ok) { const copy = res.clone(); return caches.open(CACHE).then(c => c.put(req, copy)).then(() => res); } return res; });
+    e.waitUntil(fresh.catch(() => {}));
+    return e.respondWith(caches.open(CACHE).then(c => c.match(req)).then(hit => hit || fresh));
+  }
   e.respondWith(fetch(req).then(res => {
     if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;

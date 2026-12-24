@@ -1,4 +1,7 @@
-// Automatic playtest: plays the game many times with random choices and reports errors and endings.
+// Automatic playtest: plays the game many times and reports errors and endings.
+// Every other run is a "careful" player: in fights it picks the best odds and heals when low, and in the
+// open world it trades: sell what is on the cart, then fill it with what this place makes, then travel on.
+// The other runs click at random, which finds odd paths but rarely gets far.
 // Run: npm install && npm run playtest  (optional: npm run playtest -- 100)
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
@@ -7,7 +10,7 @@ let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' + fs.readFileSync(path.join(root, src), 'utf8') + '</script>');
 html = html.replace(/<link[^>]+fonts[^>]*>/g, '');
 const RUNS = +process.argv[2] || 40;
-const errors = [], endings = {}, steps = [], world = { runs: 0, places: {}, days: [], profit: [], deals: 0, jobs: 0, crafts: 0, crew: 0, searches: 0 };
+const errors = [], endings = {}, careful = {}, steps = [], world = { runs: 0, places: {}, days: [], profit: [], profitC: [], deals: 0, jobs: 0, crafts: 0, crew: 0, searches: 0 };
 const WORLD_STEPS = 400;
 // Things that must always hold in the open world. Returns what is wrong, or ''.
 const seen = new Set();
@@ -32,6 +35,26 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
   w.console.error = (...a) => errors.push(a.join(' '));
   w.addEventListener('error', e => errors.push(String((e.error && e.error.stack) || e.message)));
   const d = w.document, q = s => d.querySelector(s), all = s => [...d.querySelectorAll(s)], rnd = a => a[Math.floor(Math.random() * a.length)];
+  const smart = run % 2 === 0;
+  // A careful fighter: heal when low, else the action with the best odds ("4 vs 3"), never run.
+  const fightPick = bs => {
+    const S = w.__ysmund.S, info = bs.map(b => { const t = b.textContent.replace(/\s+/g, ' '), m = t.match(/(\d+) vs (\d+)/); return { b, t, edge: m ? +m[1] - +m[2] : null }; });
+    const low = S.hp < w.H.maxhp(S) * 0.4;
+    return (low && info.find(x => /Draught|Stew|Chowder|Salve|Mending|heal/i.test(x.t))) ||
+      info.filter(x => x.edge != null && !/Run for it|Brace/.test(x.t)).sort((a, b) => b.edge - a.edge)[0] || rnd(info);
+  };
+  // A careful trader at a market: sell the cart, then buy one good this place makes.
+  const trade = () => {
+    const tab = t => { const b = q(`[data-mtab="${t}"]`); if (b) b.click(); };
+    tab('orders'); if (q('[data-deliver]')) { q('[data-deliver]').click(); world.jobs++; } if (q('#takejob') && !q('#takejob').disabled) q('#takejob').click();
+    tab('buy'); const made = new Set(all('.mplus[data-mq]').map(b => b.dataset.mq));
+    tab('sell'); for (let i = 0; i < 40; i++) { const p = all('.mplus[data-mq]:not([disabled])').find(b => !made.has(b.dataset.mq)); if (!p) break; p.click(); }
+    if (q('#mktok') && !q('#mktok').disabled) { q('#mktok').click(); world.deals++; }
+    tab('buy'); const goods = [...new Set(all('.mplus[data-mq]').map(b => b.dataset.mq))];
+    if (goods.length) { const g = rnd(goods); for (let i = 0; i < 20; i++) { const p = q(`.mplus[data-mq="${g}"]:not([disabled])`); if (!p) break; p.click(); if (q('#mktok') && q('#mktok').disabled) { const m = q(`[data-mq="${g}"][data-d="-1"]`); if (m) m.click(); break; } } }
+    if (q('#mktok') && !q('#mktok').disabled) { q('#mktok').click(); world.deals++; }
+    if (q('#mktleave')) q('#mktleave').click();
+  };
   try {
     q('[data-new]').click(); q('#iskip').click();
     all('[data-r]')[run % 5].click(); q('#cnext').click();
@@ -41,12 +64,12 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
     const nm = q('#nm'); nm.value = 'Bot ' + run; nm.dispatchEvent(new w.Event('input'));
     q('#go').click();
     if (worldRun) { const S = w.__ysmund.S; S.scene = 'chapter_end'; S.flags.outcome = 'The True Light'; q('[data-nav=hero]').click(); q('[data-nav=story]').click(); }
-    let n = 0, inWorld = 0;
+    let n = 0, inWorld = 0; const tried = new Set(), traded = new Set();
     while (n++ < 3000) {
-      if (q('#toworld')) { if (!worldRun) { endings['Into the Rimewild'] = (endings['Into the Rimewild'] || 0) + 1; steps.push(n); } q('#toworld').click(); world.runs++; inWorld = 1; continue; }
-      if (inWorld && inWorld++ > WORLD_STEPS) { const S = w.__ysmund.S; Object.keys(S.visited || {}).forEach(p => world.places[p] = (world.places[p] || 0) + 1); world.days.push(S.time.day); world.profit.push((S.stats || {}).tradeProfit || 0); world.crew += (S.crew || []).length; world.searches += (S.stats || {}).searches || 0; break; }
+      if (q('#toworld')) { if (!worldRun) { const e = smart ? careful : endings; e['Into the Rimewild'] = (e['Into the Rimewild'] || 0) + 1; steps.push(n); } q('#toworld').click(); world.runs++; inWorld = 1; continue; }
+      if (inWorld && inWorld++ > WORLD_STEPS) { const S = w.__ysmund.S; Object.keys(S.visited || {}).forEach(p => world.places[p] = (world.places[p] || 0) + 1); world.days.push(S.time.day); (smart ? world.profitC : world.profit).push((S.stats || {}).tradeProfit || 0); world.crew += (S.crew || []).length; world.searches += (S.stats || {}).searches || 0; break; }
       if (q('.mapsheet')) { // on the map: pick a place and go
-        if (Math.random() < 0.7) rnd(all('[data-sel^="place:"]')).click();
+        if (smart || Math.random() < 0.7) { const S = w.__ysmund.S, ps = all('[data-sel^="place:"]').filter(b => !smart || b.dataset.sel !== 'place:' + S.place); if (ps.length) rnd(ps).click(); }
         const go = q('#mapgo'); if (go) go.click(); else q('[data-nav=story]').click(); continue;
       }
       if (q('#crleave')) { // cooking and crafting: pick a station or recipe, try things, then leave
@@ -59,6 +82,7 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
       }
       if (q('#bkback')) { q('#bkback').click(); continue; }
       if (q('#mktleave')) { // at a market: browse, buy or sell, take or deliver a job, then leave
+        if (smart) { trade(); continue; }
         const r = Math.random();
         if (r < 0.15) rnd(all('[data-mtab]')).click();
         else if (r < 0.55) { const b = all('[data-mq]:not([disabled])'); if (b.length) rnd(b).click(); }
@@ -70,8 +94,11 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
       }
       if (q('#flipcard') && !q('#ckgo')) { q('#flipcard').click(); continue; }
       if (q('#ckgo')) { q('#ckgo').click(); continue; }
-      if (q('#lvok')) { const o = all('[data-pk]'); if (o.length) rnd(o).click(); q('#lvok').click(); continue; }
-      if (q('#restart')) { const t = w.__ysmund.S.flags.outcome || '?'; endings[t] = (endings[t] || 0) + 1; steps.push(n); break; }
+      if (q('#lvtree')) {      // a level: choose talents in the tree, then back to the story
+        q('#lvtree').click(); for (let k = 0; k < 9; k++) { const c = all('.tn.can'); if (!c.length) break; rnd(c).click(); if (q('#learn')) q('#learn').click(); if (q('#popclose')) q('#popclose').click(); }
+        q('[data-nav=story]').click(); q('#lvok').click(); continue; }
+      if (q('#lvok')) { q('#lvok').click(); continue; }
+      if (q('#restart')) { const t = w.__ysmund.S.flags.outcome || '?', e = smart && !worldRun ? careful : endings; e[t] = (e[t] || 0) + 1; steps.push(n); break; }
       if (q('#cont')) { q('#cont').click(); continue; }
       if (q('#repgo')) { q('#repgo').click(); continue; }
       // A shop: sometimes buy or sell something, then the choices below take you out again.
@@ -84,7 +111,17 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
       }
       const bs = all('#app [data-c]:not([disabled]),#app [data-f]');
       if (!bs.length) { errors.push('No choices at: ' + (q('h1') || {}).textContent); break; }
-      rnd(bs).click();
+      const fb = smart && all('#app [data-f]');
+      if (fb && fb.length) fightPick(fb).b.click();
+      else if (smart) { // try what you have not tried yet; the chapter start first
+        const lab = b => b.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);
+        const fresh = bs.filter(b => !tried.has(lab(b)));
+        const S = w.__ysmund.S, stop = inWorld && S.time ? S.place + ':' + S.time.day : '';
+        const market = inWorld && !traded.has(stop) && bs.find(b => /Trade at /.test(b.textContent));
+        if (market) traded.add(stop);
+        const pick = market || bs.find(b => b.classList.contains('start')) || (fresh.length ? rnd(fresh) : rnd(bs));
+        tried.add(lab(pick)); pick.click();
+      } else rnd(bs).click();
       if (inWorld) { const bad = broken(w); if (bad && !seen.has(bad)) { seen.add(bad); errors.push(`Rule broken in run ${run} at ${(q('h1') || {}).textContent}: ${bad}`); } }
     }
     if (n >= 3000) errors.push('Endless loop at: ' + (q('h1') || {}).textContent);
@@ -92,14 +129,21 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
 }
 steps.sort((a, b) => a - b);
 console.log(`Runs: ${RUNS}`);
-console.log('Endings:', endings);
+console.log('Endings (random):', endings);
+console.log('Endings (careful):', careful);
 console.log('Median clicks per playthrough:', steps[steps.length >> 1]);
 world.days.sort((a, b) => a - b);
 console.log(`Open world: ${world.runs} runs, places visited:`, world.places, 'median days:', world.days[world.days.length >> 1]);
-world.profit.sort((a, b) => a - b);
+world.profit.sort((a, b) => a - b); world.profitC.sort((a, b) => a - b);
 console.log(`Crafting: ${world.crafts} attempts`);
 console.log(`Caravan: ${world.crew} crew at the end, ${world.searches} search parties back`);
-console.log(`Trade: ${world.deals} deals, ${world.jobs} deliveries, median trading profit per run: ${world.profit[world.profit.length >> 1]} crowns`);
+console.log(`Trade: ${world.deals} deals, ${world.jobs} deliveries, median trading profit per run: random ${world.profit[world.profit.length >> 1] || 0}, careful ${world.profitC[world.profitC.length >> 1] || 0} crowns (best ${world.profitC[world.profitC.length - 1] || 0})`);
+// The careful runs should show that the game can be played well: trading pays, and chapter 1 can be won.
+// These are warnings, not errors: a bot that does not read the story can be unlucky.
+const warnings = [];
+if (world.profitC.length >= 5 && !(world.profitC[world.profitC.length >> 1] > 0)) warnings.push('Careful traders made no money: median profit ' + world.profitC[world.profitC.length >> 1]);
+if (RUNS >= 20 && !careful['Into the Rimewild']) warnings.push('No careful run got through chapter 1');
+if (warnings.length) console.log('WARNINGS:\n' + warnings.join('\n'));
 const unique = [...new Set(errors)];
 console.log(unique.length ? 'ERRORS:\n' + unique.slice(0, 15).join('\n') : 'No errors');
 process.exit(unique.length ? 1 : 0);

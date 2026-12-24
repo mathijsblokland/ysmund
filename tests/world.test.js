@@ -117,13 +117,13 @@ test('quest: Three Knocks only happens at night', () => {
   assert.equal(g.S.quests.q_mine, 'done');
 });
 
-test('quest journal in the world: The Rimewild main quest tracks places you visited', () => {
+test('quest journal in the world: after chapter 1 the main quest points to Greyhold and chapter 2', () => {
   const g = inWorld();
   toPlace(g, 'camp');
   g.q('[data-nav=quests]').click();
   const t = g.q('.main').textContent;
-  assert.match(t, /The Rimewild/);
-  assert.match(t, /Visit Hvitmark Camp/);
+  assert.match(t, /The Hollow Below/); assert.match(t, /Main quest · Chapter 2/);
+  assert.doesNotMatch(t, /Between the chapters/);
 });
 
 test('saves and reloads in the world, with time and place', () => {
@@ -207,7 +207,7 @@ test('a city event never waits at the gate: it finds you after you have walked a
   assert.equal(g.S.scene, 'w_ysmund', 'you arrive in peace');
   assert.equal(g.S.cityIn, 1);
   g.pick('Go to the Frozen Kettle'); g.pick('Back to the square'); g.settle();
-  assert.match(g.S.scene, /^wv_ys_/, 'a city event, once you walk back through town');
+  assert.match(g.S.scene, /^wv_(ys|ct)_/, 'a city event, once you walk back through town');
 });
 
 test('a picture is still recognised when the host rewrites its src after it is on screen', () => {
@@ -217,4 +217,15 @@ test('a picture is still recognised when the host rewrites its src after it is o
   art.setAttribute('src', 'blob:https://host/1234');   // what a sandboxed host may do
   g.q('[data-shop="sell:fish_stew"]').click();
   assert.ok(g.q('#sceneart img') === art, 'the same picture element');
+});
+
+test('a faction shows under Reputation once you have been to its home; the place you are in has a pin, not a star', () => {
+  const g = inWorld(); g.S.rep.merchants = 0; g.S.met = {}; delete g.S.visited.saltmere;
+  g.q('[data-nav=quests]').click(); g.q('[data-qtab=rep]').click();
+  assert.ok(!/The Saltmere Merchants/.test(g.q('.main').textContent));
+  g.S.visited.saltmere = 1; g.q('[data-qtab=quests]').click(); g.q('[data-qtab=rep]').click();
+  assert.match(g.q('.main').textContent, /The Saltmere Merchants/);
+  openMap(g);
+  assert.ok(g.q('[data-sel="place:ysmund"] .mherepin'), 'a pin where you are');
+  assert.ok(!/★/.test(g.q('.mpins').textContent), 'no star');
 });

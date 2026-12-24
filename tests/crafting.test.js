@@ -34,7 +34,7 @@ test('the bag holds 12 stacks and no more', () => {
 });
 
 test('gathering in a place takes time and fills the bag', () => {
-  const g = inWorld({ cls: 'fighter' });
+  const g = inWorld({ cls: 'fighter' }); g.pick('Go to the harbour');
   g.nextCards('+2').pick('Fish off the harbour wall');
   assert.equal(g.S.time.phase, 2);
   const n = Object.values(g.S.mats).reduce((a, b) => a + b, 0);
@@ -43,9 +43,10 @@ test('gathering in a place takes time and fills the bag', () => {
 });
 
 test('travelling finds materials along the road', () => {
-  const g = inWorld({ cls: 'ranger' });                  // Survival 3: one extra find per leg
+  const g = inWorld({ cls: 'ranger' });                  // always 1 or 2 a leg, and Survival 3: one extra
+  g.w.Math.random = () => 0.01;
   g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click(); g.q('#mapgo').click();
-  assert.match(g.S.inter, /On the way you gathered 2 /);
+  assert.match(g.S.inter || g.S.arrival, /On the way you gathered 2 /);
   g.settle();
   assert.equal(Object.values(g.S.mats).reduce((a, b) => a + b, 0), 2);
 });
@@ -63,7 +64,7 @@ test('the market sells loose supplies that go in the bag', () => {
 test('cook & craft: stations of the place, a recipe card with what you have and what you miss', () => {
   const g = inWorld({ cls: 'fighter' });
   openCraft(g);
-  assert.deepEqual(g.all('[data-st]').map(b => b.dataset.st), ['campfire', 'forge', 'workbench']);
+  assert.deepEqual(g.all('[data-st]').map(b => b.dataset.st), ['campfire', 'forge', 'workbench', 'alchemy']);
   H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 1);
   g.q('[data-st=campfire]').click();
   assert.match(main(g), /Recipe · Hearty Fish Stew/);
@@ -112,16 +113,16 @@ test('recipe book: known recipes with ingredients, unknown ones with how to lear
   const g = inWorld({ cls: 'alchemist' });
   openCraft(g); g.q('#crbook').click();
   const t = main(g);
-  assert.match(t, /Alchemy · level 1 · 2 \/ 5/, 'alchemists start with two');
+  assert.match(t, /Alchemy · level 1 · 2 \/ 6/, 'alchemists start with two');
   assert.match(t, /Healing Draught\s*1 Bog herb · 1 Snowberries/);
   assert.match(t, /Unknown recipe\s*Greta at the Frozen Kettle/);
   g.q('#bkback').click(); assert.ok(g.q('#crleave'));
 });
 
-test('alchemists can brew anywhere; others need the alchemy table in Saltmere', () => {
-  const a = inWorld({ cls: 'alchemist' }); openCraft(a);
+test('alchemists can brew anywhere; others need the alchemy table in Ysmund or Saltmere', () => {
+  const a = inWorld({ cls: 'alchemist' }); a.S.place = 'camp'; openCraft(a);
   assert.ok(a.all('[data-st]').some(b => b.dataset.st === 'alchemy'));
-  const f = inWorld({ cls: 'fighter' }); openCraft(f);
+  const f = inWorld({ cls: 'fighter' }); f.S.place = 'camp'; openCraft(f);
   assert.equal(f.all('[data-st]').some(b => b.dataset.st === 'alchemy'), false);
 });
 
@@ -147,7 +148,7 @@ test('crafted items open story choices: spikes on the causeway, lockpicks on the
   g.S.known.ruin = 1; g.S.items.iron_spikes = 1; g.S.items.lockpicks = 1; g.S.place = 'ruin';
   g.at('w_ruin'); g.pick('Cross with iron spikes on your boots');
   assert.equal(g.q('h1').textContent, 'Inside the Spire');
-  g.pick('Pick the lock of the rusted chest');
+  g.nextCards('+2').pick('Pick the lock of the rusted chest');
   assert.equal(H(g).knows(g.S, 'frostward_charm'), true);
   assert.equal(g.S.mats.silver, 1);
   g.S.items.frostward_charm = 1; const rep = g.S.rep.rimeborn;
@@ -175,7 +176,7 @@ test('crafting survives a reload', () => {
 
 test('crafting opens with a short quest from the first "Cook and craft"', () => {
   const g = inWorld({ cls: 'fighter', closed: true });
-  assert.equal(g.has('Fish off the harbour wall'), false, 'no gathering yet');
+  g.pick('Go to the harbour'); assert.equal(g.has('Fish off the harbour wall'), false, 'no gathering yet'); g.pick('Back to the square');
   g.pick('Trade at the harbour market');
   assert.equal(g.q('[data-mtab=supplies]'), null, 'no supplies yet'); g.q('#mktleave').click();
   const c = g.all('#app .choice').find(b => b.textContent.includes('Cook and craft'));
@@ -187,9 +188,9 @@ test('crafting opens with a short quest from the first "Cook and craft"', () => 
   assert.equal(H(g).knows(g.S, 'fish_stew'), true);
   assert.deepEqual({ ...g.S.mats }, { salt: 1, cod: 2 });
   g.pick('Later');
-  assert.ok(g.has('Fish off the harbour wall'));
+  g.pick('Go to the harbour'); assert.ok(g.has('Fish off the harbour wall'));
   // the quest: gather, cook, eat, learn
-  g.nextCards('+2').pick('Fish off the harbour wall');
+  g.nextCards('+2').pick('Fish off the harbour wall'); g.pick('Back to the square');
   g.S.mats.cod = 2; g.S.mats.salt = 1;
   g.pick('Cook and craft'); assert.ok(g.q('#crleave'), 'straight to Cook & Craft now');
   g.S.skills.survival = 2; g.nextCards('+1'); g.q('#crgo').click(); g.settle();

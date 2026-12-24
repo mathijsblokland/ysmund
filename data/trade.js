@@ -22,8 +22,8 @@
     // makes: goods you can buy here, with the stock the market keeps. wants: goods that sell well here.
     // faction: whose reputation sets the prices. need: S => true when a good may be sold to you.
     markets: {
-      ysmund: { name: 'The Harbour Market', faction: 'quay', makes: { whale_oil: 10, salted_fish: 14 }, wants: ['wine', 'tools', 'cloth'] },
-      camp: { name: 'The Clan Fires', faction: 'rimeborn', makes: { furs: 8, frost_crystals: 4, whalebone: 8 }, wants: ['tools', 'salt'],
+      ysmund: { name: 'The Harbour Market', faction: 'quay', makes: { whale_oil: 10, salted_fish: 14 }, wants: ['wine', 'tools', 'cloth', 'iron_ore'] },
+      camp: { name: 'The Clan Fires', faction: 'rimeborn', makes: { furs: 8, frost_crystals: 4, whalebone: 8 }, wants: ['tools', 'salt', 'spices'],
         need: { frost_crystals: S => (S.rep.rimeborn || 0) >= 1 } },
       greyhold: { name: 'The Guild Market', faction: 'guild', makes: { iron_ore: 14, tools: 8 }, wants: ['salted_fish', 'furs', 'whale_oil'] },
       saltmere: { name: 'The Salt Exchange', faction: 'merchants', makes: { wine: 10, spices: 6, cloth: 10, salt: 16 }, wants: ['furs', 'whale_oil', 'frost_crystals', 'whalebone'] }
@@ -39,11 +39,6 @@
     spread: 0.08,       // you buy a little above and sell a little below the middle price
     floor: 0.45, ceiling: 1.9,
     hostile: -3,        // at this reputation a market will not trade with you
-
-    cart: {
-      start: { kind: 'handcart', cap: 6 },
-      upgrade: { kind: 'cart', cap: 12, price: 40 }
-    },
 
     // Market news. Each day a quiet market has a small chance of one of these. factor changes the price of one good.
     eventChance: 0.12,
@@ -65,9 +60,19 @@
       saltmere: [
         { id: 'spice_ship', good: 'spices', factor: 0.6, days: 3, text: 'A spice ship from the south came in on the tide.' },
         { id: 'harvest_feast', good: 'wine', factor: 1.4, days: 3, text: 'It is the harvest feast. Saltmere is drinking its own wine.' },
-        { id: 'cold_snap', good: 'furs', factor: 1.6, days: 4, text: 'A cold wind from the north. Nobody in Saltmere owns a proper coat.' }
+        { id: 'cold_snap', good: 'furs', factor: 1.6, days: 4, text: 'A cold wind from the north. Nobody in Saltmere owns a proper coat.' },
+        { id: 'hind_in', good: 'cloth', factor: 0.7, days: 3, req: S => !!(S.quests || {}).q_crown, text: 'The Gilded Hind is in the harbour. The Crown\'s ship brought southern cloth, and the House is selling it cheap.' }
       ]
     },
+
+    // The story changes markets for good (mods), or for as long as a chapter runs. when: S => true while it holds.
+    mods: [
+      { place: 'saltmere', good: 'frost_crystals', factor: 1.35, when: S => (S.quests || {}).q_crown === 'active' && !S.flags.outcome3, text: 'House Corvane buys every crate of blue crystal it can find, for a ship to the south.' },
+      { place: 'saltmere', good: 'frost_crystals', factor: 1.6, when: S => !!S.flags.crown_charter, text: 'The Crown\'s charter: everything blue goes south, and the House pays for it.' },
+      { place: 'saltmere', good: 'spices', factor: 0.8, when: S => !!S.flags.crown_charter, text: 'Southern ships come in under the Crown\'s charter. Spices are cheap.' },
+      { place: 'ysmund', good: 'whale_oil', factor: 1.25, when: S => !!S.flags.skerry_watch, text: 'The Watch keeps a new lamp on Skerry Point, and it burns whale oil.' },
+      { place: 'ysmund', good: 'frost_crystals', factor: 0.75, when: S => !!S.flags.quay_crystal, text: 'Since the Corvane cargo vanished, blue crystal turns up in every back room on the quay.' }
+    ],
 
     // Delivery jobs. A merchant gives you the crates; you are paid when they arrive.
     orders: {

@@ -12,6 +12,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/intro-en.js`: the story intro shown before you create your hero.
 - `data/chapter1*.js`: chapter 1 (acts I–III, side quests, scenarios, events). `chapter1-journal.js` holds the quest steps, rewards and "your choices shaped this" for the Quest Journal.
 - `data/world.js`: the Rimewild, the open world after chapter 1: places, roads, day and night, place quests and events.
+- `data/tavern.js`: games at the inns, played with the Fate Deck: the drinking contest (Ysmund), Goblin's Eye (Greyhold), Dragon's Dice (Saltmere) and arm wrestling (Hvitmark).
 - `data/mapterrain.js` and `js/mapart.js`: the map of the Rimewild, drawn by code instead of one big picture: coast, land, ice, names, little drawings and fog. Change the land in `data/mapterrain.js`; each place gets a small round picture (`place_<id>`) above its pin.
 - `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.
 - `data/crafting.js`: gathering, cooking and crafting: materials, where you find them, stations, recipes and how you learn them.
@@ -46,7 +47,7 @@ npm run aiplay -- --fake --steps 60                          # no AI, random tap
 ```
 Players (`tests/personas.js`): `newcomer`, `strategist`, `explorer`, `hasty`, or your own description. Reports go to `playtests/ai/` (not in git). Other options: `--model <id>` (or `AI_MODEL`), `--out <folder>`. One run of 120 steps is about 120 short AI calls plus one for the report.
 
-For now these run locally before every pull request. On GitHub they run only by hand (Actions → Tests → Run workflow, `.github/workflows/tests.yml`).
+For now these run locally before every pull request. On GitHub they run only when you put the label `run-tests` on a pull request, or by hand (Actions → Tests → Run workflow, `.github/workflows/tests.yml`).
 To add a test for a fix, copy a test from `tests/pr2-fixes.test.js`. `tests/game.js` starts the real game and lets you jump to a scene, set the next Fate Deck cards and pick choices by their text.
 
 ## Working on changes

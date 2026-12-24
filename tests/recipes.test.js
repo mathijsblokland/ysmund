@@ -144,3 +144,23 @@ test('the cart harness and the hunter\'s snare can both be found by experimentin
   g.q('[data-rc=exp]').click(); g.q('[data-xm=hide]').click(); g.q('[data-xm=whale_fat]').click(); g.q('#crgo').click();
   assert.ok(H(g).knows(g.S, 'cart_harness'));
 });
+
+test('new: a crate of tools at the Greyhold forge, and resin bandages from the Hvitmark hunters', () => {
+  const g = inWorld();
+  g.S.place = 'greyhold'; g.S.visited.greyhold = 1; g.at('w_gh_forge'); g.pick('Work a shift at the Guild anvil'); assert.ok(H(g).knows(g.S, 'tools_crate'));
+  g.S.place = 'camp'; g.S.visited.camp = 1; g.at('w_camp_fire'); g.pick('Ask the hunters how they bind'); assert.ok(H(g).knows(g.S, 'resin_bandage'));
+  H(g).addCondition(g.S, 'wounded'); g.S.items.resin_bandage = 1;
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:resin_bandage"]').click();
+  const use = g.q('#tipuse') || g.q('#tipact'); use.click(); assert.ok(!g.S.conditions.wounded, 'the bandage heals Wounded');
+});
+
+test('runecraft in Saltmere too, and the Clear Lens needs no runecraft level', () => {
+  const g = inWorld(); assert.ok(g.w.CRAFT.placeStations.saltmere.includes('runestone')); assert.equal(g.w.CRAFT.recipes.clear_lens.level, undefined);
+});
+
+test('the market warns when you pile up one good, and spices and iron ore have buyers now', () => {
+  const g = inWorld(undefined, 200); g.pick('Trade at the harbour market');
+  for (let i = 0; i < 4; i++) g.q('.mplus[data-mq="salted_fish"]').click();
+  assert.match(main(g), /costs 6% more than the one before/);
+  const M = g.w.TRADE.markets; assert.ok(Object.values(M).some(m => m.wants.includes('spices'))); assert.ok(Object.values(M).some(m => m.wants.includes('iron_ore')));
+});

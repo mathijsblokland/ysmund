@@ -15,7 +15,35 @@
     q_ilvi: { title: 'The Fisherman\'s Daughter', text: S => done(S, 'q_ilvi') ? (S.flags.ilvi_home ? 'Ilvi is home with her father.' : 'Ilvi stays with the Seer, learning the old runes.') : S.flags.ilvi_found ? 'You found Ilvi at the Ice Shrine.' : 'Oskar the fisherman\'s daughter Ilvi is missing. She was last seen walking towards the Icewood.' }
   };
 
+  // ---------- tasks that stay possible for the whole chapter ----------
+  // Before Lantern Night, while the beacon is dark and after it: the same way to finish, wherever that person is.
+  const wolvesDone = here => ({ t: 'Report: the Icewood road is clear', show: S => active(S, 'q_wolves') && S.flags.wolves_cleared && !S.flags.watch_closed, txt: 'Hedda nods once, which from her is practically a hug. She counts out <b>20 crowns</b>. "The Watch remembers people who are useful."', fx: S => { H.quest(S, 'q_wolves', 'done'); S.gold += 20; S.rep.watch += 2; }, xp: 4, go: here });
+  const wolvesOut = () => ({ t: 'Go after the wolves on the Icewood road', cost: 1, show: S => active(S, 'q_wolves') && !S.flags.wolves_cleared, go: 'wolf_hunt' });
+  const ilviOut = () => ({ t: 'Look for Ilvi at the Ice Shrine', cost: 1, show: S => active(S, 'q_ilvi') && (S.act === 3 || S.flags.shrine_done), event: 'road', go: S => S.act === 3 ? 'shrine_a3' : 'icewood' });
+  // What you would leave behind. (The compass travels with you: Rurik still wants it later.)
+  const unfinished = S => Object.keys(C.quests).filter(id => active(S, id) && !(id === 'q_compass' && has(S, 'brass_compass'))).map(id => C.quests[id].title);
+  const ilviThere = S => active(S, 'q_ilvi') ? '<p>Beside her, a girl of ten sits cross-legged, drawing runes in the frost with one finger. <b>Ilvi.</b></p>' : '';
+  const ilviTalk = here => [
+    { t: 'Persuade Ilvi to come home', show: S => active(S, 'q_ilvi'), check: ['persuasion', 3],
+      ok: { txt: 'Ilvi sighs the enormous sigh of a ten-year-old. "Fine. But I\'m coming back." Ottelien almost smiles. You walk her home, and Oskar weeps into his beard.', fx: S => { H.quest(S, 'q_ilvi', 'done'); S.flags.ilvi_home = true; S.rep.watch += 1; S.gold += 10; H.addCard(S, 'blessing'); }, xp: 4, go: hub },
+      fail: { txt: '"No!" Ilvi hides behind the Seer. Maybe someone else could talk to her father instead.', go: here } },
+    { t: 'Let Ilvi stay, and tell her father yourself', show: S => active(S, 'q_ilvi'), txt: 'Oskar is quiet for a long time. Then: "Her mother saw things too." He gives you a dried fish and goes back to his nets. Ilvi will learn runes. One day that may matter.', fx: S => { H.quest(S, 'q_ilvi', 'done'); S.flags.ilvi_seer = true; }, xp: 4, go: hub }
+  ];
+  const liesTalk = here => [
+    { t: "Pay Lies's debt (30 crowns)", show: S => active(S, 'q_lies'), need: S => S.gold >= 30, needTxt: 'Needs 30 crowns', txt: 'Mira counts the coins. "Generous. Suspicious, but generous." Lies hugs you so hard your ribs creak.', fx: S => { S.gold -= 30; H.quest(S, 'q_lies', 'done'); S.flags.lies_friend = true; S.rep.quay += 1; }, xp: 4, go: 'lies_free' },
+    { t: 'Win her freedom at knucklebones', show: S => active(S, 'q_lies'), once: 'ma_bones', check: ['deceit', 4],
+      ok: { txt: 'Mira loses three times in a row and laughs like a gull. "Fine! Take her. You cheat beautifully, love."', fx: S => { H.quest(S, 'q_lies', 'done'); S.flags.lies_friend = true; S.rep.quay += 2; }, xp: 4, go: 'lies_free' },
+      fail: { txt: 'Mira wins, and adds your stake to Lies\'s debt "for the trouble". <b>−5 crowns.</b>', fx: S => { S.gold = Math.max(0, S.gold - 5); }, go: here } },
+    { t: 'Steal the IOU from her ledger', show: S => active(S, 'q_lies'), once: 'ma_iou', check: ['stealth', 4], bonus: S => S.perks.includes('light_fingers') ? 1 : 0,
+      ok: { txt: 'One page torn out, folded, gone. Lies burns it in a lantern with shaking hands. Mira will notice eventually. Eventually is later.', fx: S => { H.quest(S, 'q_lies', 'done'); S.flags.lies_friend = true; S.rep.quay -= 1; }, xp: 4, go: 'lies_free' },
+      fail: { txt: '"Looking for something, love?" Mira\'s smile does not reach her eyes.', fx: S => { S.rep.quay -= 1; }, go: here } }
+  ];
+  // Slipping past the wolves used to count as driving them off. Saves where that is all that happened: they are still there.
+  C.migrate = [S => { if (S.wolvesV) return; S.wolvesV = 1; const m = k => (S.mem || {})['icewood#' + k];
+    if (active(S, 'q_wolves') && S.flags.wolves_cleared && !S.flags.fought_wolves && m('Circle round them, downwind') && !['Calm them with a warming rune', 'Soothe them like a hunter would', 'Drive them off with a burning branch'].some(m)) S.flags.wolves_cleared = false; }];
+
   C.init = S => {
+    S.wolvesV = 1;
     const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     S.decks = {
       city: sh(['ev_drunk_guard', 'ev_snowball', 'ev_pickpocket', 'ev_peddler', 'ev_bell', 'ev_frozen_well', 'ev_hearth_priest', 'ev_brawl', 'ev_oskar', 'ev_fishwife', 'ev_lantern_maker', 'ev_storm', 'ev_hollowed_edge', 'ev_whispers']),
@@ -27,6 +55,7 @@
     reavers: { enemies: ['road_reaver', 'road_reaver'], win: 'sled_camp_won', winFx: S => { H.give(S, 'cloudberry_cask'); S.gold += 12; } },
     wreck_hold: { enemies: ['hollowed'], win: 'wreck_cabin' },
     tunnel: { enemies: ['drowned_thug', 'drowned_thug'], win: 'cellar_end', winFx: S => { S.rep.quay -= 1; } },
+    wolf_hunt: { enemies: ['frost_wolf', 'frost_wolf', 'frost_wolf'], win: hub, winFx: S => { S.flags.fought_wolves = true; S.flags.wolves_cleared = true; } },
     hollowed_one: { enemies: ['hollowed'], win: '@after' },
     road_wolves: { enemies: ['frost_wolf', 'frost_wolf'], win: '@after' }
   });
@@ -46,6 +75,7 @@
         { t: "Visit the Quartermaster's Store", go: 'store_a1' },
         { t: 'Find the Sunken Quay', go: 'quay' },
         { t: 'Walk the Icewood road to the shrine', cost: 1, event: 'road', go: 'icewood' },
+        wolvesOut(), ilviOut(),
         { t: "Search the Icewood road for Greta's sled", cost: 1, show: S => active(S, 'q_cask') && !has(S, 'cloudberry_cask'), event: 'road', go: 'sled' },
         { t: 'Walk out to the Grey Tern on the ice', cost: 1, show: S => active(S, 'q_compass') && !has(S, 'brass_compass'), event: 'road', go: 'wreck1' },
         { t: 'Go to Lantern Night on the cliff', main: true, need: S => S.day >= 3, needTxt: 'Lantern Night begins on day 3', go: 'lantern1' }
@@ -55,7 +85,7 @@
       text: S => `<p><b>Commander Hedda Holm</b> is shouting at a clerk about lamp oil. She stops when she sees you.${S.flags.rurik ? ' "Rurik\'s friend. Good. I need hands."' : ' "If you\'re lost, the inn is down the hill."'}</p><p>"The Beacon is failing and nobody can tell me why. Lantern Night is in days, and I have wolves on the Icewood road eating my supply sleds."</p>`,
       choices: [
         { t: 'Offer to deal with the wolves', show: S => !q(S, 'q_wolves'), txt: '"Drive them off or put them down, I don\'t care which. Come back when it\'s done."', fx: S => { H.quest(S, 'q_wolves', 'active'); }, go: 'watch_a1' },
-        { t: 'Report: the Icewood road is clear', show: S => active(S, 'q_wolves') && S.flags.wolves_cleared, txt: 'Hedda nods once, which from her is practically a hug. She counts out <b>20 crowns</b>. "The Watch remembers people who are useful."', fx: S => { H.quest(S, 'q_wolves', 'done'); S.gold += 20; S.rep.watch += 2; }, xp: 4, go: 'watch_a1' },
+        wolvesDone('watch_a1'),
         { t: 'Ask why the Beacon is failing', once: 'wa_beacon', check: ['lore', 3], bonus: S => S.cls === 'mage' ? 1 : 0,
           ok: { txt: 'You climb with her to the lamp-room. The Sparkstone still glows, but faintly, as if something were drinking its light from far away. "Forty years ago it did this too," Hedda says quietly. "The Year of No Bells."', fx: S => { S.flags.stilte_kennis = true; }, xp: 2, go: 'watch_a1' },
           fail: { txt: '"If I knew, I wouldn\'t be shouting about lamp oil."', go: 'watch_a1' } },
@@ -88,13 +118,7 @@
       text: S => `<p>Mira sits on a throne of barrels, smiling like a knife. ${S.flags.met_mira ? '"Back again, love? Careful, people will think we\'re friends."' : '"A new face. Lovely. What are you after, love?"'}</p><p>In the corner, ${S.flags.met_lies || has(S, 'black_shell') ? 'Lies, the woman from the ship,' : 'a young hooded woman'} is scrubbing tankards with the face of someone who very much does not want to be scrubbing tankards.</p>`,
       choices: [
         { t: 'Ask about the woman in the corner', show: S => !q(S, 'q_lies'), txt: '"Lies? She owes me thirty crowns, love. She works until she doesn\'t." Later, Lies whispers to you: "If you could get me out of this, I\'d owe you. Properly." <b>New task.</b>', fx: S => { H.quest(S, 'q_lies', 'active'); S.flags.met_lies = true; }, go: 'mira_a1' },
-        { t: "Pay Lies's debt (30 crowns)", show: S => active(S, 'q_lies'), need: S => S.gold >= 30, needTxt: 'Needs 30 crowns', txt: 'Mira counts the coins. "Generous. Suspicious, but generous." Lies hugs you so hard your ribs creak.', fx: S => { S.gold -= 30; H.quest(S, 'q_lies', 'done'); S.flags.lies_friend = true; S.rep.quay += 1; }, xp: 4, go: 'lies_free' },
-        { t: 'Win her freedom at knucklebones', show: S => active(S, 'q_lies'), once: 'ma_bones', check: ['deceit', 4],
-          ok: { txt: 'Mira loses three times in a row and laughs like a gull. "Fine! Take her. You cheat beautifully, love."', fx: S => { H.quest(S, 'q_lies', 'done'); S.flags.lies_friend = true; S.rep.quay += 2; }, xp: 4, go: 'lies_free' },
-          fail: { txt: 'Mira wins, and adds your stake to Lies\'s debt "for the trouble". <b>−5 crowns.</b>', fx: S => { S.gold = Math.max(0, S.gold - 5); }, go: 'mira_a1' } },
-        { t: 'Steal the IOU from her ledger', show: S => active(S, 'q_lies'), once: 'ma_iou', check: ['stealth', 4], bonus: S => S.perks.includes('light_fingers') ? 1 : 0,
-          ok: { txt: 'One page torn out, folded, gone. Lies burns it in a lantern with shaking hands. Mira will notice eventually. Eventually is later.', fx: S => { H.quest(S, 'q_lies', 'done'); S.flags.lies_friend = true; S.rep.quay -= 1; }, xp: 4, go: 'lies_free' },
-          fail: { txt: '"Looking for something, love?" Mira\'s smile does not reach her eyes.', fx: S => { S.rep.quay -= 1; }, go: 'mira_a1' } },
+        ...liesTalk('mira_a1'),
         { t: 'Leave the Quay', fx: S => { S.flags.met_mira = true; }, go: 'town' }
       ] },
     lies_free: { art: 'scene_sunken_quay', title: 'Lies',
@@ -103,14 +127,11 @@
       choices: [{ t: 'Continue', go: hub }] },
 
     shrine_a1: { art: 'scene_ice_shrine', title: 'The Ice Shrine',
-      text: S => `<p>In a cave of blue ice burns a single candle. <b>Seer Ottelien</b> does not look up. "You came early," she says. "Good. Most come late."</p>${active(S, 'q_ilvi') ? '<p>Beside her, a girl of ten sits cross-legged, drawing runes in the frost with one finger. <b>Ilvi.</b></p>' : ''}`,
+      text: S => `<p>In a cave of blue ice burns a single candle. <b>Seer Ottelien</b> does not look up. "You came early," she says. "Good. Most come late."</p>${ilviThere(S)}`,
       enter: S => { if (active(S, 'q_ilvi')) S.flags.ilvi_found = true; },
       choices: [
         { t: 'Ask her about the failing Beacon', once: 'sa_beacon', txt: '"Something is pulling on its light. Something old." She closes her eyes. "When the light fails, come back. Not before. I cannot teach a hand that has not yet been burned."', fx: S => { S.flags.stilte_kennis = true; }, xp: 1, go: 'shrine_a1' },
-        { t: 'Persuade Ilvi to come home', show: S => active(S, 'q_ilvi'), check: ['persuasion', 3],
-          ok: { txt: 'Ilvi sighs the enormous sigh of a ten-year-old. "Fine. But I\'m coming back." Ottelien almost smiles. You walk her home, and Oskar weeps into his beard.', fx: S => { H.quest(S, 'q_ilvi', 'done'); S.flags.ilvi_home = true; S.rep.watch += 1; S.gold += 10; H.addCard(S, 'blessing'); }, xp: 4, go: 'town' },
-          fail: { txt: '"No!" Ilvi hides behind the Seer. Maybe someone else could talk to her father instead.', go: 'shrine_a1' } },
-        { t: 'Let Ilvi stay, and tell her father yourself', show: S => active(S, 'q_ilvi'), txt: 'Oskar is quiet for a long time. Then: "Her mother saw things too." He gives you a dried fish and goes back to his nets. Ilvi will learn runes. One day that may matter.', fx: S => { H.quest(S, 'q_ilvi', 'done'); S.flags.ilvi_seer = true; }, xp: 4, go: 'town' },
+        ...ilviTalk('shrine_a1'),
         { t: 'Return to Ysmund', go: 'town' }
       ] },
 
@@ -120,6 +141,7 @@
       choices: [
         { t: 'Follow the tracks quietly', check: ['stealth', 3], bonus: S => S.perks.includes('tracker') ? 1 : 0, ok: { txt: 'You find their camp at dusk: two road reavers arguing over a cask of cloudberry wine. Neither sees you coming.', go: 'sled_camp' }, fail: { txt: 'A crow shrieks. Two figures with axes come crashing through the trees.', fight: 'reavers' } },
         { t: 'Follow the tracks like a hunter', need: S => S.skills.survival >= 2, needTxt: 'Needs Survival 2', check: ['survival', 3], ok: { txt: 'The tracks lead to a camp in a hollow. You circle round and wait for the right moment.', go: 'sled_camp' }, fail: { txt: 'You lose the tracks, then find them again, right in front of two very surprised reavers.', fight: 'reavers' } },
+        { t: 'Follow the boot prints, weapon in hand', repeat: true, fight: 'reavers' },
         { t: 'Go back to town', go: hub }
       ] },
     sled_camp: { art: 'scene_icewood', title: "The Reavers' Camp",
@@ -211,25 +233,38 @@
         { t: 'Go to the Sunken Quay', go: 'mira_a3' },
         { t: 'Visit the Seer at the Ice Shrine', cost: 1, event: 'road', go: 'shrine_a3' },
         { t: 'Visit Hvitmark', cost: 1, show: S => S.flags.rime_ally, event: 'road', go: 'siv_a3' },
+        wolvesOut(), ilviOut(),
         { t: "Search the Icewood road for Greta's sled", cost: 1, show: S => active(S, 'q_cask') && !has(S, 'cloudberry_cask'), event: 'road', go: 'sled' },
         { t: 'Walk out to the Grey Tern on the ice', cost: 1, show: S => active(S, 'q_compass') && !has(S, 'brass_compass'), event: 'road', go: 'wreck1' },
-        { t: 'Set out for Greyhold', main: true, go: 'farewell' }
+        { t: 'Set out for Greyhold', badge: '@chapter', go: 'farewell' }
+      ] },
+    wolf_hunt: { art: 'scene_icewood', title: 'The Wolves of the Icewood',
+      text: () => '<p>You wait by the road, where the snow is trampled and the sled tracks swerve. You do not wait long. Three <b>frost wolves</b> come out between the pines, thin with hunger, and this time they have come for you.</p>',
+      choices: [
+        { t: 'Draw your weapon', repeat: true, fight: 'wolf_hunt' },
+        { t: 'Drive them off with a burning branch', repeat: true, check: ['intimidation', 3], ok: { txt: 'You walk at them, roaring, swinging fire. They break and run north, and they do not stop. <b>The road is clear.</b>', fx: S => { S.flags.wolves_cleared = true; }, go: hub }, fail: { txt: 'They are too hungry to be afraid.', fight: 'wolf_hunt' } },
+        { t: 'Lead them away with dried fish', repeat: true, check: ['survival', 3], ok: { txt: 'You lay a trail far up the valley, to where the reindeer winter. They follow it, and they stay there. <b>The road is clear.</b>', fx: S => { S.flags.wolves_cleared = true; }, go: hub }, fail: { txt: 'They want more than fish.', fight: 'wolf_hunt' } },
+        { t: 'Go back to town', go: hub }
       ] },
     watch_a3: { art: 'scene_watchtower', title: 'Commander Holm',
       text: S => S.flags.war ? '<p>Hedda is writing a report. She does not look up. "We were wrong about them. I was wrong." A long pause. "Go well."</p>' : `<p>Hedda actually stands up when you enter. "The town owes you." She pushes a small iron badge across the table: the crest of the Watch.</p>`,
       choices: [
+        wolvesDone('watch_a3'),
         { t: 'Accept the badge', once: 'w3_badge', show: S => !S.flags.war, txt: '"It opens doors, all along the coast. Try not to make me regret it." <b>+20 crowns</b> and the Watch\'s respect.', fx: S => { S.gold += 20; S.rep.watch += 1; H.give(S, 'watch_badge'); }, xp: 3, go: 'watch_a3' },
         { t: 'Leave', go: 'aftermath' }
       ] },
     mira_a3: { art: 'scene_sunken_quay', title: 'Mira Saltfinger',
       text: S => `<p>Mira raises a cup to you. ${S.rep.quay >= 1 ? '"The hero of Ysmund. Good for business, heroes. Everyone wants to drink where you drink."' : '"Oh, it\'s you. Have you come to steal something else, love?"'}</p>`,
       choices: [
+        ...liesTalk('mira_a3'),
         { t: 'Talk business', once: 'm3_biz', show: S => S.rep.quay >= 1, txt: '"Greyhold, is it? They pay well for whale oil up there, and better for things the Guild doesn\'t know about." She winks. "When you\'ve got a cart, come and see me." <b>Mira will trade with you later.</b>', fx: S => { S.flags.mira_partner = true; }, xp: 2, go: 'mira_a3' },
         { t: 'Leave', go: 'aftermath' }
       ] },
     shrine_a3: { art: 'scene_ice_shrine', title: 'The Seer',
-      text: S => `<p>Ottelien is sitting exactly where you left her. ${S.flags.ilvi_seer ? 'Ilvi is beside her, already drawing a rune that glows faintly. ' : ''}"The light holds," she says. "For now."</p>`,
+      text: S => `<p>Ottelien is sitting exactly where you left her. ${S.flags.ilvi_seer ? 'Ilvi is beside her, already drawing a rune that glows faintly. ' : ''}"The light holds," she says. "For now."</p>${ilviThere(S)}`,
+      enter: S => { if (active(S, 'q_ilvi')) S.flags.ilvi_found = true; },
       choices: [
+        ...ilviTalk('shrine_a3'),
         { t: 'Ask what the Silence really is', once: 's3_truth', txt: '"Hunger," she says. "Grief, perhaps. Something that had its light taken, a long time ago, and wants it back." She looks at you with milky eyes. "Go to Greyhold. They are digging into the dark there. They should not be."', fx: S => { S.flags.ysa_hint = true; }, xp: 3, go: 'shrine_a3' },
         { t: 'Return to Ysmund', go: 'aftermath' }
       ] },
@@ -240,13 +275,13 @@
         { t: 'Return to Ysmund', go: 'aftermath' }
       ] },
     farewell: { art: 'scene_arrival', title: 'The Road South',
-      text: S => `<p>You stand at the edge of town with your pack on your back.${S.flags.rurik_friend ? ' Rurik shouts something rude and affectionate from the harbour.' : ''}${S.flags.lies_friend ? ' Lies waves from a rooftop, grinning.' : ''}${done(S, 'q_cask') ? ' Greta has packed you a pie. It is, she says, "nothing special". It is excellent.' : ''}</p><p>Ahead, the mountains. Greyhold. And whatever is waiting in the dark beneath it.</p>`,
+      text: S => `<p>You stand at the edge of town with your pack on your back.${S.flags.rurik_friend ? ' Rurik shouts something rude and affectionate from the harbour.' : ''}${S.flags.lies_friend ? ' Lies waves from a rooftop, grinning.' : ''}${done(S, 'q_cask') ? ' Greta has packed you a pie. It is, she says, "nothing special". It is excellent.' : ''}</p><p>Ahead, the mountains. Greyhold. And whatever is waiting in the dark beneath it.</p>${unfinished(S).length ? `<p class="warn"><b>Not finished in Ysmund:</b> ${unfinished(S).join(', ')}. Once you leave, ${unfinished(S).length > 1 ? 'these tasks are' : 'this task is'} over.</p>` : ''}`,
       choices: [
-        { t: 'Begin the journey', go: 'chapter_end' },
+        { t: 'Begin the journey', badge: '@chapter', go: 'chapter_end' },
         { t: 'Not yet, stay a while', go: 'aftermath' }
       ] },
     chapter_end: { art: 'scene_road_pass', title: 'End of Chapter 1', end: true, next: 'world',
-      text: () => '<p>Your story continues in <b>Chapter 2: The Hollow Below</b>. Until then the roads of the Rimewild are open: Hvitmark, Greyhold, Saltmere and whatever lies between. Everything you are, everything you carry and everyone you helped comes with you.</p>' }
+      text: () => '<p>Your story continues in <b>Chapter 2: The Hollow Below</b>, in the mining town of Greyhold, where Foreman Brann is asking for you. The roads of the Rimewild are open: Hvitmark, Greyhold, Saltmere and whatever lies between. Everything you are, everything you carry and everyone you helped comes with you.</p>' }
   };
   Object.assign(C.scenes, add);
 
@@ -259,12 +294,20 @@
   const bed = k.choices.find(c => typeof c.t === 'string' && c.t.startsWith('Rent a bed'));
   bed.t = S => S.flags.free_rooms ? 'Rest in your free room' : 'Rent a bed and rest (5 crowns)';
   bed.need = S => S.flags.free_rooms || S.gold >= 5;
-  bed.fx = S => { if (!S.flags.free_rooms) S.gold -= 5; H.rest(S); H.addCard(S, 'blessing'); };
+  bed.fx = S => { S.flags.slept_blessed = !H.blessings(S); if (!S.flags.free_rooms) S.gold -= 5; H.rest(S); if (S.flags.slept_blessed) H.addCard(S, 'blessing'); };
 
   // Square (Act II): quests still possible
   C.scenes.square.choices.push(
     { t: "Search the Icewood road for Greta's sled", cost: 1, show: S => active(S, 'q_cask') && !has(S, 'cloudberry_cask'), event: 'road', go: 'sled' },
-    { t: 'Walk out to the Grey Tern on the ice', cost: 1, show: S => active(S, 'q_compass') && !has(S, 'brass_compass'), event: 'road', go: 'wreck1' }
+    { t: 'Walk out to the Grey Tern on the ice', cost: 1, show: S => active(S, 'q_compass') && !has(S, 'brass_compass'), event: 'road', go: 'wreck1' },
+    wolvesOut(), ilviOut()
   );
+  const before = (id, ...ch) => { const L = C.scenes[id].choices; L.splice(L.length - 1, 0, ...ch); };
+  before('watch', wolvesDone('watch'));
+  before('mira', ...liesTalk('mira'));
+  before('shrine', ...ilviTalk('shrine'));
+  const sh2 = C.scenes.shrine, sh2text = sh2.text, sh2enter = sh2.enter;
+  sh2.text = S => sh2text(S) + ilviThere(S);
+  sh2.enter = S => { sh2enter(S); if (active(S, 'q_ilvi')) S.flags.ilvi_found = true; };
   C.clues.push('saw_jorik', 'jorik_ticket', 'jorik_dream', 'ysa_hint');
 })();

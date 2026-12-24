@@ -1,6 +1,123 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'gather-places', date: '2026-12-24', title: 'Gathering has its own places',
+    items: [
+      'You gather at the harbour in Ysmund, the hunters\' fire at Hvitmark, the mine in Greyhold, and the new Salt Flats at Saltmere. Three tries a week at each place.',
+      'A failed test finds nothing, and earns nothing.',
+      'The chest in the Drowned Spire: pick the lock (a failed try breaks your picks) or force it. Forcing hurts, and after three tries you need a rest.'
+    ] },
+  { v: 'choice-icons', date: '2026-12-24', title: 'Choices with icons',
+    items: [
+      'Every choice now shows what kind it is: a speech bubble for the story, and its own icon and label for visiting a place, resting, waiting, hiring crew, search parties, learning, buying, wagons and tavern games.',
+      'Tests and fights keep their numbered shield.',
+      'How to play has a new page, Reading your choices. The ? in the story opens it.'
+    ] },
+  { v: 'fair-games', date: '2026-12-24', title: 'Fairer fights, wilder evenings',
+    items: [
+      'Fights against three or more at once are easier, also the ones on the map, and hitting an ordinary enemy is never harder than your ability +1.',
+      'Games at the inns: one evening a week in every inn, up to three games, and the stake doubles every time. The two dice games in Saltmere are now one.',
+      'The drinking contest: tipsy, then drunk, and after the third game you may not see the end of the evening. You can see it on your screen.',
+      'You can only choose your skills again in one place, and nobody ends up there by accident: the pool under Saltmere Abbey.',
+      'New events with a lock to pick, in town and on the road. City events come less often.',
+      'Two clear words everywhere: abilities (Arms, Stealth...) and skills (the tree).'
+    ] },
+  { v: 'drinking-contest', date: '2026-12-24', title: 'Games at the inns',
+    items: [
+      'The Frozen Kettle in Ysmund has a drinking contest: a Survival test every round, each one harder. Win and you take both stakes.',
+      'Every drink blurs the edge of your screen. Drink a lot and you get a hangover, or black out until the morning.',
+      'More games at the inns: Goblin\'s Eye in Greyhold, Dragon\'s Dice in Saltmere and arm wrestling at Hvitmark. Up to three games a day in each inn.',
+      'A new achievement group: The tavern.',
+      'No test is out of reach any more, in a fight or in the story: never above your ability +2.',
+      'Run for it uses your best of Stealth and Survival, and gets easier after every try.',
+      'The Restless Barrow near Ysmund has its own Barrow Shades, a little easier to hit.'
+    ] },
+  { v: 'talent-tree', date: '2026-12-24', title: 'A new skill tree',
+    items: [
+      'The skill tree is one big map now: your class in the middle and three paths outwards. Drag and pinch to look around, tap a skill to come closer.',
+      'At every step you choose one of two skills, and the other closes. Sixty new skills, so there are 24 for every class.',
+      'Class cards: some skills put special cards in your Fate Deck, like Cleave, Split Arrow or Deep Cut.',
+      'Many skills that did little before now really do something, on the road, at the market and in a fight.',
+      'You have all your class skill points back, to spend again. Later you can rethink your skills for crowns.'
+    ] },
+  { v: 'how-to-play', date: '2026-12-23', title: 'How to play',
+    items: [
+      'A menu behind the cog in the top bar: How to play, with a short page on every part of the game, your settings, What\'s new, and Save and quit.',
+      'The ? in the top bar opens the page that fits the screen you are on.',
+      'The first time you see a screen, a short tip tells you what it is for. You can turn tips off, or show them all again, in the menu.',
+      'You can turn vibration off in the menu.'
+    ] },
+  { v: 'balance-a', date: '2026-12-23', title: 'Balance',
+    items: [
+      'If you fall, you are patched up to full health and the fight\'s wounds, poison and frost are gone. It costs no money, but the people who carried you think less of you (−2 reputation with the faction of that place). The Brush with Death stays.',
+      'Mages and Alchemists start with 13 health (was 11).',
+      'The dens and camps on the map fight harder: the Wolf Den and the bear at Kelda\'s farm fight three levels above their place, the Reaver Camp one. Their rewards stay the same.',
+      'A trader in your crew gets you 10% better prices (was 5%).',
+      'The Gear page explains how initiative is worked out, and no longer shows how often enemies hit you, since nothing changes that.'
+    ] },
+  { v: 'gear-1', date: '2026-12-23', title: 'Gear for sale',
+    items: [
+      'Every town now sells gear: the smith in Greyhold (steel, scale mail, shields, helms), the outfitter in Saltmere (stiletto, runed staff, warded robes, hoods, soft boots, a vial bandolier), the hunters at Hvitmark (longbow, studded leather, fur hat, archer\'s bracer) and the ship\'s chandler in Ysmund (boots, a lucky charm, and a new blade if you lost yours).',
+      'Armour takes its points off every blow, but never more than half. A bow, a staff or a war axe needs both hands: no shield with it.',
+      'A crowd of three or more ordinary enemies is a little weaker each: hard, not hopeless.',
+      'Sell loose materials back at any market with supplies, for half what they are worth.',
+      'You always find something on the road now: one or two things a leg, more with Survival 3 or a gatherer.',
+      'Enemies keep up a little with your gear: better gear still helps, but fights stay a fight.',
+      'A road event comes first again; the travel log follows when you reach town.',
+      'The Gear page shows your combat numbers (health, armour, weapon, initiative, how often you are hit) and your attacks. Tap one to see where it comes from and how to make it stronger.',
+      'Sell gear you no longer need at any keeper who buys, the gear shops too.'
+    ] },
+  { v: 'caravan-2', date: '2026-12-23', title: 'Crew, carts and recipes',
+    items: [
+      'On the road your crew eat one raw food a day from your stores: cod, kelp, snowberries or whale fat. A hungry day makes them unhappier. Wages alone no longer cheer them up.',
+      'A cook now earns their keep: with a cook along, the crew eat well and are happier after every journey.',
+      'The market tells you when you pile up one good: every crate of the same good costs more. A mixed load pays better.',
+      'Spices sell well at the Clan Fires, iron ore at the Harbour Market.',
+      'New recipes: a crate of tools (Greyhold forge) and the Resin Bandage that heals Wounded (Hvitmark hunters).',
+      'Brew at the Watch\'s infirmary in Ysmund, and carve runes at the abbey in Saltmere. The Clear Lens needs no runecraft level.'
+    ] },
+  { v: 'classes-1', date: '2026-12-23', title: 'Every class can fight',
+    items: [
+      'Rogues, Mages and Alchemists now have a basic attack with their own skill, every turn: Cut from the shadows (Stealth), Arcane bolt (Arcana) and Throw a stinging vial (Craft).',
+      'A Rogue starts with Stealth 2 and Persuasion 1.',
+      'Better weapons and armour no longer make your enemies stronger. Enemies still grow with your level and with the place.',
+      'Fights are harder: enemies hit you half the time, and grow faster with level. Bosses can beat you.',
+      'If you fall, you wake in the inn with 1 health and a Brush with Death for 3 days: −4 maximum health and −1 on every check. Nothing cures it but time.',
+      'After chapter 1 the journal points straight to Greyhold: the way to Brann is green until you start chapter 2. No need to see the whole coast first.',
+      'Reputation shows only the factions you have met, also at the end of a chapter.'
+    ] },
+  { v: 'fixes-1', date: '2026-12-23', title: 'Loose ends',
+    items: [
+      'Each boss fight now has its own way past the boss. No more climbing to a bowl on Skerry Point.',
+      'Initiative works as in Gloomhaven: the lowest number goes first. The turn order sits on one line at the top of the fight.',
+      'You can still tap the last enemy standing as your target. The fight log is a little shorter, so everything fits on the screen.',
+      'If you gave Hedda the wreckers\' ledger, chapter 3 remembers: her old post on Skerry Point, and a new lead that ties the ledger to House Corvane.'
+    ] },
+  { v: 'turns-1', date: '2026-12-23', title: 'Your turn, their turn',
+    items: [
+      'Fights go turn by turn. Everybody rolls for initiative, and every enemy gets its own turn each round, whether you hit or miss.',
+      'Tap an enemy to choose who you attack.',
+      'After a fight you stay on the page: look at the fallen, read the battle log, then go on.',
+      'Tasks in Ysmund no longer get stuck: wolves you only slipped past are still there, and Hedda, Mira and Ilvi can be found in every part of Chapter 1.',
+      'The way to the next chapter is always on top, in its own colour.',
+      'Your Pack shows all 24 places. Sleeping gives a Blessing only when you have none left, and a deck holds 3 at most.'
+    ] },
+  { v: 'polish-2', date: '2026-12-23', title: 'Know what to do next',
+    items: [
+      'A new task puts a number on the Quests tab. The journal opens at that task, so you see at once what to do.',
+      'Your blows show on the enemy again: a red edge and the damage, the last blow included. A miss shows too.',
+      'Pictures load once and then stay, also when you go to another tab or draw a card and come back.',
+      'Pictures start below the top bar, so you see faces again.',
+      'Chapter 1: once Jorik has confessed, you can hand him over to Commander Hedda. In time, that stops the attack on the Rimeborn camp.'
+    ] },
+  { v: 'chapter3-1', date: '2026-12-22', title: "Chapter 3: The Crown's Bargain",
+    items: [
+      'A new chapter in Saltmere. Once Greyhold is quiet again, ask at the Salt Exchange what the merchant houses want with the Watch\'s crystals.',
+      'Follow four leads in the harbour towns, then row out to Skerry Point by night. Four endings, and each one changes the market.',
+      'New recipes from the coast: Spiced Chowder, Signal Flares, an Oilskin Coat and a Clear Lens of sea glass.',
+      'New road and town events, and a new coast road between Ysmund and Saltmere.',
+      'The market now tells you how things stand: news from the world moves prices.'
+    ] },
   { v: 'polish-1', date: '2026-12-22', title: 'Small things, done right',
     items: [
       'Road and city events in the Rimewild now come as event cards, like in Chapter 1.',
@@ -13,7 +130,7 @@ window.NEWS = [
       'When an enemy hits you, it lunges, the screen flashes red, your phone shakes and you see how much it took.',
       'Enemies of the same kind differ now: a Young wolf, a Scarred one, a Brutal reaver.',
       'Enemy cards are taller, so you see the whole enemy.',
-      'Your talents and folk gifts stand out from the basic moves.',
+      'Your skills and folk gifts stand out from the basic moves.',
       'Dens, camps and beasts show on the map: travel there and hunt them, for a reward.'
     ] },
   { v: 'map-2', date: '2026-12-22', title: 'A new map',

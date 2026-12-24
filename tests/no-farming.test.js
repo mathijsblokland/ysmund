@@ -13,11 +13,11 @@ const ALLOWED = {
   'store_a1|Buy a smokebomb (10 crowns)': 'costs gold',
   'store_a1|Buy a firepot (12 crowns)': 'costs gold',
   'w_sm_market|Haggle for a healing draught (6 crowns)': 'costs gold',
-  'w_sm_tavern|dice': 'three games a day, the stake doubles each game (5, 10, 20)',
-  'w_ysmund|Fish off the harbour wall': 'materials only (not sellable), half a day, no test experience',
-  'w_camp|Hunt and forage on the white plain': 'materials only (not sellable), half a day, no test experience',
-  'w_greyhold|Dig through the spoil heaps': 'materials only (not sellable), half a day, no test experience',
-  'w_saltmere|Comb the salt flats at low tide': 'materials only (not sellable), half a day, no test experience',
+  'w_ys_harbour|gather_ysmund': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
+  'w_camp_fire|gather_camp': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
+  'w_gh_mine|gather_greyhold': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
+  'w_sm_flats|gather_saltmere': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
+  'w_spire_in|Pick the lock of the rusted chest': 'once: the chest stays open (spire_chest)',
   'w_ys_kettle|Ask about the old ruin on the sea stack': 'gone once it worked',
   'w_sm_abbey|Study the star-charts': 'gone once it worked',
   'w_spire_in|Force open the rusted chest under the stairs': 'gone once it worked',
@@ -69,9 +69,9 @@ test('practice gives no test experience: repeatable tests and making a known rec
   g.nextCards('+2').pick('Arm-wrestle the smith');
   assert.equal(g.S.xp, xp, 'no experience for arm-wrestling');
   g.at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
-  g.w.Math.random = () => 0.99; g.S.flags.craft_open = true; g.S.skills.survival = 3; g.at('w_ysmund');
+  g.w.Math.random = () => 0.99; g.S.flags.craft_open = true; g.S.skills.survival = 3; g.at('w_ys_harbour');
   const x2 = g.S.xp; g.nextCards('+2').pick('Fish off the harbour wall');
-  assert.equal(g.S.xp, x2, 'no experience for gathering');
+  assert.equal(g.S.xp, x2, 'no experience for gathering'); g.at('w_ysmund');
   g.w.H.learn(g.S, 'fish_stew'); g.w.H.giveMat(g.S, 'cod', 4); g.w.H.giveMat(g.S, 'salt', 2);
   g.pick('Cook and craft');
   const x3 = g.S.xp; g.nextCards('+2'); g.q('#crgo').click(); g.settle();

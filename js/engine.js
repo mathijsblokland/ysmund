@@ -905,7 +905,7 @@ function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREF
 function helpTopicNow() {
   if (!S) return null;
   if (S.fight) return 'fights';
-  if (VIEW === 'story' && /^w_drink/.test(S.scene || '')) return 'tavern';
+  if (VIEW === 'story' && /^w_(drink|eye|dice|arm|game_end)/.test(S.scene || '')) return 'tavern';
   return ({ market: 'trade', craft: 'craft', recipes: 'craft', hero: heroTab === 'caravan' ? 'crew' : heroTab === 'gear' ? 'gear' : heroTab === 'pack' ? 'gear' : 'craft', deck: 'tests', map: 'travel', skills: 'levels', quests: 'reputation' })[VIEW] || null;
 }
 // Back to where you were before the menu or a help page.
@@ -1010,7 +1010,8 @@ function bindChrome() {
 // City and road events (chapter 1: ev_, the open world: wv_) get the event card from the design study.
 function sceneKind(id, sc) { if (/^(ev|wv)_/.test(id) && /^(City|Road) Event/.test(sc.title || '')) return sc.title.startsWith('Road') ? 'road' : 'city'; return 'scene'; }
 // A test in the story is never out of reach either: never above your skill (with what the choice adds) +2 (rules: combat.reach).
-function storyDc(c) { return Math.min(c.check[1], skill(S, c.check[0]) + choiceBonus(c) + R.combat.reach); }
+// A choice marked noReach keeps its difficulty: a game where you pick how high to aim (data/tavern.js).
+function storyDc(c) { if (c.noReach) return c.check[1]; return Math.min(c.check[1], skill(S, c.check[0]) + choiceBonus(c) + R.combat.reach); }
 function choiceParts(c) {
   const ok = meets(c); const chips = [];
   if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + choiceBonus(c), d: storyDc(c) }), 'skill:' + c.check[0], 'deck'));

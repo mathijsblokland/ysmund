@@ -4,21 +4,21 @@
 window.HELP = {
   topics: [
     { id: 'tests', icon: 'deck', title: 'Tests and the Fate Deck',
-      body: `<p>When something could go either way, you make a <b>test</b>: your skill against a difficulty. You draw a card from your <b>Fate Deck</b> and add it to your skill. Reach the difficulty and you succeed.</p>
-<ul><li>The deck starts with twenty cards: mostly 0, +1 and −1, one +2, one −2, one <b>Miss</b> (you fail, whatever your skill) and one <b>×2</b> (your skill counts double).</li>
+      body: `<p>When something could go either way, you make a <b>test</b>: your ability against a difficulty. You draw a card from your <b>Fate Deck</b> and add it to your ability. Reach the difficulty and you succeed.</p>
+<ul><li>The deck starts with twenty cards: mostly 0, +1 and −1, one +2, one −2, one <b>Miss</b> (you fail, whatever your ability) and one <b>×2</b> (your ability counts double).</li>
 <li>A <b>Curse</b> card makes a test fail; a <b>Blessing</b> helps. Both leave the deck once drawn.</li>
-<li>When the deck runs out it is shuffled again. Some talents take bad cards out or add good ones. Others swap ordinary cards for <b>class cards</b>: they count as 0, but in a fight they do something extra.</li>
+<li>When the deck runs out it is shuffled again. Some skills take bad cards out or add good ones. Others swap ordinary cards for <b>class cards</b>: they count as 0, but in a fight they do something extra.</li>
 <li>Every test teaches you something: 2 xp when it works, 1 when it does not.</li></ul>
 <p>You can look at your deck any time under <b>Deck</b>.</p>` },
     { id: 'fights', icon: 'swords', title: 'Fights',
       body: `<p>A fight goes in turns. At the start everybody rolls for <b>initiative</b>: a die of 10, minus your best of Stealth and Survival (never below 1). The <b>lowest goes first</b>, as in Gloomhaven. The turn order stands on one line at the top.</p>
-<ul><li>On your turn you choose one action. An attack is a test: your skill plus a card against the enemy's difficulty. Your <b>basic attack</b> you can use every turn; talents add stronger ones, some only once or twice a fight.</li>
+<ul><li>On your turn you choose one action. An attack is a test: your ability plus a card against the enemy's difficulty. Your <b>basic attack</b> you can use every turn; skills add stronger ones, some only once or twice a fight.</li>
 <li>With more than one enemy you <b>tap the one you attack</b>.</li>
 <li>On its turn an enemy hits you half the time. A shot from a distance or a cut from the dark makes that less likely.</li>
 <li><b>Armour</b> takes its points off every blow, but never more than half.</li>
 <li>Three or more ordinary enemies are each a little weaker. Bosses are not, and every boss has its own way past.</li>
-<li>No test is out of reach, in a fight or in the story: the difficulty is never more than your skill +2, so the best card always does it.</li>
-<li><b>Run for it</b> uses your best of Stealth and Survival. It is never harder than your skill +1, and every try that fails makes the next one easier. You cannot run from a boss.</li>
+<li>No test is out of reach, in a fight or in the story: the difficulty is never more than your ability +2, so the best card always does it. Hitting an ordinary enemy is never harder than your ability +1, and three or more at once are each a little weaker.</li>
+<li><b>Run for it</b> uses your best of Stealth and Survival. It is never harder than your ability +1, and every try that fails makes the next one easier. You cannot run from a boss.</li>
 <li>Enemies grow with the place, with your level, and a little with your gear.</li></ul>` },
     { id: 'falling', icon: 'heart', title: 'Falling, and how you feel',
       body: `<p>If your health drops to 0, you <b>fall</b>. Someone carries you to the inn of the place where you fell. You are patched up to full health, and wounds, poison, frost and exhaustion are gone.</p>
@@ -28,15 +28,15 @@ window.HELP = {
     { id: 'gear', icon: 'armour', title: 'Gear and the Gear page',
       body: `<p>Under <b>Hero → Gear</b> you see what you wear, your combat numbers and your attacks. Tap any of them to see where it comes from.</p>
 <ul><li>Gear goes in slots: head, body, weapon, hands, neck, trinket, shield and feet. Wear something from your <b>Pack</b> by tapping it.</li>
-<li>A <b>weapon</b> adds damage to weapon attacks. <b>Armour</b> takes damage off every blow. Other pieces add to a skill, or to the damage of attacks with that skill.</li>
+<li>A <b>weapon</b> adds damage to weapon attacks. <b>Armour</b> takes damage off every blow. Other pieces add to an ability, or to the damage of attacks with that ability.</li>
 <li>A bow, a staff or a war axe needs both hands: no shield with it.</li>
 <li>Every town sells gear: the smith in Greyhold, the outfitter in Saltmere, the hunters at Hvitmark and the ship's chandler in Ysmund. Sell what you no longer need to any keeper who buys.</li></ul>` },
-    { id: 'levels', icon: 'star', title: 'Levels, abilities and talents',
+    { id: 'levels', icon: 'star', title: 'Levels, abilities and skills',
       body: `<p>Xp comes from tests, fights, trade and crafting. Each new <b>level</b> gives you:</p>
 <ul><li><b>+2 maximum health.</b></li>
-<li><b>An ability point</b> (Hero → Gear, under Abilities): +1 to a skill. The skill you fight with makes your attacks land more often.</li>
-<li><b>A talent point</b> (Skills): a new action, a passive bonus or a better Fate Deck. The Skills page is one tree: your class in the middle and three paths outwards. At every step of a path you choose <b>one of two</b> talents, and the other closes. Steps open at levels 1, 4, 8 and 15; the last is your mastery, and you only get one.</li>
-<li>Changed your mind? At an inn you can rethink your talents for some crowns and get the points back.</li></ul>` },
+<li><b>An ability point</b> (Hero → Gear, under Abilities): +1 to an ability. The ability you fight with makes your attacks land more often.</li>
+<li><b>A skill point</b> (Skills): a new action, a passive bonus or a better Fate Deck. The Skills page is one tree: your class in the middle and three paths outwards. At every step of a path you choose <b>one of two</b> skills, and the other closes. Steps open at levels 1, 4, 8 and 15; the last is your mastery, and you only get one.</li>
+<li>Changed your mind? There is one place where you can choose your class skills again: the pool under Saltmere Abbey. It costs some crowns.</li></ul>` },
     { id: 'travel', icon: 'map', title: 'Travel and the map',
       body: `<p>After chapter 1 the <b>Map</b> opens. Tap a place to see the road, the days it takes and what you know of its market, then travel.</p>
 <ul><li>A day has four parts: morning, afternoon, evening and night. Some things only happen at night.</li>
@@ -63,23 +63,23 @@ window.HELP = {
       body: `<p>Under <b>Cook &amp; Craft</b> you make food, remedies, gear and trade goods from <b>materials</b>.</p>
 <ul><li>You need a <b>recipe</b>. Learn them from people (look for "teach", "ask how"), buy them, take an item apart, or <b>experiment</b>: put materials together and see what happens. A wrong guess gives a hint.</li>
 <li>Each craft needs a workplace: the campfire is everywhere; forges, workbenches, the alchemy table and the rune stones are in certain towns.</li>
-<li>Making something is a test with that craft's skill. A very good card (×2, or 3 above the difficulty) makes one extra. If it fails, your next try gets +1.</li>
+<li>Making something is a test with that craft's ability. A very good card (×2, or 3 above the difficulty) makes one extra. If it fails, your next try gets +1.</li>
 <li>The more you make, the better you get: each craft has its own level, and some recipes need a higher one.</li>
 <li>Materials come from gathering in towns, the road, the Supplies tab and search parties.</li></ul>` },
     { id: 'search', icon: 'compass', title: 'Search parties',
       body: `<p>From some towns you can send crew to search a ruin, a wreck or a deep mine. They are gone for a few days.</p>
-<ul><li>Pick crew with the right roles and skill for the site; a good search brings materials, crowns and sometimes something unique.</li>
+<ul><li>Pick crew with the right roles and ability for the site; a good search brings materials, crowns and sometimes something unique.</li>
 <li>Some sites are more dangerous than others: send the roles the site asks for.</li>
 <li>A site has only so much to give; after a few good searches it needs time to fill up again.</li>
 <li>When they are back, you hear their report the next time you are in that town.</li></ul>` },
     { id: 'tavern', icon: 'coin', title: 'Games at the inns',
       body: `<p>Some inns have a game for a few crowns. You play it with your <b>Fate Deck</b>, like any test, but it gives no experience.</p>
 <ul><li><b>The drinking contest</b> at the Frozen Kettle in Ysmund: a Survival test every round, and every round 1 harder. The first one who cannot finish loses, and the winner takes both stakes. </li>
-<li>Every drink blurs the edge of your screen a little more. Three drinks or more give you a <b>hangover</b> for a day: −1 on every check. Lose after four and you black out until the next morning.</li>
-<li><b>Goblin's Eye</b> at the Lamp and Pick in Greyhold: three throws with your best of Arms and Stealth. Aim at the outer ring (worth 1), the inner ring (2) or the red eye (4). The eye stays hard, whatever your skill. Most points wins; two in the eye wins four times your stake. Rangers have a steady hand: +1.</li>
-<li><b>Dragon's Dice</b> at the Striped Sail in Saltmere: bet on low, high, seven or doubles. After the first die, a Lore test lets you change your bet. A loaded die (Deceit) wins for sure, but if the dealer catches you, you lose your stake and some goodwill with the Merchants.</li>
+<li>Every mug makes the edge of your screen hazier, and every game leaves you further gone, won or lost: <b>tipsy</b>, then <b>drunk</b> (−1 on every check). After a third game a Survival test decides whether you stay awake, drunk for two days, or wake up the next morning with a <b>hangover</b>.</li>
+<li><b>Goblin's Eye</b> at the Lamp and Pick in Greyhold: three throws with your best of Arms and Stealth. Aim at the outer ring (worth 1), the inner ring (2) or the red eye (4). The eye stays hard, whatever your ability. Most points wins; two in the eye wins three times your stake. Rangers have a steady hand: +1.</li>
+<li><b>Dragon's Dice</b> at the Striped Sail in Saltmere: bet on low, high, seven or doubles. After the first die, a Lore test lets you change your bet, but then low and high pay less. A loaded die (Deceit, once an evening) wins for sure, but if the dealer catches you, you lose your stake and some goodwill with the Merchants.</li>
 <li><b>Arm wrestling</b> at the hunters' fire in Hvitmark: best of three, each round an Arms test. Once a match you can stare your rival down (Intimidation). Drakkin +1.</li>
-<li>An inn lets you play <b>three games a day</b>. Stakes are 5, 10 or 20 crowns; the higher the stake, the better your rival.</li></ul>` },
+<li>Every inn gives you <b>one evening a week</b>: up to three games on one day. The stake doubles every game (5, 10, 20 crowns) and your rivals get better. After that the table is closed to you for a week.</li></ul>` },
     { id: 'reputation', icon: 'flag', title: 'Reputation and factions',
       body: `<p>The people of the coast belong to <b>factions</b>: the Watch, the Sunken Quay, the Rimeborn Clans, the Greyhold Guild and the Saltmere Merchants. You see a faction once you have met them.</p>
 <ul><li>Your choices, deliveries and hunts change your <b>reputation</b> with them. Helping one can anger its rival.</li>
@@ -94,7 +94,7 @@ window.HELP = {
     caravan: { title: 'Your caravan', text: 'Crew cost wages every day and eat one raw food a day on the road. Keep some cod or kelp in your bag.', topic: 'crew' },
     craft: { title: 'Cook and craft', text: 'You need a recipe, the materials and the right workplace. Or experiment: put materials together and see what happens.', topic: 'craft' },
     gear: { title: 'The Gear page', text: 'What you wear, your combat numbers and your attacks. Tap anything to see where it comes from.', topic: 'gear' },
-    deck: { title: 'Your Fate Deck', text: 'Every test draws a card from this deck and adds it to your skill. Talents can make it better.', topic: 'tests' },
+    deck: { title: 'Your Fate Deck', text: 'Every test draws a card from this deck and adds it to your ability. Skills can make it better.', topic: 'tests' },
     map: { title: 'The map', text: 'Tap a place to see the road and what you know of its market. Dens and camps show once you know the place.', topic: 'travel' }
   }
 };

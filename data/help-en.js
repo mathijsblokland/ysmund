@@ -72,6 +72,14 @@ window.HELP = {
 <li>Some sites are more dangerous than others: send the roles the site asks for.</li>
 <li>A site has only so much to give; after a few good searches it needs time to fill up again.</li>
 <li>When they are back, you hear their report the next time you are in that town.</li></ul>` },
+    { id: 'tavern', icon: 'coin', title: 'Games at the inns',
+      body: `<p>Some inns have a game for a few crowns. You play it with your <b>Fate Deck</b>, like any test, but it gives no experience.</p>
+<ul><li><b>The drinking contest</b> at the Frozen Kettle in Ysmund: a Survival test every round, and every round 1 harder. The first one who cannot finish loses, and the winner takes both stakes. </li>
+<li>Every drink blurs the edge of your screen a little more. Three drinks or more give you a <b>hangover</b> for a day: −1 on every check. Lose after four and you black out until the next morning.</li>
+<li><b>Goblin's Eye</b> at the Lamp and Pick in Greyhold: three throws with your best of Arms and Stealth. Aim at the outer ring (worth 1), the inner ring (2) or the red eye (4). The eye stays hard, whatever your skill. Most points wins; two in the eye wins four times your stake. Rangers have a steady hand: +1.</li>
+<li><b>Dragon's Dice</b> at the Striped Sail in Saltmere: bet on low, high, seven or doubles. After the first die, a Lore test lets you change your bet. A loaded die (Deceit) wins for sure, but if the dealer catches you, you lose your stake and some goodwill with the Merchants.</li>
+<li><b>Arm wrestling</b> at the hunters' fire in Hvitmark: best of three, each round an Arms test. Once a match you can stare your rival down (Intimidation). Drakkin +1.</li>
+<li>An inn lets you play <b>three games a day</b>. Stakes are 5, 10 or 20 crowns; the higher the stake, the better your rival.</li></ul>` },
     { id: 'reputation', icon: 'flag', title: 'Reputation and factions',
       body: `<p>The people of the coast belong to <b>factions</b>: the Watch, the Sunken Quay, the Rimeborn Clans, the Greyhold Guild and the Saltmere Merchants. You see a faction once you have met them.</p>
 <ul><li>Your choices, deliveries and hunts change your <b>reputation</b> with them. Helping one can anger its rival.</li>

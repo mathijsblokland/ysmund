@@ -1,6 +1,16 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'drinking-contest', date: '2026-12-24', title: 'Games at the inns',
+    items: [
+      'The Frozen Kettle in Ysmund has a drinking contest: a Survival test every round, each one harder. Win and you take both stakes.',
+      'Every drink blurs the edge of your screen. Drink a lot and you get a hangover, or black out until the morning.',
+      'More games at the inns: Goblin\'s Eye in Greyhold, Dragon\'s Dice in Saltmere and arm wrestling at Hvitmark. Up to three games a day in each inn.',
+      'A new achievement group: The tavern.',
+      'No test is out of reach any more, in a fight or in the story: never above your skill +2.',
+      'Run for it uses your best of Stealth and Survival, and gets easier after every try.',
+      'The Restless Barrow near Ysmund has its own Barrow Shades, a little easier to hit.'
+    ] },
   { v: 'talent-tree', date: '2026-12-24', title: 'A new skill tree',
     items: [
       'The skill tree is one big map now: your class in the middle and three paths outwards. Drag and pinch to look around, tap a talent to come closer.',

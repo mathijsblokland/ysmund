@@ -5,7 +5,7 @@
   const st = k => S => (S.stats || {})[k] || 0;
   const lvl = c => S => (window.H && H.craftLevel ? H.craftLevel(S, c) : 1);
   window.ACHIEVEMENTS = {
-    groups: ['battle', 'road', 'trade', 'craft', 'crew', 'story'],
+    groups: ['battle', 'road', 'trade', 'craft', 'crew', 'tavern', 'story'],
     list: [
       { id: 'slayer', group: 'battle', icon: 'sword', at: [5, 25, 100], n: st('fights') },
       { id: 'giant', group: 'battle', icon: 'swords', at: [1, 2, 4], n: st('bosses') },
@@ -25,6 +25,8 @@
       { id: 'runecarver', group: 'craft', icon: 'diamondgem', at: [2, 4, 6], n: lvl('runecraft') },
       { id: 'inventor', group: 'craft', icon: 'book', at: [8, 15, 21], n: S => Object.keys(S.recipes || {}).length },
       { id: 'maker', group: 'craft', icon: 'hammer', at: [5, 25, 100], n: st('crafted') },
+      { id: 'iron_gut', group: 'tavern', icon: 'flask', at: [1, 5, 15], n: st('drinkWins') },
+      { id: 'regular', group: 'tavern', icon: 'coin', at: [5, 20, 60], n: st('tavernGames') },
       { id: 'captain', group: 'crew', icon: 'hero', at: [1, 5, 12], n: st('hired') },
       { id: 'farewells', group: 'crew', icon: 'heart', at: [1, 3, 6], n: st('farewells') },
       { id: 'explorer', group: 'crew', icon: 'eye', at: [1, 5, 15], n: st('searches') },

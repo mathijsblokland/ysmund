@@ -381,7 +381,9 @@ window.RULES = {
     well_fed: { maxhp: 3 },
     warm: { immune: ['frostbitten'] },
     // After you fall: nothing cures it, not rest, not a remedy. It passes after `death.days` days.
-    near_death: { maxhp: -4, all: -1, lasting: true }
+    near_death: { maxhp: -4, all: -1, lasting: true },
+    // After a long drinking contest (data/tavern.js): a day, and nothing helps but time.
+    hungover: { all: -1, lasting: true }
   },
   // When you fall (health 0): you wake up in an inn, patched up to full health and rid of what the fight did to
   // you, with a Brush with Death. It costs no money, but the people who patched you up think less of you: `rep`

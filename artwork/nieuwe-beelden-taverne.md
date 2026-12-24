@@ -14,8 +14,8 @@ De herbergen krijgen kleine kansspellen die je met de Fate Deck speelt. Er zijn 
 
 ```text
 | 257 | P3 | `scene_drinking_contest.png` | Scène | 16:9 | Te maken | 10 |
-| 258 | P3 | `scene_goblins_eye.png` | Scène | 16:9 | Te maken | 10, 99 |
-| 259 | P3 | `scene_dragons_dice.png` | Scène | 16:9 | Te maken | 10, 102 |
+| 258 | P3 | `scene_goblins_eye.png` | Scène | 16:9 | Te maken | 99 |
+| 259 | P3 | `scene_dragons_dice.png` | Scène | 16:9 | Te maken | 102 |
 | 260 | P3 | `scene_arm_wrestling.png` | Scène | 16:9 | Te maken | 38 |
 | 261 | P3 | `enemy_barrow_shade.png` | Vijand | 3:4 | Te maken | 30 |
 ```
@@ -72,7 +72,7 @@ If supplied, use these references only for the indicated details. scene_hvitmark
 
 ### 261 · Barrow Shade
 
-Vijand · 3:4 · 1024 × 1365 px aanbevolen
+Vijand · 3:4 · 1200 × 1600 px aanbevolen
 
 ```text
 enemy_barrow_shade.png · 3:4 · transparent PNG

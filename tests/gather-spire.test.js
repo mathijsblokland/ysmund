@@ -17,18 +17,19 @@ test('gathering is not on the square any more, but at the harbour, the fire, the
   g.S.place = 'saltmere'; g.at('w_saltmere'); assert.ok(g.has('Walk out to the salt flats'));
 });
 
-test('a failed try finds nothing; three tries a day at each place', () => {
+test('a failed try finds nothing; three tries a week at each place', () => {
   const g = world(); g.S.time.phase = 0; g.at('w_ys_harbour');
   const n = matCount(g.S);
   g.nextCards('miss').pick('Fish off the harbour wall'); g.settle();
   assert.equal(matCount(g.S), n, 'nothing on a failure');
-  g.at('w_ys_harbour'); assert.ok(g.has('2 of 3 left today'));
+  g.at('w_ys_harbour'); assert.ok(g.has('2 of 3 left this week'));
   g.S.time.phase = 0; g.nextCards('+2').pick('Fish off the harbour wall'); g.at('w_ys_harbour');
   g.S.time.phase = 0; g.nextCards('+2').pick('Fish off the harbour wall'); g.at('w_ys_harbour');
   g.S.time.phase = 0; g.at('w_ys_harbour');
   const fish = g.all('button[data-c]').find(b => /Fish off/.test(b.textContent));
-  assert.ok(fish.disabled); assert.match(fish.textContent, /moved on for today/);
-  g.S.time.day++; g.at('w_ys_harbour'); assert.ok(g.has('3 of 3 left today'), 'a new day');
+  assert.ok(fish.disabled); assert.match(fish.textContent, /moved on\. Again on day 8/);
+  g.S.time.day = 7; g.at('w_ys_harbour'); assert.ok(g.all('button[data-c]').find(b => /Fish off/.test(b.textContent)).disabled, 'still the same week');
+  g.S.time.day = 8; g.at('w_ys_harbour'); assert.ok(g.has('3 of 3 left this week'), 'a new week');
 });
 
 test('the Spire chest: no picks, no picking; forcing costs 2 health, and after three tries you must rest', () => {

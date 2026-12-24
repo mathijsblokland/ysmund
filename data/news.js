@@ -3,7 +3,7 @@
 window.NEWS = [
   { v: 'gather-places', date: '2026-12-24', title: 'Gathering has its own places',
     items: [
-      'You gather at the harbour in Ysmund, the hunters\' fire at Hvitmark, the mine in Greyhold, and the new Salt Flats at Saltmere. Three tries a day at each place.',
+      'You gather at the harbour in Ysmund, the hunters\' fire at Hvitmark, the mine in Greyhold, and the new Salt Flats at Saltmere. Three tries a week at each place.',
       'A failed test finds nothing, and earns nothing.',
       'The chest in the Drowned Spire: pick the lock (a failed try breaks your picks) or force it. Forcing hurts, and after three tries you need a rest.'
     ] },

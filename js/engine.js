@@ -369,6 +369,12 @@ function passTime(S_, parts) { S_.time = S_.time || { day: 1, phase: 0 }; const 
 const isNight = (S_ = S) => !!(S_ && S_.world && S_.time && S_.time.phase === 3);
 H.written = n => !!(window.CHAPTERS || {})[n] || !!(((window.CHAPTERS || {}).world || {}).written || {})[n]; /* chapters that live in the open world mark themselves (written) */ H.passTime = passTime; H.isNight = S_ => isNight(S_); H.condLossAhead = (S_, d) => condLossAhead(d);
 H.untilMorning = S_ => { if (S_.time.phase > 0) { S_.time.day += 1; S_.time.phase = 0; } };
+// A night (or a whole day) in bed: you always wake up on a new morning, also when you lie down in the morning, like
+// after a night of drinking. bedTime: the words on the button; stillUnwell: why your head still hurts, and until when.
+H.sleep = S_ => { H.rest(S_); S_.time.day += 1; S_.time.phase = 0; };
+H.bedTime = S_ => S_.time.phase === 0 ? 'until tomorrow morning' : 'until morning';
+H.stillUnwell = S_ => { const c = ['drunk', 'hungover'].find(k => S_.conditions[k] && (S_.condUntil || {})[k] >= S_.time.day); if (!c) return '';
+  const last = S_.condUntil[c] <= S_.time.day; return ` <b>${c === 'drunk' ? 'You are still a little drunk' : 'Your head still hurts'}: −1 on every check ${last ? 'today. Tomorrow it is over' : `until the end of day ${S_.condUntil[c]}`}.</b>`; };
 const timeLabel = () => `${ui('dayN', { n: S.time.day })} · ${ui('ph_' + PHASES[S.time.phase])}`;
 function go(id) {
   CH = chapter(); const sc = CH.scenes[id];

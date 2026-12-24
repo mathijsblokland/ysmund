@@ -7,12 +7,12 @@ window.HELP = {
       body: `<p>When something could go either way, you make a <b>test</b>: your ability against a difficulty. You draw a card from your <b>Fate Deck</b> and add it to your ability. Reach the difficulty and you succeed.</p>
 <ul><li>The deck starts with twenty cards: mostly 0, +1 and −1, one +2, one −2, one <b>Miss</b> (you fail, whatever your ability) and one <b>×2</b> (your ability counts double).</li>
 <li>A <b>Curse</b> card makes a test fail; a <b>Blessing</b> helps. Both leave the deck once drawn.</li>
-<li>When the deck runs out it is shuffled again. Some talents take bad cards out or add good ones. Others swap ordinary cards for <b>class cards</b>: they count as 0, but in a fight they do something extra.</li>
+<li>When the deck runs out it is shuffled again. Some skills take bad cards out or add good ones. Others swap ordinary cards for <b>class cards</b>: they count as 0, but in a fight they do something extra.</li>
 <li>Every test teaches you something: 2 xp when it works, 1 when it does not.</li></ul>
 <p>You can look at your deck any time under <b>Deck</b>.</p>` },
     { id: 'fights', icon: 'swords', title: 'Fights',
       body: `<p>A fight goes in turns. At the start everybody rolls for <b>initiative</b>: a die of 10, minus your best of Stealth and Survival (never below 1). The <b>lowest goes first</b>, as in Gloomhaven. The turn order stands on one line at the top.</p>
-<ul><li>On your turn you choose one action. An attack is a test: your ability plus a card against the enemy's difficulty. Your <b>basic attack</b> you can use every turn; talents add stronger ones, some only once or twice a fight.</li>
+<ul><li>On your turn you choose one action. An attack is a test: your ability plus a card against the enemy's difficulty. Your <b>basic attack</b> you can use every turn; skills add stronger ones, some only once or twice a fight.</li>
 <li>With more than one enemy you <b>tap the one you attack</b>.</li>
 <li>On its turn an enemy hits you half the time. A shot from a distance or a cut from the dark makes that less likely.</li>
 <li><b>Armour</b> takes its points off every blow, but never more than half.</li>
@@ -31,12 +31,12 @@ window.HELP = {
 <li>A <b>weapon</b> adds damage to weapon attacks. <b>Armour</b> takes damage off every blow. Other pieces add to an ability, or to the damage of attacks with that ability.</li>
 <li>A bow, a staff or a war axe needs both hands: no shield with it.</li>
 <li>Every town sells gear: the smith in Greyhold, the outfitter in Saltmere, the hunters at Hvitmark and the ship's chandler in Ysmund. Sell what you no longer need to any keeper who buys.</li></ul>` },
-    { id: 'levels', icon: 'star', title: 'Levels, abilities and talents',
+    { id: 'levels', icon: 'star', title: 'Levels, abilities and skills',
       body: `<p>Xp comes from tests, fights, trade and crafting. Each new <b>level</b> gives you:</p>
 <ul><li><b>+2 maximum health.</b></li>
 <li><b>An ability point</b> (Hero → Gear, under Abilities): +1 to an ability. The ability you fight with makes your attacks land more often.</li>
-<li><b>A talent point</b> (Talents): a new action, a passive bonus or a better Fate Deck. The Talents page is one tree: your class in the middle and three paths outwards. At every step of a path you choose <b>one of two</b> talents, and the other closes. Steps open at levels 1, 4, 8 and 15; the last is your mastery, and you only get one.</li>
-<li>Changed your mind? There is one place where you can choose your class talents again: the pool under Saltmere Abbey. It costs some crowns.</li></ul>` },
+<li><b>A skill point</b> (Skills): a new action, a passive bonus or a better Fate Deck. The Skills page is one tree: your class in the middle and three paths outwards. At every step of a path you choose <b>one of two</b> skills, and the other closes. Steps open at levels 1, 4, 8 and 15; the last is your mastery, and you only get one.</li>
+<li>Changed your mind? There is one place where you can choose your class skills again: the pool under Saltmere Abbey. It costs some crowns.</li></ul>` },
     { id: 'travel', icon: 'map', title: 'Travel and the map',
       body: `<p>After chapter 1 the <b>Map</b> opens. Tap a place to see the road, the days it takes and what you know of its market, then travel.</p>
 <ul><li>A day has four parts: morning, afternoon, evening and night. Some things only happen at night.</li>
@@ -94,7 +94,7 @@ window.HELP = {
     caravan: { title: 'Your caravan', text: 'Crew cost wages every day and eat one raw food a day on the road. Keep some cod or kelp in your bag.', topic: 'crew' },
     craft: { title: 'Cook and craft', text: 'You need a recipe, the materials and the right workplace. Or experiment: put materials together and see what happens.', topic: 'craft' },
     gear: { title: 'The Gear page', text: 'What you wear, your combat numbers and your attacks. Tap anything to see where it comes from.', topic: 'gear' },
-    deck: { title: 'Your Fate Deck', text: 'Every test draws a card from this deck and adds it to your ability. Talents can make it better.', topic: 'tests' },
+    deck: { title: 'Your Fate Deck', text: 'Every test draws a card from this deck and adds it to your ability. Skills can make it better.', topic: 'tests' },
     map: { title: 'The map', text: 'Tap a place to see the road and what you know of its market. Dens and camps show once you know the place.', topic: 'travel' }
   }
 };

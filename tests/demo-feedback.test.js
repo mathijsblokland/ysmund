@@ -52,7 +52,7 @@ test('creation: you cannot start without a name', () => {
   assert.equal(g.S.name, 'Ylva', 'spaces around the name are trimmed');
 });
 
-test('navigation: Story, Quests, Hero, Talents and Deck', () => {
+test('navigation: Story, Quests, Hero, Skills and Deck', () => {
   const g = game().start();
   assert.deepEqual(g.all('[data-nav]').map(b => b.dataset.nav), ['story', 'quests', 'hero', 'skills', 'deck']);
   g.q('[data-nav=quests]').click(); assert.equal(g.q('h1').textContent, 'Quest Journal');
@@ -105,14 +105,14 @@ test('hero: unequip moves the item to your pack, equip puts it back', () => {
   assert.equal(g.S.gear.main, weapon);
 });
 
-test('tooltips: abilities, talents, the origin talent and fate cards open a card under them', () => {
+test('tooltips: abilities, skills, the origin skill and fate cards open a card under them', () => {
   const g = game().start().at('town', S => { S.abilityPts = 1; });
   g.q('[data-nav=hero]').click(); g.q('[data-sel="abil:lore"]').click();
   assert.match(g.q('#pop').textContent, /Lore/); g.q('#tipact').click();
   assert.equal(g.S.abilityPts, 0, 'raise from the tooltip');
   g.q('[data-nav=skills]').click();
   g.q('[data-sel^="perk:"]').click(); assert.ok(g.q('#pop'), 'skill tooltip');
-  g.q('[data-sel^="origin:"]').click(); assert.match(g.q('#pop').textContent, /Origin talent/i);
+  g.q('[data-sel^="origin:"]').click(); assert.match(g.q('#pop').textContent, /Origin skill/i);
   g.q('[data-nav=deck]').click(); g.q('[data-sel="card:miss"]').click();
   assert.match(g.q('#pop').textContent, /fails/);
 });

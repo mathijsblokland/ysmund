@@ -45,7 +45,7 @@ test('talents: choosing again is possible in one place, after a story and a page
   const S = g.S; S.level = 4; S.gold = 100; S.talentPts = 5; g.w.H.learnTalent(S, 'aimed_shot'); g.w.H.learnTalent(S, 'split_arrow');
   for (const inn of ['w_ys_kettle', 'w_camp_fire', 'w_gh_inn', 'w_sm_tavern']) { g.at(inn); assert.ok(!g.has('Rethink') && !g.has('pool')); }
   S.place = 'saltmere'; g.at('w_sm_abbey'); g.pick('Ask about the pool'); g.pick('Look into the water');
-  assert.match(g.q('#app').textContent, /these 2 talents: Aimed Shot, Split Arrow/); assert.equal(S.gold, 100); assert.ok(S.perks.includes('aimed_shot'), 'nothing has happened yet');
+  assert.match(g.q('#app').textContent, /these 2 skills: Aimed Shot, Split Arrow/); assert.equal(S.gold, 100); assert.ok(S.perks.includes('aimed_shot'), 'nothing has happened yet');
   g.pick('No, step back'); assert.ok(S.perks.includes('split_arrow'));
   g.pick('Ask about the pool'); g.pick('Look into the water'); g.pick('Yes, step in'); g.settle();
   assert.equal(S.gold, 80); assert.ok(!S.perks.includes('aimed_shot')); assert.equal(S.talentPts, 5); g.at('w_sm_abbey'); assert.ok(!g.has('Ask about the pool'));

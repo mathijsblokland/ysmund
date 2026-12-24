@@ -6,9 +6,9 @@ window.NEWS = [
       'Fights against three or more at once are easier, also the ones on the map, and hitting an ordinary enemy is never harder than your ability +1.',
       'Games at the inns: one evening a week in every inn, up to three games, and the stake doubles every time. The two dice games in Saltmere are now one.',
       'The drinking contest: tipsy, then drunk, and after the third game you may not see the end of the evening. You can see it on your screen.',
-      'You can only choose your talents again in one place, and nobody ends up there by accident: the pool under Saltmere Abbey.',
+      'You can only choose your skills again in one place, and nobody ends up there by accident: the pool under Saltmere Abbey.',
       'New events with a lock to pick, in town and on the road. City events come less often.',
-      'Abilities (Arms, Stealth...) and talents (the tree) now have the same names everywhere.'
+      'Two clear words everywhere: abilities (Arms, Stealth...) and skills (the tree).'
     ] },
   { v: 'drinking-contest', date: '2026-12-24', title: 'Games at the inns',
     items: [
@@ -20,13 +20,13 @@ window.NEWS = [
       'Run for it uses your best of Stealth and Survival, and gets easier after every try.',
       'The Restless Barrow near Ysmund has its own Barrow Shades, a little easier to hit.'
     ] },
-  { v: 'talent-tree', date: '2026-12-24', title: 'A new talent tree',
+  { v: 'talent-tree', date: '2026-12-24', title: 'A new skill tree',
     items: [
-      'The talent tree is one big map now: your class in the middle and three paths outwards. Drag and pinch to look around, tap a talent to come closer.',
-      'At every step you choose one of two talents, and the other closes. Sixty new talents, so there are 24 for every class.',
-      'Class cards: some talents put special cards in your Fate Deck, like Cleave, Split Arrow or Deep Cut.',
-      'Many talents that did little before now really do something, on the road, at the market and in a fight.',
-      'You have all your class talent points back, to spend again. Later you can rethink your talents for crowns.'
+      'The skill tree is one big map now: your class in the middle and three paths outwards. Drag and pinch to look around, tap a skill to come closer.',
+      'At every step you choose one of two skills, and the other closes. Sixty new skills, so there are 24 for every class.',
+      'Class cards: some skills put special cards in your Fate Deck, like Cleave, Split Arrow or Deep Cut.',
+      'Many skills that did little before now really do something, on the road, at the market and in a fight.',
+      'You have all your class skill points back, to spend again. Later you can rethink your skills for crowns.'
     ] },
   { v: 'how-to-play', date: '2026-12-23', title: 'How to play',
     items: [
@@ -118,7 +118,7 @@ window.NEWS = [
       'When an enemy hits you, it lunges, the screen flashes red, your phone shakes and you see how much it took.',
       'Enemies of the same kind differ now: a Young wolf, a Scarred one, a Brutal reaver.',
       'Enemy cards are taller, so you see the whole enemy.',
-      'Your talents and folk gifts stand out from the basic moves.',
+      'Your skills and folk gifts stand out from the basic moves.',
       'Dens, camps and beasts show on the map: travel there and hunt them, for a reward.'
     ] },
   { v: 'map-2', date: '2026-12-22', title: 'A new map',

@@ -26,7 +26,8 @@ test('an attack on an ordinary enemy is never harder than your ability +1', () =
   const g = world({ cls: 'rogue' }), S = g.S; S.level = 20; S.skills.stealth = 2; S.skills.arms = 0; S.place = 'greyhold'; g.w.H.startFight('th_reaver_camp'); g.settle();
   assert.match(g.q('[data-f="0"]').textContent, /2 vs 3/);
 });
-test('words: abilities and talents, never skills', () => {
-  const g = game(), bad = []; const walk = (o, k) => { if (typeof o === 'string') { if (/\bskills?\b/i.test(o.replace(/<[^>]*>/g, ' '))) bad.push(k + ': ' + o.slice(0, 80)); } else if (o && typeof o === 'object') for (const x in o) walk(o[x], k + '.' + x); };
-  walk(g.w.LANG.en, 'en'); walk((g.w.HELP || {}).topics, 'help'); assert.deepEqual(bad.filter(b => !/^help\.\d+\.(id|topic)/.test(b)), []);
+test('words: abilities (Arms, Stealth) and skills (the tree), and the two never mixed up', () => {
+  const g = game(), bad = [], walk = (o, k) => { if (typeof o === 'string') { const t = o.replace(/<[^>]*>/g, ''); if (/\btalents?\b|your skill\b(?! point)|skill \+\d|\ba ability\b|\ban skill\b/i.test(t)) bad.push(k + ': ' + o.slice(0, 80)); } else if (o && typeof o === 'object') for (const x in o) walk(o[x], k + '.' + x); };
+  walk(g.w.LANG.en, 'en'); walk(g.w.HELP, 'help'); walk(g.w.NEWS.map(n => ({ ...n, v: '' })), 'news'); assert.deepEqual(bad, []);
+  g.start().q('[data-nav=skills]').click(); assert.match(g.q('[data-nav=skills]').textContent, /Skills/); assert.doesNotMatch(g.q('#app').textContent, /[Tt]alent/);
 });

@@ -207,7 +207,7 @@ test('a city event never waits at the gate: it finds you after you have walked a
   assert.equal(g.S.scene, 'w_ysmund', 'you arrive in peace');
   assert.equal(g.S.cityIn, 1);
   g.pick('Go to the Frozen Kettle'); g.pick('Back to the square'); g.settle();
-  assert.match(g.S.scene, /^wv_ys_/, 'a city event, once you walk back through town');
+  assert.match(g.S.scene, /^wv_(ys|ct)_/, 'a city event, once you walk back through town');
 });
 
 test('a picture is still recognised when the host rewrites its src after it is on screen', () => {

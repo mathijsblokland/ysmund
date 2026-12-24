@@ -7,12 +7,12 @@ window.RULES = {
   maxLevel: 30,
   xpToNext: L => 12 + 8 * L,          // xp needed to go from level L to L+1
   tiers: { 1: { level: 1, cost: 1 }, 2: { level: 4, cost: 1 }, 3: { level: 8, cost: 2 }, 4: { level: 15, cost: 3 } },
-  respecPrice: 5,                     // crowns per level, to choose your class talents again at an inn
+  respecPrice: 5,                     // crowns per level, to choose your class skills again (the pool under Saltmere Abbey)
   saveSlots: 3,
 
   deck: ['0', '0', '0', '0', '0', '0', '+1', '+1', '+1', '+1', '+1', '-1', '-1', '-1', '-1', '-1', '-2', '+2', 'miss', 'x2'],
 
-  // Class cards: from talents that swap ordinary 0 cards for these. They count as 0 in every test, so you do not
+  // Class cards: from skills that swap ordinary 0 cards for these. They count as 0 in every test, so you do not
   // hit more often, but in a fight they do something extra (see cardEffect in the engine).
   classCards: ['c_cleave', 'c_slam', 'c_drums', 'c_smoulder', 'c_chill', 'c_cut', 'c_split', 'c_bite', 'c_refresh', 'c_splash'],
 
@@ -42,8 +42,8 @@ window.RULES = {
     alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 13, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
   },
 
-  // Each path has four steps, and at each step you choose ONE of two talents; the other closes for good (or until
-  // you rethink your talents at an inn). Step 4 is the mastery, and a hero has only one (see canLearn).
+  // Each path has four steps, and at each step you choose ONE of two skills; the other closes for good (or until
+  // you choose again under Saltmere Abbey). Step 4 is the mastery, and a hero has only one (see canLearn).
   branches: {
     blade: [['keen_edge', 'steady_hand'], ['cleave', 'riposte'], ['whirlwind', 'relentless'], ['perfect_strike', 'duelist']],
     shield: [['bulwark', 'brace'], ['shield_slam', 'unbroken'], ['stand_firm', 'shield_wall'], ['last_stand', 'living_fortress']],

@@ -559,18 +559,18 @@
   };
   // Where you learn the recipes of phase C (data/crafting.js). Each goes just before the scene's way back.
   const learnAt = (id, ...ch) => scenes[id].choices.splice(scenes[id].choices.length - 1, 0, ...ch);
-  // Choosing your talents again: one place on the coast, the Still Pool under Saltmere Abbey. First the story, then
-  // a page that names every talent you would lose, and only then does it happen.
+  // Choosing your skills again: one place on the coast, the Still Pool under Saltmere Abbey. First the story, then
+  // a page that names every skill you would lose, and only then does it happen.
   const mine = S => H.classTalentsOf(S).map(id => (window.LANG.en.perks[id] || [id])[0]);
   learnAt('w_sm_abbey', { t: 'Ask about the pool under the abbey', show: S => H.canRethink(S), go: 'w_pool' });
   scenes.w_pool = { art: 'scene_saltmere_abbey', title: 'The Still Pool',
-    text: S => `<p>Sister Ada takes a lamp and leads you down, further than you thought the abbey went. At the bottom of the stairs lies a round pool, so still that the lamp seems to burn twice.</p><p>"Sailors come here," she says. "Widows. Once, a king. The water shows you the road you did not take. Step in, and you may take it after all. But it keeps the one you walked." She holds up the lamp and looks at you. "Most people look, and go home. That is allowed."</p><p><i>The pool gives back the points of all your class talents, to choose again. The abbey asks ${H.rethinkPrice(S)} crowns for the lamp oil.</i></p>`,
+    text: S => `<p>Sister Ada takes a lamp and leads you down, further than you thought the abbey went. At the bottom of the stairs lies a round pool, so still that the lamp seems to burn twice.</p><p>"Sailors come here," she says. "Widows. Once, a king. The water shows you the road you did not take. Step in, and you may take it after all. But it keeps the one you walked." She holds up the lamp and looks at you. "Most people look, and go home. That is allowed."</p><p><i>The pool gives back the points of all your class skills, to choose again. The abbey asks ${H.rethinkPrice(S)} crowns for the lamp oil.</i></p>`,
     choices: [{ t: 'Look into the water', show: S => H.canRethink(S), go: 'w_pool_sure' }, { t: 'Climb back up', go: 'w_sm_abbey' }] };
   scenes.w_pool_sure = { art: 'scene_saltmere_abbey', title: 'The Road You Did Not Take',
-    text: S => { const m = mine(S); return `<p>Your own face looks up at you, and behind it somebody who chose differently at every turn. One step, and it is done.</p><p><b>You will forget ${m.length === 1 ? 'this talent' : `these ${m.length} talents`}: ${m.join(', ')}.</b> You get the points back to spend again. The talents of your folk and your origin stay.</p>`; },
+    text: S => { const m = mine(S); return `<p>Your own face looks up at you, and behind it somebody who chose differently at every turn. One step, and it is done.</p><p><b>You will forget ${m.length === 1 ? 'this skill' : `these ${m.length} skills`}: ${m.join(', ')}.</b> You get the points back to spend again. The skills of your folk and your origin stay.</p>`; },
     choices: [
       { t: S => `Yes, step in and forget them all (${H.rethinkPrice(S)} crowns)`, show: S => H.canRethink(S), repeat: true, need: S => S.gold >= H.rethinkPrice(S), needTxt: S => `Needs ${H.rethinkPrice(S)} crowns`,
-        txt: 'The water is not cold. It is not anything. When you climb out, your hands feel new, as if they are waiting to hear what they are good at. <b>Your talent points are back. Spend them on the Talents page.</b>',
+        txt: 'The water is not cold. It is not anything. When you climb out, your hands feel new, as if they are waiting to hear what they are good at. <b>Your skill points are back. Spend them on the Skills page.</b>',
         fx: S => { S.gold -= H.rethinkPrice(S); H.rethink(S); }, go: 'w_sm_abbey' },
       { t: 'No, step back from the edge', go: 'w_sm_abbey' }] };
   learnAt('w_gh_inn', { t: "Eat a miner's pie (4 crowns)", show: S => !H.knows(S, 'miners_pie'), repeat: true, need: S => S.gold >= 4, needTxt: 'Needs 4 crowns', check: ['survival', 3],

@@ -27,3 +27,13 @@ test('GitHub Pages publishes the app files for main and develop', () => {
   assert.match(y, /manifest\.webmanifest sw\.js/); assert.match(y, /cp -r "\$src\/icons"/);
   assert.match(y, /Ysmund dev/);
 });
+
+test('it behaves like an app: no zoom, no selecting text, except in the name field; the map and the tree keep their own gestures', () => {
+  const h = read('index.html');
+  assert.match(h, /user-scalable=no/); assert.match(h, /\*\{touch-action:pan-x pan-y\}/); assert.match(h, /body\{user-select:none/); assert.match(h, /input,textarea\{user-select:text/);
+  for (const c of ['treepan', 'mapwrap']) assert.match(h, new RegExp(`\\.${c}\\{[^}]*touch-action:none`));
+  assert.match(h, /<script src="js\/gestures\.js">/); assert.equal(JSON.parse(read('manifest.webmanifest')).orientation, 'portrait');
+  const { game } = require('./game'), g = game().start(), d = g.w.document, fire = (t, el) => { const e = new g.w.Event(t, { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; };
+  assert.ok(fire('gesturestart', d.body)); assert.ok(fire('selectstart', g.q('#app'))); assert.ok(fire('dragstart', g.q('#app')));
+  const i = d.createElement('input'); d.body.appendChild(i); assert.ok(!fire('selectstart', i), 'you can still select your own name');
+});

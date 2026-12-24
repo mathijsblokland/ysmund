@@ -91,7 +91,7 @@ window.LANG.en = {
     reputation: 'Reputation', clues: 'Clues', conditions: 'Conditions', nothingYet: 'Nothing discovered yet.',
     deckHelp: 'Every check draws a card and adds it to your skill. MISS always fails and ×2 doubles. After a MISS or ×2 the deck is reshuffled. Talents can improve your deck.',
     fightStart: 'The fight begins!', youHit: 'Hit! {e} takes {n}.', youMiss: 'You miss.', hitsYou: '{e} hits you for {n}.', defeated: '{e} falls.',
-    flees: '{e} flees!', laughed: 'They laugh at you.', escaped: 'You slip away and flee back to the square.', stumbled: 'You stumble as you try to run.',
+    flees: '{e} flees!', laughed: 'They laugh at you.', escaped: 'You slip away and flee back to the square.', stumbled: 'You stumble as you try to run. The next try is easier.',
     stunned: '{e} is frozen in place.', guard: 'You raise your guard.', inspiredMsg: 'Your war cry fires you up.', healed: 'You recover {n} health.',
     hpCost: '(costs {n} health)', always: 'always', usesLeft: '{n} left',
     lastStand: 'You refuse to fall, and stand with 1 health!',
@@ -461,7 +461,7 @@ window.LANG.en = {
   variants: { young: 'Young', scarred: 'Scarred', savage: 'Savage', alpha: 'Alpha', green: 'Green', veteran: 'Veteran', brutal: 'Brutal', faded: 'Faded', deep: 'Deep-frozen' },
   enemies: {
     frost_wolf: 'Frost Wolf', quay_thug: 'The Doorman', mira_crew: "Mira's Crew", rimeborn_spear: 'Rimeborn Spear',
-    jorik: 'Jorik Flint, knife drawn', road_reaver: 'Road Reaver', drowned_thug: 'Tunnel Smuggler', hollowed: 'Hollowed', pale_silence: 'The Pale Silence',
+    jorik: 'Jorik Flint, knife drawn', road_reaver: 'Road Reaver', drowned_thug: 'Tunnel Smuggler', hollowed: 'Hollowed', barrow_shade: 'Barrow Shade', pale_silence: 'The Pale Silence',
     ice_bear: 'Great White Bear', deepcrawler: 'Deepcrawler', hollow_miner: 'Hollowed Miner', lampwarden: 'Lampwarden', lamplighter: 'The Lamplighter'
   },
   mats: {

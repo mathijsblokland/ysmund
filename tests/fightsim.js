@@ -7,7 +7,9 @@
 // A crude player, so read the patterns, not the exact numbers. Aim: every class wins most of these fights.
 const { game } = require('./game');
 const N = +process.argv[2] || 20;
-const FIGHTS = [['road_wolves', 3], ['silence', 4], ['c2_crawlers', 5], ['c3_lamplighter', 7]];
+//      FIGHTS=th_barrow:2,th_wolf_den:3 npm run fightsim   for other fights (key:level)
+const FIGHTS = process.env.FIGHTS ? process.env.FIGHTS.split(',').map(f => { const [k, l] = f.split(':'); return [k, +l]; })
+  : [['road_wolves', 3], ['silence', 4], ['c2_crawlers', 5], ['c3_lamplighter', 7]];
 // With GEAR=1 every hero wears what they could buy in the shops by then (data/shops.js).
 const KIT = { fighter: ['steel_sword', 'scale_mail', 'round_shield', 'iron_helm'], mage: ['runed_staff', 'warded_robes', 'soft_boots'],
   rogue: ['stiletto', 'studded_leather', 'dark_hood', 'soft_boots'], ranger: ['longbow', 'studded_leather', 'archers_bracer'], alchemist: ['vial_bandolier', 'studded_leather', 'work_gloves'] };
@@ -31,7 +33,7 @@ function hero(cls, lvl, seed) {
 }
 function fight(g, key) {
   const S = g.S;
-  if (/^c\d_/.test(key)) { g.at('chapter_end', s => { s.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); S.place = key.startsWith('c3') ? 'saltmere' : 'greyhold'; S.hp = g.w.H.maxhp(S); }
+  if (/^(c\d|th)_/.test(key)) { g.at('chapter_end', s => { s.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); S.place = key.startsWith('c3') ? 'saltmere' : key.startsWith('th_') ? g.w.THREATS[key.slice(3)].near : 'greyhold'; S.hp = g.w.H.maxhp(S); }
   g.w.H.startFight(key); g.settle();
   for (let i = 0; i < 80 && S.fight && !S.fight.over; i++) {
     const bs = g.all('#app [data-f]'); if (!bs.length) { g.settle(); continue; }
@@ -47,7 +49,7 @@ function fight(g, key) {
   return !S.fight && S.hp > 0 && !/ko|washed|end_silence|cold/.test(S.scene);
 }
 const rows = [];
-for (const [key, lvl] of FIGHTS.filter(f => !process.env.FIGHT || f[0] === process.env.FIGHT)) {   // FIGHT=silence: only that one
+for (const [key, lvl] of FIGHTS) {
   const row = { fight: `${key} (lv ${lvl})` };
   for (const cls of (process.env.CL ? process.env.CL.split(',') : Object.keys(MAIN))) { let w = 0; for (let r = 0; r < N; r++) if (fight(hero(cls, lvl, r * 7919 + 13), key)) w++; row[cls] = `${w}/${N}`; }
   rows.push(row); console.log(Object.values(row).join('  '));

@@ -1,0 +1,169 @@
+# Ysmund uitbrengen: plan en besluiten
+
+Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een plek in de winkels. **Dit is alleen een plan. Er is nog niets van gebouwd.**
+
+- **Besloten** staat in het besluitenlog. Alles daarbuiten is een voorstel of een open vraag.
+- Laatst bijgewerkt: 24 december 2026. Prijzen en winkelregels veranderen; controleer ze opnieuw vlak voor een stap waarvoor je betaalt.
+
+## 1. Besluitenlog
+
+| Datum | Besluit | Waarom |
+|---|---|---|
+| 24-12-2026 | We beginnen klein: eerst meten en testen, dan pas verkopen | Geen kosten maken voordat we weten of mensen door willen spelen |
+| 24-12-2026 | Betalen per seizoen (een aantal hoofdstukken), niet €4,99 voor het hele spel | Past bij een verhaal, en elk nieuw seizoen is iets nieuws om te verkopen |
+| 24-12-2026 | Een seizoen kost €1,99 of €2,99 (keuze volgt, zie open vragen) | Voelt goed voor de speler |
+| 24-12-2026 | Nooit pay to win | Zie de regel in hoofdstuk 3 |
+
+Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk 2.
+
+## 2. Open vragen
+
+| Vraag | Voorstel | Nodig voor |
+|---|---|---|
+| €1,99 of €2,99 per seizoen? | Vraag het de testers in fase 1 | Fase 4 |
+| Wat is gratis? | Hoofdstuk 1 en een klein stuk open wereld | Fase 4 |
+| Wat zit in seizoen 1? | Hoofdstuk 2 en 3 en de hele open wereld | Fase 4 |
+| Voor welke leeftijd is het spel? | 12+, met de herbergspellen aangepast (hoofdstuk 7) | Fase 1 |
+| Mogen we de plaatjes verkopen? | De voorwaarden nalezen van alles waarmee ze gemaakt zijn (onder andere ChatGPT) | Fase 2 |
+| Wordt de repo privé, en waar staat het spel dan online? | Privé, ruim voor de verkoop (hoofdstuk 6) | Fase 2 |
+| Wie is de verkoper, en welk adres en telefoonnummer komen in de winkel? | Een postbus en een apart nummer | Fase 5 |
+| Is de naam Ysmund vrij? | Zoeken in beide winkels en het merkenregister | Fase 5 |
+
+## 3. Wat we verkopen
+
+**De regel tegen pay to win:** geld koopt verhaal, ruimte of uiterlijk. Nooit kronen, items, punten, kaarten, betere kansen of tijd.
+
+| Wat | Prijs (voorstel) | Opmerking |
+|---|---|---|
+| Hoofdstuk 1 en een stukje open wereld | Gratis | Lang genoeg om je held te leren kennen |
+| Seizoen 1 | €1,99 of €2,99 | Eenmalig, voor altijd |
+| Volgende seizoenen | Zelfde prijs | Pas aankondigen als ze bijna af zijn |
+| Extra character slots | Nog te bepalen | De 3 slots van nu blijven gratis |
+| De Guild (idee) | Nog te bepalen | Eén uitbreiding, zonder losse aankopen erin |
+
+**Idee: de Guild.** Je sticht een eigen gilde, bouwt een herberg, trekt reizigers aan en verdient reputatie. Aandachtspunten:
+
+- Laat de Guild geen berg kronen of sterke items opleveren. Zodra spelers kunnen ruilen, is dat alsnog pay to win.
+- Straf niemand die een dag niet speelt. Dat is vriendelijker, en het verhoogt anders ook de leeftijdskeuring naar 12.
+
+**Niet doen:** reclame, loot boxes of andere betaalde verrassingen, aftelklokken bij aanbiedingen, abonnementen.
+
+## 4. Geld
+
+### Vaste kosten
+
+| Wat | Kosten | Vanaf |
+|---|---|---|
+| Google Play | $25, eenmalig | Fase 5 |
+| Apple | $99 per jaar | Fase 5 |
+| Supabase (accounts en database) | Gratis, of $25 per maand | Fase 3 |
+
+De gratis versie van Supabase kan 50.000 spelers per maand aan, maar gaat na een week zonder gebruik op pauze. Voor een spel dat verkocht wordt is de betaalde versie dus nodig.
+
+### Wat je per verkoop overhoudt
+
+Gerekend met 21% btw en 15% voor de winkel. Apple rekent 15% als je meedoet aan het Small Business Program. Google rekent in Europa 10%, plus 5% voor het betaalsysteem.
+
+| Prijs | Jij houdt over | Verkopen om €400 per jaar te dekken | Alleen Apple (ongeveer €90) |
+|---|---|---|---|
+| €1,99 | €1,40 | 286 | 64 |
+| €2,99 | €2,10 | 190 | 43 |
+
+Dit is voor belasting. Reken op zakgeld en niet op een inkomen: gevonden worden is moeilijker dan bouwen.
+
+## 5. Fasen
+
+Elke fase begint pas als de vorige goed genoeg was.
+
+### Fase 1. Meten en testen (gratis)
+
+- Anonieme tellingen, zonder account (hoofdstuk 6).
+- Een kort feedbackscherm na hoofdstuk 1, met drie vragen: hoe vond je het, wil je door, en wat zou je ervoor betalen?
+- 10 tot 20 mensen laten spelen via de link.
+- De saves kunnen bewaren als bestand, zodat niemand zijn held kwijtraakt.
+
+**Door naar fase 2 als** minstens de helft van de testers hoofdstuk 1 uitspeelt, en minstens een kwart van die groep wil betalen. (Dit is een eerste schatting; pas hem aan als het niet past.)
+
+### Fase 2. Klaarmaken
+
+- Plaatjes verkleinen. Het spel is nu ongeveer 40 MB, bijna alles plaatjes. Een steekproef wijst op zo'n 17 MB. Eerst samen op een telefoon bekijken of je het verschil ziet.
+- De lettertypes in het spel zelf zetten. Nu komen ze van Google: dat werkt niet altijd offline, en Google ziet dan het IP-adres van de speler.
+- Repo privé, en alleen het gratis deel openbaar online.
+- Rechten op de plaatjes uitzoeken.
+
+### Fase 3. Accounts en back-up
+
+- Een account is altijd vrijwillig. Zonder account speel je gewoon door.
+- Opslaan: e-mailadres, bijnaam, saves en wat je gekocht hebt. Meer niet.
+- Je account en al je gegevens kunnen verwijderen in de app zelf. Apple eist dit.
+- Bij twee verschillende saves kiest de speler zelf welke blijft.
+
+### Fase 4. Betalen
+
+- Seizoen 1 te koop via het betaalsysteem van de winkel. Koop je op een iPhone, dan regelt Apple de betaling.
+- Een knop om aankopen terug te zetten op een nieuwe telefoon.
+- Het betaalde deel wordt pas gedownload na aankoop. Anders zit het al in het gratis spel en is het zo te openen.
+- De server controleert de aankoop, niet de telefoon.
+
+### Fase 5. De winkels
+
+Eerst Google Play, want dat is goedkoper en minder streng.
+
+- Een app-schil om het spel dat er al is, bijvoorbeeld met Capacitor. Het spel hoeft niet opnieuw gebouwd te worden.
+- **Google:** een nieuw persoonlijk account heeft eerst 12 testers nodig, die 14 dagen achter elkaar meedoen. De testers uit fase 1 kunnen dit zijn.
+- **Apple:** keurt apps af die aanvoelen als een verpakte website. Zorg dat het spel helemaal offline werkt, geen browser laat zien en trilling en meldingen van de telefoon zelf gebruikt.
+- Winkelpagina: icoon, schermafbeeldingen, korte tekst, leeftijdskeuring, privacyverklaring.
+
+### Later. Vrienden en ruilen
+
+Pas als er genoeg leuke items te maken zijn. De server moet dan bijhouden wie wat bezit, want een save op je telefoon kun je zelf aanpassen. Klein beginnen: een vriendencode, en een karavaan die één gemaakt item naar een vriend brengt. Geen vrije chat.
+
+## 6. Techniek en gegevens
+
+### Wat we meten
+
+| Moment | Vraag die het beantwoordt |
+|---|---|
+| Spel gestart, held gemaakt | Haken mensen al af bij het begin? |
+| Elk deel van hoofdstuk 1 gehaald | Waar stoppen ze? |
+| Verloren gevecht, en welk gevecht | Is iets te moeilijk? |
+| Einde hoofdstuk 1, 2 en 3 | Hoeveel spelen door? |
+| Terug na 1 dag en na 7 dagen | Is het leuk genoeg om terug te komen? |
+
+Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held sturen we ook niet mee, want daar vullen mensen hun eigen naam in. Voor "terug na 7 dagen" onthoudt de telefoon zelf de startdatum en stuurt alleen "dag 7", zodat we geen spelers hoeven te volgen. We vragen vooraf toestemming, en nee zeggen verandert niets aan het spel.
+
+### Hoe het in elkaar zit
+
+- **Nu:** alles op de telefoon, saves in de browser. Browserdata wissen betekent alles kwijt.
+- **Straks:** het spel blijft op de telefoon werken, ook offline. De server doet alleen wat echt moet: tellingen, back-up, aankopen en later ruilen.
+- **Openbare repo:** iedereen kan nu het hele spel gratis spelen en alle code, plaatjes en ook dit plan bekijken. Wat al gekopieerd is, halen we niet terug.
+- Geen wachtwoorden of sleutels in de repo, nu niet en later niet.
+
+## 7. Regels om rekening mee te houden
+
+Dit is geen juridisch of fiscaal advies. Vraag het na bij de instanties die erbij staan.
+
+- **Leeftijdskeuring (let op):** spellen die gokken nabootsen krijgen in Europa PEGI 18; met alleen een gokthema is het sinds 2026 PEGI 12. Onze herbergspellen (Dragon's Dice, Goblin's Eye, de drinkwedstrijd) gaan om een inzet in kronen. Het is niet zeker welke van de twee het wordt; vooral Dragon's Dice lijkt op een casinospel. Mogelijke oplossing: om eer of een prijs spelen in plaats van om een inzet. De drinkwedstrijd telt misschien ook mee vanwege alcohol. De vragenlijst van de winkel geeft de uitslag.
+- **Kinderen:** voor gegevens van spelers onder de 16 is toestemming van een ouder nodig. Dat is een extra reden om zo weinig mogelijk op te slaan.
+- **Jouw gegevens in de winkel:** wie in de EU als handelaar verkoopt, staat bij Apple met adres (of postbus), telefoonnummer en e-mailadres op de winkelpagina. Regel dit dus vóór fase 5.
+- **KVK en belasting:** KVK en de Belastingdienst bepalen elk op hun eigen manier of je ondernemer bent. Ook zonder inschrijving geef je inkomsten op. Voor kleine ondernemers (tot €20.000 omzet per jaar) is er een btw-regeling, de KOR. Vraag ook na wie de btw afdraagt bij verkoop via de winkels.
+- **Privacyverklaring:** nodig vanaf fase 1, zodra we iets meten.
+
+## 8. Eerste stap
+
+Als we beginnen, is dit de volgorde binnen fase 1:
+
+1. Kiezen welke leeftijd we willen, want dat bepaalt wat er met de herbergspellen gebeurt.
+2. Save als bestand bewaren en terugzetten.
+3. Tellingen, met toestemming en een korte privacyverklaring.
+4. Feedbackscherm na hoofdstuk 1.
+5. Testers uitnodigen.
+
+## Bronnen (bekeken op 24 december 2026)
+
+- Google: [kosten per verkoop](https://support.google.com/googleplay/android-developer/answer/112622), [uitleg nieuwe tarieven](https://www.ghacks.net/2026/06/25/google-play-billing-choice-program-goes-live-june-30-with-lower-developer-fees-and-third-party-billing/), [accountkosten en testregel](https://magora-systems.com/google-play-developer-account-cost/)
+- Apple: [tarieven in de EU](https://www.macrumors.com/2026/08/18/eu-app-store-fee-change/), [account verwijderen](https://developer.apple.com/support/offering-account-deletion-in-your-app), [gegevens van handelaren](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-eu-digital-services-act-compliance-information)
+- [Supabase: prijzen](https://supabase.com/pricing.md)
+- PEGI: [nieuwe regels vanaf juni 2026](https://www.gtlaw.com/en/insights/2026/3/pegi-updates-eu-video-game-age-rating-system), [gokken](https://en.wikipedia.org/wiki/PEGI) (via Wikipedia; nog nakijken bij PEGI zelf)
+- [Rijksoverheid: gegevens van kinderen](https://www.rijksoverheid.nl/themas/recht-veiligheid-en-defensie/veilige-online-leefomgeving/online-veiligheid-van-kinderen)
+- [Ondernemersplein: wanneer ben je ondernemer](https://ondernemersplein.overheid.nl/bedrijf-starten/inschrijven-bij-kvk/wanneer-bent-u-ondernemer/)

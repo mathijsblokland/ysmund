@@ -554,7 +554,13 @@ function threat(key, place) {
 }
 // How much better your gear is than what your class starts with: weapon damage, armour and skill damage added
 // up. Enemies grow with a part of it (rules: scale.gearEvery), so better gear still pays, but never makes it easy.
-function gearScore(gear) { let n = 0; for (const slot in gear || {}) { const it = R.items[gear[slot]] || {}; n += (it.weaponDmg || 0) + (it.armour || 0); for (const k in it.skillDmg || {}) n += it.skillDmg[k]; } return n; }
+// Only what helps you counts: armour, and the damage of the attack your class fights with. A mage with a sword does not
+// make enemies stronger.
+function gearScore(gear) {
+  const sk = (R.classes[S.cls] || {}).strike || 'arms', own = R.actions['attack_' + S.cls] || R.actions.attack; let n = 0;
+  for (const slot in gear || {}) { const it = R.items[gear[slot]] || {}; n += (own.weapon ? it.weaponDmg || 0 : 0) + (it.armour || 0) + ((it.skillDmg || {})[sk] || 0); }
+  return n;
+}
 const gearExtra = () => Math.max(0, gearScore(S.gear) - gearScore((R.classes[S.cls] || {}).gear));
 function gearEdge() { return Math.floor(gearExtra() / R.scale.gearEvery); }
 const eDmg = e => e.dmg != null ? e.dmg : R.enemies[e.id].dmg;
@@ -2406,8 +2412,14 @@ function giveMat(S_, m, n) {          // as many as fit in the bag; returns how 
   return got;
 }
 function takeMat(S_, m, n) { ensureCraft(S_); S_.mats[m] = Math.max(0, (S_.mats[m] || 0) - n); if (!S_.mats[m]) delete S_.mats[m]; }
-const knows = (S_, r) => !!ensureCraft(S_).recipes[r];
-function learnRecipe(S_, r) { ensureCraft(S_); if (S_.recipes[r] || !CR().recipes[r]) return false; S_.recipes[r] = 1; if ((S_.quests || {}).q_craft === 'active') S_.flags.craft_learned = true; craftQuestCheck(S_); return true; }
+// Class work (recipes with cls): your own class knows it from the start, nobody else can learn it.
+const knows = (S_, r) => { const c = (CR().recipes[r] || {}).cls; return c ? c === S_.cls : !!ensureCraft(S_).recipes[r]; };
+// The ability you test a recipe with. In your class's own craft (crafting.js: home) that is your class's ability, when it is better.
+const isHome = r => { const h = (CR().home || {})[S.cls]; return !!h && (h.recipes ? h.recipes.includes(r) : h.craft === CR().recipes[r].craft); };
+const craftSkill = r => { const base = CR().crafts[CR().recipes[r].craft].skill, h = CR().home[S.cls]; return isHome(r) && skill(S, h.skill) >= skill(S, base) ? h.skill : base; };
+const homeBonus = r => isHome(r) ? passive(S, 'homeCraft') || 0 : 0;
+H.craftSkill = r => craftSkill(r);
+function learnRecipe(S_, r) { ensureCraft(S_); if (S_.recipes[r] || !CR().recipes[r] || CR().recipes[r].cls) return false; S_.recipes[r] = 1; if ((S_.quests || {}).q_craft === 'active') S_.flags.craft_learned = true; craftQuestCheck(S_); return true; }
 const recipeName = r => { const R_ = CR().recipes[r]; return R_.makes ? iname(R_.makes) : R_.crate ? ui('crateOf', { g: gname(R_.crate) }) : (L().ui['fx_' + R_.fx] || r); };
 const listMats = got => got.map(([m, n]) => `${n} ${mname(m)}`).join(', ');
 function addMats(S_, picks) { const got = {}; picks.forEach(m => { if (giveMat(S_, m, 1)) got[m] = (got[m] || 0) + 1; }); return Object.entries(got); }
@@ -2487,7 +2499,7 @@ H.sellMade = (S_, k) => { if (!(S_.items[k] > 0)) return 0; const n = makePrice(
 // ---------- cook & craft screen ----------
 let CR_ST = null, CR_SEL = null, CR_EXP = [], CR_MSG = '', CR_FROM = 'craft';
 function stationsHere() {
-  const list = (CR().placeStations[S.place] || ['campfire']).filter(st => st !== 'runestone' || S.flags.spire_done);
+  const list = (CR().placeStations[S.place] || ['campfire']).filter(st => st !== 'runestone' || S.flags.spire_done || S.cls === 'mage');   // a Mage can read the old stones without the Spire
   if (S.cls === 'alchemist' && !list.includes('alchemy')) list.push('alchemy');
   return list;
 }
@@ -2509,7 +2521,7 @@ function whereToGet(m) {
 function craftView() {
   ensureCraft(S); SCREEN = 'craft'; VIEW = 'craft';
   const sts = stationsHere(); if (!sts.includes(CR_ST)) CR_ST = sts[0];
-  const craft = CR().stations[CR_ST].craft, C = CR().crafts[craft];
+  const craft = CR().stations[CR_ST].craft;
   const known = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === craft && knows(S, r));
   if (CR_SEL !== 'exp' && !known.includes(CR_SEL)) CR_SEL = known[0] || 'exp';
   const box = (icon, short, label, sub, col) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:86px"><span class="cslot" style="${short ? 'border:1.5px dashed #B04A34' : ''}">${icon}</span><span style="font-size:13px;line-height:1.2;text-align:center;color:#E7ECEF">${esc(label)}</span>${sub ? `<span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${sub}</span>` : ''}</div>`;
@@ -2518,6 +2530,7 @@ function craftView() {
   const chips = `<div style="display:flex;gap:6px;flex-wrap:wrap">${known.map(r => `<button class="filt ${CR_SEL === r ? 'on' : ''}" data-rc="${r}">${esc(recipeName(r))}</button>`).join('')}<button class="filt ${CR_SEL === 'exp' ? 'on' : ''}" data-rc="exp">${ico('eye', 14, CR_SEL === 'exp' ? '#1B1208' : '#B9C6CF')} ${ui('experiment')}</button></div>`;
   let card, hint = '', btn;
   const bonusNote = S.craftBonus && CR_SEL !== 'exp' ? `<div class="chint" style="color:#F2C46E">${ico('star', 16, '#F2C46E')}<span>${esc(ui('craftBonusNote', { n: S.craftBonus }))}</span></div>` : '';
+  const homeNote = CR_SEL !== 'exp' && isHome(CR_SEL) ? `<div class="chint" style="color:#A9D6D2">${ico('star', 16, '#A9D6D2')}<span>${esc(ui('homeCraftNote', { s: sname(craftSkill(CR_SEL)) }) + (homeBonus(CR_SEL) ? ' ' + ui('homeCraftPerk', { p: passiveFrom(S, 'homeCraft').join(', ') }) : ''))}</span></div>` : '';
   if (CR_SEL === 'exp') {
     const mine = Object.keys(S.mats).filter(m => S.mats[m] > 0);
     card = `<div class="ccard"><span class="lab" style="font-size:11px;color:#C9A56A">${ui('experimentAt', { s: ui('st_' + CR_ST) })}</span>
@@ -2535,13 +2548,13 @@ function craftView() {
       <span style="display:flex;align-items:center;gap:8px"><span style="width:60px;height:1px;background:#C99A4A"></span>${ico('down', 20, '#E0A040', 2)}<span style="width:60px;height:1px;background:#C99A4A"></span></span>
       <div class="cresult"><span class="cslot" style="width:54px;height:54px;border-color:#5E9A9B">${resultIco}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(recipeName(CR_SEL))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(effect)}</span></span></div></div>`;
     if (miss.length) hint = `<div class="chint">${ico('eye', 16, '#F0A592')}<span>${esc(ui('youNeed', { g: miss.map(([m, n]) => `${n} ${mname(m)}`).join(', ') }))} ${esc(whereToGet(miss[0][0]))}.</span></div>`;
-    const sk = C.skill, dc = R_.dc, bonus = S.craftBonus || 0;
+    const sk = craftSkill(CR_SEL), dc = R_.dc, bonus = S.craftBonus || 0;
     const lvNeed = R_.level || 0, lockedLv = lvNeed > craftLevel(craft);
     if (lockedLv) hint = `<div class="chint">${ico('lock', 16, '#F0A592')}<span>${esc(ui('needsCraftLevel', { c: ui('craft_' + craft), n: lvNeed, l: craftLevel(craft) }))}</span></div>`;
     btn = done_ ? `<button class="btn-gold" disabled style="opacity:0.55">${ui('alreadyFitted')}</button>`
       : lockedLv ? `<button class="btn-gold" disabled style="opacity:0.55">${ico('lock', 18, '#1B1208')}${ui('craftLevelN', { c: ui('craft_' + craft), n: lvNeed })}</button>`
       : miss.length ? `<button class="btn-gold" disabled style="opacity:0.55">${ico('lock', 18, '#1B1208')}${ui('needsMore')}</button>`
-      : `<button class="btn-gold" id="crgo">${ico(CR().stations[CR_ST].icon, 18, '#1B1208')}${ui('verb_' + craft)} · ${esc(sname(sk))} ${skill(S, sk) + bonus + cookHelp(R_) + craftBonusOf(craft)} vs ${dc}</button>`;
+      : `<button class="btn-gold" id="crgo">${ico(CR().stations[CR_ST].icon, 18, '#1B1208')}${ui('verb_' + craft)} · ${esc(sname(sk))} ${skill(S, sk) + bonus + cookHelp(R_) + craftBonusOf(craft) + homeBonus(CR_SEL)} vs ${dc}</button>`;
   }
   const where = S.place && W().places[S.place] ? W().places[S.place].name : '';
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${coach('craft')}
@@ -2550,7 +2563,7 @@ function craftView() {
       ${stTabs}${chips}
       ${(() => { const c = CR().stations[CR_ST].craft, l = craftLevel(c), at = CR().levels.at, next = at[l]; return `<div class="crlevel"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(ui('craftLevelN', { c: ui('craft_' + c), n: l }))}</span><span class="crbar"><span style="width:${next == null ? 100 : Math.round((craftXp(c) - at[l - 1]) / (next - at[l - 1]) * 100)}%"></span></span><span style="font-size:12px;color:#9FB0BC">${next == null ? esc(ui('craftMax')) : esc(ui('craftNext', { n: next - craftXp(c) }))}</span></div>`; })()}
       ${CR_MSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${CR_MSG}</span></div>` : ''}
-      ${card}${hint}${bonusNote}
+      ${card}${hint}${homeNote}${bonusNote}
       <div style="display:flex;flex-direction:column;gap:8px">${btn}<button class="btn-dark" id="crleave" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui('leaveCraft')}</button></div></main>${nav()}`, 'radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%)');
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { CR_ST = b.dataset.st; CR_SEL = null; CR_EXP = []; CR_MSG = ''; craftView(); });
   document.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { CR_SEL = b.dataset.rc; CR_EXP = []; CR_MSG = ''; craftView(); });
@@ -2563,7 +2576,7 @@ function craftView() {
 // A cook in your crew cooks with their own skill when it is better than yours.
 function cookHelp(R_) { const m = R_.craft === 'cooking' && window.CARAVAN && crewWith(S, 'cook'); return m ? Math.max(0, crewSkill(m, 'survival') - skill(S, 'survival')) : 0; }
 function makeRecipe(r) {
-  const R_ = CR().recipes[r], sk = CR().crafts[R_.craft].skill;
+  const R_ = CR().recipes[r], sk = craftSkill(r);
   if (missingFor(r).length || levelLocked(r)) return;
   if (R_.crate && cartUsed() >= capNow()) { CR_MSG = esc(ui('noRoomCrate')); return craftView(); }
   S.made = S.made || {}; PRACTICE = !!S.made[r];
@@ -2572,7 +2585,7 @@ function makeRecipe(r) {
   if (S.world) passTime(S, 1);
   save();
   const lvBefore = craftLevel(R_.craft);
-  showCheck(sk, R_.dc, (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft), false, (ok, res) => {
+  showCheck(sk, R_.dc, (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft) + homeBonus(r), false, (ok, res) => {
     if (ok) {
       S.craftBonus = 0;
       S.craftXp = S.craftXp || {}; S.craftXp[R_.craft] = craftXp(R_.craft) + (S.made[r] ? 1 : CR().levels.xpFirst);
@@ -2595,7 +2608,7 @@ function makeRecipe(r) {
 function experiment(craft) {
   const pick = CR_EXP.slice().sort().join(','); CR_EXP = [];
   if (S.world) passTime(S, 1);
-  const unknown = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === craft && !knows(S, r));
+  const unknown = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === craft && !CR().recipes[r].cls && !knows(S, r));
   const hit = unknown.find(r => Object.keys(CR().recipes[r].needs).sort().join(',') === pick);
   if (hit) { learnRecipe(S, hit); CR_SEL = hit; addXp(S, 2); CR_MSG = esc(ui('discovered', { r: recipeName(hit) })); const qd = craftQuestCheck(S); if (qd) CR_MSG += ' ' + qd; }
   else { const close = unknown.find(r => Object.keys(CR().recipes[r].needs).some(m => pick.split(',').includes(m)));
@@ -2609,11 +2622,11 @@ function recipesView() {
   ensureCraft(S); SCREEN = 'recipes'; VIEW = 'recipes';
   const groups = Object.keys(CR().crafts).map(cr => {
     const rs = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === cr);
-    const n = rs.filter(r => knows(S, r)).length;
+    const n = rs.filter(r => knows(S, r)).length, all = rs.filter(r => !CR().recipes[r].cls || CR().recipes[r].cls === S.cls).length;
     const rows = rs.map(r => { const R_ = CR().recipes[r];
-      if (!knows(S, r)) return `<div class="brow unknown">${ico('lock', 18, '#6B6257')}<span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:17px;color:#6A5440">${ui('unknownRecipe')}</span><span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(R_.how)}</span></span></div>`;
+      if (!knows(S, r)) return `<div class="brow unknown">${ico('lock', 18, '#6B6257')}<span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:17px;color:#6A5440">${R_.cls ? esc(recipeName(r)) : ui('unknownRecipe')}</span><span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(R_.cls ? ui('classWork', { c: (L().classes[R_.cls] || {}).name || R_.cls }) : R_.how)}</span></span></div>`;
       return `<div class="brow">${ico(R_.makes ? itemIcon(R_.makes) : 'cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : (R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus })))}</span>${levelLocked(r) ? `<span style="font-size:12.5px;color:#A8432F">${ico('lock', 12, '#A8432F')} ${esc(ui('craftLevelN', { c: ui('craft_' + cr), n: R_.level }))}</span>` : ''}</span></div>`; }).join('');
-    return section(`${ui('craft_' + cr)} · ${esc(ui('lvShort', { n: craftLevel(cr) }))} · ${n} / ${rs.length}`, parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:4px 14px'), `<span class="lab" style="font-size:10px;color:#7D8C97">${ui('stationFor_' + cr)}</span>`);
+    return section(`${ui('craft_' + cr)} · ${esc(ui('lvShort', { n: craftLevel(cr) }))} · ${n} / ${all}`, parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:4px 14px'), `<span class="lab" style="font-size:10px;color:#7D8C97">${ui('stationFor_' + cr)}</span>`);
   }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('recipeBook')}</h1>${divider(160, '#C99A4A')}</div>
       ${groups}<button class="btn-dark" id="bkback" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui(CR_FROM === 'craft' ? 'backToCraft' : 'backToHero')}</button></main>${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');

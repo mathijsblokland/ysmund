@@ -113,7 +113,7 @@ test('recipe book: known recipes with ingredients, unknown ones with how to lear
   const g = inWorld({ cls: 'alchemist' });
   openCraft(g); g.q('#crbook').click();
   const t = main(g);
-  assert.match(t, /Alchemy · level 1 · 2 \/ 6/, 'alchemists start with two');
+  assert.match(t, /Alchemy · level 1 · 4 \/ 8/, 'alchemists start with two, and their own class work');
   assert.match(t, /Healing Draught\s*1 Bog herb · 1 Snowberries/);
   assert.match(t, /Unknown recipe\s*Greta at the Frozen Kettle/);
   g.q('#bkback').click(); assert.ok(g.q('#crleave'));

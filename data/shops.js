@@ -34,10 +34,10 @@
     // Gear: weapons, armour and the rest, one shop in each town, each with what that town is good at.
     smith: { chapter: 'world', host: 'w_gh_forge', open: "Look at the smith's rack", leave: 'Back to the forge',
       title: "The Smith's Rack", hello: 'The smith puts down her hammer. "Guild steel. Pay what it says, or go and buy rubbish in Saltmere."',
-      stock: { steel_sword: 45, war_axe: 75, scale_mail: 90, round_shield: 30, iron_helm: 35, work_gloves: 15 }, buys: true },
+      stock: { steel_sword: 45, war_axe: 75, scale_mail: 90, round_shield: 30, iron_helm: 35, work_gloves: 15, brass_goggles: 18, pestle_mace: 40 }, buys: true },
     outfitter: { chapter: 'world', host: 'w_sm_market', open: "Visit the outfitter's stall", leave: 'Back to the market',
       title: "The Outfitter's Stall", hello: 'A Felari tailor with pins in her mouth waves you closer. "Southern cut, northern cloth. Try anything on."',
-      stock: { stiletto: 40, runed_staff: 60, warded_robes: 55, dark_hood: 18, soft_boots: 18, vial_bandolier: 45 }, buys: true },
+      stock: { stiletto: 40, ash_wand: 25, runed_staff: 60, rune_band: 35, warded_robes: 55, dark_hood: 18, soft_boots: 18, vial_bandolier: 45 }, buys: true },
     chandler: { chapter: 'world', host: 'w_ys_harbour', open: "Look in at the ship's chandler", leave: 'Back to the harbour',
       title: "The Ship's Chandler", hello: 'Ropes, lamps and oilcloth hang from every beam. The chandler does not look up. "Sea boots, charms, a blade if you lost yours."',
       stock: { sea_boots: 14, lucky_charm: 15, sword: 15, dagger: 8, leather_armour: 12 }, buys: true }

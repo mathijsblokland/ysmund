@@ -115,8 +115,8 @@
           ok: { txt: 'You eat slowly and taste every spoonful: cod, salt, a breath of smoke. You could make this. <b>+3 health. New recipe: Hearty Fish Stew.</b>', fx: S => { S.gold -= 3; S.hp = Math.min(H.maxhp(S), S.hp + 3); H.learn(S, 'fish_stew'); }, go: 'w_ys_kettle' },
           fail: { txt: 'Delicious. You have no idea what is in it. <b>+3 health.</b>', fx: S => { S.gold -= 3; S.hp = Math.min(H.maxhp(S), S.hp + 3); }, go: 'w_ys_kettle' } },
         { t: 'Ask Greta to teach you her stew', show: S => !H.knows(S, 'fish_stew') && done(S, 'q_cask'), txt: '"For the one who brought my cloudberry wine home? Sit." She shows you, and tells you twice not to forget the salt. <b>New recipe: Hearty Fish Stew.</b>', fx: S => { H.learn(S, 'fish_stew'); }, go: 'w_ys_kettle' },
-        { t: S => S.flags.free_rooms ? 'Sleep in your free room until morning' : 'Take a room until morning (5 crowns)', repeat: true, need: S => S.flags.free_rooms || S.gold >= 5, needTxt: 'Needs 5 crowns',
-          txt: 'You sleep like the dead. In the morning Greta puts porridge in front of you without asking.', fx: S => { if (!S.flags.free_rooms) S.gold -= 5; H.rest(S); H.untilMorning(S); }, go: 'w_ys_kettle' },
+        { t: S => S.flags.free_rooms ? `Sleep in your free room ${H.bedTime(S)}` : `Take a room ${H.bedTime(S)} (5 crowns)`, repeat: true, need: S => S.flags.free_rooms || S.gold >= 5, needTxt: 'Needs 5 crowns',
+          txt: S => 'You sleep like the dead. In the morning Greta puts porridge in front of you without asking.' + H.stillUnwell(S), fx: S => { if (!S.flags.free_rooms) S.gold -= 5; H.sleep(S); }, go: 'w_ys_kettle' },
         { t: 'Ask Greta what the roads are like', time: 1, txt: '"The coast road to Saltmere is long but safe. Greyhold pass? Rovers, and worse when it snows. And nobody with sense travels at night." She wipes a mug. "You don\'t have sense. Be careful anyway."', go: 'w_ys_kettle' },
         { t: 'Ask about the old ruin on the sea stack', show: S => active(S, 'q_ruin') && !S.known.ruin, repeat: true, check: ['lore', 3], time: 1,
           ok: { txt: 'An old fisherman at the next table snorts. "The Drowned Spire? North along the cliffs, a day\'s walk. You can only cross at low tide, by day." <b>The Drowned Spire is on your map.</b>', fx: S => { S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 2, go: 'w_ys_kettle' },
@@ -174,7 +174,7 @@
         searchChoice,
         ...craftChoice,
         { t: 'Trade at the clan fires', day: true, need: S => !H.tradeClosed(S, 'camp'), needTxt: 'The clans will not trade with you', go: '@market' },
-        { t: 'Sleep by the fire until morning', repeat: true, need: S => S.rep.rimeborn >= 0, needTxt: 'The clans do not trust you', txt: 'You sleep between strangers wrapped in furs. Nobody robs you. In the morning someone has left you a cup of hot broth.', fx: S => { H.rest(S); H.untilMorning(S); }, go: 'w_camp' },
+        { t: S => `Sleep by the fire ${H.bedTime(S)}`, repeat: true, need: S => S.rep.rimeborn >= 0, needTxt: 'The clans do not trust you', txt: S => 'You sleep between strangers wrapped in furs. Nobody robs you. In the morning someone has left you a cup of hot broth.' + H.stillUnwell(S), fx: S => { H.sleep(S); }, go: 'w_camp' },
         leave
       ] },
     w_camp_elder: { art: 'scene_hvitmark', title: "The Elder's Tent",
@@ -238,7 +238,7 @@
       choices: [
         { t: 'Look for people to hire', fx: S => { S.hireBack = 'w_gh_inn'; }, go: 'w_hire' },
         { t: 'Buy a lockpick blueprint from the Guild clerk (12 crowns)', show: S => !H.knows(S, 'lockpicks'), need: S => S.gold >= 12, needTxt: 'Needs 12 crowns', txt: 'The clerk looks left, looks right, and slides a folded paper across the table. "For opening your own chests, of course." <b>New recipe: Iron Lockpicks.</b>', fx: S => { S.gold -= 12; H.learn(S, 'lockpicks'); }, go: 'w_gh_inn' },
-        { t: 'Take a room until morning (6 crowns)', repeat: true, need: S => S.gold >= 6, needTxt: 'Needs 6 crowns', txt: 'The bed is hard and the walls shake every time a cart goes by. You sleep anyway.', fx: S => { S.gold -= 6; H.rest(S); H.untilMorning(S); }, go: 'w_gh_inn' },
+        { t: S => `Take a room ${H.bedTime(S)} (6 crowns)`, repeat: true, need: S => S.gold >= 6, needTxt: 'Needs 6 crowns', txt: S => 'The bed is hard and the walls shake every time a cart goes by. You sleep anyway.' + H.stillUnwell(S), fx: S => { S.gold -= 6; H.sleep(S); }, go: 'w_gh_inn' },
         { t: 'Listen to the miners', time: 1, txt: '"There\'s knocking in the old shaft," a miner mutters. "Every night. Three knocks, then nothing. Foreman Brann won\'t let anyone near it." The others shush him.', fx: S => { S.flags.heard_knocking = true; }, go: 'w_gh_inn' },
         { t: 'Back to the street', go: 'w_greyhold' }
       ] },
@@ -352,7 +352,7 @@
         { t: 'Sit down with Lies', show: S => !H.inCrew(S, 'lies') && H.canRejoin(S, 'lies'), need: S => H.seatFree(S), needTxt: 'No seat left on your cart',
           txt: 'A familiar laugh: Lies, from the boat to Ysmund, with a pile of other people\'s coins in front of her. "You again! Still dragging crates up and down the coast? Take me along. I know every price on this sea." <b>Lies joins your crew (Trader).</b>', fx: S => { H.joinNamed(S, 'lies'); }, go: 'w_sm_tavern' },
         { t: 'Look for people to hire', fx: S => { S.hireBack = 'w_sm_tavern'; }, go: 'w_hire' },
-        { t: 'Take a room until morning (8 crowns)', repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: 'Clean sheets. A window over the sea. You almost forget the north.', fx: S => { S.gold -= 8; H.rest(S); H.untilMorning(S); }, go: 'w_sm_tavern' },
+        { t: S => `Take a room ${H.bedTime(S)} (8 crowns)`, repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: S => 'Clean sheets. A window over the sea. You almost forget the north.' + H.stillUnwell(S), fx: S => { S.gold -= 8; H.sleep(S); }, go: 'w_sm_tavern' },
         { t: 'Back to the harbour', go: 'w_saltmere' }
       ] },
 

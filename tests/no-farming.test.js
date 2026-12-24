@@ -13,7 +13,6 @@ const ALLOWED = {
   'store_a1|Buy a smokebomb (10 crowns)': 'costs gold',
   'store_a1|Buy a firepot (12 crowns)': 'costs gold',
   'w_sm_market|Haggle for a healing draught (6 crowns)': 'costs gold',
-  'w_sm_tavern|dice': 'three games a day, the stake doubles each game (5, 10, 20)',
   'w_ysmund|Fish off the harbour wall': 'materials only (not sellable), half a day, no test experience',
   'w_camp|Hunt and forage on the white plain': 'materials only (not sellable), half a day, no test experience',
   'w_greyhold|Dig through the spoil heaps': 'materials only (not sellable), half a day, no test experience',

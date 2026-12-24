@@ -333,7 +333,7 @@ window.RULES = {
   // The lowest number goes first (as in Gloomhaven), never below 1.
   // An enemy on its turn rolls the same die and hits when it rolls above your `defence` (5 on a die of 10 = half
   // the time); `safe` is added to it after a shot from a distance or a cut from the dark.
-  combat: { die: 10, reach: 2, /* no test, in a fight or in the story, above your skill +2 */ fleeReach: 1, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2, armourCap: 0.5,
+  combat: { die: 10, reach: 2, /* no test, in a fight or in the story, above your skill +2 */ hitReach: 1, /* and no attack on an ordinary enemy above your skill +1 */ fleeReach: 1, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2, armourCap: 0.5,
     crowd: { from: 3, dmg: -1, hp: 0.8 } },   // three or more ordinary enemies: each −1 damage and 80% health
 
   packSize: 24,         // World Bible: a Pack holds 24
@@ -382,7 +382,9 @@ window.RULES = {
     warm: { immune: ['frostbitten'] },
     // After you fall: nothing cures it, not rest, not a remedy. It passes after `death.days` days.
     near_death: { maxhp: -4, all: -1, lasting: true },
-    // After a long drinking contest (data/tavern.js): a day, and nothing helps but time.
+    // Drink (data/tavern.js): tipsy after one game, drunk after two, a hangover if you slept it off. Only time helps.
+    tipsy: { skills: { persuasion: 1, stealth: -1 }, lasting: true },
+    drunk: { all: -1, lasting: true },
     hungover: { all: -1, lasting: true }
   },
   // When you fall (health 0): you wake up in an inn, patched up to full health and rid of what the fight did to

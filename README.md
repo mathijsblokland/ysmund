@@ -5,6 +5,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 ## Structure
 - `index.html`: the page, including all styles. The UI follows the Ysmund UI design study exactly.
 - `js/engine.js`: the rules and screens (saving, Fate Deck, fights, levelling, rendering).
+- `js/gestures.js`: makes the page behave like an app: no zooming, selecting or dragging outside the map and the skill tree.
 - `js/icons.js`: icons and ornaments taken from the design (dividers, corners, shields, seals).
 - `docs/ui-colours.md`: which colour belongs to which skill and kind of choice.
 - `data/rules.js`: folk, backgrounds, classes, skills, talents, items and enemies.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ysmund: The Dark Beacon</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141A22">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ysmund">
@@ -9,6 +9,19 @@
 <style>
 :root{--top:calc(env(safe-area-inset-top, 0px) + 14px);--fell:'IM Fell English',Georgia,serif;--body:'Alegreya',Georgia,serif;--sc:'Alegreya Sans SC','Alegreya Sans',sans-serif}
 *{box-sizing:border-box}
+/* an app, not a page: scroll with one finger, but no zooming, selecting or dragging (js/gestures.js does the rest).
+   The map and the skill tree set touch-action:none and handle their own drag and pinch. */
+*{touch-action:pan-x pan-y}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none}
+/* a phone on its side: the game waits until you turn it back (the wide ratio keeps an open keyboard out of it) */
+#turn{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:#0B0F14;color:#E9DCC0;font-family:var(--fell);font-size:22px}
+#turn i{width:34px;height:58px;border:3px solid #C99A4A;border-radius:8px;animation:turnup 2.4s ease-in-out infinite}
+@keyframes turnup{0%,20%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+@media (pointer:coarse) and (orientation:landscape) and (min-aspect-ratio:3/2) and (max-height:520px){#turn{display:flex}}
+@media (prefers-reduced-motion:reduce){#turn i{animation:none}}
 html,body{margin:0;height:100%;background:#0B0F14;color:#E7ECEF;font-family:var(--body)}
 button{font-family:inherit;color:inherit;cursor:pointer}
 button:disabled{cursor:default}
@@ -348,7 +361,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 #overlay.on{display:flex}
 .dialog{width:100%;max-width:340px}
 @media (prefers-reduced-motion:reduce){.flipper{transition:none}}
-</style></head><body><div id="app"><p style="padding:20px">Loading…</p></div><div id="overlay"></div>
+</style></head><body><div id="app"><p style="padding:20px">Loading…</p></div><div id="overlay"></div><div id="turn" role="status"><i aria-hidden="true"></i><span>Turn your phone upright to play.</span></div>
 <script src="data/rules.js"></script>
 <script src="data/lang-en.js"></script>
 <script src="data/images.js"></script>
@@ -375,6 +388,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 <script src="data/stories.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/mapart.js"></script>
+<script src="js/gestures.js"></script>
 <script src="js/engine.js"></script>
 <script>/* the game as an app: works offline after the first visit */ try { if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}</script>
 </body></html>

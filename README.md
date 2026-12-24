@@ -7,6 +7,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `js/engine.js`: the rules and screens (saving, Fate Deck, fights, levelling, rendering).
 - `js/icons.js`: icons and ornaments taken from the design (dividers, corners, shields, seals).
 - `docs/ui-colours.md`: which colour belongs to which skill and kind of choice.
+- `docs/release-plan.md`: the plan and decision log for releasing the game as an app (in Dutch). Nothing in it is built yet.
 - `data/rules.js`: folk, backgrounds, classes, skills, talents, items and enemies.
 - `data/lang-en.js`: all English text. To add another language, copy this file.
 - `data/intro-en.js`: the story intro shown before you create your hero.

@@ -18,11 +18,12 @@ function hero(cls, lvl, seed) {
   const S = g.S, R = g.w.RULES;
   let xp = 0; for (let i = 1; i < lvl; i++) xp += R.xpToNext(i); S.xp = xp;
   g.q('[data-nav=hero]').click(); g.q('[data-nav=story]').click();
-  for (let k = 0; k < 30 && g.q('#lvok'); k++) { const o = g.all('[data-pk]'); if (o.length) o[0].click(); g.q('#lvok').click(); }
+  for (let k = 0; k < 30 && g.q('#lvok'); k++) g.q('#lvok').click();
   while (S.level < lvl) { S.level++; S.abilityPts++; S.talentPts++; S.baseHp += 2; }
   while (S.abilityPts > 0) { S.skills[MAIN[cls]] = (S.skills[MAIN[cls]] || 0) + 1; S.abilityPts--; }
   g.q('[data-nav=skills]').click();
-  for (let k = 0; k < 40 && S.talentPts > 0; k++) { let done = false; for (const b of g.all('[data-sel]')) { b.click(); const L = g.q('#learn'); if (L && !L.disabled) { L.click(); done = true; break; } } if (!done) break; }
+  // Like a player who prepares for a fight: talents that do something in one first, story talents last.
+  for (let k = 0; k < 40; k++) { const c = g.all('.tn.can').map(b => b.dataset.sel.slice(5)).sort((a, b) => (R.perks[a].type === 'key') - (R.perks[b].type === 'key')); if (!c.length) break; g.w.H.learnTalent(S, c[0]); g.q('[data-nav=skills]').click(); }
   g.q('[data-nav=story]').click();
   if (process.env.GEAR) for (const k of KIT[cls]) S.gear[R.items[k].slot] = k;
   S.hp = g.w.H.maxhp(S);
@@ -46,7 +47,7 @@ function fight(g, key) {
   return !S.fight && S.hp > 0 && !/ko|washed|end_silence|cold/.test(S.scene);
 }
 const rows = [];
-for (const [key, lvl] of FIGHTS) {
+for (const [key, lvl] of FIGHTS.filter(f => !process.env.FIGHT || f[0] === process.env.FIGHT)) {   // FIGHT=silence: only that one
   const row = { fight: `${key} (lv ${lvl})` };
   for (const cls of (process.env.CL ? process.env.CL.split(',') : Object.keys(MAIN))) { let w = 0; for (let r = 0; r < N; r++) if (fight(hero(cls, lvl, r * 7919 + 13), key)) w++; row[cls] = `${w}/${N}`; }
   rows.push(row); console.log(Object.values(row).join('  '));

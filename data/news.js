@@ -1,6 +1,14 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'talent-tree', date: '2026-12-24', title: 'A new skill tree',
+    items: [
+      'The skill tree is one big map now: your class in the middle and three paths outwards. Drag and pinch to look around, tap a talent to come closer.',
+      'At every step you choose one of two talents, and the other closes. Sixty new talents, so there are 24 for every class.',
+      'Class cards: some talents put special cards in your Fate Deck, like Cleave, Split Arrow or Deep Cut.',
+      'Many talents that did little before now really do something, on the road, at the market and in a fight.',
+      'You have all your class talent points back, to spend again. Later you can rethink your talents at any inn, for crowns.'
+    ] },
   { v: 'how-to-play', date: '2026-12-23', title: 'How to play',
     items: [
       'A menu behind the cog in the top bar: How to play, with a short page on every part of the game, your settings, What\'s new, and Save and quit.',

@@ -7,7 +7,7 @@ window.HELP = {
       body: `<p>When something could go either way, you make a <b>test</b>: your skill against a difficulty. You draw a card from your <b>Fate Deck</b> and add it to your skill. Reach the difficulty and you succeed.</p>
 <ul><li>The deck starts with twenty cards: mostly 0, +1 and −1, one +2, one −2, one <b>Miss</b> (you fail, whatever your skill) and one <b>×2</b> (your skill counts double).</li>
 <li>A <b>Curse</b> card makes a test fail; a <b>Blessing</b> helps. Both leave the deck once drawn.</li>
-<li>When the deck runs out it is shuffled again. Some talents take bad cards out or add good ones.</li>
+<li>When the deck runs out it is shuffled again. Some talents take bad cards out or add good ones. Others swap ordinary cards for <b>class cards</b>: they count as 0, but in a fight they do something extra.</li>
 <li>Every test teaches you something: 2 xp when it works, 1 when it does not.</li></ul>
 <p>You can look at your deck any time under <b>Deck</b>.</p>` },
     { id: 'fights', icon: 'swords', title: 'Fights',
@@ -33,7 +33,8 @@ window.HELP = {
       body: `<p>Xp comes from tests, fights, trade and crafting. Each new <b>level</b> gives you:</p>
 <ul><li><b>+2 maximum health.</b></li>
 <li><b>An ability point</b> (Hero → Gear, under Abilities): +1 to a skill. The skill you fight with makes your attacks land more often.</li>
-<li><b>A talent point</b> (Skills): a new action, a passive bonus or a better Fate Deck. Talents grow in branches; the deeper ones open at higher levels.</li></ul>` },
+<li><b>A talent point</b> (Skills): a new action, a passive bonus or a better Fate Deck. The Skills page is one tree: your class in the middle and three paths outwards. At every step of a path you choose <b>one of two</b> talents, and the other closes. Steps open at levels 1, 4, 8 and 15; the last is your mastery, and you only get one.</li>
+<li>Changed your mind? At an inn you can rethink your talents for some crowns and get the points back.</li></ul>` },
     { id: 'travel', icon: 'map', title: 'Travel and the map',
       body: `<p>After chapter 1 the <b>Map</b> opens. Tap a place to see the road, the days it takes and what you know of its market, then travel.</p>
 <ul><li>A day has four parts: morning, afternoon, evening and night. Some things only happen at night.</li>

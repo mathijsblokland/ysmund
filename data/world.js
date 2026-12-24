@@ -550,6 +550,10 @@
   };
   // Where you learn the recipes of phase C (data/crafting.js). Each goes just before the scene's way back.
   const learnAt = (id, ...ch) => scenes[id].choices.splice(scenes[id].choices.length - 1, 0, ...ch);
+  // Every inn is a place to sit down and think again: your class talents back as points, for crowns.
+  Object.values(INN).forEach(([id]) => learnAt(id, { t: S => `Rethink your talents (${H.rethinkPrice(S)} crowns)`, show: S => H.canRethink(S), repeat: true, need: S => S.gold >= H.rethinkPrice(S), needTxt: S => `Needs ${H.rethinkPrice(S)} crowns`,
+    txt: 'You take the table by the fire and go over it all again: what you learned, what you never use, what you wish you had chosen. By the time the candle is down you know what you will do differently. <b>Your talent points are back. Spend them on the Skills page.</b>',
+    fx: S => { S.gold -= H.rethinkPrice(S); H.rethink(S); }, go: id }));
   learnAt('w_gh_inn', { t: "Eat a miner's pie (4 crowns)", show: S => !H.knows(S, 'miners_pie'), repeat: true, need: S => S.gold >= 4, needTxt: 'Needs 4 crowns', check: ['survival', 3],
     ok: { txt: "Cod, whale fat and something earthy under a crust as thick as a boot. Frostcap, you realise: it keeps for days. <b>+4 health. New recipe: Miner's Pie.</b>", fx: S => { S.gold -= 4; S.hp = Math.min(H.maxhp(S), S.hp + 4); H.learn(S, 'miners_pie'); }, go: 'w_gh_inn' },
     fail: { txt: 'It is good, and it is gone, and you have no idea how they made it. <b>+4 health.</b>', fx: S => { S.gold -= 4; S.hp = Math.min(H.maxhp(S), S.hp + 4); }, go: 'w_gh_inn' } });

@@ -1,6 +1,65 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'passed-heroes', date: '2026-12-25', title: 'Heroes are not forgotten',
+    items: [
+      'When a hero\'s story ends for good, they stay on your home screen, in grey. Tap them to see how it ended.',
+      'They can still roam the Rimewild, without the main story. They no longer take up one of your three journals.',
+      'After Chapter 1 you now really arrive in Greyhold, two days later, where Chapter 2 begins.'
+    ] },
+  { v: 'small-stories', date: '2026-12-24', title: 'Four small stories',
+    items: [
+      'The Empty Chair: sit down in the wrong chair in the Frozen Kettle, and find out why Greta keeps it free.',
+      'Honest Smugglers: go to the harbour in Ysmund at night. Somebody is talking to the Watch, and Mira wants to know who.',
+      'Supper\'s Cold: after Chapter 2, somebody in the Lamp and Pick wants to talk to you about Pell. The story depends on what you did in the Hollow.',
+      'A Matter of Business: after Chapter 3, Lady Ismay Corvane has a job for you in Saltmere. She remembers what you said to her.'
+    ] },
+  { v: 'class-crafts', date: '2026-12-24', title: 'A craft for every class',
+    items: [
+      'Your class has its own craft, tested with your own ability: Smithing with Arms for the Fighter, Runecraft with Arcana for the Mage, Leatherwork with Survival for the Ranger, Alchemy with Craft for the Alchemist. The Rogue makes lockpicks, smokebombs and knives with Stealth.',
+      'Every class can make two pieces of gear that nobody else can. Anyone can wear them.',
+      'New in the shops: a Pestle Mace and Brass Goggles in Greyhold, an Ash Wand and a Rune Band in Saltmere.',
+      'The Longbow gives +1 Arms. Enemies only grow with gear that really helps your class. Chain and scale mail cost 1 Arcana.'
+    ] },
+  { v: 'gather-places', date: '2026-12-24', title: 'Gathering has its own places',
+    items: [
+      'You gather at the harbour in Ysmund, the hunters\' fire at Hvitmark, the mine in Greyhold, and the new Salt Flats at Saltmere. Three tries a week at each place.',
+      'A failed test finds nothing, and earns nothing.',
+      'The chest in the Drowned Spire: pick the lock (a failed try breaks your picks) or force it. Forcing hurts, and after three tries you need a rest.'
+    ] },
+  { v: 'choice-icons', date: '2026-12-24', title: 'Choices with icons',
+    items: [
+      'Every choice now shows what kind it is: a speech bubble for the story, and its own icon and label for visiting a place, resting, waiting, hiring crew, search parties, learning, buying, wagons and tavern games.',
+      'Tests and fights keep their numbered shield.',
+      'How to play has a new page, Reading your choices. The ? in the story opens it.'
+    ] },
+  { v: 'fair-games', date: '2026-12-24', title: 'Fairer fights, wilder evenings',
+    items: [
+      'Fights against three or more at once are easier, also the ones on the map, and hitting an ordinary enemy is never harder than your ability +1.',
+      'Games at the inns: one evening a week in every inn, up to three games, and the stake doubles every time. The two dice games in Saltmere are now one.',
+      'The drinking contest: tipsy, then drunk, and after the third game you may not see the end of the evening. You can see it on your screen.',
+      'You can only choose your skills again in one place, and nobody ends up there by accident: the pool under Saltmere Abbey.',
+      'New events with a lock to pick, in town and on the road. City events come less often.',
+      'Two clear words everywhere: abilities (Arms, Stealth...) and skills (the tree).'
+    ] },
+  { v: 'drinking-contest', date: '2026-12-24', title: 'Games at the inns',
+    items: [
+      'The Frozen Kettle in Ysmund has a drinking contest: a Survival test every round, each one harder. Win and you take both stakes.',
+      'Every drink blurs the edge of your screen. Drink a lot and you get a hangover, or black out until the morning.',
+      'More games at the inns: Goblin\'s Eye in Greyhold, Dragon\'s Dice in Saltmere and arm wrestling at Hvitmark. Up to three games a day in each inn.',
+      'A new achievement group: The tavern.',
+      'No test is out of reach any more, in a fight or in the story: never above your ability +2.',
+      'Run for it uses your best of Stealth and Survival, and gets easier after every try.',
+      'The Restless Barrow near Ysmund has its own Barrow Shades, a little easier to hit.'
+    ] },
+  { v: 'talent-tree', date: '2026-12-24', title: 'A new skill tree',
+    items: [
+      'The skill tree is one big map now: your class in the middle and three paths outwards. Drag and pinch to look around, tap a skill to come closer.',
+      'At every step you choose one of two skills, and the other closes. Sixty new skills, so there are 24 for every class.',
+      'Class cards: some skills put special cards in your Fate Deck, like Cleave, Split Arrow or Deep Cut.',
+      'Many skills that did little before now really do something, on the road, at the market and in a fight.',
+      'You have all your class skill points back, to spend again. Later you can rethink your skills for crowns.'
+    ] },
   { v: 'how-to-play', date: '2026-12-23', title: 'How to play',
     items: [
       'A menu behind the cog in the top bar: How to play, with a short page on every part of the game, your settings, What\'s new, and Save and quit.',
@@ -91,7 +150,7 @@ window.NEWS = [
       'When an enemy hits you, it lunges, the screen flashes red, your phone shakes and you see how much it took.',
       'Enemies of the same kind differ now: a Young wolf, a Scarred one, a Brutal reaver.',
       'Enemy cards are taller, so you see the whole enemy.',
-      'Your talents and folk gifts stand out from the basic moves.',
+      'Your skills and folk gifts stand out from the basic moves.',
       'Dens, camps and beasts show on the map: travel there and hunt them, for a reward.'
     ] },
   { v: 'map-2', date: '2026-12-22', title: 'A new map',

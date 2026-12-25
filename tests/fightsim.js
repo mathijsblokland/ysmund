@@ -7,7 +7,9 @@
 // A crude player, so read the patterns, not the exact numbers. Aim: every class wins most of these fights.
 const { game } = require('./game');
 const N = +process.argv[2] || 20;
-const FIGHTS = [['road_wolves', 3], ['silence', 4], ['c2_crawlers', 5], ['c3_lamplighter', 7]];
+//      FIGHTS=th_barrow:2,th_wolf_den:3 npm run fightsim   for other fights (key:level)
+const FIGHTS = process.env.FIGHTS ? process.env.FIGHTS.split(',').map(f => { const [k, l] = f.split(':'); return [k, +l]; })
+  : [['road_wolves', 3], ['silence', 4], ['c2_crawlers', 5], ['c3_lamplighter', 7]];
 // With GEAR=1 every hero wears what they could buy in the shops by then (data/shops.js).
 const KIT = { fighter: ['steel_sword', 'scale_mail', 'round_shield', 'iron_helm'], mage: ['runed_staff', 'warded_robes', 'soft_boots'],
   rogue: ['stiletto', 'studded_leather', 'dark_hood', 'soft_boots'], ranger: ['longbow', 'studded_leather', 'archers_bracer'], alchemist: ['vial_bandolier', 'studded_leather', 'work_gloves'] };
@@ -18,11 +20,12 @@ function hero(cls, lvl, seed) {
   const S = g.S, R = g.w.RULES;
   let xp = 0; for (let i = 1; i < lvl; i++) xp += R.xpToNext(i); S.xp = xp;
   g.q('[data-nav=hero]').click(); g.q('[data-nav=story]').click();
-  for (let k = 0; k < 30 && g.q('#lvok'); k++) { const o = g.all('[data-pk]'); if (o.length) o[0].click(); g.q('#lvok').click(); }
+  for (let k = 0; k < 30 && g.q('#lvok'); k++) g.q('#lvok').click();
   while (S.level < lvl) { S.level++; S.abilityPts++; S.talentPts++; S.baseHp += 2; }
   while (S.abilityPts > 0) { S.skills[MAIN[cls]] = (S.skills[MAIN[cls]] || 0) + 1; S.abilityPts--; }
   g.q('[data-nav=skills]').click();
-  for (let k = 0; k < 40 && S.talentPts > 0; k++) { let done = false; for (const b of g.all('[data-sel]')) { b.click(); const L = g.q('#learn'); if (L && !L.disabled) { L.click(); done = true; break; } } if (!done) break; }
+  // Like a player who prepares for a fight: talents that do something in one first, story talents last.
+  for (let k = 0; k < 40; k++) { const c = g.all('.tn.can').map(b => b.dataset.sel.slice(5)).sort((a, b) => (R.perks[a].type === 'key') - (R.perks[b].type === 'key')); if (!c.length) break; g.w.H.learnTalent(S, c[0]); g.q('[data-nav=skills]').click(); }
   g.q('[data-nav=story]').click();
   if (process.env.GEAR) for (const k of KIT[cls]) S.gear[R.items[k].slot] = k;
   S.hp = g.w.H.maxhp(S);
@@ -30,7 +33,7 @@ function hero(cls, lvl, seed) {
 }
 function fight(g, key) {
   const S = g.S;
-  if (/^c\d_/.test(key)) { g.at('chapter_end', s => { s.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); S.place = key.startsWith('c3') ? 'saltmere' : 'greyhold'; S.hp = g.w.H.maxhp(S); }
+  if (/^(c\d|th)_/.test(key)) { g.at('chapter_end', s => { s.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); S.place = key.startsWith('c3') ? 'saltmere' : key.startsWith('th_') ? g.w.THREATS[key.slice(3)].near : 'greyhold'; S.hp = g.w.H.maxhp(S); }
   g.w.H.startFight(key); g.settle();
   for (let i = 0; i < 80 && S.fight && !S.fight.over; i++) {
     const bs = g.all('#app [data-f]'); if (!bs.length) { g.settle(); continue; }
@@ -39,7 +42,7 @@ function fight(g, key) {
     const many = S.fight.enemies.filter(e => e.hp > 0).length > 1;
     const pick = (low && info.find(x => /Draught|Mending|Stew/.test(x.t))) || info.find(x => /Firepot|Flare/.test(x.t)) ||
       (many && info.find(x => /Firestorm|Volley|Whirlwind|Winter|Firepot Toss|Detonation/i.test(x.t) && x.edge >= 0)) ||
-      info.filter(x => x.edge != null && !/Run for it|Brace|Rally/.test(x.t)).sort((a, b) => b.edge - a.edge || /^Talent/.test(b.t) - /^Talent/.test(a.t))[0] || info[0];   // on equal odds, a talent: it usually hits harder
+      info.filter(x => x.edge != null && !/Run for it|Brace|Rally/.test(x.t)).sort((a, b) => b.edge - a.edge || /^Skill/.test(b.t) - /^Skill/.test(a.t))[0] || info[0];   // on equal odds, a talent: it usually hits harder
     pick.b.click(); g.settle();
   }
   if (S.fight && S.fight.over) return !!g.q('#victory');

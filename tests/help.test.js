@@ -12,7 +12,7 @@ const text = g => g.q('#app').textContent.replace(/\s+/g, ' ');
 test('every topic has a title and a text, and every tip points to a topic', () => {
   const g = game(); const H = g.w.HELP;
   assert.ok(H.topics.length >= 10);
-  for (const t of H.topics) { assert.ok(t.id && t.title && t.body.length > 100, t.id); assert.ok(g.w.eval('ICON_PATH')[t.icon], 'icon ' + t.icon); }
+  for (const t of H.topics) { assert.ok(t.id && t.title && (typeof t.body === 'function' || t.body.length > 100), t.id); assert.ok(g.w.eval('ICON_PATH')[t.icon], 'icon ' + t.icon); }
   for (const k in H.tips) assert.ok(H.topics.some(t => t.id === H.tips[k].topic), k);
 });
 

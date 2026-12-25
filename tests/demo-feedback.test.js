@@ -117,7 +117,7 @@ test('tooltips: abilities, skills, the origin skill and fate cards open a card u
   assert.match(g.q('#pop').textContent, /fails/);
 });
 
-test('skill tree: one page with the three branches side by side, your folk below and your origin', () => {
+test('skill tree: one page with your three paths, your folk and your origin', () => {
   const g = game().start({ cls: 'mage', race: 'frogfolk', bg: 'acolyte' });
   g.q('[data-nav=skills]').click();
   assert.equal(g.q('[data-ttab]'), null, 'no tabs');

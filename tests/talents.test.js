@@ -194,3 +194,10 @@ test('every talent of every class survives a few fights without an error', () =>
     assert.deepEqual(g.errors, [], cls);
   }
 });
+test('Long Leap: the first blow that would hit you misses, once per fight, and a boss is no exception', () => {
+  for (const foe of ['quay_thug', 'pale_silence']) {
+    const g = fight('fighter', ['long_leap'], [foe]), full = g.S.hp;
+    g.first(); assert.equal(g.S.hp, full, foe + ': leapt clear'); assert.ok(g.S.fight.log.some(l => /you leap clear/.test(l.t)));
+    g.first(); assert.ok(g.S.hp < full, foe + ': only once');
+  }
+});

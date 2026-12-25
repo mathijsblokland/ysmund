@@ -200,7 +200,7 @@ window.RULES = {
     frostblood: { type: 'passive', fx: { immune: ['frostbitten'] } },
     iceglass_eyes: { type: 'key', fx: { key: 'iceglass_eyes', passive: { silenceReduce: 1 } } },
     song_of_clans: { type: 'key', fx: { key: 'song_of_clans', rep: { rimeborn: 2 } } },
-    long_leap: { type: 'passive', fx: { passive: { fleeAuto: true } } },
+    long_leap: { type: 'passive', fx: { passive: { fleeAuto: true, leapClear: true } } },
     bog_remedy: { type: 'key', fx: { key: 'bog_remedy', passive: { cheapDrinks: 0.25, drinkMore: 2 } } },
     deep_croak: { type: 'stat', fx: { skill: { intimidation: 1 } } },
     nine_lives: { type: 'passive', fx: { passive: { lastStand: true } } },

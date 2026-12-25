@@ -3,7 +3,7 @@ const http = require('node:http'),
   path = require('node:path');
 const { spawn } = require('node:child_process');
 const { base, options } = require('../aiplay');
-const { summary } = require('./report');
+const { summary, statistics } = require('./report');
 const host = '127.0.0.1:4178';
 let job,
   status = 'Klaar';
@@ -75,6 +75,25 @@ http
           start(args);
         } else throw Error('Route');
         return send({});
+      }
+      if (url === '/analytics') {
+        const rows = [],
+          unreadable = [];
+        for (const file of fs.readdirSync(base).filter((f) => /^[a-f0-9-]{36}\.json$/.test(f))) {
+          try {
+            rows.push(statistics(read(file.slice(0, -5))));
+          } catch {
+            unreadable.push(file);
+          }
+        }
+        return send({ rows: rows.sort((a, b) => b.date.localeCompare(a.date)), unreadable });
+      }
+      if (url === '/stats' || url === '/stats.js') {
+        res.setHeader(
+          'Content-Type',
+          url === '/stats' ? 'text/html; charset=utf-8' : 'application/javascript',
+        );
+        return res.end(fs.readFileSync(path.join(__dirname, url === '/stats' ? 'stats.html' : 'stats.js')));
       }
       if (url === '/list') {
         for (const f of fs.readdirSync(base).filter((f) => /^[a-f0-9-]{36}\.json$/.test(f))) {

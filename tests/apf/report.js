@@ -4,6 +4,7 @@ function summary(r) {
   const delta = gold.map((v, i) => (gold[i + 1] ?? end.gold ?? v) - v);
   const volume = (sign) => delta.reduce((sum, d) => sum + Math.max(0, d * sign), 0);
   return {
+    missions: r.missions?.length,
     earned: volume(1),
     spent: volume(-1),
     branching: log.filter((x) => x.choices > 1).length,
@@ -46,4 +47,23 @@ function report(r) {
     ...[...sample].sort((a, b) => a.step - b.step).map(({ after, ...x }) => JSON.stringify(x)),
   ].join('\n');
 }
-module.exports = { summary, report };
+function statistics(r) {
+  const m = summary(r);
+  const findings = r.notes.flatMap((n) => {
+    const x = r.log[n.step - 1];
+    const context = r.log
+      .slice(Math.max(0, n.step - 4), n.step)
+      .map((t) => ({ step: t.step, place: t.place, action: t.action }));
+    const messages = n.type === 'fout' ? n.text.split('\n').filter(Boolean) : [n.text];
+    return messages.map((text) => ({
+      ...n,
+      text,
+      place: n.scene || x?.place || r.end?.place,
+      action: x?.action,
+      context,
+      screen: x?.screen,
+    }));
+  });
+  return { ...m, budget: r.options.steps, missionIds: r.missions, findings };
+}
+module.exports = { summary, report, statistics };

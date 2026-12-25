@@ -58,6 +58,8 @@ async function refresh() {
   el('stop').disabled = !data.busy;
   if (rows.length === data.rows.length && el('stats').textContent) return;
   rows = data.rows;
+  const linked = rows.find((m) => '#' + m.id === location.hash);
+  if (linked && !selected) await show(linked);
   el('stats').textContent =
     rows.length +
     ' sessies · ' +

@@ -9,19 +9,19 @@ De portretten van Orsa en Hesk staan, net als die van Greta, Hedda en Siv, klaar
 ## Nieuwe tabelrijen
 
 ```text
-| 135 | P4 | `scene_hollow_stair.png` | Scène | 16:9 | Te maken | 62 |
-| 136 | P4 | `scene_crystal_gallery.png` | Scène | 16:9 | Te maken | 62 |
-| 137 | P4 | `scene_singing_deep.png` | Scène | 16:9 | Te maken | 136 |
-| 138 | P4 | `scene_heartstone.png` | Scène | 16:9 | Te maken | 136 |
-| 139 | P4 | `ending_light_returned.png` | Einde | 16:9 | Te maken | 13 |
-| 140 | P4 | `ending_sealed_deep.png` | Einde | 16:9 | Te maken | 17 |
-| 141 | P4 | `ending_blue_rush.png` | Einde | 16:9 | Te maken | 62 |
-| 142 | P4 | `ending_hollow_wakes.png` | Einde | 16:9 | Te maken | 12 |
-| 143 | P4 | `ending_cold_heart.png` | Einde | 16:9 | Te maken | 47 |
-| 144 | P4 | `portrait_orsa.png` | Portret | 3:4 | Te maken | 21 |
-| 145 | P4 | `portrait_hesk.png` | Portret | 3:4 | Te maken | 21 |
-| 146 | P4 | `scene_skerry_point.png` | Scène | 16:9 | Te maken | 05 |
-| 147 | P4 | `item_wreckers_ledger.png` | Voorwerp | 1:1 | Te maken | 82 |
+| 135 | P4 | `scene_hollow_stair.png` | Scène | 16:9 | In de game | 62 |
+| 136 | P4 | `scene_crystal_gallery.png` | Scène | 16:9 | In de game | 62 |
+| 137 | P4 | `scene_singing_deep.png` | Scène | 16:9 | In de game | 136 |
+| 138 | P4 | `scene_heartstone.png` | Scène | 16:9 | In de game | 136 |
+| 139 | P4 | `ending_light_returned.png` | Einde | 16:9 | In de game | 13 |
+| 140 | P4 | `ending_sealed_deep.png` | Einde | 16:9 | In de game | 17 |
+| 141 | P4 | `ending_blue_rush.png` | Einde | 16:9 | In de game | 62 |
+| 142 | P4 | `ending_hollow_wakes.png` | Einde | 16:9 | In de game | 12 |
+| 143 | P4 | `ending_cold_heart.png` | Einde | 16:9 | In de game | 47 |
+| 144 | P4 | `portrait_orsa.png` | Portret | 3:4 | In de game | 21 |
+| 145 | P4 | `portrait_hesk.png` | Portret | 3:4 | In de game | 21 |
+| 146 | P4 | `scene_skerry_point.png` | Scène | 16:9 | In de game | 05 |
+| 147 | P4 | `item_wreckers_ledger.png` | Voorwerp | 1:1 | In de game | 82 |
 | 148 | P4 | `app_icon.png` | App-icoon | 1:1 | Te maken | 04 |
 ```
 

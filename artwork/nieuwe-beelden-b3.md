@@ -13,25 +13,25 @@ Deze grondstoffen hebben al een beeld en worden ook voor B3 gebruikt: zout (86),
 ## Nieuwe tabelrijen
 
 ```text
-| 115 | P4 | `mat_cod.png` | Grondstof | 1:1 | Te maken | 86 |
-| 116 | P4 | `mat_kelp.png` | Grondstof | 1:1 | Te maken | 88 |
-| 117 | P4 | `mat_pearl.png` | Grondstof | 1:1 | Te maken | 90 |
-| 118 | P4 | `mat_hide.png` | Grondstof | 1:1 | Te maken | 86 |
-| 119 | P4 | `mat_whale_fat.png` | Grondstof | 1:1 | Te maken | 91 |
-| 120 | P4 | `mat_snowberries.png` | Grondstof | 1:1 | Te maken | 87 |
-| 121 | P4 | `mat_pine_resin.png` | Grondstof | 1:1 | Te maken | 88 |
-| 122 | P4 | `mat_coal.png` | Grondstof | 1:1 | Te maken | 89 |
-| 123 | P4 | `mat_silver.png` | Grondstof | 1:1 | Te maken | 89 |
-| 124 | P4 | `item_fish_stew.png` | Voorwerp | 1:1 | Te maken | 80, 115 |
-| 125 | P4 | `item_smoked_whale.png` | Voorwerp | 1:1 | Te maken | 119, 121 |
-| 126 | P4 | `item_mulled_wine.png` | Voorwerp | 1:1 | Te maken | 80 |
-| 127 | P4 | `item_antidote.png` | Voorwerp | 1:1 | Te maken | 80, 87, 88 |
-| 128 | P4 | `item_lockpicks.png` | Voorwerp | 1:1 | Te maken | 89 |
-| 129 | P4 | `item_iron_spikes.png` | Voorwerp | 1:1 | Te maken | 118 |
-| 130 | P4 | `item_hunters_snare.png` | Voorwerp | 1:1 | Te maken | 118, 121 |
-| 131 | P4 | `item_frostward_charm.png` | Voorwerp | 1:1 | Te maken | 90, 123 |
-| 132 | P4 | `item_rune_of_light.png` | Voorwerp | 1:1 | Te maken | 90, 117 |
-| 133 | P4 | `item_sea_chart.png` | Voorwerp | 1:1 | Te maken | 106 |
+| 115 | P4 | `mat_cod.png` | Grondstof | 1:1 | In de game | 86 |
+| 116 | P4 | `mat_kelp.png` | Grondstof | 1:1 | In de game | 88 |
+| 117 | P4 | `mat_pearl.png` | Grondstof | 1:1 | In de game | 90 |
+| 118 | P4 | `mat_hide.png` | Grondstof | 1:1 | In de game | 86 |
+| 119 | P4 | `mat_whale_fat.png` | Grondstof | 1:1 | In de game | 91 |
+| 120 | P4 | `mat_snowberries.png` | Grondstof | 1:1 | In de game | 87 |
+| 121 | P4 | `mat_pine_resin.png` | Grondstof | 1:1 | In de game | 88 |
+| 122 | P4 | `mat_coal.png` | Grondstof | 1:1 | In de game | 89 |
+| 123 | P4 | `mat_silver.png` | Grondstof | 1:1 | In de game | 89 |
+| 124 | P4 | `item_fish_stew.png` | Voorwerp | 1:1 | In de game | 80, 115 |
+| 125 | P4 | `item_smoked_whale.png` | Voorwerp | 1:1 | In de game | 119, 121 |
+| 126 | P4 | `item_mulled_wine.png` | Voorwerp | 1:1 | In de game | 80 |
+| 127 | P4 | `item_antidote.png` | Voorwerp | 1:1 | In de game | 80, 87, 88 |
+| 128 | P4 | `item_lockpicks.png` | Voorwerp | 1:1 | In de game | 89 |
+| 129 | P4 | `item_iron_spikes.png` | Voorwerp | 1:1 | In de game | 118 |
+| 130 | P4 | `item_hunters_snare.png` | Voorwerp | 1:1 | In de game | 118, 121 |
+| 131 | P4 | `item_frostward_charm.png` | Voorwerp | 1:1 | In de game | 90, 123 |
+| 132 | P4 | `item_rune_of_light.png` | Voorwerp | 1:1 | In de game | 90, 117 |
+| 133 | P4 | `item_sea_chart.png` | Voorwerp | 1:1 | In de game | 106 |
 ```
 
 ## Nieuwe opdrachten

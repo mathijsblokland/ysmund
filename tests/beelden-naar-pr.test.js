@@ -78,3 +78,24 @@ test('a failing test or a broken file does not throw away the good images: they 
   assert.equal(git('rev-parse', '--abbrev-ref', 'HEAD'), 'my-work'); assert.equal(git('status', '--porcelain'), '');
   assert.ok(fs.existsSync(path.join(dir, 'artwork', 'inbox', 'scene_greyhold.png')), 'the broken one waits in the inbox');
 });
+
+test('an event picture fills its card: opaque goes in, transparent edges do not', async () => {
+  const dir = sandbox(), sharp = require('sharp'), inbox = path.join(dir, 'artwork', 'inbox');
+  await sharp({ create: { width: 1920, height: 1080, channels: 3, background: '#28405a' } }).png().toFile(path.join(inbox, 'event_gh_cart.png'));
+  await png(path.join(inbox, 'event_gh_toll.png'), 1920, 1080);
+  const out = run(dir, '--proef');
+  assert.match(out, /✓ event_gh_cart\./); assert.doesNotMatch(out, /event_gh_cart.*geen transparantie/);
+  assert.match(out, /event_gh_toll\.png overgeslagen: .*hele vlak/);
+});
+
+test('the prompt book: event prompts ask for a full-bleed picture, and every prompt with people checks the hands', () => {
+  const { JSDOM } = require('jsdom'), errors = [];
+  const vc = new (require('jsdom').VirtualConsole)(); vc.on('jsdomError', e => { if (!/Not implemented/.test(e.message)) errors.push(e.message); });
+  const open = hash => new JSDOM(fs.readFileSync(path.join(ROOT, 'artwork', 'promptboek.html'), 'utf8'), { runScripts: 'dangerously', virtualConsole: vc, url: 'https://example.test/artwork/#' + hash, beforeParse: w => { w.matchMedia = () => ({ matches: false, addEventListener() {} }); w.Element.prototype.scrollIntoView = () => {}; } }).window.document;
+  const read = (hash, kort) => { const d = open(hash); if (kort) d.getElementById('short').click(); return d.getElementById('prompt').textContent; };
+  for (const kort of [false, true]) { const t = read('event_gh_cart', kort); assert.match(t, /event_gh_cart\.png · 16:9 · opaque full-bleed PNG, no border/); assert.match(t.slice(-420), /count the fingers/); }
+  assert.match(read('event_gh_cart'), /## Hands and bodies/);
+  assert.doesNotMatch(read('item_firepot', true), /count the fingers/);
+  assert.match(read('scene_arrival', true), /transparent PNG/);
+  assert.deepEqual(errors, []);
+});

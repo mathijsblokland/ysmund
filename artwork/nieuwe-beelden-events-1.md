@@ -2,6 +2,8 @@
 
 Alle 50 stad-, road- en nachtevents delen nu het beeld van hun plek. Elk event krijgt hier een eigen beeld. Zodra `event_<id>` (zonder `ev_` of `wv_`) in `data/images.js` staat, toont de game dat beeld in plaats van het beeld van de plek. Verder hoeft er niets aan de game te veranderen.
 
+Elk beeld vult de eventkaart: 16:9, dekkend en tot aan de rand geschilderd, zonder getekende rand. De game tekent de lijst.
+
 De beschrijving komt uit de eventtekst, zonder wat mensen zeggen. De referentie is het beeld dat het event nu deelt, zodat plek en licht kloppen.
 
 ## Nieuwe tabelrijen
@@ -66,7 +68,7 @@ De beschrijving komt uit de eventtekst, zonder wat mensen zeggen. De referentie 
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_drunk_guard.png · 16:9 · transparent PNG
+event_drunk_guard.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Loose Tongue". Paint this moment, as the player reads it (they are "you"): A young Watch guard is propped against a wall, singing to a lamppost. He waves at you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -78,7 +80,7 @@ If supplied, use these references only for the indicated details. scene_ysmund_s
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_snowball.png · 16:9 · transparent PNG
+event_snowball.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Ambush". Paint this moment, as the player reads it (they are "you"): A snowball hits the back of your head. Then another. A gang of children shrieks with delight behind a sled. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -90,7 +92,7 @@ If supplied, use these references only for the indicated details. scene_ysmund_s
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_pickpocket.png · 16:9 · transparent PNG
+event_pickpocket.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Light Touch". Paint this moment, as the player reads it (they are "you"): Someone bumps into you in the crowd. A small figure hurries away. Your purse feels lighter. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -102,7 +104,7 @@ If supplied, use these references only for the indicated details. scene_ysmund_s
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_peddler.png · 16:9 · transparent PNG
+event_peddler.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "The Felari Peddler". Paint this moment, as the player reads it (they are "you"): A Felari peddler with a tray of curiosities purrs at you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -114,7 +116,7 @@ If supplied, use these references only for the indicated details. scene_ysmund_s
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_bell.png · 16:9 · transparent PNG
+event_bell.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "The Bell". Paint this moment, as the player reads it (they are "you"): In the middle of the night, the old harbour bell rings. Once. Twice. There is nobody in the bell tower. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -126,7 +128,7 @@ If supplied, use these references only for the indicated details. scene_ysmund_s
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_frozen_well.png · 16:9 · transparent PNG
+event_frozen_well.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "The Frozen Well". Paint this moment, as the player reads it (they are "you"): A queue of grumbling townsfolk with buckets stands at the well. It has frozen solid overnight. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -138,7 +140,7 @@ If supplied, use these references only for the indicated details. scene_ysmund_s
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_hearth_priest.png · 16:9 · transparent PNG
+event_hearth_priest.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "The Hearth Priest". Paint this moment, as the player reads it (they are "you"): A priest of the Hearthmother rattles a tin cup. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -150,7 +152,7 @@ If supplied, use these references only for the indicated details. scene_frozen_k
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_brawl.png · 16:9 · transparent PNG
+event_brawl.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Fists Outside the Kettle". Paint this moment, as the player reads it (they are "you"): Two sailors are trying to knock each other's teeth out in the snow. A crowd is already taking bets. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -162,7 +164,7 @@ If supplied, use these references only for the indicated details. scene_frozen_k
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_oskar.png · 16:9 · transparent PNG
+event_oskar.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Father Asks". Paint this moment, as the player reads it (they are "you"): A fisherman grabs your sleeve, eyes red. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -174,7 +176,7 @@ If supplied, use these references only for the indicated details. scene_harbour.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_fishwife.png · 16:9 · transparent PNG
+event_fishwife.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called ""Thief!"". Paint this moment, as the player reads it (they are "you"): A fishwife has a Rimeborn boy by the ear. It is a long ear, and a good handle. The boy says nothing. The frost on his cheeks has gone dull with fright, and his hands are empty. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -186,7 +188,7 @@ If supplied, use these references only for the indicated details. scene_harbour.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_lantern_maker.png · 16:9 · transparent PNG
+event_lantern_maker.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "The Lantern Maker". Paint this moment, as the player reads it (they are "you"): The old lantern maker sits among unlit paper lanterns. He holds one up to you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -198,7 +200,7 @@ If supplied, use these references only for the indicated details. scene_ysmund_s
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_storm.png · 16:9 · transparent PNG
+event_storm.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Blizzard". Paint this moment, as the player reads it (they are "you"): A blizzard roars in off the sea. Shutters bang. Someone's roof is coming loose with a horrible groan. Show the scene from just behind or beside the hero; the hero's face is not needed. It is night: keep the light low and cold, lamps and moonlight only. No text or lettering.
 
@@ -210,7 +212,7 @@ If supplied, use these references only for the indicated details. scene_pale_sil
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_hollowed_edge.png · 16:9 · transparent PNG
+event_hollowed_edge.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Pale Figure". Paint this moment, as the player reads it (they are "you"): At the edge of town, where the mist has crept up the road, a figure stands very still. A man, once. Frost on his eyelashes. He is humming, without breath. Show the scene from just behind or beside the hero; the hero's face is not needed. It is night: keep the light low and cold, lamps and moonlight only. No text or lettering.
 
@@ -222,7 +224,7 @@ If supplied, use these references only for the indicated details. scene_pale_sil
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_whispers.png · 16:9 · transparent PNG
+event_whispers.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Whispers at the Kettle". Paint this moment, as the player reads it (they are "you"): Two old fishermen at the next table are arguing in low voices. Show the scene from just behind or beside the hero; the hero's face is not needed. It is night: keep the light low and cold, lamps and moonlight only. No text or lettering.
 
@@ -234,7 +236,7 @@ If supplied, use these references only for the indicated details. scene_frozen_k
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_tracks.png · 16:9 · transparent PNG
+event_tracks.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Strange Tracks". Paint this moment, as the player reads it (they are "you"): Tracks cross your path: three-toed, as big as a dinner plate, leading off towards a frozen stream. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -246,7 +248,7 @@ If supplied, use these references only for the indicated details. scene_icewood.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_snared_hunter.png · 16:9 · transparent PNG
+event_snared_hunter.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "The Snare". Paint this moment, as the player reads it (they are "you"): A Rimeborn hunter hangs upside down from a tree, one ankle caught in a poacher's snare. A sack of fresh catch lies in the snow below him. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -258,7 +260,7 @@ If supplied, use these references only for the indicated details. scene_icewood.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_cold_snap.png · 16:9 · transparent PNG
+event_cold_snap.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Cold Snap". Paint this moment, as the player reads it (they are "you"): The wind turns. Within minutes the cold is so sharp it hurts to breathe. Your fingers stop listening. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -270,7 +272,7 @@ If supplied, use these references only for the indicated details. scene_icewood.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_shadowing_wolves.png · 16:9 · transparent PNG
+event_shadowing_wolves.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Followed". Paint this moment, as the player reads it (they are "you"): Grey shapes keep pace with you between the trees. Two frost wolves, patient as death. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -282,7 +284,7 @@ If supplied, use these references only for the indicated details. scene_icewood.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_roadside_shrine.png · 16:9 · transparent PNG
+event_roadside_shrine.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Roadside Shrine". Paint this moment, as the player reads it (they are "you"): A little Hearth shrine stands by the road: a stone niche, a candle stub, a bowl of offered coins frozen to the bottom. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -294,7 +296,7 @@ If supplied, use these references only for the indicated details. scene_icewood.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_lost_merchant.png · 16:9 · transparent PNG
+event_lost_merchant.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "The Lost Merchant". Paint this moment, as the player reads it (they are "you"): A Felari merchant sits on her trunk in the snow, tail wrapped round her feet. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -306,7 +308,7 @@ If supplied, use these references only for the indicated details. scene_icewood.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_cracking_ice.png · 16:9 · transparent PNG
+event_cracking_ice.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Thin Ice". Paint this moment, as the player reads it (they are "you"): The path crosses a frozen stream. Halfway over, the ice begins to sing: a high, thin crackle spreading out from your feet. Show the scene from just behind or beside the hero; the hero's face is not needed. It is night: keep the light low and cold, lamps and moonlight only. No text or lettering.
 
@@ -318,7 +320,7 @@ If supplied, use these references only for the indicated details. scene_pale_sil
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_aurora.png · 16:9 · transparent PNG
+event_aurora.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Northern Lights". Paint this moment, as the player reads it (they are "you"): Night falls early, and the sky begins to burn green and violet. The whole world goes quiet to watch. Show the scene from just behind or beside the hero; the hero's face is not needed. It is night: keep the light low and cold, lamps and moonlight only. No text or lettering.
 
@@ -330,7 +332,7 @@ If supplied, use these references only for the indicated details. scene_hvitmark
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_hollowed_road.png · 16:9 · transparent PNG
+event_hollowed_road.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "In the Mist". Paint this moment, as the player reads it (they are "you"): Mist rolls across the road. Out of it walks a woman in a fisherman's coat, frost on her face, eyes like milk. She does not see you yet. Show the scene from just behind or beside the hero; the hero's face is not needed. It is night: keep the light low and cold, lamps and moonlight only. No text or lettering.
 
@@ -342,7 +344,7 @@ If supplied, use these references only for the indicated details. scene_pale_sil
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_raven.png · 16:9 · transparent PNG
+event_raven.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "The Raven". Paint this moment, as the player reads it (they are "you"): A raven lands on a branch beside you and says, quite clearly, It is staring at your coin purse. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -354,7 +356,7 @@ If supplied, use these references only for the indicated details. scene_icewood.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_ys_song.png · 16:9 · transparent PNG
+event_ys_song.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A New Song". Paint this moment, as the player reads it (they are "you"): Children in the square are singing a song about the night the beacon nearly went out. One verse is about you. It is not accurate. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -366,7 +368,7 @@ If supplied, use these references only for the indicated details. scene_ysmund_s
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_ys_ice.png · 16:9 · transparent PNG
+event_ys_ice.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Thin Ice". Paint this moment, as the player reads it (they are "you"): A dog has wandered out onto the harbour ice. The ice is groaning. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -378,7 +380,7 @@ If supplied, use these references only for the indicated details. scene_harbour.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_ys_debt.png · 16:9 · transparent PNG
+event_ys_debt.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "An Old Friend". Paint this moment, as the player reads it (they are "you"): A smuggler from the Sunken Quay falls into step beside you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -390,7 +392,7 @@ If supplied, use these references only for the indicated details. scene_sunken_q
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_cp_race.png · 16:9 · transparent PNG
+event_cp_race.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "The Sled Race". Paint this moment, as the player reads it (they are "you"): The young hunters are racing dog sleds across the plain. One of them offers you a sled and a grin. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -402,7 +404,7 @@ If supplied, use these references only for the indicated details. scene_hvitmark
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_cp_aurora.png · 16:9 · transparent PNG
+event_cp_aurora.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Lights in the Sky". Paint this moment, as the player reads it (they are "you"): An old woman points at the northern lights. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -414,7 +416,7 @@ If supplied, use these references only for the indicated details. scene_hvitmark
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_cp_spear.png · 16:9 · transparent PNG
+event_cp_spear.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Challenge". Paint this moment, as the player reads it (they are "you"): A young Rimeborn warrior plants his spear in the snow in front of you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -426,7 +428,7 @@ If supplied, use these references only for the indicated details. scene_hvitmark
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_gh_cart.png · 16:9 · transparent PNG
+event_gh_cart.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Runaway Cart". Paint this moment, as the player reads it (they are "you"): A loaded ore cart breaks loose at the top of the street and comes rattling down, straight at a group of children. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -438,7 +440,7 @@ If supplied, use these references only for the indicated details. scene_greyhold
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_gh_toll.png · 16:9 · transparent PNG
+event_gh_toll.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "The Toll Keeper". Paint this moment, as the player reads it (they are "you"): A Drakkin toll keeper holds out a scaly hand. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -450,7 +452,7 @@ If supplied, use these references only for the indicated details. scene_road_pas
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_gh_crystal.png · 16:9 · transparent PNG
+event_gh_crystal.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Blue Light". Paint this moment, as the player reads it (they are "you"): A miner shows you a sliver of blue crystal, glowing softly in her palm. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -462,7 +464,7 @@ If supplied, use these references only for the indicated details. scene_greyhold
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_sm_cat.png · 16:9 · transparent PNG
+event_sm_cat.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Lost Kitten". Paint this moment, as the player reads it (they are "you"): A Felari boy is crying on the quay. His kitten has climbed the mast of a moored ship and will not come down. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -474,7 +476,7 @@ If supplied, use these references only for the indicated details. scene_saltmere
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_sm_preacher.png · 16:9 · transparent PNG
+event_sm_preacher.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "The Preacher". Paint this moment, as the player reads it (they are "you"): A preacher on a barrel shouts that the Pale Silence is coming south. People are listening. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -486,7 +488,7 @@ If supplied, use these references only for the indicated details. scene_saltmere
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_sm_cutpurse.png · 16:9 · transparent PNG
+event_sm_cutpurse.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Quick Fingers". Paint this moment, as the player reads it (they are "you"): In the crowd you feel a hand slide into your coat. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -498,7 +500,7 @@ If supplied, use these references only for the indicated details. scene_saltmere
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_rovers.png · 16:9 · transparent PNG
+event_rd_rovers.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Rovers". Paint this moment, as the player reads it (they are "you"): Three figures with scarves over their faces step out from behind the rocks. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -510,7 +512,7 @@ If supplied, use these references only for the indicated details. scene_road_pas
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_traveller.png · 16:9 · transparent PNG
+event_rd_traveller.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Fellow Traveller". Paint this moment, as the player reads it (they are "you"): An old peddler with a mule asks if he can walk with you for a while. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -522,7 +524,7 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_storm.png · 16:9 · transparent PNG
+event_rd_storm.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Whiteout". Paint this moment, as the player reads it (they are "you"): The wind rises and the world turns white. You cannot see your own hands. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -534,7 +536,7 @@ If supplied, use these references only for the indicated details. scene_road_pas
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_shrine.png · 16:9 · transparent PNG
+event_rd_shrine.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Wayside Shrine". Paint this moment, as the player reads it (they are "you"): A small shrine to the Hearth stands by the road, its candle long gone out. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -546,7 +548,7 @@ If supplied, use these references only for the indicated details. scene_ice_shri
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_axle.png · 16:9 · transparent PNG
+event_rd_axle.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Cracked Axle". Paint this moment, as the player reads it (they are "you"): Halfway up a hill your cart lurches, and something cracks underneath. The crates shift. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -558,7 +560,7 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_rain.png · 16:9 · transparent PNG
+event_rd_rain.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Freezing Rain". Paint this moment, as the player reads it (they are "you"): Rain turns to ice as it falls. It drips through every gap in your load. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -570,7 +572,7 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_scrap.png · 16:9 · transparent PNG
+event_rd_scrap.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Burnt-out Camp". Paint this moment, as the player reads it (they are "you"): The remains of a camp by the road: a cold fire, a torn pack, and a tin box half buried in the ash. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -582,7 +584,7 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_cart.png · 16:9 · transparent PNG
+event_rd_cart.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Broken Wheel". Paint this moment, as the player reads it (they are "you"): A merchant's cart lies tilted in the ditch. The merchant is sitting on it, looking at the sky. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -594,7 +596,7 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_wolves.png · 16:9 · transparent PNG
+event_rd_wolves.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Hungry Wolves". Paint this moment, as the player reads it (they are "you"): Grey shapes trot along beside the road, keeping pace. Waiting for you to slip. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -606,7 +608,7 @@ If supplied, use these references only for the indicated details. scene_icewood.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_sn_tracks.png · 16:9 · transparent PNG
+event_sn_tracks.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Strange Tracks". Paint this moment, as the player reads it (they are "you"): Huge paw prints cross the road, each one as wide as a shield. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -618,7 +620,7 @@ If supplied, use these references only for the indicated details. scene_icewood.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_ps_rockfall.png · 16:9 · transparent PNG
+event_ps_rockfall.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Rockfall". Paint this moment, as the player reads it (they are "you"): With a crack like thunder, rocks come tumbling down the slope above you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
@@ -630,7 +632,7 @@ If supplied, use these references only for the indicated details. scene_road_pas
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_nt_lights.png · 16:9 · transparent PNG
+event_nt_lights.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "Lights in the Dark". Paint this moment, as the player reads it (they are "you"): Pale lights drift across the snow towards you. No lanterns. No people holding them. Show the scene from just behind or beside the hero; the hero's face is not needed. It is night: keep the light low and cold, lamps and moonlight only. No text or lettering.
 
@@ -642,7 +644,7 @@ If supplied, use these references only for the indicated details. scene_pale_sil
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_nt_hollowed.png · 16:9 · transparent PNG
+event_nt_hollowed.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Figure on the Road". Paint this moment, as the player reads it (they are "you"): Someone stands in the middle of the road. Frost covers their clothes. They turn their head towards you very slowly. Show the scene from just behind or beside the hero; the hero's face is not needed. It is night: keep the light low and cold, lamps and moonlight only. No text or lettering.
 
@@ -654,7 +656,7 @@ If supplied, use these references only for the indicated details. scene_pale_sil
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_nt_inn.png · 16:9 · transparent PNG
+event_nt_inn.png · 16:9 · opaque full-bleed PNG, no border
 
 An event in town or on the road, called "A Light in a Window". Paint this moment, as the player reads it (they are "you"): A farmhouse with one lit window. A woman opens the door before you knock. Show the scene from just behind or beside the hero; the hero's face is not needed. It is night: keep the light low and cold, lamps and moonlight only. No text or lettering.
 

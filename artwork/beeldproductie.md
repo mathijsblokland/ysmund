@@ -48,6 +48,8 @@ De verhoudingen en namen liggen vast in de aangeleverde lijst. Pixelmaten, volgo
 
 ### Controle voor goedkeuring
 
+- **Handen eerst.** Bekijk elk zichtbaar persoon op ware grootte. Tel de vingers: vier en een duim, bij Frogfolk drie en een duim. Kijk aan de duim of er een linkerhand aan de linkerarm zit en een rechterhand aan de rechterarm. Duwt, trekt of draagt iemand iets met twee handen, dan is dat één linker- en één rechterhand. Volg elke arm terug naar de schouder. Klopt één hand niet, dan keur je het beeld af.
+- **Eventbeelden (`event_*`)** vullen het hele vlak van 16:9. Ze zijn dekkend, zonder getekende rand, marge, rafelrand of vervaging, want de game zet ze in een kaart met een eigen lijst. De punten over transparantie hieronder gelden niet voor deze beelden.
 - Bekijk de PNG op donkerblauw `#101C29` en ivoor `#F5F0E7`. Buiten de verf is het beeld volledig transparant. Zachte pigmentranden houden gedeeltelijke dekking. Wit haar, schuim en sneeuw blijven zichtbaar.
 - Controleer de werkelijke uitsnede in de app. Bij een gecentreerde, beeldvullende uitsnede van 16:9 naar 9:16 blijft slechts 31,6% van de breedte over. Gebruik dit als strenge proef. De werkelijke beeldhouder kan breder zijn.
 - Bekijk losse symbolen op 64 px, controleer complete voeten, wapens, wielen en oren en vergelijk terugkerende personen met hun goedgekeurde beeld.

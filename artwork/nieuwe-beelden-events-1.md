@@ -9,56 +9,56 @@ De beschrijving komt uit de eventtekst, zonder wat mensen zeggen. De referentie 
 ## Nieuwe tabelrijen
 
 ```text
-| 154 | P5 | `event_drunk_guard.png` | Scène | 16:9 | Te maken | 8 |
-| 155 | P5 | `event_snowball.png` | Scène | 16:9 | Te maken | 8 |
-| 156 | P5 | `event_pickpocket.png` | Scène | 16:9 | Te maken | 8 |
-| 157 | P5 | `event_peddler.png` | Scène | 16:9 | Te maken | 8 |
-| 158 | P5 | `event_bell.png` | Scène | 16:9 | Te maken | 8 |
-| 159 | P5 | `event_frozen_well.png` | Scène | 16:9 | Te maken | 8 |
-| 160 | P5 | `event_hearth_priest.png` | Scène | 16:9 | Te maken | 10 |
-| 161 | P5 | `event_brawl.png` | Scène | 16:9 | Te maken | 10 |
-| 162 | P5 | `event_oskar.png` | Scène | 16:9 | Te maken | 43 |
-| 163 | P5 | `event_fishwife.png` | Scène | 16:9 | Te maken | 43 |
-| 164 | P5 | `event_lantern_maker.png` | Scène | 16:9 | Te maken | 8 |
-| 165 | P5 | `event_storm.png` | Scène | 16:9 | Te maken | 12 |
-| 166 | P5 | `event_hollowed_edge.png` | Scène | 16:9 | Te maken | 12 |
-| 167 | P5 | `event_whispers.png` | Scène | 16:9 | Te maken | 10 |
-| 168 | P5 | `event_tracks.png` | Scène | 16:9 | Te maken | 36 |
-| 169 | P5 | `event_snared_hunter.png` | Scène | 16:9 | Te maken | 36 |
-| 170 | P5 | `event_cold_snap.png` | Scène | 16:9 | Te maken | 36 |
-| 171 | P5 | `event_shadowing_wolves.png` | Scène | 16:9 | Te maken | 36 |
-| 172 | P5 | `event_roadside_shrine.png` | Scène | 16:9 | Te maken | 36 |
-| 173 | P5 | `event_lost_merchant.png` | Scène | 16:9 | Te maken | 36 |
-| 174 | P5 | `event_cracking_ice.png` | Scène | 16:9 | Te maken | 12 |
-| 175 | P5 | `event_aurora.png` | Scène | 16:9 | Te maken | 38 |
-| 176 | P5 | `event_hollowed_road.png` | Scène | 16:9 | Te maken | 12 |
-| 177 | P5 | `event_raven.png` | Scène | 16:9 | Te maken | 36 |
-| 178 | P5 | `event_ys_song.png` | Scène | 16:9 | Te maken | 8 |
-| 179 | P5 | `event_ys_ice.png` | Scène | 16:9 | Te maken | 43 |
-| 180 | P5 | `event_ys_debt.png` | Scène | 16:9 | Te maken | 35 |
-| 181 | P5 | `event_cp_race.png` | Scène | 16:9 | Te maken | 38 |
-| 182 | P5 | `event_cp_aurora.png` | Scène | 16:9 | Te maken | 38 |
-| 183 | P5 | `event_cp_spear.png` | Scène | 16:9 | Te maken | 38 |
-| 184 | P5 | `event_gh_cart.png` | Scène | 16:9 | Te maken | 61 |
-| 185 | P5 | `event_gh_toll.png` | Scène | 16:9 | Te maken | 41 |
-| 186 | P5 | `event_gh_crystal.png` | Scène | 16:9 | Te maken | 62 |
-| 187 | P5 | `event_sm_cat.png` | Scène | 16:9 | Te maken | 63 |
-| 188 | P5 | `event_sm_preacher.png` | Scène | 16:9 | Te maken | 63 |
-| 189 | P5 | `event_sm_cutpurse.png` | Scène | 16:9 | Te maken | 63 |
-| 190 | P5 | `event_rd_rovers.png` | Scène | 16:9 | Te maken | 41 |
-| 191 | P5 | `event_rd_traveller.png` | Scène | 16:9 | Te maken | 74 |
-| 192 | P5 | `event_rd_storm.png` | Scène | 16:9 | Te maken | 41 |
-| 193 | P5 | `event_rd_shrine.png` | Scène | 16:9 | Te maken | 37 |
-| 194 | P5 | `event_rd_axle.png` | Scène | 16:9 | Te maken | 74 |
-| 195 | P5 | `event_rd_rain.png` | Scène | 16:9 | Te maken | 74 |
-| 196 | P5 | `event_rd_scrap.png` | Scène | 16:9 | Te maken | 74 |
-| 197 | P5 | `event_rd_cart.png` | Scène | 16:9 | Te maken | 74 |
-| 198 | P5 | `event_rd_wolves.png` | Scène | 16:9 | Te maken | 36 |
-| 199 | P5 | `event_sn_tracks.png` | Scène | 16:9 | Te maken | 36 |
-| 200 | P5 | `event_ps_rockfall.png` | Scène | 16:9 | Te maken | 41 |
-| 201 | P5 | `event_nt_lights.png` | Scène | 16:9 | Te maken | 12 |
-| 202 | P5 | `event_nt_hollowed.png` | Scène | 16:9 | Te maken | 12 |
-| 203 | P5 | `event_nt_inn.png` | Scène | 16:9 | Te maken | 10 |
+| 154 | P5 | `event_drunk_guard.png` | Scène | 16:9 | In de game | 8 |
+| 155 | P5 | `event_snowball.png` | Scène | 16:9 | In de game | 8 |
+| 156 | P5 | `event_pickpocket.png` | Scène | 16:9 | In de game | 8 |
+| 157 | P5 | `event_peddler.png` | Scène | 16:9 | In de game | 8 |
+| 158 | P5 | `event_bell.png` | Scène | 16:9 | In de game | 8 |
+| 159 | P5 | `event_frozen_well.png` | Scène | 16:9 | In de game | 8 |
+| 160 | P5 | `event_hearth_priest.png` | Scène | 16:9 | In de game | 10 |
+| 161 | P5 | `event_brawl.png` | Scène | 16:9 | In de game | 10 |
+| 162 | P5 | `event_oskar.png` | Scène | 16:9 | In de game | 43 |
+| 163 | P5 | `event_fishwife.png` | Scène | 16:9 | In de game | 43 |
+| 164 | P5 | `event_lantern_maker.png` | Scène | 16:9 | In de game | 8 |
+| 165 | P5 | `event_storm.png` | Scène | 16:9 | In de game | 12 |
+| 166 | P5 | `event_hollowed_edge.png` | Scène | 16:9 | In de game | 12 |
+| 167 | P5 | `event_whispers.png` | Scène | 16:9 | In de game | 10 |
+| 168 | P5 | `event_tracks.png` | Scène | 16:9 | In de game | 36 |
+| 169 | P5 | `event_snared_hunter.png` | Scène | 16:9 | In de game | 36 |
+| 170 | P5 | `event_cold_snap.png` | Scène | 16:9 | In de game | 36 |
+| 171 | P5 | `event_shadowing_wolves.png` | Scène | 16:9 | In de game | 36 |
+| 172 | P5 | `event_roadside_shrine.png` | Scène | 16:9 | In de game | 36 |
+| 173 | P5 | `event_lost_merchant.png` | Scène | 16:9 | In de game | 36 |
+| 174 | P5 | `event_cracking_ice.png` | Scène | 16:9 | In de game | 12 |
+| 175 | P5 | `event_aurora.png` | Scène | 16:9 | In de game | 38 |
+| 176 | P5 | `event_hollowed_road.png` | Scène | 16:9 | In de game | 12 |
+| 177 | P5 | `event_raven.png` | Scène | 16:9 | In de game | 36 |
+| 178 | P5 | `event_ys_song.png` | Scène | 16:9 | In de game | 8 |
+| 179 | P5 | `event_ys_ice.png` | Scène | 16:9 | In de game | 43 |
+| 180 | P5 | `event_ys_debt.png` | Scène | 16:9 | In de game | 35 |
+| 181 | P5 | `event_cp_race.png` | Scène | 16:9 | In de game | 38 |
+| 182 | P5 | `event_cp_aurora.png` | Scène | 16:9 | In de game | 38 |
+| 183 | P5 | `event_cp_spear.png` | Scène | 16:9 | In de game | 38 |
+| 184 | P5 | `event_gh_cart.png` | Scène | 16:9 | In de game | 61 |
+| 185 | P5 | `event_gh_toll.png` | Scène | 16:9 | In de game | 41 |
+| 186 | P5 | `event_gh_crystal.png` | Scène | 16:9 | In de game | 62 |
+| 187 | P5 | `event_sm_cat.png` | Scène | 16:9 | In de game | 63 |
+| 188 | P5 | `event_sm_preacher.png` | Scène | 16:9 | In de game | 63 |
+| 189 | P5 | `event_sm_cutpurse.png` | Scène | 16:9 | In de game | 63 |
+| 190 | P5 | `event_rd_rovers.png` | Scène | 16:9 | In de game | 41 |
+| 191 | P5 | `event_rd_traveller.png` | Scène | 16:9 | In de game | 74 |
+| 192 | P5 | `event_rd_storm.png` | Scène | 16:9 | In de game | 41 |
+| 193 | P5 | `event_rd_shrine.png` | Scène | 16:9 | In de game | 37 |
+| 194 | P5 | `event_rd_axle.png` | Scène | 16:9 | In de game | 74 |
+| 195 | P5 | `event_rd_rain.png` | Scène | 16:9 | In de game | 74 |
+| 196 | P5 | `event_rd_scrap.png` | Scène | 16:9 | In de game | 74 |
+| 197 | P5 | `event_rd_cart.png` | Scène | 16:9 | In de game | 74 |
+| 198 | P5 | `event_rd_wolves.png` | Scène | 16:9 | In de game | 36 |
+| 199 | P5 | `event_sn_tracks.png` | Scène | 16:9 | In de game | 36 |
+| 200 | P5 | `event_ps_rockfall.png` | Scène | 16:9 | In de game | 41 |
+| 201 | P5 | `event_nt_lights.png` | Scène | 16:9 | In de game | 12 |
+| 202 | P5 | `event_nt_hollowed.png` | Scène | 16:9 | In de game | 12 |
+| 203 | P5 | `event_nt_inn.png` | Scène | 16:9 | In de game | 10 |
 ```
 
 ## Nieuwe opdrachten

@@ -5,35 +5,35 @@ Hoofdstuk 3 speelt in Saltmere en op Skerry Point. Er zijn **29 nieuwe beelden**
 ## Nieuwe tabelrijen
 
 ```text
-| 209 | P5 | `scene_corvane_house.png` | Scène | 16:9 | Te maken | 63 |
-| 210 | P5 | `scene_drying_sheds.png` | Scène | 16:9 | Te maken | 63 |
-| 211 | P5 | `scene_skerry_night.png` | Scène | 16:9 | Te maken | 146 |
-| 212 | P5 | `scene_black_lamp.png` | Scène | 16:9 | Te maken | 146 |
-| 213 | P5 | `ending_dark_tower.png` | Einde | 16:9 | Te maken | 146 |
-| 214 | P5 | `ending_watch_light.png` | Einde | 16:9 | Te maken | 146, 43 |
-| 215 | P5 | `ending_quays_cut.png` | Einde | 16:9 | Te maken | 35 |
-| 216 | P5 | `ending_crowns_bargain.png` | Einde | 16:9 | Te maken | 63 |
-| 217 | P5 | `ending_mist_south.png` | Einde | 16:9 | Te maken | 141 |
-| 218 | P5 | `portrait_ismay.png` | Portret | 3:4 | Te maken | 16 |
-| 219 | P5 | `portrait_wenna.png` | Portret | 3:4 | Te maken | 03 |
-| 220 | P5 | `portrait_jorik_south.png` | Portret | 3:4 | Te maken | 20 |
-| 221 | P5 | `enemy_lampwarden.png` | Vijand | 3:4 | Te maken | 27 |
-| 222 | P5 | `enemy_lamplighter.png` | Vijand | 3:4 | Te maken | 27 |
-| 223 | P5 | `item_spiced_chowder.png` | Voorwerp | 1:1 | Te maken | 124 |
-| 224 | P5 | `item_signal_flare.png` | Voorwerp | 1:1 | Te maken | 82 |
-| 225 | P5 | `item_oilskin_coat.png` | Voorwerp | 1:1 | Te maken | 152 |
-| 226 | P5 | `item_clear_lens.png` | Voorwerp | 1:1 | Te maken | 153 |
-| 227 | P5 | `mat_sea_glass.png` | Grondstof | 1:1 | Te maken | 117 |
-| 228 | P5 | `event_sm_auction.png` | Scène | 16:9 | Te maken | 63 |
-| 229 | P5 | `event_sm_spicefire.png` | Scène | 16:9 | Te maken | 63 |
-| 230 | P5 | `event_sm_painter.png` | Scène | 16:9 | Te maken | 63, 16 |
-| 231 | P5 | `event_ys_choir.png` | Scène | 16:9 | Te maken | 43 |
-| 232 | P5 | `event_gh_letter.png` | Scène | 16:9 | Te maken | 61 |
-| 233 | P5 | `event_co_pools.png` | Scène | 16:9 | Te maken | 74 |
-| 234 | P5 | `event_co_whale.png` | Scène | 16:9 | Te maken | 74 |
-| 235 | P5 | `event_co_signal.png` | Scène | 16:9 | Te maken | 74 |
-| 236 | P5 | `event_rd_post.png` | Scène | 16:9 | Te maken | 74 |
-| 237 | P5 | `event_nt_walkers.png` | Scène | 16:9 | Te maken | 74 |
+| 209 | P5 | `scene_corvane_house.png` | Scène | 16:9 | In de game | 63 |
+| 210 | P5 | `scene_drying_sheds.png` | Scène | 16:9 | In de game | 63 |
+| 211 | P5 | `scene_skerry_night.png` | Scène | 16:9 | In de game | 146 |
+| 212 | P5 | `scene_black_lamp.png` | Scène | 16:9 | In de game | 146 |
+| 213 | P5 | `ending_dark_tower.png` | Einde | 16:9 | In de game | 146 |
+| 214 | P5 | `ending_watch_light.png` | Einde | 16:9 | In de game | 146, 43 |
+| 215 | P5 | `ending_quays_cut.png` | Einde | 16:9 | In de game | 35 |
+| 216 | P5 | `ending_crowns_bargain.png` | Einde | 16:9 | In de game | 63 |
+| 217 | P5 | `ending_mist_south.png` | Einde | 16:9 | In de game | 141 |
+| 218 | P5 | `portrait_ismay.png` | Portret | 3:4 | In de game | 16 |
+| 219 | P5 | `portrait_wenna.png` | Portret | 3:4 | In de game | 03 |
+| 220 | P5 | `portrait_jorik_south.png` | Portret | 3:4 | In de game | 20 |
+| 221 | P5 | `enemy_lampwarden.png` | Vijand | 3:4 | In de game | 27 |
+| 222 | P5 | `enemy_lamplighter.png` | Vijand | 3:4 | In de game | 27 |
+| 223 | P5 | `item_spiced_chowder.png` | Voorwerp | 1:1 | In de game | 124 |
+| 224 | P5 | `item_signal_flare.png` | Voorwerp | 1:1 | In de game | 82 |
+| 225 | P5 | `item_oilskin_coat.png` | Voorwerp | 1:1 | In de game | 152 |
+| 226 | P5 | `item_clear_lens.png` | Voorwerp | 1:1 | In de game | 153 |
+| 227 | P5 | `mat_sea_glass.png` | Grondstof | 1:1 | In de game | 117 |
+| 228 | P5 | `event_sm_auction.png` | Scène | 16:9 | In de game | 63 |
+| 229 | P5 | `event_sm_spicefire.png` | Scène | 16:9 | In de game | 63 |
+| 230 | P5 | `event_sm_painter.png` | Scène | 16:9 | In de game | 63, 16 |
+| 231 | P5 | `event_ys_choir.png` | Scène | 16:9 | In de game | 43 |
+| 232 | P5 | `event_gh_letter.png` | Scène | 16:9 | In de game | 61 |
+| 233 | P5 | `event_co_pools.png` | Scène | 16:9 | In de game | 74 |
+| 234 | P5 | `event_co_whale.png` | Scène | 16:9 | In de game | 74 |
+| 235 | P5 | `event_co_signal.png` | Scène | 16:9 | In de game | 74 |
+| 236 | P5 | `event_rd_post.png` | Scène | 16:9 | In de game | 74 |
+| 237 | P5 | `event_nt_walkers.png` | Scène | 16:9 | In de game | 74 |
 ```
 
 ## Nieuwe opdrachten

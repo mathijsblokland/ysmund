@@ -1,6 +1,10 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
+// The app icon and the event pictures fill their canvas: opaque, no margin and no painted edge (see masterprompt.md, Output).
+export const isEvent = f => /^event_/.test(f);
+export const formatOf = f => f === 'app_icon.png' ? 'square, NO transparency, full-bleed background' : isEvent(f) ? 'opaque full-bleed PNG, no border' : 'transparent PNG';
+
 export function loadSources() {
   const dir = new URL('./', import.meta.url);
   const names = ['beeldproductie.md', ...readdirSync(dir).filter(name => /^nieuwe-beelden-[\w.-]+\.md$/.test(name)).sort()];
@@ -21,8 +25,7 @@ export function loadSources() {
       const f = source.slice(1, -1);
       const [, number, title, type, ar, px, brief] = parts[rows.length - start] || [];
       assert(number === nr && type === kind && ratio === ar, name + ': opdracht en rij verschillen bij ' + f);
-      const format = f === 'app_icon.png' ? 'square, NO transparency, full-bleed background' : 'transparent PNG';
-      assert(brief.startsWith(f + ' · ' + ar + ' · ' + format + '\n'), 'Controleer formaat ' + f);
+      assert(brief.startsWith(f + ' · ' + ar + ' · ' + formatOf(f) + '\n'), 'Controleer formaat ' + f);
       rows.push({ nr, prio, f, kind, ratio, state, links, title, px, brief, name, index });
     }
     assert(parts.length && rows.length - start === parts.length &&

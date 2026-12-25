@@ -1,6 +1,13 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'skills-that-count', date: '2026-12-25', title: 'Skills you can feel',
+    items: [
+      'Every skill in the tree was tested. A move you learn is now clearly better than your plain attack: Backstab hits about twice as hard, and your weapon counts.',
+      'Brace, Rally and Distract no longer cost your turn. Class cards such as Deep Cut and Savage Bite do much more.',
+      'The masteries are worth waiting for: Assassin\'s Mark finishes any enemy at half health, and ×2 skills come up more often.',
+      'Sea Legs, Common Tongue, Iceglass Eyes, Bog Remedy, Clan Oath, Ledger Mind, Assay and Sparkrune now do what they say. You need not choose again.'
+    ] },
   { v: 'last-night', date: '2026-12-25', title: 'A second chance at the Beacon',
     items: [
       'If you lose the last fight of Chapter 1, you can stand up once more, at full health. It costs you a Brush with Death afterwards. Lose again and your story ends.',

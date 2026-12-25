@@ -834,7 +834,7 @@ function cardEffect(card, t, d) {
 }
 // Drinking something that heals: how much, and what your talents add. Returns the health it gives.
 function drinkUp(k) {
-  const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? Math.round(it.heal / 2) : 0); S.hp = Math.min(maxhp(S), S.hp + h);
+  const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? Math.round(it.heal / 2) : 0) + (!it.food && passive(S, 'drinkMore') || 0); S.hp = Math.min(maxhp(S), S.hp + h);
   if (!it.food && passive(S, 'panacea')) { for (const c in S.conditions) if (!(R.conditions[c] || {}).lasting && c !== 'inspired' && c !== 'well_fed' && c !== 'warm') delete S.conditions[c]; S.extra = (S.extra || []).filter(c => c !== 'curse'); S.pile = S.pile.filter(c => c !== 'curse'); }
   return h;
 }

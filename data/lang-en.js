@@ -385,7 +385,7 @@ window.LANG.en = {
     iceglass_eyes: ['Iceglass Eyes', "You see through the Silence: its creatures hit you for 1 less."],
     song_of_clans: ['Song of the Clans', 'The Rimeborn Clans start as friends.'],
     long_leap: ['Long Leap', 'Fleeing always works.'],
-    bog_remedy: ['Bog Remedy', "Draughts and salves cost you a quarter less in the shops."],
+    bog_remedy: ['Bog Remedy', "Draughts and salves heal you 2 more, and cost a quarter less in the shops."],
     deep_croak: ['Deep Croak', 'Intimidation +1.'],
     nine_lives: ['Nine Lives', 'Once per fight, survive a deadly blow with 1 health.'],
     cats_grace: ["Cat's Grace", 'Add a +1 card to your deck.'],

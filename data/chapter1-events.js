@@ -59,7 +59,7 @@
         { t: 'Break it up', check: ['intimidation', 3], bonus: S => S.race === 'drakkin' ? 1 : 0, ok: { txt: 'One bellow and they freeze. Both of them apologise. To you, oddly.', fx: S => { S.rep.watch += 1; }, xp: 1, go: A }, fail: { txt: 'Somebody\'s elbow finds your nose. <b>−2 health.</b>', fx: S => { S.hp -= 2; }, go: A } },
         { t: 'Bet on the smaller one (5 crowns)', need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', check: ['lore', 3], ok: { txt: 'You noticed the big one favours his left leg. The small one wins. <b>+10 crowns.</b>', fx: S => { S.gold += 5; }, go: A }, fail: { txt: 'The big one sits on the small one. Match over. <b>−5 crowns.</b>', fx: S => { S.gold -= 5; }, go: A } }
       ] },
-    ev_oskar: { art: 'scene_harbour', title: 'City Event: A Father Asks',
+    ev_oskar: { art: 'scene_harbour', title: 'City Event: A Father Asks', starts: true,
       req: S => !(S.quests || {}).q_ilvi,
       text: () => '<p>A fisherman grabs your sleeve, eyes red. "Please. My girl, Ilvi. Ten years old. She walked off towards the Icewood two days ago, talking about candles in the ice. The Watch says she\'ll turn up. She hasn\'t."</p>',
       choices: [

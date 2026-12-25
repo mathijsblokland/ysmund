@@ -158,6 +158,7 @@ function fixup(s) {
 // New events also reach a world that is already being played: once, on top of the decks it has.
   if (s.world && s.decks && s.evV !== 1) { s.evV = 1; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_strongbox'], ['city_greyhold', 'wv_ct_strongbox'], ['city_saltmere', 'wv_ct_strongbox'], ['road', 'wv_rd_sledge']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
   if (s.treeV !== 2) { if (s.perks.some(id => classTalents(s.cls).includes(id))) { forgetTalents(s); s.treeNews = true; } s.treeV = 2; }
+  if (s.perks.includes('adaptable') && s.adapted !== 2) { s.talentPts = (s.talentPts || 0) + 1; s.adapted = 2; }   // it used to give back only what it cost
   s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
   return reconcile(s);
 }
@@ -307,13 +308,14 @@ function applyPerk(S, id) {
   const fx = (R.perks[id] || {}).fx || {};
   if (fx.skill) for (const k in fx.skill) S.skills[k] = Math.min(R.maxSkill, (S.skills[k] || 0) + fx.skill[k]);
   if (fx.maxhp) S.hp += fx.maxhp;
-  if (fx.tree) S.talentPts += fx.tree;
+  if (fx.tree) { S.talentPts += fx.tree; S.adapted = 2; }
   if (fx.rep) for (const k in fx.rep) S.rep[k] = (S.rep[k] || 0) + fx.rep[k];
   if (fx.recipe) learnRecipe(S, fx.recipe);
   S.gifts = S.gifts || {};
   if (fx.gift && !S.gifts[id]) { S.gifts[id] = 1; for (const k in fx.gift) H.give(S, k, fx.gift[k]); }   // once, also after you rethink your talents
   chapterBlessing(S);
   if (fx.deck) reshuffle(S);
+  if (id === 'sparkrune') S.flags.sparkrune_learned = true;         // the same rune the old seer teaches: it lights a Beacon
   if (fx.cures) { fx.cures.forEach(c => delete S.conditions[c]); S.cured = S.cured || []; if (!S.cured.includes(id)) S.cured.push(id); }
   reconcile(S);
 }
@@ -330,6 +332,7 @@ function forgetTalents(S) {
   S.perks = S.perks.filter(id => !mine.includes(id));
   const folk = R.races[S.race].branch.filter(id => S.perks.includes(id));
   S.talentPts = S.level + (R.races[S.race].treePoints || 0) + folk.reduce((n, id) => n + ((R.perks[id].fx || {}).tree || 0), 0) - folk.length;
+  if (folk.includes('adaptable')) S.adapted = 2;
   reshuffle(S); reconcile(S);
 }
 function learn(S, id) { const c = canLearn(S, id); if (!c.ok) return false; S.talentPts -= perkCost(perkSource(S, id)); S.perks.push(id); applyPerk(S, id); save(); return true; }
@@ -483,7 +486,11 @@ function choose(i) {
 function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
 // An empty deck is shuffled again from the chapter's own list (chapter.decks), so the road never goes quiet.
 // The event you saw last comes back last, and a deck of one event skips a turn.
+// In a town, events are few: never more than two for as long as you stay (rules: cityEventsPerStay). A stay ends when you
+// travel on; in chapter 1, where every trip leads back to Ysmund, it lasts until the story moves on (act 1, 2, 3).
+const cityStay = () => { const k = S.world ? `${S.place}#${(S.stats || {}).journeys || 0}` : `act${S.act}`; if (!S.cityEv || S.cityEv.k !== k) S.cityEv = { k, n: 0 }; return S.cityEv; };
 function drawEvent(deck, after) {
+  const stay = /^city/.test(deck) ? cityStay() : null; if (stay && stay.n >= R.cityEventsPerStay) return null;
   S.decks = S.decks || {};
   const base = (chapter().decks || {})[deck];
   if ((!S.decks[deck] || !S.decks[deck].length) && base && base.length) {
@@ -493,10 +500,13 @@ function drawEvent(deck, after) {
   }
   const d = S.decks[deck]; if (!d || !d.length) return null;
   const sc = chapter().scenes;
+  // The last event of a stay is one that starts a quest, if the deck still has one: few events must not cost you a story.
+  if (stay && stay.n === R.cityEventsPerStay - 1) { const at = d.findIndex(id => (sc[id] || {}).starts && (!sc[id].req || sc[id].req(S))); if (at > -1) d.push(d.splice(at, 1)[0]); }
   for (let i = d.length - 1; i >= 0; i--) {
     const id = d[i], ev = sc[id];
     if (!ev || (ev.req && !ev.req(S))) continue;
     d.splice(i, 1); for (const m in S.mem || {}) if (m.startsWith(id + '#')) delete S.mem[m];   // a new meeting: every choice is open again
+    if (stay) stay.n++;
     S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
   }
   return null;
@@ -702,6 +712,7 @@ function enemyTurns(list, safe) {
     const hush = F.round === 1 && (passive(S, 'snowGhost') ? 'snowGhost' : passive(S, 'calmBeasts') && R.enemies[e.id].type === 'beast' ? 'calmBeasts' : '');
     if (hush) { passiveFrom(S, hush).forEach(edge); log(ui('missesYou', { e: foeName(e) })); return; }
     if (die() <= R.combat.defence + (passive(S, 'evasion') || 0) + (safe ? R.combat.safe : 0)) { log(ui('missesYou', { e: foeName(e) })); return; }
+    if (passive(S, 'leapClear') && !F.leapt) { F.leapt = true; passiveFrom(S, 'leapClear').forEach(edge); log(ui('leapt', { e: foeName(e) }), 'good'); return; }
     if (passive(S, 'ward') && !F.warded) { F.warded = true; passiveFrom(S, 'ward').forEach(edge); log(ui('warded', { e: foeName(e) }), 'good'); return; }
     let d = eDmg(e), red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
     for (const slot in S.gear) { const ar = (R.items[S.gear[slot]] || {}).armour || 0; if (ar) { red += ar; edge(iname(S.gear[slot])); } }
@@ -717,6 +728,7 @@ function enemyTurns(list, safe) {
     const rip = passive(S, 'riposte'); if (rip && !F.riposted) { F.riposted = true; passiveFrom(S, 'riposte').forEach(edge); damage(e, rip); }
   });
 }
+const beastBite = () => { const d = passive(S, 'companion'); if (d && aimed()) damage(aimed(), d); };   // your beast bites whenever you hit
 function fightAct(i) {
   const a = fightActions()[i]; if (!a) return; const F = S.fight;
   if (!living().length) return;
@@ -752,7 +764,11 @@ function fightAct(i) {
   if (a.escape) return flee();
   const leaves = t => { log(ui('flees', { e: foeName(t) }), 'good'); t.hp = 0; };
   if (a.pay) S.gold -= a.pay;
-  if (a.auto) { const t = aimed(); if (a.leaves && t) leaves(t); else if (a.dmg && t) damage(t, a.dmg); return end(); }
+  if (a.auto) { const t = aimed(); if (a.leaves && t) leaves(t); else if (a.dmg && t) {
+      damage(t, a.weapon ? attackDmg(a, t) : a.dmg);
+      if (a.weapon) { talentDmg(a, t).forEach(x => passiveFrom(S, x[0]).forEach(edge)); beastBite(); }     // Heartseeker is an attack like any other: bow, talents and beast count
+    }
+    return end(); }
   // One swing: the test, and what your attack, the card and your talents do. `free` is an extra blow from a ×2.
   const swing = (a, free) => {
   if (a.hpCost) S.hp -= a.hpCost;
@@ -769,7 +785,7 @@ function fightAct(i) {
     if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
     if (a.heal) { S.hp = Math.min(maxhp(S), S.hp + a.heal); log(ui('healed', { n: a.heal }), 'good'); return end(); }
     if (a.leaves) { leaves(aimed()); return end(); }
-    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2';
+    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2' || r.card === 'blessing';   // a Blessing is a ×2 too
     // A ×2 can turn one arrow or one spell into a storm.
     const storm = twice && !a.aoe && (passive(S, 'arrowStorm') && a.skill === 'arms' && (R.items[S.gear.main] || {}).bow && a.dmg ? 'arrowStorm' : passive(S, 'wildfire') && isSpell(a) ? 'wildfire' : '');
     if (storm) passiveFrom(S, storm).forEach(edge);
@@ -793,7 +809,7 @@ function fightAct(i) {
     if (isSpell(a) && passive(S, 'rimeShell')) F.shell = true;
     [...new Set(used)].filter(Boolean).forEach(k => passiveFrom(S, k).forEach(edge));
     if (attack) cardEffect(r.card, first, dealt);
-    const comp = passive(S, 'companion'); if (attack && comp && aimed()) damage(aimed(), comp);
+    if (attack) beastBite();
     // Perfect Strike and Chain Reaction: a ×2 gives your basic attack once more, at once. Never more than one.
     if (twice && !free && living().length && ((passive(S, 'perfectStrike') && attack) || (passive(S, 'chainReaction') && isVial(a)))) {
       [...passiveFrom(S, 'perfectStrike'), ...passiveFrom(S, 'chainReaction')].forEach(edge); log(ui('onceMore'), 'good');
@@ -819,7 +835,7 @@ function cardEffect(card, t, d) {
 }
 // Drinking something that heals: how much, and what your talents add. Returns the health it gives.
 function drinkUp(k) {
-  const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? 3 : 0); S.hp = Math.min(maxhp(S), S.hp + h);
+  const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? Math.round(it.heal / 2) : 0) + (!it.food && passive(S, 'drinkMore') || 0); S.hp = Math.min(maxhp(S), S.hp + h);
   if (!it.food && passive(S, 'panacea')) { for (const c in S.conditions) if (!(R.conditions[c] || {}).lasting && c !== 'inspired' && c !== 'well_fed' && c !== 'warm') delete S.conditions[c]; S.extra = (S.extra || []).filter(c => c !== 'curse'); S.pile = S.pile.filter(c => c !== 'curse'); }
   return h;
 }
@@ -1611,20 +1627,22 @@ const packUsed = () => Object.values(S.items).reduce((n, v) => n + (v > 0 ? v : 
 const packCap = () => R.packSize || 24;
 function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
 function shopMax(sh, side, k) {
-  if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / sh.stock[k]), packCap() - packUsed()));
+  if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / shopCost(sh, k)), packCap() - packUsed()));
   return sh.buys && itemValue(k) ? S.items[k] || 0 : 0;
 }
 function shopCell(sh, side, k) {
   const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})['item_' + k];
-  const price = side === 'buy' ? sh.stock[k] : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
+  const price = side === 'buy' ? shopCost(sh, k) : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
   const n = side === 'sell' ? S.items[k] : 0;
   return `<button class="pcell ${side === 'buy' ? 'scell' : ''} ${side === 'sell' && !price ? 'nosale' : ''}" data-shop="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${n > 1 ? ' ×' + n : ''}${price ? ' · ' + price : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid ' + (side === 'buy' ? '#2B2118' : '#F3EBDA') + ';outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${n > 1 ? `<span class="pqty">${n}</span>` : ''}${price ? `<span class="ptag">${price}</span>` : ''}</button>`;
 }
+// What something costs you in a shop: Haggler takes off 15%, Bog Remedy a quarter of anything that heals (the better of the two counts).
+const shopCost = (sh, k) => { const v = sh.stock[k], off = Math.max(passive(S, 'haggle') || 0, !(R.items[k] || {}).food && (R.items[k] || {}).heal ? passive(S, 'cheapDrinks') || 0 : 0); return v == null ? v : off ? Math.max(1, Math.ceil(v * (1 - off))) : v; };
 function shopTip(sh, side, k) {
   const max = shopMax(sh, side, k), q = Math.max(1, Math.min(SHOPQ, max || 1)), place = shopPlace(sh);
-  const total = side === 'buy' ? sh.stock[k] * q : sellTotal(place, k, q);
+  const total = side === 'buy' ? shopCost(sh, k) * q : sellTotal(place, k, q);
   const step = max > 1 ? `<span class="mstep"><button id="shopless" aria-label="${ui('less')}" ${q > 1 ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" id="shopmore" aria-label="${ui('more')}" ${q < max ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span>` : '';
-  const why = side === 'buy' ? (S.gold < sh.stock[k] ? ui('needsN', { n: sh.stock[k] }) : ui('packFull')) : ui('innNoBuy');
+  const why = side === 'buy' ? (S.gold < shopCost(sh, k) ? ui('needsN', { n: shopCost(sh, k) }) : ui('packFull')) : ui('innNoBuy');
   const act = max ? `<button class="btn-gold" id="shopdeal" style="padding:8px 14px">${ico('coin', 16, '#1B1208')}${esc(ui(side === 'buy' ? 'buyNFor' : 'sellNFor', { q, n: total }))}</button>` : `<span style="font-size:13px;color:#6A5440">${esc(why)}</span>`;
   const liked = side === 'sell' && max && (CR().sell.likes[place] || []).includes(k) ? `<span style="font-size:12.5px;color:#2E6566">${esc(ui('shopWanted'))}</span>` : '';
   const own = side === 'buy' && S.items[k] ? `<span style="font-size:12.5px;color:#6A5440">${esc(ui('youHaveN', { n: S.items[k] }))}</span>` : '';
@@ -1659,7 +1677,7 @@ function bindShop(sc) {
   const more = $('#shopmore'); if (more) more.onclick = () => { SHOPQ++; redraw(); };
   const deal = $('#shopdeal'); if (deal) deal.onclick = () => {
     const [side, k] = SHOPSEL.split(':'), q = Math.max(1, Math.min(SHOPQ, shopMax(sh, side, k)));
-    if (side === 'buy') { S.gold -= sh.stock[k] * q; H.give(S, k, q); SHOPMSG = ui('boughtN', { q, i: iname(k), n: sh.stock[k] * q }); }
+    if (side === 'buy') { S.gold -= shopCost(sh, k) * q; H.give(S, k, q); SHOPMSG = ui('boughtN', { q, i: iname(k), n: shopCost(sh, k) * q }); }
     else { const place = S.place; if (!S.world) S.place = shopPlace(sh); let n = 0; for (let i = 0; i < q; i++) n += H.sellMade(S, k); if (!S.world) S.place = place; SHOPMSG = ui('soldN', { q, i: iname(k), n }); if (!(S.items[k] > 0)) SHOPSEL = null; }
     SHOPQ = 1; save(); redraw(); shopToast();
   };
@@ -1937,7 +1955,8 @@ function findRoute(from, to) {
   if (dist[to] == null) return null;
   const legs = []; for (let p = to; p !== from; p = prev[p].from) legs.unshift(prev[p].r);
   // Pathfinder: a day less, never less than one. Secret Roads: one step safer.
-  return { days: Math.max(1, dist[to] - (S.perks ? passive(S, 'fastRoad') || 0 : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
+  const coast = legs.some(l => l.days > 1 && [l.a, l.b].includes('ysmund') && [l.a, l.b].includes('saltmere'));   // Sea Legs: the road along the sea
+  return { days: Math.max(1, dist[to] - (S.perks ? (passive(S, 'fastRoad') || 0) + (coast ? passive(S, 'coastRoad') || 0 : 0) : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
 }
 const DANGER = ['low', 'moderate', 'high'];
 function travel(to) {
@@ -2016,7 +2035,7 @@ function mapView() {
   const cta = selId === S.place ? goldBtn(ui('enterX', { p: sp.name }), 'mapgo', 'arrow') : deadly ? `<span class="deathnote">${icoIn('drop', 14, '#8E3524')}${esc(ui('noTravelHow', { n: condLossAhead(route.days), h: S.hp }))}</span><button class="btn-gold" id="mapgo" disabled style="opacity:0.55">${esc(ui('noTravelShort'))}</button>` : route ? goldBtn(ui('travelN', { n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'mapgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`;
   const back = Math.min(...out.map(m => m.away.back));
   const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('party', 15, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
-  const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
+  const nightNote = route && S.time.phase >= 2 && !passive(S, 'nightRoad') && !crewWith(S, 'scout') ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
   const placeSheet = thSel ? '' : `<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
           <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('clock', 14, '#8A5A1A')}${travelTxt}</span><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8A5A1A')}${dangerTxt}</span></div></div>
         ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
@@ -2185,7 +2204,7 @@ const modsOf = place => (T().mods || []).filter(x => x.place === place && (!x.wh
 const modFactor = (place, g) => modsOf(place).filter(x => x.good === g).reduce((f, x) => f * x.factor, 1);
 function repOf(place) { const f = T().markets[place].faction; return f ? (S.rep[f] || 0) : 0; }
 function repAdj(place, side) { const r = Math.max(-2, Math.min(4, repOf(place))); const t = (S.crew || []).some(m => m.role === 'trader') || (place === 'ysmund' && S.flags.rurik_harbourmaster) ? CV().traderBonus : 0;
-  const t2 = t + (passive(S, 'haggle') || 0) + (side === 'sell' ? passive(S, 'tradeSell') || 0 : 0);
+  const t2 = t + (passive(S, 'haggle') || 0) + (T().markets[place].faction === 'merchants' ? passive(S, 'houseHaggle') || 0 : 0) + (side === 'sell' ? passive(S, 'tradeSell') || 0 : 0);
   return side === 'buy' ? (1 - 0.04 * r) * (1 - t2) : (1 + 0.03 * r) * (1 + t2); }
 // One crate, after n crates already in the same deal.
 function unitPrice(place, g, side, n) {
@@ -2503,9 +2522,11 @@ function itemValue(k) {
 }
 function makePrice(place, k, extra = 0) { const SL = CR().sell, v = itemValue(k); if (!v) return 0;
   const liked = (SL.likes[place] || []).includes(k), p = (soldHere(place).p[k] || 0) + extra;
-  return Math.max(1, Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
+  // Never more than the cheapest shop asks you for it: buying something to sell it on is what the market is for.
+  const asks = Object.values(window.SHOPS || {}).filter(sh => sh.chapter === 'world' && sh.stock[k] != null).map(sh => shopCost(sh, k));
+  return Math.max(1, Math.min(Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p)), ...asks.map(n => n - 1))); }
 H.iname = k => iname(k);
-H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
+H.shopCost = shopCost; H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 H.skill = (S_, k) => skill(S_, k);
 H.kindNames = () => Object.assign({ '@back': 1 }, ACTION_BADGE, KIND_BADGE);
 H.classTalentsOf = S_ => S_.perks.filter(id => classTalents(S_.cls).includes(id));
@@ -2668,7 +2689,7 @@ function matsTab() {
   let tip = '';
   if (SEL && SEL.startsWith('mat:')) { const m = SEL.slice(4);
     const uses = Object.keys(CR().recipes).filter(r => CR().recipes[r].needs[m] && knows(S, r)).map(recipeName);
-    tip = tipCard(`${tipLab(`${ui(CR().mats[m].rare ? 'rareMat' : 'material')} · ×${S.mats[m]}`)}${tipName(esc(mname(m)))}${tipText(esc(mdesc(m)))}${tipText(`${ui('foundW')}: ${esc(whereToGet(m) || '—')}`)}${uses.length ? tipText(`${ui('usedIn')}: ${esc(uses.join(', '))}`) : ''}`, mname(m)); }
+    tip = tipCard(`${tipLab(`${ui(CR().mats[m].rare ? 'rareMat' : 'material')} · ×${S.mats[m]}`)}${tipName(esc(mname(m)))}${tipText(esc(mdesc(m)))}${tipText(`${ui('foundW')}: ${esc(whereToGet(m) || '—')}`)}${S.perks.includes('assay') ? tipText(`${ui('worthW')}: ${ui('payN', { n: matSalePrice(m) })}`) : ''}${uses.length ? tipText(`${ui('usedIn')}: ${esc(uses.join(', '))}`) : ''}`, mname(m)); }
   const used = bagSlots(S);
   return `<div style="display:flex;align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#E0C48A">${ico('bag', 14, '#E0C48A')}${ui('bagCap', { a: used, b: CR().bag.slots })}</span><span class="bar" style="height:6px"><span style="width:${Math.min(100, used / CR().bag.slots * 100)}%;background:#A9894E"></span></span></div>
     <div style="position:relative"><div class="pgrid">${grid}</div>${tip}</div>

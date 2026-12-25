@@ -9,6 +9,7 @@ window.RULES = {
   tiers: { 1: { level: 1, cost: 1 }, 2: { level: 4, cost: 1 }, 3: { level: 8, cost: 2 }, 4: { level: 15, cost: 3 } },
   respecPrice: 5,                     // crowns per level, to choose your class skills again (the pool under Saltmere Abbey)
   saveSlots: 3,
+  cityEventsPerStay: 2,               // no more city events than this while you stay in one town
 
   deck: ['0', '0', '0', '0', '0', '0', '+1', '+1', '+1', '+1', '+1', '-1', '-1', '-1', '-1', '-1', '-2', '+2', 'miss', 'x2'],
 
@@ -193,25 +194,25 @@ window.RULES = {
     philosophers_spark: { type: 'key', fx: { passive: { vialSilence: 3 } } },
     spark_core: { type: 'card', fx: { passive: { sparkCore: true } } },
     // Racial
-    adaptable: { type: 'stat', fx: { tree: 1 } },
+    adaptable: { type: 'stat', fx: { tree: 2 } },      // it costs a point itself, so one more than any other folk
     stubborn: { type: 'passive', fx: { passive: { stubborn: true } } },
-    common_tongue: { type: 'key', fx: { key: 'common_tongue' } },
+    common_tongue: { type: 'key', fx: { key: 'common_tongue', out: { persuasion: 1 } } },
     frostblood: { type: 'passive', fx: { immune: ['frostbitten'] } },
-    iceglass_eyes: { type: 'key', fx: { key: 'iceglass_eyes' } },
+    iceglass_eyes: { type: 'key', fx: { key: 'iceglass_eyes', passive: { silenceReduce: 1 } } },
     song_of_clans: { type: 'key', fx: { key: 'song_of_clans', rep: { rimeborn: 2 } } },
-    long_leap: { type: 'passive', fx: { passive: { fleeAuto: true } } },
-    bog_remedy: { type: 'key', fx: { key: 'bog_remedy' } },
+    long_leap: { type: 'passive', fx: { passive: { fleeAuto: true, leapClear: true } } },
+    bog_remedy: { type: 'key', fx: { key: 'bog_remedy', passive: { cheapDrinks: 0.25, drinkMore: 2 } } },
     deep_croak: { type: 'stat', fx: { skill: { intimidation: 1 } } },
     nine_lives: { type: 'passive', fx: { passive: { lastStand: true } } },
     cats_grace: { type: 'card', fx: { deck: { add: ['+1'] } } },
-    velvet_purse: { type: 'key', fx: { key: 'velvet_purse' } },
+    velvet_purse: { type: 'key', fx: { key: 'velvet_purse', passive: { houseHaggle: 0.1 } } },
     ember_breath: { type: 'action', fx: { action: 'ember_breath', cures: ['frostbitten'] } },
     scaled_hide: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
     clan_oath: { type: 'key', fx: { key: 'clan_oath' } },
     // Background (free)
-    sea_legs: { type: 'key', fx: { key: 'sea_legs' } },
-    ledger_mind: { type: 'key', fx: { key: 'ledger_mind' } },
-    tracker: { type: 'key', fx: { key: 'tracker' } },
+    sea_legs: { type: 'key', fx: { key: 'sea_legs', passive: { coastRoad: 1 } } },
+    ledger_mind: { type: 'key', fx: { key: 'ledger_mind', passive: { tradeSell: 0.05 } } },
+    tracker: { type: 'key', fx: { key: 'tracker', passive: { forage: 1 } } },
     minor_mending: { type: 'action', fx: { action: 'minor_mending' } },
     light_fingers: { type: 'key', fx: { key: 'light_fingers' } },
     old_blood: { type: 'key', fx: { key: 'old_blood' } }
@@ -233,12 +234,12 @@ window.RULES = {
     frostbind: { skill: 'arcana', dmg: 1, stun: true },
     shatter: { skill: 'arcana', dmg: 6, hpCost: 2 },
     winters_grasp: { skill: 'arcana', dmg: 1, stun: true, aoe: true, hpCost: 2 },
-    backstab: { skill: 'stealth', dmg: 6, firstRound: true },
+    backstab: { skill: 'stealth', dmg: 9, weapon: true, safe: true, firstRound: true },   // about twice a plain cut, whatever your knife
     assassins_mark: { skill: 'stealth', execute: 5 },
     smoke_and_mirrors: { auto: true, escape: true, uses: 1 },
     aimed_shot: { skill: 'arms', dmg: 4, weapon: true, safe: true, needs: 'bow' },   // the damage of your bow counts, as it does for a plain shot
-    volley: { skill: 'arms', dmg: 2, aoe: true, safe: true, needs: 'bow' },
-    heartseeker: { auto: true, dmg: 7, uses: 1 },
+    volley: { skill: 'arms', dmg: 1, weapon: true, aoe: true, safe: true, needs: 'bow' },   // 2 with the bow you start with
+    heartseeker: { auto: true, skill: 'arms', dmg: 6, weapon: true, uses: 1, needs: 'bow' },   // 7 with the bow you start with
     firepot_toss: { skill: 'craft', dmg: 3, aoe: true, fire: true, uses: 1 },
     frost_flask: { skill: 'craft', dmg: 1, stun: true, aoe: true, uses: 1 },
     grand_detonation: { skill: 'craft', dmg: 6, aoe: true, fire: true, uses: 1 },

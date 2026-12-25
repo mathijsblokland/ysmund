@@ -1,6 +1,15 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'skills-checked', date: '2026-12-25', title: 'Skills that keep their word',
+    items: [
+      'Every skill was checked against its text. Backstab now really is deadly, and Volley and Heartseeker count the damage of your bow.',
+      'Haggler also works in the shops, and a Blessing counts as a ×2 for skills that wait for one.',
+      'Adaptable gave back only what it cost. It now gives two points for one, and humans who already had it get the missing point.',
+      'Frogfolk hold their own in a fight: with Long Leap you leap clear of the first blow, and Bog Remedy makes draughts and salves heal 2 more.',
+      'A town has two events for you at most while you stay there, so you see them less quickly.',
+      'Sea Legs, Common Tongue, Iceglass Eyes, Bog Remedy, Clan Oath, Ledger Mind, Tracker, Assay and Sparkrune now do what they say. You need not choose again.'
+    ] },
   { v: 'last-night', date: '2026-12-25', title: 'A second chance at the Beacon',
     items: [
       'If you lose the last fight of Chapter 1, you can stand up once more, at full health. It costs you a Brush with Death afterwards. Lose again and your story ends.',

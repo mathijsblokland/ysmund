@@ -6,6 +6,8 @@
 //
 // Nodig: Node.js, git en `npm install` in de projectmap (voor sharp). Voor de PR zelf: GitHub CLI (`gh auth login`).
 // Zonder gh pusht het script de branch en toont het de link om de PR te openen.
+// Gelukte beelden gaan nooit verloren: een beeld dat niet kan wordt overgeslagen, en falen er tests, dan komt er
+// toch een PR, als concept, met de namen van de tests erin.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +29,8 @@ const WHERE = { Vijand: 'gevechten met deze vijand', Voorwerp: 'Hero → Pack', 
 const say = (...a) => console.log(...a);
 let rollback = () => {};
 const fail = (msg) => { rollback(); console.error('\n✗ ' + msg); process.exit(1); };
+// Ook bij een onverwachte fout gaat alles terug zoals het was.
+process.on('uncaughtException', (e) => fail(String(e.stderr || e.message || e).trim()));
 const run = (cmd, a, opts = {}) => execFileSync(cmd, a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
 const has = (cmd) => { try { run(cmd, ['--version']); return true; } catch { return false; } };
 const kb = (n) => (n < 1024 * 1024 ? (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
@@ -73,7 +77,7 @@ const list = Object.fromEntries(rows.map(row => [row.f.slice(0, -4), row]));
 const outDir = PROEF ? join(INBOX, 'proef') : at('images');
 mkdirSync(outDir, { recursive: true });
 const done = [], skipped = [];
-for (const f of pngs) {
+for (const f of pngs) try {
   const id = basename(f, '.png').toLowerCase();
   if (id === 'app_icon') { skipped.push([f, 'app-icoon apart exporteren naar icons/']); continue; }
   const row = list[id];
@@ -106,7 +110,7 @@ for (const f of pngs) {
   const w = resize ? mw : meta.width, h = resize ? mh : meta.height;
   done.push({ id, row, out, w, h, size: pick[1].length, orig: statSync(src).size, how: pick[2], warn, src: f });
   say(`✓ ${out.padEnd(32)} ${w} × ${h}  ${kb(statSync(src).size)} → ${kb(pick[1].length)}  (${pick[2]})${warn.length ? '  ⚠ ' + warn.join(', ') : ''}`);
-}
+} catch (e) { skipped.push([f, 'kan niet gelezen of omgezet worden (' + e.message + ')']); }
 for (const [f, why] of skipped) say(`– ${f} overgeslagen: ${why}`);
 if (!done.length) {
   fail('Geen enkel beeld kon worden verwerkt.');
@@ -140,14 +144,24 @@ for (const d of done) {
 
 // ---------- 6. controleren ----------
 const checks = [];
+let broken = [];   // tests die falen; de beelden gaan dan toch mee, in een concept-PR
 for (const dir of ['js', 'data']) for (const f of readdirSync(at(dir)).filter((x) => x.endsWith('.js'))) run(process.execPath, ['--check', join(dir, f)]);
 checks.push('- [x] Alle JS-bestanden zijn geldig');
 checks.push('- [x] `node artwork/sync.mjs --check`');
 if (existsSync(at('node_modules', 'jsdom'))) {
-  try { const out = run(process.execPath, ['--test', ...readdirSync(at('tests')).filter((x) => x.endsWith('.test.js')).map((x) => join('tests', x))]); const p = out.match(/# pass (\d+)/); checks.push(`- [x] \`npm test\`: ${p ? p[1] : 'alle'} tests geslaagd`); }
-  catch (e) { say(e.stdout || e.message); fail('De tests falen. Er is niets gecommit.'); }
+  say('Tests draaien…');
+  const files = readdirSync(at('tests')).filter((x) => x.endsWith('.test.js')).map((x) => join('tests', x));
+  try {
+    const p = run(process.execPath, ['--test', '--test-reporter=tap', ...files], { maxBuffer: 1 << 28 }).match(/^# pass (\d+)/m);
+    checks.push(`- [x] \`npm test\`: ${p ? p[1] : 'alle'} tests geslaagd`);
+  } catch (e) {
+    broken = [...new Set([...String(e.stdout || '').matchAll(/^\s*not ok \d+ - (.+)$/gm)].map((m) => m[1].trim()))];
+    if (!broken.length) broken = ['de tests konden niet draaien: ' + String(e.message).split('\n')[0]];
+    checks.push(`- [ ] \`npm test\`: ${broken.length} ${broken.length === 1 ? 'test faalt' : 'tests falen'}, zie hieronder`);
+  }
 }
-say('✓ Controles geslaagd');
+if (broken.length) say(`⚠ ${broken.length === 1 ? 'Er faalt 1 test' : 'Er falen ' + broken.length + ' tests'}. De beelden zelf zijn gelukt en gaan gewoon mee${NO_GIT ? '' : ', in een concept-PR'}:\n` + broken.map((x) => '  ✖ ' + x).join('\n'));
+else say('✓ Controles geslaagd');
 
 // Originelen uit de inbox halen, zodat ze de volgende keer niet opnieuw meegaan.
 const archive = join(INBOX, 'verwerkt');
@@ -175,7 +189,7 @@ ${done.length === 1 ? 'Eén goedgekeurde illustratie gaat' : done.length + ' goe
 | Nr. | Bestand | Soort | Formaat | Origineel → game | Gebruikt in |
 | ---: | --- | --- | --- | --- | --- |
 ${done.map((d) => `| ${d.row.nr} | \`images/${d.out}\` | ${d.row.kind} | ${d.w} × ${d.h} | ${kb(d.orig)} → ${kb(d.size)} (${d.how}) | ${d.used.length ? [...new Set(d.used)].map((u) => '`' + u + '`').join(', ') : (WHERE[d.row.kind] || 'nog geen vaste plek')} |`).join('\n')}
-${done.some((d) => d.warn.length) ? '\n**Let op:** ' + done.filter((d) => d.warn.length).map((d) => `\`${d.out}\`: ${d.warn.join(', ')}`).join('; ') + '.\n' : ''}
+${done.some((d) => d.warn.length) ? '\n**Let op:** ' + done.filter((d) => d.warn.length).map((d) => `\`${d.out}\`: ${d.warn.join(', ')}`).join('; ') + '.\n' : ''}${broken.length ? '\n## Let op: nog niet mergen\nMet deze beelden falen er tests. Vaak verwacht zo\'n test dat het beeld nog niet bestaat. Los ze eerst op:\n' + broken.map((x) => '- ' + x).join('\n') + '\n' : ''}${skipped.length ? '\n**Overgeslagen, nog in de inbox:** ' + skipped.map(([f, why]) => `\`${f}\` (${why})`).join('; ') + '\n' : ''}
 ## Waar test ik dit?
 1. Open de testversie van deze branch lokaal (\`index.html\`) of na de merge op https://mathijsblokland.github.io/ysmund/develop/.
 2. Ga naar de scènes uit de kolom *Gebruikt in* en bekijk het beeld op telefoonformaat (±390 px breed).
@@ -195,11 +209,11 @@ if (gh) {
   try {
     const tmp = join(INBOX, 'verwerkt', 'pr-body.md');
     writeFileSync(tmp, body);
-    url = run('gh', ['pr', 'create', '--base', BASE, '--head', branch, '--title', title, '--body-file', tmp]);
+    url = run('gh', ['pr', 'create', '--base', BASE, '--head', branch, '--title', title, '--body-file', tmp, ...(broken.length ? ['--draft'] : [])]);
   } catch (e) { say('gh kon de PR niet maken: ' + (e.stderr || e.message).trim()); }
 }
 run('git', ['switch', startBranch]);
-if (url) say('\n✓ Pull request gemaakt: ' + url);
+if (url) say(`\n✓ ${broken.length ? 'Concept-PR' : 'Pull request'} gemaakt: ${url}`);
 else {
   writeFileSync(join(INBOX, 'verwerkt', 'pr-body.md'), body);
   say(`\nDe branch staat op GitHub. Open de PR via:\n${remote}/compare/${BASE}...${branch}?expand=1\nDe beschrijving staat klaar in artwork/inbox/verwerkt/pr-body.md.`);

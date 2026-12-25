@@ -21,6 +21,7 @@ test('character creation will not start with a bad name, and says why', () => {
 
 test('an event shows its own picture once it exists, and its place until then', () => {
   const g = game().start(); g.S.flags = g.S.flags || {};
+  delete g.w.IMAGES.event_snowball;   // as if it has not been made yet
   g.at('ev_snowball');
   assert.ok(g.q('img[src*="scene_ysmund_square"]'), 'the picture of the square, for now');
   g.w.IMAGES.event_snowball = 'images/event_snowball.webp';

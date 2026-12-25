@@ -44,7 +44,12 @@ Heb je één of meer beelden goedgekeurd, dan kan het script `beelden-naar-pr` s
    - Het zet je terug op je eigen branch.
 4. Verwerkte originelen gaan naar `artwork/inbox/verwerkt/`.
 
-Gaat er iets mis voor de commit, dan zet het script alles terug en blijft de inbox staan. Zonder GitHub CLI wordt de branch wel gepusht. Het script toont dan de link om de PR zelf te openen.
+Gelukte beelden gaan altijd mee:
+
+- Een beeld dat niet klopt of niet te lezen is, wordt overgeslagen en blijft in de inbox. De rest gaat door.
+- Falen er tests, dan komt er toch een PR, als **concept**. In de tekst staat welke beelden erin zitten en welke tests falen. Merge hem pas als die zijn opgelost.
+
+Gaat er iets anders mis voor de commit, dan zet het script alles terug en blijft de inbox staan. Zonder GitHub CLI wordt de branch wel gepusht. Het script toont dan de link om de PR zelf te openen.
 
 Wil je eerst kijken zonder iets te veranderen? Met `npm run beelden:proef` komen de omgezette bestanden in `artwork/inbox/proef/`.
 

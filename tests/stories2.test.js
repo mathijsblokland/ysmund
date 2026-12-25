@@ -60,3 +60,12 @@ test('short enough for a phone, a picture described, and nothing told twice', ()
   for (const id of ids) { const n = plain(id).split(' ').length; assert.ok(n <= 135, `${id}: ${n} words`); const a = C.scenes[id].art; assert.ok(g.w.IMAGES[a] || g.w.PICTURE_TEXT[a], a); assert.equal(titles[C.scenes[id].title].length, 1, C.scenes[id].title); }
   const names = Object.values(C.quests).map(x => x.title); assert.equal(new Set(names).size, names.length);
 });
+test('the stories remember what you really did: the boots, the sock and the mourners', () => {
+  const box = ask => { const g = at(world(), 'saltmere', 'w_saltmere', 0); g.pick('Somebody is measuring your cart'); g.pick('Take the coffin'); at(g, 'ysmund', 'w_ysmund', 0); g.pick('Your coffin is snoring'); g.pick('Ask him why'); g.pick('Put the lid back'); g.pick('Ask who is coming'); ask(g); g.pick('That will have to do'); g.pick('Lift the lid'); return g; };
+  const says = (g, t) => { const c = g.w.CHAPTERS.world.scenes.st_brask.choices.find(x => x.id === 'coffin_truth'); assert.equal(c.t(g.S), t); return c.txt(g.S); };
+  assert.doesNotMatch(says(box(() => {}), 'Tell him the truth: nobody'), /boots/, 'nobody told you about the boots');
+  assert.match(says(box(g => bad(g, 'Ask Rurik')), 'Tell him the truth: nobody'), /boots/); assert.match(says(box(g => ok(g, 'Ask Rurik')), 'Tell him the truth: one man'), /"One,"/);
+  says(box(g => g.pick('Pay three fishermen')), 'Tell him the truth: three men, and you paid them');
+  const night = bell => { const g = at(world(), 'greyhold', 'w_greyhold', 0); g.pick('Everybody is whispering'); g.pick('Whisper: "What do you need?"'); ok(g, 'The forge'); bell(g, 'The mine: tie'); ok(g, 'The cellar'); g.pick('Wait for the frost'); g.pick('Back to the street'); return text(g); };
+  assert.match(night(ok), /Your sock hangs/); assert.doesNotMatch(night(bad), /sock/);
+});

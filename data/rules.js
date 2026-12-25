@@ -37,7 +37,7 @@ window.RULES = {
   classes: {
     fighter:   { skills: { arms: 3, intimidation: 1 }, hp: 14, gear: { main: 'sword', body: 'chain_mail' }, items: { healing_draught: 1 }, branches: ['blade', 'shield', 'warlord'], colour: '#8a3b34' },
     mage:      { strike: 'arcana', skills: { arcana: 3, lore: 1 }, hp: 13, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
-    rogue:     { strike: 'stealth', skills: { deceit: 2, persuasion: 1, stealth: 2 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
+    rogue:     { strike: 'stealth', skills: { deceit: 2, persuasion: 1, stealth: 2 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 1, smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
     ranger:    { skills: { survival: 3, arms: 1, stealth: 1 }, hp: 13, gear: { main: 'bow', body: 'leather_armour' }, items: { healing_draught: 1 }, branches: ['archery', 'beastbond', 'wayfinding'], colour: '#4f6b3a' },
     alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 13, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
   },
@@ -236,7 +236,7 @@ window.RULES = {
     backstab: { skill: 'stealth', dmg: 6, firstRound: true },
     assassins_mark: { skill: 'stealth', execute: 5 },
     smoke_and_mirrors: { auto: true, escape: true, uses: 1 },
-    aimed_shot: { skill: 'arms', dmg: 4, safe: true, needs: 'bow' },
+    aimed_shot: { skill: 'arms', dmg: 4, weapon: true, safe: true, needs: 'bow' },   // the damage of your bow counts, as it does for a plain shot
     volley: { skill: 'arms', dmg: 2, aoe: true, safe: true, needs: 'bow' },
     heartseeker: { auto: true, dmg: 7, uses: 1 },
     firepot_toss: { skill: 'craft', dmg: 3, aoe: true, fire: true, uses: 1 },

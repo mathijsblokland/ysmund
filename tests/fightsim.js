@@ -46,7 +46,7 @@ function fight(g, key) {
     pick.b.click(); g.settle();
   }
   if (S.fight && S.fight.over) return !!g.q('#victory');
-  return !S.fight && S.hp > 0 && !/ko|washed|end_silence|cold/.test(S.scene);
+  return !S.fight && S.hp > 0 && !/ko|washed|end_silence|beacon_fall|cold/.test(S.scene);
 }
 const rows = [];
 for (const [key, lvl] of FIGHTS) {

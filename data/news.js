@@ -1,6 +1,12 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'last-night', date: '2026-12-25', title: 'A second chance at the Beacon',
+    items: [
+      'If you lose the last fight of Chapter 1, you can stand up once more, at full health. It costs you a Brush with Death afterwards. Lose again and your story ends.',
+      'New Rogues start with a Healing Draught, like every other class.',
+      'The Ranger\'s Aimed Shot now counts the damage of your bow.'
+    ] },
   { v: 'passed-heroes', date: '2026-12-25', title: 'Heroes are not forgotten',
     items: [
       'When a hero\'s story ends for good, they stay on your home screen, in grey. Tap them to see how it ended.',

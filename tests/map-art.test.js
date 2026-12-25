@@ -30,6 +30,8 @@ test('the same seed always draws the same map', () => {
 test('every known place has a town picture, with its name until the picture exists', () => {
   const g = onMap();
   const known = Object.keys(g.S.known);
+  known.forEach(id => { delete g.w.IMAGES['place_' + id]; });   // as if none has been made yet, however many there are by now
+  g.q('[data-nav=story]').click(); g.q('[data-nav=map]').click();
   known.forEach(id => {
     const vig = g.q(`[data-sel="place:${id}"] .mvig`);
     assert.ok(vig, 'picture for ' + id);

@@ -25,11 +25,11 @@ Tot een plaatje er is, toont de game de naam van de plaats in het rondje.
 ## Nieuwe tabelrijen
 
 ```text
-| 204 | P4 | `place_ysmund.png` | Kaartplaatje | 1:1 | Te maken | 01, 02 |
-| 205 | P4 | `place_camp.png` | Kaartplaatje | 1:1 | Te maken | 38 |
-| 206 | P4 | `place_greyhold.png` | Kaartplaatje | 1:1 | Te maken | 61 |
-| 207 | P4 | `place_saltmere.png` | Kaartplaatje | 1:1 | Te maken | 63 |
-| 208 | P4 | `place_ruin.png` | Kaartplaatje | 1:1 | Te maken | 65 |
+| 204 | P4 | `place_ysmund.png` | Kaartplaatje | 1:1 | In de game | 01, 02 |
+| 205 | P4 | `place_camp.png` | Kaartplaatje | 1:1 | In de game | 38 |
+| 206 | P4 | `place_greyhold.png` | Kaartplaatje | 1:1 | In de game | 61 |
+| 207 | P4 | `place_saltmere.png` | Kaartplaatje | 1:1 | In de game | 63 |
+| 208 | P4 | `place_ruin.png` | Kaartplaatje | 1:1 | In de game | 65 |
 ```
 
 ## Nieuwe opdrachten

@@ -166,6 +166,12 @@ function fixup(s) {
 const slotKey = i => 'ysmund_slot_' + i;
 function save() { if (!S) return; if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; } try { localStorage.setItem(slotKey(S.slot), JSON.stringify(S)); } catch (e) {} }
 function load(i) { try { const t = localStorage.getItem(slotKey(i)); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+// Heroes whose story has ended stay on the home screen (S.passed: how, why, title, chapter). They move out of your three
+// journals to a place of their own, so a new hero always has room.
+const PASSED_FROM = 100, PASSED_MAX = 12;
+function freePassed() { for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) if (!load(i)) return i; return -1; }
+function layToRest(s) { if (s.slot >= PASSED_FROM) return s.slot; const i = freePassed(); if (i < 0) return s.slot; const old = s.slot; s.slot = i;
+  try { localStorage.setItem(slotKey(i), JSON.stringify(s)); wipe(old); } catch (e) { s.slot = old; } return s.slot; }
 function wipe(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} }
 
 // ---------- derived stats ----------
@@ -407,6 +413,7 @@ function visibleChoices(sc) {
   S.mem = S.mem || {};
   const id = S.scene, out = [], back = {};
   (sc.choices || []).forEach((c, i) => {
+    if (S.passed && c.badge === '@chapter') return;   // the main story is over for this hero
     if (c.show && !c.show(S)) return;
     if (c.crew && !(window.CARAVAN && crewWith(S, c.crew))) return;
     if (c.once && S.flags[c.once]) return;
@@ -1367,12 +1374,13 @@ function renderEnd(sc) {
   // still being written: back to the Rimewild with your hero), or nowhere (a new tale).
   const nx = val(sc.next, S);
   SCREEN = 'end:' + S.scene;
+  if (!nx && !S.passed) S.passed = Object.assign({ title: String(sc.title).replace(/^Ending: /, ''), chapter: sc.chapterNo || S.chapter, day: S.world ? S.time.day : (S.day || 1) }, sc.passed);
   const st = S.stats || {}; const out = S.flags.outcome || sc.title;
   const stars = { 'The True Light': 4, 'Light Without Answers': 3, 'A Bitter Flame': 2, 'The Frost Lord': 2, 'The Pale Silence': 1 }[out] || 2;
   const echoes = (chapter().echoes || []).filter(e => e.when(S)).slice(0, 4);
   const gained = S.gold - (st.goldStart != null ? st.goldStart : S.gold);
   const done = Object.keys(S.quests || {}).filter(k => S.quests[k] === 'done').length;
-  snapChapter(sc.chapterNo || S.chapter, sc.chapterTitle || CH.title || sc.title, out, stars); save();
+  snapChapter(sc.chapterNo || S.chapter, sc.chapterTitle || CH.title || sc.title, out, stars); save(); if (S.passed) layToRest(S);
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(sc.chapterNo || S.chapter) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(sc.chapterTitle || CH.title || sc.title)}</h1>${divider(170, '#C99A4A')}</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(out.replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(out)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(i => ico('star', 18, i <= stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
@@ -1381,8 +1389,8 @@ function renderEnd(sc) {
       <span class="lab" style="color:#8A5A1A">${ui('rewards')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chip(ui('levelN', { n: S.level }), 'reward', 'star')}${chip(ui('tasksDone', { n: done }), 'reward', 'scroll')}${S.flags.rurik_friend ? chip(L().items.brass_compass[0], 'reward', 'compass') : ''}${S.items.watch_badge ? chip(iname('watch_badge'), 'reward', 'shield') : ''}</div>
       <span class="lab" style="color:#8A5A1A">${ui('reputation')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${metFactions().map(f => chip(`${L().ui.factions[f]}: ${repLabel(S.rep[f])}`, S.rep[f] < 0 ? 'bad' : S.rep[f] >= 2 ? 'good' : 'reward')).join('')}</div>`, 'padding:14px 16px')}
     <div class="prose dark">${val(sc.text, S)}</div>
-    ${nx ? '' : `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('endingsHint')}</p>`}${nx && nx !== 'world' ? `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('notWrittenYet')}</p>` : ''}<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${nx === 'world' ? goldBtn(ui('intoWorld'), 'toworld', 'map') : nx ? goldBtn(ui('backToWild'), 'endback', 'map') : goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
-  const rs = $('#restart'); if (rs) rs.onclick = () => { wipe(S.slot); S = null; title(); };
+    ${nx ? '' : `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('endingsHint')} ${ui('staysWithYou', { n: esc(S.name) })}</p>`}${nx && nx !== 'world' ? `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('notWrittenYet')}</p>` : ''}<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${nx === 'world' ? goldBtn(ui('toGreyhold'), 'toworld', 'map') : nx ? goldBtn(ui('backToWild'), 'endback', 'map') : goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
+  const rs = $('#restart'); if (rs) rs.onclick = title;   // your hero stays on the home screen, in grey
   const tw = $('#toworld'); if (tw) tw.onclick = enterWorld;
   const eb = $('#endback'); if (eb) eb.onclick = () => go(nx);
   bindChrome();
@@ -1753,6 +1761,7 @@ function renderRecap(i) {
 // The main quest card: the stage of the story you are in (chapter files add mainStages), or none while the
 // chapter's own main quest is running (that card shows instead).
 function mainCard(C) {
+  if (S.passed) return '';
   const st = (C.mainStages || []).find(x => x.when(S));
   const q = st ? val(st.quest, S) : C.main;
   return q ? questCard('main', q) : '';
@@ -1901,13 +1910,17 @@ function bindTree(sel) {
 
 // ---------- the open world: map and travel ----------
 // Between chapters you travel the Rimewild. Places and roads live in data/world.js.
+// Chapter 1 ends with "Set out for Greyhold", so that is where you arrive, two days later (WORLD.start). A hero whose
+// story has ended (S.passed) starts in Ysmund, where it happened.
 function enterWorld() {
-  S.world = true; S.act = 4; S.time = { day: 1, phase: 0 }; S.place = 'ysmund';
+  const start = S.passed ? { place: 'ysmund', day: 1 } : window.WORLD.start;
+  S.world = true; S.act = 4; S.time = { day: start.day, phase: 0 }; S.place = start.place;
   S.known = Object.assign({}, window.WORLD.startKnown);
   window.CHAPTERS.world.init(S);
   ensureTrade(S); ensureCraft(S);
+  if (start.text) S.arrival = `<p>${start.text}</p>`;
   RESUME = null; VIEW = 'story'; save();
-  go(window.WORLD.places.ysmund.hub);
+  go(window.WORLD.places[S.place].hub);
 }
 const W = () => window.WORLD;
 function knownRoutes() { return W().routes.concat(S.extraRoutes || []).filter(r => S.known[r.a] && S.known[r.b]); }
@@ -2975,21 +2988,53 @@ function title() {
   const news = unseenNews(slots.some(Boolean));
   if (news.length) return renderNews(news);
   markNewsSeen();
+  slots.forEach((s, i) => { if (!s) return; s.slot = i;
+    // Saves from before heroes were kept: their last scene is an ending without a next chapter.
+    const c = !s.passed && window.CHAPTERS[s.world ? 'world' : s.chapter], sc = c && c.scenes[s.scene];
+    if (sc && sc.end && !val(sc.next, s)) s.passed = Object.assign({ title: String(sc.title).replace(/^Ending: /, ''), chapter: sc.chapterNo || s.chapter, day: s.world ? s.time.day : (s.day || 1) }, sc.passed);
+    if (s.passed && layToRest(s) !== i) slots[i] = null; });
+  const gone = []; for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) { const s = load(i); if (s && s.v === 3) gone.push(s); }
+  slots.forEach((s, i) => { if (s && s.passed) { gone.push(s); } });
   const free = slots.findIndex(s => !s); const nFree = slots.filter(s => !s).length;
   const ph = n => faceSlot(n.race, 52, 9, n.name.split(' ')[0], true);
   const hours = s => { const m = Math.round((s.played || 0) / 60000); return m < 60 ? ui('minPlayed', { n: m }) : ui('hPlayed', { n: Math.round(m / 60) }); };
-  const list = slots.map((s, i) => s ? `<div style="position:relative"><button class="jslot ${i === slots.findIndex(x => x) ? 'first' : ''}" data-load="${i}">${ph(s)}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#F3EBDA">${esc(s.name)}</span><span class="lab" style="font-size:10px;color:#C9A56A">${ui('lv')} ${s.level} · ${esc(L().classes[s.cls].name)} · ${esc(L().races[s.race].name.replace(' (Northfolk)', ''))}</span><span style="font-size:13.5px;color:#9FB0BC">${ui('chapterShort', { n: roman(s.chapter) })} · ${esc(window.CHAPTERS[s.chapter].place)}</span></span><span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="lab" style="font-size:10px;color:#7D8C97">${hours(s)}</span>${ico('chev', 18, i === slots.findIndex(x => x) ? '#C99A4A' : '#5B6E7C')}</span></button><button class="jdel" data-del="${i}" aria-label="${ui('delete')} ${esc(s.name)}">✕</button></div>` : '').join('');
+  const list = slots.map((s, i) => s && !s.passed ? `<div style="position:relative"><button class="jslot ${i === slots.findIndex(x => x) ? 'first' : ''}" data-load="${i}">${ph(s)}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#F3EBDA">${esc(s.name)}</span><span class="lab" style="font-size:10px;color:#C9A56A">${ui('lv')} ${s.level} · ${esc(L().classes[s.cls].name)} · ${esc(L().races[s.race].name.replace(' (Northfolk)', ''))}</span><span style="font-size:13.5px;color:#9FB0BC">${ui('chapterShort', { n: roman(s.chapter) })} · ${esc(window.CHAPTERS[s.chapter].place)}</span></span><span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="lab" style="font-size:10px;color:#7D8C97">${hours(s)}</span>${ico('chev', 18, i === slots.findIndex(x => x) ? '#C99A4A' : '#5B6E7C')}</span></button><button class="jdel" data-del="${i}" aria-label="${ui('delete')} ${esc(s.name)}">✕</button></div>` : '').join('');
+  const goneList = gone.map(s => `<div style="position:relative"><button class="jslot gone" data-gone="${s.slot}"><span class="greyface">${ph(s)}</span><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:18px;line-height:1.1;color:#AEB8BF">${esc(s.name)}</span><span class="lab" style="font-size:10px;color:#8C98A1">${esc(s.passed.how || ui('passedAway'))} · ${esc(s.passed.title)}</span><span style="font-size:13px;color:#8C98A1">${ui('lv')} ${s.level} · ${esc(L().classes[s.cls].name)}${s.world ? ' · ' + ui('roaming') : ''}</span></span>${ico('chev', 18, '#5B6E7C')}</button><button class="jdel" data-del="${s.slot}" aria-label="${ui('delete')} ${esc(s.name)}">✕</button></div>`).join('');
   $('#app').innerHTML = `<div class="screen" style="background:#0E131A">${slot('title', 'position:absolute;inset:0;background:#1B2530;align-items:flex-start;padding-top:380px')}
     <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 22%,rgba(224,160,64,0.16) 0%,rgba(20,26,34,0) 45%),linear-gradient(180deg,rgba(14,19,26,0.2) 0%,rgba(14,19,26,0.1) 40%,rgba(14,19,26,0.92) 70%);pointer-events:none"></div>
     <div style="position:absolute;left:0;right:0;top:150px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center"><span class="lab" style="color:#FFE2A6;text-shadow:0 1px 6px rgba(0,0,0,0.9)">${ui('taleOf')}</span><h1 class="h1" style="font-size:76px;line-height:0.9;color:#F3EBDA;text-shadow:0 4px 24px rgba(0,0,0,0.6),0 0 40px rgba(224,160,64,0.25)">${ui('title')}</h1>${divider(200, '#C99A4A')}<div style="font-family:var(--fell);font-style:italic;font-size:24px;color:#E9D9B6">${ui('subtitle')}</div></div>
-    <div style="position:absolute;left:16px;right:16px;bottom:34px;display:flex;flex-direction:column;gap:10px">${list ? `<span class="lab" style="color:#C9A56A;text-align:center">${ui('chooseJournal')}</span>${list}` : ''}
+    <div class="journals">${list ? `<span class="lab" style="color:#C9A56A;text-align:center">${ui('chooseJournal')}</span>${list}` : ''}
       ${free > -1 ? `<button class="newj" data-new="${free}">${ico('plus', 20, '#F2C46E')}${ui('beginNew')}</button>` : ''}
+      ${goneList ? `<span class="lab" style="color:#8C98A1;text-align:center;margin-top:4px">${ui('talesEnded')}</span>${goneList}` : ''}
       <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { n: nFree })}</div></div></div>`;
-  document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { S = fixup(load(+b.dataset.load)); S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); });
+  document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => openJournal(+b.dataset.load));
+  document.querySelectorAll('[data-gone]').forEach(b => b.onclick = () => passedView(+b.dataset.gone));
   document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => intro(+b.dataset.new, 0));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; const ov = $('#overlay');
-    ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span><div style="display:flex;gap:8px;margin-top:6px"><button class="btn-line" id="dn">${ui('no')}</button><button class="btn-dark" id="dy" style="flex:1">${ui('yes')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
+    ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span><div style="display:flex;gap:8px;margin-top:6px"><button class="btn-paper" id="dn">${ui('no')}</button><button class="btn-dark" id="dy" style="flex:1">${ui('yes')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
     $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { wipe(i); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
+}
+
+function openJournal(i) { S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); }
+// A hero whose story has ended: who they were, how it ended, and the open world to walk through, without the main story.
+function passedView(i) {
+  SCREEN = 'passed:' + i; const s = load(i); if (!s) return title(); const p = s.passed;
+  const row = (l, v) => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.5"><span style="color:#6A5A44">${l}</span><span style="text-align:right">${esc(v)}</span></div>`;
+  $('#app').innerHTML = `<div class="screen" style="background:#0E131A"><main class="main" style="padding:calc(var(--top) + 18px) 22px 18px;gap:16px;overflow-y:auto">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><span class="greyface">${faceSlot(s.race, 96, 12, s.name.split(' ')[0], true)}</span><span class="lab" style="color:#8C98A1">${esc(p.how || ui('passedAway'))}</span><h1 class="h1" style="font-size:32px;color:#D5DADD">${esc(s.name)}</h1>${divider(160, '#5B6E7C')}</div>
+    ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('howItEnded')}</span><span style="font-family:var(--fell);font-size:21px;line-height:1.1">${esc(p.title)}</span><p style="margin:0;font-size:15.5px;line-height:1.5">${esc(p.why || '')}</p>
+      ${row(ui('heroW'), `${L().races[s.race].name.replace(' (Northfolk)', '')} · ${L().classes[s.cls].name} · ${ui('lv')} ${s.level}`)}${row(ui('storyW'), `${ui('chapterShort', { n: roman(p.chapter) })} · ${ui('dayN', { n: p.day })}`)}`, 'padding:14px 16px')}
+    <p style="margin:0;text-align:center;font-size:14px;line-height:1.5;color:#9FB0BC;font-style:italic">${ui('roamHint')}</p>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${goldBtn(ui('roamW'), 'roam', 'map')}<button class="btn-line" id="pback">${ui('back')}</button></div></main></div>`;
+  $('#pback').onclick = title; $('#roam').onclick = () => roam(i);
+}
+function roam(i) {
+  if (load(i).world && load(i).roams) return openJournal(i);
+  S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); S.fight = null; S.inter = null; S.notes = []; S.roams = true; reshuffle(S);
+  if (S.flags.outcome1) S.flags.outcome = S.flags.outcome1;   // the towns remember chapter 1 as it was
+  H.rest(S); const note = `<p>${ui('roamStart', { n: esc(S.name) })}</p>`;
+  if (!S.world) { S.arrival = note; return enterWorld(); }
+  S.arrival = note; RESUME = null; VIEW = 'story'; save(); go(window.WORLD.places[S.place].hub);
 }
 
 // ---------- story intro ----------

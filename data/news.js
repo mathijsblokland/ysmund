@@ -1,6 +1,49 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'small-stories-2', date: '2026-12-25', title: 'Five more small stories',
+    items: [
+      'The Second Shadow: the landlady of the Striped Sail wants you to pay for two geese you never ate.',
+      'The Stranger\'s Verdict: in Hvitmark, somebody is sawing a pot in two, and you have to be the judge.',
+      'The Quietest Night: the loudest town on the coast must not make a sound until dawn.',
+      'The Wrong Coffin: bring a gentleman from Saltmere to his funeral in Ysmund. Keep him flat.',
+      'Salt and Snow: two families, one wedding, and nobody agrees when it counts.'
+    ] },
+  { v: 'skills-checked', date: '2026-12-25', title: 'Skills that keep their word',
+    items: [
+      'Every skill was checked against its text. Backstab now really is deadly, and Volley and Heartseeker count the damage of your bow.',
+      'Haggler also works in the shops, and a Blessing counts as a ×2 for skills that wait for one.',
+      'Adaptable gave back only what it cost. It now gives two points for one, and humans who already had it get the missing point.',
+      'Frogfolk hold their own in a fight: with Long Leap you leap clear of the first blow, and Bog Remedy makes draughts and salves heal 2 more.',
+      'A town has two events for you at most while you stay there, so you see them less quickly.',
+      'Sea Legs, Common Tongue, Iceglass Eyes, Bog Remedy, Clan Oath, Ledger Mind, Tracker, Assay and Sparkrune now do what they say. You need not choose again.'
+    ] },
+  { v: 'last-night', date: '2026-12-25', title: 'A second chance at the Beacon',
+    items: [
+      'If you lose the last fight of Chapter 1, you can stand up once more, at full health. It costs you a Brush with Death afterwards. Lose again and your story ends.',
+      'New Rogues start with a Healing Draught, like every other class.',
+      'The Ranger\'s Aimed Shot now counts the damage of your bow.'
+    ] },
+  { v: 'passed-heroes', date: '2026-12-25', title: 'Heroes are not forgotten',
+    items: [
+      'When a hero\'s story ends for good, they stay on your home screen, in grey. Tap them to see how it ended.',
+      'They can still roam the Rimewild, without the main story. They no longer take up one of your three journals.',
+      'After Chapter 1 you now really arrive in Greyhold, two days later, where Chapter 2 begins.'
+    ] },
+  { v: 'small-stories', date: '2026-12-24', title: 'Four small stories',
+    items: [
+      'The Empty Chair: sit down in the wrong chair in the Frozen Kettle, and find out why Greta keeps it free.',
+      'Honest Smugglers: go to the harbour in Ysmund at night. Somebody is talking to the Watch, and Mira wants to know who.',
+      'Supper\'s Cold: after Chapter 2, somebody in the Lamp and Pick wants to talk to you about Pell. The story depends on what you did in the Hollow.',
+      'A Matter of Business: after Chapter 3, Lady Ismay Corvane has a job for you in Saltmere. She remembers what you said to her.'
+    ] },
+  { v: 'class-crafts', date: '2026-12-24', title: 'A craft for every class',
+    items: [
+      'Your class has its own craft, tested with your own ability: Smithing with Arms for the Fighter, Runecraft with Arcana for the Mage, Leatherwork with Survival for the Ranger, Alchemy with Craft for the Alchemist. The Rogue makes lockpicks, smokebombs and knives with Stealth.',
+      'Every class can make two pieces of gear that nobody else can. Anyone can wear them.',
+      'New in the shops: a Pestle Mace and Brass Goggles in Greyhold, an Ash Wand and a Rune Band in Saltmere.',
+      'The Longbow gives +1 Arms. Enemies only grow with gear that really helps your class. Chain and scale mail cost 1 Arcana.'
+    ] },
   { v: 'gather-places', date: '2026-12-24', title: 'Gathering has its own places',
     items: [
       'You gather at the harbour in Ysmund, the hunters\' fire at Hvitmark, the mine in Greyhold, and the new Salt Flats at Saltmere. Three tries a week at each place.',

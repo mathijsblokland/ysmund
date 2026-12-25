@@ -9,6 +9,7 @@ window.RULES = {
   tiers: { 1: { level: 1, cost: 1 }, 2: { level: 4, cost: 1 }, 3: { level: 8, cost: 2 }, 4: { level: 15, cost: 3 } },
   respecPrice: 5,                     // crowns per level, to choose your class skills again (the pool under Saltmere Abbey)
   saveSlots: 3,
+  cityEventsPerStay: 2,               // no more city events than this while you stay in one town
 
   deck: ['0', '0', '0', '0', '0', '0', '+1', '+1', '+1', '+1', '+1', '-1', '-1', '-1', '-1', '-1', '-2', '+2', 'miss', 'x2'],
 
@@ -37,7 +38,7 @@ window.RULES = {
   classes: {
     fighter:   { skills: { arms: 3, intimidation: 1 }, hp: 14, gear: { main: 'sword', body: 'chain_mail' }, items: { healing_draught: 1 }, branches: ['blade', 'shield', 'warlord'], colour: '#8a3b34' },
     mage:      { strike: 'arcana', skills: { arcana: 3, lore: 1 }, hp: 13, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
-    rogue:     { strike: 'stealth', skills: { deceit: 2, persuasion: 1, stealth: 2 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
+    rogue:     { strike: 'stealth', skills: { deceit: 2, persuasion: 1, stealth: 2 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 1, smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
     ranger:    { skills: { survival: 3, arms: 1, stealth: 1 }, hp: 13, gear: { main: 'bow', body: 'leather_armour' }, items: { healing_draught: 1 }, branches: ['archery', 'beastbond', 'wayfinding'], colour: '#4f6b3a' },
     alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 13, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
   },
@@ -69,7 +70,7 @@ window.RULES = {
   perks: {
     // Fighter
     keen_edge: { type: 'action', fx: { passive: { weaponDmg: 1 } } },
-    steady_hand: { type: 'card', fx: { deck: { remove: ['-1', '-1'] } } },
+    steady_hand: { type: 'card', fx: { deck: { remove: ['-1', '-1'] }, passive: { homeCraft: 1 } } },
     cleave: { type: 'card', fx: { deck: { swap: ['0', 'c_cleave', 2] } } },
     riposte: { type: 'action', fx: { passive: { riposte: 2 } } },
     whirlwind: { type: 'action', fx: { action: 'whirlwind' } },
@@ -109,7 +110,7 @@ window.RULES = {
     deep_cold: { type: 'action', fx: { passive: { deepCold: 2 } } },
     winters_grasp: { type: 'action', fx: { action: 'winters_grasp' } },
     heart_of_ice: { type: 'passive', fx: { passive: { silenceReduce: 2 } } },
-    rune_sight: { type: 'key', fx: { skill: { lore: 1 }, key: 'rune_sight' } },
+    rune_sight: { type: 'key', fx: { skill: { lore: 1 }, key: 'rune_sight', passive: { homeCraft: 1 } } },
     ward_rune: { type: 'passive', fx: { passive: { ward: true } } },
     warding_glyph: { type: 'key', fx: { passive: { roadSafe: 0.2 } } },
     rune_of_luck: { type: 'card', fx: { deck: { swap: ['-1', '0', 2] } } },
@@ -137,7 +138,7 @@ window.RULES = {
     smoke_and_mirrors: { type: 'action', fx: { action: 'smoke_and_mirrors' } },
     lucky_coin: { type: 'card', fx: { passive: { chapterBless: true } } },
     marked_cards: { type: 'card', fx: { passive: { markedCards: 2 } } },
-    fence: { type: 'key', fx: { passive: { fence: 0.1 } } },
+    fence: { type: 'key', fx: { passive: { fence: 0.1, homeCraft: 1 } } },
     loaded_dice: { type: 'card', fx: { deck: { swap: ['miss', '0', 1] } } },
     sleight_of_hand: { type: 'card', fx: { passive: { swapCard: true } } },
     trade_empire: { type: 'key', fx: { passive: { tradeSell: 0.1, cartRoom: 1 } } },
@@ -160,7 +161,7 @@ window.RULES = {
     spirit_of_the_wild: { type: 'key', fx: { key: 'spirit_of_the_wild', out: { survival: 2 } } },
     alpha: { type: 'action', fx: { passive: { alpha: 3 } } },
     pathfinder: { type: 'key', fx: { passive: { fastRoad: 1 } } },
-    forager: { type: 'key', fx: { passive: { forage: 1 } } },
+    forager: { type: 'key', fx: { passive: { forage: 1, homeCraft: 1 } } },
     weatherwise: { type: 'key', fx: { passive: { nightRoad: true } } },
     ambush: { type: 'action', fx: { passive: { firstRoundDmg: 2 } } },
     secret_roads: { type: 'key', fx: { passive: { safeRoad: 1 } } },
@@ -193,25 +194,25 @@ window.RULES = {
     philosophers_spark: { type: 'key', fx: { passive: { vialSilence: 3 } } },
     spark_core: { type: 'card', fx: { passive: { sparkCore: true } } },
     // Racial
-    adaptable: { type: 'stat', fx: { tree: 1 } },
+    adaptable: { type: 'stat', fx: { tree: 2 } },      // it costs a point itself, so one more than any other folk
     stubborn: { type: 'passive', fx: { passive: { stubborn: true } } },
-    common_tongue: { type: 'key', fx: { key: 'common_tongue' } },
+    common_tongue: { type: 'key', fx: { key: 'common_tongue', out: { persuasion: 1 } } },
     frostblood: { type: 'passive', fx: { immune: ['frostbitten'] } },
-    iceglass_eyes: { type: 'key', fx: { key: 'iceglass_eyes' } },
+    iceglass_eyes: { type: 'key', fx: { key: 'iceglass_eyes', passive: { silenceReduce: 1 } } },
     song_of_clans: { type: 'key', fx: { key: 'song_of_clans', rep: { rimeborn: 2 } } },
-    long_leap: { type: 'passive', fx: { passive: { fleeAuto: true } } },
-    bog_remedy: { type: 'key', fx: { key: 'bog_remedy' } },
+    long_leap: { type: 'passive', fx: { passive: { fleeAuto: true, leapClear: true } } },
+    bog_remedy: { type: 'key', fx: { key: 'bog_remedy', passive: { cheapDrinks: 0.25, drinkMore: 2 } } },
     deep_croak: { type: 'stat', fx: { skill: { intimidation: 1 } } },
     nine_lives: { type: 'passive', fx: { passive: { lastStand: true } } },
     cats_grace: { type: 'card', fx: { deck: { add: ['+1'] } } },
-    velvet_purse: { type: 'key', fx: { key: 'velvet_purse' } },
+    velvet_purse: { type: 'key', fx: { key: 'velvet_purse', passive: { houseHaggle: 0.1 } } },
     ember_breath: { type: 'action', fx: { action: 'ember_breath', cures: ['frostbitten'] } },
     scaled_hide: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
     clan_oath: { type: 'key', fx: { key: 'clan_oath' } },
     // Background (free)
-    sea_legs: { type: 'key', fx: { key: 'sea_legs' } },
-    ledger_mind: { type: 'key', fx: { key: 'ledger_mind' } },
-    tracker: { type: 'key', fx: { key: 'tracker' } },
+    sea_legs: { type: 'key', fx: { key: 'sea_legs', passive: { coastRoad: 1 } } },
+    ledger_mind: { type: 'key', fx: { key: 'ledger_mind', passive: { tradeSell: 0.05 } } },
+    tracker: { type: 'key', fx: { key: 'tracker', passive: { forage: 1 } } },
     minor_mending: { type: 'action', fx: { action: 'minor_mending' } },
     light_fingers: { type: 'key', fx: { key: 'light_fingers' } },
     old_blood: { type: 'key', fx: { key: 'old_blood' } }
@@ -233,12 +234,12 @@ window.RULES = {
     frostbind: { skill: 'arcana', dmg: 1, stun: true },
     shatter: { skill: 'arcana', dmg: 6, hpCost: 2 },
     winters_grasp: { skill: 'arcana', dmg: 1, stun: true, aoe: true, hpCost: 2 },
-    backstab: { skill: 'stealth', dmg: 6, firstRound: true },
+    backstab: { skill: 'stealth', dmg: 9, weapon: true, safe: true, firstRound: true },   // about twice a plain cut, whatever your knife
     assassins_mark: { skill: 'stealth', execute: 5 },
     smoke_and_mirrors: { auto: true, escape: true, uses: 1 },
-    aimed_shot: { skill: 'arms', dmg: 4, safe: true, needs: 'bow' },
-    volley: { skill: 'arms', dmg: 2, aoe: true, safe: true, needs: 'bow' },
-    heartseeker: { auto: true, dmg: 7, uses: 1 },
+    aimed_shot: { skill: 'arms', dmg: 4, weapon: true, safe: true, needs: 'bow' },   // the damage of your bow counts, as it does for a plain shot
+    volley: { skill: 'arms', dmg: 1, weapon: true, aoe: true, safe: true, needs: 'bow' },   // 2 with the bow you start with
+    heartseeker: { auto: true, skill: 'arms', dmg: 6, weapon: true, uses: 1, needs: 'bow' },   // 7 with the bow you start with
     firepot_toss: { skill: 'craft', dmg: 3, aoe: true, fire: true, uses: 1 },
     frost_flask: { skill: 'craft', dmg: 1, stun: true, aoe: true, uses: 1 },
     grand_detonation: { skill: 'craft', dmg: 6, aoe: true, fire: true, uses: 1 },
@@ -291,10 +292,10 @@ window.RULES = {
     steel_sword: { kind: 'gear', slot: 'main', weaponDmg: 2 },
     war_axe: { kind: 'gear', slot: 'main', weaponDmg: 3, twoHanded: true, stealth: -1 },
     stiletto: { kind: 'gear', slot: 'main', weaponDmg: 1, skills: { stealth: 1 } },
-    longbow: { kind: 'gear', slot: 'main', weaponDmg: 2, bow: true, twoHanded: true },
+    longbow: { kind: 'gear', slot: 'main', weaponDmg: 2, bow: true, twoHanded: true, skills: { arms: 1 } },
     runed_staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1, skillDmg: { arcana: 1 }, twoHanded: true },
     studded_leather: { kind: 'gear', slot: 'body', armour: 1 },
-    scale_mail: { kind: 'gear', slot: 'body', armour: 2, stealth: -1 },
+    scale_mail: { kind: 'gear', slot: 'body', armour: 2, stealth: -1, skills: { arcana: -1 } },
     warded_robes: { kind: 'gear', slot: 'body', armour: 1, skills: { arcana: 1 } },
     round_shield: { kind: 'gear', slot: 'off', armour: 1 },
     iron_helm: { kind: 'gear', slot: 'head', armour: 1, stealth: -1 },
@@ -308,7 +309,23 @@ window.RULES = {
     lucky_charm: { kind: 'gear', slot: 'trinket', skills: { persuasion: 1 } },
     wool_robes: { kind: 'gear', slot: 'body', armour: 0 },
     leather_armour: { kind: 'gear', slot: 'body', armour: 0 },
-    chain_mail: { kind: 'gear', slot: 'body', armour: 1, stealth: -1 },
+    chain_mail: { kind: 'gear', slot: 'body', armour: 1, stealth: -1, skills: { arcana: -1 } },
+    // Anyone can wear anything; heavy metal costs a little Stealth and Arcana.
+    ash_wand: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1 },                     // one hand free for a shield
+    rune_band: { kind: 'gear', slot: 'hands', skillDmg: { arcana: 1 } },
+    brass_goggles: { kind: 'gear', slot: 'head', skills: { craft: 1 } },
+    pestle_mace: { kind: 'gear', slot: 'main', weaponDmg: 1, skillDmg: { craft: 1 } },
+    // Class work: two pieces a class, made by that class only (data/crafting.js: recipes with cls). Anyone can wear them.
+    spiked_shield: { kind: 'gear', slot: 'off', armour: 1, skillDmg: { arms: 1 } },
+    oathblade: { kind: 'gear', slot: 'main', weaponDmg: 3, skills: { intimidation: 1 } },
+    ember_rune: { kind: 'gear', slot: 'trinket', skillDmg: { arcana: 1 } },
+    frostglass_staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 2, skillDmg: { arcana: 1 }, twoHanded: true },
+    knife_harness: { kind: 'gear', slot: 'trinket', skillDmg: { stealth: 1 } },
+    night_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { stealth: 1, deceit: 1 } },
+    fletched_quiver: { kind: 'gear', slot: 'trinket', skills: { arms: 1 } },
+    storm_bow: { kind: 'gear', slot: 'main', weaponDmg: 3, bow: true, twoHanded: true, skills: { arms: 1 } },
+    vial_launcher: { kind: 'gear', slot: 'main', weaponDmg: 0, skillDmg: { craft: 1 }, skills: { craft: 1 } },
+    quicksilver_coat: { kind: 'gear', slot: 'body', armour: 1, skills: { craft: 1, lore: 1 } },
     signet_ring: { kind: 'key' },
     black_shell: { kind: 'key' },
     ice_feather: { kind: 'key' },
@@ -321,8 +338,8 @@ window.RULES = {
   },
 
   // How strong enemies are (see threat() in the engine). A fight's level is the place's level or your own
-  // level plus 1 for every 2 points your gear is better than your class's start (weapon damage, armour,
-  // skill damage), whichever is higher; and every point of that gear gives enemies 6% more health (gearHp).
+  // level plus 1 for every 2 points your gear is better than your class's start (armour, and the weapon and
+  // skill damage your class really fights with), whichever is higher; and every point of that gear gives enemies 6% more health (gearHp).
   // Per level above 1: +hp%, and +1 damage / difficulty every few levels.
   // threatEdge: dens and camps on the map (data/threats.js) fight this many levels above the place, and a pack
   // there is not weakened as a crowd (combat.crowd).

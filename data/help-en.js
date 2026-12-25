@@ -37,7 +37,8 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
     { id: 'falling', icon: 'heart', title: 'Falling, and how you feel',
       body: `<p>If your health drops to 0, you <b>fall</b>. Someone carries you to the inn of the place where you fell. You are patched up to full health, and wounds, poison, frost and exhaustion are gone.</p>
 <ul><li>It costs no money, but the people who carried you think less of you: <b>−2 reputation</b> with the faction of that place.</li>
-<li>For 3 days you have a <b>Brush with Death</b>: −4 maximum health and −1 on every test. Nothing cures it but time.</li></ul>
+<li>For 3 days you have a <b>Brush with Death</b>: −4 maximum health and −1 on every test. Nothing cures it but time.</li>
+<li>In the <b>last fight of Chapter 1</b> nobody carries you home. You can stand up once, at full health, and have a Brush with Death afterwards. If you fall again, that hero's story ends.</li></ul>
 <p><b>Conditions</b> such as Wounded, Frostbitten, Poisoned or Exhausted show at the top of the screen. Rest at an inn, eat something warm, or use a remedy: tap a condition on the Gear page to see what helps.</p>` },
     { id: 'gear', icon: 'armour', title: 'Gear and the Gear page',
       body: `<p>Under <b>Hero → Gear</b> you see what you wear, your combat numbers and your attacks. Tap any of them to see where it comes from.</p>
@@ -79,6 +80,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>Each craft needs a workplace: the campfire is everywhere; forges, workbenches, the alchemy table and the rune stones are in certain towns.</li>
 <li>Making something is a test with that craft's ability. A very good card (×2, or 3 above the difficulty) makes one extra. If it fails, your next try gets +1.</li>
 <li>The more you make, the better you get: each craft has its own level, and some recipes need a higher one.</li>
+<li><b>Your class's own craft</b> is tested with your class's ability: Fighter, Smithing with Arms; Mage, Runecraft with Arcana; Ranger, Leatherwork with Survival; Alchemist, Alchemy with Craft; Rogue, a few recipes with Stealth. Everyone can do every craft, but each class also makes <b>two pieces of gear</b> that no other class can. The Recipe Book shows them.</li>
 <li>Materials come from gathering, the road, the Supplies tab and search parties. You gather at the harbour in Ysmund, the hunters' fire at Hvitmark, the mine in Greyhold and the salt flats at Saltmere: half a day, three tries a week at each place, and a failed try finds nothing.</li></ul>` },
     { id: 'search', icon: 'compass', title: 'Search parties',
       body: `<p>From some towns you can send crew to search a ruin, a wreck or a deep mine. They are gone for a few days.</p>

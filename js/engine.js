@@ -158,6 +158,7 @@ function fixup(s) {
 // New events also reach a world that is already being played: once, on top of the decks it has.
   if (s.world && s.decks && s.evV !== 1) { s.evV = 1; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_strongbox'], ['city_greyhold', 'wv_ct_strongbox'], ['city_saltmere', 'wv_ct_strongbox'], ['road', 'wv_rd_sledge']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
   if (s.treeV !== 2) { if (s.perks.some(id => classTalents(s.cls).includes(id))) { forgetTalents(s); s.treeNews = true; } s.treeV = 2; }
+  if (s.perks.includes('adaptable') && s.adapted !== 2) { s.talentPts = (s.talentPts || 0) + 1; s.adapted = 2; }   // it used to give back only what it cost
   s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
   return reconcile(s);
 }
@@ -166,6 +167,12 @@ function fixup(s) {
 const slotKey = i => 'ysmund_slot_' + i;
 function save() { if (!S) return; if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; } try { localStorage.setItem(slotKey(S.slot), JSON.stringify(S)); } catch (e) {} }
 function load(i) { try { const t = localStorage.getItem(slotKey(i)); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+// Heroes whose story has ended stay on the home screen (S.passed: how, why, title, chapter). They move out of your three
+// journals to a place of their own, so a new hero always has room.
+const PASSED_FROM = 100, PASSED_MAX = 12;
+function freePassed() { for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) if (!load(i)) return i; return -1; }
+function layToRest(s) { if (s.slot >= PASSED_FROM) return s.slot; const i = freePassed(); if (i < 0) return s.slot; const old = s.slot; s.slot = i;
+  try { localStorage.setItem(slotKey(i), JSON.stringify(s)); wipe(old); } catch (e) { s.slot = old; } return s.slot; }
 function wipe(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} }
 
 // ---------- derived stats ----------
@@ -301,13 +308,14 @@ function applyPerk(S, id) {
   const fx = (R.perks[id] || {}).fx || {};
   if (fx.skill) for (const k in fx.skill) S.skills[k] = Math.min(R.maxSkill, (S.skills[k] || 0) + fx.skill[k]);
   if (fx.maxhp) S.hp += fx.maxhp;
-  if (fx.tree) S.talentPts += fx.tree;
+  if (fx.tree) { S.talentPts += fx.tree; S.adapted = 2; }
   if (fx.rep) for (const k in fx.rep) S.rep[k] = (S.rep[k] || 0) + fx.rep[k];
   if (fx.recipe) learnRecipe(S, fx.recipe);
   S.gifts = S.gifts || {};
   if (fx.gift && !S.gifts[id]) { S.gifts[id] = 1; for (const k in fx.gift) H.give(S, k, fx.gift[k]); }   // once, also after you rethink your talents
   chapterBlessing(S);
   if (fx.deck) reshuffle(S);
+  if (id === 'sparkrune') S.flags.sparkrune_learned = true;         // the same rune the old seer teaches: it lights a Beacon
   if (fx.cures) { fx.cures.forEach(c => delete S.conditions[c]); S.cured = S.cured || []; if (!S.cured.includes(id)) S.cured.push(id); }
   reconcile(S);
 }
@@ -324,6 +332,7 @@ function forgetTalents(S) {
   S.perks = S.perks.filter(id => !mine.includes(id));
   const folk = R.races[S.race].branch.filter(id => S.perks.includes(id));
   S.talentPts = S.level + (R.races[S.race].treePoints || 0) + folk.reduce((n, id) => n + ((R.perks[id].fx || {}).tree || 0), 0) - folk.length;
+  if (folk.includes('adaptable')) S.adapted = 2;
   reshuffle(S); reconcile(S);
 }
 function learn(S, id) { const c = canLearn(S, id); if (!c.ok) return false; S.talentPts -= perkCost(perkSource(S, id)); S.perks.push(id); applyPerk(S, id); save(); return true; }
@@ -407,6 +416,7 @@ function visibleChoices(sc) {
   S.mem = S.mem || {};
   const id = S.scene, out = [], back = {};
   (sc.choices || []).forEach((c, i) => {
+    if (S.passed && c.badge === '@chapter') return;   // the main story is over for this hero
     if (c.show && !c.show(S)) return;
     if (c.crew && !(window.CARAVAN && crewWith(S, c.crew))) return;
     if (c.once && S.flags[c.once]) return;
@@ -476,7 +486,11 @@ function choose(i) {
 function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
 // An empty deck is shuffled again from the chapter's own list (chapter.decks), so the road never goes quiet.
 // The event you saw last comes back last, and a deck of one event skips a turn.
+// In a town, events are few: never more than two for as long as you stay (rules: cityEventsPerStay). A stay ends when you
+// travel on; in chapter 1, where every trip leads back to Ysmund, it lasts until the story moves on (act 1, 2, 3).
+const cityStay = () => { const k = S.world ? `${S.place}#${(S.stats || {}).journeys || 0}` : `act${S.act}`; if (!S.cityEv || S.cityEv.k !== k) S.cityEv = { k, n: 0 }; return S.cityEv; };
 function drawEvent(deck, after) {
+  const stay = /^city/.test(deck) ? cityStay() : null; if (stay && stay.n >= R.cityEventsPerStay) return null;
   S.decks = S.decks || {};
   const base = (chapter().decks || {})[deck];
   if ((!S.decks[deck] || !S.decks[deck].length) && base && base.length) {
@@ -486,10 +500,13 @@ function drawEvent(deck, after) {
   }
   const d = S.decks[deck]; if (!d || !d.length) return null;
   const sc = chapter().scenes;
+  // The last event of a stay is one that starts a quest, if the deck still has one: few events must not cost you a story.
+  if (stay && stay.n === R.cityEventsPerStay - 1) { const at = d.findIndex(id => (sc[id] || {}).starts && (!sc[id].req || sc[id].req(S))); if (at > -1) d.push(d.splice(at, 1)[0]); }
   for (let i = d.length - 1; i >= 0; i--) {
     const id = d[i], ev = sc[id];
     if (!ev || (ev.req && !ev.req(S))) continue;
     d.splice(i, 1); for (const m in S.mem || {}) if (m.startsWith(id + '#')) delete S.mem[m];   // a new meeting: every choice is open again
+    if (stay) stay.n++;
     S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
   }
   return null;
@@ -560,7 +577,13 @@ function threat(key, place) {
 }
 // How much better your gear is than what your class starts with: weapon damage, armour and skill damage added
 // up. Enemies grow with a part of it (rules: scale.gearEvery), so better gear still pays, but never makes it easy.
-function gearScore(gear) { let n = 0; for (const slot in gear || {}) { const it = R.items[gear[slot]] || {}; n += (it.weaponDmg || 0) + (it.armour || 0); for (const k in it.skillDmg || {}) n += it.skillDmg[k]; } return n; }
+// Only what helps you counts: armour, and the damage of the attack your class fights with. A mage with a sword does not
+// make enemies stronger.
+function gearScore(gear) {
+  const sk = (R.classes[S.cls] || {}).strike || 'arms', own = R.actions['attack_' + S.cls] || R.actions.attack; let n = 0;
+  for (const slot in gear || {}) { const it = R.items[gear[slot]] || {}; n += (own.weapon ? it.weaponDmg || 0 : 0) + (it.armour || 0) + ((it.skillDmg || {})[sk] || 0); }
+  return n;
+}
 const gearExtra = () => Math.max(0, gearScore(S.gear) - gearScore((R.classes[S.cls] || {}).gear));
 function gearEdge() { return Math.floor(gearExtra() / R.scale.gearEvery); }
 const eDmg = e => e.dmg != null ? e.dmg : R.enemies[e.id].dmg;
@@ -689,6 +712,7 @@ function enemyTurns(list, safe) {
     const hush = F.round === 1 && (passive(S, 'snowGhost') ? 'snowGhost' : passive(S, 'calmBeasts') && R.enemies[e.id].type === 'beast' ? 'calmBeasts' : '');
     if (hush) { passiveFrom(S, hush).forEach(edge); log(ui('missesYou', { e: foeName(e) })); return; }
     if (die() <= R.combat.defence + (passive(S, 'evasion') || 0) + (safe ? R.combat.safe : 0)) { log(ui('missesYou', { e: foeName(e) })); return; }
+    if (passive(S, 'leapClear') && !F.leapt) { F.leapt = true; passiveFrom(S, 'leapClear').forEach(edge); log(ui('leapt', { e: foeName(e) }), 'good'); return; }
     if (passive(S, 'ward') && !F.warded) { F.warded = true; passiveFrom(S, 'ward').forEach(edge); log(ui('warded', { e: foeName(e) }), 'good'); return; }
     let d = eDmg(e), red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
     for (const slot in S.gear) { const ar = (R.items[S.gear[slot]] || {}).armour || 0; if (ar) { red += ar; edge(iname(S.gear[slot])); } }
@@ -704,6 +728,7 @@ function enemyTurns(list, safe) {
     const rip = passive(S, 'riposte'); if (rip && !F.riposted) { F.riposted = true; passiveFrom(S, 'riposte').forEach(edge); damage(e, rip); }
   });
 }
+const beastBite = () => { const d = passive(S, 'companion'); if (d && aimed()) damage(aimed(), d); };   // your beast bites whenever you hit
 function fightAct(i) {
   const a = fightActions()[i]; if (!a) return; const F = S.fight;
   if (!living().length) return;
@@ -739,7 +764,11 @@ function fightAct(i) {
   if (a.escape) return flee();
   const leaves = t => { log(ui('flees', { e: foeName(t) }), 'good'); t.hp = 0; };
   if (a.pay) S.gold -= a.pay;
-  if (a.auto) { const t = aimed(); if (a.leaves && t) leaves(t); else if (a.dmg && t) damage(t, a.dmg); return end(); }
+  if (a.auto) { const t = aimed(); if (a.leaves && t) leaves(t); else if (a.dmg && t) {
+      damage(t, a.weapon ? attackDmg(a, t) : a.dmg);
+      if (a.weapon) { talentDmg(a, t).forEach(x => passiveFrom(S, x[0]).forEach(edge)); beastBite(); }     // Heartseeker is an attack like any other: bow, talents and beast count
+    }
+    return end(); }
   // One swing: the test, and what your attack, the card and your talents do. `free` is an extra blow from a ×2.
   const swing = (a, free) => {
   if (a.hpCost) S.hp -= a.hpCost;
@@ -756,7 +785,7 @@ function fightAct(i) {
     if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
     if (a.heal) { S.hp = Math.min(maxhp(S), S.hp + a.heal); log(ui('healed', { n: a.heal }), 'good'); return end(); }
     if (a.leaves) { leaves(aimed()); return end(); }
-    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2';
+    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2' || r.card === 'blessing';   // a Blessing is a ×2 too
     // A ×2 can turn one arrow or one spell into a storm.
     const storm = twice && !a.aoe && (passive(S, 'arrowStorm') && a.skill === 'arms' && (R.items[S.gear.main] || {}).bow && a.dmg ? 'arrowStorm' : passive(S, 'wildfire') && isSpell(a) ? 'wildfire' : '');
     if (storm) passiveFrom(S, storm).forEach(edge);
@@ -780,7 +809,7 @@ function fightAct(i) {
     if (isSpell(a) && passive(S, 'rimeShell')) F.shell = true;
     [...new Set(used)].filter(Boolean).forEach(k => passiveFrom(S, k).forEach(edge));
     if (attack) cardEffect(r.card, first, dealt);
-    const comp = passive(S, 'companion'); if (attack && comp && aimed()) damage(aimed(), comp);
+    if (attack) beastBite();
     // Perfect Strike and Chain Reaction: a ×2 gives your basic attack once more, at once. Never more than one.
     if (twice && !free && living().length && ((passive(S, 'perfectStrike') && attack) || (passive(S, 'chainReaction') && isVial(a)))) {
       [...passiveFrom(S, 'perfectStrike'), ...passiveFrom(S, 'chainReaction')].forEach(edge); log(ui('onceMore'), 'good');
@@ -806,7 +835,7 @@ function cardEffect(card, t, d) {
 }
 // Drinking something that heals: how much, and what your talents add. Returns the health it gives.
 function drinkUp(k) {
-  const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? 3 : 0); S.hp = Math.min(maxhp(S), S.hp + h);
+  const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? Math.round(it.heal / 2) : 0) + (!it.food && passive(S, 'drinkMore') || 0); S.hp = Math.min(maxhp(S), S.hp + h);
   if (!it.food && passive(S, 'panacea')) { for (const c in S.conditions) if (!(R.conditions[c] || {}).lasting && c !== 'inspired' && c !== 'well_fed' && c !== 'warm') delete S.conditions[c]; S.extra = (S.extra || []).filter(c => c !== 'curse'); S.pile = S.pile.filter(c => c !== 'curse'); }
   return h;
 }
@@ -1361,12 +1390,13 @@ function renderEnd(sc) {
   // still being written: back to the Rimewild with your hero), or nowhere (a new tale).
   const nx = val(sc.next, S);
   SCREEN = 'end:' + S.scene;
+  if (!nx && !S.passed) S.passed = Object.assign({ title: String(sc.title).replace(/^Ending: /, ''), chapter: sc.chapterNo || S.chapter, day: S.world ? S.time.day : (S.day || 1) }, sc.passed);
   const st = S.stats || {}; const out = S.flags.outcome || sc.title;
   const stars = { 'The True Light': 4, 'Light Without Answers': 3, 'A Bitter Flame': 2, 'The Frost Lord': 2, 'The Pale Silence': 1 }[out] || 2;
   const echoes = (chapter().echoes || []).filter(e => e.when(S)).slice(0, 4);
   const gained = S.gold - (st.goldStart != null ? st.goldStart : S.gold);
   const done = Object.keys(S.quests || {}).filter(k => S.quests[k] === 'done').length;
-  snapChapter(sc.chapterNo || S.chapter, sc.chapterTitle || CH.title || sc.title, out, stars); save();
+  snapChapter(sc.chapterNo || S.chapter, sc.chapterTitle || CH.title || sc.title, out, stars); save(); if (S.passed) layToRest(S);
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('chapterComplete', { n: roman(sc.chapterNo || S.chapter) })}</span><h1 class="h1" style="font-size:32px;color:#F3EBDA">${esc(sc.chapterTitle || CH.title || sc.title)}</h1>${divider(170, '#C99A4A')}</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(out.replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(out)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(i => ico('star', 18, i <= stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
@@ -1375,8 +1405,8 @@ function renderEnd(sc) {
       <span class="lab" style="color:#8A5A1A">${ui('rewards')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chip(ui('levelN', { n: S.level }), 'reward', 'star')}${chip(ui('tasksDone', { n: done }), 'reward', 'scroll')}${S.flags.rurik_friend ? chip(L().items.brass_compass[0], 'reward', 'compass') : ''}${S.items.watch_badge ? chip(iname('watch_badge'), 'reward', 'shield') : ''}</div>
       <span class="lab" style="color:#8A5A1A">${ui('reputation')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${metFactions().map(f => chip(`${L().ui.factions[f]}: ${repLabel(S.rep[f])}`, S.rep[f] < 0 ? 'bad' : S.rep[f] >= 2 ? 'good' : 'reward')).join('')}</div>`, 'padding:14px 16px')}
     <div class="prose dark">${val(sc.text, S)}</div>
-    ${nx ? '' : `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('endingsHint')}</p>`}${nx && nx !== 'world' ? `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('notWrittenYet')}</p>` : ''}<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${nx === 'world' ? goldBtn(ui('intoWorld'), 'toworld', 'map') : nx ? goldBtn(ui('backToWild'), 'endback', 'map') : goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
-  const rs = $('#restart'); if (rs) rs.onclick = () => { wipe(S.slot); S = null; title(); };
+    ${nx ? '' : `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('endingsHint')} ${ui('staysWithYou', { n: esc(S.name) })}</p>`}${nx && nx !== 'world' ? `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('notWrittenYet')}</p>` : ''}<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${nx === 'world' ? goldBtn(ui('toGreyhold'), 'toworld', 'map') : nx ? goldBtn(ui('backToWild'), 'endback', 'map') : goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
+  const rs = $('#restart'); if (rs) rs.onclick = title;   // your hero stays on the home screen, in grey
   const tw = $('#toworld'); if (tw) tw.onclick = enterWorld;
   const eb = $('#endback'); if (eb) eb.onclick = () => go(nx);
   bindChrome();
@@ -1597,20 +1627,22 @@ const packUsed = () => Object.values(S.items).reduce((n, v) => n + (v > 0 ? v : 
 const packCap = () => R.packSize || 24;
 function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
 function shopMax(sh, side, k) {
-  if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / sh.stock[k]), packCap() - packUsed()));
+  if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / shopCost(sh, k)), packCap() - packUsed()));
   return sh.buys && itemValue(k) ? S.items[k] || 0 : 0;
 }
 function shopCell(sh, side, k) {
   const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})['item_' + k];
-  const price = side === 'buy' ? sh.stock[k] : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
+  const price = side === 'buy' ? shopCost(sh, k) : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
   const n = side === 'sell' ? S.items[k] : 0;
   return `<button class="pcell ${side === 'buy' ? 'scell' : ''} ${side === 'sell' && !price ? 'nosale' : ''}" data-shop="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${n > 1 ? ' ×' + n : ''}${price ? ' · ' + price : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid ' + (side === 'buy' ? '#2B2118' : '#F3EBDA') + ';outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${n > 1 ? `<span class="pqty">${n}</span>` : ''}${price ? `<span class="ptag">${price}</span>` : ''}</button>`;
 }
+// What something costs you in a shop: Haggler takes off 15%, Bog Remedy a quarter of anything that heals (the better of the two counts).
+const shopCost = (sh, k) => { const v = sh.stock[k], off = Math.max(passive(S, 'haggle') || 0, !(R.items[k] || {}).food && (R.items[k] || {}).heal ? passive(S, 'cheapDrinks') || 0 : 0); return v == null ? v : off ? Math.max(1, Math.ceil(v * (1 - off))) : v; };
 function shopTip(sh, side, k) {
   const max = shopMax(sh, side, k), q = Math.max(1, Math.min(SHOPQ, max || 1)), place = shopPlace(sh);
-  const total = side === 'buy' ? sh.stock[k] * q : sellTotal(place, k, q);
+  const total = side === 'buy' ? shopCost(sh, k) * q : sellTotal(place, k, q);
   const step = max > 1 ? `<span class="mstep"><button id="shopless" aria-label="${ui('less')}" ${q > 1 ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" id="shopmore" aria-label="${ui('more')}" ${q < max ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span>` : '';
-  const why = side === 'buy' ? (S.gold < sh.stock[k] ? ui('needsN', { n: sh.stock[k] }) : ui('packFull')) : ui('innNoBuy');
+  const why = side === 'buy' ? (S.gold < shopCost(sh, k) ? ui('needsN', { n: shopCost(sh, k) }) : ui('packFull')) : ui('innNoBuy');
   const act = max ? `<button class="btn-gold" id="shopdeal" style="padding:8px 14px">${ico('coin', 16, '#1B1208')}${esc(ui(side === 'buy' ? 'buyNFor' : 'sellNFor', { q, n: total }))}</button>` : `<span style="font-size:13px;color:#6A5440">${esc(why)}</span>`;
   const liked = side === 'sell' && max && (CR().sell.likes[place] || []).includes(k) ? `<span style="font-size:12.5px;color:#2E6566">${esc(ui('shopWanted'))}</span>` : '';
   const own = side === 'buy' && S.items[k] ? `<span style="font-size:12.5px;color:#6A5440">${esc(ui('youHaveN', { n: S.items[k] }))}</span>` : '';
@@ -1645,7 +1677,7 @@ function bindShop(sc) {
   const more = $('#shopmore'); if (more) more.onclick = () => { SHOPQ++; redraw(); };
   const deal = $('#shopdeal'); if (deal) deal.onclick = () => {
     const [side, k] = SHOPSEL.split(':'), q = Math.max(1, Math.min(SHOPQ, shopMax(sh, side, k)));
-    if (side === 'buy') { S.gold -= sh.stock[k] * q; H.give(S, k, q); SHOPMSG = ui('boughtN', { q, i: iname(k), n: sh.stock[k] * q }); }
+    if (side === 'buy') { S.gold -= shopCost(sh, k) * q; H.give(S, k, q); SHOPMSG = ui('boughtN', { q, i: iname(k), n: shopCost(sh, k) * q }); }
     else { const place = S.place; if (!S.world) S.place = shopPlace(sh); let n = 0; for (let i = 0; i < q; i++) n += H.sellMade(S, k); if (!S.world) S.place = place; SHOPMSG = ui('soldN', { q, i: iname(k), n }); if (!(S.items[k] > 0)) SHOPSEL = null; }
     SHOPQ = 1; save(); redraw(); shopToast();
   };
@@ -1747,13 +1779,14 @@ function renderRecap(i) {
 // The main quest card: the stage of the story you are in (chapter files add mainStages), or none while the
 // chapter's own main quest is running (that card shows instead).
 function mainCard(C) {
+  if (S.passed) return '';
   const st = (C.mainStages || []).find(x => x.when(S));
   const q = st ? val(st.quest, S) : C.main;
   return q ? questCard('main', q) : '';
 }
 function questCard(id, q, isDone) {
   const open = questOpen === id;
-  const steps = (q.steps || []).map(([t, f]) => [t, !!f(S)]);
+  const steps = (q.steps || []).map(([t, f]) => [val(t, S), !!f(S)]);
   const shown = []; for (const st of steps) { shown.push(st); if (!st[1]) break; }
   const nDone = steps.filter(s => s[1]).length;
   const choices = (q.choices || []).filter(([w]) => w(S));
@@ -1895,13 +1928,19 @@ function bindTree(sel) {
 
 // ---------- the open world: map and travel ----------
 // Between chapters you travel the Rimewild. Places and roads live in data/world.js.
+// Chapter 1 ends with "Set out for Greyhold", so that is where you arrive, two days later (WORLD.start). A hero whose
+// story has ended (S.passed) starts in Ysmund, where it happened.
 function enterWorld() {
-  S.world = true; S.act = 4; S.time = { day: 1, phase: 0 }; S.place = 'ysmund';
+  const start = S.passed ? { place: 'ysmund', day: 1 } : window.WORLD.start;
+  // The days are counted anew here: what still ailed you goes on for as long as it had left.
+  for (const c in S.condUntil || {}) S.condUntil[c] += 1 - (S.day || 1);
+  S.world = true; S.act = 4; S.time = { day: start.day, phase: 0 }; S.place = start.place;
   S.known = Object.assign({}, window.WORLD.startKnown);
   window.CHAPTERS.world.init(S);
   ensureTrade(S); ensureCraft(S);
+  if (start.text) S.arrival = `<p>${start.text}</p>`;
   RESUME = null; VIEW = 'story'; save();
-  go(window.WORLD.places.ysmund.hub);
+  go(window.WORLD.places[S.place].hub);
 }
 const W = () => window.WORLD;
 function knownRoutes() { return W().routes.concat(S.extraRoutes || []).filter(r => S.known[r.a] && S.known[r.b]); }
@@ -1916,7 +1955,8 @@ function findRoute(from, to) {
   if (dist[to] == null) return null;
   const legs = []; for (let p = to; p !== from; p = prev[p].from) legs.unshift(prev[p].r);
   // Pathfinder: a day less, never less than one. Secret Roads: one step safer.
-  return { days: Math.max(1, dist[to] - (S.perks ? passive(S, 'fastRoad') || 0 : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
+  const coast = legs.some(l => l.days > 1 && [l.a, l.b].includes('ysmund') && [l.a, l.b].includes('saltmere'));   // Sea Legs: the road along the sea
+  return { days: Math.max(1, dist[to] - (S.perks ? (passive(S, 'fastRoad') || 0) + (coast ? passive(S, 'coastRoad') || 0 : 0) : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
 }
 const DANGER = ['low', 'moderate', 'high'];
 function travel(to) {
@@ -1995,7 +2035,7 @@ function mapView() {
   const cta = selId === S.place ? goldBtn(ui('enterX', { p: sp.name }), 'mapgo', 'arrow') : deadly ? `<span class="deathnote">${icoIn('drop', 14, '#8E3524')}${esc(ui('noTravelHow', { n: condLossAhead(route.days), h: S.hp }))}</span><button class="btn-gold" id="mapgo" disabled style="opacity:0.55">${esc(ui('noTravelShort'))}</button>` : route ? goldBtn(ui('travelN', { n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'mapgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`;
   const back = Math.min(...out.map(m => m.away.back));
   const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('party', 15, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
-  const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
+  const nightNote = route && S.time.phase >= 2 && !passive(S, 'nightRoad') && !crewWith(S, 'scout') ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
   const placeSheet = thSel ? '' : `<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
           <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('clock', 14, '#8A5A1A')}${travelTxt}</span><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8A5A1A')}${dangerTxt}</span></div></div>
         ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
@@ -2164,7 +2204,7 @@ const modsOf = place => (T().mods || []).filter(x => x.place === place && (!x.wh
 const modFactor = (place, g) => modsOf(place).filter(x => x.good === g).reduce((f, x) => f * x.factor, 1);
 function repOf(place) { const f = T().markets[place].faction; return f ? (S.rep[f] || 0) : 0; }
 function repAdj(place, side) { const r = Math.max(-2, Math.min(4, repOf(place))); const t = (S.crew || []).some(m => m.role === 'trader') || (place === 'ysmund' && S.flags.rurik_harbourmaster) ? CV().traderBonus : 0;
-  const t2 = t + (passive(S, 'haggle') || 0) + (side === 'sell' ? passive(S, 'tradeSell') || 0 : 0);
+  const t2 = t + (passive(S, 'haggle') || 0) + (T().markets[place].faction === 'merchants' ? passive(S, 'houseHaggle') || 0 : 0) + (side === 'sell' ? passive(S, 'tradeSell') || 0 : 0);
   return side === 'buy' ? (1 - 0.04 * r) * (1 - t2) : (1 + 0.03 * r) * (1 + t2); }
 // One crate, after n crates already in the same deal.
 function unitPrice(place, g, side, n) {
@@ -2412,8 +2452,14 @@ function giveMat(S_, m, n) {          // as many as fit in the bag; returns how 
   return got;
 }
 function takeMat(S_, m, n) { ensureCraft(S_); S_.mats[m] = Math.max(0, (S_.mats[m] || 0) - n); if (!S_.mats[m]) delete S_.mats[m]; }
-const knows = (S_, r) => !!ensureCraft(S_).recipes[r];
-function learnRecipe(S_, r) { ensureCraft(S_); if (S_.recipes[r] || !CR().recipes[r]) return false; S_.recipes[r] = 1; if ((S_.quests || {}).q_craft === 'active') S_.flags.craft_learned = true; craftQuestCheck(S_); return true; }
+// Class work (recipes with cls): your own class knows it from the start, nobody else can learn it.
+const knows = (S_, r) => { const c = (CR().recipes[r] || {}).cls; return c ? c === S_.cls : !!ensureCraft(S_).recipes[r]; };
+// The ability you test a recipe with. In your class's own craft (crafting.js: home) that is your class's ability, when it is better.
+const isHome = r => { const h = (CR().home || {})[S.cls]; return !!h && (h.recipes ? h.recipes.includes(r) : h.craft === CR().recipes[r].craft); };
+const craftSkill = r => { const base = CR().crafts[CR().recipes[r].craft].skill, h = CR().home[S.cls]; return isHome(r) && skill(S, h.skill) >= skill(S, base) ? h.skill : base; };
+const homeBonus = r => isHome(r) ? passive(S, 'homeCraft') || 0 : 0;
+H.craftSkill = r => craftSkill(r);
+function learnRecipe(S_, r) { ensureCraft(S_); if (S_.recipes[r] || !CR().recipes[r] || CR().recipes[r].cls) return false; S_.recipes[r] = 1; if ((S_.quests || {}).q_craft === 'active') S_.flags.craft_learned = true; craftQuestCheck(S_); return true; }
 const recipeName = r => { const R_ = CR().recipes[r]; return R_.makes ? iname(R_.makes) : R_.crate ? ui('crateOf', { g: gname(R_.crate) }) : (L().ui['fx_' + R_.fx] || r); };
 const listMats = got => got.map(([m, n]) => `${n} ${mname(m)}`).join(', ');
 function addMats(S_, picks) { const got = {}; picks.forEach(m => { if (giveMat(S_, m, 1)) got[m] = (got[m] || 0) + 1; }); return Object.entries(got); }
@@ -2476,9 +2522,11 @@ function itemValue(k) {
 }
 function makePrice(place, k, extra = 0) { const SL = CR().sell, v = itemValue(k); if (!v) return 0;
   const liked = (SL.likes[place] || []).includes(k), p = (soldHere(place).p[k] || 0) + extra;
-  return Math.max(1, Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
+  // Never more than the cheapest shop asks you for it: buying something to sell it on is what the market is for.
+  const asks = Object.values(window.SHOPS || {}).filter(sh => sh.chapter === 'world' && sh.stock[k] != null).map(sh => shopCost(sh, k));
+  return Math.max(1, Math.min(Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p)), ...asks.map(n => n - 1))); }
 H.iname = k => iname(k);
-H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
+H.shopCost = shopCost; H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 H.skill = (S_, k) => skill(S_, k);
 H.kindNames = () => Object.assign({ '@back': 1 }, ACTION_BADGE, KIND_BADGE);
 H.classTalentsOf = S_ => S_.perks.filter(id => classTalents(S_.cls).includes(id));
@@ -2493,7 +2541,7 @@ H.sellMade = (S_, k) => { if (!(S_.items[k] > 0)) return 0; const n = makePrice(
 // ---------- cook & craft screen ----------
 let CR_ST = null, CR_SEL = null, CR_EXP = [], CR_MSG = '', CR_FROM = 'craft';
 function stationsHere() {
-  const list = (CR().placeStations[S.place] || ['campfire']).filter(st => st !== 'runestone' || S.flags.spire_done);
+  const list = (CR().placeStations[S.place] || ['campfire']).filter(st => st !== 'runestone' || S.flags.spire_done || S.cls === 'mage');   // a Mage can read the old stones without the Spire
   if (S.cls === 'alchemist' && !list.includes('alchemy')) list.push('alchemy');
   return list;
 }
@@ -2515,7 +2563,7 @@ function whereToGet(m) {
 function craftView() {
   ensureCraft(S); SCREEN = 'craft'; VIEW = 'craft';
   const sts = stationsHere(); if (!sts.includes(CR_ST)) CR_ST = sts[0];
-  const craft = CR().stations[CR_ST].craft, C = CR().crafts[craft];
+  const craft = CR().stations[CR_ST].craft;
   const known = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === craft && knows(S, r));
   if (CR_SEL !== 'exp' && !known.includes(CR_SEL)) CR_SEL = known[0] || 'exp';
   const box = (icon, short, label, sub, col) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:86px"><span class="cslot" style="${short ? 'border:1.5px dashed #B04A34' : ''}">${icon}</span><span style="font-size:13px;line-height:1.2;text-align:center;color:#E7ECEF">${esc(label)}</span>${sub ? `<span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${sub}</span>` : ''}</div>`;
@@ -2524,6 +2572,7 @@ function craftView() {
   const chips = `<div style="display:flex;gap:6px;flex-wrap:wrap">${known.map(r => `<button class="filt ${CR_SEL === r ? 'on' : ''}" data-rc="${r}">${esc(recipeName(r))}</button>`).join('')}<button class="filt ${CR_SEL === 'exp' ? 'on' : ''}" data-rc="exp">${ico('eye', 14, CR_SEL === 'exp' ? '#1B1208' : '#B9C6CF')} ${ui('experiment')}</button></div>`;
   let card, hint = '', btn;
   const bonusNote = S.craftBonus && CR_SEL !== 'exp' ? `<div class="chint" style="color:#F2C46E">${ico('star', 16, '#F2C46E')}<span>${esc(ui('craftBonusNote', { n: S.craftBonus }))}</span></div>` : '';
+  const homeNote = CR_SEL !== 'exp' && isHome(CR_SEL) ? `<div class="chint" style="color:#A9D6D2">${ico('star', 16, '#A9D6D2')}<span>${esc(ui('homeCraftNote', { s: sname(craftSkill(CR_SEL)) }) + (homeBonus(CR_SEL) ? ' ' + ui('homeCraftPerk', { p: passiveFrom(S, 'homeCraft').join(', ') }) : ''))}</span></div>` : '';
   if (CR_SEL === 'exp') {
     const mine = Object.keys(S.mats).filter(m => S.mats[m] > 0);
     card = `<div class="ccard"><span class="lab" style="font-size:11px;color:#C9A56A">${ui('experimentAt', { s: ui('st_' + CR_ST) })}</span>
@@ -2541,13 +2590,13 @@ function craftView() {
       <span style="display:flex;align-items:center;gap:8px"><span style="width:60px;height:1px;background:#C99A4A"></span>${ico('down', 20, '#E0A040', 2)}<span style="width:60px;height:1px;background:#C99A4A"></span></span>
       <div class="cresult"><span class="cslot" style="width:54px;height:54px;border-color:#5E9A9B">${resultIco}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(recipeName(CR_SEL))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(effect)}</span></span></div></div>`;
     if (miss.length) hint = `<div class="chint">${ico('eye', 16, '#F0A592')}<span>${esc(ui('youNeed', { g: miss.map(([m, n]) => `${n} ${mname(m)}`).join(', ') }))} ${esc(whereToGet(miss[0][0]))}.</span></div>`;
-    const sk = C.skill, dc = R_.dc, bonus = S.craftBonus || 0;
+    const sk = craftSkill(CR_SEL), dc = R_.dc, bonus = S.craftBonus || 0;
     const lvNeed = R_.level || 0, lockedLv = lvNeed > craftLevel(craft);
     if (lockedLv) hint = `<div class="chint">${ico('lock', 16, '#F0A592')}<span>${esc(ui('needsCraftLevel', { c: ui('craft_' + craft), n: lvNeed, l: craftLevel(craft) }))}</span></div>`;
     btn = done_ ? `<button class="btn-gold" disabled style="opacity:0.55">${ui('alreadyFitted')}</button>`
       : lockedLv ? `<button class="btn-gold" disabled style="opacity:0.55">${ico('lock', 18, '#1B1208')}${ui('craftLevelN', { c: ui('craft_' + craft), n: lvNeed })}</button>`
       : miss.length ? `<button class="btn-gold" disabled style="opacity:0.55">${ico('lock', 18, '#1B1208')}${ui('needsMore')}</button>`
-      : `<button class="btn-gold" id="crgo">${ico(CR().stations[CR_ST].icon, 18, '#1B1208')}${ui('verb_' + craft)} · ${esc(sname(sk))} ${skill(S, sk) + bonus + cookHelp(R_) + craftBonusOf(craft)} vs ${dc}</button>`;
+      : `<button class="btn-gold" id="crgo">${ico(CR().stations[CR_ST].icon, 18, '#1B1208')}${ui('verb_' + craft)} · ${esc(sname(sk))} ${skill(S, sk) + bonus + cookHelp(R_) + craftBonusOf(craft) + homeBonus(CR_SEL)} vs ${dc}</button>`;
   }
   const where = S.place && W().places[S.place] ? W().places[S.place].name : '';
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${coach('craft')}
@@ -2556,7 +2605,7 @@ function craftView() {
       ${stTabs}${chips}
       ${(() => { const c = CR().stations[CR_ST].craft, l = craftLevel(c), at = CR().levels.at, next = at[l]; return `<div class="crlevel"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(ui('craftLevelN', { c: ui('craft_' + c), n: l }))}</span><span class="crbar"><span style="width:${next == null ? 100 : Math.round((craftXp(c) - at[l - 1]) / (next - at[l - 1]) * 100)}%"></span></span><span style="font-size:12px;color:#9FB0BC">${next == null ? esc(ui('craftMax')) : esc(ui('craftNext', { n: next - craftXp(c) }))}</span></div>`; })()}
       ${CR_MSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${CR_MSG}</span></div>` : ''}
-      ${card}${hint}${bonusNote}
+      ${card}${hint}${homeNote}${bonusNote}
       <div style="display:flex;flex-direction:column;gap:8px">${btn}<button class="btn-dark" id="crleave" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui('leaveCraft')}</button></div></main>${nav()}`, 'radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%)');
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { CR_ST = b.dataset.st; CR_SEL = null; CR_EXP = []; CR_MSG = ''; craftView(); });
   document.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { CR_SEL = b.dataset.rc; CR_EXP = []; CR_MSG = ''; craftView(); });
@@ -2569,7 +2618,7 @@ function craftView() {
 // A cook in your crew cooks with their own skill when it is better than yours.
 function cookHelp(R_) { const m = R_.craft === 'cooking' && window.CARAVAN && crewWith(S, 'cook'); return m ? Math.max(0, crewSkill(m, 'survival') - skill(S, 'survival')) : 0; }
 function makeRecipe(r) {
-  const R_ = CR().recipes[r], sk = CR().crafts[R_.craft].skill;
+  const R_ = CR().recipes[r], sk = craftSkill(r);
   if (missingFor(r).length || levelLocked(r)) return;
   if (R_.crate && cartUsed() >= capNow()) { CR_MSG = esc(ui('noRoomCrate')); return craftView(); }
   S.made = S.made || {}; PRACTICE = !!S.made[r];
@@ -2578,7 +2627,7 @@ function makeRecipe(r) {
   if (S.world) passTime(S, 1);
   save();
   const lvBefore = craftLevel(R_.craft);
-  showCheck(sk, R_.dc, (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft), false, (ok, res) => {
+  showCheck(sk, R_.dc, (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft) + homeBonus(r), false, (ok, res) => {
     if (ok) {
       S.craftBonus = 0;
       S.craftXp = S.craftXp || {}; S.craftXp[R_.craft] = craftXp(R_.craft) + (S.made[r] ? 1 : CR().levels.xpFirst);
@@ -2601,7 +2650,7 @@ function makeRecipe(r) {
 function experiment(craft) {
   const pick = CR_EXP.slice().sort().join(','); CR_EXP = [];
   if (S.world) passTime(S, 1);
-  const unknown = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === craft && !knows(S, r));
+  const unknown = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === craft && !CR().recipes[r].cls && !knows(S, r));
   const hit = unknown.find(r => Object.keys(CR().recipes[r].needs).sort().join(',') === pick);
   if (hit) { learnRecipe(S, hit); CR_SEL = hit; addXp(S, 2); CR_MSG = esc(ui('discovered', { r: recipeName(hit) })); const qd = craftQuestCheck(S); if (qd) CR_MSG += ' ' + qd; }
   else { const close = unknown.find(r => Object.keys(CR().recipes[r].needs).some(m => pick.split(',').includes(m)));
@@ -2615,11 +2664,11 @@ function recipesView() {
   ensureCraft(S); SCREEN = 'recipes'; VIEW = 'recipes';
   const groups = Object.keys(CR().crafts).map(cr => {
     const rs = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === cr);
-    const n = rs.filter(r => knows(S, r)).length;
+    const n = rs.filter(r => knows(S, r)).length, all = rs.filter(r => !CR().recipes[r].cls || CR().recipes[r].cls === S.cls).length;
     const rows = rs.map(r => { const R_ = CR().recipes[r];
-      if (!knows(S, r)) return `<div class="brow unknown">${ico('lock', 18, '#6B6257')}<span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:17px;color:#6A5440">${ui('unknownRecipe')}</span><span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(R_.how)}</span></span></div>`;
+      if (!knows(S, r)) return `<div class="brow unknown">${ico('lock', 18, '#6B6257')}<span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:17px;color:#6A5440">${R_.cls ? esc(recipeName(r)) : ui('unknownRecipe')}</span><span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(R_.cls ? ui('classWork', { c: (L().classes[R_.cls] || {}).name || R_.cls }) : R_.how)}</span></span></div>`;
       return `<div class="brow">${ico(R_.makes ? itemIcon(R_.makes) : 'cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : (R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus })))}</span>${levelLocked(r) ? `<span style="font-size:12.5px;color:#A8432F">${ico('lock', 12, '#A8432F')} ${esc(ui('craftLevelN', { c: ui('craft_' + cr), n: R_.level }))}</span>` : ''}</span></div>`; }).join('');
-    return section(`${ui('craft_' + cr)} · ${esc(ui('lvShort', { n: craftLevel(cr) }))} · ${n} / ${rs.length}`, parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:4px 14px'), `<span class="lab" style="font-size:10px;color:#7D8C97">${ui('stationFor_' + cr)}</span>`);
+    return section(`${ui('craft_' + cr)} · ${esc(ui('lvShort', { n: craftLevel(cr) }))} · ${n} / ${all}`, parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:4px 14px'), `<span class="lab" style="font-size:10px;color:#7D8C97">${ui('stationFor_' + cr)}</span>`);
   }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('recipeBook')}</h1>${divider(160, '#C99A4A')}</div>
       ${groups}<button class="btn-dark" id="bkback" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui(CR_FROM === 'craft' ? 'backToCraft' : 'backToHero')}</button></main>${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
@@ -2640,7 +2689,7 @@ function matsTab() {
   let tip = '';
   if (SEL && SEL.startsWith('mat:')) { const m = SEL.slice(4);
     const uses = Object.keys(CR().recipes).filter(r => CR().recipes[r].needs[m] && knows(S, r)).map(recipeName);
-    tip = tipCard(`${tipLab(`${ui(CR().mats[m].rare ? 'rareMat' : 'material')} · ×${S.mats[m]}`)}${tipName(esc(mname(m)))}${tipText(esc(mdesc(m)))}${tipText(`${ui('foundW')}: ${esc(whereToGet(m) || '—')}`)}${uses.length ? tipText(`${ui('usedIn')}: ${esc(uses.join(', '))}`) : ''}`, mname(m)); }
+    tip = tipCard(`${tipLab(`${ui(CR().mats[m].rare ? 'rareMat' : 'material')} · ×${S.mats[m]}`)}${tipName(esc(mname(m)))}${tipText(esc(mdesc(m)))}${tipText(`${ui('foundW')}: ${esc(whereToGet(m) || '—')}`)}${S.perks.includes('assay') ? tipText(`${ui('worthW')}: ${ui('payN', { n: matSalePrice(m) })}`) : ''}${uses.length ? tipText(`${ui('usedIn')}: ${esc(uses.join(', '))}`) : ''}`, mname(m)); }
   const used = bagSlots(S);
   return `<div style="display:flex;align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#E0C48A">${ico('bag', 14, '#E0C48A')}${ui('bagCap', { a: used, b: CR().bag.slots })}</span><span class="bar" style="height:6px"><span style="width:${Math.min(100, used / CR().bag.slots * 100)}%;background:#A9894E"></span></span></div>
     <div style="position:relative"><div class="pgrid">${grid}</div>${tip}</div>
@@ -2962,21 +3011,53 @@ function title() {
   const news = unseenNews(slots.some(Boolean));
   if (news.length) return renderNews(news);
   markNewsSeen();
+  slots.forEach((s, i) => { if (!s) return; s.slot = i;
+    // Saves from before heroes were kept: their last scene is an ending without a next chapter.
+    const c = !s.passed && window.CHAPTERS[s.world ? 'world' : s.chapter], sc = c && c.scenes[s.scene];
+    if (sc && sc.end && !val(sc.next, s)) s.passed = Object.assign({ title: String(sc.title).replace(/^Ending: /, ''), chapter: sc.chapterNo || s.chapter, day: s.world ? s.time.day : (s.day || 1) }, sc.passed);
+    if (s.passed && layToRest(s) !== i) slots[i] = null; });
+  const gone = []; for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) { const s = load(i); if (s && s.v === 3) gone.push(s); }
+  slots.forEach((s, i) => { if (s && s.passed) { gone.push(s); } });
   const free = slots.findIndex(s => !s); const nFree = slots.filter(s => !s).length;
   const ph = n => faceSlot(n.race, 52, 9, n.name.split(' ')[0], true);
   const hours = s => { const m = Math.round((s.played || 0) / 60000); return m < 60 ? ui('minPlayed', { n: m }) : ui('hPlayed', { n: Math.round(m / 60) }); };
-  const list = slots.map((s, i) => s ? `<div style="position:relative"><button class="jslot ${i === slots.findIndex(x => x) ? 'first' : ''}" data-load="${i}">${ph(s)}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#F3EBDA">${esc(s.name)}</span><span class="lab" style="font-size:10px;color:#C9A56A">${ui('lv')} ${s.level} · ${esc(L().classes[s.cls].name)} · ${esc(L().races[s.race].name.replace(' (Northfolk)', ''))}</span><span style="font-size:13.5px;color:#9FB0BC">${ui('chapterShort', { n: roman(s.chapter) })} · ${esc(window.CHAPTERS[s.chapter].place)}</span></span><span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="lab" style="font-size:10px;color:#7D8C97">${hours(s)}</span>${ico('chev', 18, i === slots.findIndex(x => x) ? '#C99A4A' : '#5B6E7C')}</span></button><button class="jdel" data-del="${i}" aria-label="${ui('delete')} ${esc(s.name)}">✕</button></div>` : '').join('');
+  const list = slots.map((s, i) => s && !s.passed ? `<div style="position:relative"><button class="jslot ${i === slots.findIndex(x => x) ? 'first' : ''}" data-load="${i}">${ph(s)}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#F3EBDA">${esc(s.name)}</span><span class="lab" style="font-size:10px;color:#C9A56A">${ui('lv')} ${s.level} · ${esc(L().classes[s.cls].name)} · ${esc(L().races[s.race].name.replace(' (Northfolk)', ''))}</span><span style="font-size:13.5px;color:#9FB0BC">${ui('chapterShort', { n: roman(s.chapter) })} · ${esc(window.CHAPTERS[s.chapter].place)}</span></span><span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="lab" style="font-size:10px;color:#7D8C97">${hours(s)}</span>${ico('chev', 18, i === slots.findIndex(x => x) ? '#C99A4A' : '#5B6E7C')}</span></button><button class="jdel" data-del="${i}" aria-label="${ui('delete')} ${esc(s.name)}">✕</button></div>` : '').join('');
+  const goneList = gone.map(s => `<div style="position:relative"><button class="jslot gone" data-gone="${s.slot}"><span class="greyface">${ph(s)}</span><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:18px;line-height:1.1;color:#AEB8BF">${esc(s.name)}</span><span class="lab" style="font-size:10px;color:#8C98A1">${esc(s.passed.how || ui('passedAway'))} · ${esc(s.passed.title)}</span><span style="font-size:13px;color:#8C98A1">${ui('lv')} ${s.level} · ${esc(L().classes[s.cls].name)}${s.world ? ' · ' + ui('roaming') : ''}</span></span>${ico('chev', 18, '#5B6E7C')}</button><button class="jdel" data-del="${s.slot}" aria-label="${ui('delete')} ${esc(s.name)}">✕</button></div>`).join('');
   $('#app').innerHTML = `<div class="screen" style="background:#0E131A">${slot('title', 'position:absolute;inset:0;background:#1B2530;align-items:flex-start;padding-top:380px')}
     <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 22%,rgba(224,160,64,0.16) 0%,rgba(20,26,34,0) 45%),linear-gradient(180deg,rgba(14,19,26,0.2) 0%,rgba(14,19,26,0.1) 40%,rgba(14,19,26,0.92) 70%);pointer-events:none"></div>
     <div style="position:absolute;left:0;right:0;top:150px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center"><span class="lab" style="color:#FFE2A6;text-shadow:0 1px 6px rgba(0,0,0,0.9)">${ui('taleOf')}</span><h1 class="h1" style="font-size:76px;line-height:0.9;color:#F3EBDA;text-shadow:0 4px 24px rgba(0,0,0,0.6),0 0 40px rgba(224,160,64,0.25)">${ui('title')}</h1>${divider(200, '#C99A4A')}<div style="font-family:var(--fell);font-style:italic;font-size:24px;color:#E9D9B6">${ui('subtitle')}</div></div>
-    <div style="position:absolute;left:16px;right:16px;bottom:34px;display:flex;flex-direction:column;gap:10px">${list ? `<span class="lab" style="color:#C9A56A;text-align:center">${ui('chooseJournal')}</span>${list}` : ''}
+    <div class="journals">${list ? `<span class="lab" style="color:#C9A56A;text-align:center">${ui('chooseJournal')}</span>${list}` : ''}
       ${free > -1 ? `<button class="newj" data-new="${free}">${ico('plus', 20, '#F2C46E')}${ui('beginNew')}</button>` : ''}
+      ${goneList ? `<span class="lab" style="color:#8C98A1;text-align:center;margin-top:4px">${ui('talesEnded')}</span>${goneList}` : ''}
       <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { n: nFree })}</div></div></div>`;
-  document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { S = fixup(load(+b.dataset.load)); S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); });
+  document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => openJournal(+b.dataset.load));
+  document.querySelectorAll('[data-gone]').forEach(b => b.onclick = () => passedView(+b.dataset.gone));
   document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => intro(+b.dataset.new, 0));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; const ov = $('#overlay');
-    ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span><div style="display:flex;gap:8px;margin-top:6px"><button class="btn-line" id="dn">${ui('no')}</button><button class="btn-dark" id="dy" style="flex:1">${ui('yes')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
+    ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span><div style="display:flex;gap:8px;margin-top:6px"><button class="btn-paper" id="dn">${ui('no')}</button><button class="btn-dark" id="dy" style="flex:1">${ui('yes')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
     $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { wipe(i); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
+}
+
+function openJournal(i) { S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); }
+// A hero whose story has ended: who they were, how it ended, and the open world to walk through, without the main story.
+function passedView(i) {
+  SCREEN = 'passed:' + i; const s = load(i); if (!s) return title(); const p = s.passed;
+  const row = (l, v) => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.5"><span style="color:#6A5A44">${l}</span><span style="text-align:right">${esc(v)}</span></div>`;
+  $('#app').innerHTML = `<div class="screen" style="background:#0E131A"><main class="main" style="padding:calc(var(--top) + 18px) 22px 18px;gap:16px;overflow-y:auto">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><span class="greyface">${faceSlot(s.race, 96, 12, s.name.split(' ')[0], true)}</span><span class="lab" style="color:#8C98A1">${esc(p.how || ui('passedAway'))}</span><h1 class="h1" style="font-size:32px;color:#D5DADD">${esc(s.name)}</h1>${divider(160, '#5B6E7C')}</div>
+    ${parchment(`<span class="lab" style="color:#8A5A1A">${ui('howItEnded')}</span><span style="font-family:var(--fell);font-size:21px;line-height:1.1">${esc(p.title)}</span><p style="margin:0;font-size:15.5px;line-height:1.5">${esc(p.why || '')}</p>
+      ${row(ui('heroW'), `${L().races[s.race].name.replace(' (Northfolk)', '')} · ${L().classes[s.cls].name} · ${ui('lv')} ${s.level}`)}${row(ui('storyW'), `${ui('chapterShort', { n: roman(p.chapter) })} · ${ui('dayN', { n: p.day })}`)}`, 'padding:14px 16px')}
+    <p style="margin:0;text-align:center;font-size:14px;line-height:1.5;color:#9FB0BC;font-style:italic">${ui('roamHint')}</p>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${goldBtn(ui('roamW'), 'roam', 'map')}<button class="btn-line" id="pback">${ui('back')}</button></div></main></div>`;
+  $('#pback').onclick = title; $('#roam').onclick = () => roam(i);
+}
+function roam(i) {
+  if (load(i).world && load(i).roams) return openJournal(i);
+  S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); S.fight = null; S.inter = null; S.notes = []; S.roams = true; reshuffle(S);
+  if (S.flags.outcome1) S.flags.outcome = S.flags.outcome1;   // the towns remember chapter 1 as it was
+  H.rest(S); const note = `<p>${ui('roamStart', { n: esc(S.name) })}</p>`;
+  if (!S.world) { S.arrival = note; return enterWorld(); }
+  S.arrival = note; RESUME = null; VIEW = 'story'; save(); go(window.WORLD.places[S.place].hub);
 }
 
 // ---------- story intro ----------

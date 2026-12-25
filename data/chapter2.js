@@ -10,8 +10,8 @@
   const f = k => S => !!S.flags[k];
   const here = (S, id) => (S.crew || []).some(m => m.id === id && !m.away);
   const present = S => (S.crew || []).filter(m => !m.away);
-  const clan = S => S.flags.clan || 0;
-  const addClan = (S, n) => { S.flags.clan = clan(S) + n; };
+  const clan = S => (S.flags.clan || 0) + (S.perks.includes('clan_oath') ? 1 : 0);   // Clan Oath: one of their own
+  const addClan = (S, n) => { S.flags.clan = (S.flags.clan || 0) + n; };
   const outcome = S => S.flags.outcome || 'The True Light';
   // Who would hold the bridge for you: a guard if you have one, otherwise whoever is with you.
   const holder = S => present(S).find(m => m.role === 'guard') || present(S)[0] || null;
@@ -121,7 +121,7 @@
 
     c2_end_light: { art: 'ending_light_returned', title: 'The Light Returned',
       enter: S => { if (S.flags.outcome2) return; S.flags.outcome2 = 'The Light Returned'; closeHollow(S); S.gold += 40; S.rep.guild = (S.rep.guild || 0) - 1; S.rep.rimeborn = (S.rep.rimeborn || 0) + 1; addClan(S, 2); H.addXp(S, 10); },
-      text: S => `<p>You put your hand on the crystal and say it: <i>take it back</i>. The light pours out of the stone like a tide going home, up through the rock, up through the mine, out into the sky over Greyhold. For one moment the whole mountain glows.</p><p>Then the Heartstone is only glass. The breathing stops. Far out over the Frostsea, a white mist that has hung there for a hundred years thins, and parts, and for the first time anyone remembers, the sailors of Ysmund see stars on the northern horizon.</p><p>${S.flags.pell_saved ? 'Pell walks out of the mine holding Brann\'s hand.' : S.flags.doran_left ? 'They never find Pell. Doran, left alone in the gallery, does not come up either. It is the price nobody will mention to you.' : 'Doran tells everyone who will listen. Pell is not found.'} The Guild has nothing left to dig. Orsa will not forgive you soon. Hesk, they say, laughed for the first time in years. <b>+40 crowns, +2 trust with the clan, +1 Rimeborn, −1 Greyhold Guild.</b></p>`,
+      text: S => `<p>You put your hand on the crystal and say it: <i>take it back</i>. The light pours out of the stone like a tide going home, up through the rock, up through the mine, out into the sky over Greyhold. For one moment the whole mountain glows.</p><p>Then the Heartstone is only glass. The breathing stops. Far out over the Frostsea, a white mist that has hung there for a hundred years thins, and parts, and for the first time anyone remembers, the sailors of Ysmund see stars on the northern horizon.</p><p>${S.flags.pell_saved ? 'Pell walks out of the mine holding Brann\'s hand.' : S.flags.doran_left ? 'They do not find Pell. Doran, left alone in the gallery, does not come up either. It is the price nobody will mention to you.' : 'Doran tells everyone who will listen. Pell is not found.'} The Guild has nothing left to dig. Orsa will not forgive you soon. Hesk, they say, laughed for the first time in years. <b>+40 crowns, +2 trust with the clan, +1 Rimeborn, −1 Greyhold Guild.</b></p>`,
       choices: [{ t: 'Climb back up into the light', go: 'c2_after' }] },
 
     c2_end_sealed: { art: 'ending_sealed_deep', title: 'The Sealed Deep',
@@ -133,11 +133,11 @@
       enter: S => { if (S.flags.outcome2) return; const wakes = outcome(S) === 'A Bitter Flame' && !S.flags.pell_saved; S.flags.outcome2 = wakes ? 'The Hollow Wakes' : 'The Blue Rush'; closeHollow(S); S.gold += wakes ? 20 : 80; S.rep.guild = (S.rep.guild || 0) + 2; addClan(S, -3); S.flags.silence_stirs = true; H.addXp(S, 8); },
       text: S => S.flags.outcome2 === 'The Hollow Wakes'
         ? '<p>The Guild comes down with picks and carts. The first blow on the Heartstone rings like a bell, and the light inside it <i>wakes</i>. The breath of the Hollow becomes a wind. The miners run. Mist comes up out of the mine, thick and white, and settles over Greyhold like snow that will not melt.</p><p>The town is not lost. Not yet. But every night now, the lamps burn lower, and people talk less. The Silence has found a door, and someone left it open. <b>+20 crowns, +2 Greyhold Guild, −3 trust with the clan.</b></p>'
-        : `<p>The Guild comes down with picks and carts, and Greyhold gets rich. Blue crystal goes south by the wagonload. Orsa buys a new ring for every finger. ${S.flags.pell_saved ? 'Pell is home, at least.' : 'Pell is never found.'}</p><p>But the miners say the crystal is warm when it comes out of the rock, and cold by the time it reaches the cart. And out on the Frostsea, the fishermen of Ysmund say the mist is a little closer every week. <b>+80 crowns, +2 Greyhold Guild, −3 trust with the clan.</b></p>`,
+        : `<p>The Guild comes down with picks and carts, and Greyhold gets rich. Blue crystal goes south by the wagonload. Orsa buys a new ring for every finger. ${S.flags.pell_saved ? 'Pell is home, at least.' : 'Pell is not found.'}</p><p>But the miners say the crystal is warm when it comes out of the rock, and cold by the time it reaches the cart. And out on the Frostsea, the fishermen of Ysmund say the mist is a little closer every week. <b>+80 crowns, +2 Greyhold Guild, −3 trust with the clan.</b></p>`,
       choices: [{ t: 'Climb back up', go: 'c2_after' }] },
 
     // The one ending of this chapter that ends the game, as The Frost Lord does in chapter 1.
-    c2_end_cold: { art: 'ending_cold_heart', title: 'Ending: The Cold Heart', end: true, chapterNo: 2, chapterTitle: 'The Hollow Below',
+    c2_end_cold: { art: 'ending_cold_heart', title: 'Ending: The Cold Heart', end: true, chapterNo: 2, chapterTitle: 'The Hollow Below', passed: { how: 'Lost to the light', why: 'Took the light of the Hollow, and the Silence will never stop coming for it.' },
       next: S => H.written(3) ? null : 'c2_after',   // until chapter 3 exists, even this ending leaves you your hero
       enter: S => { S.flags.outcome1 = S.flags.outcome1 || S.flags.outcome; S.flags.outcome2 = 'The Cold Heart'; S.flags.outcome = 'The Cold Heart'; closeHollow(S); },
       text: S => `<p>The light comes into you like winter into a lake. You feel the breath of the Hollow become your breath. The voice in the cave says one more word, very softly: <i>thief</i>.</p><p>You walk out of the mine and the mist walks with you. In Greyhold they lower their eyes. In Ysmund the beacon flickers when you pass. ${H.esc(S.name)} has the light of the Silence now, and the Silence will never stop coming for it.</p>` },

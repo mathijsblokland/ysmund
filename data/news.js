@@ -1,12 +1,11 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
-  { v: 'skills-that-count', date: '2026-12-25', title: 'Skills you can feel',
+  { v: 'skills-checked', date: '2026-12-25', title: 'Skills that keep their word',
     items: [
-      'Every skill in the tree was tested. A move you learn is now clearly better than your plain attack: Backstab hits about twice as hard, and your weapon counts.',
-      'Brace, Rally and Distract no longer cost your turn. Class cards such as Deep Cut and Savage Bite do much more.',
-      'The masteries are worth waiting for: Assassin\'s Mark finishes any enemy at half health, and ×2 skills come up more often.',
-      'Sea Legs, Common Tongue, Iceglass Eyes, Bog Remedy, Clan Oath, Ledger Mind, Assay and Sparkrune now do what they say. You need not choose again.'
+      'Every skill was checked against its text. Backstab now really is deadly, and Volley and Heartseeker count the damage of your bow.',
+      'Haggler also works in the shops, and a Blessing counts as a ×2 for skills that wait for one.',
+      'Sea Legs, Common Tongue, Iceglass Eyes, Bog Remedy, Clan Oath, Ledger Mind, Tracker, Assay and Sparkrune now do what they say. You need not choose again.'
     ] },
   { v: 'last-night', date: '2026-12-25', title: 'A second chance at the Beacon',
     items: [

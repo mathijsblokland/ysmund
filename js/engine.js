@@ -537,7 +537,7 @@ function startFight(key) {
       const crowd = enc.enemies.length >= R.combat.crowd.from && !E.boss ? R.combat.crowd : null;
       const hpC = crowd ? Math.max(2, Math.round(hp * crowd.hp)) : hp;
       const e = { id, n: i, hp: hpC, max: hpC, dmg: Math.max(1, E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery) + (crowd ? crowd.dmg : 0)), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false };
-      return withVariant(e, enc.enemies.slice(0, i), seen); }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: !!passive(S, 'shieldWall'), wall: Math.max(0, (passive(S, 'shieldWall') || 0) - 1), lastStand: false, hp0: S.hp, perks: {} };
+      return withVariant(e, enc.enemies.slice(0, i), seen); }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: !!passive(S, 'shieldWall'), lastStand: false, hp0: S.hp, perks: {} };
   if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= Math.min(r.dmg, Math.floor(b.max * R.scale.allyCap)); /* allies weaken a boss, never most of it */ S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
   if (lv > 1) S.fight.log.unshift({ r: 1, t: ui('foesLevel', { n: lv }), k: 'bad' });
   const g = window.CARAVAN && S.crew && crewWith(S, 'guard'); if (g) { const b = S.fight.enemies[0]; b.hp -= g.lv; S.fight.log.unshift({ r: 1, t: ui('guardStrikes', { n: g.name, d: g.lv }), k: 'good' }); }
@@ -580,8 +580,6 @@ function gearEdge() { return Math.floor(gearExtra() / R.scale.gearEvery); }
 const eDmg = e => e.dmg != null ? e.dmg : R.enemies[e.id].dmg;
 const eDc = e => e.dc != null ? e.dc : R.enemies[e.id].dc;
 function isBoss() { return !!chapter().encounters[S.fight.key].boss; }
-// The skill your class fights with, or Arms when that is better.
-const ownSkill = () => { const own = (R.classes[S.cls] || {}).strike; return own && skill(S, own, true) > skill(S, 'arms', true) ? own : 'arms'; };
 function fightActions() {
   const F = S.fight, acts = [];
   const add = (id, extra) => acts.push(Object.assign({ id }, R.actions[id] || {}, extra || {}));
@@ -589,7 +587,7 @@ function fightActions() {
   // better. A Rogue cuts from the shadows with Stealth, a Mage casts with Arcana, an Alchemist throws a vial.
   const own = (R.classes[S.cls] || {}).strike;
   add(own && R.actions['attack_' + S.cls] && skill(S, own, true) > skill(S, 'arms', true) ? 'attack_' + S.cls : 'attack');
-  S.perks.forEach(p => { const a = ((R.perks[p] || {}).fx || {}).action; if (a && R.actions[a]) add(a, Object.assign({ perk: p }, R.actions[a].own ? { skill: ownSkill() } : {})); });
+  S.perks.forEach(p => { const a = ((R.perks[p] || {}).fx || {}).action; if (a && R.actions[a]) add(a, { perk: p }); });
   if (isBoss()) { const best = R.actions.climb.best.reduce((a, b) => skill(S, b, true) > skill(S, a, true) ? b : a); add('climb', { skill: best }); }
   const allSilence = living().every(e => R.enemies[e.id].type === 'silence');
   if (!isBoss() && !allSilence) add('intimidate');
@@ -621,12 +619,11 @@ function actionSub(a) {
   if (a.item) return `${ui('item')} ×${S.items[a.item]}`;
   if (a.id === 'flee' && a.auto) return ui('always');
   const d = a.item ? 0 : attackDmg(a, aimed());
-  if (a.auto) return [a.free ? ui('freeMove') : '', a.pay ? ui('payN', { n: a.pay }) : '', a.uses ? ui('usesLeft', { n: a.uses - (F.uses[a.id] || 0) }) : '', d ? ui('atkDmg', { n: d }) : ''].filter(Boolean).join(' · ');
+  if (a.auto) return [a.pay ? ui('payN', { n: a.pay }) : '', a.uses ? ui('usesLeft', { n: a.uses - (F.uses[a.id] || 0) }) : '', d ? ui('atkDmg', { n: d }) : ''].filter(Boolean).join(' · ');
   let s = `${sname(a.skill)} ${skill(S, a.skill, true)} vs ${actionDc(a)}`;
   if (d) s += ` · ${ui(a.aoe ? 'atkDmgEach' : 'atkDmg', { n: d })}`;
   const hc = hpCostOf(a); if (hc) s += ` · −${hc}♥`;
   if (a.uses) s += ` · ${a.uses - (F.uses[a.id] || 0)}×`;
-  if (a.free) s += ` · ${ui('freeMove')}`;
   return s;
 }
 // The damage an attack does before the card: its own, the weapon's, gear that sharpens its skill, and against the
@@ -651,9 +648,6 @@ function talentDmg(a, t) {
   if (isSpell(a)) { add('fuelFire', true); add('spellDmg', true); add('spellSilence', silence); }
   if (isVial(a)) { add('vialDmg', true); add('shortFuse', F && F.round === 1); add('vialSilence', silence); }
   if (a.id === 'shatter' && t && t.stun) out.push(['', 2]);
-  if (F && F.rally) out.push(['', F.rally]);                        // Rally: for the rest of the fight
-  if (F && F.drums) out.push(['', R.cardFx.drums]);                 // War Drums: your next attack
-  add('unseen', F && !F.struck);
   return out;
 }
 // Running uses your best of Stealth and Survival, as initiative does.
@@ -724,17 +718,18 @@ function enemyTurns(list, safe) {
     const rip = passive(S, 'riposte'); if (rip && !F.riposted) { F.riposted = true; passiveFrom(S, 'riposte').forEach(edge); damage(e, rip); }
   });
 }
+const beastBite = () => { const d = passive(S, 'companion'); if (d && aimed()) damage(aimed(), d); };   // your beast bites whenever you hit
 function fightAct(i) {
   const a = fightActions()[i]; if (!a) return; const F = S.fight;
   if (!living().length) return;
   // Your move is done: the slower enemies act, a new round begins, and the quicker ones act before you do again.
   const end = () => {
     // Between your move and theirs: bleeding and burning, and a beast with a turn of its own.
-    living().forEach(e => { if (e.dot) { e.dot--; log(ui('dotTick', { e: foeName(e) })); damage(e, e.dotDmg || 1); } });
+    living().forEach(e => { if (e.dot) { e.dot--; log(ui('dotTick', { e: foeName(e) })); damage(e, 1); } });
     if (passive(S, 'alpha') && living().length) { passiveFrom(S, 'alpha').forEach(edge); damage(aimed(), passive(S, 'alpha')); }
     if (living().length) {
       const l = living(), slow = l.filter(e => !quicker(e)), fast = l.filter(quicker);
-      F.riposted = false; enemyTurns(slow, a.safe); F.round++; enemyTurns(fast, a.safe); F.guard = F.wall > 0; if (F.wall) F.wall--;
+      F.riposted = false; enemyTurns(slow, a.safe); F.round++; enemyTurns(fast, a.safe); F.guard = false;
     }
     if (S.conditions.poisoned) { S.hp -= 1; }
     if (S.hp <= 0 && passive(S, 'secondWind') && !F.wind) { const k = Object.keys(S.items).find(x => S.items[x] > 0 && (R.items[x] || {}).heal && !R.items[x].food);
@@ -745,8 +740,6 @@ function fightAct(i) {
     if (!living().length) return win();
     render();
   };
-  // A free move does not cost your turn: you go on where you were.
-  const done = () => { if (!a.free) return end(); clamp(); save(); if (!living().length) return win(); render(); };
   if (a.uses) F.uses[a.id] = (F.uses[a.id] || 0) + 1;
   (a.cures || []).forEach(c => { if (S.conditions[c]) { delete S.conditions[c]; log(ui('cured', { c: (L().conditions[c] || [c])[0] }), 'good'); } });
   if (a.item) {
@@ -761,54 +754,54 @@ function fightAct(i) {
   if (a.escape) return flee();
   const leaves = t => { log(ui('flees', { e: foeName(t) }), 'good'); t.hp = 0; };
   if (a.pay) S.gold -= a.pay;
-  if (a.auto) { const t = aimed(); if (a.leaves && t) leaves(t); else if (a.dmg && t) damage(t, a.weapon ? attackDmg(a, t) : a.dmg);
-    if (a.weapon) F.struck = true;
-    if (a.guard) { F.guard = true; log(ui('guard'), 'good'); }
-    if (a.inspire) { S.conditions.inspired = true; F.rally = (F.rally || 0) + (a.rally || 0); log(ui('inspiredMsg'), 'good'); }
-    if (a.heal) { S.hp = Math.min(maxhp(S), S.hp + a.heal); log(ui('healed', { n: a.heal }), 'good'); }
-    return done(); }
+  if (a.auto) { const t = aimed(); if (a.leaves && t) leaves(t); else if (a.dmg && t) {
+      damage(t, a.weapon ? attackDmg(a, t) : a.dmg);
+      if (a.weapon) { talentDmg(a, t).forEach(x => passiveFrom(S, x[0]).forEach(edge)); beastBite(); }     // Heartseeker is an attack like any other: bow, talents and beast count
+    }
+    return end(); }
   // One swing: the test, and what your attack, the card and your talents do. `free` is an extra blow from a ×2.
   const swing = (a, free) => {
   if (a.hpCost) S.hp -= a.hpCost;
   if (hpCostOf(a) > (a.hpCost || 0) && S.hp > 1) { S.hp -= 1; }
-  const dc = actionDc(a), attack = !!(a.dmg || a.execute), first0 = attack && !F.struck, sure = first0 && !!passive(S, 'unseen');
+  const dc = actionDc(a), attack = !!(a.dmg || a.execute), sure = attack && !F.struck && !!passive(S, 'unseen');
   if (attack) F.struck = true;
   showCheck(a.skill, dc, 0, true, (ok, r) => {
-    if (r.card === 'c_refresh') { const h = Math.min(R.cardFx.refresh, maxhp(S) - S.hp); S.hp += h; log(ui('healed', { n: h }), 'good'); }
+    if (r.card === 'c_refresh') { const h = Math.min(2, maxhp(S) - S.hp); S.hp += h; log(ui('healed', { n: h }), 'good'); }
     if (r.card === 'c_drums') { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); }
     if (a.id === 'flee') { if (ok) return flee(); F.fleeTries = (F.fleeTries || 0) + 1; log(ui('stumbled'), 'bad'); return end(); }
     if (a.id === 'intimidate') { if (ok) { living().forEach(leaves); return end(); } log(ui('laughed'), 'bad'); return end(); }
-    if (!ok) { log(ui('youMiss'), 'bad'); (F.fx = F.fx || { foes: {} }).miss = aimed().n; return done(); }
+    if (!ok) { log(ui('youMiss'), 'bad'); (F.fx = F.fx || { foes: {} }).miss = aimed().n; return end(); }
+    if (a.guard) { F.guard = true; log(ui('guard'), 'good'); return end(); }
+    if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
+    if (a.heal) { S.hp = Math.min(maxhp(S), S.hp + a.heal); log(ui('healed', { n: a.heal }), 'good'); return end(); }
     if (a.leaves) { leaves(aimed()); return end(); }
-    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2', lucky = twice || r.card === 'blessing' || r.card === '+2';   // lucky: what sets off the great card talents
-    // A lucky card can turn one arrow or one spell into a storm.
-    const storm = lucky && !a.aoe && (passive(S, 'arrowStorm') && a.skill === 'arms' && (R.items[S.gear.main] || {}).bow && a.dmg ? 'arrowStorm' : passive(S, 'wildfire') && isSpell(a) ? 'wildfire' : '');
+    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2' || r.card === 'blessing';   // a Blessing is a ×2 too
+    // A ×2 can turn one arrow or one spell into a storm.
+    const storm = twice && !a.aoe && (passive(S, 'arrowStorm') && a.skill === 'arms' && (R.items[S.gear.main] || {}).bow && a.dmg ? 'arrowStorm' : passive(S, 'wildfire') && isSpell(a) ? 'wildfire' : '');
     if (storm) passiveFrom(S, storm).forEach(edge);
     const used = [], raged = F.rage;
     let dealt = 0;
     (a.aoe || storm ? living() : [first]).forEach(t => {
       if (!t) return;
-      if (a.execute) { damage(t, R.enemies[t.id].boss ? a.bossDmg : t.hp <= t.max * a.execute ? t.hp : attackDmg(fightActions()[0], t) + extra); return; }
+      if (a.execute) { damage(t, t.hp <= a.execute ? t.hp : 2); return; }
       if (a.dmg) {
-        const d = attackDmg(a, t) + extra + (first0 ? passive(S, 'unseen') || 0 : 0); talentDmg(a, t).forEach(x => used.push(x[0]));
+        const d = attackDmg(a, t) + extra; talentDmg(a, t).forEach(x => used.push(x[0]));
         if (a.weapon && passive(S, 'weaponDmg')) used.push('weaponDmg');
         for (const slot in S.gear) { const it = R.items[S.gear[slot]] || {}; if ((it.skillDmg || {})[a.skill]) edge(iname(S.gear[slot])); }
         if (t === first) dealt = d;
         damage(t, d);
-        if (passive(S, 'twinBlades') && t.hp > 0) { used.push('twinBlades'); damage(t, passive(S, 'twinBlades')); }
-        if (isVial(a) && passive(S, 'shrapnel') && t.hp > 0) { used.push('shrapnel'); t.dot = passive(S, 'shrapnel'); t.dotDmg = Math.max(1, t.dotDmg || 0); }
+        if (F.round === 1 && passive(S, 'twinBlades') && t.hp > 0) { used.push('twinBlades'); damage(t, passive(S, 'twinBlades')); }
+        if (isVial(a) && passive(S, 'shrapnel') && t.hp > 0) { used.push('shrapnel'); t.dot = passive(S, 'shrapnel'); }
       }
       if ((a.stun || (twice && isSpell(a) && passive(S, 'deepCold'))) && t.hp > 0) stunFoe(t);
     });
-    if (attack) F.drums = false;
-    if (r.card === 'c_drums') F.drums = true;                       // after this attack: it is for the next one
     if (raged) F.rage = living().length < F.enemies.length && first.hp <= 0;   // spent, unless this blow felled another
     if (isSpell(a) && passive(S, 'rimeShell')) F.shell = true;
     [...new Set(used)].filter(Boolean).forEach(k => passiveFrom(S, k).forEach(edge));
     if (attack) cardEffect(r.card, first, dealt);
-    const comp = passive(S, 'companion'); if (attack && comp && aimed()) damage(aimed(), comp);
-    // Perfect Strike and Chain Reaction: a lucky card gives your basic attack once more, at once. Never more than one.
-    if (lucky && !free && living().length && ((passive(S, 'perfectStrike') && attack) || (passive(S, 'chainReaction') && isVial(a)))) {
+    if (attack) beastBite();
+    // Perfect Strike and Chain Reaction: a ×2 gives your basic attack once more, at once. Never more than one.
+    if (twice && !free && living().length && ((passive(S, 'perfectStrike') && attack) || (passive(S, 'chainReaction') && isVial(a)))) {
       [...passiveFrom(S, 'perfectStrike'), ...passiveFrom(S, 'chainReaction')].forEach(edge); log(ui('onceMore'), 'good');
       return swing(fightActions()[0], true);
     }
@@ -823,16 +816,16 @@ function cardEffect(card, t, d) {
   const others = () => living().filter(e => e !== t);
   if (card !== 'c_refresh' && card !== 'c_drums') edge(L().cards[card]);
   if (card === 'c_cleave' && t.hp < 0 && others()[0]) damage(others()[0], -t.hp);
-  if (card === 'c_split' && others()[0] && d) damage(others()[0], d);
-  if (card === 'c_splash') others().forEach(e => damage(e, R.cardFx.splash));
+  if (card === 'c_split' && others()[0] && d) damage(others()[0], Math.ceil(d / 2));
+  if (card === 'c_splash') others().forEach(e => damage(e, 1));
   if (t.hp <= 0) return;
   if (card === 'c_slam' || card === 'c_chill') stunFoe(t);
-  if (card === 'c_smoulder' || card === 'c_cut') { t.dot = 2; t.dotDmg = R.cardFx.dot; log(ui(card === 'c_cut' ? 'bleeds' : 'burns', { e: foeName(t) }), 'good'); }
-  if (card === 'c_bite') damage(t, R.cardFx.bite);
+  if (card === 'c_smoulder' || card === 'c_cut') { t.dot = 2; log(ui(card === 'c_cut' ? 'bleeds' : 'burns', { e: foeName(t) }), 'good'); }
+  if (card === 'c_bite') damage(t, 2);
 }
 // Drinking something that heals: how much, and what your talents add. Returns the health it gives.
 function drinkUp(k) {
-  const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? 3 : 0) + (!it.food && passive(S, 'drinkMore') || 0); S.hp = Math.min(maxhp(S), S.hp + h);
+  const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? Math.round(it.heal / 2) : 0); S.hp = Math.min(maxhp(S), S.hp + h);
   if (!it.food && passive(S, 'panacea')) { for (const c in S.conditions) if (!(R.conditions[c] || {}).lasting && c !== 'inspired' && c !== 'well_fed' && c !== 'warm') delete S.conditions[c]; S.extra = (S.extra || []).filter(c => c !== 'curse'); S.pile = S.pile.filter(c => c !== 'curse'); }
   return h;
 }
@@ -1624,20 +1617,22 @@ const packUsed = () => Object.values(S.items).reduce((n, v) => n + (v > 0 ? v : 
 const packCap = () => R.packSize || 24;
 function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
 function shopMax(sh, side, k) {
-  if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / sh.stock[k]), packCap() - packUsed()));
+  if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / shopCost(sh, k)), packCap() - packUsed()));
   return sh.buys && itemValue(k) ? S.items[k] || 0 : 0;
 }
 function shopCell(sh, side, k) {
   const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})['item_' + k];
-  const price = side === 'buy' ? sh.stock[k] : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
+  const price = side === 'buy' ? shopCost(sh, k) : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
   const n = side === 'sell' ? S.items[k] : 0;
   return `<button class="pcell ${side === 'buy' ? 'scell' : ''} ${side === 'sell' && !price ? 'nosale' : ''}" data-shop="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${n > 1 ? ' ×' + n : ''}${price ? ' · ' + price : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid ' + (side === 'buy' ? '#2B2118' : '#F3EBDA') + ';outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${n > 1 ? `<span class="pqty">${n}</span>` : ''}${price ? `<span class="ptag">${price}</span>` : ''}</button>`;
 }
+// What something costs you in a shop: Haggler takes off 15%, Bog Remedy a quarter of anything that heals (the better of the two counts).
+const shopCost = (sh, k) => { const v = sh.stock[k], off = Math.max(passive(S, 'haggle') || 0, !(R.items[k] || {}).food && (R.items[k] || {}).heal ? passive(S, 'cheapDrinks') || 0 : 0); return v == null ? v : off ? Math.max(1, Math.ceil(v * (1 - off))) : v; };
 function shopTip(sh, side, k) {
   const max = shopMax(sh, side, k), q = Math.max(1, Math.min(SHOPQ, max || 1)), place = shopPlace(sh);
-  const total = side === 'buy' ? sh.stock[k] * q : sellTotal(place, k, q);
+  const total = side === 'buy' ? shopCost(sh, k) * q : sellTotal(place, k, q);
   const step = max > 1 ? `<span class="mstep"><button id="shopless" aria-label="${ui('less')}" ${q > 1 ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" id="shopmore" aria-label="${ui('more')}" ${q < max ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span>` : '';
-  const why = side === 'buy' ? (S.gold < sh.stock[k] ? ui('needsN', { n: sh.stock[k] }) : ui('packFull')) : ui('innNoBuy');
+  const why = side === 'buy' ? (S.gold < shopCost(sh, k) ? ui('needsN', { n: shopCost(sh, k) }) : ui('packFull')) : ui('innNoBuy');
   const act = max ? `<button class="btn-gold" id="shopdeal" style="padding:8px 14px">${ico('coin', 16, '#1B1208')}${esc(ui(side === 'buy' ? 'buyNFor' : 'sellNFor', { q, n: total }))}</button>` : `<span style="font-size:13px;color:#6A5440">${esc(why)}</span>`;
   const liked = side === 'sell' && max && (CR().sell.likes[place] || []).includes(k) ? `<span style="font-size:12.5px;color:#2E6566">${esc(ui('shopWanted'))}</span>` : '';
   const own = side === 'buy' && S.items[k] ? `<span style="font-size:12.5px;color:#6A5440">${esc(ui('youHaveN', { n: S.items[k] }))}</span>` : '';
@@ -1672,7 +1667,7 @@ function bindShop(sc) {
   const more = $('#shopmore'); if (more) more.onclick = () => { SHOPQ++; redraw(); };
   const deal = $('#shopdeal'); if (deal) deal.onclick = () => {
     const [side, k] = SHOPSEL.split(':'), q = Math.max(1, Math.min(SHOPQ, shopMax(sh, side, k)));
-    if (side === 'buy') { S.gold -= sh.stock[k] * q; H.give(S, k, q); SHOPMSG = ui('boughtN', { q, i: iname(k), n: sh.stock[k] * q }); }
+    if (side === 'buy') { S.gold -= shopCost(sh, k) * q; H.give(S, k, q); SHOPMSG = ui('boughtN', { q, i: iname(k), n: shopCost(sh, k) * q }); }
     else { const place = S.place; if (!S.world) S.place = shopPlace(sh); let n = 0; for (let i = 0; i < q; i++) n += H.sellMade(S, k); if (!S.world) S.place = place; SHOPMSG = ui('soldN', { q, i: iname(k), n }); if (!(S.items[k] > 0)) SHOPSEL = null; }
     SHOPQ = 1; save(); redraw(); shopToast();
   };
@@ -1950,7 +1945,8 @@ function findRoute(from, to) {
   if (dist[to] == null) return null;
   const legs = []; for (let p = to; p !== from; p = prev[p].from) legs.unshift(prev[p].r);
   // Pathfinder: a day less, never less than one. Secret Roads: one step safer.
-  return { days: Math.max(1, dist[to] - (S.perks ? passive(S, 'fastRoad') || 0 : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
+  const coast = legs.some(l => l.days > 1 && [l.a, l.b].includes('ysmund') && [l.a, l.b].includes('saltmere'));   // Sea Legs: the road along the sea
+  return { days: Math.max(1, dist[to] - (S.perks ? (passive(S, 'fastRoad') || 0) + (coast ? passive(S, 'coastRoad') || 0 : 0) : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
 }
 const DANGER = ['low', 'moderate', 'high'];
 function travel(to) {
@@ -2029,7 +2025,7 @@ function mapView() {
   const cta = selId === S.place ? goldBtn(ui('enterX', { p: sp.name }), 'mapgo', 'arrow') : deadly ? `<span class="deathnote">${icoIn('drop', 14, '#8E3524')}${esc(ui('noTravelHow', { n: condLossAhead(route.days), h: S.hp }))}</span><button class="btn-gold" id="mapgo" disabled style="opacity:0.55">${esc(ui('noTravelShort'))}</button>` : route ? goldBtn(ui('travelN', { n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'mapgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`;
   const back = Math.min(...out.map(m => m.away.back));
   const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('party', 15, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
-  const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
+  const nightNote = route && S.time.phase >= 2 && !passive(S, 'nightRoad') ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
   const placeSheet = thSel ? '' : `<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
           <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('clock', 14, '#8A5A1A')}${travelTxt}</span><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8A5A1A')}${dangerTxt}</span></div></div>
         ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
@@ -2516,9 +2512,11 @@ function itemValue(k) {
 }
 function makePrice(place, k, extra = 0) { const SL = CR().sell, v = itemValue(k); if (!v) return 0;
   const liked = (SL.likes[place] || []).includes(k), p = (soldHere(place).p[k] || 0) + extra;
-  return Math.max(1, Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
+  // Never more than the cheapest shop asks you for it: buying something to sell it on is what the market is for.
+  const asks = Object.values(window.SHOPS || {}).filter(sh => sh.chapter === 'world' && sh.stock[k] != null).map(sh => shopCost(sh, k));
+  return Math.max(1, Math.min(Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p)), ...asks.map(n => n - 1))); }
 H.iname = k => iname(k);
-H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
+H.shopCost = shopCost; H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 H.skill = (S_, k) => skill(S_, k);
 H.kindNames = () => Object.assign({ '@back': 1 }, ACTION_BADGE, KIND_BADGE);
 H.classTalentsOf = S_ => S_.perks.filter(id => classTalents(S_.cls).includes(id));
@@ -2681,7 +2679,7 @@ function matsTab() {
   let tip = '';
   if (SEL && SEL.startsWith('mat:')) { const m = SEL.slice(4);
     const uses = Object.keys(CR().recipes).filter(r => CR().recipes[r].needs[m] && knows(S, r)).map(recipeName);
-    tip = tipCard(`${tipLab(`${ui(CR().mats[m].rare ? 'rareMat' : 'material')} · ×${S.mats[m]}`)}${tipName(esc(mname(m)))}${tipText(esc(mdesc(m)))}${tipText(`${ui('foundW')}: ${esc(whereToGet(m) || '—')}`)}${uses.length ? tipText(`${ui('usedIn')}: ${esc(uses.join(', '))}`) : ''}`, mname(m)); }
+    tip = tipCard(`${tipLab(`${ui(CR().mats[m].rare ? 'rareMat' : 'material')} · ×${S.mats[m]}`)}${tipName(esc(mname(m)))}${tipText(esc(mdesc(m)))}${tipText(`${ui('foundW')}: ${esc(whereToGet(m) || '—')}`)}${S.perks.includes('assay') ? tipText(`${ui('worthW')}: ${ui('payN', { n: matSalePrice(m) })}`) : ''}${uses.length ? tipText(`${ui('usedIn')}: ${esc(uses.join(', '))}`) : ''}`, mname(m)); }
   const used = bagSlots(S);
   return `<div style="display:flex;align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#E0C48A">${ico('bag', 14, '#E0C48A')}${ui('bagCap', { a: used, b: CR().bag.slots })}</span><span class="bar" style="height:6px"><span style="width:${Math.min(100, used / CR().bag.slots * 100)}%;background:#A9894E"></span></span></div>
     <div style="position:relative"><div class="pgrid">${grid}</div>${tip}</div>

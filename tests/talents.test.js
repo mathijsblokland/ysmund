@@ -71,16 +71,16 @@ test('class cards in a fight', () => {
   let g = fight('fighter', ['cleave'], ['quay_thug', 'quay_thug']); g.foe(0).hp = 1; g.first('c_cleave'); assert.ok(g.lost(1) > 0, 'cleave');
   g = fight('fighter', ['shield_slam']).first('c_slam'); assert.equal(g.foe().wary, true, 'slam: lost its turn'); assert.equal(g.S.hp, g.w.H.maxhp(g.S));
   g = fight('fighter', ['war_drums']).first('c_drums'); assert.ok(g.S.conditions.inspired);
-  g = fight('mage', ['smoulder']); const plain = fight('mage', []).first('0').lost(); g.first('c_smoulder'); assert.equal(g.lost(), plain + 3); assert.equal(g.foe().dot, 1);
+  g = fight('mage', ['smoulder']); const plain = fight('mage', []).first('0').lost(); g.first('c_smoulder'); assert.equal(g.lost(), plain + 1); assert.equal(g.foe().dot, 1);
   g = fight('rogue', ['deep_cut']).first('c_cut'); assert.equal(g.foe().dot, 1);
-  g = fight('ranger', ['split_arrow'], ['quay_thug', 'quay_thug']).first('c_split'); assert.equal(g.lost(1), g.lost(0));
-  assert.equal(lost('ranger', ['savage_bite'], 'c_bite'), lost('ranger', [], '0') + 5);
-  g = fight('alchemist', ['splash'], ['quay_thug', 'quay_thug', 'quay_thug']).first('c_splash'); assert.equal(g.lost(1), 3); assert.equal(g.lost(2), 3);
-  g = fight('alchemist', ['refreshing'], ['quay_thug'], { hp: 20 }); g.foe().dmg = 1; g.first('c_refresh'); assert.equal(g.S.hp, 23);
+  g = fight('ranger', ['split_arrow'], ['quay_thug', 'quay_thug']).first('c_split'); assert.equal(g.lost(1), Math.ceil(g.lost(0) / 2));
+  assert.equal(lost('ranger', ['savage_bite'], 'c_bite'), lost('ranger', [], '0') + 2);
+  g = fight('alchemist', ['splash'], ['quay_thug', 'quay_thug', 'quay_thug']).first('c_splash'); assert.equal(g.lost(1), 1); assert.equal(g.lost(2), 1);
+  g = fight('alchemist', ['refreshing'], ['quay_thug'], { hp: 20 }); g.foe().dmg = 1; g.first('c_refresh'); assert.equal(g.S.hp, 21);
 });
 test('attack talents: damage', () => {
   const two = ['quay_thug', 'quay_thug'], base = (c, card, foes) => lost(c, [], card || '0', foes || two);
-  for (const [c, id, d] of [['fighter', 'keen_edge', 1], ['fighter', 'battle_plan', 4], ['ranger', 'ambush', 4], ['mage', 'fuel_the_fire', 2], ['mage', 'runesmith', 3], ['rogue', 'twin_blades', 2], ['ranger', 'animal_companion', 2], ['ranger', 'pack_leader', 2], ['ranger', 'hunters_mark', 2], ['ranger', 'alpha', 3], ['alchemist', 'acid_edge', 1], ['alchemist', 'short_fuse', 4], ['alchemist', 'shrapnel', 1]])
+  for (const [c, id, d] of [['fighter', 'keen_edge', 1], ['fighter', 'battle_plan', 2], ['ranger', 'ambush', 2], ['mage', 'fuel_the_fire', 2], ['mage', 'runesmith', 1], ['rogue', 'twin_blades', 2], ['ranger', 'animal_companion', 2], ['ranger', 'pack_leader', 2], ['ranger', 'hunters_mark', 1], ['ranger', 'alpha', 3], ['alchemist', 'acid_edge', 1], ['alchemist', 'short_fuse', 2], ['alchemist', 'shrapnel', 1]])
     assert.equal(lost(c, [id], '0', two), base(c) + d, id);
   assert.equal(lost('fighter', ['duelist'], '0', ['quay_thug']), base('fighter') + 2); assert.equal(lost('fighter', ['duelist'], '0', two), base('fighter'));
   assert.equal(lost('mage', ['sparkrune'], '0', ['hollowed']), base('mage', '0', ['hollowed']) + 2); assert.equal(lost('alchemist', ['philosophers_spark'], '0', ['hollowed']), base('alchemist', '0', ['hollowed']) + 3);
@@ -88,7 +88,7 @@ test('attack talents: damage', () => {
   g = fight('ranger', ['arrow_storm'], two).first('x2'); assert.ok(g.lost(1) > 0); g = fight('mage', ['wildfire'], two).first('x2'); assert.ok(g.lost(1) > 0);
   for (const [c, id] of [['fighter', 'perfect_strike'], ['alchemist', 'chain_reaction']]) assert.equal(lost(c, [id], 'x2', two), base(c, 'x2') + base(c), id);
   assert.ok(lost('rogue', ['unseen'], 'miss') > 0); assert.equal(lost('rogue', [], 'miss'), 0);
-  g = fight('mage', ['shatter', 'frostbind']); g.foe().stun = true; g.act('Shatter'); assert.equal(g.lost(), 8 + 2 + 2, 'shatter on a frozen enemy');
+  g = fight('mage', ['shatter', 'frostbind']); g.foe().stun = true; g.act('Shatter'); assert.equal(g.lost(), 6 + 2 + 2, 'shatter on a frozen enemy');
 });
 test('attack talents: moves', () => {
   let g = fight('rogue', ['distract', 'turncoat', 'golden_handshake'], ['quay_thug', 'quay_thug', 'frost_wolf'], { setup: S => { S.gold = 10; } });
@@ -143,42 +143,32 @@ test('story talents: road and market', () => {
   p.S.place = f.S.place = 'saltmere'; assert.ok(f.w.H.makePrice(f.S, 'clear_lens') > p.w.H.makePrice(p.S, 'clear_lens'));
   const c = world('rogue', 'contacts'); c.S.place = 'ysmund'; c.S.seen = {}; c.S.time.phase = 1; c.at('w_ysmund'); c.pick('Trade at the harbour market'); assert.deepEqual(Object.keys(c.S.seen).sort(), ['camp', 'greyhold', 'saltmere', 'ysmund']);
 });
-test('a move you learn is clearly better than your plain attack, with every weapon of your class', () => {
-  const g = game().start({ cls: 'rogue' }), R = g.w.RULES, own = { rogue: 'attack_rogue', ranger: 'attack', mage: 'attack_mage' };
-  const more = { backstab: ['rogue', 4], heartseeker: ['ranger', 6], aimed_shot: ['ranger', 1], firebolt: ['mage', 2], shatter: ['mage', 4] };
-  for (const id in more) { const [c, n] = more[id], a = R.actions[id], b = R.actions[own[c]]; assert.equal(!!a.weapon, !!b.weapon, `${id}: the weapon counts as it does for a plain attack`); assert.ok(a.dmg - b.dmg >= n, id); }
-  for (const main of ['dagger', 'stiletto', 'silver_blade', 'oathblade']) { const hit = (t, name) => { const f = fight('rogue', t, ['quay_thug'], { setup: S => { S.gear.main = main; } }); f.act(name); return f.lost(); }; assert.ok(hit(['backstab'], 'Backstab') >= hit([], 'Cut from the shadows') * 1.6, main); }
+test('checked against the text: weapons, gear, beasts and Blessings count where they should', () => {
+  const hit = (cls, t, name, main, card = '0', foes) => { const g = fight(cls, t, foes, { setup: S => { S.gear.main = main; } }); g.act(name, card); return g.lost(); };
+  for (const main of ['dagger', 'stiletto', 'silver_blade', 'oathblade']) assert.ok(hit('rogue', ['backstab'], 'Backstab', main) >= hit('rogue', [], 'Cut from the shadows', main) * 1.6, main);
+  const w = game().start().w.RULES.items; for (const [id, name] of [['volley', 'Volley'], ['heartseeker', 'Heartseeker']]) assert.ok(hit('ranger', [id], name, 'storm_bow', id === 'heartseeker' ? null : '0') - hit('ranger', [id], name, 'bow', id === 'heartseeker' ? null : '0') >= w.storm_bow.weaponDmg - w.bow.weaponDmg, id);
+  assert.equal(hit('ranger', ['heartseeker'], 'Heartseeker', 'bow', null), 7, 'as before with the first bow'); assert.equal(hit('ranger', ['heartseeker', 'animal_companion'], 'Heartseeker', 'bow', null), 9, 'the beast bites');
+  let g = fight('mage', ['wildfire'], ['quay_thug', 'quay_thug']); g.S.extra = ['blessing']; g.first('blessing'); assert.ok(g.lost(1) > 0, 'a Blessing is a ×2');
+  g = fight('alchemist', ['potent_brews'], ['quay_thug'], { hp: 10 }); g.foe().stun = true; g.act('Healing Draught', null); assert.equal(g.S.hp, 10 + 7 + 4, '50% more');
+  g = fight('fighter', ['riposte'], ['quay_thug', 'quay_thug']); g.first('miss'); assert.equal(g.lost(0) + g.lost(1), 2, 'once a round');
 });
-test('moves that keep your turn: Brace, Rally and Distract', () => {
-  let g = fight('fighter', ['brace', 'rally']); const h = g.S.hp; g.act('Brace', null); assert.equal(g.S.fight.round, 1); assert.equal(g.S.hp, h); g.first('miss'); assert.equal(h - g.S.hp, Math.floor((6 - 1) / 2));
-  const plain = fight('fighter', []).first('miss').first('0').lost(); g = fight('fighter', ['rally']); g.act('Rally', null); assert.equal(g.S.fight.round, 1); g.first('miss'); g.first('0'); assert.equal(g.lost(), plain + 1, 'for the rest of the fight');
-  assert.ok(!g.all('[data-f]').some(b => /Rally/.test(b.textContent)), 'once');
-  g = fight('rogue', ['distract']); g.act('Distract', 'miss'); assert.equal(g.S.fight.round, 1, 'also when it fails');
-  g = fight('fighter', ['shield_wall']); const a = g.S.hp; g.first('miss'); const one = a - g.S.hp; g.first('miss'); assert.equal(a - g.S.hp, one * 2, 'two rounds'); g.first('miss'); assert.ok(a - g.S.hp > one * 3);
-});
-test('masteries: Assassin\'s Mark, Unseen, Heartseeker, and the lucky cards', () => {
-  let g = fight('rogue', ['assassins_mark']); const t = g.foe(); t.hp = 20; g.act('Assassin'); assert.equal(t.hp, 0, 'half health or less');
-  g = fight('rogue', ['assassins_mark']); g.act('Assassin'); assert.equal(g.lost(), fight('rogue', []).first('0').lost());
-  g = fight('rogue', ['assassins_mark'], ['pale_silence']); g.foe().hp = 15; g.foe().phased = true; g.act('Assassin'); assert.equal(g.foe().hp, 3, 'a boss is not finished off');
-  const p = fight('rogue', []).first('0'), u = fight('rogue', ['unseen']).first('0'); assert.equal(u.lost(), p.lost() + 6); u.first('0'); assert.equal(u.lost(), p.first('0').lost() + 6, 'only the first');
-  g = fight('ranger', ['heartseeker']); g.act('Heartseeker', null); assert.ok(g.lost() >= 13);
-  g = fight('mage', ['wildfire'], ['quay_thug', 'quay_thug']).first('+2'); assert.ok(g.lost(1) > 0); assert.equal(g.w.H.baseDeck(g.S).filter(c => c === 'x2').length, 2);
-  g = fight('fighter', ['war_drums']).first('c_drums'); const d = g.lost(); g.first('0'); assert.equal(g.lost() - d, d + 4);
-  g = fight('rogue', ['twin_blades']); g.first('miss'); g.first('0'); assert.equal(g.lost(), fight('rogue', []).first('0').lost() + 2, 'every round');
-});
-test('talents of folk and past do what they say', () => {
+test('talents of folk and past, and of the road, do what they say', () => {
+  const inWorld = (...ids) => { const g = game().start({ cls: 'rogue' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); g.S.perks = ids; g.S.gold = 200; g.S.known = { ysmund: 1, camp: 1, greyhold: 1, saltmere: 1 }; g.S.cityIn = 0; g.S.pendingCity = false; return g; };
   const sk = (id, k) => { const g = game().start({ cls: 'fighter' }), v = g.w.H.skill(g.S, k); g.S.perks.push(id); return g.w.H.skill(g.S, k) - v; };
   assert.equal(sk('common_tongue', 'persuasion'), 1);
-  let g = game().start({ cls: 'fighter' }); g.S.perks = []; const m = g.w.H.maxhp(g.S); g.S.perks = ['sea_legs']; assert.equal(g.w.H.maxhp(g.S), m + 2);
-  g = fight('fighter', ['bog_remedy'], ['quay_thug'], { hp: 10 }); g.foe().dmg = 0; g.S.items.healing_draught = 1; g.act('Healing Draught', null); assert.ok(g.S.hp >= 10 + 9 - 1);
-  g = fight('mage', ['minor_mending'], ['quay_thug'], { hp: 10 }); g.foe().stun = true; g.act('Minor Mending', null); assert.equal(g.S.hp, 14);
-  g = fight('mage', ['ember_breath'], ['quay_thug']); assert.ok(g.all('[data-f]').some(b => /Ember Breath.*Arcana/.test(b.textContent)), 'with your own ability');
-  g = game().start({ cls: 'mage' }); g.S.level = 9; g.S.talentPts = 9; ['rune_sight', 'warding_glyph', 'sparkrune'].forEach(t => g.w.H.learnTalent(g.S, t)); assert.ok(g.S.flags.sparkrune_learned);
+  // Haggler and Bog Remedy in the shops; and selling back at once never pays.
+  const cost = (perks, shop, k) => { const g = inWorld(...perks); return g.w.H.shopCost(g.w.SHOPS[shop], k); };
+  assert.equal(cost([], 'hunters', 'longbow'), 50); assert.equal(cost(['haggler'], 'hunters', 'longbow'), 43); assert.equal(cost(['bog_remedy'], 'hunters', 'longbow'), 50);
+  assert.equal(cost(['bog_remedy'], 'hunters', 'healing_draught'), 7); assert.equal(cost(['bog_remedy'], 'hunters', 'frost_salve'), 9);
+  for (const shop in inWorld().w.SHOPS) { const g = inWorld('haggler', 'fence', 'bog_remedy'), sh = g.w.SHOPS[shop]; if (sh.chapter !== 'world') continue; for (const k in sh.stock) for (const pl of ['ysmund', 'camp', 'greyhold', 'saltmere']) assert.ok(g.w.H.makePrice(Object.assign(g.S, { place: pl }), k) < g.w.H.shopCost(sh, k), `${shop} ${k} ${pl}`); }
+  const days = (...ids) => { const g = inWorld(...ids); g.S.place = 'ysmund'; g.at('w_ysmund'); g.q('[data-nav=map]').click(); g.q('[data-sel="place:saltmere"]').click(); return +g.q('.mapsheet').textContent.match(/(\d) days?/)[1]; };
+  assert.equal(days(), 3); assert.equal(days('sea_legs'), 2);
+  let g = game().start({ cls: 'mage' }); g.S.level = 9; g.S.talentPts = 9; ['rune_sight', 'warding_glyph', 'sparkrune'].forEach(t => g.w.H.learnTalent(g.S, t)); assert.ok(g.S.flags.sparkrune_learned);
 });
 test('no talent promises something that nothing in the game does', () => {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), R = game().start().w.RULES;
   const src = ['js/engine.js', ...fs.readdirSync(path.join(root, 'data')).filter(f => !/^(rules|lang|help|news)/.test(f)).map(f => 'data/' + f)].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
-  for (const id in R.perks) { const fx = R.perks[id].fx || {}; for (const k in fx.passive || {}) assert.ok(new RegExp(`['"]${k}['"]`).test(src) || new RegExp(`\\b${k}\\b`).test(src), `${id}: ${k}`);
+  for (const id in R.perks) { const fx = R.perks[id].fx || {}; for (const k in fx.passive || {}) assert.ok(new RegExp(`\\b${k}\\b`).test(src), `${id}: ${k}`);
     if (Object.keys(fx).join() === 'key') assert.ok(new RegExp(`['"]${fx.key}['"]`).test(src), `${id} does nothing`); }
 });
 test('every talent of every class survives a few fights without an error', () => {

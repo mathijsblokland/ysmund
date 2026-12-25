@@ -15,9 +15,6 @@ window.RULES = {
   // Class cards: from skills that swap ordinary 0 cards for these. They count as 0 in every test, so you do not
   // hit more often, but in a fight they do something extra (see cardEffect in the engine).
   classCards: ['c_cleave', 'c_slam', 'c_drums', 'c_smoulder', 'c_chill', 'c_cut', 'c_split', 'c_bite', 'c_refresh', 'c_splash'],
-  // What they do besides counting as 0: health back, damage to every other enemy, burning and bleeding for each of two
-  // rounds, the extra bite, and the extra damage of your next attack after War Drums. A card comes up once in a fight at most, so it must be felt.
-  cardFx: { refresh: 4, splash: 3, dot: 3, bite: 5, drums: 4 },
 
   races: {
     human:    { skills: {}, hp: 0, freePoints: 1, treePoints: 1, branch: ['adaptable', 'stubborn', 'common_tongue'], colour: '#8a6b58' },
@@ -77,14 +74,14 @@ window.RULES = {
     riposte: { type: 'action', fx: { passive: { riposte: 2 } } },
     whirlwind: { type: 'action', fx: { action: 'whirlwind' } },
     relentless: { type: 'action', fx: { passive: { killRage: 2 } } },
-    perfect_strike: { type: 'card', fx: { passive: { perfectStrike: true }, deck: { add: ['x2'] } } },
+    perfect_strike: { type: 'card', fx: { passive: { perfectStrike: true } } },
     duelist: { type: 'action', fx: { passive: { duelist: 2 } } },
     bulwark: { type: 'passive', fx: { maxhp: 5 } },
     brace: { type: 'action', fx: { action: 'brace' } },
     shield_slam: { type: 'card', fx: { deck: { swap: ['0', 'c_slam', 2] } } },
     unbroken: { type: 'card', fx: { deck: { remove: ['-2'] } } },
     stand_firm: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
-    shield_wall: { type: 'action', fx: { passive: { shieldWall: 2 } } },
+    shield_wall: { type: 'action', fx: { passive: { shieldWall: true } } },
     last_stand: { type: 'action', fx: { passive: { lastStand: true } } },
     living_fortress: { type: 'passive', fx: { passive: { lowReduce: 2 } } },
     battle_cry: { type: 'passive', fx: { skill: { intimidation: 1 } } },
@@ -94,7 +91,7 @@ window.RULES = {
     respected: { type: 'key', fx: { passive: { cheapCrew: 0.2 } } },
     crew_strike: { type: 'action', fx: { action: 'crew_strike' } },
     iron_reputation: { type: 'key', fx: { key: 'iron_reputation', out: { intimidation: 2 } } },
-    battle_plan: { type: 'action', fx: { passive: { actFirst: true, firstRoundDmg: 4 } } },
+    battle_plan: { type: 'action', fx: { passive: { actFirst: true, firstRoundDmg: 2 } } },
     // Mage
     firebolt: { type: 'action', fx: { action: 'firebolt' } },
     kindle: { type: 'card', fx: { deck: { add: ['+1', '+1'] } } },
@@ -103,7 +100,7 @@ window.RULES = {
     firestorm: { type: 'action', fx: { action: 'firestorm' } },
     fuel_the_fire: { type: 'action', fx: { passive: { fuelFire: 2 } } },
     phoenix_heart: { type: 'passive', fx: { passive: { healOnKill: 3 } } },
-    wildfire: { type: 'card', fx: { passive: { wildfire: true }, deck: { add: ['x2'] } } },
+    wildfire: { type: 'card', fx: { passive: { wildfire: true } } },
     frostbind: { type: 'action', fx: { action: 'frostbind' } },
     ice_ward: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
     chill: { type: 'card', fx: { deck: { swap: ['0', 'c_chill', 2] } } },
@@ -118,7 +115,7 @@ window.RULES = {
     rune_of_luck: { type: 'card', fx: { deck: { swap: ['-1', '0', 2] } } },
     sparkrune: { type: 'key', fx: { key: 'sparkrune', passive: { spellSilence: 2 } } },
     runic_focus: { type: 'passive', fx: { skill: { arcana: 1 } } },
-    runesmith: { type: 'key', fx: { key: 'runesmith', passive: { spellDmg: 3 } } },
+    runesmith: { type: 'key', fx: { key: 'runesmith', passive: { spellDmg: 1 } } },
     foresight: { type: 'card', fx: { passive: { foresight: true } } },
     // Rogue
     shadowstep: { type: 'passive', fx: { skill: { stealth: 1 }, passive: { fleeAuto: true } } },
@@ -128,7 +125,7 @@ window.RULES = {
     twin_blades: { type: 'action', fx: { passive: { twinBlades: 2 } } },
     evasion: { type: 'passive', fx: { passive: { evasion: 1 } } },
     assassins_mark: { type: 'action', fx: { action: 'assassins_mark' } },
-    unseen: { type: 'action', fx: { passive: { unseen: 6 } } },
+    unseen: { type: 'action', fx: { passive: { unseen: true } } },
     silver_tongue: { type: 'passive', fx: { skill: { deceit: 1 } } },
     warm_smile: { type: 'passive', fx: { skill: { persuasion: 1 } } },
     haggler: { type: 'key', fx: { passive: { haggle: 0.15 } } },
@@ -151,9 +148,9 @@ window.RULES = {
     split_arrow: { type: 'card', fx: { deck: { swap: ['0', 'c_split', 2] } } },
     pinning_shot: { type: 'action', fx: { action: 'pinning_shot' } },
     volley: { type: 'action', fx: { action: 'volley' } },
-    hunters_mark: { type: 'action', fx: { passive: { mark: 2 } } },
+    hunters_mark: { type: 'action', fx: { passive: { mark: 1 } } },
     heartseeker: { type: 'action', fx: { action: 'heartseeker' } },
-    arrow_storm: { type: 'card', fx: { passive: { arrowStorm: true }, deck: { add: ['x2'] } } },
+    arrow_storm: { type: 'card', fx: { passive: { arrowStorm: true } } },
     animal_companion: { type: 'action', fx: { passive: { companion: 2 } } },
     calm_the_wild: { type: 'key', fx: { key: 'calm_the_wild', passive: { calmBeasts: true } } },
     savage_bite: { type: 'card', fx: { deck: { swap: ['0', 'c_bite', 2] } } },
@@ -165,7 +162,7 @@ window.RULES = {
     pathfinder: { type: 'key', fx: { passive: { fastRoad: 1 } } },
     forager: { type: 'key', fx: { passive: { forage: 1, homeCraft: 1 } } },
     weatherwise: { type: 'key', fx: { passive: { nightRoad: true } } },
-    ambush: { type: 'action', fx: { passive: { firstRoundDmg: 4 } } },
+    ambush: { type: 'action', fx: { passive: { firstRoundDmg: 2 } } },
     secret_roads: { type: 'key', fx: { passive: { safeRoad: 1 } } },
     hardened: { type: 'passive', fx: { maxhp: 4 } },
     master_guide: { type: 'key', fx: { passive: { roadSafe: 0.4 } } },
@@ -182,12 +179,12 @@ window.RULES = {
     firepot_toss: { type: 'action', fx: { action: 'firepot_toss' } },
     smoke_craft: { type: 'key', fx: { recipe: 'smokebomb', gift: { smokebomb: 2 } } },
     splash: { type: 'card', fx: { deck: { swap: ['0', 'c_splash', 2] } } },
-    short_fuse: { type: 'action', fx: { passive: { shortFuse: 4 } } },
+    short_fuse: { type: 'action', fx: { passive: { shortFuse: 2 } } },
     frost_flask: { type: 'action', fx: { action: 'frost_flask' } },
     shrapnel: { type: 'action', fx: { passive: { shrapnel: 2 } } },
     grand_detonation: { type: 'action', fx: { action: 'grand_detonation' } },
-    chain_reaction: { type: 'card', fx: { passive: { chainReaction: true }, deck: { add: ['x2'] } } },
-    assay: { type: 'key', fx: { skill: { lore: 1 }, key: 'assay', passive: { homeCraft: 1 } } },
+    chain_reaction: { type: 'card', fx: { passive: { chainReaction: true } } },
+    assay: { type: 'key', fx: { skill: { lore: 1 }, key: 'assay' } },
     acid_edge: { type: 'action', fx: { passive: { vialDmg: 1 } } },
     refine: { type: 'key', fx: { passive: { refine: 1 } } },
     iron_salve: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
@@ -203,7 +200,7 @@ window.RULES = {
     iceglass_eyes: { type: 'key', fx: { key: 'iceglass_eyes', passive: { silenceReduce: 1 } } },
     song_of_clans: { type: 'key', fx: { key: 'song_of_clans', rep: { rimeborn: 2 } } },
     long_leap: { type: 'passive', fx: { passive: { fleeAuto: true } } },
-    bog_remedy: { type: 'key', fx: { key: 'bog_remedy', passive: { drinkMore: 2 } } },
+    bog_remedy: { type: 'key', fx: { key: 'bog_remedy', passive: { cheapDrinks: 0.25 } } },
     deep_croak: { type: 'stat', fx: { skill: { intimidation: 1 } } },
     nine_lives: { type: 'passive', fx: { passive: { lastStand: true } } },
     cats_grace: { type: 'card', fx: { deck: { add: ['+1'] } } },
@@ -212,9 +209,9 @@ window.RULES = {
     scaled_hide: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
     clan_oath: { type: 'key', fx: { key: 'clan_oath' } },
     // Background (free)
-    sea_legs: { type: 'key', fx: { key: 'sea_legs', maxhp: 2 } },
+    sea_legs: { type: 'key', fx: { key: 'sea_legs', passive: { coastRoad: 1 } } },
     ledger_mind: { type: 'key', fx: { key: 'ledger_mind', passive: { tradeSell: 0.05 } } },
-    tracker: { type: 'key', fx: { key: 'tracker' } },
+    tracker: { type: 'key', fx: { key: 'tracker', passive: { forage: 1 } } },
     minor_mending: { type: 'action', fx: { action: 'minor_mending' } },
     light_fingers: { type: 'key', fx: { key: 'light_fingers' } },
     old_blood: { type: 'key', fx: { key: 'old_blood' } }
@@ -222,7 +219,6 @@ window.RULES = {
 
   // Combat actions. skill: check skill. dmg: base damage (+ up to 2 for a strong success). aoe: hits all.
   // stun: enemy loses its next turn. safe: from a distance, so enemies hit you less often that round. uses: per fight. hpCost: costs hp.
-  // free: does not cost your turn. own: tested with the skill your class fights with, when that is better.
   actions: {
     attack: { skill: 'arms', dmg: 3, weapon: true },
     // The basic attack of a class that does not fight with Arms. Always there, as often as you like.
@@ -230,30 +226,30 @@ window.RULES = {
     attack_mage: { skill: 'arcana', dmg: 3 },                       // a bolt of raw arcane force
     attack_alchemist: { skill: 'craft', dmg: 3, aoe: false },       // a stinging vial
     whirlwind: { skill: 'arms', dmg: 3, aoe: true, weapon: true, uses: 1 },
-    brace: { auto: true, guard: true, free: true, uses: 2 },          // free: does not cost your turn
-    rally: { auto: true, inspire: true, rally: 1, free: true, uses: 1 },   // rally: extra damage for the rest of the fight
-    firebolt: { skill: 'arcana', dmg: 5, fire: true },
+    brace: { skill: 'arms', guard: true, dc: -1 },
+    rally: { skill: 'intimidation', inspire: true, dc: -1 },
+    firebolt: { skill: 'arcana', dmg: 4, fire: true },
     firestorm: { skill: 'arcana', dmg: 3, aoe: true, fire: true, hpCost: 2 },
-    frostbind: { skill: 'arcana', dmg: 2, stun: true },
-    shatter: { skill: 'arcana', dmg: 8, hpCost: 2 },
-    winters_grasp: { skill: 'arcana', dmg: 3, stun: true, aoe: true, hpCost: 2 },
+    frostbind: { skill: 'arcana', dmg: 1, stun: true },
+    shatter: { skill: 'arcana', dmg: 6, hpCost: 2 },
+    winters_grasp: { skill: 'arcana', dmg: 1, stun: true, aoe: true, hpCost: 2 },
     backstab: { skill: 'stealth', dmg: 9, weapon: true, safe: true, firstRound: true },   // about twice a plain cut, whatever your knife
-    assassins_mark: { skill: 'stealth', execute: 0.5, bossDmg: 12, safe: true },   // execute: falls at once at this part of its health or less; a boss takes bossDmg
+    assassins_mark: { skill: 'stealth', execute: 5 },
     smoke_and_mirrors: { auto: true, escape: true, uses: 1 },
     aimed_shot: { skill: 'arms', dmg: 4, weapon: true, safe: true, needs: 'bow' },   // the damage of your bow counts, as it does for a plain shot
-    volley: { skill: 'arms', dmg: 1, weapon: true, aoe: true, safe: true, needs: 'bow' },
-    heartseeker: { auto: true, skill: 'arms', dmg: 12, weapon: true, uses: 1, needs: 'bow' },
+    volley: { skill: 'arms', dmg: 1, weapon: true, aoe: true, safe: true, needs: 'bow' },   // 2 with the bow you start with
+    heartseeker: { auto: true, skill: 'arms', dmg: 6, weapon: true, uses: 1, needs: 'bow' },   // 7 with the bow you start with
     firepot_toss: { skill: 'craft', dmg: 3, aoe: true, fire: true, uses: 1 },
     frost_flask: { skill: 'craft', dmg: 1, stun: true, aoe: true, uses: 1 },
     grand_detonation: { skill: 'craft', dmg: 6, aoe: true, fire: true, uses: 1 },
-    ember_breath: { skill: 'arms', own: true, dmg: 5, fire: true, uses: 2, cures: ['frostbitten'] },
-    minor_mending: { auto: true, heal: 4, uses: 2 },
+    ember_breath: { skill: 'arms', dmg: 3, fire: true, uses: 2, cures: ['frostbitten'] },
+    minor_mending: { skill: 'arcana', heal: 4, dc: 2, uses: 2 },
     // leaves: the enemy walks away (one ordinary human). crew: needs crew along. pay: costs crowns.
     crew_strike: { auto: true, dmg: 4, uses: 1, crew: true },
-    distract: { skill: 'deceit', stun: true, free: true, uses: 1 },
+    distract: { skill: 'deceit', stun: true, uses: 1 },
     turncoat: { skill: 'persuasion', leaves: true, uses: 1 },
     golden_handshake: { auto: true, leaves: true, uses: 1, pay: 10 },
-    pinning_shot: { skill: 'arms', dmg: 1, weapon: true, stun: true, needs: 'bow' },
+    pinning_shot: { skill: 'arms', dmg: 1, stun: true, needs: 'bow' },
     climb: { skill: 'stealth', dmg: 3, best: ['stealth', 'survival', 'deceit', 'persuasion'] },
     intimidate: { skill: 'intimidation', scare: true },
     flee: { skill: 'stealth', flee: true }

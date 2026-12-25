@@ -39,6 +39,7 @@ function draw() {
     ...s.errors,
   ].join(' · ');
   drawJourney(rows, m);
+  drawResearch(rows);
   el('bundle').href = '/night/' + m.id + '/bundle';
   el('cards').replaceChildren();
   for (const [title, value] of [
@@ -184,6 +185,21 @@ async function inspect(step) {
   const x = await get('/night/' + id + '/' + task);
   if (el('sessions').value !== task || id !== data.manifest.id) return;
   run = x;
+  table(
+    'windows',
+    ['Vanaf keuze', 'Actie', 'Na stappen', 'Δ goud', 'Δ HP', 'Δ XP', 'Δ level', 'Δ winst', 'Δ missies'],
+    (run.research?.windows || []).map((w) => [
+      w.from + 1,
+      w.action,
+      w.span,
+      w.gold,
+      w.hp,
+      w.xp,
+      w.level,
+      w.profit,
+      w.quests,
+    ]),
+  );
   el('decision').hidden = !run.log.length;
   el('replayResult').textContent = '';
   el('step').max = el('slider').max = run.log.length;
@@ -375,4 +391,162 @@ function drawJourney(rows, m) {
     }),
   );
   table('endings', ['Uitkomst', 'Sessies'], [...endings]);
+}
+function drawResearch(rows) {
+  const select = el('researchMode'),
+    mode = select.value;
+  const valid = rows.filter((r) => r.research && !['onderbroken', 'fout'].includes(r.stop));
+  const modes = ['baseline', 'veteran', 'champion', 'train', 'evolve'].filter((x) =>
+    valid.some((r) => r.mode === x),
+  );
+  select.replaceChildren(...modes.map((x) => node('option', x)));
+  if (modes.includes(mode)) select.value = mode;
+  select.onchange = () => drawResearch(rows);
+  const list = valid.filter((r) => r.mode === select.value);
+  const sum = (rs, f) => rs.reduce((a, r) => a + f(r), 0);
+  const avg = (rs, f) => (rs.length ? fmt(sum(rs, f) / rs.length) : '–');
+  const group = (rs, f) => {
+    const groups = new Map();
+    for (const r of rs) {
+      const k = f(r);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    }
+    return [...groups];
+  };
+  const clear = (r) => r.research.milestones['H1 door'] != null;
+  el('sample').textContent =
+    list.length +
+    ' bruikbare runs · ' +
+    new Set(list.map((r) => r.seed)).size +
+    ' unieke wereldseeds · ' +
+    (rows.length - valid.length) +
+    ' sessies zonder onderzoek of met fouten buiten selectie. Training en evolutie zijn geen onafhankelijke evaluaties.';
+  const stages = [
+    'Held',
+    'Proef gehaald',
+    'Sparkstone',
+    'Sparkrune',
+    'Beacon',
+    'Silence verslagen',
+    'Finale',
+    'H1 door',
+    'Wereld',
+    'Handel',
+    'Winst',
+    'Kar verbeterd',
+  ];
+  table(
+    'funnel',
+    ['Mijlpaal', 'Bereikt', 'Gem. stap'],
+    list.length
+      ? stages
+          .filter((_, i) =>
+            list[0].start === 'world' ? i >= 8 : list[0].start === 'chapter1' ? i < 8 : true,
+          )
+          .map((k) => {
+            const f = (r) => r.research.milestones[k],
+              rs = list.filter((r) => f(r) != null);
+            return [k, rs.length + ' / ' + list.length, avg(rs, f)];
+          })
+      : [],
+  );
+  table(
+    'builds',
+    ['Speler · ras · afkomst · klasse · vaardigheden', 'Runs', 'H1 door', 'Definitief einde', 'Geen einde'],
+    group(
+      list.filter((r) => r.journey.hero && !r.journey.sandbox),
+      (r) => {
+        const h = r.journey.hero;
+        return [
+          r.persona,
+          h.race,
+          h.origin,
+          h.cls,
+          Object.entries(h.skills || {})
+            .filter(([, n]) => n)
+            .map(([k, n]) => k + ' ' + n)
+            .join(', '),
+        ].join(' · ');
+      },
+    ).map(([k, rs]) => [
+      k,
+      rs.length,
+      rs.filter(clear).length,
+      rs.filter((r) => r.journey.terminal).length,
+      rs.filter((r) => !r.journey.end).length,
+    ]),
+  );
+  const pct = (rs, k) =>
+    fmt(
+      (100 * sum(rs, (r) => r.research[k])) /
+        Math.max(
+          1,
+          sum(rs, (r) => r.steps),
+        ),
+    ) + '%';
+  table(
+    'behavior',
+    [
+      'Speler',
+      'Runs',
+      'Zelfde scherm',
+      'Terug binnen 12 stappen',
+      'Gem. langste stilstand',
+      'Stop door herhaling',
+    ],
+    group(list, (r) => r.persona).map(([k, rs]) => [
+      k,
+      rs.length,
+      pct(rs, 'idle'),
+      pct(rs, 'repeat'),
+      avg(rs, (r) => r.gap),
+      rs.filter((r) => r.stop === 'herhaling').length,
+    ]),
+  );
+  table(
+    'recovery',
+    ['Risico', 'Gevallen', 'Open', 'Gem. herstelstappen'],
+    group(
+      list.flatMap((r) => r.research.episodes),
+      (x) => x.k,
+    ).map(([k, rs]) => [
+      k,
+      rs.length,
+      rs.filter((x) => x.to == null).length,
+      avg(
+        rs.filter((x) => x.to != null),
+        (x) => x.to - x.from,
+      ),
+    ]),
+  );
+  table(
+    'usage',
+    ['Signaal', 'Aantal', 'Runs', 'H1 door met signaal', 'H1 door zonder'],
+    [...new Set(list.flatMap((r) => Object.keys(r.research.usage)))].sort().map((k) => {
+      const pass = (rs) =>
+        rs.length && !rs[0].journey.sandbox ? rs.filter(clear).length + ' / ' + rs.length : '–';
+      const withKey = list.filter((r) => r.research.usage[k]);
+      return [
+        k,
+        sum(withKey, (r) => r.research.usage[k]),
+        withKey.length,
+        pass(withKey),
+        pass(list.filter((r) => !r.research.usage[k])),
+      ];
+    }),
+  );
+  const tips = el('advice');
+  tips.replaceChildren();
+  for (const r of list)
+    for (const t of r.research.advice) {
+      const b = node('button', r.task + ' · ' + t.step + ' · ' + t.text);
+      b.onclick = async () => {
+        el('sessions').value = r.task;
+        await inspect(t.step);
+        el('inspector').scrollIntoView();
+      };
+      tips.append(b);
+    }
+  if (!tips.childElementCount) tips.textContent = 'Geen tips in deze selectie.';
 }

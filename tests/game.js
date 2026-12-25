@@ -11,8 +11,15 @@ const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
 // opts.news: the last 'what is new' entry this player saw (null: never saw that page). Default: nothing new.
 // opts.tips: true to show the first-time tips (most tests leave them off, so screens look as they did).
 function game(saves, opts = {}) {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/',
-    beforeParse(win) { if (opts.random) win.Math.random = opts.random; if (!opts.tips) win.localStorage.setItem('ysmund_prefs', JSON.stringify({ tips: false })); if (opts.news !== null) win.localStorage.setItem('ysmund_news', opts.news || '__seen__'); for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
+  let source = html;
+  if (opts.fate) {
+    for (const call of ['shuffle(baseDeck(S).concat(S.extra || []))','shuffle(S.pile)']) {
+      if (!source.includes(call)) throw Error('Fate Deck instrumentation outdated');
+      source = source.replace(call, 'window.__withFate(() => '+call+')');
+    }
+  }
+  const dom = new JSDOM(source, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/',
+    beforeParse(win) { if (opts.fate) win.__withFate = fn => { const rng = win.Math.random; try { win.Math.random = opts.fate; return fn(); } finally { win.Math.random = rng; } }; if (opts.random) win.Math.random = opts.random; if (!opts.tips) win.localStorage.setItem('ysmund_prefs', JSON.stringify({ tips: false })); if (opts.news !== null) win.localStorage.setItem('ysmund_news', opts.news || '__seen__'); for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
   const w = dom.window; w.scrollTo = () => {}; w.setTimeout = f => f();
   if (w.WORLD && !opts.realStart) w.WORLD.start = { place: 'ysmund', day: 1 };   // most tests begin in Ysmund; the game itself begins in Greyhold
   const errors = []; w.console.error = (...a) => errors.push(a.join(' '));

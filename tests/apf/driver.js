@@ -38,6 +38,10 @@ function observe(w = window) {
       race: S?.race,
       bg: S?.bg,
       skills: S?.skills,
+      rune: S?.flags?.sparkrune_learned,
+      perks: S?.perks,
+      edges: S?.fight?.perks,
+      conditions: S?.conditions,
       rep: S?.rep,
       gear: S?.gear,
       cart: S?.cart?.kind,
@@ -49,6 +53,7 @@ function observe(w = window) {
       xp: S?.xp,
       level: S?.level,
       fight: S?.fight?.key,
+      enemies: S?.fight?.enemies?.map((x) => [x.id, x.hp]),
       victory: !!S?.fight?.over,
       round: S?.fight?.round,
       stats: S?.stats,
@@ -95,7 +100,11 @@ async function open(o) {
       await page.goto(pathToFileURL(path.resolve(__dirname, '../../index.html')).href);
       await page.locator('[data-new]').first().click({ timeout: 4000 });
     } else {
-      g = require('../game').game(null, { random: random(o.seed), realStart: o.realStart });
+      g = require('../game').game(null, {
+        random: random(o.seed),
+        fate: o.fate == null ? null : random(o.fate),
+        realStart: o.realStart,
+      });
       if (o.start === 'world') {
         g.start({ name: 'Ylva' }).at('chapter_end', (s) => (s.flags.outcome = 'The True Light'));
         g.q('#toworld').click();

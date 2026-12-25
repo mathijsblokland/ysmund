@@ -39,6 +39,12 @@ function options(input = {}) {
   )
     throw Error('Ongeldige speler of start');
   if (o.live) o.browser = true;
+  if (o.fate != null) {
+    o.fate = Number(o.fate);
+    if (o.browser || !Number.isInteger(o.fate) || o.fate < 0 || o.fate > 4294967295)
+      throw Error('Fate vereist DOM en een uint32');
+  }
+
   if (o.browser && o.start === 'world') throw Error('Start Chromium met new');
   return o;
 }
@@ -47,6 +53,7 @@ async function play(input = {}, replay, config = {}) {
   const o = options(input),
     rng = random(o.seed ^ 0xbadcafe),
     brain = player(o.persona, rng, config);
+  if (!replay && !o.browser && o.fate == null) o.fate = (o.seed ^ 0x73ae91bc) >>> 0;
   if (replay && !replay.options.realStart) o.realStart = false;
   const run = {
     id: crypto.randomUUID(),
@@ -71,12 +78,14 @@ async function play(input = {}, replay, config = {}) {
       );
       const digest = hash(stable);
       const expected = replay?.checkpoints?.find((x) => x.step === step);
-      if (expected && expected.digest !== digest) throw Error('Afwijkende spelstatus op stap ' + step);
+      if ((!config.fork || step < config.fork.step) && expected && expected.digest !== digest)
+        throw Error('Afwijkende spelstatus op stap ' + step);
       checkpoints.push({ step, digest, state, screen: screen.body });
     }
     await checkpoint(0, s);
     run.missions = driver.missions;
     const progress = require('./apf/journey').journey(run, driver.snapshot);
+    const inspect = require('./apf/research').research(run, driver.snapshot);
     const track = tracker(run, driver.snapshot);
     run.score = 0;
     run.initial = hash(s);
@@ -95,7 +104,8 @@ async function play(input = {}, replay, config = {}) {
       const recent = cycles >= 6 || still >= 4 ? new Set(log.slice(-12).map((x) => x.action)) : null;
       const decision = brain.choose(s, recent);
       let i = decision.i;
-      if (replay) i = replay.log[n].i;
+      if (config.fork?.step === n + 1) i = config.fork.index;
+      else if (replay && (!config.fork || n + 1 < config.fork.step)) i = replay.log[n].i;
       else if (o.engine === 'random') i = Math.floor(rng() * s.actions.length);
       else if (o.engine === 'local') i = await require('./apf/model')(personas[o.persona], s, log);
       const a = s.actions[i];
@@ -129,10 +139,12 @@ async function play(input = {}, replay, config = {}) {
       const previousMissionCount = driver.missions.length;
       s = await driver.read();
       entry.after = hash(s);
-      if (replay && entry.after !== replay.log[n].after)
+      if (replay && (!config.fork || entry.step < config.fork.step) && entry.after !== replay.log[n].after)
         throw Error('Replay wijkt af bij stap ' + entry.step);
       const ending = progress(driver.snapshot, entry.step);
       entry.reward = track(entry, driver.snapshot, before === entry.after);
+      entry.same = before === entry.after;
+      inspect(driver.snapshot, entry);
       if (run.journey.end?.step === entry.step && !run.journey.terminal) entry.reward += 25;
       if (prior.world !== s.world && !run.journey.sandbox) entry.reward += 10;
       if (
@@ -175,6 +187,7 @@ async function play(input = {}, replay, config = {}) {
     if (checkpoints.at(-1).step !== log.length) await checkpoint(log.length, s);
     const { body, actions, ...end } = s;
     run.end = end;
+    require('./apf/research').advise(run);
     run.finalScreen = body.slice(0, 400);
   } catch (e) {
     if (replay) throw e;
@@ -208,6 +221,9 @@ async function main(args) {
         'browser',
         'fake',
         'replay',
+        'fork',
+        'index',
+        'fate',
       ].includes(key)
     )
       throw Error('Onbekende optie ' + args[i]);
@@ -219,11 +235,59 @@ async function main(args) {
     const raw = fs.readFileSync(input.replay);
     const r = JSON.parse(input.replay.endsWith('.gz') ? require('node:zlib').gunzipSync(raw) : raw);
     if (!r.log.length || r.log.some((x) => !x.after)) throw Error('Onvolledige trace');
+    if (input.fork != null) {
+      const step = Number(input.fork),
+        index = Number(input.index),
+        old = r.log[step - 1];
+      if (
+        !old ||
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= old.choices ||
+        old.i === index ||
+        r.options.engine !== 'utility' ||
+        r.options.mode !== 'baseline' ||
+        !r.end ||
+        !Number.isInteger(step)
+      )
+        throw Error('Gebruik een baseline utility trace en een andere geldige index (vanaf 0)');
+      const alt = await play({ ...r.options, out: null, steps: r.options.steps }, r, {
+        fork: { step, index },
+      });
+      if (!alt.log[step - 1]) throw Error('Keuze niet bereikt');
+      alt.source = { id: r.id, step, index };
+      const dir = input.out || base;
+      fs.mkdirSync(dir, { recursive: true });
+      const file = path.join(dir, alt.id + '.json');
+      fs.writeFileSync(file, JSON.stringify(alt));
+      const compare = (x) => ({
+        action: x.log[step - 1].action,
+        steps: x.log.length,
+        stop: x.stop,
+        outcome: x.journey.outcome,
+        gold: x.end.gold,
+        hp: x.end.hp,
+        windows: [50, 100, 500].map((span) => {
+          const a = x.log[step - 1],
+            b = x.log[step - 1 + span] ?? (step - 1 + span === x.log.length ? x.end : null);
+          return b
+            ? {
+                span,
+                atStart: { gold: a.gold, hp: a.hp, level: a.level },
+                atEnd: { gold: b.gold, hp: b.hp, level: b.level },
+              }
+            : null;
+        }),
+      });
+      console.log(JSON.stringify({ file, original: compare(r), alternative: compare(alt) }));
+      return;
+    }
     const check = await play({ ...r.options, live: !!input.live, out: null, steps: r.log.length }, r);
     if (check.log.length !== r.log.length || check.stop !== r.stop) throw Error('Afwijkend einde');
     console.log('Replay bevestigd', r.id);
     return;
   }
+  if (input.fork != null || input.index != null) throw Error('Gebruik --replay bij een vertakking');
   const o = options({ out: base, ...input });
   fs.mkdirSync(o.out, { recursive: true });
   const { summary, report } = require('./apf/report');

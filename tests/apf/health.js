@@ -15,7 +15,7 @@ function trace(id, task) {
   if (!task) throw Error('Taak ontbreekt');
   return path.join(location(id, task), 'trace.json.gz');
 }
-const roundKey = (r) => [r.persona, r.start, r.seed, r.round].join('/');
+const roundKey = (r) => [r.persona, r.start, r.seed, r.fate ?? 'shared', r.round].join('/');
 function compare(a, b) {
   const map = new Map(a.map((r) => [roundKey(r), r]));
   const pairs = b.map((y) => [map.get(roundKey(y)), y]).filter(([x]) => x);

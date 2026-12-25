@@ -37,7 +37,7 @@ test('talents: a save from before gets its class talents back as points, once; t
   S.level = 5; S.perks.push('rune_sight', 'firebolt', 'adaptable'); S.skills.lore = lore + 1; S.talentPts = 0; delete S.treeV;
   const g2 = g.reload(), s = g2.S;
   assert.ok(!s.perks.includes('firebolt') && s.perks.includes('adaptable')); assert.equal(s.skills.lore, lore);
-  assert.equal(s.talentPts, 5 + 1 + 1 - 1); g2.q('[data-nav=skills]').click(); assert.ok(g2.q('#treenews')); g2.q('#treeok').click(); assert.equal(g2.q('#treenews'), null);
+  assert.equal(s.talentPts, 5 + 1 + 2 - 1); g2.q('[data-nav=skills]').click(); assert.ok(g2.q('#treenews')); g2.q('#treeok').click(); assert.equal(g2.q('#treenews'), null);
   s.perks.push('firebolt'); assert.ok(g2.reload().S.perks.includes('firebolt'), 'only once');
 });
 test('talents: choosing again is possible in one place, after a story and a page that names what you lose', () => {
@@ -164,6 +164,16 @@ test('talents of folk and past, and of the road, do what they say', () => {
   const days = (...ids) => { const g = inWorld(...ids); g.S.place = 'ysmund'; g.at('w_ysmund'); g.q('[data-nav=map]').click(); g.q('[data-sel="place:saltmere"]').click(); return +g.q('.mapsheet').textContent.match(/(\d) days?/)[1]; };
   assert.equal(days(), 3); assert.equal(days('sea_legs'), 2);
   let g = game().start({ cls: 'mage' }); g.S.level = 9; g.S.talentPts = 9; ['rune_sight', 'warding_glyph', 'sparkrune'].forEach(t => g.w.H.learnTalent(g.S, t)); assert.ok(g.S.flags.sparkrune_learned);
+});
+test('Adaptable is worth a point, also for humans who learned it when it gave back only what it cost', () => {
+  const g = game().start({ race: 'human' }), S = g.S; S.talentPts = 3; g.w.H.learnTalent(S, 'adaptable'); assert.equal(S.talentPts, 4);
+  g.w.H.rethink(S); assert.equal(S.talentPts, S.level + 1 + 2 - 1);
+  const old = JSON.parse(JSON.stringify(S)); delete old.adapted; old.talentPts = 0; const fix = o => { g.w.localStorage.setItem('ysmund_slot_0', JSON.stringify(o)); g.w.__ysmund.title && g.w.__ysmund.title(); return o; };
+  fix(old); g.q('#hMenu').click(); g.q('#menuquit').click(); g.w.localStorage.setItem('ysmund_slot_0', JSON.stringify(old)); const b = g.q('[data-load="0"]'); b.click(); assert.equal(g.S.talentPts, 1);
+});
+test('Velvet Purse works with the merchant houses of Saltmere, and nowhere else', () => {
+  const g = game().start({ race: 'felari' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); g.w.Math.random = () => 0.5; const p = (pl, good, side) => g.w.H.trade.dealTotal(pl, good, side, 4);
+  g.S.perks = []; const a = p('saltmere', 'wine', 'buy'), b = p('ysmund', 'whale_oil', 'buy'); g.S.perks = ['velvet_purse']; assert.ok(p('saltmere', 'wine', 'buy') < a); assert.equal(p('ysmund', 'whale_oil', 'buy'), b);
 });
 test('no talent promises something that nothing in the game does', () => {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), R = game().start().w.RULES;

@@ -150,6 +150,7 @@ test('checked against the text: weapons, gear, beasts and Blessings count where 
   assert.equal(hit('ranger', ['heartseeker'], 'Heartseeker', 'bow', null), 7, 'as before with the first bow'); assert.equal(hit('ranger', ['heartseeker', 'animal_companion'], 'Heartseeker', 'bow', null), 9, 'the beast bites');
   let g = fight('mage', ['wildfire'], ['quay_thug', 'quay_thug']); g.S.extra = ['blessing']; g.first('blessing'); assert.ok(g.lost(1) > 0, 'a Blessing is a ×2');
   g = fight('alchemist', ['potent_brews'], ['quay_thug'], { hp: 10 }); g.foe().stun = true; g.act('Healing Draught', null); assert.equal(g.S.hp, 10 + 7 + 4, '50% more');
+  g = fight('fighter', ['bog_remedy'], ['quay_thug'], { hp: 10 }); g.foe().stun = true; g.act('Healing Draught', null); assert.equal(g.S.hp, 10 + 7 + 2, 'Bog Remedy');
   g = fight('fighter', ['riposte'], ['quay_thug', 'quay_thug']); g.first('miss'); assert.equal(g.lost(0) + g.lost(1), 2, 'once a round');
 });
 test('talents of folk and past, and of the road, do what they say', () => {

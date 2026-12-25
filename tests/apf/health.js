@@ -95,8 +95,13 @@ function data(id, ref) {
     .sort()
     .reverse();
   if (!ref)
-    ref = candidates.find((x) => read(path.join(folder, x, 'manifest.json')).steps === manifest.steps);
+    ref = candidates.find(
+      (x) =>
+        read(path.join(folder, x, 'manifest.json')).steps === manifest.steps &&
+        read(path.join(folder, x, 'manifest.json')).start === manifest.start,
+    );
   const prev = ref && read(path.join(location(ref), 'manifest.json'));
+  if (prev && prev.start !== manifest.start) throw Error('Kies dezelfde startmodus');
   if (prev && prev.steps !== manifest.steps) throw Error('Kies dezelfde staplimiet voor een vergelijking');
   return {
     manifest,

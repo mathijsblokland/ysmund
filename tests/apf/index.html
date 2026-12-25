@@ -141,8 +141,9 @@
     >
     <label
       >Start<select name="start">
-        <option value="new">Intro</option>
-        <option value="world">Rimewild</option>
+        <option value="new">Hele avontuur</option>
+        <option value="chapter1">Alleen hoofdstuk 1</option>
+        <option value="world">Sandbox · Rimewild</option>
       </select></label
     >
     <label
@@ -153,7 +154,7 @@
       </select></label
     >
     <label>Sessies<input name="runs" type="number" min="1" max="1000" value="1" required /></label>
-    <label>Stappen<input name="steps" type="number" min="1" max="10000" value="120" required /></label>
+    <label>Stappen<input name="steps" type="number" min="1" max="10000" value="500" required /></label>
     <label>Seed<input name="seed" placeholder="Automatisch" type="number" min="0" max="4294967295" /></label>
     <label>Pauze (ms)<input name="delay" type="number" min="0" max="5000" value="0" required /></label>
     <button class="primary" id="start">Start sessie</button><button type="button" id="stop">Stop</button>

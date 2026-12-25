@@ -9,6 +9,7 @@ function summary(r) {
     mode: o.mode ?? 'oud',
     score: r.score,
     missions: r.missions?.length,
+    journey: r.journey,
     earned: volume(1),
     spent: volume(-1),
     branching: log.filter((x) => x.choices > 1).length,

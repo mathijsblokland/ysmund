@@ -166,9 +166,12 @@
     <button id="download">Download analyse (.json)</button>
   </header>
   <form id="filters">
-    <label>Speler<select id="persona"></select></label><label>Start<select id="start"></select></label
-    ><label>Keuzes<select id="engine"></select></label><label>Weergave<select id="driver"></select></label
-    ><label>Staplimiet<select id="budget"></select></label><label>Vanaf<input type="date" id="from" /></label
+    <label>Gameversie<select id="build"></select></label
+    ><label>Spelerversie<select id="policy"></select></label
+    ><label>Leermodus<select id="mode"></select></label> <label>Speler<select id="persona"></select></label
+    ><label>Start<select id="start"></select></label><label>Keuzes<select id="engine"></select></label
+    ><label>Weergave<select id="driver"></select></label><label>Staplimiet<select id="budget"></select></label
+    ><label>Vanaf<input type="date" id="from" /></label
     ><label>Tot en met<input type="date" id="until" /></label><button type="reset">Wis filters</button>
   </form>
   <p id="warning" role="alert"></p>
@@ -206,6 +209,7 @@
       </table>
     </div>
   </section>
+  <div id="insights"></div>
   <section id="issues">
     <h2>Fouten en meldingen</h2>
     <p>
@@ -221,5 +225,6 @@
     <p id="count"></p>
     <div id="findings"></div>
   </section>
+  <script src="/insights.js"></script>
   <script src="/stats.js"></script>
 </html>

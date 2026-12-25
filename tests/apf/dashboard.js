@@ -9,6 +9,35 @@ let job,
   status = 'Klaar';
 fs.mkdirSync(base, { recursive: true });
 const cache = new Map();
+const agentDir = path.join(base, 'agents'),
+  issueFile = path.join(base, 'issues.json');
+function issues() {
+  return fs.existsSync(issueFile) ? JSON.parse(fs.readFileSync(issueFile)) : {};
+}
+function save(file, data) {
+  fs.writeFileSync(file + '.tmp', JSON.stringify(data));
+  fs.renameSync(file + '.tmp', file);
+}
+function agentFile(key) {
+  if (typeof key !== 'string' || !/^[a-z0-9-]{1,140}$/.test(key)) throw Error('Ongeldig profiel');
+  return path.join(agentDir, key + '.json');
+}
+function register(row) {
+  for (const f of row.findings) {
+    const fingerprint = [
+      f.type,
+      f.place,
+      f.text.split('\n')[0].replace(/\b\d+ms/g, '#ms'),
+      f.type === 'controle' ? f.action : '',
+    ];
+    f.issue = require('node:crypto')
+      .createHash('sha256')
+      .update(JSON.stringify(fingerprint))
+      .digest('hex')
+      .slice(0, 16);
+  }
+  return row;
+}
 function read(id) {
   if (!/^[a-f0-9-]{36}$/.test(id)) throw Error('Onbekende sessie');
   return JSON.parse(fs.readFileSync(path.join(base, id + '.json')));
@@ -55,16 +84,37 @@ http
         let body = '';
         for await (const part of req) {
           body += part;
-          if (body.length > 2048) throw Error('Te groot');
+          if (body.length > (url === '/restore' ? 8 * 1024 * 1024 : 2048)) throw Error('Te groot');
         }
         const o = JSON.parse(body);
-        if (url === '/stop') job?.kill();
+        if (url === '/restore') {
+          if (job || !require('./learning').validProfile(o))
+            throw Error('Controleer het profiel en stop actieve sessies');
+          const file = agentFile(o.key);
+          if (fs.existsSync(file)) throw Error('Profiel bestaat al. Archiveer het eerst.');
+          fs.mkdirSync(agentDir, { recursive: true });
+          save(file, o);
+        } else if (url === '/issue') {
+          if (
+            !/^[a-f0-9]{16}$/.test(o.id) ||
+            !['Open', 'Onderzoek', 'Opgelost', 'Genegeerd'].includes(o.status)
+          )
+            throw Error('Ongeldige melding');
+          const states = issues();
+          states[o.id] = { status: o.status, updated: new Date().toISOString() };
+          save(issueFile, states);
+        } else if (url === '/archive') {
+          if (job) throw Error('Stop eerst de training');
+          const file = agentFile(o.key);
+          fs.renameSync(file, file + '.' + Date.now() + '.bak');
+        } else if (url === '/stop') job?.kill();
         else if (url === '/replay') {
           read(o.id);
           start(['--replay', path.join(base, o.id + '.json')]);
         } else if (url === '/run') {
           const args = [];
-          for (const k of ['persona', 'engine', 'steps', 'runs', 'start', 'delay', 'seed']) {
+          for (const k of ['persona', 'mode', 'engine', 'steps', 'runs', 'start', 'delay', 'seed']) {
+            if (k === 'mode' && !o.mode) continue;
             if (k === 'seed' && !o.seed) continue;
             if (typeof o[k] !== 'string' || o[k].startsWith('--')) throw Error(k);
             args.push('--' + k, o[k]);
@@ -76,17 +126,39 @@ http
         } else throw Error('Route');
         return send({});
       }
+      if (url === '/profiles') {
+        const agents = fs.existsSync(agentDir)
+          ? fs
+              .readdirSync(agentDir)
+              .filter((x) => x.endsWith('.json'))
+              .map((x) => JSON.parse(fs.readFileSync(agentFile(x.slice(0, -5)))))
+          : [];
+        return send(agents);
+      }
+      if (['/agents', '/agents.js', '/insights.js'].includes(url)) {
+        res.setHeader(
+          'Content-Type',
+          url === '/agents' ? 'text/html; charset=utf-8' : 'application/javascript',
+        );
+        return res.end(
+          fs.readFileSync(path.join(__dirname, url === '/agents' ? 'agents.html' : url.slice(1))),
+        );
+      }
       if (url === '/analytics') {
         const rows = [],
           unreadable = [];
         for (const file of fs.readdirSync(base).filter((f) => /^[a-f0-9-]{36}\.json$/.test(f))) {
           try {
-            rows.push(statistics(read(file.slice(0, -5))));
+            rows.push(register(statistics(read(file.slice(0, -5)))));
           } catch {
             unreadable.push(file);
           }
         }
-        return send({ rows: rows.sort((a, b) => b.date.localeCompare(a.date)), unreadable });
+        return send({
+          states: issues(),
+          rows: rows.sort((a, b) => b.date.localeCompare(a.date)),
+          unreadable,
+        });
       }
       if (url === '/stats' || url === '/stats.js') {
         res.setHeader(

@@ -26,6 +26,29 @@ function observe(w = window) {
   }));
   const place = S?.scene || 'intro';
   return {
+    telemetry: {
+      map: {
+        points: Object.entries(w.WORLD?.places || {}).map(([id, { name, x, y }]) => ({ id, name, x, y })),
+        roads: (w.WORLD?.routes || []).map(({ a, b }) => [a, b]),
+      },
+      cls: S?.cls,
+      act: S?.chapter,
+      city: S?.world ? S.place : null,
+      day: S?.time?.day ?? S?.day,
+      hp: S?.hp,
+      gold: S?.gold,
+      xp: S?.xp,
+      level: S?.level,
+      fight: S?.fight?.key,
+      victory: !!S?.fight?.over,
+      round: S?.fight?.round,
+      stats: S?.stats,
+      goods: S?.cart?.goods,
+      items: S?.items,
+      materials: S?.mats,
+      made: S?.made,
+      quests: S?.quests || {},
+    },
     completed: Object.keys(S?.quests || {}).filter((id) => S.quests[id] === 'done'),
     place,
     body: clean(app.textContent).slice(0, 2400),
@@ -63,17 +86,20 @@ async function open(o) {
       await page.goto(pathToFileURL(path.resolve(__dirname, '../../index.html')).href);
       await page.locator('[data-new]').first().click({ timeout: 4000 });
     } else {
-      g = require('../game').game(null, { random: random(o.seed) });
+      g = require('../game').game(null, { random: random(o.seed), realStart: o.realStart });
       if (o.start === 'world') {
         g.start({ name: 'Ylva' }).at('chapter_end', (s) => (s.flags.outcome = 'The True Light'));
         g.q('#toworld').click();
         g.settle();
       } else g.q('[data-new]').click();
     }
-    let taps, known;
+    let taps, known, telemetry;
     const missions = [];
     return {
       missions,
+      get snapshot() {
+        return telemetry;
+      },
       errors: g?.errors || errors,
       async read() {
         let s;
@@ -96,6 +122,8 @@ async function open(o) {
             known.add(id);
             missions.push(id);
           }
+        telemetry = structuredClone(s.telemetry);
+        delete s.telemetry;
         delete s.completed;
         for (const a of s.actions) a.kind = classify(a);
         return s;

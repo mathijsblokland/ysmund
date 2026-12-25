@@ -44,6 +44,8 @@ To add a test for a fix, copy a test from `tests/pr2-fixes.test.js`. `tests/game
 
 ### Autonomous playtests (local, development only)
 
+See the [training and analysis guide](tests/apf/README.md) for experiments, persistent profiles, version comparisons, the world heatmap and issue tracking.
+
 After `npm ci`, run `npm run dashboard` and open http://127.0.0.1:4178.
 Pick a player, start and step budget. Select the timestamp of a completed session to inspect choices, replay it, download Markdown or JSON, or use **Kopieer voor chat**. Paste into your chat manually. **Kopieer vergelijking** copies summaries of all listed sessions. No chat integration, remote inference, keys or background uploads. Review game text before sharing. The dashboard works locally and is not required by the game.
 

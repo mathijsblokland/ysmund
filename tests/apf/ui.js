@@ -22,6 +22,7 @@ el('config').onsubmit = (e) => {
   e.preventDefault();
   const o = Object.fromEntries(new FormData(e.target));
   if (o.mode) o[o.mode] = true;
+  o.mode = o.learning;
   command('/run', o);
 };
 el('stop').onclick = () => command('/stop');
@@ -77,7 +78,7 @@ async function refresh() {
     row.insertCell().append(button);
     for (const x of [
       m.persona,
-      m.engine + ' / ' + m.driver,
+      m.engine + ' / ' + m.driver + ' / ' + m.mode,
       m.seed,
       m.steps,
       m.scenes,

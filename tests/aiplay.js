@@ -1,3 +1,5 @@
+const { tracker } = require('./apf/metrics');
+const { memory, modes } = require('./apf/learning');
 const { open } = require('./apf/driver');
 const { profiles, random, player } = require('./apf/player');
 const personas = require('./personas');
@@ -8,6 +10,8 @@ const { setTimeout: pause } = require('node:timers/promises');
 const base = path.resolve(__dirname, '../playtests/ai');
 function options(input = {}) {
   const o = {
+    mode: 'baseline',
+    realStart: true,
     engine: 'utility',
     persona: 'newcomer',
     steps: 120,
@@ -27,6 +31,8 @@ function options(input = {}) {
     if (!Number.isInteger(o[k]) || o[k] < min || o[k] > max) throw Error(k + ' buiten bereik');
   }
   if (
+    !modes.includes(o.mode) ||
+    (o.mode !== 'baseline' && o.engine !== 'utility') ||
     !Object.hasOwn(profiles, o.persona) ||
     !['utility', 'random', 'local'].includes(o.engine) ||
     !['new', 'world'].includes(o.start)
@@ -37,10 +43,11 @@ function options(input = {}) {
   return o;
 }
 const hash = (s) => crypto.createHash('sha256').update(JSON.stringify(s)).digest('hex').slice(0, 24);
-async function play(input = {}, replay) {
+async function play(input = {}, replay, config = {}) {
   const o = options(input),
     rng = random(o.seed ^ 0xbadcafe),
-    brain = player(o.persona, rng);
+    brain = player(o.persona, rng, config);
+  if (replay && !replay.options.realStart) o.realStart = false;
   const run = {
     id: crypto.randomUUID(),
     date: new Date().toISOString(),
@@ -57,6 +64,8 @@ async function play(input = {}, replay) {
   try {
     let s = await driver.read();
     run.missions = driver.missions;
+    const track = tracker(run, driver.snapshot);
+    run.score = 0;
     run.initial = hash(s);
     if (replay && replay.initial !== run.initial) throw Error('Afwijkend beginscherm');
     for (let n = 0; n < o.steps; n++) {
@@ -92,6 +101,8 @@ async function play(input = {}, replay) {
       };
       if (o.engine === 'utility')
         Object.assign(entry, {
+          state: decision.state,
+          learned: decision.learned,
           goal: decision.goal,
           prior: decision.visits,
           score: Math.round(decision.score),
@@ -103,7 +114,9 @@ async function play(input = {}, replay) {
       entry.after = hash(s);
       if (replay && entry.after !== replay.log[n].after)
         throw Error('Replay wijkt af bij stap ' + entry.step);
-      brain.remember(decision.key, before === entry.after);
+      entry.reward = track(entry, driver.snapshot, before === entry.after);
+      run.score = Math.round((run.score + entry.reward) * 100) / 100;
+      brain.remember(decision.key, before === entry.after, a, s, entry);
       still = before === entry.after ? still + 1 : 0;
       cycles = [2, 3, 4, 5, 6].some(
         (k) => n >= 2 * k && log[n - k].after === entry.after && log[n - 2 * k].after === entry.after,
@@ -147,6 +160,7 @@ async function main(args) {
         'steps',
         'runs',
         'engine',
+        'mode',
         'persona',
         'delay',
         'out',
@@ -174,7 +188,10 @@ async function main(args) {
   fs.mkdirSync(o.out, { recursive: true });
   const { summary, report } = require('./apf/report');
   for (let n = 0; n < o.runs; n++) {
-    const r = await play({ ...o, seed: (o.seed + n) >>> 0 });
+    const params = { ...o, seed: (o.seed + n) >>> 0 };
+    const agent = o.mode === 'baseline' ? null : memory(params);
+    const r = await play({ ...params, seed: agent?.seed ?? params.seed }, null, agent?.config);
+    agent?.finish(r);
     const file = path.join(o.out, r.id);
     fs.writeFileSync(file + '.md', report(r));
     fs.writeFileSync(file + '.json.tmp', JSON.stringify(r));

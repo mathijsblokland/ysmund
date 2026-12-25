@@ -4,6 +4,10 @@ function summary(r) {
   const delta = gold.map((v, i) => (gold[i + 1] ?? end.gold ?? v) - v);
   const volume = (sign) => delta.reduce((sum, d) => sum + Math.max(0, d * sign), 0);
   return {
+    build: r.metrics?.build ?? 'onbekend',
+    policy: r.metrics?.policy ?? 'onbekend',
+    mode: o.mode ?? 'oud',
+    score: r.score,
     missions: r.missions?.length,
     earned: volume(1),
     spent: volume(-1),
@@ -64,6 +68,37 @@ function statistics(r) {
       screen: x?.screen,
     }));
   });
-  return { ...m, budget: r.options.steps, missionIds: r.missions, findings };
+  const metrics = r.metrics;
+  const counters = metrics
+    ? Object.fromEntries(
+        [
+          'deals',
+          'tradeProfit',
+          'orders',
+          'crafted',
+          'tests',
+          'passed',
+          'journeys',
+          'deaths',
+          'searches',
+        ].map((k) => [k, metrics.ledger[k] || 0]),
+      )
+    : {};
+  const battles = metrics?.fights;
+  return {
+    ...m,
+    ...counters,
+    metrics,
+    training: r.training,
+    xp: metrics?.xp,
+    gap: metrics?.longestGap,
+    battles: battles?.length,
+    wins: battles?.filter((f) => f.result === 'win').length,
+    firstLevel: metrics?.firstLevel,
+    firstQuest: metrics?.firstQuest,
+    budget: r.options.steps,
+    missionIds: r.missions,
+    findings,
+  };
 }
 module.exports = { summary, report, statistics };

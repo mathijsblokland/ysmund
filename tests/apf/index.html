@@ -107,8 +107,18 @@
   </style>
   <small>YSMUND &nbsp; / &nbsp; THE DARK BEACON</small>
   <h1>Speellogboek</h1>
-    <a href="/stats">Statistieken en fouten bekijken →</a>
+  <a href="/stats">Statistieken en fouten bekijken →</a>
+  <a href="/agents">Spelers en training →</a>
   <form id="config">
+    <label
+      >Leermodus<select name="learning">
+        <option value="baseline">Vaste speler</option>
+        <option value="train">Trainen</option>
+        <option value="veteran">Ervaren speler</option>
+        <option value="evolve">Evolutie (8 per generatie)</option>
+        <option value="champion">Winnaar</option>
+      </select></label
+    >
     <label
       >Speler<select name="persona">
         <option>newcomer</option>

@@ -330,7 +330,7 @@ window.LANG.en = {
     sleight_of_hand: ["Sleight of Hand", "Once per fight: swap the card you drew for the next one."],
     trade_empire: ["Trade Empire", "Trade goods bring in 10% more, and your cart holds one more crate."],
     golden_handshake: ["Golden Handshake", "Once per fight: pay 10 crowns, and one human enemy walks away. Not a boss."],
-    aimed_shot: ["Aimed Shot", "A shot from a distance: enemies hit you less that round. Needs a bow."],
+    aimed_shot: ["Aimed Shot", "A shot from a distance, with the damage of your bow: enemies hit you less that round. Needs a bow."],
     quick_draw: ["Quick Draw", "Remove two −1 cards from your deck."],
     split_arrow: ["Split Arrow", "Two 0 cards become Split Arrow: a second enemy takes half the damage."],
     pinning_shot: ["Pinning Shot", "A light shot: the enemy loses its next turn. Needs a bow."],

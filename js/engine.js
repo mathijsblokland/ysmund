@@ -1914,6 +1914,8 @@ function bindTree(sel) {
 // story has ended (S.passed) starts in Ysmund, where it happened.
 function enterWorld() {
   const start = S.passed ? { place: 'ysmund', day: 1 } : window.WORLD.start;
+  // The days are counted anew here: what still ailed you goes on for as long as it had left.
+  for (const c in S.condUntil || {}) S.condUntil[c] += 1 - (S.day || 1);
   S.world = true; S.act = 4; S.time = { day: start.day, phase: 0 }; S.place = start.place;
   S.known = Object.assign({}, window.WORLD.startKnown);
   window.CHAPTERS.world.init(S);

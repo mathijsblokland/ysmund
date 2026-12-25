@@ -5,7 +5,7 @@ Bij de nieuwe recepten van PR 3 hoort **1 nieuw beeld**: de Resin Bandage. De kr
 ## Nieuwe tabelrijen
 
 ```text
-| 238 | P5 | `item_resin_bandage.png` | Voorwerp | 1:1 | Te maken | 124 |
+| 238 | P5 | `item_resin_bandage.png` | Voorwerp | 1:1 | In de game | 124 |
 ```
 
 ## Nieuwe opdrachten

@@ -5,24 +5,24 @@ In de winkels ligt nu uitrusting te koop. Daarvoor zijn **18 nieuwe beelden** no
 ## Nieuwe tabelrijen
 
 ```text
-| 239 | P5 | `item_steel_sword.png` | Voorwerp | 1:1 | Te maken | — |
-| 240 | P5 | `item_war_axe.png` | Voorwerp | 1:1 | Te maken | — |
-| 241 | P5 | `item_stiletto.png` | Voorwerp | 1:1 | Te maken | — |
-| 242 | P5 | `item_longbow.png` | Voorwerp | 1:1 | Te maken | — |
-| 243 | P5 | `item_runed_staff.png` | Voorwerp | 1:1 | Te maken | — |
-| 244 | P5 | `item_studded_leather.png` | Voorwerp | 1:1 | Te maken | — |
-| 245 | P5 | `item_scale_mail.png` | Voorwerp | 1:1 | Te maken | — |
-| 246 | P5 | `item_warded_robes.png` | Voorwerp | 1:1 | Te maken | — |
-| 247 | P5 | `item_round_shield.png` | Voorwerp | 1:1 | Te maken | — |
-| 248 | P5 | `item_iron_helm.png` | Voorwerp | 1:1 | Te maken | — |
-| 249 | P5 | `item_fur_hat.png` | Voorwerp | 1:1 | Te maken | — |
-| 250 | P5 | `item_dark_hood.png` | Voorwerp | 1:1 | Te maken | — |
-| 251 | P5 | `item_work_gloves.png` | Voorwerp | 1:1 | Te maken | — |
-| 252 | P5 | `item_archers_bracer.png` | Voorwerp | 1:1 | Te maken | — |
-| 253 | P5 | `item_sea_boots.png` | Voorwerp | 1:1 | Te maken | — |
-| 254 | P5 | `item_soft_boots.png` | Voorwerp | 1:1 | Te maken | — |
-| 255 | P5 | `item_vial_bandolier.png` | Voorwerp | 1:1 | Te maken | — |
-| 256 | P5 | `item_lucky_charm.png` | Voorwerp | 1:1 | Te maken | — |
+| 239 | P5 | `item_steel_sword.png` | Voorwerp | 1:1 | In de game | — |
+| 240 | P5 | `item_war_axe.png` | Voorwerp | 1:1 | In de game | — |
+| 241 | P5 | `item_stiletto.png` | Voorwerp | 1:1 | In de game | — |
+| 242 | P5 | `item_longbow.png` | Voorwerp | 1:1 | In de game | — |
+| 243 | P5 | `item_runed_staff.png` | Voorwerp | 1:1 | In de game | — |
+| 244 | P5 | `item_studded_leather.png` | Voorwerp | 1:1 | In de game | — |
+| 245 | P5 | `item_scale_mail.png` | Voorwerp | 1:1 | In de game | — |
+| 246 | P5 | `item_warded_robes.png` | Voorwerp | 1:1 | In de game | — |
+| 247 | P5 | `item_round_shield.png` | Voorwerp | 1:1 | In de game | — |
+| 248 | P5 | `item_iron_helm.png` | Voorwerp | 1:1 | In de game | — |
+| 249 | P5 | `item_fur_hat.png` | Voorwerp | 1:1 | In de game | — |
+| 250 | P5 | `item_dark_hood.png` | Voorwerp | 1:1 | In de game | — |
+| 251 | P5 | `item_work_gloves.png` | Voorwerp | 1:1 | In de game | — |
+| 252 | P5 | `item_archers_bracer.png` | Voorwerp | 1:1 | In de game | — |
+| 253 | P5 | `item_sea_boots.png` | Voorwerp | 1:1 | In de game | — |
+| 254 | P5 | `item_soft_boots.png` | Voorwerp | 1:1 | In de game | — |
+| 255 | P5 | `item_vial_bandolier.png` | Voorwerp | 1:1 | In de game | — |
+| 256 | P5 | `item_lucky_charm.png` | Voorwerp | 1:1 | In de game | — |
 ```
 
 ## Nieuwe opdrachten

@@ -125,7 +125,7 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 62 | P4 | `scene_greyhold_mine.png` | Scène | 16:9 | In de game | 61 |
 | 63 | P4 | `scene_saltmere.png` | Scène | 16:9 | In de game | — |
 | 64 | P4 | `scene_murkwater.png` | Scène | 16:9 | In de game | 15 |
-| 65 | P4 | `scene_drowned_spire.png` | Scène | 16:9 | Te herzien | — |
+| 65 | P4 | `scene_drowned_spire.png` | Scène | 16:9 | In de game | — |
 | 66 | P4 | `cart_handcart.png` | Kar of slee | 4:3 | In de game | — |
 | 67 | P4 | `cart_mule.png` | Kar of slee | 4:3 | In de game | 66 |
 | 68 | P4 | `cart_covered.png` | Kar of slee | 4:3 | In de game | 67 |

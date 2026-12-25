@@ -450,6 +450,7 @@
         { t: 'Shout a warning', txt: 'The children scatter. The cart crashes into a fence, which nobody liked anyway.', go: A }]),
       city('greyhold', 'wv_gh_toll', 'The Toll Keeper', 'scene_road_pass', 'A Drakkin toll keeper holds out a scaly hand. "Road tax. Two crowns. Or a good reason."', [
         { t: 'Pay (2 crowns)', need: S => S.gold >= 2, needTxt: 'Needs 2 crowns', txt: 'He bites the coins, nods and waves you on.', fx: S => { S.gold -= 2; }, go: A },
+        { t: 'Show him your Watch badge', show: S => has(S, 'watch_badge'), txt: 'He reads the iron crest with one finger. "Holm," he says. "She once made me pay my own toll." He steps aside, and he almost salutes.', go: A },
         { t: 'Give him a good reason', check: ['persuasion', 3], ok: { txt: 'He laughs so hard he forgets the tax.', go: A }, fail: { txt: '"Not good enough." <b>−4 crowns.</b>', fx: S => { S.gold = Math.max(0, S.gold - 4); }, go: A } }]),
       city('greyhold', 'wv_gh_crystal', 'Blue Light', 'scene_greyhold_mine', 'A miner shows you a sliver of blue crystal, glowing softly in her palm. "Found it deep. Want it? Five crowns."', [
         { t: 'Buy it (5 crowns)', need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', txt: 'It is warm, which crystal should not be. <b>+1 Spark Shard.</b>', fx: S => { S.gold -= 5; H.give(S, 'spark_shard'); }, go: A },

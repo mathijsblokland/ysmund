@@ -9,6 +9,7 @@ window.RULES = {
   tiers: { 1: { level: 1, cost: 1 }, 2: { level: 4, cost: 1 }, 3: { level: 8, cost: 2 }, 4: { level: 15, cost: 3 } },
   respecPrice: 5,                     // crowns per level, to choose your class skills again (the pool under Saltmere Abbey)
   saveSlots: 3,
+  cityEventsPerStay: 2,               // no more city events than this while you stay in one town
 
   deck: ['0', '0', '0', '0', '0', '0', '+1', '+1', '+1', '+1', '+1', '-1', '-1', '-1', '-1', '-1', '-2', '+2', 'miss', 'x2'],
 
@@ -193,7 +194,7 @@ window.RULES = {
     philosophers_spark: { type: 'key', fx: { passive: { vialSilence: 3 } } },
     spark_core: { type: 'card', fx: { passive: { sparkCore: true } } },
     // Racial
-    adaptable: { type: 'stat', fx: { tree: 1 } },
+    adaptable: { type: 'stat', fx: { tree: 2 } },      // it costs a point itself, so one more than any other folk
     stubborn: { type: 'passive', fx: { passive: { stubborn: true } } },
     common_tongue: { type: 'key', fx: { key: 'common_tongue', out: { persuasion: 1 } } },
     frostblood: { type: 'passive', fx: { immune: ['frostbitten'] } },
@@ -204,7 +205,7 @@ window.RULES = {
     deep_croak: { type: 'stat', fx: { skill: { intimidation: 1 } } },
     nine_lives: { type: 'passive', fx: { passive: { lastStand: true } } },
     cats_grace: { type: 'card', fx: { deck: { add: ['+1'] } } },
-    velvet_purse: { type: 'key', fx: { key: 'velvet_purse' } },
+    velvet_purse: { type: 'key', fx: { key: 'velvet_purse', passive: { houseHaggle: 0.1 } } },
     ember_breath: { type: 'action', fx: { action: 'ember_breath', cures: ['frostbitten'] } },
     scaled_hide: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
     clan_oath: { type: 'key', fx: { key: 'clan_oath' } },

@@ -1,6 +1,14 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'small-stories-2', date: '2026-12-25', title: 'Five more small stories',
+    items: [
+      'The Second Shadow: the landlady of the Striped Sail wants you to pay for two geese you never ate.',
+      'The Stranger\'s Verdict: in Hvitmark, somebody is sawing a pot in two, and you have to be the judge.',
+      'The Quietest Night: the loudest town on the coast must not make a sound until dawn.',
+      'The Wrong Coffin: bring a gentleman from Saltmere to his funeral in Ysmund. Keep him flat.',
+      'Salt and Snow: two families, one wedding, and nobody agrees when it counts.'
+    ] },
   { v: 'skills-checked', date: '2026-12-25', title: 'Skills that keep their word',
     items: [
       'Every skill was checked against its text. Backstab now really is deadly, and Volley and Heartseeker count the damage of your bow.',

@@ -5,7 +5,9 @@ const { profiles } = require('./player');
 const [who = 'all', budget = '150', offset = '1000'] = process.argv.slice(2);
 const personas = who === 'all' ? Object.keys(profiles) : [who];
 for (const persona of personas) {
-  const start = ['merchant', 'crafter', 'explorer'].includes(persona) ? 'world' : 'new';
+  const start = ['merchant', 'crafter', 'explorer', 'farmer', 'exploiter'].includes(persona)
+    ? 'world'
+    : 'new';
   const { steps, seed } = options({ steps: budget, persona, seed: offset });
   for (const [mode, count, first] of [
     ['train', 8, 0],

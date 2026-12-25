@@ -87,7 +87,9 @@ http
           if (body.length > (url === '/restore' ? 8 * 1024 * 1024 : 2048)) throw Error('Te groot');
         }
         const o = JSON.parse(body);
-        if (url === '/restore') {
+        if (url === '/nightReplay') {
+          start(['--replay', require('./health').trace(o.id, o.task)]);
+        } else if (url === '/restore') {
           if (job || !require('./learning').validProfile(o))
             throw Error('Controleer het profiel en stop actieve sessies');
           const file = agentFile(o.key);
@@ -126,6 +128,7 @@ http
         } else throw Error('Route');
         return send({});
       }
+      if (require('./health').serve(url, res, send)) return;
       if (url === '/profiles') {
         const agents = fs.existsSync(agentDir)
           ? fs

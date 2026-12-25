@@ -1,0 +1,309 @@
+const el = (id) => document.getElementById(id);
+function node(tag, text) {
+  const n = document.createElement(tag);
+  if (text != null) n.textContent = text;
+  return n;
+}
+const fmt = (x) => (Number.isFinite(x) ? x.toLocaleString('nl-NL', { maximumFractionDigits: 2 }) : '–');
+async function get(url, opts) {
+  const r = await fetch(url, opts);
+  const x = await r.json();
+  if (!r.ok) throw Error(x.error);
+  return x;
+}
+window.onunhandledrejection = (e) => (el('message').textContent = e.reason.message);
+function table(id, headers, rows, chosen = -1) {
+  const box = node('div'),
+    t = node('table');
+  box.className = 'scroll';
+  const head = t.createTHead().insertRow();
+  for (const h of headers) head.append(node('th', h));
+  rows.forEach((row, i) => {
+    const tr = t.insertRow();
+    if (i === chosen) tr.className = 'chosen';
+    for (const x of row) tr.insertCell().textContent = x;
+  });
+  box.append(t);
+  el(id).replaceChildren(rows.length ? box : node('p', 'Nog geen vergelijkbare gegevens.'));
+}
+let data, run;
+const mean = (rows) => (rows.length ? fmt(rows.reduce((n, r) => n + r.score, 0) / rows.length) : '–');
+function draw() {
+  const { manifest: m, status: s, rows, coverage, comparisons, issues } = data;
+  el('message').textContent = [
+    m.id,
+    'Game ' + m.build,
+    'Speler ' + m.policy,
+    m.steps + ' stappen',
+    s.stop || 'Actief · ' + s.running.join(', '),
+    ...s.errors,
+  ].join(' · ');
+  el('bundle').href = '/night/' + m.id + '/bundle';
+  el('cards').replaceChildren();
+  for (const [title, value] of [
+    ['Sessies', rows.length],
+    ['Stappen', s.steps],
+    ['Mislukt', data.failed],
+    ['Meldingen', issues.length],
+    ['Mogelijke farms', rows.filter((r) => r.notes.some((f) => f.type === 'farm')).length],
+    ['Spelers tegelijk', s.workers],
+  ]) {
+    const card = node('article');
+    card.append(node('span', title), node('strong', fmt(value)));
+    el('cards').append(card);
+  }
+  el('resources').textContent =
+    'Piek per proces ' +
+    s.peakMB +
+    ' MB · CPU-tijd ' +
+    fmt(s.cpuMs / 1000) +
+    ' s · ' +
+    s.freeGB +
+    ' GB schijf vrij · ' +
+    s.freeMB +
+    ' MB vrij RAM bij laatste meting · systeemlast ' +
+    fmt(s.load) +
+    ' · bijgewerkt ' +
+    new Date(s.updated).toLocaleString('nl-NL');
+  el('issues').replaceChildren();
+  if (!issues.length) el('issues').textContent = 'Geen meldingen geregistreerd.';
+  for (const issue of issues) {
+    const d = node('details');
+    d.append(node('summary', issue.examples.length + ' × ' + issue.key));
+    for (const x of issue.examples) {
+      const b = node('button', x.task + ' · stap ' + x.step);
+      b.onclick = async () => {
+        el('sessions').value = x.task;
+        await inspect(x.step);
+        el('inspector').scrollIntoView();
+      };
+      d.append(b);
+    }
+    el('issues').append(d);
+  }
+  el('caution').textContent =
+    (data.previous ? 'Referentie ' + data.previous + ' · ' : '') +
+    (data.policyChanged
+      ? 'Ook de speler is gewijzigd. Verschillen zijn niet uitsluitend aan de game toe te schrijven. '
+      : '') +
+    'Δ is het gemiddelde verschil per paar. SE is de standaardfout van het scoreverschil. Kleine steekproeven geven alleen een eerste indicatie.';
+  table(
+    'compare',
+    [
+      'Speler',
+      'Groep',
+      'Paren',
+      'Δ score',
+      'SE',
+      'Hoger / lager',
+      'Δ goud',
+      'Δ handelswinst',
+      'Δ XP',
+      'Δ missies',
+      'Δ stilstand',
+      'Δ meldingen',
+    ],
+    comparisons.map(({ persona, mode, metrics: v }) => [
+      persona,
+      mode,
+      v.score.n,
+      fmt(v.score.avg),
+      fmt(v.score.se),
+      v.score.up + ' / ' + v.score.down,
+      ...['gold', 'profit', 'xp', 'missions', 'gap', 'issues'].map((k) => fmt(v[k]?.avg)),
+    ]),
+  );
+  const groups = new Map();
+  for (const r of rows) {
+    const k = r.persona + ' · ' + (r.round + 1);
+    if (!groups.has(k)) groups.set(k, []);
+    if (!['fout', 'onderbroken'].includes(r.stop)) groups.get(k).push(r);
+  }
+  table(
+    'curve',
+    ['Speler · ronde', 'Trainingen', 'Generaties', 'Vast', 'Ervaren', 'Winnaar'],
+    [...groups].map(([k, g]) => [
+      k,
+      g.filter((x) => x.mode === 'train').length,
+      Math.floor(g.filter((x) => x.mode === 'evolve').length / 8),
+      ...['baseline', 'veteran', 'champion'].map((mode) => mean(g.filter((r) => r.mode === mode))),
+    ]),
+  );
+  drawCurves(rows);
+  el('coverage').replaceChildren();
+  for (const [k, v] of Object.entries(coverage)) {
+    const d = node('details'),
+      meter = node('meter'),
+      summary = node('summary');
+    meter.max = v.total || 1;
+    meter.value = v.seen;
+    summary.append(
+      meter,
+      ' ' +
+        {
+          visited: 'Scènes',
+          quests: 'Missies',
+          fights: 'Gevechten',
+          locations: 'Locaties',
+          items: 'Items',
+          recipes: 'Recepten',
+        }[k] +
+        ' · ' +
+        v.seen +
+        ' / ' +
+        v.total,
+    );
+    d.append(summary, node('p', 'Nog niet gezien · ' + (v.missing.join(', ') || 'geen')));
+    el('coverage').append(d);
+  }
+  const prev = el('sessions').value;
+  el('sessions').replaceChildren();
+  for (const r of [...rows].reverse())
+    el('sessions').add(
+      new Option([r.task, r.mode, 'seed ' + r.seed, r.stop, r.issues + ' meldingen'].join(' · '), r.task),
+    );
+  if (rows.some((r) => r.task === prev)) el('sessions').value = prev;
+  el('decision').hidden = true;
+  if (rows.length) inspect(1);
+}
+async function inspect(step) {
+  const task = el('sessions').value,
+    id = data.manifest.id;
+  if (!task) return;
+  const x = await get('/night/' + id + '/' + task);
+  if (el('sessions').value !== task || id !== data.manifest.id) return;
+  run = x;
+  el('decision').hidden = !run.log.length;
+  el('replayResult').textContent = '';
+  el('step').max = el('slider').max = run.log.length;
+  el('origin').textContent = JSON.stringify(
+    { options: run.options, profile: run.training, provenance: run.provenance },
+    null,
+    2,
+  );
+  if (run.log.length) show(step);
+}
+function show(step) {
+  const n = Math.min(run.log.length, Math.max(1, Math.floor(step) || 1));
+  el('step').value = el('slider').value = n;
+  const x = run.log[n - 1];
+  el('context').textContent = x.place + ' · ' + x.screen;
+  el('explain').textContent =
+    'Doel ' +
+    x.goal +
+    ' · keuze ' +
+    x.action +
+    ' · directe beloning ' +
+    fmt(x.reward) +
+    ' · geleerde bijdrage ' +
+    fmt(x.learned);
+  const a = x.alternatives || [];
+  table(
+    'choices',
+    ['Actie', 'Type', 'Eerder gekozen', 'Geleerd', 'Totaal'],
+    a.map((c) => [c.label, c.kind, c.visits, fmt(c.learned), fmt(c.score)]),
+    a.findIndex((c) => c.index === x.i),
+  );
+  const checkpoint = run.checkpoints.filter((c) => c.step <= n).at(-1);
+  el('snapshot').textContent = JSON.stringify(
+    {
+      checkpoint,
+      actions: run.log.slice(checkpoint.step, n).map((t) => [t.step, t.action]),
+      event: run.metrics.events.find((e) => e.step === n),
+    },
+    null,
+    2,
+  );
+}
+async function refresh() {
+  const ids = await get('/nights');
+  for (const k of ['night', 'previous']) {
+    const s = el(k),
+      old = s.value;
+    s.replaceChildren();
+    if (k === 'previous') s.add(new Option('Automatisch', ''));
+    for (const id of ids) s.add(new Option(new Date(+id.slice(6)).toLocaleString('nl-NL'), id));
+    if (ids.includes(old)) s.value = old;
+  }
+  if (!ids.length) {
+    el('message').textContent = 'Start een nachtrun via npm run playtest:nightly';
+    return;
+  }
+  const id = el('night').value,
+    ref = el('previous').value;
+  document.querySelector('main').hidden = true;
+  data = await get('/night/' + id + (ref ? '/' + ref : ''));
+  draw();
+  document.querySelector('main').hidden = false;
+}
+el('step').onchange = (e) => show(e.target.value);
+el('slider').oninput = (e) => show(e.target.value);
+el('sessions').onchange = () => inspect(1);
+el('night').onchange = el('previous').onchange = el('refresh').onclick = refresh;
+el('replay').onclick = async () => {
+  await get('/nightReplay', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: data.manifest.id, task: el('sessions').value }),
+  });
+  let s;
+  do {
+    await new Promise((r) => setTimeout(r, 900));
+    s = await get('/list');
+    el('replayResult').textContent = s.status;
+  } while (s.busy);
+};
+el('export').onclick = () => {
+  const link = node('a');
+  link.download = data.manifest.id + '-analyse.json';
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+refresh();
+function drawCurves(rows) {
+  const chart = node('details');
+  chart.open = true;
+  chart.append(node('summary', 'Score per trainingssessie · per speler'));
+  const groups = new Map();
+  for (const r of rows.filter((x) => x.mode === 'train' && x.trained)) {
+    if (!groups.has(r.persona)) groups.set(r.persona, []);
+    groups.get(r.persona).push(r.score);
+  }
+  for (const [persona, values] of groups) {
+    const lo = Math.min(0, ...values),
+      hi = Math.max(1, ...values);
+    const canvas = node('canvas');
+    canvas.width = 820;
+    canvas.height = 90;
+    canvas.style.width = 'min(100%, 820px)';
+    const c = canvas.getContext('2d');
+    const y = (v) => 80 - (70 * (v - lo)) / (hi - lo);
+    c.fillStyle = '#56717d';
+    c.fillRect(0, y(0), 820, 1);
+    c.strokeStyle = '#7ed3bb';
+    c.lineWidth = 2;
+    c.beginPath();
+    values.forEach((v, i) => {
+      const x = 5 + (i * 810) / Math.max(1, values.length - 1);
+      c.lineTo(x, y(v));
+      c.fillStyle = '#ffda99';
+      c.fillRect(x - 2, y(v) - 2, 4, 4);
+    });
+    c.stroke();
+    chart.append(
+      node(
+        'p',
+        persona +
+          ' · ' +
+          values.length +
+          ' trainingen · bereik ' +
+          fmt(Math.min(...values)) +
+          ' tot ' +
+          fmt(Math.max(...values)),
+      ),
+      canvas,
+    );
+  }
+  el('curve').append(chart);
+}

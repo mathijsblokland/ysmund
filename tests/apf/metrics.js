@@ -19,6 +19,9 @@ const build = fingerprint([
 ]);
 const policy = fingerprint([
   'tests/aiplay.js',
+  'tests/game.js',
+  'tests/apf/night-worker.js',
+  'tests/apf/nightly.js',
   ...['metrics', 'driver', 'player', 'learning'].map((x) => 'tests/apf/' + x + '.js'),
 ]);
 const diff = (a, b) =>

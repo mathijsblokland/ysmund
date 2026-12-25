@@ -9,6 +9,11 @@ test('new hero makes choices and recorded actions reproduce the game', async () 
   assert.ok(Array.isArray(r.missions));
   assert.deepEqual(r.notes, []);
   assert.equal(r.log.length, 32);
+  assert.deepEqual(
+    r.checkpoints.map((c) => c.step).filter((n) => n % 25 === 0),
+    [0, 25],
+  );
+  assert.ok(r.log.every((x) => x.alternatives.length === x.choices && x.alternatives[0].index === x.i));
   const replay = await play(r.options, r);
   assert.deepEqual(replay.end, r.end);
   r.log[2].after = 'changed';
@@ -98,4 +103,64 @@ test('repeat rewards flag a possible farm, selling down stock does not', () => {
     assert.equal(run.notes.length, selling ? 0 : 1);
     if (!selling) assert.equal(run.notes[0].gold, 30);
   }
+});
+
+test('night schedule separates holdout seeds and keeps paired modes balanced', () => {
+  const { parse, schedule } = require('./apf/nightly');
+  assert.throws(() => parse(['--workers', '5']));
+  assert.throws(() => parse(['--resume', '../other']));
+  const o = parse([]),
+    tasks = schedule(o, 0, 'farmer');
+  assert.equal(tasks.length, 84);
+  const training = tasks.slice(0, 24).map((x) => x.seed);
+  for (let i = 24; i < tasks.length; i += 3) {
+    const group = tasks.slice(i, i + 3);
+    assert.deepEqual(
+      group.map((t) => t.mode),
+      ['baseline', 'veteran', 'champion'],
+    );
+    assert.ok(group.every((t) => t.seed === group[0].seed && !training.includes(t.seed)));
+  }
+  assert.ok(schedule(o, 1, 'farmer').every((t) => !tasks.some((x) => x.seed === t.seed)));
+});
+test('paired analysis excludes broken runs and counts coverage by ID', () => {
+  const { analyze, location } = require('./apf/health');
+  assert.throws(() => location('night-123', '../secrets'));
+  const base = {
+    seed: 2,
+    round: 0,
+    persona: 'farmer',
+    start: 'world',
+    mode: 'baseline',
+    score: 4,
+    visited: ['a', 'a'],
+    notes: [],
+  };
+  const report = analyze(
+    [
+      base,
+      { ...base, mode: 'veteran', score: 7 },
+      { ...base, mode: 'champion', stop: 'onderbroken' },
+      { ...base, mode: 'veteran', seed: 3, score: 99 },
+    ],
+    { visited: ['a', 'b'] },
+  );
+  assert.equal(report.failed, 1);
+  assert.equal(report.comparisons.length, 1);
+  assert.equal(report.comparisons[0].metrics.score.avg, 3);
+  assert.deepEqual(report.coverage.visited.missing, ['b']);
+});
+
+test('recovery penalizes actions already tried in a loop', () => {
+  const s = {
+    place: 'test',
+    hp: 12,
+    actions: [
+      { label: 'Continue', id: 'cont', kind: 'advance' },
+      { label: 'Other', id: 'other', kind: 'other' },
+    ],
+  };
+  const agent = player('farmer', random(33));
+  assert.equal(agent.choose(s).i, 0);
+  assert.equal(agent.choose(s, new Set(['Continue'])).i, 1);
 });

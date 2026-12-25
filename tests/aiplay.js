@@ -58,11 +58,23 @@ async function play(input = {}, replay, config = {}) {
   };
   const { log, notes } = run;
   const driver = await open(o);
-  const note = (type, text) => notes.push({ step: log.length, type, text });
+  const note = (type, text) => notes.push({ step: log.length, scene: log.at(-1)?.place, type, text });
   let still = 0,
     cycles = 0;
   try {
     let s = await driver.read();
+    const checkpoints = (run.checkpoints = []);
+    async function checkpoint(step, screen) {
+      const state = await driver.checkpoint();
+      const stable = JSON.stringify(state, (key, value) =>
+        ['played', 'sessionStart', 'savedAt', 'saved'].includes(key) ? undefined : value,
+      );
+      const digest = hash(stable);
+      const expected = replay?.checkpoints?.find((x) => x.step === step);
+      if (expected && expected.digest !== digest) throw Error('Afwijkende spelstatus op stap ' + step);
+      checkpoints.push({ step, digest, state, screen: screen.body });
+    }
+    await checkpoint(0, s);
     run.missions = driver.missions;
     const track = tracker(run, driver.snapshot);
     run.score = 0;
@@ -79,7 +91,8 @@ async function play(input = {}, replay, config = {}) {
         run.stop = 'geen actie';
         break;
       }
-      const decision = brain.choose(s);
+      const recent = cycles >= 6 || still >= 4 ? new Set(log.slice(-12).map((x) => x.action)) : null;
+      const decision = brain.choose(s, recent);
       let i = decision.i;
       if (replay) i = replay.log[n].i;
       else if (o.engine === 'random') i = Math.floor(rng() * s.actions.length);
@@ -101,20 +114,32 @@ async function play(input = {}, replay, config = {}) {
       };
       if (o.engine === 'utility')
         Object.assign(entry, {
+          alternatives: decision.alternatives,
           state: decision.state,
           learned: decision.learned,
-          goal: decision.goal,
+          goal: recent ? 'herstel' : decision.goal,
           prior: decision.visits,
           score: Math.round(decision.score),
         });
       log.push(entry);
       const before = hash(s);
       await driver.click(i);
+      const prior = s;
+      const previousMissionCount = driver.missions.length;
       s = await driver.read();
       entry.after = hash(s);
       if (replay && entry.after !== replay.log[n].after)
         throw Error('Replay wijkt af bij stap ' + entry.step);
       entry.reward = track(entry, driver.snapshot, before === entry.after);
+      if (
+        entry.step % 25 === 0 ||
+        prior.level !== s.level ||
+        Math.abs((s.gold ?? 0) - (prior.gold ?? 0)) >= 25 ||
+        previousMissionCount !== driver.missions.length ||
+        driver.errors.length ||
+        replay?.checkpoints?.some((x) => x.step === entry.step)
+      )
+        await checkpoint(entry.step, s);
       run.score = Math.round((run.score + entry.reward) * 100) / 100;
       brain.remember(decision.key, before === entry.after, a, s, entry);
       still = before === entry.after ? still + 1 : 0;
@@ -123,7 +148,10 @@ async function play(input = {}, replay, config = {}) {
       )
         ? cycles + 1
         : 0;
-      if (still === 4 || cycles === 6) note('controle', still ? 'Ongewijzigd scherm' : 'Herhalende schermen');
+      if (still === 4 || cycles === 6) {
+        note('controle', still ? 'Ongewijzigd scherm' : 'Herhalende schermen');
+        if (checkpoints.at(-1).step !== entry.step) await checkpoint(entry.step, s);
+      }
       if (still >= 8 || cycles >= 14) {
         run.stop = 'herhaling';
         break;
@@ -134,6 +162,7 @@ async function play(input = {}, replay, config = {}) {
       note('fout', driver.errors.join('\n'));
       run.stop = 'fout';
     }
+    if (checkpoints.at(-1).step !== log.length) await checkpoint(log.length, s);
     const { body, actions, ...end } = s;
     run.end = end;
     run.finalScreen = body.slice(0, 400);
@@ -177,7 +206,8 @@ async function main(args) {
     else input[key] = args[++i];
   }
   if (input.replay) {
-    const r = JSON.parse(fs.readFileSync(input.replay, 'utf8'));
+    const raw = fs.readFileSync(input.replay);
+    const r = JSON.parse(input.replay.endsWith('.gz') ? require('node:zlib').gunzipSync(raw) : raw);
     if (!r.log.length || r.log.some((x) => !x.after)) throw Error('Onvolledige trace');
     const check = await play({ ...r.options, live: !!input.live, out: null, steps: r.log.length }, r);
     if (check.log.length !== r.log.length || check.stop !== r.stop) throw Error('Afwijkend einde');

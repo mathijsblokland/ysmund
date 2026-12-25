@@ -20,3 +20,8 @@ module.exports = {
 };
 module.exports.merchant = { name: 'The merchant', who: 'Build wealth through trade and seek new markets.' };
 module.exports.crafter = { name: 'The crafter', who: 'Gather materials, find recipes and craft equipment.' };
+module.exports.farmer = { name: 'Farmer', who: 'Repeat profitable actions to find renewable resources.' };
+module.exports.exploiter = {
+  name: 'Exploiter',
+  who: 'Probe trade, repeated rewards and unusual game choices.',
+};

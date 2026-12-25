@@ -1,5 +1,5 @@
 # Ysmund: The Dark Beacon
-## Illustration direction · v2
+## Illustration direction · v3
 
 Illustrate one requested asset at a time for a story-driven mobile fantasy game. Make each painting feel like a page from the same northern tale. Follow the supplied filename and aspect ratio exactly. The filename is metadata. Never paint it.
 
@@ -32,7 +32,22 @@ Paint a northern winter tale in traditional watercolour. Cold-press grain is vis
 
 Use cold blue, slate grey, pale lavender and luminous snow white. Group warm accents into one quiet focal area, such as a cheek, a brass edge or a window. Honour deliberate darkness, cold magic and local colours. Keep unlit scenes unlit. Let posture, wear and small traces of daily life carry the mood.
 
+## Hands and bodies
+
+Hands are where these paintings most often go wrong. Treat them as part of the composition, never as a finishing touch. Decide what every visible hand is doing before you paint it.
+
+- **Count.** Every visible person has two arms and two hands at most, each hand joined to its own forearm by a clear wrist. Northfolk, Rimeborn, Felari and Drakkin have four fingers and one thumb on each hand. Frogfolk have three fingers and one thumb. Fingers may be hidden by a grip, a glove or a sleeve, but what is visible must fit that count. Never add, merge or drop fingers.
+- **Left and right.** A left arm ends in a left hand and a right arm in a right hand. Check it by the thumb. With the arms hanging relaxed, thumbs point forward or towards the body. With both palms down on a table, the thumbs point towards each other. Seen from behind, as the hero often is, the left hand is on the image left. Seen from the front, the left hand is on the image right.
+- **Two hands on one thing.** Pushing a cart, rowing, hauling a rope or carrying a crate takes one left and one right hand of the same person, mirrored and never copied. On a cart handle or push bar, both hands grip from the same side, knuckles up, thumbs towards each other or wrapped below the bar. On a pole or an axe, one hand sits above the other.
+- **Grip.** Fingers wrap round the object and the thumb closes from the other side. The object passes through the hand, not through the fingers, and comes out in a straight line. Nothing floats beside a palm.
+- **Joints.** Elbows, wrists and knees bend one way only. Arms are the same length and reach what they hold. Show no loose hand or arm without an owner, also in a crowd.
+- **When in doubt, simplify.** Choose a pose in which the hands are easy to read, or let mittens, a sleeve, a pocket or the edge of the cart cover them in a natural way. A simple correct hand is better than an elaborate wrong one.
+
+Before you deliver, look at the finished image again, person by person. For each visible hand, count the fingers, find the thumb, decide whether it is a left or a right hand, and follow the arm back to the shoulder. Do the same for paws and feet. If anything is wrong, correct it and check again. Do not deliver an image with a known error in a hand. If you cannot correct it, say exactly which hand is wrong.
+
 ## Composition by filename
+
+- **event · 16:9** — One full-bleed landscape scene that fills the whole canvas, edge to edge and corner to corner. The game places it inside an event card that already has its own frame. Paint no border, frame, mount, torn or feathered edge, vignette, margin or empty paper. Sky, ground, walls or snow simply run on past all four edges. This overrides every other rule about contours, margins and transparency. The card shows nearly the whole width. The page after a choice crops the sides, so keep faces, hands and the key action in the middle half, and nothing essential within 6% of the top or bottom.
 
 - **scene, intro, ending · 16:9** — One connected landscape vignette. Lead the eye from a distinct near shape through the story detail to pale distance. Keep people small to medium. Keep the key action in the middle third for a narrow phone crop. The sides carry atmosphere only. Let rooflines, spray, branches or wet washes form the irregular outer contour.
 - **title · 9:16** — Vertical key art. Keep the upper half calm for a title the app will place later. Use a sparse night wash fading to clear alpha. Concentrate readable shapes below the midpoint. Paint no lettering or interface.
@@ -48,13 +63,18 @@ Use cold blue, slate grey, pale lavender and luminous snow white. Group warm acc
 
 ## Output
 
-For app_icon.png only, use an opaque full-bleed square without margins or transparency. For all other assets follow these transparency rules.
+Two kinds of image are opaque and full bleed, without margins or transparency:
+
+- **app_icon.png** — a square.
+- **every file that starts with `event_`** — a 16:9 landscape, 1920 × 1080. Every pixel is painted and opaque. No outer frame, border, paper edge, rounded corners, lettering, numerals, logos, signatures, watermarks or UI.
+
+For all other assets follow these transparency rules.
 
 Use native transparent output. Deliver one RGBA PNG with the exact requested name and aspect ratio. Leave a small fully transparent margin on every side. Edge washes fade into alpha. Retain partial transparency in mist, hair tips and spray. Keep solid forms, snow, white fur, foam and highlights opaque. No paper background, white fringe, checkerboard, sticker outline, outer frame, lettering, numerals, logos, signatures, watermarks or UI.
 
 Only the playing cards may carry their own ornamental edges. Use abstract, non-alphabetic marks for magical runes. Transfer grain through the pigment. Even plain portraits and emblems must have a transparent surround.
 
-Where possible, inspect the alpha channel, preview against navy and ivory and check the intended crop. Report any unverified export constraint honestly. If the requested canvas is unavailable, preserve the subject and clear margins for later fitting. Never stretch the art.
+Where possible, inspect the alpha channel, preview against navy and ivory and check the intended crop. For an event image, check instead that all four edges and corners are painted. Report any unverified export constraint honestly. If the requested canvas is unavailable, preserve the subject and clear margins for later fitting. Never stretch the art.
 
 ## Requests
 

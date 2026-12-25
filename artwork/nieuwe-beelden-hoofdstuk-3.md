@@ -271,7 +271,7 @@ If supplied, use these references only for the indicated details. mat_pearl.png 
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_sm_auction.png · 16:9 · transparent PNG
+event_sm_auction.png · 16:9 · opaque full-bleed PNG, no border
 
 On a sunny Saltmere quay, an auctioneer stands on a crate selling things from the sea: a carved figurehead, a green ship's bell, and an open little chest of black, wet coins. A crowd of merchants and sailors looks on. No text or lettering.
 
@@ -283,7 +283,7 @@ If supplied, use these references only for the indicated details. scene_saltmere
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_sm_spicefire.png · 16:9 · transparent PNG
+event_sm_spicefire.png · 16:9 · opaque full-bleed PNG, no border
 
 A narrow Saltmere street of warehouses. Smoke pours out of one, reddish with spice, and people carry sacks out while others sneeze and cover their faces. No text or lettering.
 
@@ -295,7 +295,7 @@ If supplied, use these references only for the indicated details. scene_saltmere
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_sm_painter.png · 16:9 · transparent PNG
+event_sm_painter.png · 16:9 · opaque full-bleed PNG, no border
 
 A Felari painter with paint in her whiskers stands at an easel on a sunny quay, waving at the viewer to sit on a barrel. The harbour with coloured houses behind her. No text or lettering.
 
@@ -307,7 +307,7 @@ If supplied, use these references only for the indicated details. scene_saltmere
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_ys_choir.png · 16:9 · transparent PNG
+event_ys_choir.png · 16:9 · opaque full-bleed PNG, no border
 
 Thick fog in a small northern harbour. At the end of the quay a group of fishwives stand close together singing, one holding up a lantern. Dim shapes of boats in the fog. No text or lettering.
 
@@ -319,7 +319,7 @@ If supplied, use these references only for the indicated details. scene_harbour.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_gh_letter.png · 16:9 · transparent PNG
+event_gh_letter.png · 16:9 · opaque full-bleed PNG, no border
 
 A soot-dark mining street. A young Drakkin miner holds out a crumpled piece of paper and a stub of pencil, cap in his other hand, hopeful and shy. No text or lettering.
 
@@ -331,7 +331,7 @@ If supplied, use these references only for the indicated details. scene_greyhold
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_co_pools.png · 16:9 · transparent PNG
+event_co_pools.png · 16:9 · opaque full-bleed PNG, no border
 
 A coast at low tide: a wide field of rock pools under a pale sky. In the clear water lie pieces of green and blue sea glass. A coast road runs along the top of the beach. No text or lettering.
 
@@ -343,7 +343,7 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_co_whale.png · 16:9 · transparent PNG
+event_co_whale.png · 16:9 · opaque full-bleed PNG, no border
 
 A young whale stranded in the shallows of a grey beach, the tide going out. Gulls circle above. A shovel lies in the sand beside a half-dug channel. No text or lettering.
 
@@ -355,7 +355,7 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_co_signal.png · 16:9 · transparent PNG
+event_co_signal.png · 16:9 · opaque full-bleed PNG, no border
 
 A headland by the sea. On top, a small figure flashes a mirror towards the water. Far out at sea, a tiny point of light flashes back. No text or lettering.
 
@@ -367,7 +367,7 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_post.png · 16:9 · transparent PNG
+event_rd_post.png · 16:9 · opaque full-bleed PNG, no border
 
 A post rider sits in a snowdrift beside a lame horse, hugging a leather mail bag. Snowy road, grey sky. No text or lettering.
 
@@ -379,7 +379,7 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_nt_walkers.png · 16:9 · transparent PNG
+event_nt_walkers.png · 16:9 · opaque full-bleed PNG, no border
 
 Night on a beach. A silent line of people each carrying a small lantern walks towards the sea. At the waterline the first of them have put their lanterns out. No text or lettering.
 

@@ -9,7 +9,7 @@ De [basislijst](beeldproductie.md) en alle bestanden `artwork/nieuwe-beelden-*.m
 ## Eén beeld van aanvraag tot spel
 
 1. **Kies** bijvoorbeeld `intro_beacon.png`. Klik op *Zelfstandig* en *Kopieer prompt*. Plak de tekst in ChatGPT en voeg de goedgekeurde referenties toe. Staat de masterprompt al in het gesprek, gebruik dan *Kort*.
-2. **Beoordeel** de eerste versie. Gebruik *Controleer beeld* om lokaal bestandsnaam, afmetingen, bestandsgrootte, transparantie en randen op twee achtergronden te controleren. Bekijk ook de uitsnede in de game. Bewaar het PNG-origineel privé met de exacte naam uit de lijst.
+2. **Beoordeel** de eerste versie. Gebruik *Controleer beeld* om lokaal bestandsnaam, afmetingen, bestandsgrootte, transparantie en randen op twee achtergronden te controleren. Bekijk ook de uitsnede in de game, en controleer elke hand (zie *Controle voor goedkeuring* in de [basislijst](beeldproductie.md)). Bewaar het PNG-origineel privé met de exacte naam uit de lijst.
 3. **Geef feedback of akkoord**. Bijvoorbeeld “Behoud de compositie, maak de vlam kleiner” of “Ik keur intro_beacon.png goed. Maak een beeld-PR naar develop.” Een gegenereerde versie wacht op jouw akkoord.
 4. **Maak een aparte PR** op basis van de nieuwste `develop`. Neem alleen de gekozen spelversie in `images/` op. Koppel de ID in [data/images.js](../data/images.js) en werk de status in de productielijst bij. Neem het gewijzigde promptboek mee. Voeg de schermlocatie, bestandsgroottes en testuitkomsten toe aan de PR.
 5. **Controleer de PR**. Voor het eerste beeld kies je een nieuw journaal en ga je twee keer verder naar *The Beacon of Ysmund*. Kijk vooral naar de vuurschaal en de haven bij 390 px breedte. Na de merge en een geslaagde Pages-build kun je het resultaat in de [testversie](https://mathijsblokland.github.io/ysmund/develop/) zien. De release op `main` volgt apart.
@@ -50,7 +50,7 @@ Wil je eerst kijken zonder iets te veranderen? Met `npm run beelden:proef` komen
 
 ## PNG en WebP
 
-Begin met een transparante PNG als origineel. Probeer voor de game eerst verliesvrije WebP. Vergelijk bij grote landschappen eventueel ook WebP met kwaliteit 90 en verliesvrije alpha. Vergelijk bij dezelfde afmetingen op lichte en donkere ondergrond, op ware grootte en in de app. Controleer sneeuw, fijne haren, mist en pigmentkorrel. Kies de kleinste versie die de illustratie goed weergeeft. Houd PNG aan als die kleiner is of de gewenste weergave beter bewaart.
+Begin met een transparante PNG als origineel. Eventbeelden (`event_*`) zijn de uitzondering: die zijn dekkend en vullen het hele vlak van 16:9, zonder getekende rand. De beeldimport slaat een eventbeeld met transparantie over. Probeer voor de game eerst verliesvrije WebP. Vergelijk bij grote landschappen eventueel ook WebP met kwaliteit 90 en verliesvrije alpha. Vergelijk bij dezelfde afmetingen op lichte en donkere ondergrond, op ware grootte en in de app. Controleer sneeuw, fijne haren, mist en pigmentkorrel. Kies de kleinste versie die de illustratie goed weergeeft. Houd PNG aan als die kleiner is of de gewenste weergave beter bewaart.
 
 Bijvoorbeeld met [cwebp](https://developers.google.com/speed/webp/docs/cwebp) in de lokale werkmap met originelen. Deze twee proeven krijgen tijdelijk verschillende namen.
 

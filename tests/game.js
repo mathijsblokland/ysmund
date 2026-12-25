@@ -12,7 +12,7 @@ const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
 // opts.tips: true to show the first-time tips (most tests leave them off, so screens look as they did).
 function game(saves, opts = {}) {
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/',
-    beforeParse(win) { if (!opts.tips) win.localStorage.setItem('ysmund_prefs', JSON.stringify({ tips: false })); if (opts.news !== null) win.localStorage.setItem('ysmund_news', opts.news || '__seen__'); for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
+    beforeParse(win) { if (opts.random) win.Math.random = opts.random; if (!opts.tips) win.localStorage.setItem('ysmund_prefs', JSON.stringify({ tips: false })); if (opts.news !== null) win.localStorage.setItem('ysmund_news', opts.news || '__seen__'); for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
   const w = dom.window; w.scrollTo = () => {}; w.setTimeout = f => f();
   const errors = []; w.console.error = (...a) => errors.push(a.join(' '));
   w.addEventListener('error', e => errors.push(String(e.message)));

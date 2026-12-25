@@ -1,6 +1,12 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'passed-heroes', date: '2026-12-25', title: 'Heroes are not forgotten',
+    items: [
+      'When a hero\'s story ends for good, they stay on your home screen, in grey. Tap them to see how it ended.',
+      'They can still roam the Rimewild, without the main story. They no longer take up one of your three journals.',
+      'After Chapter 1 you now really arrive in Greyhold, two days later, where Chapter 2 begins.'
+    ] },
   { v: 'small-stories', date: '2026-12-24', title: 'Four small stories',
     items: [
       'The Empty Chair: sit down in the wrong chair in the Frozen Kettle, and find out why Greta keeps it free.',

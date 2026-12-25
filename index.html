@@ -350,6 +350,11 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 /* title */
 .jslot{width:100%;display:flex;align-items:center;gap:12px;padding:10px 40px 10px 10px;border-radius:12px;background:rgba(14,19,26,0.82);border:1px solid #2A3440;text-align:left;font-family:var(--body)}
 .jslot.first{border-color:#C99A4A;box-shadow:0 0 0 3px rgba(224,160,64,0.2),0 10px 24px rgba(0,0,0,0.5)}
+.journals{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 340px);overflow-y:auto;padding:6px 16px 34px;display:flex;flex-direction:column;gap:10px}
+.journals>*{flex-shrink:0}
+.jslot.gone{background:rgba(14,19,26,0.7);border-color:#232C36}
+.greyface{display:inline-flex;filter:grayscale(1) brightness(.75)}
+.btn-paper{min-height:44px;flex:1;padding:0 14px;border-radius:9px;border:1.5px solid #8A6A3A;background:rgba(255,255,255,0.35);color:#2B2118;font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em}
 .jdel{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:#7D8C97;font-size:14px}
 .newj{width:100%;min-height:76px;border-radius:12px;border:1.5px dashed #5B6E7C;background:rgba(14,19,26,0.6);color:#F3EBDA;display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--fell);font-size:20px}
 /* create */

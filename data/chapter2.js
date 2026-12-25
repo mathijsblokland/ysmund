@@ -137,7 +137,7 @@
       choices: [{ t: 'Climb back up', go: 'c2_after' }] },
 
     // The one ending of this chapter that ends the game, as The Frost Lord does in chapter 1.
-    c2_end_cold: { art: 'ending_cold_heart', title: 'Ending: The Cold Heart', end: true, chapterNo: 2, chapterTitle: 'The Hollow Below',
+    c2_end_cold: { art: 'ending_cold_heart', title: 'Ending: The Cold Heart', end: true, chapterNo: 2, chapterTitle: 'The Hollow Below', passed: { how: 'Lost to the light', why: 'Took the light of the Hollow, and the Silence will never stop coming for it.' },
       next: S => H.written(3) ? null : 'c2_after',   // until chapter 3 exists, even this ending leaves you your hero
       enter: S => { S.flags.outcome1 = S.flags.outcome1 || S.flags.outcome; S.flags.outcome2 = 'The Cold Heart'; S.flags.outcome = 'The Cold Heart'; closeHollow(S); },
       text: S => `<p>The light comes into you like winter into a lake. You feel the breath of the Hollow become your breath. The voice in the cave says one more word, very softly: <i>thief</i>.</p><p>You walk out of the mine and the mist walks with you. In Greyhold they lower their eyes. In Ysmund the beacon flickers when you pass. ${H.esc(S.name)} has the light of the Silence now, and the Silence will never stop coming for it.</p>` },

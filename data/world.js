@@ -24,6 +24,8 @@
 
   window.WORLD = {
     startKnown: { ysmund: 1, camp: 1, greyhold: 1, saltmere: 1 },
+    // Where the open world begins after chapter 1: you set out for Greyhold, so you arrive there, two days later.
+    start: { place: 'greyhold', day: 3, text: 'Two days over the pass. The beacon of Ysmund stays behind you for a long time: a gold spark, then a glow, then only a feeling between your shoulders. On the second evening you sleep in a shepherd\'s hut that smells of sheep. On the third morning you see smoke, a great deal of it, and under the smoke lies <b>Greyhold</b>.' },
     // x, y: position on the map (390 × 400 area). colour: the pin.
     places: {
       ysmund: { name: 'Ysmund', kind: 'Harbour town', hub: 'w_ysmund', x: 92, y: 222, colour: '#E0A040',
@@ -95,7 +97,7 @@
 
     // ---------------- YSMUND ----------------
     w_ysmund: { art: 'scene_ysmund_square', title: 'Ysmund', redirect: arrive('ysmund'),
-      text: S => `<p>${({ 'The True Light': 'The beacon burns gold above the town, and Ysmund has started to laugh again.', 'Light Without Answers': 'The beacon burns, but people still glance at the sea before they go to bed.', 'A Bitter Flame': 'The beacon burns. Out on the plain, smoke still rises where a camp once stood.', 'The Frost Lord': 'A cold blue light burns in the beacon now. Nobody talks about it.' })[outcome(S)] || 'The beacon burns above the town.'}</p><p>${night(S) ? 'Lanterns sway in the dark streets. Most doors are shut.' : 'Fishermen chop at the harbour ice and children drag sleds through the snow.'}</p>`,
+      text: S => `<p>${({ 'The True Light': 'The beacon burns gold above the town, and Ysmund has started to laugh again.', 'Light Without Answers': 'The beacon burns, but people still glance at the sea before they go to bed.', 'A Bitter Flame': 'The beacon burns. Out on the plain, smoke still rises where a camp once stood.', 'The Frost Lord': 'A cold blue light burns in the beacon now. Nobody talks about it.', 'The Pale Silence': 'It is very quiet in Ysmund. People move their lips, and you only hear them when they stand close to you. It is as if you remember the town more than you see it.' })[outcome(S)] || 'The beacon burns above the town.'}</p><p>${night(S) ? 'Lanterns sway in the dark streets. Most doors are shut.' : 'Fishermen chop at the harbour ice and children drag sleds through the snow.'}</p>`,
       choices: [
         { t: 'Go to the Frozen Kettle', go: 'w_ys_kettle' },
         { t: 'Go to the harbour', go: 'w_ys_harbour' },

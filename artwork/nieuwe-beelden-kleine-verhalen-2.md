@@ -5,12 +5,12 @@ The Second Shadow, The Stranger's Verdict, The Quietest Night, The Wrong Coffin 
 ## Nieuwe tabelrijen
 
 ```text
-| 283 | P3 | `scene_oomba_stage.png` | Scène | 16:9 | Te maken | — |
-| 284 | P3 | `scene_half_tent.png` | Scène | 16:9 | Te maken | — |
-| 285 | P3 | `scene_greyhold_snow.png` | Scène | 16:9 | Te maken | — |
-| 286 | P3 | `scene_coffin_cart.png` | Scène | 16:9 | Te maken | — |
-| 287 | P3 | `scene_funeral.png` | Scène | 16:9 | Te maken | — |
-| 288 | P3 | `scene_ice_wedding.png` | Scène | 16:9 | Te maken | — |
+| 283 | P3 | `scene_oomba_stage.png` | Scène | 16:9 | In de game | — |
+| 284 | P3 | `scene_half_tent.png` | Scène | 16:9 | In de game | — |
+| 285 | P3 | `scene_greyhold_snow.png` | Scène | 16:9 | In de game | — |
+| 286 | P3 | `scene_coffin_cart.png` | Scène | 16:9 | In de game | — |
+| 287 | P3 | `scene_funeral.png` | Scène | 16:9 | In de game | — |
+| 288 | P3 | `scene_ice_wedding.png` | Scène | 16:9 | In de game | — |
 ```
 
 ## Nieuwe opdrachten

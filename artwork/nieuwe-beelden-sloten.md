@@ -10,8 +10,8 @@ Twee nieuwe events waarin je een slot openpeutert met Iron Lockpicks. Tot de bee
 ## Nieuwe tabelrijen
 
 ```text
-| 262 | P5 | `event_ct_strongbox.png` | Scène | 16:9 | Te maken | 63 |
-| 263 | P5 | `event_rd_sledge.png` | Scène | 16:9 | Te maken | 41 |
+| 262 | P5 | `event_ct_strongbox.png` | Scène | 16:9 | In de game | 63 |
+| 263 | P5 | `event_rd_sledge.png` | Scène | 16:9 | In de game | 41 |
 ```
 
 ## Nieuwe opdrachten

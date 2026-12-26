@@ -5,10 +5,10 @@ De vier kleine verhalen (The Empty Chair, Honest Smugglers, Supper's Cold en A M
 ## Nieuwe tabelrijen
 
 ```text
-| 279 | P3 | `scene_empty_chair.png` | Scène | 16:9 | Te maken | 10 |
-| 280 | P3 | `scene_signe_kitchen.png` | Scène | 16:9 | Te maken | 102 |
-| 281 | P3 | `scene_pell_attic.png` | Scène | 16:9 | Te maken | 99 |
-| 282 | P3 | `scene_reading_room.png` | Scène | 16:9 | Te maken | — |
+| 279 | P3 | `scene_empty_chair.png` | Scène | 16:9 | In de game | 10 |
+| 280 | P3 | `scene_signe_kitchen.png` | Scène | 16:9 | In de game | 102 |
+| 281 | P3 | `scene_pell_attic.png` | Scène | 16:9 | In de game | 99 |
+| 282 | P3 | `scene_reading_room.png` | Scène | 16:9 | In de game | — |
 ```
 
 ## Nieuwe opdrachten

@@ -9,7 +9,10 @@
     "fightsim": "node tests/fightsim.js",
     "levelpace": "node tests/levelpace.js",
     "beelden": "node artwork/beelden-naar-pr.mjs",
-    "beelden:proef": "node artwork/beelden-naar-pr.mjs --proef"
+    "beelden:proef": "node artwork/beelden-naar-pr.mjs --proef",
+    "aiplay": "node tests/aiplay.js",
+    "playtest:nightly": "node tests/apf/nightly.js",
+    "dashboard": "node tests/apf/dashboard.js"
   },
   "devDependencies": {
     "jsdom": "^24.0.0",

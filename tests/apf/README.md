@@ -1,0 +1,165 @@
+# Local playtesting
+
+Use the repository root on feat/ai-playtest. Run `npm ci` once, then `npm run dashboard` at http://127.0.0.1:4178. Use /agents for profiles and /stats for analysis, triage and JSON export. Visible pages poll every five seconds. All analysis stays local. Use one writer per profile. No game save or game rule is edited.
+
+## Reproducible cohort
+
+```sh
+node tests/apf/experiment.js merchant 150 1000
+node tests/apf/experiment.js all 150 2000
+```
+
+Per personality this schedules 8 training runs, 16 evolutionary runs (two generations from a fresh profile) and 5 evaluations each for baseline, veteran and champion. The full eight-player cohort is 312 sessions. The second argument is the step limit and the third is the seed offset. Training begins at offset, evolution at offset + 100 and matched evaluation at offset + 200. All eight personas start at the intro. The optional fourth argument selects new (whole adventure), chapter1 (stop at the chapter boundary) or world (synthetic sandbox only). The world shortcut uses Ylva with The True Light outcome and the game's current starting city. Historical replays retain the old helper start.
+
+Existing profiles resume. For independent experiments use a fresh profile (download and archive previous knowledge first) and fresh seed ranges. A small score improvement is not evidence of a better game. Inspect repeat rewards, incomplete runs and held-out comparisons.
+
+## Single mode
+
+```sh
+npm run aiplay -- --mode train --persona merchant --start world --steps 150 --runs 8 --seed 1000
+```
+
+The default baseline ignores stored knowledge. With utility, train explores and updates a table of state/action returns after each run. Rewards are discounted by 0.87 per step. Veteran uses the table without updates. Evolution runs four weight vectors twice on common seeds, retains the top two and mutates each. Champion evaluates the latest winner without training. Every mode starts with empty short-term memory. Stop between sessions to resume from the last complete profile. Keep the same persona, start, step limit, driver, game and player versions. Archive and restore JSON on /agents. Profiles live in playtests/ai/agents.
+
+Game and player versions are file fingerprints. Changing builds separates learning. For version comparisons select both builds and identical seeds, driver, personality, engine, start and budget. Use baseline to isolate game changes. The comparison uses the latest observation per key. Frozen profiles can differ even under the same policy fingerprint.
+
+The score rewards XP, quests, level gains, discovery, trade profit and crafting with penalties for HP loss, deaths, inactivity and unchanged screens. It is an optimization target, not a measure of fun. Signals depend on observed transitions. Fight exits may include unclassified losses. A possible farm requires three successive positive returns within 60 steps each at the same normalized action and scene with matching measured resources, HP and level. Check elapsed time, progression and other costs. Different loops may escape detection. Issue status lives in playtests/ai/issues.json. Historical sessions have no retroactive telemetry.
+
+Optional browser and local model setup are in the root README. Run `node --test tests/aiplay.test.js` for focused checks.
+
+## Nightly experiments on macOS
+
+Use a dedicated worktree on a fixed commit. These runs use jsdom and local utility scoring. They have their own results and fresh profiles per experiment, under `playtests/ai/nights`. Leave the Mac on power with the lid open.
+
+```sh
+npm run playtest:nightly -- --benchmark
+caffeinate -i npm run playtest:nightly -- --hours 1 --workers auto --performance max --steps 750 --train 8 --generations 2 --pairs 20 --seed 63000
+```
+
+Run the benchmark separately on an otherwise idle machine. It warms each pool and compares the same seeded short games at each concurrency from one through eight (or the specified worker limit). It skips trace writes and recommends the smallest pool within 3% of peak steps/s. Real throughput depends on game length, training and disk activity.
+
+Default concurrency is two. Use `--workers 1` through `--workers 8` or `--workers auto` (normal by default). A preset alone enables auto. `--performance battery`, `normal` and `max` cap concurrency at 2, 6 and 8 respectively. These are scheduling limits, not OS power modes. Auto also respects available CPU parallelism, reserving one core outside max. It starts at up to two workers, probes an extra worker after at least 20 seconds and enough completed games, and rolls back gains below 3% with a 90-second cooldown. Windows use completed steps excluding errors and interrupted sessions. Uneven game lengths can skew short windows. Even fixed counts back off on low estimated available memory or increased macOS swap-outs. Active games finish before workers retire.
+
+Each process runs one game at a time with fresh game state and the assigned personality's saved profile. Workers retire after 16 games or above 512 MiB RSS. The 768 MiB V8 old-space limit does not bound total memory. Game Health shows system CPU, estimated available RAM, worker RSS and throughput since startup or resume. Peak RSS is a process lifetime high-water mark. Compare similar workloads on the same machine. Scheduling stops below 3 GiB free disk. A deadline stops new sessions while active games finish. Finish the run before changing branches or pulling code. Use the actual ID printed on startup:
+
+```sh
+npm run playtest:nightly -- --resume night-1234567890 --hours 4 --workers 2
+```
+
+Resume gives a new time allowance and uses the original seed, rounds and training settings. Keep Node, game and player versions unchanged. Complete session directories are atomic. Worker crashes leave partial directories excluded from analysis. A logged game error during training blocks that personality to avoid training on corrupt state. Review the error and start a fresh experiment after fixing the game.
+
+Use --start new (default) for a continuous adventure, --start chapter1 to stop at the chapter boundary or --start world for explicit sandbox testing. Full runs start at hero creation through the intro and preserve the character. The step budget is a ceiling. Reaching it before the end is inconclusive. Terminal endings stop the session instead of restarting. Replays recorded using the old behavior retain their original steps. Prior nightly profiles require the original checkout to resume. Game Health groups new results by persona and mode. The sandbox is excluded from chapter metrics. World day milestones record the first observed state on or beyond each relative day (1, 5, 10, 25, 50, 100, 250 and 500). Compare the actual elapsed day in the export when travel skips days.
+
+Each round uses eight personalities, including Farmer and Exploiter. Per personality the defaults are 8 training runs, 2 generations of 8 runs and 20 held-out triples (baseline, veteran, champion). That is 672 sessions per round. Rounds continue until the deadline or the round cap. Use `--rounds 1` for one round. The default seed is 42000. Use the same seed and step budget across builds for regression comparisons. Use a different seed range to replicate findings. Each personality runs sequentially against its own immutable prior profile. Training, evolutionary evaluation and held-out comparisons use separate ranges.
+
+Start `npm run dashboard` in the same worktree and visit http://127.0.0.1:4178/health. Updates appear automatically. Check failed sessions separately. The learning curve shows training performance. Only compare evaluation results on matched seeds and inspect progress, repetition and profit alongside score. Automatic regression compares matched fixed-player observations from the previous night with the same step budget. A changed player version can confound results. Coverage counts registered identifiers and only observed interactions. Some content can be mutually exclusive or unreachable.
+
+Use the JSON analysis for chat. The full tar.gz archive includes profiles and recorded traces. Export after completion for a consistent snapshot. Replay starts from the original start and verifies screen hashes and sampled save-state digests, excluding wall-clock fields. Checkpoints are inspection data, not resumable UI snapshots. Restore the original code separately when replaying an older build. New ordinary runs also store utility alternatives and checkpoints. Raw nightly traces can be checked with `node tests/aiplay.js --replay path/to/trace.json.gz`.
+
+## APF-33 through APF-42 · Research
+
+Use /health after a fresh nightly run. Select a mode under “Routes, builds en beslissingen”.
+Scores and tips are diagnostics, not proof of game balance. Do not mix sandbox data with story runs.
+
+- APF-33 and 35 count independent route milestones and observed hero combinations by persona.
+  Compare builds on matched seeds and vary a single creation choice with the fork command.
+  The Sparkrune can bypass combat. A terminal ending differs from a timeout.
+- APF-34 isolates Fate pile shuffles in the DOM harness. The default Fate seed is the world
+  seed XOR 0x73ae91bc. Chromium and legacy traces use the original shared RNG.
+  Vary only --fate to study the deck. Different paths can consume different numbers of draws.
+- APF-36 and 37 measure recovery episodes, repeated observations within twelve actions,
+  unchanged observations and stalls. These can include intentional visits or automatic healing.
+- APF-38 flags repeated gains and same-day gains with no observed loss of stock, reputation,
+  HP, XP or gold. Inspect the event ledger for costs, quest flags and time before declaring an exploit.
+- APF-39 branches an untrained utility baseline at a one-based step and zero-based alternative
+  index. Replay verifies the prefix, then the agent chooses freely. Use a matching game and policy.
+- APF-40 records equipment, inventory outflows, learned perks, combat bonuses and recipes.
+  Compare usage with completion cautiously. Later unlocks naturally favour longer runs.
+- APF-41 samples changes after 50, 100 and 500 actions from creation, world arrival
+  and every tenth completed step preceding a choice. Use a budget above 500.
+  Only full windows appear in the selected trace. A fork compares both continuations.
+- APF-42 links rule-based investigation tips to the relevant action. No external service is used.
+
+```sh
+node tests/aiplay.js --persona strategist --steps 600 --seed 92002 --fate 11
+node tests/aiplay.js --persona strategist --steps 600 --seed 92002 --fate 12
+# Replace TRACE.json with a baseline trace from playtests/ai. Check log[4].alternatives first.
+node tests/aiplay.js --replay TRACE.json --fork 5 --index 1
+```
+
+## APF-43 through APF-52 · Shared dashboard
+
+Finish active experiments before updating the checkout. Restart the dashboard after pulling.
+The log and stats read completed ordinary and nightly runs in this worktree, including older
+traces. No import is needed. The first statistics load decompresses historical traces. Subsequent
+updates request only missing sessions. The experiment/task key disambiguates nightly sessions.
+Use the experiment, persona, generation at start and mode filters. The stats issue registry links
+to the corresponding log, replay and trace. Compare A/B uses matched world and Fate seeds
+and excludes training, evolution and failed runs. Select all experiments to compare between them.
+
+Live status shows the latest batch and active workers. Workers send progress via IPC at most once per second. The coordinator saves shared status every two seconds and at shutdown. Old batches have no intermediate HP or position. The rate counts
+completed tasks since the most recent start. Remaining time measures the scheduling deadline,
+not the time to finish in-flight work. The agents page keeps each experiment separate from
+standalone profiles. Generation counts reflect completed sets of eight successful evolution runs.
+
+## APF-53 through APF-72 · Decision planning and validation
+
+The default agent uses local rules and learned values. There is no model download or external call.
+Its English label patterns include game-specific prior knowledge. Treat it as a guided player,
+especially for first-time discovery tests. Changing the English UI may require updates.
+
+- 53–56. The player opens Quests, expands the main card when needed, reads the first
+  unchecked step and remembers the HUD countdown. The calendar before Lantern Night
+  does not consume that budget. Logs include phase, objective, remaining nights, goals
+  and per-option explanations. Progress bonuses are paid once per observed milestone.
+- 57–60. Buy healing supplies, use ability points and rank attacks by visible skill,
+  difficulty and damage. Expected damage is a heuristic. During training, recent attacks
+  preceding a defeat receive a bounded penalty in similar states. Association does not
+  establish causality. Recent action history also discourages unproductive loops.
+- 61–62. The audit links payouts to candidate decisions before Draw/Continue. Gold per
+  elapsed day includes all spending and income. A zero-day interval has no daily rate.
+  Inventory value and incidental rewards need separate review.
+- 63. Run `node tests/apf/study.js 68000 5 750` for five matched seeds across five classes.
+  These runs use the newcomer policy, Human, Sailor and one point each in Lore, Persuasion
+  and Stealth. Runs appear under klasseproef in Stats. Creation is controlled, later
+  decisions and random draws may diverge. This experiment measures that one build.
+- 64–67 and 71. Specialists use visible recipes, supply actions, market margins, buyer
+  hints and upgrade costs. Exploration favours unseen options within a run. Persona goals
+  supplement common story milestones. This is not a guarantee of full content coverage.
+- 68. Run `node tests/apf/reproduce.js night-123 5` with an actual experiment ID to
+  automatically rank and replay up to five flagged traces. This is opt-in to avoid
+  doubling nightly CPU work. The tool verifies recorded screen and checkpoint hashes,
+  not whether an economic pattern violates game design.
+- 69–70 and 72. Game Health shows exit groups and suspected causes for new runs.
+  Matched evaluations distinguish score gains from H1 completion, step limits and
+  profitable sales. The assessment is exploratory. Repeat across independent seeds.
+  Earlier experiments lack the new audit fields. Preserve them in their original checkout.
+  See [the game issue checklist](../../GAME-ISSUES.md) for reproduction and retest steps.
+
+### APF-83–96 · chapter benchmark
+
+Use the same build and seed. For a longer follow-up use --steps 1500. For games that reach step 750 the export saves audit.at750. Earlier endings retain their final values. Compare matched persona, seed, mode, round and Fate at the same horizon. A different training horizon can change the weights even before step 750. Run at 750 for a strict repeat. Sandbox starts are separate.
+
+A seeded motivation changes exploration preferences without forcing an ending. Agents use visible chapter badges, journal objectives, locked choices and offers. The last read objective and last matching restriction may be stale. Treat loop, farm and fault labels as leads. Inspect the trace for action IDs and item or gold movements in the marked window.
+
+Nightly evolution selects a challenger on training games. A different challenger plays the incumbent on two fresh seeds starting at round offset 3000 + 8 times the generation index. A promotion requires no chapter completion count to fall and a gain in completion or aggregate score. These extra simulations are summarized in training.validation and excluded from session counts. Two seeds screen candidates only. Use the independent evaluation triples at offset 5000 for learning claims. No validation gate applies to standalone evolution.
+
+After normal completion or deadline, up to three flagged traces are replayed without training. Wait for CLI exit before switching versions. Matching screens and checkpoints show repeatability only. Review status.verification and the analysis tables in Game Health.
+
+### Dashboard overview
+
+The logbook pages through 25 sessions, with filters applied before pagination. Copy comparison covers the visible page. Game Health opens on the newest experiment with completed sessions, Statistics on all experiments. Both poll compact totals every 15 seconds. Live worker status refreshes separately every five seconds. Chapter percentages exclude sandbox starts and sessions missing the relevant telemetry. Failed and interrupted sessions are counted separately.
+
+A background thread indexes completed nightly summary files and standalone JSON files in memory. Restarting the server rebuilds this index on first use. Full statistics (including traces), detailed night analysis and exports are opt-in snapshots. Refresh a snapshot explicitly to include new sessions. No playtest files are removed.
+
+### APF-97–112 · independent checks and free play
+
+```sh
+caffeinate -i npm run playtest:nightly -- --hours 0.5 --audit --workers auto --performance max --steps 1500 --train 8 --generations 2 --pairs 20 --seed 63000
+```
+
+With --audit each evaluation seed gets baseline (new untrained), veteran, champion and reference (APF-96 decisions and rewards, no training). Training, evolution and promotion checks never use the evaluation seeds. Each round alternates ten familiar seeds with ten from a disjoint range offset by 2^31. The separate range is deterministic. Once used for tuning it is no longer unseen. Use a fresh non-overlapping seed range for subsequent confirmation. Without --audit the existing triple schedule remains available.
+
+Use Game Health's expanded analysis and export. The compact cards pool training and evaluation. Compare physical outcomes by group in the expanded tables. Internal scores with different reward rules are not comparable. Counts of unique scenes depend on session volume. Paired differences are within persona and series, using complete pairs with matching round, seed and Fate. Approximate 95% intervals combine two Wilson bounds on discordant pairs. They are descriptive, assume independent seeds, and do not adjust for multiple comparisons or shared evolving profiles. Failures remain in the group totals. A half-hour may leave few complete pairs.
+
+A terminal outcome is recorded separately from continuing a chapter. Selecting an irreversible route can be useful exploratory coverage. Inspect the trace around the attributed choice. Trading, profitable sales, completed side quests, crafting and exploration are distinct outcomes. No metric measures enjoyment directly. Route preferences and risk cues are heuristics, not ground truth. Stalls require recent lack of progress and at least three distinct seeds per mode and objective. Farm checks replay observed windows for XP and gold, not counterfactual profitability. A repeatable observation still needs investigation.

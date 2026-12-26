@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="nl">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ysmund · Game Health</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0d1921;
+      color: #f4eee1;
+      max-width: 1280px;
+      padding: 3vw;
+      margin: auto;
+      font: 15px/1.5 system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    a,
+    small,
+    summary {
+      color: #efc888;
+    }
+    small {
+      letter-spacing: 0.15em;
+    }
+    h1,
+    h2,
+    strong {
+      font: normal 1.65rem Georgia;
+      margin: 0.4em 0;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.7rem);
+    }
+    header,
+    nav,
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    nav,
+    header {
+      justify-content: space-between;
+    }
+    form {
+      align-items: end;
+    }
+    select,
+    input,
+    button {
+      padding: 10px;
+      border: 1px solid #45606c;
+      color: inherit;
+      background: #10202a;
+      border-radius: 6px;
+      font: inherit;
+      max-width: 100%;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button {
+      background: #ecc580;
+      color: #15232b;
+      font-weight: 650;
+    }
+    label {
+      display: grid;
+      gap: 4px;
+      max-width: 100%;
+    }
+    label,
+    p,
+    th,
+    span {
+      color: #b4c6cf;
+    }
+    section,
+    article {
+      background: #162731;
+      border: 1px solid #304650;
+      border-radius: 10px;
+      padding: 18px;
+      min-width: 0;
+    }
+    section,
+    #cards,
+    #charts {
+      margin: 18px 0;
+    }
+    #cards,
+    #charts {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    }
+    #cards {
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    }
+    strong {
+      display: block;
+      color: #ffda99;
+      font-size: 2rem;
+    }
+    .bar {
+      margin: 12px 0;
+      display: grid;
+      grid-template-columns: minmax(85px, 1fr) 1fr auto;
+      align-items: center;
+      gap: 10px;
+      overflow-wrap: anywhere;
+    }
+    i {
+      background: #74c6ba;
+      border-radius: 4px;
+      height: 10px;
+    }
+    article:nth-child(2) i {
+      background: #dfaa63;
+    }
+    article:nth-child(3) i {
+      background: #a5abed;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 10px;
+      border-bottom: 1px solid #35454b;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    details {
+      border-top: 1px solid #35454b;
+      padding: 12px 0;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      white-space: pre-wrap;
+    }
+    summary {
+      color: #f3b49f;
+    }
+    details[data-type='controle'] summary {
+      color: #efcf89;
+    }
+    #warning {
+      color: #ffb598;
+    }
+
+    #compact {
+      margin: 20px 0;
+      overflow-wrap: anywhere;
+    }
+    #compact header,
+    .player-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+    .quick-grid > div {
+      background: #152934;
+      border: 1px solid #2e4651;
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 6px;
+    }
+    .quick-grid strong {
+      font-size: 1.75rem;
+      color: #91dbcb;
+    }
+    .quick-grid progress {
+      width: 100%;
+      height: 8px;
+      accent-color: #59b9a2;
+    }
+    .player-line {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      padding: 9px 0;
+      border-bottom: 1px solid #29404b;
+    }
+    #expand {
+      margin: 18px 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 560px) {
+      .player-line {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+
+  <style>
+    #cards {
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+    section {
+      margin: 18px 0;
+    }
+    #cards article {
+      padding: 14px;
+    }
+    strong {
+      font-size: 1.55rem;
+    }
+    label,
+    select {
+      min-width: 0;
+      max-width: 100%;
+    }
+    input[type='range'] {
+      width: 100%;
+    }
+    pre {
+      max-height: 420px;
+      white-space: pre-wrap;
+      overflow: auto;
+      overflow-wrap: anywhere;
+    }
+    button {
+      margin: 4px;
+    }
+    meter {
+      width: 140px;
+    }
+    tr.chosen {
+      background: #265948;
+    }
+  </style>
+  <nav><a href="/">← Speellogboek</a><a href="#expand">Uitgebreide analyse ↓</a></nav>
+  <h1>Game Health</h1>
+  <div id="live" style="margin: 15px 0; overflow-wrap: anywhere"></div>
+  <div id="compact"></div>
+  <button id="expand">Uitgebreide nachtanalyse en export laden</button>
+  <div id="expanded" hidden>
+    <p>Momentopname · Alle samenvattingen van de gekozen nachtrun.</p>
+    <form id="filters">
+      <label>Nachtrun<select id="night"></select></label
+      ><label>Vergelijk met<select id="previous"></select></label
+      ><button type="button" id="refresh">Vernieuwen</button>
+    </form>
+    <p id="message" role="status"></p>
+    <main hidden>
+      <header>
+        <button id="export">Analyse voor chat (.json)</button><a id="bundle">Volledig archief (.tar.gz)</a>
+      </header>
+      <div id="cards"></div>
+      <section>
+        <h2>Prestaties per experiment</h2>
+        <p>
+          Sinds de laatste start of hervatting. Alleen afgeronde runs zonder technische fout tellen mee voor
+          de snelheid. Vergelijk bij dezelfde staplimiet, speelstijl en belasting. Een oudere meting kan
+          waarden missen.
+        </p>
+        <div id="speed"></div>
+      </section>
+      <section>
+        <div id="auditBox" hidden>
+          <h2>Speelruimte en verhaal</h2>
+          <p>
+            Alleen evaluaties. Vast en apart gebruiken verschillende seeds. Reference volgt de oude
+            beslisregels. De kolommen tellen sessies, behalve unieke scènes. Fouten staan apart.
+          </p>
+          <div id="pursuits"></div>
+          <h3>Definitieve eindes en terugkerende blokkades</h3>
+          <div id="endAudit"></div>
+          <p>
+            Signaal bij minstens drie verschillende seeds met hetzelfde laatst gelezen doel, weinig voortgang
+            en een afgebroken route. Vrij spelen of een verouderd dagboekdoel kan dit ook verklaren.
+          </p>
+          <div id="stallAudit"></div>
+          <details>
+            <summary>Verschillen per speelstijl en seedreeks</summary>
+            <p>
+              Procentpunten met indicatief 95%-interval per vergelijking. Alleen complete, bruikbare paren.
+              Een interval rond nul laat ruimte voor beide richtingen. Geen correctie voor het aantal
+              vergelijkingen.
+            </p>
+            <div id="auditPairs"></div>
+          </details>
+        </div>
+        <h2>Verhaalroutes en uitval</h2>
+        <div id="routeBench"></div>
+        <p>
+          Het laatste gelezen doel kan intussen voltooid zijn. Controleer de taak en de zichtbare voorwaarde.
+        </p>
+        <div id="questBench"></div>
+      </section>
+      <section>
+        <h2>Leereffect per generatie</h2>
+        <p>
+          Verschil in procentpunten bij dezelfde speler en seed. Alleen afgeronde evaluatieparen tellen mee.
+        </p>
+        <div id="generationBench"></div>
+        <h3>Selectie op aparte seeds</h3>
+        <div id="validationBench"></div>
+      </section>
+      <section>
+        <h2>Onderzoek en herhaling</h2>
+        <p>
+          Een herhaalbare keuze of opbrengst bewijst nog geen spelfout. Per categorie staat één voorbeeld.
+        </p>
+        <div id="triageBench"></div>
+        <div id="replayBench"></div>
+      </section>
+      <p id="resources"></p>
+      <section>
+        <h2>Fouten en mogelijke farms</h2>
+        <p>
+          Open een melding en bekijk de beslissingen rond het incident. Herhaalde opbrengst kan legitiem zijn.
+        </p>
+        <div id="issues"></div>
+      </section>
+      <section>
+        <h2>Hoofdstuk 1 en de eerste handel</h2>
+        <p id="journeyInfo"></p>
+        <div id="journey"></div>
+        <p>
+          Een definitief einde sluit het avontuur af. ‘Door’ telt spelers die de reis naar de open wereld
+          vrijspelen. Aankomst en de eerste markttransactie worden apart gemeten. Handelswinst geldt per
+          verkoopactie, vóór reiskosten. Winkelaankopen in H1 tellen niet mee.
+        </p>
+        <div id="endings"></div>
+        <h2>Routes, builds en beslissingen</h2>
+        <label
+          >Spelersgroep
+          <select id="researchMode"></select
+        ></label>
+        <p id="sample"></p>
+        <p>
+          Elke mijlpaal telt afzonderlijk. De Sparkrune kan het eindgevecht overslaan. Een staplimiet is geen
+          nederlaag.
+        </p>
+        <div id="funnel"></div>
+        <div id="builds"></div>
+        <div id="behavior"></div>
+        <h2>Uitval en economie per fase</h2>
+        <p>
+          Goud per verstreken dag is de verandering van het saldo inclusief uitgaven en andere inkomsten. De
+          dagteller start opnieuw bij aankomst. Een gemelde oorzaak is een aanwijzing die je in de replay kunt
+          nakijken.
+        </p>
+        <div id="exits"></div>
+        <div id="causes"></div>
+        <p>
+          Herstel vanaf ≤3 HP naar ≥6, vanaf ≤2 goud naar ≥10, of van negatieve reputatie naar nul. Open
+          gevallen kunnen door de staplimiet komen.
+        </p>
+        <div id="recovery"></div>
+        <details>
+          <summary>Voorwerpen, talenten en recepten</summary>
+          <p>
+            Voorraadafname omvat ook verkoop en verlies. Verschillen in succes tonen samenhang, geen bewezen
+            effect.
+          </p>
+          <div id="usage"></div>
+        </details>
+        <details>
+          <summary>Onderzoekstips per stap</summary>
+          <div id="advice"></div>
+        </details>
+        <h2>Leren en regressies</h2>
+        <p>
+          Verschil met de vaste speler op dezelfde evaluatieseeds. Bij regressie zie je de huidige vaste
+          speler min de eerdere vaste speler. Minder stilstand is beter. Fouten en onderbrekingen zijn
+          uitgesloten en worden apart geteld.
+        </p>
+        <p id="caution"></p>
+        <div id="compare"></div>
+        <h2>Voortgang op dezelfde seeds</h2>
+        <p>
+          Verschil in procentpunten. Een H1-signaal vereist minstens 20 paren, 10 afwijkende uitkomsten en een
+          verschil groter dan twee standaardfouten. Dit is een indicatie. Controleer ook de speelstijl en
+          gameversie.
+        </p>
+        <div id="assessment"></div>
+        <h2>Leercurve</h2>
+        <p>
+          Gemiddelde evaluatiescores per ronde op nieuwe seeds. Vergelijk binnen elke ronde met de vaste
+          speler.
+        </p>
+        <div id="curve"></div>
+      </section>
+      <section>
+        <h2>Ontdekte content</h2>
+        <p>
+          Alle unieke geregistreerde ID’s in de speldata. Gemeten op basis van bezochte scènes, voltooide
+          missies, begonnen gevechten, gemaakte recepten, gewijzigde items en bezochte locaties. Onbereikbare
+          content kan meetellen in het totaal.
+        </p>
+        <div id="coverage"></div>
+      </section>
+      <section id="inspector">
+        <h2>Beslissingen bekijken</h2>
+
+        <label>Sessie<select id="sessions"></select></label>
+        <div id="decision" hidden>
+          <header>
+            <label>Stap<input type="number" id="step" min="1" /></label
+            ><button id="replay">Controleer replay</button>
+          </header>
+          <input type="range" id="slider" min="1" />
+          <p id="replayResult"></p>
+          <p id="context"></p>
+          <p id="explain"></p>
+          <div id="choices"></div>
+          <details>
+            <summary>Spelstatus bij checkpoint en vervolgacties</summary>
+            <pre id="snapshot"></pre>
+          </details>
+          <details>
+            <summary>Herkomst, profiel en trainingsgewichten</summary>
+            <details>
+              <summary>Gevolgen na 50, 100 en 500 stappen</summary>
+              <p>
+                Vanaf de held, aankomst en om de tien stappen bij een keuze. Inclusief alle volgende acties.
+              </p>
+              <div id="windows"></div>
+            </details>
+            <pre id="origin"></pre>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/compact.js"></script>
+  <script src="/live.js"></script>
+  <script src="/health-ui.js"></script>
+</html>

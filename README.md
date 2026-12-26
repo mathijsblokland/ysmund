@@ -38,8 +38,29 @@ npm run check      # syntax check of all scripts
 npm test           # regression tests (tests/*.test.js), one per fixed bug
 npm run playtest   # plays the game 40 times with random choices (npm run playtest -- 100 for more)
 ```
+
 For now these run locally before every pull request. On GitHub they run only when you put the label `run-tests` on a pull request, or by hand (Actions → Tests → Run workflow, `.github/workflows/tests.yml`).
 To add a test for a fix, copy a test from `tests/pr2-fixes.test.js`. `tests/game.js` starts the real game and lets you jump to a scene, set the next Fate Deck cards and pick choices by their text.
+
+### Autonomous playtests (local, development only)
+
+See the [training and analysis guide](tests/apf/README.md) for experiments, persistent profiles, version comparisons, the world heatmap and issue tracking.
+
+After `npm ci`, run `npm run dashboard` and open http://127.0.0.1:4178.
+Pick a player, start and step budget. Select the timestamp of a completed session to inspect choices, replay it, download Markdown or JSON, or use **Kopieer voor chat**. Paste into your chat manually. **Kopieer vergelijking** copies summaries of all listed sessions. No chat integration, remote inference, keys or background uploads. Review game text before sharing. The dashboard works locally and is not required by the game.
+
+```sh
+npm run aiplay -- --persona explorer --steps 120 --seed 42
+npm run aiplay -- --start world --persona merchant --runs 10 --delay 100
+npm run aiplay -- --engine random --steps 60
+npm run aiplay -- --replay playtests/ai/<id>.json
+```
+
+- Default utility policy scores English labels, button attributes and observed health. It remembers previous actions by scene and penalizes ineffective taps. Profiles: newcomer, strategist, explorer, hasty, merchant, crafter. Random mode ignores personality. These are heuristic preferences, not human opinions. Review loops and empty screens before treating them as bugs.
+- DOM uses the real scripts in jsdom with tips off. The new start enters hero creation via the intro. The world shortcut creates Ylva with The True Light outcome. A batch uses one game at a time, closes it between sessions, increments the seed and optionally sleeps 0–5000 ms per action. No hard CPU or RAM cap. Stop terminates the current worker; completed runs remain in playtests/ai (CLI override: --out). Remove old files when done and restart the dashboard.
+- Replays use recorded action indices and check hashes of observations after each action. Keep the same game revision and driver. They do not compare hidden state. Interrupted steps may lack a complete trace. Reports include a sample around findings and the end. JSON contains all logged choices.
+- Optional browser: `npm install --no-save playwright`, then `npx playwright install chromium` or set CHROMIUM_PATH. Run `npm run aiplay -- --browser` or `--live` for a visible 390×844 window. Only new starts. Uses an isolated context, local index.html and local art, blocks HTTP(S), uses real clicks and captures the final screen on flagged runs. Browser timing may differ. This is not a visual design review.
+- Optional offline model: install llama.cpp with llama-cli on PATH and set APF_GGUF to a local GGUF file before starting. Use --engine local. This starts a new process per turn, uses local inference resources and requires a numeric answer. Utility is faster and needs no model.
 
 ## Working on changes
 Every change goes through a pull request. The template in `.github/pull_request_template.md` asks what changed, where to test it, and which checks were run.
@@ -53,4 +74,3 @@ Both are on GitHub Pages, built by `.github/workflows/pages.yml`:
 - Test (`develop`): https://mathijsblokland.github.io/ysmund/develop/
 
 The test version keeps its own saves, so testing never touches your journals in the release.
-

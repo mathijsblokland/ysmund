@@ -107,6 +107,7 @@
   </style>
   <small>YSMUND &nbsp; / &nbsp; THE DARK BEACON</small>
   <h1>Speellogboek</h1>
+  <div id="live" style="margin: 15px 0; overflow-wrap: anywhere"></div>
   <a href="/stats">Statistieken en fouten bekijken →</a>
   <a href="/health">Game Health en nachtruns →</a>
   <a href="/agents">Spelers en training →</a>
@@ -165,12 +166,19 @@
     <h2>Sessies</h2>
     <button id="export">Kopieer vergelijking</button>
   </header>
+  <form id="scope">
+    <label>Experiment<select id="experiment"></select></label
+    ><label>Speler<select id="persona"></select></label
+    ><label>Generatie bij start<select id="generation"></select></label
+    ><label>Fase<select id="mode"></select></label><button type="reset">Wis filters</button>
+  </form>
   <p id="stats"></p>
   <article>
     <table>
       <thead>
         <tr>
           <th>Tijd</th>
+          <th>Experiment / generatie</th>
           <th>Speler</th>
           <th>Modus</th>
           <th>Seed</th>
@@ -201,5 +209,6 @@
       <pre id="trace"></pre>
     </details>
   </section>
+  <script src="/live.js"></script>
   <script src="/ui.js"></script>
 </html>

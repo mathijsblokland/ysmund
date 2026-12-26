@@ -26,20 +26,28 @@ function median(rows, k) {
   const mid = Math.floor(v.length / 2);
   return fmt(v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2);
 }
+let choices = [];
 function compare(box, runs) {
-  const versions = groups(runs, (r) => [r.build, r.policy, r.mode].join(' / '));
+  const versions = groups(runs, (r) => [r.experiment, r.build, r.policy, r.mode].join(' / '));
   const selectors = [0, 1].map((i) => {
     const select = node('select');
     for (const [name] of versions) select.add(new Option(name, name));
     select.selectedIndex = i;
+    if (versions.some(([name]) => name === choices[i])) select.value = choices[i];
     box.append(select, ' ');
     return select;
   });
   const result = node('div');
   box.append(result);
   function update() {
+    choices = selectors.map((s) => s.value);
+    if (selectors[0].value === selectors[1].value) {
+      result.textContent = 'Kies twee verschillende groepen.';
+      return;
+    }
     const sets = selectors.map((s) => versions[s.selectedIndex][1]);
-    const comparable = (r) => [r.persona, r.start, r.seed, r.budget, r.driver, r.engine].join('|');
+    const comparable = (r) =>
+      [r.persona, r.start, r.seed, r.fate ?? 'shared', r.budget, r.driver, r.engine].join('|');
     const bySeed = sets.map((set) => new Map([...set].reverse().map((r) => [comparable(r), r])));
     const pairs = [...bySeed[0]]
       .filter(([key]) => bySeed[1].has(key))
@@ -149,6 +157,8 @@ function registry() {
       else el('warning').textContent = 'Opslaan mislukt';
     };
     const block = node('details');
+    block.dataset.issue = id;
+    block.open = expanded.has(id);
     block.append(
       node(
         'summary',
@@ -191,7 +201,9 @@ function registry() {
     box.append(block);
   }
 }
+let expanded = new Set();
 function insights() {
+  expanded = new Set([...el('insights').querySelectorAll('details[open]')].map((n) => n.dataset.issue));
   el('insights').replaceChildren();
   const runs = selected.filter((r) => r.metrics);
   if (runs.length) {
@@ -238,12 +250,14 @@ function insights() {
         ...metrics.map((m) => fmt(mean(g, m))),
       ]),
     );
-    const stable = runs.filter((r) => !['evolve', 'train'].includes(r.mode));
-    if (groups(stable, (r) => [r.build, r.policy, r.mode].join()).length > 1)
+    const stable = runs.filter(
+      (r) => !['evolve', 'train'].includes(r.mode) && !['fout', 'onderbroken'].includes(r.stop),
+    );
+    if (groups(stable, (r) => [r.experiment, r.build, r.policy, r.mode].join()).length > 1)
       compare(
         section(
           'Vergelijk A en B',
-          'Gelijke seeds, speler, start, staplimiet, weergave en engine. Trainingsruns uitgesloten. Gebruik nieuwe seeds voor een onafhankelijke meting.',
+          'Gelijke wereld- en Fate-seeds, speler, start, staplimiet, weergave en engine. Trainingsruns uitgesloten. Gebruik nieuwe seeds voor een onafhankelijke meting.',
         ),
         stable,
       );

@@ -57,8 +57,34 @@ async function refresh() {
   el('state').textContent = data.status;
   el('start').disabled = el('replay').disabled = data.busy;
   el('stop').disabled = !data.busy;
-  if (rows.length === data.rows.length && el('stats').textContent) return;
-  rows = data.rows;
+  if (data.unreadable.length) el('error').textContent = 'Overgeslagen · ' + data.unreadable.join(', ');
+  const rev = data.rows.map((r) => r.id).join(',');
+  if (rev === last) return;
+  last = rev;
+  all = data.rows;
+  for (const key of keys) {
+    const s = el(key),
+      value = s.value;
+    s.replaceChildren(new Option('Alle', ''));
+    for (const v of new Set(all.map((r) => r[key]))) s.add(new Option(v, v));
+    s.value = value;
+    if (s.selectedIndex < 0) s.selectedIndex = 0;
+  }
+  render();
+}
+const keys = ['experiment', 'persona', 'generation', 'mode'];
+let all = [],
+  last;
+el('scope').onchange = render;
+el('scope').onreset = () => setTimeout(render);
+el('scope').onsubmit = (e) => e.preventDefault();
+async function render() {
+  rows = all.filter((r) => keys.every((k) => !el(k).value || String(r[k]) === el(k).value));
+
+  if (selected && !rows.some((r) => r.id === selected)) {
+    selected = null;
+    el('detail').hidden = true;
+  }
   const linked = rows.find((m) => '#' + m.id === location.hash);
   if (linked && !selected) await show(linked);
   el('stats').textContent =
@@ -68,7 +94,7 @@ async function refresh() {
     ' keuzes · ' +
     rows.filter((m) => m.issues).length +
     ' sessies met meldingen';
-  const body = document.querySelector('tbody');
+  const body = document.querySelector('article tbody');
   body.replaceChildren();
   for (const m of rows) {
     const row = body.insertRow(),
@@ -77,6 +103,7 @@ async function refresh() {
     button.onclick = () => show(m);
     row.insertCell().append(button);
     for (const x of [
+      m.experiment + ' / ' + m.generation,
       m.persona,
       m.engine + ' / ' + m.driver + ' / ' + m.mode,
       m.seed,
@@ -94,4 +121,4 @@ async function refresh() {
   }
 }
 refresh();
-setInterval(refresh, 2000);
+setInterval(refresh, 5000);

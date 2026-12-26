@@ -20,8 +20,8 @@ el('import').onchange = async (e) => {
 };
 async function render() {
   const profiles = await (await fetch('/profiles')).json();
-  const { rows } = await (await fetch('/analytics')).json();
-  if (!profiles.length) el('agents').append(node('p', 'Nog geen getrainde spelers.'));
+  const rows = sessionsList.filter((r) => !r.task);
+  if (!profiles.length) el('agents').append(node('p', 'Nog geen losse profielen.'));
   for (const p of profiles) {
     const [build, policy, persona, start, steps, driver] = p.key.split('-');
     const panel = node('section', '');
@@ -33,7 +33,7 @@ async function render() {
       node('strong', p.trained + ' trainingen · ' + p.generation + ' generaties'),
       node('p', learned.length + ' geleerde keuzes · ' + progress + ' / 8 runs in de huidige generatie'),
     );
-    const sessions = rows.filter((r) => r.training?.key === p.key);
+    const sessions = rows.filter((r) => r.trainingKey === p.key);
     for (const mode of ['train', 'veteran', 'evolve', 'champion']) {
       const group = sessions.filter((r) => r.mode === mode);
       if (group.length)
@@ -80,4 +80,82 @@ async function render() {
     el('agents').append(panel);
   }
 }
-render();
+let sessionsList = [],
+  revision,
+  loading = false;
+function lanes() {
+  const table = node('table', '');
+  const head = table.createTHead().insertRow();
+  for (const h of [
+    'Speler',
+    'Trainingen',
+    'Generaties klaar',
+    'Variantenruns',
+    'Laatste fase',
+    'Scores laatste 5 per fase',
+  ])
+    head.append(node('th', h));
+  const groups = new Map();
+  for (const r of sessionsList.filter((r) => r.experiment === el('experiment').value)) {
+    if (!groups.has(r.persona)) groups.set(r.persona, []);
+    groups.get(r.persona).push(r);
+  }
+  for (const [name, rs] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+    const tr = table.insertRow();
+    const valid = rs.filter((r) => r.trained);
+    const count = valid.filter((r) => r.mode === 'evolve').length;
+    const scores = node('div', '');
+    for (const mode of ['train', 'evolve', 'baseline', 'veteran', 'champion']) {
+      const values = rs
+        .filter(
+          (r) => r.mode === mode && Number.isFinite(r.score) && !['fout', 'onderbroken'].includes(r.stop),
+        )
+        .slice(0, 5)
+        .reverse();
+      if (values.length)
+        scores.append(
+          node('div', mode + ' · ' + values.map((r) => Math.round(r.score * 10) / 10).join(' → ')),
+        );
+    }
+    for (const v of [
+      name,
+      valid.filter((r) => r.mode === 'train').length,
+      Math.floor(count / 8),
+      (count % 8) + ' / 8',
+      rs[0].mode,
+    ])
+      tr.insertCell().textContent = v;
+    tr.insertCell().append(scores);
+  }
+  el('lanes').replaceChildren(groups.size ? table : node('p', 'Nog geen afgeronde nachtruns.'));
+}
+el('experiment').onchange = lanes;
+async function refresh() {
+  if (loading || document.hidden) return;
+  loading = true;
+  try {
+    const { rows } = await (await fetch('/list')).json();
+    const rev = rows.map((r) => r.id).join(',');
+    if (revision === rev) return;
+    const changed =
+      revision === undefined ||
+      rows.filter((r) => !r.task).length !== sessionsList.filter((r) => !r.task).length;
+    sessionsList = rows;
+    const s = el('experiment'),
+      old = s.value;
+    const experiments = [...new Set(rows.filter((r) => r.task).map((r) => r.experiment))];
+    s.replaceChildren(...experiments.map((x) => new Option(x, x)));
+    if (experiments.includes(old)) s.value = old;
+    lanes();
+    if (changed) {
+      for (const a of el('agents').querySelectorAll('a[download]')) URL.revokeObjectURL(a.href);
+      el('agents').replaceChildren();
+      await render();
+    }
+    revision = rev;
+  } finally {
+    loading = false;
+  }
+}
+refresh();
+setInterval(refresh, 5000);

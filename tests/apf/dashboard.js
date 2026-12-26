@@ -3,12 +3,12 @@ const http = require('node:http'),
   path = require('node:path');
 const { spawn } = require('node:child_process');
 const { base, options } = require('../aiplay');
-const { summary, statistics } = require('./report');
+const { report } = require('./report');
 const host = '127.0.0.1:4178';
 let job,
   status = 'Klaar';
 fs.mkdirSync(base, { recursive: true });
-const cache = new Map();
+const monitor = require('./monitor').monitor(base, register);
 const agentDir = path.join(base, 'agents'),
   issueFile = path.join(base, 'issues.json');
 function issues() {
@@ -84,9 +84,14 @@ http
         let body = '';
         for await (const part of req) {
           body += part;
-          if (body.length > (url === '/restore' ? 8 * 1024 * 1024 : 2048)) throw Error('Te groot');
+          if (body.length > (['/restore', '/updates'].includes(url) ? 8 * 1024 * 1024 : 2048))
+            throw Error('Te groot');
         }
         const o = JSON.parse(body);
+        if (url === '/updates') {
+          if (!Array.isArray(o.ids)) throw Error('Sessies verwacht');
+          return send({ states: issues(), ...(await monitor.analytics(new Set(o.ids))) });
+        }
         if (url === '/nightReplay') {
           start(['--replay', require('./health').trace(o.id, o.task)]);
         } else if (url === '/restore') {
@@ -111,8 +116,12 @@ http
           fs.renameSync(file, file + '.' + Date.now() + '.bak');
         } else if (url === '/stop') job?.kill();
         else if (url === '/replay') {
-          read(o.id);
-          start(['--replay', path.join(base, o.id + '.json')]);
+          const match = /^(night-\d+)-([a-z]+-\d+-\d+)$/.exec(o.id);
+          if (match) start(['--replay', require('./health').trace(match[1], match[2])]);
+          else {
+            read(o.id);
+            start(['--replay', path.join(base, o.id + '.json')]);
+          }
         } else if (url === '/run') {
           const args = [];
           for (const k of ['persona', 'mode', 'engine', 'steps', 'runs', 'start', 'delay', 'seed']) {
@@ -147,22 +156,27 @@ http
           fs.readFileSync(path.join(__dirname, url === '/agents' ? 'agents.html' : url.slice(1))),
         );
       }
-      if (url === '/analytics') {
-        const rows = [],
-          unreadable = [];
-        for (const file of fs.readdirSync(base).filter((f) => /^[a-f0-9-]{36}\.json$/.test(f))) {
-          try {
-            rows.push(register(statistics(read(file.slice(0, -5)))));
-          } catch {
-            unreadable.push(file);
-          }
-        }
-        return send({
-          states: issues(),
-          rows: rows.sort((a, b) => b.date.localeCompare(a.date)),
-          unreadable,
-        });
+      if (/^\/progress\/night-\d+$/.test(url))
+        return send(
+          JSON.parse(fs.readFileSync(path.join(require('./health').location(url.slice(10)), 'status.json'))),
+        );
+      if (url === '/live') return send(monitor.live());
+      if (url === '/live.js') {
+        res.setHeader('Content-Type', 'application/javascript');
+        return res.end(fs.readFileSync(path.join(__dirname, 'live.js')));
       }
+      const session = /^\/(night-\d+)-([a-z]+-\d+-\d+)\.(json|md)$/.exec(url);
+      if (session) {
+        const raw = fs.readFileSync(require('./health').trace(session[1], session[2]));
+        if (session[3] === 'json') {
+          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Content-Encoding', 'gzip');
+          return res.end(raw);
+        }
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        return res.end(report(JSON.parse(require('node:zlib').gunzipSync(raw))));
+      }
+      if (url === '/analytics') return send({ states: issues(), ...(await monitor.analytics()) });
       if (url === '/stats' || url === '/stats.js') {
         res.setHeader(
           'Content-Type',
@@ -171,15 +185,8 @@ http
         return res.end(fs.readFileSync(path.join(__dirname, url === '/stats' ? 'stats.html' : 'stats.js')));
       }
       if (url === '/list') {
-        for (const f of fs.readdirSync(base).filter((f) => /^[a-f0-9-]{36}\.json$/.test(f))) {
-          const id = f.slice(0, -5);
-          if (!cache.has(id)) cache.set(id, summary(read(id)));
-        }
-        return send({
-          status,
-          busy: !!job,
-          rows: [...cache.values()].sort((a, b) => b.date.localeCompare(a.date)),
-        });
+        const { rows, unreadable } = monitor.catalog();
+        return send({ status, busy: !!job, unreadable, rows: rows.map((x) => x.brief) });
       }
       if (/^\/[a-f0-9-]{36}\.(md|json|png)$/.test(url)) {
         res.setHeader('Content-Type', url.endsWith('png') ? 'image/png' : 'text/plain; charset=utf-8');

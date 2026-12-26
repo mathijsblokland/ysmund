@@ -175,6 +175,7 @@ function draw() {
       ),
     );
   if (rows.some((r) => r.task === prev)) el('sessions').value = prev;
+  if (run?.provenance?.night === m.id && run?.provenance?.task === el('sessions').value) return;
   el('decision').hidden = true;
   if (rows.length) inspect(1);
 }
@@ -242,8 +243,12 @@ function show(step) {
     2,
   );
 }
-async function refresh() {
+let revision = '',
+  serial = 0;
+async function refresh(auto = false) {
+  const ticket = ++serial;
   const ids = await get('/nights');
+  if (ticket !== serial) return;
   for (const k of ['night', 'previous']) {
     const s = el(k),
       old = s.value;
@@ -253,13 +258,25 @@ async function refresh() {
     if (ids.includes(old)) s.value = old;
   }
   if (!ids.length) {
+    document.querySelector('main').hidden = true;
+    data = null;
+    revision = '';
     el('message').textContent = 'Start een nachtrun via npm run playtest:nightly';
     return;
   }
   const id = el('night').value,
     ref = el('previous').value;
-  document.querySelector('main').hidden = true;
-  data = await get('/night/' + id + (ref ? '/' + ref : ''));
+
+  if (auto === true && data?.manifest.id === id) {
+    const status = await get('/progress/' + id);
+    if (status.updated === data.status.updated) return;
+  }
+  const next = await get('/night/' + id + (ref ? '/' + ref : ''));
+  if (ticket !== serial) return;
+  const rev = [id, ref, next.status.updated, next.rows.length, next.previous].join('/');
+  if (auto === true && rev === revision) return;
+  revision = rev;
+  data = next;
   draw();
   document.querySelector('main').hidden = false;
 }
@@ -288,6 +305,9 @@ el('export').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
 refresh();
+setInterval(() => {
+  if (!document.hidden) refresh(true);
+}, 5000);
 function drawCurves(rows) {
   const chart = node('details');
   chart.open = true;

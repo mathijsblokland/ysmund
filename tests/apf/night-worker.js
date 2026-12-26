@@ -19,7 +19,29 @@ async function execute({ root, stage, previous, task, manifest }) {
   const state = JSON.parse(before);
   if (state.key !== key) throw Error('Profiel past niet bij experiment');
   const agent = memory({ ...o, out: stage }, state);
-  const r = await play({ ...o, seed: agent.seed }, null, agent.config);
+  let next = 0;
+  const progress = path.join(stage, 'progress.json');
+  const onStep = (step, s) => {
+    const updated = Date.now();
+    if (updated < next) return;
+    next = updated + 1000;
+    const data = {
+      task: task.id,
+      mode: o.mode,
+      generation: state.generation,
+      seed: agent.seed,
+      step,
+      updated,
+      hp: s.hp,
+      gold: s.gold,
+      level: s.level,
+      place: s.city || s.scene || 'Intro',
+    };
+    fs.writeFileSync(progress + '.tmp', JSON.stringify(data));
+    fs.renameSync(progress + '.tmp', progress);
+  };
+  const r = await play({ ...o, seed: agent.seed }, null, { ...agent.config, onStep });
+  fs.rmSync(progress, { force: true });
   const changed = agent.finish(r);
   const after = changed ? Buffer.from(JSON.stringify(changed)) : before;
   if (changed) fs.writeFileSync(path.join(stage, 'profile.gz'), z.gzipSync(after));

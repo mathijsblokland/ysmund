@@ -9,7 +9,18 @@ const mean = (rows, k) => {
   const values = rows.map((r) => r[k]).filter(Number.isFinite);
   return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 };
-const keys = ['build', 'policy', 'mode', 'persona', 'start', 'engine', 'driver', 'budget'];
+const keys = [
+  'experiment',
+  'generation',
+  'build',
+  'policy',
+  'mode',
+  'persona',
+  'start',
+  'engine',
+  'driver',
+  'budget',
+];
 const day = (d) => new Date(d).toLocaleDateString('sv-SE');
 let rows = [],
   selected = [],
@@ -57,6 +68,9 @@ function render() {
     r.findings.map((f) => ({
       ...f,
       id: r.id,
+      experiment: r.experiment,
+      mode: r.mode,
+      generation: r.generation,
       seed: r.seed,
       persona: r.persona,
       build: r.build,
@@ -151,10 +165,12 @@ function showIssues() {
     new Set(list.map((f) => f.id)).size +
     ' sessies';
   const box = el('findings');
+  const opened = new Set([...box.querySelectorAll('details[open]')].map((x) => x.dataset.key));
   box.replaceChildren();
   for (const f of list) {
     const item = node('details');
     item.dataset.type = f.type;
+    item.dataset.key = [f.id, f.issue, f.step].join('/');
     const link = node('a', 'Open sessie en replay →');
     link.href = '/#' + f.id;
     const file = node('a', 'Download log');
@@ -171,7 +187,18 @@ function showIssues() {
           ' · ' +
           f.text.split('\n')[0].slice(0, 160),
       ),
-      node('p', new Date(f.date).toLocaleString('nl-NL') + ' · ' + f.persona + ' · seed ' + f.seed),
+      node(
+        'p',
+        new Date(f.date).toLocaleString('nl-NL') +
+          ' · ' +
+          f.experiment +
+          ' · ' +
+          f.persona +
+          ' · ' +
+          f.mode +
+          ' · seed ' +
+          f.seed,
+      ),
       node('pre', f.text),
       node('p', f.screen),
       node('pre', f.context.map((x) => x.step + ' · ' + x.place + ' → ' + x.action).join('\n')),
@@ -179,13 +206,14 @@ function showIssues() {
       ' · ',
       file,
     );
-    if (f.type === 'farm')
+    if (f.type === 'farm' && Number.isFinite(f.gold))
       item.append(
         node(
           'p',
           'Sinds stap ' + f.from + ' · +' + f.gold + ' goud · +' + f.xp + ' XP · ' + f.days + ' dagen',
         ),
       );
+    item.open = opened.has(item.dataset.key);
     box.append(item);
   }
 }
@@ -210,18 +238,43 @@ el('filters').onchange = render;
 el('filters').onreset = () => setTimeout(render);
 el('search').oninput = showIssues;
 el('search').onsubmit = (e) => e.preventDefault();
-fetch('/analytics')
-  .then((r) => r.json())
-  .then((data) => {
+
+let loading = false;
+async function refresh() {
+  if (loading || document.hidden) return;
+  loading = true;
+  try {
+    const response = await fetch('/updates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: rows.map((r) => r.id) }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error);
+    el('warning').textContent = data.unreadable.length
+      ? 'Overgeslagen bestanden · ' + data.unreadable.join(', ')
+      : '';
+    if (
+      !data.rows.length &&
+      rows.length === data.ids.length &&
+      el('status').textContent &&
+      JSON.stringify(data.states) === JSON.stringify(states)
+    )
+      return;
     states = data.states;
-    rows = data.rows;
+    const index = new Map([...rows, ...data.rows].map((r) => [r.id, r]));
+    rows = data.ids.map((id) => index.get(id)).filter(Boolean);
     for (const k of keys)
       options(
         k,
         rows.map((r) => r[k]),
       );
-    if (data.unreadable.length)
-      el('warning').textContent = 'Overgeslagen bestanden: ' + data.unreadable.join(', ');
     render();
-  })
-  .catch((e) => (el('warning').textContent = 'Laden mislukt · ' + e.message));
+  } catch (e) {
+    el('warning').textContent = 'Laden mislukt · ' + e.message;
+  } finally {
+    loading = false;
+  }
+}
+refresh();
+setInterval(refresh, 5000);

@@ -145,6 +145,7 @@ async function play(input = {}, replay, config = {}) {
       entry.reward = track(entry, driver.snapshot, before === entry.after);
       entry.same = before === entry.after;
       inspect(driver.snapshot, entry);
+      config.onStep?.(entry.step, driver.snapshot);
       if (run.journey.end?.step === entry.step && !run.journey.terminal) entry.reward += 25;
       if (prior.world !== s.world && !run.journey.sandbox) entry.reward += 10;
       if (

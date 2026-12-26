@@ -24,9 +24,17 @@ const policy = fingerprint([
   'tests/apf/night-worker.js',
   'tests/apf/nightly.js',
   'tests/apf/performance.js',
-  ...['outcomes', 'planner', 'research', 'metrics', 'driver', 'player', 'learning'].map(
-    (x) => 'tests/apf/' + x + '.js',
-  ),
+  ...[
+    'strategy',
+    'evidence',
+    'outcomes',
+    'planner',
+    'research',
+    'metrics',
+    'driver',
+    'player',
+    'learning',
+  ].map((x) => 'tests/apf/' + x + '.js'),
 ]);
 const diff = (a, b) =>
   Object.fromEntries(

@@ -82,6 +82,7 @@ function draw() {
         x.changes ?? '–',
       ]),
   );
+  drawBenchmark(rows, s);
   drawJourney(rows, m);
   drawResearch(rows);
   el('bundle').href = '/night/' + m.id + '/bundle';
@@ -654,4 +655,97 @@ function drawResearch(rows) {
       tips.append(b);
     }
   if (!tips.childElementCount) tips.textContent = 'Geen tips in deze selectie.';
+}
+
+function drawBenchmark(rows, status) {
+  const valid = rows.filter((r) => r.audit?.route && !['fout', 'onderbroken'].includes(r.stop));
+  function groups(list, key) {
+    const g = new Map();
+    for (const r of list) {
+      const k = key(r);
+      if (!g.has(k)) g.set(k, []);
+      g.get(k).push(r);
+    }
+    return [...g].sort((a, b) => b[1].length - a[1].length);
+  }
+  const count = (list, key) => list.filter((r) => r.audit[key]).length;
+  table(
+    'routeBench',
+    ['Motivatie', 'H1-einde', 'Sessies', 'H2 voltooid', 'H3 voltooid'],
+    groups(valid, (r) => r.audit.route + ' · ' + (r.journey.outcome || 'Geen einde')).map(([name, list]) => [
+      ...name.split(' · '),
+      list.length,
+      count(list, 'h2End'),
+      count(list, 'h3End'),
+    ]),
+  );
+  const limits = valid.filter((r) => r.stop === 'limiet' && !r.audit.h3End);
+  table(
+    'questBench',
+    ['Laatst gelezen doel bij limiet', 'Sessies', 'Met blokkade', 'Voorbeeld', 'Taak'],
+    groups(limits, (r) => r.audit.lastObjective || 'Geen doel gelezen').map(([name, list]) => {
+      const example = list.find((r) => r.audit.lastLock) || list[0];
+      return [name, list.length, count(list, 'lastLock'), example.audit.lastLock?.text || '–', example.task];
+    }),
+  );
+  const validations = valid.flatMap((r) => (r.training?.validation ? [r.training.validation] : []));
+  const cohorts = groups(
+    valid.filter((r) => ['baseline', 'veteran', 'champion'].includes(r.mode)),
+    (r) => r.training.generation,
+  );
+  const results = [];
+  for (const [gen, list] of cohorts.sort(([a], [b]) => a - b)) {
+    const base = new Map(list.filter((r) => r.mode === 'baseline').map((r) => [r.persona + '|' + r.seed, r]));
+    for (const mode of ['veteran', 'champion']) {
+      const pairs = list
+        .filter((r) => r.mode === mode && base.has(r.persona + '|' + r.seed))
+        .map((r) => [base.get(r.persona + '|' + r.seed), r]);
+      if (!pairs.length) continue;
+      const gain = (fn) =>
+        fmt((100 * pairs.reduce((s, [x, y]) => s + Number(fn(y)) - Number(fn(x)), 0)) / pairs.length);
+      results.push([
+        gen,
+        mode,
+        pairs.length,
+        gain((r) => !!r.research.milestones['H1 door']),
+        gain((r) => !!r.audit.h2End),
+        gain((r) => !!r.audit.h3End),
+      ]);
+    }
+  }
+  table(
+    'generationBench',
+    ['Generatie', 'Tegen baseline', 'Paren', 'H1 Δ pp', 'H2 Δ pp', 'H3 Δ pp'],
+    results,
+  );
+  table(
+    'validationBench',
+    ['Generatie', 'Andere kandidaat', 'Gepromoveerd', 'Ongewijzigde kandidaat'],
+    groups(validations, (v) => v.generation).map(([g, l]) => [
+      g,
+      l.filter((x) => !x.same).length,
+      l.filter((x) => x.promoted).length,
+      l.filter((x) => x.same).length,
+    ]),
+  );
+  const notes = valid.flatMap((r) => r.notes.map((n) => ({ ...n, task: r.task })));
+  table(
+    'triageBench',
+    ['Onderzoeksrichting', 'Meldingen', 'Taak', 'Stap', 'Actie', 'Mutaties in tijdvak'],
+    groups(notes, (n) => n.triage || 'Onbeslist').map(([k, l]) => [
+      k,
+      l.length,
+      l[0].task,
+      l[0].step,
+      l[0].source?.id || '–',
+      Object.entries(l[0].balance || {})
+        .map(([k, v]) => k + ' +' + v.gained + ' / −' + v.spent)
+        .join(', ') || '–',
+    ]),
+  );
+  table(
+    'replayBench',
+    ['Herhaalde sessie', 'Resultaat'],
+    (status.verification || []).map((x) => [x.task, x.result]),
+  );
 }

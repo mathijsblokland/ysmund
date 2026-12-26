@@ -20,6 +20,8 @@ function observe(w = window) {
   const taps = elements.filter((e) => !elements.some((o) => o !== e && o.contains(e)));
   const actions = taps.map((e) => ({
     id: e.id,
+    main: e.matches('.choice.start'),
+    ref: e.id || e.getAttribute('data-c') || e.dataset.nav || e.getAttribute('data-f'),
     nav: e.dataset.nav,
     choice: e.matches('.choice,.evopt,[data-f]'),
     label: clean(e.getAttribute('aria-label') || e.textContent || e.id || e.className).slice(0, 140),
@@ -35,6 +37,14 @@ function observe(w = window) {
     .querySelector('#hMenu')
     ?.parentElement?.nextElementSibling?.textContent?.match(/(\d+) nights/i);
   const visible = {
+    locks: Array.from(app.querySelectorAll('.choice.locked:disabled'))
+      .filter(
+        (e) =>
+          !e.closest('[hidden],[aria-hidden=true]') &&
+          e.style.display !== 'none' &&
+          (!w.chrome || e.getClientRects().length),
+      )
+      .map((e) => ({ main: e.matches('.start'), text: clean(e.textContent).slice(0, 160) })),
     hero: !!d.querySelector('.abil'),
     raise: taps.findIndex((e) => e.matches('button[data-act="raise"]')),
     offers: taps.map((e) => {

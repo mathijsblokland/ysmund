@@ -126,6 +126,8 @@ function player(persona, rng, config = {}) {
           const state = [
             s.place,
             observation.intent.phase,
+            observation.intent.chapter,
+            observation.intent.route,
             observation.intent.nights <= 2 && observation.intent.nights != null ? 'urgent' : 'normal',
             weak ? 'low' : 'ok',
             goal,

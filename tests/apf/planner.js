@@ -10,6 +10,7 @@ const ambitions = {
   hasty: 'snelle voortgang',
 };
 function planner(persona, config) {
+  const guide = require('./strategy').strategy(persona, config.seed);
   let weapon = 'Arms',
     destination = '';
   let supply = false,
@@ -65,7 +66,7 @@ function planner(persona, config) {
       s.hp != null &&
       s.actions.some((a) => a.choice) &&
       !ui.journal &&
-      (readPhase !== phase || turn - lastRead > 42) &&
+      (readPhase !== phase || turn - lastRead > (s.world ? 28 : 42)) &&
       turn - lastRead > 4 &&
       !urgent;
     const goal = combat
@@ -77,7 +78,9 @@ function planner(persona, config) {
           : nights != null
             ? 'steen of rune vinden'
             : 'Lantern Night bereiken';
+    const plan = guide(s, objective, urgent, combat);
     const intent = {
+      ...plan.intent,
       phase,
       goal,
       objective,
@@ -130,6 +133,7 @@ function planner(persona, config) {
       )
         add(195, 'ongebruikt vaardigheidspunt');
       if (canRead && a.nav === 'quests') add(220, 'actuele hoofdopdracht lezen');
+      plan.rate(a, i, add);
       if (!a.nav && a.choice && !combat) {
         const words = objective.toLowerCase().match(/[a-z]{5,}/g) || [];
         if (
@@ -268,6 +272,7 @@ function planner(persona, config) {
       intent,
       rate,
       record(a) {
+        plan.record(a);
         if (creating) {
           for (const [name, stat] of Object.entries({
             Mage: 'Arcana',

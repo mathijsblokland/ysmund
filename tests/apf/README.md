@@ -135,3 +135,13 @@ especially for first-time discovery tests. Changing the English UI may require u
   profitable sales. The assessment is exploratory. Repeat across independent seeds.
   Earlier experiments lack the new audit fields. Preserve them in their original checkout.
   See [the game issue checklist](../../GAME-ISSUES.md) for reproduction and retest steps.
+
+### APF-83–96 · chapter benchmark
+
+Use the same build and seed. For a longer follow-up use --steps 1500. For games that reach step 750 the export saves audit.at750. Earlier endings retain their final values. Compare matched persona, seed, mode, round and Fate at the same horizon. A different training horizon can change the weights even before step 750. Run at 750 for a strict repeat. Sandbox starts are separate.
+
+A seeded motivation changes exploration preferences without forcing an ending. Agents use visible chapter badges, journal objectives, locked choices and offers. The last read objective and last matching restriction may be stale. Treat loop, farm and fault labels as leads. Inspect the trace for action IDs and item or gold movements in the marked window.
+
+Nightly evolution selects a challenger on training games. A different challenger plays the incumbent on two fresh seeds starting at round offset 3000 + 8 times the generation index. A promotion requires no chapter completion count to fall and a gain in completion or aggregate score. These extra simulations are summarized in training.validation and excluded from session counts. Two seeds screen candidates only. Use the independent evaluation triples at offset 5000 for learning claims. No validation gate applies to standalone evolution.
+
+After normal completion or deadline, up to three flagged traces are replayed without training. Wait for CLI exit before switching versions. Matching screens and checkpoints show repeatability only. Review status.verification and the analysis tables in Game Health.

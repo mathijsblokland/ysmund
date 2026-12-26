@@ -36,6 +36,9 @@ function outcomes(run, first) {
       if (s.chapters?.includes(3)) a.h3End ??= step;
       a.worldStop = s.passed ? 'Definitief einde' : s.scene;
     }
+    for (const [key, bonus] of Object.entries({ h2Start: 35, h2End: 210, h3Start: 50, h3End: 250 }))
+      if (a[key] === step) e.reward += bonus;
+    if (intent?.looping && e.prior >= 2 && e.kind !== 'advance') e.reward -= 3;
     if (intent) {
       a.phases[intent.phase] ??= step;
       if (intent.objective && !a.objectives.includes(intent.objective)) a.objectives.push(intent.objective);

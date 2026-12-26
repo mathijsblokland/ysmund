@@ -32,11 +32,15 @@ Optional browser and local model setup are in the root README. Run `node --test 
 Use a dedicated worktree on a fixed commit. These runs use jsdom and local utility scoring. They have their own results and fresh profiles per experiment, under `playtests/ai/nights`. Leave the Mac on power with the lid open.
 
 ```sh
-npm run playtest:nightly -- --benchmark --workers 3
-caffeinate -i npm run playtest:nightly -- --hours 8 --workers 2 --steps 500
+npm run playtest:nightly -- --benchmark
+caffeinate -i npm run playtest:nightly -- --hours 1 --workers auto --performance max --steps 750 --train 8 --generations 2 --pairs 20 --seed 63000
 ```
 
-The benchmark runs the same short merchant sample with one through the specified number of simultaneous processes. Choose the smallest count giving good throughput on your machine. Default two, range one to four. Each process runs one session with a 768 MiB V8 old-space limit. This is not a hard limit on total memory. Peak RSS, cumulative worker CPU time, system load and free RAM/disk are sampled. Scheduling stops below 3 GiB free disk. A deadline stops new sessions; in-flight sessions may overrun. Ctrl+C interrupts the CLI, workers that have not committed are retried on resume. Use the actual ID printed on startup:
+Run the benchmark separately on an otherwise idle machine. It warms each pool and compares the same seeded short games at each concurrency from one through eight (or the specified worker limit). It skips trace writes and recommends the smallest pool within 3% of peak steps/s. Real throughput depends on game length, training and disk activity.
+
+Default concurrency is two. Use `--workers 1` through `--workers 8` or `--workers auto` (normal by default). A preset alone enables auto. `--performance battery`, `normal` and `max` cap concurrency at 2, 6 and 8 respectively. These are scheduling limits, not OS power modes. Auto also respects available CPU parallelism, reserving one core outside max. It starts at up to two workers, probes an extra worker after at least 20 seconds and enough completed games, and rolls back gains below 3% with a 90-second cooldown. Windows use completed steps excluding errors and interrupted sessions. Uneven game lengths can skew short windows. Even fixed counts back off on low estimated available memory or increased macOS swap-outs. Active games finish before workers retire.
+
+Each process runs one game at a time with fresh game state and the assigned personality's saved profile. Workers retire after 16 games or above 512 MiB RSS. The 768 MiB V8 old-space limit does not bound total memory. Game Health shows system CPU, estimated available RAM, worker RSS and throughput since startup or resume. Peak RSS is a process lifetime high-water mark. Compare similar workloads on the same machine. Scheduling stops below 3 GiB free disk. A deadline stops new sessions while active games finish. Finish the run before changing branches or pulling code. Use the actual ID printed on startup:
 
 ```sh
 npm run playtest:nightly -- --resume night-1234567890 --hours 4 --workers 2
@@ -93,8 +97,7 @@ Use the experiment, persona, generation at start and mode filters. The stats iss
 to the corresponding log, replay and trace. Compare A/B uses matched world and Fate seeds
 and excludes training, evolution and failed runs. Select all experiments to compare between them.
 
-Live status shows the latest batch and active workers. New workers publish a temporary snapshot
-at most once per second. Old batches have no intermediate HP or position. The rate counts
+Live status shows the latest batch and active workers. Workers send progress via IPC at most once per second. The coordinator saves shared status every two seconds and at shutdown. Old batches have no intermediate HP or position. The rate counts
 completed tasks since the most recent start. Remaining time measures the scheduling deadline,
 not the time to finish in-flight work. The agents page keeps each experiment separate from
 standalone profiles. Generation counts reflect completed sets of eight successful evolution runs.

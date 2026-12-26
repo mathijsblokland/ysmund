@@ -1,7 +1,8 @@
 const fs = require('node:fs'),
   path = require('node:path'),
   os = require('node:os');
-const { fork, spawnSync } = require('node:child_process');
+const { pool, controller, sampler, profiles: presets, ceiling, best } = require('./performance');
+const { spawnSync } = require('node:child_process');
 const { profiles } = require('./player');
 const { base } = require('../aiplay');
 const { build, policy } = require('./metrics');
@@ -47,63 +48,63 @@ function schedule(m, round, persona) {
     for (const mode of ['baseline', 'veteran', 'champion']) add(mode, 5000 + i);
   return tasks;
 }
-function runChild(job, timeout) {
-  return new Promise((resolve, reject) => {
-    const child = fork(path.join(__dirname, 'night-worker.js'), [], {
-      execArgv: ['--max-old-space-size=768'],
-    });
-    const timer = setTimeout(() => child.kill('SIGKILL'), timeout);
-    child.once('error', reject);
-    child.once('exit', (code, signal) => {
-      clearTimeout(timer);
-      if (code === 0) resolve();
-      else reject(Error('Worker ' + job.task.id + ' ' + (signal || code)));
-    });
-    child.send(job);
-  });
-}
 function freeGB() {
   const s = fs.statfsSync(folder);
   return (s.bavail * s.bsize) / 2 ** 30;
 }
 async function benchmark(workers) {
-  const temp = fs.mkdtempSync(path.join(folder, '.bench-'));
-  try {
-    const results = [];
-    for (const n of Array.from({ length: workers }, (_, i) => i + 1)) {
-      const t = Date.now(),
-        jobs = Array.from({ length: workers * 2 }, (_, i) => i),
+  const results = [],
+    sample = sampler();
+  for (let n = 1; n <= workers; n++) {
+    const workersPool = pool();
+    try {
+      if (n > 1 && sample().pressure) {
+        console.log('Benchmark gestopt bij geheugendruk');
+        break;
+      }
+      const play = async (i) => {
+        const row = await workersPool.run({
+          benchmark: true,
+          stage: folder,
+          task: {
+            id: 'bench-' + i,
+            persona: personas[i % personas.length],
+            start: 'new',
+            seed: 700 + i,
+            mode: 'baseline',
+          },
+          manifest: { build, policy, steps: 40 },
+        });
+        if (['fout', 'onderbroken'].includes(row.stop)) throw Error('Ongeldige benchmark');
+        return row;
+      };
+      await Promise.all(Array.from({ length: n }, (_, i) => play(i)));
+      const t = performance.now(),
         samples = [];
+      let i = 0;
       await Promise.all(
         Array.from({ length: n }, async () => {
-          while (jobs.length) {
-            const i = jobs.shift(),
-              stage = path.join(temp, n + '-' + i);
-            fs.mkdirSync(stage);
-            await runChild(
-              {
-                stage,
-                task: { persona: 'merchant', start: 'new', seed: 700 + i, mode: 'baseline' },
-                manifest: { build, policy, steps: 40 },
-              },
-              120000,
-            );
-            samples.push(read(path.join(stage, 'summary.json')));
-          }
+          while (i < workers * 2) samples.push(await play(i++));
         }),
       );
-      const rate = (samples.reduce((n, r) => n + r.steps, 0) * 1000) / (Date.now() - t);
-      results.push({
+      const rate = (samples.reduce((s, x) => s + x.steps, 0) * 1000) / (performance.now() - t);
+      const reading = sample();
+      console.log({
         workers: n,
         stepsPerSecond: +rate.toFixed(2),
         peakMBPerWorker: Math.max(...samples.map((x) => x.peakMB)),
+        ...reading,
       });
-      console.log(results.at(-1));
+      if (reading.pressure) break;
+      results.push({ workers: n, stepsPerSecond: rate });
+    } finally {
+      workersPool.close();
     }
-    return results;
-  } finally {
-    fs.rmSync(temp, { recursive: true, force: true });
   }
+  console.log(
+    results.length ? 'Advies: --workers ' + best(results) : 'Geen betrouwbare meting bij deze geheugendruk',
+  );
+  return results;
 }
 function parse(args) {
   const o = {
@@ -118,7 +119,7 @@ function parse(args) {
     rounds: 1000,
   };
   const limits = {
-    workers: [1, 4],
+    workers: [1, 8],
     steps: [1, 10000],
     hours: [0.001, 48],
     seed: [0, 4294967295],
@@ -130,6 +131,15 @@ function parse(args) {
   for (let i = 0; i < args.length; i++) {
     const k = args[i].slice(2);
     if (!args[i].startsWith('--')) throw Error('Onbekend argument');
+    if (k === 'workers' && args[i + 1] === 'auto') {
+      o.workers = args[++i];
+      continue;
+    }
+    if (k === 'performance') {
+      o.performance = args[++i];
+      if (!Object.hasOwn(presets, o.performance)) throw Error('Kies battery, normal of max');
+      continue;
+    }
     if (k === 'benchmark') {
       o.benchmark = true;
       continue;
@@ -155,12 +165,15 @@ function parse(args) {
       throw Error('Ongeldige optie ' + k);
     o[k] = x;
   }
+  if (o.benchmark && !args.includes('--workers')) o.workers = 8;
+  if (!o.benchmark && o.performance && !args.includes('--workers')) o.workers = 'auto';
+  o.performance ??= o.workers === 'auto' ? 'normal' : 'max';
   return o;
 }
 async function main(args) {
   const o = parse(args);
   fs.mkdirSync(folder, { recursive: true });
-  if (o.benchmark) return benchmark(o.workers);
+  if (o.benchmark) return benchmark(o.workers === 'auto' ? presets[o.performance] : ceiling(o));
   const id = o.resume || 'night-' + Date.now();
   const root = path.join(folder, id),
     file = (name) => path.join(root, name);
@@ -193,14 +206,24 @@ async function main(args) {
     fs.unlinkSync(lock);
   }
   fs.writeFileSync(lock, String(process.pid), { flag: 'wx' });
+  let heartbeat, workersPool;
   try {
     if (!o.resume) write(file('manifest.json'), manifest);
     if (o.resume && fs.existsSync(file('pause'))) fs.unlinkSync(file('pause'));
     const deadline = Date.now() + o.hours * 3600000;
+    const auto = o.workers === 'auto',
+      tuner = controller(auto, ceiling(o)),
+      sample = sampler();
     const status = {
+      performance: o.performance,
+      auto,
+      active: {},
+      usableSteps: 0,
+      usableRuns: 0,
+      sessionSteps: 0,
       id,
       deadline,
-      workers: o.workers,
+      workers: tuner.state.target,
       completed: 0,
       sessionCompleted: 0,
       running: [],
@@ -211,15 +234,29 @@ async function main(args) {
       steps: 0,
     };
     let stop = '';
+    workersPool = pool((p) => {
+      status.active[p.task] = p;
+    });
     const save = () =>
       write(file('status.json'), {
         ...status,
+        ...tuner.state,
+        workers: tuner.state.target,
+        workerMB: workersPool.rss(),
+        stepsPerSecond: +((status.usableSteps * 1000) / Math.max(1, Date.now() - status.started)).toFixed(2),
         updated: Date.now(),
         freeGB: +freeGB().toFixed(2),
         load: os.loadavg()[0],
         freeMB: Math.floor(os.freemem() / 2 ** 20),
-        stop,
+        stop: status.running.length ? '' : stop,
       });
+    function tick() {
+      const m = sample();
+      Object.assign(status, m);
+      if (!stop) tuner.sample(m, status.usableSteps, status.usableRuns);
+      workersPool.trim(tuner.state.target);
+      save();
+    }
     const cancel = () => {
       stop = 'Onderbroken';
     };
@@ -255,13 +292,23 @@ async function main(args) {
       }
       const stage = fs.mkdtempSync(file('.partial-'));
       status.running.push(task.id);
-      save();
       try {
-        await runChild(
-          { stage, task, root, manifest, previous: lane.previous },
+        const result = await workersPool.run(
+          {
+            stage,
+            task,
+            root,
+            manifest: {
+              id: manifest.id,
+              steps: manifest.steps,
+              build: manifest.build,
+              policy: manifest.policy,
+            },
+            previous: lane.previous,
+          },
           Math.max(120000, manifest.steps * 1000),
         );
-        const result = read(path.join(stage, 'summary.json'));
+
         if (!result.trained && ['train', 'evolve'].includes(task.mode)) {
           lane.blocked = true;
           status.errors.push(task.id + ' training mislukt');
@@ -270,6 +317,11 @@ async function main(args) {
         if (result.trained) lane.previous = task.id;
         collect(result);
         status.sessionCompleted++;
+        status.sessionSteps += result.steps;
+        if (!['fout', 'onderbroken'].includes(result.stop)) {
+          status.usableSteps += result.steps;
+          status.usableRuns++;
+        }
         console.log(status.completed, task.id, result.stop, result.steps, 'stappen', result.peakMB + ' MB');
       } catch (e) {
         lane.blocked = true;
@@ -277,28 +329,37 @@ async function main(args) {
         console.error(e.message);
       } finally {
         status.running = status.running.filter((x) => x !== task.id);
-        save();
+        delete status.active[task.id];
+        workersPool.trim(tuner.state.target);
       }
     }
-    save();
+    tick();
+    heartbeat = setInterval(tick, 2000);
     for (let round = 0; round < manifest.rounds && !limit(); round++) {
       for (const lane of lanes) lane.queue = schedule(manifest, round, lane.persona);
       const pending = lanes.filter((l) => !l.blocked);
       if (!pending.length) break;
-      async function worker() {
-        while (!limit() && pending.length) {
+      const active = new Set();
+      while (active.size || pending.length) {
+        while (pending.length && active.size < tuner.state.target && !limit()) {
           const lane = pending.shift();
-          await advance(lane);
-          if (lane.queue.length && !lane.blocked) pending.push(lane);
+          const job = advance(lane).then(() => {
+            active.delete(job);
+            if (lane.queue.length && !lane.blocked) pending.push(lane);
+          });
+          active.add(job);
         }
+        if (!active.size) break;
+        await Promise.race(active);
       }
-      await Promise.all(Array.from({ length: o.workers }, worker));
     }
     stop ||= status.errors.length ? 'Controle nodig' : 'Voltooid';
     save();
     console.log(id, stop, status.completed, 'sessies');
     if (status.errors.length) process.exitCode = 1;
   } finally {
+    clearInterval(heartbeat);
+    workersPool?.close();
     fs.unlinkSync(lock);
   }
 }

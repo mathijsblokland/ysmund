@@ -101,14 +101,15 @@ function monitor(base, register) {
         const s = read(path.join(dir, 'status.json'));
         if (s.stop && result.length) continue;
         const manifest = read(path.join(dir, 'manifest.json'));
-        const active = {};
+        const active = { ...s.active };
         if (!s.stop) {
-          for (const stage of list(dir).filter((x) => x.startsWith('.partial-'))) {
-            try {
-              const p = read(path.join(dir, stage, 'progress.json'));
-              if (p.updated >= s.started && s.running.includes(p.task)) active[p.task] = p;
-            } catch {}
-          }
+          if (!s.active)
+            for (const stage of list(dir).filter((x) => x.startsWith('.partial-'))) {
+              try {
+                const p = read(path.join(dir, stage, 'progress.json'));
+                if (p.updated >= s.started && s.running.includes(p.task)) active[p.task] = p;
+              } catch {}
+            }
           try {
             const pid = Number(fs.readFileSync(path.join(dir, 'pid')));
             if (!(pid > 0)) throw Error();

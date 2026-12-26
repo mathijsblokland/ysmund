@@ -7,7 +7,10 @@ const { memory } = require('./learning');
 const { build, policy } = require('./metrics');
 const { summary } = require('./report');
 const digest = (x) => crypto.createHash('sha256').update(x).digest('hex');
-async function execute({ root, stage, previous, task, manifest }) {
+const rss = () => Math.ceil(process.memoryUsage.rss() / 2 ** 20);
+async function execute({ root, stage, previous, task, manifest, benchmark }) {
+  const cpuStart = process.cpuUsage();
+
   if (build !== manifest.build || policy !== manifest.policy)
     throw Error('Versie gewijzigd tijdens experiment');
   const start = performance.now();
@@ -20,7 +23,7 @@ async function execute({ root, stage, previous, task, manifest }) {
   if (state.key !== key) throw Error('Profiel past niet bij experiment');
   const agent = memory({ ...o, out: stage }, state);
   let next = 0;
-  const progress = path.join(stage, 'progress.json');
+
   const onStep = (step, s) => {
     const updated = Date.now();
     if (updated < next) return;
@@ -37,11 +40,11 @@ async function execute({ root, stage, previous, task, manifest }) {
       level: s.level,
       place: s.city || s.scene || 'Intro',
     };
-    fs.writeFileSync(progress + '.tmp', JSON.stringify(data));
-    fs.renameSync(progress + '.tmp', progress);
+    if (!benchmark) process.send({ task: task.id, rss: rss(), progress: data });
   };
   const r = await play({ ...o, seed: agent.seed }, null, { ...agent.config, onStep });
-  fs.rmSync(progress, { force: true });
+  if (benchmark)
+    return { steps: r.log.length, stop: r.stop, peakMB: Math.ceil(process.resourceUsage().maxRSS / 1024) };
   const changed = agent.finish(r);
   const after = changed ? Buffer.from(JSON.stringify(changed)) : before;
   if (changed) fs.writeFileSync(path.join(stage, 'profile.gz'), z.gzipSync(after));
@@ -54,6 +57,7 @@ async function execute({ root, stage, previous, task, manifest }) {
   };
   fs.writeFileSync(path.join(stage, 'trace.json.gz'), z.gzipSync(JSON.stringify(r)));
   const m = r.metrics;
+  const usage = process.cpuUsage(cpuStart);
   const result = {
     ...summary(r),
     task: task.id,
@@ -77,17 +81,24 @@ async function execute({ root, stage, previous, task, manifest }) {
     learned: r.log.filter((x) => x.learned).length,
     ms: Math.round(performance.now() - start),
     peakMB: Math.ceil(process.resourceUsage().maxRSS / 1024),
-    cpuMs: Math.round((process.cpuUsage().user + process.cpuUsage().system) / 1000),
+    cpuMs: Math.round((usage.user + usage.system) / 1000),
   };
   fs.writeFileSync(path.join(stage, 'summary.json'), JSON.stringify(result));
+
+  return {
+    steps: result.steps,
+    stop: result.stop,
+    peakMB: result.peakMB,
+    cpuMs: result.cpuMs,
+    trained: result.trained,
+  };
 }
-process.once('message', async (job) => {
+process.on('message', async (job) => {
   try {
-    await execute(job);
-    process.exit(0);
+    const result = await execute(job);
+    process.send({ task: job.task.id, result, rss: rss() });
   } catch (e) {
-    console.error(e);
-    process.exit(1);
+    process.send({ task: job.task.id, error: e.message, rss: rss() });
   }
 });
-process.on('disconnect', () => process.exit(1));
+process.on('disconnect', () => process.exit(0));

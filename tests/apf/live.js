@@ -35,6 +35,36 @@
             .join(' · '),
         );
         content.append(title, line);
+        if (b.performance) {
+          const info = make(
+            'p',
+            [
+              b.performance + (b.auto ? ' · automatisch' : ' · handmatig'),
+              b.stepsPerSecond + ' bruikbare stappen/s',
+              'Doel ' + b.workers + ' van ' + b.cap + ' workers',
+              b.reason,
+              b.cpuPercent != null ? 'CPU systeem ' + b.cpuPercent + '%' : '',
+              'Workers samen ' + b.workerMB + ' MiB',
+              'Geschat beschikbaar ' + b.availableMB + ' MiB',
+              b.pressure ? 'Geheugendruk' : '',
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          );
+          if (!b.stop) content.append(info);
+          else
+            content.append(
+              make(
+                'p',
+                b.performance +
+                  ' · ' +
+                  b.stepsPerSecond +
+                  ' bruikbare stappen/s · ' +
+                  b.changes +
+                  ' aanpassingen',
+              ),
+            );
+        }
         if (!b.stop)
           for (const task of b.running) {
             const p = b.active[task];

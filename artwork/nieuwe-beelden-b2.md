@@ -20,13 +20,13 @@ Elk goed is **één handelsvoorraad die je in een kar laadt**: een bundel, vat, 
 ## Nieuwe tabelrijen
 
 ```text
-| 108 | P4 | `mat_salted_fish.png` | Grondstof | 1:1 | Te maken | 86, 91 |
-| 109 | P4 | `mat_furs.png` | Grondstof | 1:1 | Te maken | 86 |
-| 110 | P4 | `mat_whalebone.png` | Grondstof | 1:1 | Te maken | 89 |
-| 111 | P4 | `mat_tools.png` | Grondstof | 1:1 | Te maken | 89 |
-| 112 | P4 | `mat_wine.png` | Grondstof | 1:1 | Te maken | 91 |
-| 113 | P4 | `mat_spices.png` | Grondstof | 1:1 | Te maken | 86 |
-| 114 | P4 | `mat_cloth.png` | Grondstof | 1:1 | Te maken | 86, 109 |
+| 108 | P4 | `mat_salted_fish.png` | Grondstof | 1:1 | In de game | 86, 91 |
+| 109 | P4 | `mat_furs.png` | Grondstof | 1:1 | In de game | 86 |
+| 110 | P4 | `mat_whalebone.png` | Grondstof | 1:1 | In de game | 89 |
+| 111 | P4 | `mat_tools.png` | Grondstof | 1:1 | In de game | 89 |
+| 112 | P4 | `mat_wine.png` | Grondstof | 1:1 | In de game | 91 |
+| 113 | P4 | `mat_spices.png` | Grondstof | 1:1 | In de game | 86 |
+| 114 | P4 | `mat_cloth.png` | Grondstof | 1:1 | In de game | 86, 109 |
 ```
 
 ## Nieuwe opdrachten

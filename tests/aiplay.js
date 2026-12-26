@@ -86,6 +86,7 @@ async function play(input = {}, replay, config = {}) {
     run.missions = driver.missions;
     const progress = require('./apf/journey').journey(run, driver.snapshot);
     const inspect = require('./apf/research').research(run, driver.snapshot);
+    const evaluate = require('./apf/outcomes').outcomes(run, driver.snapshot);
     const track = tracker(run, driver.snapshot);
     run.score = 0;
     run.initial = hash(s);
@@ -120,12 +121,15 @@ async function play(input = {}, replay, config = {}) {
         screen: s.body.slice(0, 200),
         i,
         action: a.label,
+        nav: a.nav,
         kind: a.kind,
         choices: s.actions.length,
       };
       if (o.engine === 'utility')
         Object.assign(entry, {
           alternatives: decision.alternatives,
+          intent: decision.intent,
+          reasons: decision.alternatives.find((x) => x.index === i)?.reasons,
           state: decision.state,
           learned: decision.learned,
           goal: recent ? 'herstel' : decision.goal,
@@ -146,8 +150,7 @@ async function play(input = {}, replay, config = {}) {
       entry.same = before === entry.after;
       inspect(driver.snapshot, entry);
       config.onStep?.(entry.step, driver.snapshot);
-      if (run.journey.end?.step === entry.step && !run.journey.terminal) entry.reward += 25;
-      if (prior.world !== s.world && !run.journey.sandbox) entry.reward += 10;
+      evaluate(driver.snapshot, entry);
       if (
         prior.world !== s.world ||
         run.journey.end?.step === entry.step ||
@@ -188,6 +191,7 @@ async function play(input = {}, replay, config = {}) {
     if (checkpoints.at(-1).step !== log.length) await checkpoint(log.length, s);
     const { body, actions, ...end } = s;
     run.end = end;
+    require('./apf/outcomes').diagnose(run);
     require('./apf/research').advise(run);
     run.finalScreen = body.slice(0, 400);
   } catch (e) {

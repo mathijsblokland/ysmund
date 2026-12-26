@@ -98,3 +98,37 @@ at most once per second. Old batches have no intermediate HP or position. The ra
 completed tasks since the most recent start. Remaining time measures the scheduling deadline,
 not the time to finish in-flight work. The agents page keeps each experiment separate from
 standalone profiles. Generation counts reflect completed sets of eight successful evolution runs.
+
+## APF-53 through APF-72 · Decision planning and validation
+
+The default agent uses local rules and learned values. There is no model download or external call.
+Its English label patterns include game-specific prior knowledge. Treat it as a guided player,
+especially for first-time discovery tests. Changing the English UI may require updates.
+
+- 53–56. The player opens Quests, expands the main card when needed, reads the first
+  unchecked step and remembers the HUD countdown. The calendar before Lantern Night
+  does not consume that budget. Logs include phase, objective, remaining nights, goals
+  and per-option explanations. Progress bonuses are paid once per observed milestone.
+- 57–60. Buy healing supplies, use ability points and rank attacks by visible skill,
+  difficulty and damage. Expected damage is a heuristic. During training, recent attacks
+  preceding a defeat receive a bounded penalty in similar states. Association does not
+  establish causality. Recent action history also discourages unproductive loops.
+- 61–62. The audit links payouts to candidate decisions before Draw/Continue. Gold per
+  elapsed day includes all spending and income. A zero-day interval has no daily rate.
+  Inventory value and incidental rewards need separate review.
+- 63. Run `node tests/apf/study.js 68000 5 750` for five matched seeds across five classes.
+  These runs use the newcomer policy, Human, Sailor and one point each in Lore, Persuasion
+  and Stealth. Runs appear under klasseproef in Stats. Creation is controlled, later
+  decisions and random draws may diverge. This experiment measures that one build.
+- 64–67 and 71. Specialists use visible recipes, supply actions, market margins, buyer
+  hints and upgrade costs. Exploration favours unseen options within a run. Persona goals
+  supplement common story milestones. This is not a guarantee of full content coverage.
+- 68. Run `node tests/apf/reproduce.js night-123 5` with an actual experiment ID to
+  automatically rank and replay up to five flagged traces. This is opt-in to avoid
+  doubling nightly CPU work. The tool verifies recorded screen and checkpoint hashes,
+  not whether an economic pattern violates game design.
+- 69–70 and 72. Game Health shows exit groups and suspected causes for new runs.
+  Matched evaluations distinguish score gains from H1 completion, step limits and
+  profitable sales. The assessment is exploratory. Repeat across independent seeds.
+  Earlier experiments lack the new audit fields. Preserve them in their original checkout.
+  See [the game issue checklist](../../GAME-ISSUES.md) for reproduction and retest steps.

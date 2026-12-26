@@ -76,8 +76,12 @@ function memory(o, snapshot) {
         let future = 0;
         for (const x of [...r.log].reverse()) {
           future = (x.reward || 0) + 0.87 * future;
+          if (x.failureState) {
+            const failed = (state.q[x.failureState] ??= { n: 0, value: 0 });
+            failed.losses = (failed.losses || 0) + 1;
+          }
           const v = (state.q[x.state] ??= { n: 0, value: 0 });
-          v.value += (future - v.value) / Math.min(++v.n, 30);
+          v.value += (Math.max(-500, Math.min(500, future)) - v.value) / Math.min(++v.n, 30);
         }
         state.trained++;
       }
@@ -105,7 +109,10 @@ module.exports.validProfile = function (p) {
     p.q &&
     typeof p.q === 'object' &&
     !Array.isArray(p.q) &&
-    Object.entries(p.q).every(([k, v]) => k.includes('|') && count(v.n) && finite(v.value, 500)) &&
+    Object.entries(p.q).every(
+      ([k, v]) =>
+        k.includes('|') && count(v.n) && finite(v.value, 500) && (v.losses === undefined || count(v.losses)),
+    ) &&
     Array.isArray(p.pool) &&
     [0, 4].includes(p.pool.length) &&
     p.pool.every((x) => weights(x.weights) && scores(x.scores, 2)) &&

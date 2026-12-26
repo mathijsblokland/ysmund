@@ -17,10 +17,34 @@ function trace(id, task) {
 }
 const roundKey = (r) => [r.persona, r.start, r.seed, r.fate ?? 'shared', r.round].join('/');
 function compare(a, b) {
+  const outcomes = (r) => ({
+    ...r,
+    ...(r.journey && !r.journey.sandbox
+      ? {
+          cleared: Number(!!r.journey.end && !r.journey.terminal),
+          stalled: Number(!r.journey.end && r.stop === 'limiet'),
+          tradeWin: Number(!!r.journey.firstProfitableSale),
+        }
+      : {}),
+  });
+  a = a.map(outcomes);
+  b = b.map(outcomes);
   const map = new Map(a.map((r) => [roundKey(r), r]));
   const pairs = b.map((y) => [map.get(roundKey(y)), y]).filter(([x]) => x);
   const metrics = {};
-  for (const k of ['score', 'gold', 'xp', 'missions', 'gap', 'issues', 'profit', 'scenes']) {
+  for (const k of [
+    'score',
+    'gold',
+    'xp',
+    'missions',
+    'gap',
+    'issues',
+    'profit',
+    'scenes',
+    'cleared',
+    'stalled',
+    'tradeWin',
+  ]) {
     const values = pairs
       .filter(([x, y]) => Number.isFinite(x[k]) && Number.isFinite(y[k]))
       .map(([x, y]) => y[k] - x[k]);
@@ -37,6 +61,15 @@ function compare(a, b) {
     };
   }
   return metrics;
+}
+function assessment(metrics) {
+  const m = metrics.cleared;
+  if (!m || m.n < 20) return 'Onvoldoende H1-paren';
+  const direction = m.avg > 0 ? 'vaker door' : 'minder vaak door';
+  if (m.up + m.down >= 10 && Math.abs(m.avg) > 2 * m.se) return 'H1-signaal · ' + direction;
+  if (metrics.score?.avg > 0 && m.avg <= 0) return 'Score stijgt zonder H1-winst';
+  if (metrics.stalled?.avg < 0) return 'Minder vastlopers · H1 onzeker';
+  return 'Geen duidelijk H1-verschil';
 }
 function analyze(rows, catalog, previous = []) {
   const coverage = {};
@@ -64,7 +97,7 @@ function analyze(rows, catalog, previous = []) {
           : baseline;
       const b = mode === 'regressie' ? baseline : cohort.filter((r) => r.mode === mode);
       const metrics = compare(a, b);
-      if (metrics.score) comparisons.push({ persona, mode, metrics });
+      if (metrics.score) comparisons.push({ persona, mode, metrics, assessment: assessment(metrics) });
     }
   }
   return {

@@ -6,10 +6,11 @@ function summary(r) {
   return {
     build: r.metrics?.build ?? 'onbekend',
     policy: r.metrics?.policy ?? 'onbekend',
-    mode: o.mode ?? 'oud',
+    mode: o.study ? 'klasseproef' : (o.mode ?? 'oud'),
     score: r.score,
     missions: r.missions?.length,
     journey: r.journey,
+    audit: require('./outcomes').brief(r.audit),
     research: r.research ? { ...r.research, windows: undefined } : undefined,
     fate: o.fate,
     earned: volume(1),

@@ -38,6 +38,25 @@ function draw() {
     s.stop || 'Actief · ' + s.running.join(', '),
     ...s.errors,
   ].join(' · ');
+  table(
+    'assessment',
+    [
+      'Speler',
+      'Groep',
+      'Paren',
+      'H1 door Δ pp',
+      'Vast vóór H1 Δ pp',
+      'Winstgevende verkoop Δ pp',
+      'Beoordeling',
+    ],
+    comparisons.map((c) => [
+      c.persona,
+      c.mode,
+      c.metrics.cleared?.n ?? 0,
+      ...['cleared', 'stalled', 'tradeWin'].map((k) => fmt(c.metrics[k]?.avg * 100)),
+      c.assessment,
+    ]),
+  );
   drawJourney(rows, m);
   drawResearch(rows);
   el('bundle').href = '/night/' + m.id + '/bundle';
@@ -225,11 +244,24 @@ function show(step) {
     fmt(x.reward) +
     ' · geleerde bijdrage ' +
     fmt(x.learned);
+  if (x.intent)
+    el('explain').textContent +=
+      ' · ' +
+      [
+        x.intent.phase,
+        x.intent.long,
+        x.intent.goal,
+        x.intent.objective,
+        x.intent.nights != null ? x.intent.nights + ' nachten over' : '',
+        ...(x.reasons || []),
+      ]
+        .filter(Boolean)
+        .join(' · ');
   const a = x.alternatives || [];
   table(
     'choices',
-    ['Actie', 'Type', 'Eerder gekozen', 'Geleerd', 'Totaal'],
-    a.map((c) => [c.label, c.kind, c.visits, fmt(c.learned), fmt(c.score)]),
+    ['Actie', 'Type', 'Eerder gekozen', 'Geleerd', 'Totaal', 'Afweging'],
+    a.map((c) => [c.label, c.kind, c.visits, fmt(c.learned), fmt(c.score), c.reasons?.join(', ') || '–']),
     a.findIndex((c) => c.index === x.i),
   );
   const checkpoint = run.checkpoints.filter((c) => c.step <= n).at(-1);
@@ -442,6 +474,34 @@ function drawResearch(rows) {
     ' unieke wereldseeds · ' +
     (rows.length - valid.length) +
     ' sessies zonder onderzoek of met fouten buiten selectie. Training en evolutie zijn geen onafhankelijke evaluaties.';
+  const audited = list.filter((r) => r.audit);
+  table(
+    'exits',
+    ['Uitkomst', 'Runs', 'Dagboek geopend', 'Gem. eindsaldo', 'Gem. goud/dag', 'Gem. sterfgevallen'],
+    group(audited, (r) => r.audit.exit).map(([k, rs]) => [
+      k,
+      rs.length,
+      rs.filter((r) => r.audit.journal).length,
+      avg(
+        rs.filter((r) => Number.isFinite(r.gold)),
+        (r) => r.gold,
+      ),
+      avg(
+        rs.filter((r) => Number.isFinite(r.audit.perDay)),
+        (r) => r.audit.perDay,
+      ),
+      avg(rs, (r) => r.audit.deaths.length),
+    ]),
+  );
+  const notes = audited.flatMap((r) => r.notes.map((n) => ({ ...n, task: r.task })));
+  table(
+    'causes',
+    ['Onderzoek', 'Vermoedelijke keuze of signaal', 'Aantal', 'Voorbeeld', 'Stap'],
+    group(notes, (n) => JSON.stringify([n.category, n.cause || n.text]))
+      .sort((a, b) => b[1].length - a[1].length)
+      .slice(0, 30)
+      .map(([key, ns]) => [...JSON.parse(key), ns.length, ns[0].task, ns[0].choice ?? ns[0].step]),
+  );
   const stages = [
     'Held',
     'Proef gehaald',

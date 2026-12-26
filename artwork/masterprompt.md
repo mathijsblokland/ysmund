@@ -58,15 +58,16 @@ Before you deliver, look at the finished image again, person by person. For each
 - **item, mat · 1:1** — Isolate one object or inseparable group. Fill about 80% of the square along its longest axis. Show material and wear with few marks. Keep openings clear and the silhouette legible at 64 px. No tile, scenery or drop shadow.
 - **card · 3:4** — Paint a single upright playing card. The painted card body is opaque. Keep the complete outer contour and a clear margin. Ornament belongs inside the card only. No ranks, lettering or interface.
 - **cart · 4:3** — Show the entire vehicle in side view, front towards image left, on a consistent baseline. Include the harness and draft animals when specified. Keep their legs and the wheels or runners visible. No driver or scenery.
-- **place · 1:1** — A tiny bird's-eye vignette of one place for a map pin, seen from high above. Keep its one landmark inside the central circle, legible at 64 px. Soft, roughly round edges that fade into alpha. No frame, backing disc, pin or text.
+- **place · 1:1** — A bird's-eye view of one place for the map, seen from high above. One full-bleed scene that fills the whole square, edge to edge and corner to corner. The game cuts a circle out of it, as wide as the square, and draws a golden rim around that circle itself. Paint no circle, rim, ring, frame, border, torn or feathered edge, vignette, margin or empty paper: land, sea, snow and sky simply run on past all four edges. This overrides every other rule about contours, margins and transparency. Keep the landmark and everything that matters inside a central circle of 75% of the width. The corners are cut away, so put nothing there but more of the surroundings. The game shows it 84 to 132 px wide: one large, clear landmark, few large shapes and strong contrast between light and dark. No pin or text.
 - **map · 3:4** — A single hand-painted, unlabelled map viewed from above. Keep the full geography visible with clear space between landmarks. Fade the outer sea into alpha. No parchment, compass lettering, legend, route labels or interface.
 
 ## Output
 
-Two kinds of image are opaque and full bleed, without margins or transparency:
+Three kinds of image are opaque and full bleed, without margins or transparency:
 
 - **app_icon.png** — a square.
 - **every file that starts with `event_`** — a 16:9 landscape, 1920 × 1080. Every pixel is painted and opaque. No outer frame, border, paper edge, rounded corners, lettering, numerals, logos, signatures, watermarks or UI.
+- **every file that starts with `place_`** — a square, 1024 × 1024. Every pixel is painted and opaque, the corners included. No circle, rim, frame, border, paper edge, lettering, signatures, watermarks or UI.
 
 For all other assets follow these transparency rules.
 
@@ -74,7 +75,7 @@ Use native transparent output. Deliver one RGBA PNG with the exact requested nam
 
 Only the playing cards may carry their own ornamental edges. Use abstract, non-alphabetic marks for magical runes. Transfer grain through the pigment. Even plain portraits and emblems must have a transparent surround.
 
-Where possible, inspect the alpha channel, preview against navy and ivory and check the intended crop. For an event image, check instead that all four edges and corners are painted. Report any unverified export constraint honestly. If the requested canvas is unavailable, preserve the subject and clear margins for later fitting. Never stretch the art.
+Where possible, inspect the alpha channel, preview against navy and ivory and check the intended crop. For an event or place image, check instead that all four edges and corners are painted. Report any unverified export constraint honestly. If the requested canvas is unavailable, preserve the subject and clear margins for later fitting. Never stretch the art.
 
 ## Requests
 

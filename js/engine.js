@@ -2052,6 +2052,8 @@ function mapTrade(id, sp) {
   return `<span class="lab" style="position:relative;font-size:11px;color:#6A5440">${icoIn('coin', 12, '#6A5440')}${ui('pricesFrom', { n: seen.day })}</span>`
     + line(ui('theySell'), Object.keys(M.makes).map(g => pr(g, seen.p[g].buy)).join(' · ')) + line(ui('theyPay'), pays.map(g => pr(g, seen.p[g].sell)).join(' · ')) + jobsHtml;
 }
+// A spot on the map in CSS: the place on the 390 × 520 sheet times the zoom (--s), and then dx, dy real pixels aside.
+const onMap = (x, y, dx, dy) => `left:calc(var(--s,1)*${Math.round(x * 10) / 10}px + ${dx || 0}px);top:calc(var(--s,1)*${Math.round(y * 10) / 10}px + ${dy || 0}px)`;
 function mapView() {
   SCREEN = 'map';
   VIEW = 'map';
@@ -2064,15 +2066,15 @@ function mapView() {
   const days = [];
   const lines = knownRoutes().map(r => { const a = P[r.a], b = P[r.b], on = r.a === S.place || r.b === S.place;
     const mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.12, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.12;
-    days.push(`<span class="mday ${on ? 'on' : ''}" style="left:${Math.round(0.25 * a.x + 0.5 * mx + 0.25 * b.x)}px;top:${Math.round(0.25 * a.y + 0.5 * my + 0.25 * b.y)}px">${icoIn(r.sea ? 'compass' : 'clock', 11, on ? '#1B1208' : '#C9D6DE')}${r.days === 1 ? ui('oneDayW') : ui('daysN', { n: r.days })}</span>`);
-    return `<path d="M${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" stroke="${on ? '#E0A040' : '#C9D6DE'}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${on ? 3 : 2}" stroke-dasharray="1 8" stroke-linecap="round" fill="none"></path>`; }).join('');
+    days.push(`<span class="mday ${on ? 'on' : ''}" style="${onMap(0.25 * a.x + 0.5 * mx + 0.25 * b.x, 0.25 * a.y + 0.5 * my + 0.25 * b.y)}">${icoIn(r.sea ? 'compass' : 'clock', 11, on ? '#1B1208' : '#C9D6DE')}${r.days === 1 ? ui('oneDayW') : ui('daysN', { n: r.days })}</span>`);
+    return `<path d="M${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" stroke="${on ? '#E0A040' : '#C9D6DE'}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${on ? 4 : 3}" stroke-dasharray="1 9" stroke-linecap="round" fill="none"></path>`; }).join('');
   // Crew on a search party come back to the place they left from, and wait for you there.
   ensureCaravan(S);
   const out = S.crew.filter(m => m.away), partyHome = {};
   out.forEach(m => { partyHome[m.away.from] = true; });
   const pins = ids.map(id => { const p = P[id], sel = id === selId, here = id === S.place, known = !!S.known[id], left = p.x > 250;
     const vig = known ? `<span class="mvig">${slot('place_' + id, 'position:absolute;inset:0;border-radius:50%;padding:4px;font-size:8.5px;line-height:1.15', p.name)}</span>` : '';
-    return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="left:${left ? p.x - 160 + 22 : p.x - 22}px;top:${p.y - 22}px;flex-direction:${left ? 'row-reverse' : 'row'};transform-origin:${left ? 138 : 22}px 22px"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}">${vig}${partyHome[id] ? `<span class="mparty" title="${esc(ui('partyPin'))}">${ico('party', 12, '#EAF6F5', 2)}</span>` : ''}<span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? `<span class="mherepin" title="${esc(ui('youAreHere'))}">${ico('pin', 14, '#1B1208', 2.2)}</span>` : ''}</span></button>`; }).join('');
+    return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="${onMap(p.x, p.y, left ? -138 : -22, -22)};flex-direction:${left ? 'row-reverse' : 'row'};transform-origin:${left ? 138 : 22}px 22px"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}">${vig}${partyHome[id] ? `<span class="mparty" title="${esc(ui('partyPin'))}">${ico('party', 12, '#EAF6F5', 2)}</span>` : ''}<span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? `<span class="mherepin" title="${esc(ui('youAreHere'))}">${ico('pin', 14, '#1B1208', 2.2)}</span>` : ''}</span></button>`; }).join('');
   const allPins = pins + threatPins(thIds, thSel);
   const route = selId !== S.place && S.known[selId] ? findRoute(S.place, selId) : null;
   const travelTxt = selId === S.place ? ui('youAreHere') : route ? (route.days === 1 ? ui('oneDayW') : ui('daysN', { n: route.days })) : ui('unknownW');
@@ -2091,7 +2093,7 @@ function mapView() {
   const th = thSel ? threatSheet(thSel) : null;
   $('#app').innerHTML = screen(`${hud('solid')}${coach('map') ? `<div style="padding:8px 16px 0">${coach('map')}</div>` : ''}<div class="mapwrap">
       <div class="mlayer" id="mlayer"><div id="mterrain" class="mterrain"></div>${window.MAP_ART ? MAP_ART.overlay(S.known) : ''}
-        <svg width="390" height="520" viewBox="0 0 390 520" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true">${lines.replace(/stroke-width="(\d)"/g, 'stroke-width="$1" vector-effect="non-scaling-stroke"')}</svg>
+        <svg class="mover" viewBox="0 0 390 520" aria-hidden="true">${lines.replace(/stroke-width="(\d)"/g, 'stroke-width="$1" vector-effect="non-scaling-stroke"')}</svg>
         <div class="mpins">${days.join('')}${allPins}</div></div>
       <div style="position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(8,11,15,0.75);pointer-events:none"></div>
       <div class="mzoom"><button id="mzin" class="mzbtn" aria-label="${ui('zoomIn')}">${ico('plus', 20, '#F3EBDA')}</button>
@@ -2112,7 +2114,7 @@ const threatState = id => (S.threats || {})[id] || { n: 0, until: 0 };
 const threatQuiet = id => today(S) < threatState(id).until;
 function threatPins(ids, selTh) {
   return ids.map(id => { const t = chapter().threats[id], quiet = threatQuiet(id), sel = id === selTh, left = t.x > 250;
-    return `<button class="mpin mthreat ${quiet ? 'quiet' : ''}" data-sel="threat:${id}" aria-pressed="${sel}" aria-label="${esc(t.name)}" style="${left ? `right:${390 - t.x - 18}px` : `left:${t.x - 18}px`};top:${t.y - 18}px;flex-direction:${left ? 'row-reverse' : 'row'};transform-origin:${left ? 'calc(100% - 18px)' : '18px'} 18px"><span class="mthring ${sel ? 'on' : ''}">${ico(quiet ? 'check' : 'swords', 15, quiet ? '#9FB0BC' : '#FFE1D6', 2)}</span>${sel ? `<span class="mlabel" style="color:#1B1208;background:#F0A592">${esc(t.name)}</span>` : ''}</button>`; }).join('');
+    return `<button class="mpin mthreat ${quiet ? 'quiet' : ''}" data-sel="threat:${id}" aria-pressed="${sel}" aria-label="${esc(t.name)}" style="${left ? onMap(t.x, t.y, 0, -18).replace(/^left:[^;]*/, `right:calc(var(--s,1)*${390 - t.x}px - 18px)`) : onMap(t.x, t.y, -18, -18)};flex-direction:${left ? 'row-reverse' : 'row'};transform-origin:${left ? 'calc(100% - 18px)' : '18px'} 18px"><span class="mthring ${sel ? 'on' : ''}">${ico(quiet ? 'check' : 'swords', 15, quiet ? '#9FB0BC' : '#FFE1D6', 2)}</span>${sel ? `<span class="mlabel" style="color:#1B1208;background:#F0A592">${esc(t.name)}</span>` : ''}</button>`; }).join('');
 }
 function threatSheet(id) {
   const P = W().places, C = chapter(), t = C.threats[id], st = threatState(id), quiet = threatQuiet(id), here = S.place === t.near;
@@ -2156,7 +2158,13 @@ function clampMap(b) {
 }
 function bindMapGestures(selId) {
   const wrap = $('.mapwrap'), layer = $('#mlayer'); if (!wrap || !layer) return;
-  const apply = () => { clampMap(mapBox()); layer.style.transform = `translate(${MAPT.x}px,${MAPT.y}px) scale(${MAPT.s})`; layer.style.setProperty('--inv', String(1 / MAPT.s));
+  // At rest the map has its real size (--s), so it is drawn sharp. While your fingers move it, that would be slow: then the
+  // drawn map is scaled (live) and drawn again when you let go.
+  let drawn = 1; const dot = n => { const r = window.devicePixelRatio || 1; return Math.round(n * r) / r; };
+  const apply = live => { clampMap(mapBox());
+    if (live) { const k = MAPT.s / drawn; layer.style.transform = `translate(${MAPT.x}px,${MAPT.y}px) scale(${k})`; layer.style.setProperty('--inv', String(1 / k)); }
+    else { drawn = MAPT.s; layer.style.setProperty('--s', String(drawn)); layer.style.transform = `translate(${dot(MAPT.x)}px,${dot(MAPT.y)}px)`; }
+    layer.classList.toggle('live', !!live);
     const lv = mapLevel(); wrap.classList.toggle('z-roads', lv !== 'world'); wrap.classList.toggle('z-detail', lv === 'detail');
     document.querySelectorAll('.mzlvl').forEach(b => { const on = b.dataset.zl === lv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
   const zbtn = (id, f) => { const b = $(id); if (b) b.onclick = e => { e.stopPropagation(); const bx = mapBox(); start = { c: { x: bx.r.left + bx.w / 2, y: bx.r.top + bx.vis / 2 }, t: Object.assign({}, MAPT) }; zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * f)), start.c.x, start.c.y, start.c); apply(); }; };
@@ -2184,10 +2192,7 @@ function bindMapGestures(selId) {
   const home = $('#mzhome'); if (home) home.onclick = e => { e.stopPropagation(); const p = W().places[S.place]; MAPT = { x: 0, y: 0, s: ZM().roads };
     if (SEL !== 'place:' + S.place) { SEL = 'place:' + S.place; MAP_HOME = true; return mapView(); } zoomCentre(MAPT.s, p.x, p.y); };
   if (MAP_HOME) { MAP_HOME = false; const p = W().places[S.place]; zoomCentre(MAPT.s, p.x, p.y); }
-  // While you drag or pinch, the map is one moving layer (fast); when you let go it is drawn sharp again at the new zoom.
-  let rest = null;
-  const moving = on => { clearTimeout(rest); if (on) layer.classList.add('moving'); else rest = setTimeout(() => layer.classList.remove('moving'), 150); };
-  wrap.onpointerdown = e => { if (e.target.closest('.mzoom')) return; moving(true); MAP_DRAGGED = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; begin(); };
+  wrap.onpointerdown = e => { if (e.target.closest('.mzoom')) return; MAP_DRAGGED = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; begin(); };
   wrap.onpointermove = e => {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -2196,15 +2201,16 @@ function bindMapGestures(selId) {
     zoomTo(s, now.x, now.y, start.c);
     moved = Math.max(moved, Math.hypot(now.x - start.c.x, now.y - start.c.y));
     if (moved > 6 && !wrap.hasPointerCapture(e.pointerId)) try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
-    apply();
+    apply(true);
   };
-  const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (moved > 6) MAP_DRAGGED = true; if (pts.size) begin(); else moving(false); };
+  const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (moved > 6) MAP_DRAGGED = true; if (pts.size) begin(); else apply(); };
   wrap.onpointerup = up; wrap.onpointercancel = up;
   if (wrap.__click) { wrap.removeEventListener('click', wrap.__click, true); wrap.removeEventListener('wheel', wrap.__wheel); }   // the page is reused
   wrap.__click = e => { if (MAP_DRAGGED) { MAP_DRAGGED = false; e.stopPropagation(); e.preventDefault(); } };
   wrap.addEventListener('click', wrap.__click, true);
-  wrap.__wheel = e => { e.preventDefault(); moving(true); moving(false); start = { c: { x: e.clientX, y: e.clientY }, t: Object.assign({}, MAPT) };
-    zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * Math.exp(-e.deltaY * 0.002))), e.clientX, e.clientY, start.c); apply(); };
+  let rest = null;
+  wrap.__wheel = e => { e.preventDefault(); clearTimeout(rest); rest = setTimeout(() => apply(), 150); start = { c: { x: e.clientX, y: e.clientY }, t: Object.assign({}, MAPT) };
+    zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * Math.exp(-e.deltaY * 0.002))), e.clientX, e.clientY, start.c); apply(true); };
   wrap.addEventListener('wheel', wrap.__wheel, { passive: false });
   wrap.ondblclick = e => { if (e.target.closest('.mzoom')) return; MAPT = { x: 0, y: 0, s: 1 }; apply(); };
 }

@@ -101,6 +101,7 @@ function analyze(rows, catalog, previous = []) {
     }
   }
   return {
+    benchmark: require('./benchmark').review(rows),
     coverage,
     comparisons,
     issues: [...issues.values()].sort((a, b) => b.examples.length - a.examples.length),

@@ -19,11 +19,23 @@ function candidates(rows) {
         priority(b) - priority(a) || (b.audit?.bestCycle?.gold || 0) - (a.audit?.bestCycle?.gold || 0),
     );
 }
+function targeted(rows, limit) {
+  const ordered = candidates(rows),
+    chosen = new Set();
+  const pick = (fn) => {
+    const row = ordered.find((r) => !chosen.has(r) && r.notes.some(fn));
+    if (row) chosen.add(row);
+  };
+  pick((n) => n.type === 'fout' || n.type === 'uitvoering');
+  for (const field of ['xp', 'gold'])
+    pick((n) => n.type === 'farm' && (n.balance?.[field]?.gained > 0 || n[field] > 0));
+  return [...new Set([...chosen, ...ordered])].slice(0, limit);
+}
 async function reproduce(id, limit = 5) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 1000) throw Error('Limiet 1–1000');
   const { data, trace } = require('./health');
   const results = [];
-  for (const row of candidates(data(id).rows).slice(0, limit)) {
+  for (const row of targeted(data(id).rows, limit)) {
     try {
       const r = JSON.parse(z.gunzipSync(fs.readFileSync(trace(id, row.task))));
       if (r.metrics.build !== require('./metrics').build || r.metrics.policy !== require('./metrics').policy)
@@ -31,11 +43,25 @@ async function reproduce(id, limit = 5) {
       if (!r.log.length || r.log.some((x) => !x.after)) throw Error('Onvolledige trace');
       const check = await play({ ...r.options, out: null, steps: r.log.length }, r);
       if (check.stop !== r.stop || check.log.length !== r.log.length) throw Error('Afwijkend einde');
+      const farms = r.notes.filter((n) => n.type === 'farm');
+      const matched = farms.filter((n) =>
+        check.notes.some(
+          (x) =>
+            x.type === 'farm' &&
+            x.step === n.step &&
+            x.text === n.text &&
+            JSON.stringify(x.balance) === JSON.stringify(n.balance),
+        ),
+      );
       results.push({
         task: row.task,
+        farms: farms.length,
+        matched: matched.length,
         verified: true,
         steps: r.log.length,
-        result: 'Schermen en checkpoints bevestigd',
+        result:
+          'Schermen en checkpoints bevestigd' +
+          (farms.length ? ' · farmvensters ' + matched.length + '/' + farms.length : ''),
       });
     } catch (e) {
       results.push({ task: row.task, result: e.message });
@@ -51,4 +77,4 @@ if (require.main === module)
       console.error(e);
       process.exitCode = 1;
     });
-module.exports = { candidates, reproduce };
+module.exports = { candidates, reproduce, targeted };

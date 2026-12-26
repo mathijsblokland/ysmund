@@ -52,7 +52,7 @@ const hash = (s) => crypto.createHash('sha256').update(JSON.stringify(s)).digest
 async function play(input = {}, replay, config = {}) {
   const o = options(input),
     rng = random(o.seed ^ 0xbadcafe),
-    brain = player(o.persona, rng, { ...config, seed: o.seed });
+    brain = player(o.persona, rng, { ...config, reference: o.mode === 'reference', seed: o.seed });
   if (!replay && !o.browser && o.fate == null) o.fate = (o.seed ^ 0x73ae91bc) >>> 0;
   if (replay && !replay.options.realStart) o.realStart = false;
   const run = {
@@ -160,6 +160,9 @@ async function play(input = {}, replay, config = {}) {
           h1: !!run.research.milestones['H1 door'],
           h2: !!run.audit.h2End,
           h3: !!run.audit.h3End,
+          h2Continued: !!run.audit.h2Continued,
+          h3Continued: !!run.audit.h3Continued,
+          sideQuests: run.audit.sideQuests.length,
           objective: entry.intent?.objective,
         };
       if (

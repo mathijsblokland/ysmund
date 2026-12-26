@@ -44,8 +44,16 @@ function schedule(m, round, persona) {
     });
   for (let i = 0; i < m.train; i++) add('train', i);
   for (let i = 0; i < 8 * m.generations; i++) add('evolve', 2000 + i);
-  for (let i = 0; i < m.pairs; i++)
-    for (const mode of ['baseline', 'veteran', 'champion']) add(mode, 5000 + i);
+  for (let i = 0; i < m.pairs; i++) {
+    const blind = m.audit && i % 2 === 1;
+    const offset = 5000 + (m.audit ? Math.floor(i / 2) : i) + (blind ? 0x80000000 : 0);
+    for (const mode of m.audit
+      ? ['baseline', 'veteran', 'champion', 'reference']
+      : ['baseline', 'veteran', 'champion']) {
+      add(mode, offset);
+      if (m.audit) tasks.at(-1).series = blind ? 'apart' : 'vast';
+    }
+  }
   return tasks;
 }
 function freeGB() {
@@ -138,6 +146,10 @@ function parse(args) {
     if (k === 'performance') {
       o.performance = args[++i];
       if (!Object.hasOwn(presets, o.performance)) throw Error('Kies battery, normal of max');
+      continue;
+    }
+    if (k === 'audit') {
+      o.audit = true;
       continue;
     }
     if (k === 'benchmark') {

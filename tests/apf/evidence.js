@@ -3,6 +3,22 @@ function annotate(r) {
   const last = r.log.at(-1)?.intent;
   a.route = last?.route;
   a.lastObjective = last?.objective || null;
+  a.series = r.options?.series;
+  a.focus = r.log.find((e) => e.intent?.focus)?.intent.focus;
+  a.alternatives = r.log.filter(
+    (e, i) => e.intent?.attempt && e.intent.attempt !== r.log[i - 1]?.intent?.attempt,
+  ).length;
+  const limit = r.stop === 'limiet' || r.stop === 'herhaling';
+  const recent = r.log.slice(-100);
+  const active = recent.filter((e) => e.intent?.objective === a.lastObjective && !e.intent?.detour);
+  if (
+    limit &&
+    a.lastObjective &&
+    active.length >= 50 &&
+    r.notes.some((n) => n.type === 'controle' && n.step > r.log.length - 150)
+  ) {
+    a.stall = { objective: a.lastObjective, place: active.at(-1).place, step: active.at(-1).step };
+  }
   a.recoveries = r.log.filter((e, i) => e.intent?.looping && !r.log[i - 1]?.intent?.looping).length;
   const blocked = r.log
     .filter(
@@ -49,8 +65,16 @@ function result(r) {
   const a = r.audit || {};
   return {
     h1: Number(!!r.research?.milestones?.['H1 door']),
-    h2: Number(!!a.h2End),
-    h3: Number(!!a.h3End),
+    h2: Number(a.h2Continued ?? !!a.h2End),
+    h3: Number(a.h3Continued ?? !!a.h3End),
+    activity:
+      {
+        merchant: Number(!!r.journey?.firstProfitableSale),
+        crafter: Object.keys(r.metrics?.recipes || {}).length,
+        explorer: a.sideQuests?.length,
+        farmer: r.metrics?.ledger?.crafted,
+        exploiter: new Set(r.log?.map((e) => e.place)).size,
+      }[r.options?.persona] || 0,
     score: r.score,
   };
 }
@@ -67,8 +91,10 @@ async function validate(state, old, seed, play) {
   const delta = (k) => samples.reduce((s, x) => s + x.challenger[k] - x.incumbent[k], 0);
   const promoted =
     !same &&
-    ['h1', 'h2', 'h3'].every((k) => delta(k) >= 0) &&
-    (delta('h1') + delta('h2') + delta('h3') > 0 || delta('score') > 0);
+    delta('activity') >= 0 &&
+    delta('h1') >= 0 &&
+    ((delta('activity') > 0 && delta('score') >= 0) ||
+      (delta('h2') >= 0 && delta('h3') >= 0 && delta('score') > 0));
   if (!promoted) state.best = old;
   const check = { generation: state.generation, samples, promoted, same };
   state.history.at(-1).validation = check;

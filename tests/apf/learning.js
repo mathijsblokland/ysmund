@@ -2,7 +2,7 @@ const fs = require('node:fs'),
   path = require('node:path');
 const { random } = require('./player');
 const { build, policy } = require('./metrics');
-const modes = ['baseline', 'train', 'veteran', 'evolve', 'champion'];
+const modes = ['baseline', 'train', 'veteran', 'evolve', 'champion', 'reference'];
 const traits = ['discover', 'combat', 'heal', 'trade', 'craft', 'story', 'return', 'other'];
 function mutate(weights, rng) {
   return Object.fromEntries(

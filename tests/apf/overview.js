@@ -110,6 +110,10 @@ function overview(base) {
       failed: 0,
       farms: 0,
       limits: 0,
+      terminal: 0,
+      side: 0,
+      sideMeasured: 0,
+      craft: 0,
       h1: 0,
       h2: 0,
       h3: 0,
@@ -132,6 +136,12 @@ function overview(base) {
         totals.failed++;
         continue;
       }
+      if (s.terminal) totals.terminal++;
+      if (s.side != null) {
+        totals.sideMeasured++;
+        if (s.side) totals.side++;
+      }
+      if (s.craft) totals.craft++;
       if (r.stop === 'limiet') totals.limits++;
       for (const k of ['gold', 'missions', 'steps', 'level']) {
         if (!Number.isFinite(r[k])) continue;

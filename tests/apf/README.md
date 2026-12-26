@@ -151,3 +151,15 @@ After normal completion or deadline, up to three flagged traces are replayed wit
 The logbook pages through 25 sessions, with filters applied before pagination. Copy comparison covers the visible page. Game Health opens on the newest experiment with completed sessions, Statistics on all experiments. Both poll compact totals every 15 seconds. Live worker status refreshes separately every five seconds. Chapter percentages exclude sandbox starts and sessions missing the relevant telemetry. Failed and interrupted sessions are counted separately.
 
 A background thread indexes completed nightly summary files and standalone JSON files in memory. Restarting the server rebuilds this index on first use. Full statistics (including traces), detailed night analysis and exports are opt-in snapshots. Refresh a snapshot explicitly to include new sessions. No playtest files are removed.
+
+### APF-97–112 · independent checks and free play
+
+```sh
+caffeinate -i npm run playtest:nightly -- --hours 0.5 --audit --workers auto --performance max --steps 1500 --train 8 --generations 2 --pairs 20 --seed 63000
+```
+
+With --audit each evaluation seed gets baseline (new untrained), veteran, champion and reference (APF-96 decisions and rewards, no training). Training, evolution and promotion checks never use the evaluation seeds. Each round alternates ten familiar seeds with ten from a disjoint range offset by 2^31. The separate range is deterministic. Once used for tuning it is no longer unseen. Use a fresh non-overlapping seed range for subsequent confirmation. Without --audit the existing triple schedule remains available.
+
+Use Game Health's expanded analysis and export. The compact cards pool training and evaluation. Compare physical outcomes by group in the expanded tables. Internal scores with different reward rules are not comparable. Counts of unique scenes depend on session volume. Paired differences are within persona and series, using complete pairs with matching round, seed and Fate. Approximate 95% intervals combine two Wilson bounds on discordant pairs. They are descriptive, assume independent seeds, and do not adjust for multiple comparisons or shared evolving profiles. Failures remain in the group totals. A half-hour may leave few complete pairs.
+
+A terminal outcome is recorded separately from continuing a chapter. Selecting an irreversible route can be useful exploratory coverage. Inspect the trace around the attributed choice. Trading, profitable sales, completed side quests, crafting and exploration are distinct outcomes. No metric measures enjoyment directly. Route preferences and risk cues are heuristics, not ground truth. Stalls require recent lack of progress and at least three distinct seeds per mode and objective. Farm checks replay observed windows for XP and gold, not counterfactual profitability. A repeatable observation still needs investigation.

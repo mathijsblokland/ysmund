@@ -62,7 +62,7 @@
       const metrics = health
         ? [
             ['H1 gehaald', pct(t.h1, t.story), t.h1, t.story],
-            ['H2 gehaald', pct(t.h2, t.tracked), t.h2, t.tracked],
+            ['H2 door', pct(t.h2, t.tracked), t.h2, t.tracked],
             ['H3 gehaald', pct(t.h3, t.tracked), t.h3, t.tracked],
             ['Handel gestart', pct(t.trade, t.story), t.trade, t.story],
           ]
@@ -89,6 +89,19 @@
           ? 'Per hoofdstuk tellen alleen bruikbare verhaalruns met de bijbehorende metingen mee.'
           : 'Gemiddelden per bruikbare sessie met een gemeten waarde. Training en evaluatie zijn samengevoegd.',
       );
+      if (health)
+        detail.append(
+          make(
+            'p',
+            fmt(t.terminal) +
+              ' definitieve H2-eindes · ' +
+              fmt(t.craft) +
+              ' sessies met crafting · ' +
+              (t.sideMeasured
+                ? fmt(t.side) + ' van ' + fmt(t.sideMeasured) + ' met afgeronde zijmissie'
+                : 'zijmissies niet apart gemeten'),
+          ),
+        );
       const flags = make(
         'p',
         fmt(t.limits) + ' keer staplimiet bereikt · ' + fmt(t.farms) + ' sessies met mogelijke farms',

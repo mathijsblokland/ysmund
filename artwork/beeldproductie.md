@@ -100,7 +100,7 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 37 | P2 | `scene_ice_shrine.png` | Scène | 16:9 | In de game | 22 |
 | 38 | P2 | `scene_hvitmark.png` | Scène | 16:9 | In de game | 29, 14 |
 | 39 | P2 | `scene_quartermaster.png` | Scène | 16:9 | In de game | 20 |
-| 40 | P2 | `scene_battle.png` | Scène | 16:9 | In de game | — |
+| 40 | P2 | `scene_battle.png` | Scène | 16:9 | Te herzien | — |
 | 41 | P2 | `scene_road_pass.png` | Scène | 16:9 | In de game | — |
 | 42 | P2 | `scene_wreck.png` | Scène | 16:9 | In de game | — |
 | 43 | P2 | `scene_harbour.png` | Scène | 16:9 | In de game | 21, 42 |
@@ -612,6 +612,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_battle.png · 16:9 · transparent PNG
 
 At first light a brief clash of swords and spears throws sparks into airborne snow. Group the opposing silhouettes around one point of impact, with a warm orange break in the dawn sky directly behind it. Keep the far fighters almost lost in blue-grey snow. Convey movement through bent knees and diagonal weapons. No plate armour.
+
+Place: The Rimeborn camp of Hvitmark on the open white plain: tents of whalebone and hide, racks of furs, spears, sledges, a small fire. Onlookers are Rimeborn. No Beacon, no harbour town, no moored ships, no paper lanterns. No timber houses.
+New version. Do not use the current scene_battle.png as an example. The Watch, humans in dark cloaks with swords, comes from the left. Rimeborn with spears stand before their tents. This scene is also shown when the camp burns: let thin dark smoke rise behind the tents.
 ```
 
 ### 41 · De bergpas

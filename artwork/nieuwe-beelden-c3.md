@@ -13,11 +13,11 @@ De portretten van Orsa en Hesk staan, net als die van Greta, Hedda en Siv, klaar
 | 136 | P4 | `scene_crystal_gallery.png` | Scène | 16:9 | In de game | 62 |
 | 137 | P4 | `scene_singing_deep.png` | Scène | 16:9 | In de game | 136 |
 | 138 | P4 | `scene_heartstone.png` | Scène | 16:9 | In de game | 136 |
-| 139 | P4 | `ending_light_returned.png` | Einde | 16:9 | In de game | 13 |
+| 139 | P4 | `ending_light_returned.png` | Einde | 16:9 | Te herzien | 13 |
 | 140 | P4 | `ending_sealed_deep.png` | Einde | 16:9 | In de game | 17 |
-| 141 | P4 | `ending_blue_rush.png` | Einde | 16:9 | In de game | 62 |
-| 142 | P4 | `ending_hollow_wakes.png` | Einde | 16:9 | In de game | 12 |
-| 143 | P4 | `ending_cold_heart.png` | Einde | 16:9 | In de game | 47 |
+| 141 | P4 | `ending_blue_rush.png` | Einde | 16:9 | Te herzien | 62 |
+| 142 | P4 | `ending_hollow_wakes.png` | Einde | 16:9 | Te herzien | 12 |
+| 143 | P4 | `ending_cold_heart.png` | Einde | 16:9 | Te herzien | 47 |
 | 144 | P4 | `portrait_orsa.png` | Portret | 3:4 | In de game | 21 |
 | 145 | P4 | `portrait_hesk.png` | Portret | 3:4 | In de game | 21 |
 | 146 | P4 | `scene_skerry_point.png` | Scène | 16:9 | In de game | 05 |
@@ -84,6 +84,9 @@ ending_light_returned.png · 16:9 · transparent PNG
 
 Night over the mountain town of Greyhold. A column of soft white-blue light rises out of the mine entrance high into the sky, where it spreads out over the northern horizon. Above it, for the first time, the stars are clear over a calm Frostsea. Small townsfolk stand in the street, faces lit from below. Hopeful, quiet, enormous.
 
+Place: Greyhold, a mining town high on a mountain, far from the sea: slate roofs, mine mouth, ore carts, forge smoke, peaks behind. No harbour, no ships, no Beacon, no paper lanterns.
+New version. Do not use the current ending_light_returned.png as an example. The column of light rises out of the mountain itself, at the mine. The whole mountain glows.
+
 If supplied, use these references only for the indicated details. ending_true_light.png — the feeling of light rising into a night sky.
 ```
 
@@ -108,6 +111,9 @@ ending_blue_rush.png · 16:9 · transparent PNG
 
 Morning in a busy mining town. Wagons loaded with blue crystal roll out of the mine yard, miners cheer, a Guild master with ringed fingers counts coins on a crate. Far behind the town, at the edge of the picture, a low white mist lies on the sea. Prosperous on the surface; the mist is the only warning.
 
+Place: Greyhold, a mining town high on a mountain, far from the sea: slate roofs, mine mouth, ore carts, forge smoke, peaks behind. No harbour, no ships, no Beacon, no paper lanterns.
+Revision. Supply the current ending_blue_rush.png and edit it. Keep the carts of crystal, the Guild master and the cheering miners. Far away, through a gap in the mountains, a thin line of sea with low white mist on it.
+
 If supplied, use these references only for the indicated details. scene_greyhold_mine.png — the blue crystal.
 ```
 
@@ -120,6 +126,9 @@ ending_hollow_wakes.png · 16:9 · transparent PNG
 
 Night. Thick white mist pours out of a mine entrance and flows down the streets of a mountain town like slow water. Lamps in the windows burn low and small. A few people hurry indoors. No monsters, no bodies: the threat is the silence and the mist.
 
+Place: Greyhold, a mining town high on a mountain, far from the sea: slate roofs, mine mouth, ore carts, forge smoke, peaks behind. No harbour, no ships, no Beacon, no paper lanterns.
+New version. Do not use the current ending_hollow_wakes.png as an example. The mist pours out of the mine mouth and down the steep streets.
+
 If supplied, use these references only for the indicated details. scene_pale_silence.png — the look of the mist.
 ```
 
@@ -131,6 +140,9 @@ Einde · 16:9 · 1920 × 1080 px aanbevolen
 ending_cold_heart.png · 16:9 · transparent PNG
 
 A lone hooded figure walks out of a mine entrance into the snow, seen from behind. Their hands glow faintly blue-white. At their heels, pale mist curls along the ground like a loyal animal. Townsfolk in the distance step back. Cold, beautiful and wrong.
+
+Place: Greyhold, a mining town high on a mountain, far from the sea: slate roofs, mine mouth, ore carts, forge smoke, peaks behind. No harbour, no ships, no Beacon, no paper lanterns.
+Revision. Supply the current ending_cold_heart.png and edit it. Keep the figures, their poses and the composition. Change only the surroundings.
 
 If supplied, use these references only for the indicated details. ending_frost_lord.png — the mood of power taken.
 ```

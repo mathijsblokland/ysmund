@@ -8,16 +8,17 @@
 // Zonder gh pusht het script de branch en toont het de link om de PR te openen.
 // Gelukte beelden gaan nooit verloren: een beeld dat niet kan wordt overgeslagen, en falen er tests, dan komt er
 // toch een PR, als concept, met de namen van de tests erin.
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync, existsSync, statSync, mkdtempSync, symlinkSync, rmdirSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-import { loadSources, isEvent } from './sources.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const PROJECT = join(dirname(fileURLToPath(import.meta.url)), '..');
+let ROOT = PROJECT;
 const at = (...p) => join(ROOT, ...p);
-const INBOX = at('artwork', 'inbox');
+const INBOX = join(PROJECT, 'artwork', 'inbox');
 const args = new Set(process.argv.slice(2));
 const PROEF = args.has('--proef');
 const NO_GIT = args.has('--zonder-git') || PROEF;
@@ -27,9 +28,9 @@ const MAX = { '16:9': [1920, 1080], '3:4': [1200, 1600], '1:1': [1024, 1024], '4
 
 const WHERE = { Vijand: 'gevechten met deze vijand', Voorwerp: 'Hero → Pack', Grondstof: 'Hero → Pack', Volk: 'held maken, Hero', Klasse: 'held maken, Skills', Achtergrond: 'held maken', Speelkaart: 'Fate Deck', Titelbeeld: 'titelscherm', Intro: 'het intro na een nieuwe journal', Wereldkaart: 'Map' };
 const say = (...a) => console.log(...a);
-let rollback = () => {};
-const fail = (msg) => { rollback(); console.error('\n✗ ' + msg); process.exit(1); };
-// Ook bij een onverwachte fout gaat alles terug zoals het was.
+
+const fail = (msg) => { console.error('\n✗ ' + msg); process.exit(1); };
+// De tijdelijke werkmap wordt ook bij onverwachte fouten opgeruimd.
 process.on('uncaughtException', (e) => fail(String(e.stderr || e.message || e).trim()));
 const run = (cmd, a, opts = {}) => execFileSync(cmd, a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
 const has = (cmd) => { try { run(cmd, ['--version']); return true; } catch { return false; } };
@@ -47,27 +48,43 @@ let sharp;
 try { sharp = (await import('sharp')).default; } catch { fail('sharp ontbreekt. Draai eenmalig `npm install` in de projectmap.'); }
 
 // ---------- 2. git voorbereiden: nieuwe branch vanaf de nieuwste develop ----------
-let startBranch, branch, gh = false;
+let branch, gh = false, committed = false;
 if (!NO_GIT) {
   if (!has('git')) fail('git is niet gevonden.');
-  const dirty = run('git', ['status', '--porcelain']);
-  if (dirty) fail('Er staan nog niet-opgeslagen wijzigingen in de projectmap. Commit of bewaar die eerst:\n' + dirty);
-  startBranch = run('git', ['rev-parse', '--abbrev-ref', 'HEAD']);
   say('Nieuwste ' + BASE + ' ophalen…');
   run('git', ['fetch', 'origin', BASE]);
   const ids = pngs.map((f) => basename(f, '.png').toLowerCase());
-  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+  const stamp = new Date().toISOString().replace(/\D/g, '');
   branch = 'art/' + ids[0].replace(/_/g, '-') + (ids.length > 1 ? '-en-' + (ids.length - 1) + '-meer' : '') + '-' + stamp;
-  run('git', ['switch', '-c', branch, 'origin/' + BASE]);
-  // Mislukt er iets voor de commit, dan gaat alles terug zoals het was. De inbox blijft staan.
-  rollback = () => {
-    try { run('git', ['reset', '--hard']); run('git', ['clean', '-fdq', 'images']); run('git', ['switch', startBranch]); run('git', ['branch', '-D', branch]); console.error('Alles is teruggezet. Je staat weer op ' + startBranch + '.'); } catch {}
-    rollback = () => {};
-  };
+  // Houd de actieve checkout, index en playtestbestanden volledig buiten de beeldbewerking.
+  const baseCommit = run('git', ['rev-parse', 'FETCH_HEAD']);
+  const temp = mkdtempSync(join(tmpdir(), 'ysmund-beelden-'));
+  const checkout = join(temp, 'project');
+  const git = (...args) => run('git', args, { cwd: PROJECT });
+  let added = false;
+  process.once('exit', () => {
+    try {
+      if (added) {
+        git('worktree', 'remove', '--force', checkout);
+        if (!committed && git('rev-parse', branch) === baseCommit) git('branch', '-D', branch);
+      }
+      rmdirSync(temp);
+    } catch (e) {
+      console.error('Controleer tijdelijke werkmap ' + temp + ': ' + (e.stderr || e.message));
+    }
+  });
+  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(signal === 'SIGINT' ? 130 : 143));
+  git('worktree', 'add', '-b', branch, checkout, baseCommit);
+  added = true;
+  ROOT = checkout;
+  if (existsSync(join(PROJECT, 'node_modules'))) {
+    symlinkSync(join(PROJECT, 'node_modules'), at('node_modules'), 'junction');
+  }
   gh = has('gh');
 }
 
 // ---------- 3. productielijst lezen ----------
+const { loadSources, isEvent } = await import(pathToFileURL(at('artwork', 'sources.mjs')).href);
 let sources;
 try { sources = loadSources(); } catch (error) { fail(error.message); }
 const { rows, save } = sources;
@@ -166,18 +183,21 @@ else say('✓ Controles geslaagd');
 // Originelen uit de inbox halen, zodat ze de volgende keer niet opnieuw meegaan.
 const archive = join(INBOX, 'verwerkt');
 mkdirSync(archive, { recursive: true });
-for (const d of done) renameSync(join(INBOX, d.src), join(archive, d.src));
+const archiveOriginals = () => {
+  for (const d of done) renameSync(join(INBOX, d.src), join(archive, d.src));
+};
 
-if (NO_GIT) { say('\nKlaar zonder git: images/, data/images.js en de productielijst zijn bijgewerkt.'); process.exit(0); }
+if (NO_GIT) { archiveOriginals(); say('\nKlaar zonder git: images/, data/images.js en de productielijst zijn bijgewerkt.'); process.exit(0); }
 
 // ---------- 7. commit, push en pull request ----------
 const names = done.map((d) => d.id);
 const title = 'Beelden: ' + (names.length <= 3 ? names.join(', ') : names.slice(0, 2).join(', ') + ' en ' + (names.length - 2) + ' andere');
 run('git', ['add', 'images', 'data/images.js', ...changedSources, 'artwork/promptboek.html']);
 run('git', ['commit', '-m', title + '\n\n' + done.map((d) => `- ${d.out} (${d.row.nr}, ${d.row.kind}, ${d.w} × ${d.h}, ${kb(d.size)})`).join('\n')]);
+committed = true;
 say('Pushen naar GitHub…');
-rollback = () => {};
 run('git', ['push', '-u', 'origin', branch]);
+archiveOriginals();
 
 const body = `## Wat verandert er?
 ${done.length === 1 ? 'Eén goedgekeurde illustratie gaat' : done.length + ' goedgekeurde illustraties gaan'} de game in. De originelen zijn omgezet met \`artwork/beelden-naar-pr.mjs\`, gekoppeld in \`data/images.js\` en staan in de productielijst op *${DONE}*.
@@ -212,10 +232,10 @@ if (gh) {
     url = run('gh', ['pr', 'create', '--base', BASE, '--head', branch, '--title', title, '--body-file', tmp, ...(broken.length ? ['--draft'] : [])]);
   } catch (e) { say('gh kon de PR niet maken: ' + (e.stderr || e.message).trim()); }
 }
-run('git', ['switch', startBranch]);
+
 if (url) say(`\n✓ ${broken.length ? 'Concept-PR' : 'Pull request'} gemaakt: ${url}`);
 else {
   writeFileSync(join(INBOX, 'verwerkt', 'pr-body.md'), body);
   say(`\nDe branch staat op GitHub. Open de PR via:\n${remote}/compare/${BASE}...${branch}?expand=1\nDe beschrijving staat klaar in artwork/inbox/verwerkt/pr-body.md.`);
 }
-say('Je staat weer op ' + startBranch + '.');
+say('Je actieve branch is ongewijzigd gebleven.');

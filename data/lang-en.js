@@ -93,7 +93,7 @@ window.LANG.en = {
     fightStart: 'The fight begins!', youHit: 'Hit! {e} takes {n}.', youMiss: 'You miss.', hitsYou: '{e} hits you for {n}.', defeated: '{e} falls.',
     flees: '{e} flees!', laughed: 'They laugh at you.', escaped: 'You slip away and flee back to the square.', stumbled: 'You stumble as you try to run. The next try is easier.',
     stunned: '{e} is frozen in place.', guard: 'You raise your guard.', inspiredMsg: 'Your war cry fires you up.', healed: 'You recover {n} health.',
-    hpCost: '(costs {n} health)', always: 'always', usesLeft: '{n} left', worthW: 'Sells for',
+    hpCost: '(costs {n} health)', always: 'always', usesLeft: '{n} left', worthW: 'Sells for', whatIsThis: 'What is this?',
     lastStand: 'You refuse to fall, and stand with 1 health!',
     endOf: 'End of chapter 1', newTale: 'New tale', staysWithYou: '{n} stays on your home screen.', passedAway: 'Passed away', talesEnded: 'Tales that have ended', roaming: 'Roaming', howItEnded: 'How it ended', heroW: 'Hero', storyW: 'Story', roamW: 'Roam the Rimewild', roamHint: 'The main story is over for this hero. You can still walk the open world: trade, travel, fight and meet people.', roamStart: 'This is not how it went. But stories do not always know when to stop, and the roads of the Rimewild are still there, with snow on them. <b>{n}</b> gets up, and starts walking.', endingsHint: 'There are five endings. Try another path, or another hero.',
     rep: { '-2': 'Hostile', '-1': 'Wary', '0': 'Neutral', '1': 'Friendly', '2': 'Devoted' },

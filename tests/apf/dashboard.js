@@ -5,6 +5,31 @@ const { spawn } = require('node:child_process');
 const { base, options } = require('../aiplay');
 const { report } = require('./report');
 const host = '127.0.0.1:4178';
+let worker,
+  seq = 0;
+const waiting = new Map();
+function overview(search) {
+  if (!worker) {
+    worker = new (require('node:worker_threads').Worker)(require.resolve('./overview'), {
+      workerData: { dashboard: true, base },
+    });
+    worker.on('message', ({ id, result, error }) => {
+      const w = waiting.get(id);
+      waiting.delete(id);
+      if (error) w.reject(Error(error));
+      else w.resolve(result);
+    });
+    worker.on('error', (e) => {
+      for (const w of waiting.values()) w.reject(e);
+      waiting.clear();
+      worker = null;
+    });
+  }
+  return new Promise((resolve, reject) => {
+    waiting.set(++seq, { resolve, reject });
+    worker.postMessage({ id: seq, search });
+  });
+}
 let job,
   status = 'Klaar';
 fs.mkdirSync(base, { recursive: true });
@@ -136,6 +161,13 @@ http
           start(args);
         } else throw Error('Route');
         return send({});
+      }
+      if (url === '/job') return send({ status, busy: !!job });
+      if (url.startsWith('/overview?'))
+        return send({ status, busy: !!job, ...(await overview(url.slice(10))) });
+      if (url === '/compact.js') {
+        res.setHeader('Content-Type', 'application/javascript');
+        return res.end(fs.readFileSync(path.join(__dirname, 'compact.js')));
       }
       if (require('./health').serve(url, res, send)) return;
       if (url === '/profiles') {

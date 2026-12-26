@@ -145,3 +145,9 @@ A seeded motivation changes exploration preferences without forcing an ending. A
 Nightly evolution selects a challenger on training games. A different challenger plays the incumbent on two fresh seeds starting at round offset 3000 + 8 times the generation index. A promotion requires no chapter completion count to fall and a gain in completion or aggregate score. These extra simulations are summarized in training.validation and excluded from session counts. Two seeds screen candidates only. Use the independent evaluation triples at offset 5000 for learning claims. No validation gate applies to standalone evolution.
 
 After normal completion or deadline, up to three flagged traces are replayed without training. Wait for CLI exit before switching versions. Matching screens and checkpoints show repeatability only. Review status.verification and the analysis tables in Game Health.
+
+### Dashboard overview
+
+The logbook pages through 25 sessions, with filters applied before pagination. Copy comparison covers the visible page. Game Health opens on the newest experiment with completed sessions, Statistics on all experiments. Both poll compact totals every 15 seconds. Live worker status refreshes separately every five seconds. Chapter percentages exclude sandbox starts and sessions missing the relevant telemetry. Failed and interrupted sessions are counted separately.
+
+A background thread indexes completed nightly summary files and standalone JSON files in memory. Restarting the server rebuilds this index on first use. Full statistics (including traces), detailed night analysis and exports are opt-in snapshots. Refresh a snapshot explicitly to include new sessions. No playtest files are removed.

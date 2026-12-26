@@ -276,5 +276,14 @@ async function refresh() {
     loading = false;
   }
 }
-refresh();
-setInterval(refresh, 5000);
+el('reload').onclick = refresh;
+window.loadDetails = async (scope) => {
+  el('status').textContent = 'Spelsporen laden…';
+  await refresh();
+  if (scope === 'latest') scope = rows.find((x) => x.experiment !== 'Los')?.experiment;
+  if (scope && rows.some((x) => x.experiment === scope)) {
+    el('experiment').value = scope;
+    render();
+  }
+  el('download').hidden = false;
+};

@@ -40,7 +40,7 @@ De opdrachten hieronder volgen al de vorm van [beeldproductie.md](beeldproductie
 | 99 | P4 | `scene_greyhold_inn.png` | Scène | 16:9 | In de game | 10, 61 |
 | 100 | P4 | `scene_greyhold_forge.png` | Scène | 16:9 | In de game | 17, 61 |
 | 101 | P4 | `scene_saltmere_abbey.png` | Scène | 16:9 | In de game | 63, 95 |
-| 102 | P4 | `scene_saltmere_tavern.png` | Scène | 16:9 | In de game | 10, 63 |
+| 102 | P4 | `scene_saltmere_tavern.png` | Scène | 16:9 | Te herzien | 10, 63 |
 | 103 | P4 | `scene_spire_stairs.png` | Scène | 16:9 | In de game | 65 |
 | 104 | P4 | `scene_spire_top.png` | Scène | 16:9 | In de game | 30, 65, 103 |
 | 105 | P4 | `item_keepers_lantern.png` | Voorwerp | 1:1 | In de game | 80, 104 |
@@ -154,6 +154,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_saltmere_tavern.png · 16:9 · transparent PNG
 
 The Striped Sail, a lively tavern on the quay of Saltmere in the evening. Under a striped canvas awning, sailors, Felari merchants and travellers sit at small tables; one table in the central third has a game of dice in full swing, a hand lifted mid-throw and coins scattered across the wood. A musician with a small fiddle plays by the door. Coloured lanterns and the warm interior glow spill onto the wet cobbles, with dark harbour water and moored ships behind. No snow, no readable signs.
+
+Place: Saltmere, the southern harbour: houses painted yellow, blue and pink, tiled roofs, cypresses, pink blossom, open water. Mild air. No snow, no icicles, no drifting ice, no pine forest, no Beacon and no Drowned Spire.
+Revision. Supply the current scene_saltmere_tavern.png and edit it. Keep the figures, their poses and the composition. Change only the surroundings.
 
 If supplied, use these references only for the indicated details. scene_frozen_kettle.png — tavern painting treatment. scene_saltmere.png — the harbour houses and colours.
 ```

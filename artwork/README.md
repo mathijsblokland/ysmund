@@ -84,6 +84,8 @@ De naam van de PNG in de productielijst blijft gelijk. De engine gebruikt voor s
 | Ter beoordeling | Er is een nieuwe versie om te beoordelen. De spelversie blijft actief. |
 | Vervallen | De game gebruikt dit beeld niet meer. De opdracht blijft in de lijst staan, zodat de nummers kloppen. Maak hem niet meer. |
 
+In [beeldcontrole-2026-12-26.md](beeldcontrole-2026-12-26.md) staat per beeld waarom het op *Te herzien* staat, en of je het oude beeld kunt aanpassen of opnieuw begint.
+
 ### Een nieuwe versie vergelijken
 
 Zet de status in de oorspronkelijke tabel op **Te herzien** en werk de opdracht bij. Zodra het voorstel gedeeld mag worden, voeg je het als `artwork/previews/<id>.webp` toe en kies je **Ter beoordeling**. Draai `node artwork/sync.mjs` en neem het promptboek mee in dezelfde PR. De bibliotheek toont dan beide versies. De teller **In de game** volgt de echte spelkoppelingen, ook tijdens een herziening.

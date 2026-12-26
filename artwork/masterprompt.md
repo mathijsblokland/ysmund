@@ -16,6 +16,17 @@ Ground the world in late medieval Nordic life with light fantasy. No castles, kn
 
 Use only what belongs to this moment. The specific request determines the fire, weather, local colour and who is present. Saltmere has the warmth of a southern harbour. Never reveal a later ending. Distinguish the grey watchtower with red banners and the half-submerged Drowned Spire from the Beacon.
 
+### One place per picture
+
+The Beacon, its cliff, the frozen harbour and the paper lanterns belong to Ysmund. Paint them only when the request names Ysmund, its harbour or the Beacon itself. Never add them as a familiar background. When the request has a line that starts with Place, that line overrides every reference image.
+
+- **On the road** — wild country without a town: snow, rock, pines, an empty road.
+- **Saltmere** — a mild southern harbour. Painted houses, tiled roofs, cypresses, blossom, open water. No snow, icicles, drifting ice or pine forest.
+- **Greyhold** — a mining town high in the mountains, far from the sea. No harbour and no ships.
+- **Hvitmark** — tents of whalebone and hide on an open white plain. No timber houses.
+- **Windows and doors** show the same place, season and weather as the room.
+- **Pointed ears** belong to the Rimeborn only. Humans have small round ears. Drakkin have a full dragon head and scales, never a human face.
+
 ## Peoples
 
 - Northfolk — weathered northern humans in wool, fur and leather

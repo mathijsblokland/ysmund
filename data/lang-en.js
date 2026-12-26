@@ -12,7 +12,7 @@ window.LANG.en = {
     less: 'One less', more: 'One more', totalN: 'Total · {n} crates', totalOne: 'Total · 1 crate', buyFor: 'Buy for {n} crowns', sellFor: 'Sell for {n} crowns',
     pickToBuy: 'Choose what to buy', pickToSell: 'Choose what to sell', boughtDeal: 'Bought {g} for {n} crowns.', soldDeal: 'Sold {g} for {n} crowns.',
     cartEmpty: 'Your cart is empty. They pay well here for {g}.', marketStanding: 'How things stand', marketNews: 'Market news', leaveMarket: 'Leave the market',
-    actTravel: 'Travel', actVisit: 'Visit', actRest: 'Rest', actWait: 'Wait', actCrew: 'Crew', actSearch: 'Search party', actLearn: 'Learn', actGame: 'Tavern game', actWagon: 'Wagon', actBuy: 'Buy', actChapter: 'A new chapter', actTrade: 'Trade',
+    actTravel: 'Travel', actQuest: 'New quest', actVisit: 'Visit', actRest: 'Rest', actWait: 'Wait', actCrew: 'Crew', actSearch: 'Search party', actLearn: 'Learn', actGame: 'Tavern game', actWagon: 'Wagon', actBuy: 'Buy', actChapter: 'A new chapter', actTrade: 'Trade',
     drop: 'Throw away', dropSure: 'Throw away for good?', needKeep: 'A story item. Keep it, it will matter later.', needQuest: 'Someone here still needs this.', needNone: 'Nothing here needs this any more.',
     againOnDay: 'Again on day {n}', tryNofM: 'Try {n} of {m}',
     // caravan and crew (C1)

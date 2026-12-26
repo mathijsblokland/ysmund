@@ -84,7 +84,7 @@
     watch_a1: { art: 'scene_watchtower', title: 'The Watchtower',
       text: S => `<p><b>Commander Hedda Holm</b> is shouting at a clerk about lamp oil. She stops when she sees you.${S.flags.rurik ? ' "Rurik\'s friend. Good. I need hands."' : ' "If you\'re lost, the inn is down the hill."'}</p><p>"The Beacon is failing and nobody can tell me why. Lantern Night is in days, and I have wolves on the Icewood road eating my supply sleds."</p>`,
       choices: [
-        { t: 'Offer to deal with the wolves', show: S => !q(S, 'q_wolves'), txt: '"Drive them off or put them down, I don\'t care which. Come back when it\'s done."', fx: S => { H.quest(S, 'q_wolves', 'active'); }, go: 'watch_a1' },
+        { t: 'Offer to deal with the wolves', starts: 'q_wolves', show: S => !q(S, 'q_wolves'), txt: '"Drive them off or put them down, I don\'t care which. Come back when it\'s done."', fx: S => { H.quest(S, 'q_wolves', 'active'); }, go: 'watch_a1' },
         wolvesDone('watch_a1'),
         { t: 'Ask why the Beacon is failing', once: 'wa_beacon', check: ['lore', 3], bonus: S => S.cls === 'mage' ? 1 : 0,
           ok: { txt: 'You climb with her to the lamp-room. The Sparkstone still glows, but faintly, as if something were drinking its light from far away. "Forty years ago it did this too," Hedda says quietly. "The Year of No Bells."', fx: S => { S.flags.stilte_kennis = true; }, xp: 2, go: 'watch_a1' },
@@ -95,7 +95,7 @@
     harbour: { art: 'scene_harbour', title: 'The Harbour',
       text: S => `<p>Fishing boats lie frozen into the harbour like flies in amber. Nets hang stiff with ice. <b>Rurik</b> sits on an upturned barrel, mending a net with fingers the size of sausages.</p>${done(S, 'q_compass') ? '<p>He raises a hand when he sees you, and taps the brass compass on his belt.</p>' : ''}`,
       choices: [
-        { t: 'Ask Rurik what troubles him', show: S => !q(S, 'q_compass'), txt: '"See that dark shape out on the ice? The Grey Tern. My brother\'s ship. Went down three winters past." He stares at it. "His compass is still in the cabin. I can\'t go. Not out there. Not with the mist." <b>New task.</b>', fx: S => { H.quest(S, 'q_compass', 'active'); }, go: 'harbour' },
+        { t: 'Ask Rurik what troubles him', starts: 'q_compass', show: S => !q(S, 'q_compass'), txt: '"See that dark shape out on the ice? The Grey Tern. My brother\'s ship. Went down three winters past." He stares at it. "His compass is still in the cabin. I can\'t go. Not out there. Not with the mist." <b>New task.</b>', fx: S => { H.quest(S, 'q_compass', 'active'); }, go: 'harbour' },
         { t: "Give Rurik his brother's compass", show: S => active(S, 'q_compass') && has(S, 'brass_compass'), txt: 'Rurik turns the compass over and over. The needle still points north. He doesn\'t speak for a long time. Then: "If you ever need a harpoon at your back, you shout for Rurik. You hear me? <b>You shout.</b>"', fx: S => { H.take(S, 'brass_compass'); H.quest(S, 'q_compass', 'done'); S.flags.rurik_friend = true; S.rep.watch += 1; }, xp: 5, go: 'harbour' },
         { t: 'Help unload a frozen catch', once: 'h_unload_' + 'x', check: ['arms', 2], ok: { txt: 'Hard work, cold hands, and a few coins for it. <b>+6 crowns.</b>', fx: S => { S.gold += 6; }, go: 'harbour' }, fail: { txt: 'A frozen cod slips and hits you squarely in the face. The fishermen will be telling this story for years.', go: 'harbour' } },
         { t: 'Walk out to the Grey Tern on the ice', cost: 1, show: S => active(S, 'q_compass') && !has(S, 'brass_compass'), event: 'road', go: 'wreck1' },
@@ -117,7 +117,7 @@
     mira_a1: { art: 'scene_sunken_quay', title: 'Mira Saltfinger',
       text: S => `<p>Mira sits on a throne of barrels, smiling like a knife. ${S.flags.met_mira ? '"Back again, love? Careful, people will think we\'re friends."' : '"A new face. Lovely. What are you after, love?"'}</p><p>In the corner, ${S.flags.met_lies || has(S, 'black_shell') ? 'Lies, the woman from the ship,' : 'a young hooded woman'} is scrubbing tankards with the face of someone who very much does not want to be scrubbing tankards.</p>`,
       choices: [
-        { t: 'Ask about the woman in the corner', show: S => !q(S, 'q_lies'), txt: '"Lies? She owes me thirty crowns, love. She works until she doesn\'t." Later, Lies whispers to you: "If you could get me out of this, I\'d owe you. Properly." <b>New task.</b>', fx: S => { H.quest(S, 'q_lies', 'active'); S.flags.met_lies = true; }, go: 'mira_a1' },
+        { t: 'Ask about the woman in the corner', starts: 'q_lies', show: S => !q(S, 'q_lies'), txt: '"Lies? She owes me thirty crowns, love. She works until she doesn\'t." Later, Lies whispers to you: "If you could get me out of this, I\'d owe you. Properly." <b>New task.</b>', fx: S => { H.quest(S, 'q_lies', 'active'); S.flags.met_lies = true; }, go: 'mira_a1' },
         ...liesTalk('mira_a1'),
         { t: 'Leave the Quay', fx: S => { S.flags.met_mira = true; }, go: 'town' }
       ] },
@@ -288,7 +288,7 @@
   // Kettle: Greta's quest
   const k = C.scenes.kettle;
   k.choices.unshift(
-    { t: 'Ask Greta why she looks so cross', show: S => !q(S, 'q_cask'), txt: '"Why? My supply sled from Hvitmark never came, that\'s why. Flour, salt, and my cask of cloudberry wine. The good one." She slams down a mug. "Somebody find it and I\'ll feed them for life." <b>New task.</b>', fx: S => { H.quest(S, 'q_cask', 'active'); }, go: 'kettle' },
+    { t: 'Ask Greta why she looks so cross', starts: 'q_cask', show: S => !q(S, 'q_cask'), txt: '"Why? My supply sled from Hvitmark never came, that\'s why. Flour, salt, and my cask of cloudberry wine. The good one." She slams down a mug. "Somebody find it and I\'ll feed them for life." <b>New task.</b>', fx: S => { H.quest(S, 'q_cask', 'active'); }, go: 'kettle' },
     { t: 'Give Greta her cloudberry cask', show: S => active(S, 'q_cask') && has(S, 'cloudberry_cask'), txt: 'Greta stares at the cask. Then at you. Then she does something nobody in Ysmund has seen in years: she smiles. "Rooms are free for you. Forever. Don\'t tell anyone." <b>+15 crowns</b>, and resting at the Kettle now costs nothing.', fx: S => { H.take(S, 'cloudberry_cask'); H.quest(S, 'q_cask', 'done'); S.gold += 15; S.flags.free_rooms = true; S.flags.recipe_fish_stew = true; }, xp: 5, go: 'kettle' }
   );
   const bed = k.choices.find(c => typeof c.t === 'string' && c.t.startsWith('Rent a bed'));

@@ -37,6 +37,8 @@
 ### Handmatig (mobiel formaat, ±390 px breed)
 - [ ] Het scherm volgt de UI design study (kleuren, lettertypes, afstanden)
 - [ ] Teksten in de game zijn Engels (Brits) en hebben geen typfouten
+- [ ] **How to play** (`data/help-en.js`) klopt nog: nieuwe regels, iconen en schermen staan erin, oude uitleg is aangepast (of: niet nodig, omdat …)
+- [ ] **What's new** (`data/news.js`) noemt wat de speler merkt (of: niet nodig, omdat …)
 - [ ] Afbeeldingen zonder bestand tonen een tekstvak ("Watercolour scene: …")
 - [ ] Wisselen naar Hero, Skills of Fate Deck tijdens een toets, uitkomst of level up, en terug, houdt je op hetzelfde scherm
 - [ ] Een bestaande save laadt nog goed (of: de saveversie is bewust verhoogd)

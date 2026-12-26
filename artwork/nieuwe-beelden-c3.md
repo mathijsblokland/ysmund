@@ -22,7 +22,7 @@ De portretten van Orsa en Hesk staan, net als die van Greta, Hedda en Siv, klaar
 | 145 | P4 | `portrait_hesk.png` | Portret | 3:4 | In de game | 21 |
 | 146 | P4 | `scene_skerry_point.png` | Scène | 16:9 | In de game | 05 |
 | 147 | P4 | `item_wreckers_ledger.png` | Voorwerp | 1:1 | In de game | 82 |
-| 148 | P4 | `app_icon.png` | App-icoon | 1:1 | Te maken | 04 |
+| 148 | P4 | `app_icon.png` | App-icoon | 1:1 | In de game | 04 |
 ```
 
 ## Nieuwe opdrachten

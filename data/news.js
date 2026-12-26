@@ -1,6 +1,11 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'sharp-map', date: '2026-12-26', title: 'A sharp map',
+    items: [
+      'The map is sharp now, however far you zoom in: names, travel days, roads and pictures. On an iPhone they used to blur.',
+      'The picture of a place is a full circle with a golden rim, and it grows when you come closer.'
+    ] },
   { v: 'what-is-this', date: '2026-12-26', title: 'What is this?',
     items: [
       'Your worn gear, your supplies and what you make now show their picture instead of an icon.',

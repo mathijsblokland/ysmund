@@ -7,7 +7,7 @@
     seed: 7,                     // the same seed always gives the same trees, peaks and waves
     // The coast from north to south. The sea (the Frostsea) is to the west of this line, the land to the east.
     coast: [[100, -20], [94, 30], [104, 72], [98, 118], [86, 160], [80, 196], [78, 222], [88, 250], [74, 284],
-      [54, 318], [56, 350], [82, 372], [114, 386], [116, 410], [96, 428], [74, 452], [64, 488], [70, 540]],
+      [54, 318], [56, 350], [82, 372], [114, 386], [116, 410], [96, 428], [74, 452], [64, 488], [70, 540], [62, 620]],
     // Little islands: centre, size, and a number that shapes the coastline.
     islands: [{ x: 52, y: 92, r: 13, shape: 3 }, { x: 30, y: 170, r: 8, shape: 5 }, { x: 22, y: 410, r: 11, shape: 8 }, { x: 40, y: 468, r: 6, shape: 9 }],
     // Drift ice in the northern sea.

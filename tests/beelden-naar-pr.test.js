@@ -83,9 +83,11 @@ test('an event picture fills its card: opaque goes in, transparent edges do not'
   const dir = sandbox(), sharp = require('sharp'), inbox = path.join(dir, 'artwork', 'inbox');
   await sharp({ create: { width: 1920, height: 1080, channels: 3, background: '#28405a' } }).png().toFile(path.join(inbox, 'event_gh_cart.png'));
   await png(path.join(inbox, 'event_gh_toll.png'), 1920, 1080);
+  await png(path.join(inbox, 'place_ruin.png'), 1024, 1024);
   const out = run(dir, '--proef');
   assert.match(out, /✓ event_gh_cart\./); assert.doesNotMatch(out, /event_gh_cart.*geen transparantie/);
   assert.match(out, /event_gh_toll\.png overgeslagen: .*hele vlak/);
+  assert.match(out, /place_ruin\.png overgeslagen: een plaatsbeeld .*hele vlak/);
 });
 
 test('the prompt book: event prompts ask for a full-bleed picture, and every prompt with people checks the hands', () => {

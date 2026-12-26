@@ -64,7 +64,8 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>Changed your mind? There is one place where you can choose your class skills again: the pool under Saltmere Abbey. It costs some crowns.</li></ul>` },
     { id: 'travel', icon: 'map', title: 'Travel and the map',
       body: `<p>After chapter 1 the <b>Map</b> opens. Tap a place to see the road, the days it takes and what you know of its market, then travel.</p>
-<ul><li>A day has four parts: morning, afternoon, evening and night. Some things only happen at night.</li>
+<ul><li><b>Zoom</b> with two fingers or with the buttons. Roads shows a picture of every place and the travel days, Detail shows larger pictures and the land itself. The pin brings you back to where you are.</li>
+<li>A day has four parts: morning, afternoon, evening and night. Some things only happen at night.</li>
 <li>On the road something may happen: a road event comes first, and the travel log follows when you reach town.</li>
 <li>On every road you find something: one or two materials a stretch, more with Survival 3 or a gatherer in your crew.</li>
 <li><b>Dens and camps</b> show on the map once you know the place. They fight harder than the road, and pay for it.</li>

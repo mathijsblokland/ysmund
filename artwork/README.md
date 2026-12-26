@@ -55,7 +55,7 @@ Wil je eerst kijken zonder iets te veranderen? Met `npm run beelden:proef` komen
 
 ## PNG en WebP
 
-Begin met een transparante PNG als origineel. Eventbeelden (`event_*`) zijn de uitzondering: die zijn dekkend en vullen het hele vlak van 16:9, zonder getekende rand. De beeldimport slaat een eventbeeld met transparantie over. Probeer voor de game eerst verliesvrije WebP. Vergelijk bij grote landschappen eventueel ook WebP met kwaliteit 90 en verliesvrije alpha. Vergelijk bij dezelfde afmetingen op lichte en donkere ondergrond, op ware grootte en in de app. Controleer sneeuw, fijne haren, mist en pigmentkorrel. Kies de kleinste versie die de illustratie goed weergeeft. Houd PNG aan als die kleiner is of de gewenste weergave beter bewaart.
+Begin met een transparante PNG als origineel. Eventbeelden (`event_*`, 16:9) en plaatsbeelden voor de kaart (`place_*`, 1:1) zijn de uitzondering: die zijn dekkend en vullen het hele vlak, zonder getekende rand. Van een plaatsbeeld snijdt de game zelf een cirkel uit en tekent hij de gouden rand. De beeldimport slaat een event- of plaatsbeeld met transparantie over. Probeer voor de game eerst verliesvrije WebP. Vergelijk bij grote landschappen eventueel ook WebP met kwaliteit 90 en verliesvrije alpha. Vergelijk bij dezelfde afmetingen op lichte en donkere ondergrond, op ware grootte en in de app. Controleer sneeuw, fijne haren, mist en pigmentkorrel. Kies de kleinste versie die de illustratie goed weergeeft. Houd PNG aan als die kleiner is of de gewenste weergave beter bewaart.
 
 Bijvoorbeeld met [cwebp](https://developers.google.com/speed/webp/docs/cwebp) in de lokale werkmap met originelen. Deze twee proeven krijgen tijdelijk verschillende namen.
 

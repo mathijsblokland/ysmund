@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 import { createHash } from 'node:crypto';
-import { loadSources, isEvent } from './sources.mjs';
+import { loadSources, isEvent, isFull } from './sources.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const at = (...p) => join(ROOT, ...p);
@@ -87,14 +87,14 @@ for (const f of pngs) try {
   const meta = await sharp(src).metadata();
   const [a, b] = row.ratio.split(':').map(Number);
   const off = Math.abs(meta.width / meta.height - a / b) / (a / b);
-  if (off > 0.02) { skipped.push([f, `is ${meta.width} × ${meta.height}, de lijst vraagt ${row.ratio}. ${isEvent(f.toLowerCase()) ? 'Snijd het bij of laat het opnieuw maken, niet uitrekken.' : 'Voeg transparante ruimte toe, niet uitrekken.'}`]); continue; }
+  if (off > 0.02) { skipped.push([f, `is ${meta.width} × ${meta.height}, de lijst vraagt ${row.ratio}. ${isFull(f.toLowerCase()) ? 'Snijd het bij of laat het opnieuw maken, niet uitrekken.' : 'Voeg transparante ruimte toe, niet uitrekken.'}`]); continue; }
   const warn = [];
-  if (isEvent(f.toLowerCase())) {
-    // Een eventbeeld vult de kaart: doorzichtige randen of een marge worden daar gaten.
+  if (isFull(f.toLowerCase())) {
+    // Een eventbeeld vult de kaart en een plaatsbeeld de cirkel: doorzichtige randen of een marge worden daar gaten.
     if (meta.hasAlpha) {
       const alpha = await sharp(src).extractChannel('alpha').raw().toBuffer();
       let open = 0; for (const v of alpha) if (v < 250) open++;
-      if (open > alpha.length * 0.001) { skipped.push([f, 'een eventbeeld moet het hele vlak vullen, zonder transparantie of lege rand']); continue; }
+      if (open > alpha.length * 0.001) { skipped.push([f, (isEvent(f.toLowerCase()) ? 'een eventbeeld' : 'een plaatsbeeld') + ' moet het hele vlak vullen, zonder transparantie of lege rand']); continue; }
     }
   } else if (!meta.hasAlpha) warn.push('geen transparantie');
   if (id === 'app_icon') {

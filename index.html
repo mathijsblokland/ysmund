@@ -282,9 +282,14 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .icoin svg{display:block}
 .backbadge{flex-shrink:0;width:34px;height:34px;margin-top:2px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2B2118;box-shadow:inset 0 0 0 1.5px #C99A4A}
 /* map */
-.mapwrap{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#22303C;touch-action:none;user-select:none;-webkit-user-select:none}
-.mlayer{position:absolute;left:50%;top:0;width:390px;height:520px;margin-left:-195px;transform-origin:0 0}
-.mlayer.moving{will-change:transform}
+.mapwrap{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#142029;touch-action:none;user-select:none;-webkit-user-select:none}
+/* --s is the zoom. The layer gets its real size and every pin its real place, and nothing is scaled: Safari draws a scaled
+   layer small and stretches it. Only while your fingers move (.live) the layer is scaled for speed, and --inv undoes that for pins. */
+.mlayer{position:absolute;left:50%;top:0;width:calc(var(--s,1)*390px);height:calc(var(--s,1)*520px);margin-left:-195px;transform-origin:0 0}
+.mlayer.live{will-change:transform}
+.mlayer svg.mover,.mterrain svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+.mterrain svg{overflow:visible}
+.mfog,.mterrain canvas{position:absolute;left:calc(var(--s,1)*-40px);top:calc(var(--s,1)*-40px);width:calc(var(--s,1)*470px);height:calc(var(--s,1)*600px);pointer-events:none}
 .mpins{position:absolute;inset:0}
 .mpin{position:absolute;width:160px;min-height:44px;display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;z-index:2}
 .mpin.mthreat{min-height:36px;width:auto;z-index:3}
@@ -299,12 +304,14 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .mlabel{font-family:var(--fell);font-size:16px;white-space:nowrap;padding:2px 8px;border-radius:4px;color:#F3EBDA;background:rgba(12,17,23,0.78)}
 .mapsheet{position:absolute;left:0;right:0;bottom:82px;z-index:3}
 /* map drawn by code (js/mapart.js): names and pins keep their size while you zoom; more shows as you zoom in */
-.mterrain{position:absolute;left:0;top:0;width:390px;height:520px;background:#142029}
-.mterrain canvas,.mterrain svg{position:absolute;left:0;top:0;width:390px;height:520px;display:block}
-.mpin{transform:scale(var(--inv,1))}
-.mvig{position:absolute;left:50%;bottom:36px;width:64px;height:64px;margin-left:-32px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #0E131A,0 0 0 3px #C99A4A,0 6px 16px rgba(0,0,0,0.55);opacity:0;transform:scale(0.5);transform-origin:50% 100%;transition:opacity 0.25s,transform 0.25s;pointer-events:none}
-.mapwrap.z-roads .mvig{opacity:1;transform:scale(1);pointer-events:auto;cursor:pointer}
-.mday{position:absolute;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;white-space:nowrap;font-family:var(--sc);font-weight:800;font-size:11px;letter-spacing:0.03em;color:#E7ECEF;background:rgba(12,17,23,0.88);border:1px solid #5B6E7C;transform:translate(-50%,-50%) scale(var(--inv,1));opacity:0;transition:opacity 0.25s;pointer-events:none;z-index:1}
+.mterrain{position:absolute;inset:0;background:#142029}
+.live .mpin{transform:scale(var(--inv,1))}
+/* the picture of a place: a filled circle with a broad golden rim, larger when you come closer */
+.mvig{--d:84px;position:absolute;left:50%;bottom:40px;width:var(--d);height:var(--d);margin-left:calc(var(--d)/-2);border-radius:50%;overflow:hidden;background:#22303C;box-shadow:0 0 0 1.5px #0E131A,0 0 0 5.5px #D9A74E,0 0 0 7px #0E131A,0 8px 20px 4px rgba(0,0,0,0.5);opacity:0;visibility:hidden;transition:opacity 0.25s;pointer-events:none}
+.mapwrap.z-roads .mvig{opacity:1;visibility:visible;pointer-events:auto;cursor:pointer}
+.mapwrap.z-detail .mvig{--d:132px}
+.mday{position:absolute;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;white-space:nowrap;font-family:var(--sc);font-weight:800;font-size:11px;letter-spacing:0.03em;color:#E7ECEF;background:rgba(12,17,23,0.88);border:1px solid #5B6E7C;transform:translate(-50%,-50%);opacity:0;transition:opacity 0.25s;pointer-events:none;z-index:1}
+.live .mday{transform:translate(-50%,-50%) scale(var(--inv,1))}
 .mday.on{color:#1B1208;background:#E0A040;border-color:#E0A040}
 .mapwrap.z-roads .mday{opacity:1}
 .mdetail,.mnear{opacity:0;transition:opacity 0.3s}

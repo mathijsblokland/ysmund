@@ -1,9 +1,11 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-// The app icon and the event pictures fill their canvas: opaque, no margin and no painted edge (see masterprompt.md, Output).
+// The app icon, the event pictures and the round pictures on the map fill their canvas: opaque, no margin and no painted edge (see masterprompt.md, Output).
 export const isEvent = f => /^event_/.test(f);
-export const formatOf = f => f === 'app_icon.png' ? 'square, NO transparency, full-bleed background' : isEvent(f) ? 'opaque full-bleed PNG, no border' : 'transparent PNG';
+export const isPlace = f => /^place_/.test(f);     // the game cuts a circle out of it and draws the rim
+export const isFull = f => isEvent(f) || isPlace(f);
+export const formatOf = f => f === 'app_icon.png' ? 'square, NO transparency, full-bleed background' : isFull(f) ? 'opaque full-bleed PNG, no border' : 'transparent PNG';
 
 export function loadSources() {
   const dir = new URL('./', import.meta.url);

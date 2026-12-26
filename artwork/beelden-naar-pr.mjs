@@ -13,6 +13,7 @@ import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
+import { createHash } from 'node:crypto';
 import { loadSources, isEvent } from './sources.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,9 +78,9 @@ const list = Object.fromEntries(rows.map(row => [row.f.slice(0, -4), row]));
 const outDir = PROEF ? join(INBOX, 'proef') : at('images');
 mkdirSync(outDir, { recursive: true });
 const done = [], skipped = [];
+const ICONS = [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]];
 for (const f of pngs) try {
   const id = basename(f, '.png').toLowerCase();
-  if (id === 'app_icon') { skipped.push([f, 'app-icoon apart exporteren naar icons/']); continue; }
   const row = list[id];
   if (!row) { skipped.push([f, 'staat niet in de productielijst']); continue; }
   const src = join(INBOX, f);
@@ -96,6 +97,18 @@ for (const f of pngs) try {
       if (open > alpha.length * 0.001) { skipped.push([f, 'een eventbeeld moet het hele vlak vullen, zonder transparantie of lege rand']); continue; }
     }
   } else if (!meta.hasAlpha) warn.push('geen transparantie');
+  if (id === 'app_icon') {
+    // Het icoon op je beginscherm: drie vaste maten in icons/. Een telefoon maakt doorzichtig zwart, dus het moet dekkend zijn.
+    if (meta.width < 512) { skipped.push([f, `is ${meta.width} px, het app-icoon heeft minstens 512 px nodig`]); continue; }
+    if (!(await sharp(src).stats()).isOpaque) { skipped.push([f, 'het app-icoon moet het hele vlak vullen, zonder transparantie']); continue; }
+    const dir = PROEF ? outDir : at('icons');
+    mkdirSync(dir, { recursive: true });
+    let size = 0;
+    for (const [name, px] of ICONS) { const buf = await sharp(src).resize(px, px, { fit: 'fill' }).removeAlpha().png({ compressionLevel: 9 }).toBuffer(); writeFileSync(join(dir, name), buf); size += buf.length; }
+    done.push({ id, row, out: 'icons/', w: 512, h: 512, size, orig: statSync(src).size, how: '180, 192 en 512 px', warn: [], src: f, icon: createHash('sha256').update(readFileSync(src)).digest('hex').slice(0, 8) });
+    say(`✓ icons/                           ${ICONS.map(x => x[1]).join(', ')} px`);
+    continue;
+  }
   const [mw, mh] = MAX[row.ratio] || [meta.width, meta.height];
   const resize = meta.width > mw ? { width: mw, height: mh, fit: 'fill' } : null;
   const base = () => (resize ? sharp(src).resize(resize) : sharp(src));
@@ -118,13 +131,16 @@ if (!done.length) {
 if (PROEF) { say(`\nProefversies staan in artwork/inbox/proef/. Er is niets gekoppeld of gecommit.`); process.exit(0); }
 
 // ---------- 5. koppelen in de game en status bijwerken ----------
+const pics = done.filter(d => !d.icon), icon = done.find(d => d.icon);
+// Een nieuw versienummer achter het icoon, anders houdt Safari het oude vast.
+if (icon) for (const f of ['index.html', 'manifest.webmanifest']) writeFileSync(at(f), readFileSync(at(f), 'utf8').replace(/(icons\/[\w-]+\.png)(\?v=\w+)?/g, `$1?v=${icon.icon}`));
 const imgFile = at('data', 'images.js');
 let js = readFileSync(imgFile, 'utf8');
 const block = /window\.IMAGES = \{\n([\s\S]*?)\};/;
 if (!block.test(js)) fail('window.IMAGES niet gevonden in data/images.js');
 js = js.replace(block, (_, body) => {
-  const keep = body.split('\n').filter((l) => l.trim() && !done.some((d) => new RegExp('^\\s*' + d.id + ':').test(l)));
-  const add = done.map((d) => `  ${d.id}: 'images/${d.out}',`);
+  const keep = body.split('\n').filter((l) => l.trim() && !pics.some((d) => new RegExp('^\\s*' + d.id + ':').test(l)));
+  const add = pics.map((d) => `  ${d.id}: 'images/${d.out}',`);
   return 'window.IMAGES = {\n' + [...keep, ...add].sort().join('\n') + '\n};';
 });
 writeFileSync(imgFile, js);
@@ -173,7 +189,7 @@ if (NO_GIT) { say('\nKlaar zonder git: images/, data/images.js en de productieli
 // ---------- 7. commit, push en pull request ----------
 const names = done.map((d) => d.id);
 const title = 'Beelden: ' + (names.length <= 3 ? names.join(', ') : names.slice(0, 2).join(', ') + ' en ' + (names.length - 2) + ' andere');
-run('git', ['add', 'images', 'data/images.js', ...changedSources, 'artwork/promptboek.html']);
+run('git', ['add', 'images', 'data/images.js', ...(icon ? ['icons', 'index.html', 'manifest.webmanifest'] : []), ...changedSources, 'artwork/promptboek.html']);
 run('git', ['commit', '-m', title + '\n\n' + done.map((d) => `- ${d.out} (${d.row.nr}, ${d.row.kind}, ${d.w} × ${d.h}, ${kb(d.size)})`).join('\n')]);
 say('Pushen naar GitHub…');
 rollback = () => {};
@@ -188,7 +204,7 @@ ${done.length === 1 ? 'Eén goedgekeurde illustratie gaat' : done.length + ' goe
 ## Beelden
 | Nr. | Bestand | Soort | Formaat | Origineel → game | Gebruikt in |
 | ---: | --- | --- | --- | --- | --- |
-${done.map((d) => `| ${d.row.nr} | \`images/${d.out}\` | ${d.row.kind} | ${d.w} × ${d.h} | ${kb(d.orig)} → ${kb(d.size)} (${d.how}) | ${d.used.length ? [...new Set(d.used)].map((u) => '`' + u + '`').join(', ') : (WHERE[d.row.kind] || 'nog geen vaste plek')} |`).join('\n')}
+${done.map((d) => `| ${d.row.nr} | \`${d.icon ? d.out : 'images/' + d.out}\` | ${d.row.kind} | ${d.w} × ${d.h} | ${kb(d.orig)} → ${kb(d.size)} (${d.how}) | ${d.used.length ? [...new Set(d.used)].map((u) => '`' + u + '`').join(', ') : (WHERE[d.row.kind] || 'nog geen vaste plek')} |`).join('\n')}
 ${done.some((d) => d.warn.length) ? '\n**Let op:** ' + done.filter((d) => d.warn.length).map((d) => `\`${d.out}\`: ${d.warn.join(', ')}`).join('; ') + '.\n' : ''}${broken.length ? '\n## Let op: nog niet mergen\nMet deze beelden falen er tests. Vaak verwacht zo\'n test dat het beeld nog niet bestaat. Los ze eerst op:\n' + broken.map((x) => '- ' + x).join('\n') + '\n' : ''}${skipped.length ? '\n**Overgeslagen, nog in de inbox:** ' + skipped.map(([f, why]) => `\`${f}\` (${why})`).join('; ') + '\n' : ''}
 ## Waar test ik dit?
 1. Open de testversie van deze branch lokaal (\`index.html\`) of na de merge op https://mathijsblokland.github.io/ysmund/develop/.

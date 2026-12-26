@@ -24,8 +24,8 @@
   sc.st_bill = { art: 'scene_saltmere_tavern', title: 'The Second Shadow',
     text: S => `<p>The landlady of the Striped Sail puts a piece of slate in front of you. <i>Three nights. Two geese. One window.</i> "Eleven crowns," she says.</p><p>You have never eaten a goose here. "No, you have not," she agrees. "The <i>other</i> ${H.esc(S.name)} did. The one who does the show." She looks you up and down. "He is better at it, if you do not mind me saying so."</p>`,
     choices: [
-      { t: 'Pay the bill and ask about the show (11 crowns)', need: S => S.gold >= 11, needTxt: 'Needs 11 crowns', txt: '"Now <i>that</i> is what a hero would do," says the landlady, and gives you a seat at the front. "He is on after dark. Bring a handkerchief." <b>New task. Come back at night.</b>', fx: S => { S.gold -= 11; S.flags.double_paid = true; H.quest(S, 'q_double', 'active'); }, xp: 3, go: 'w_sm_tavern' },
-      { t: 'Explain that you are the real one', check: ['persuasion', 3], bonus: S => S.perks.includes('old_blood') ? 1 : 0, ok: { txt: '"Prove it," she says. You show her the scars. She counts them. "He has more," she says, but she wipes the slate. "After dark. See for yourself." <b>New task. Come back at night.</b>', fx: S => { H.quest(S, 'q_double', 'active'); }, xp: 3, go: 'w_sm_tavern' },
+      { t: 'Pay the bill and ask about the show (11 crowns)', starts: 'q_double', need: S => S.gold >= 11, needTxt: 'Needs 11 crowns', txt: '"Now <i>that</i> is what a hero would do," says the landlady, and gives you a seat at the front. "He is on after dark. Bring a handkerchief." <b>New task. Come back at night.</b>', fx: S => { S.gold -= 11; S.flags.double_paid = true; H.quest(S, 'q_double', 'active'); }, xp: 3, go: 'w_sm_tavern' },
+      { t: 'Explain that you are the real one', starts: 'q_double', check: ['persuasion', 3], bonus: S => S.perks.includes('old_blood') ? 1 : 0, ok: { txt: '"Prove it," she says. You show her the scars. She counts them. "He has more," she says, but she wipes the slate. "After dark. See for yourself." <b>New task. Come back at night.</b>', fx: S => { H.quest(S, 'q_double', 'active'); }, xp: 3, go: 'w_sm_tavern' },
         fail: { txt: '"That is what he said you would say," says the landlady. She keeps the slate. "After dark. You can take it up with yourself." <b>New task. Come back at night.</b>', fx: S => { H.quest(S, 'q_double', 'active'); }, go: 'w_sm_tavern' } },
       { t: 'Not now', repeat: true, go: 'w_sm_tavern' }
     ] };
@@ -53,7 +53,7 @@
       stop: '<p>There is only one of you again. The landlady charges you full price, and nobody asks what you said to the Pale Silence. <b>+15 crowns.</b></p>' })[S.flags.double_end] || '',
     choices: [{ t: 'Back to the taproom', go: 'w_sm_tavern' }] };
   add('w_sm_tavern', [
-    { t: 'The landlady wants a word about your bill', badge: '@talk', show: S => trips(S) >= 2 && !q(S, 'q_double'), repeat: true, go: 'st_bill' },
+    { t: 'The landlady wants a word about your bill', starts: 'q_double', badge: '@talk', show: S => trips(S) >= 2 && !q(S, 'q_double'), repeat: true, go: 'st_bill' },
     { t: 'Take your seat for the show', show: S => active(S, 'q_double'), need: S => H.isNight(S), needTxt: 'Only at night', repeat: true, go: 'st_show' }
   ]);
   later('w_sm_tavern', S => S.flags.double_end === 'truth' ? '<p>Oomba Reed raises his ladle to you from the corner stage. The landlady has stopped charging for the window.</p>' : S.flags.double_end === 'share' ? '<p>A poster by the door shows you with a sword in each hand, on a whale.</p>' : '');
@@ -71,7 +71,7 @@
     text: S => active(S, 'q_verdict') ? '<p>The two halves of the tent stand ten paces apart, each with one side open to the wind. Exactly between them, on the line where the knife went through, lies a big grey dog.</p>'
       : '<p>Somebody has cut a tent in half. Not torn it: <i>cut</i> it, along a line drawn with string.</p><p>"<b>Vinna</b> and <b>Eivin</b>," says Elder Siv. "Nine winters. Now they part, and they part fairly. Six spears, three each. One pot, sawn through." She closes her eyes for a moment. "One dog is left. Our law says that a stranger must judge, because a stranger has no cousins here. The whole camp is somebody\'s cousin." She looks at you. "You have no cousins here."</p>',
     choices: [
-      { t: 'Agree to judge', show: S => !q(S, 'q_verdict'), txt: '"Hear them both," says Siv. "Then speak once. What a stranger says cannot be taken back. Also not by the stranger." <b>New task.</b>', fx: S => { H.quest(S, 'q_verdict', 'active'); }, xp: 2, go: 'st_verdict' },
+      { t: 'Agree to judge', starts: 'q_verdict', show: S => !q(S, 'q_verdict'), txt: '"Hear them both," says Siv. "Then speak once. What a stranger says cannot be taken back. Also not by the stranger." <b>New task.</b>', fx: S => { H.quest(S, 'q_verdict', 'active'); }, xp: 2, go: 'st_verdict' },
       { t: 'Sit with Vinna in her half', show: f0('q_verdict'), once: 'verdict_vinna', txt: 'She gives you half a bowl of soup. It is half a bowl because the bowl is half. "I raised him from a pup," she says. "I chewed his meat for him. Eivin only taught him to <i>pull</i>." She looks at the open side of the tent. "He snores. Eivin, I mean. The dog too. It is very quiet now."', xp: 2, go: 'st_verdict' },
       { t: 'Sit with Eivin in his half', show: f0('q_verdict'), once: 'verdict_eivin', txt: 'He gives you the other half of the same bowl. "He pulled me out of the river," he says. "Twice. He goes where I point." He points. The dog does not move. "He is deaf now," Eivin says. "So I stamp, and he feels it in the ice. She never learned the stamping." He does not say it as if he is proud.', xp: 2, go: 'st_verdict' },
       { t: 'Sit down with the dog', show: f0('q_verdict'), once: 'verdict_dog', check: ['survival', 3], bonus: S => S.bg === 'hunter' || S.perks.includes('animal_companion') || S.perks.includes('calm_the_wild') ? 2 : 0,
@@ -99,7 +99,7 @@
       line: '<p>The next morning, somebody has hung a skin between the two halves, to keep the wind off the dog. By evening there is a second skin. Nobody in the camp says a word about it. They are all looking at it.</p><p>Siv puts a fur hat on your head herself. "Come and judge again," she says. "When we have cut something else." <b>+2 Rimeborn Clans, +1 Fur Hat.</b></p>',
       camp: '<p>Every evening, two people come to the big fire at different times to scratch the same ears. Last night, Siv tells you, they came at the same time. They blamed the weather. <b>' + (S.flags.verdict_firm ? '+1 Rimeborn Clans, ' : '') + '+1 Smoked Whale.</b></p>' })[S.flags.verdict_end] || '',
     choices: [{ t: 'Back to the camp', go: 'w_camp' }] };
-  add('w_camp', [{ t: S => active(S, 'q_verdict') ? 'Go to the tent that was cut in half' : 'Somebody is sawing a pot in two', badge: '@talk', show: S => active(S, 'q_verdict') || (!q(S, 'q_verdict') && (done(S, 'q_hunt') || (S.rep.rimeborn || 0) >= 1)), repeat: true, go: 'st_verdict' }]);
+  add('w_camp', [{ t: S => active(S, 'q_verdict') ? 'Go to the tent that was cut in half' : 'Somebody is sawing a pot in two', starts: 'q_verdict', badge: '@talk', show: S => active(S, 'q_verdict') || (!q(S, 'q_verdict') && (done(S, 'q_hunt') || (S.rep.rimeborn || 0) >= 1)), repeat: true, go: 'st_verdict' }]);
   later('w_camp', S => S.flags.verdict_end === 'line' ? '<p>Where two half tents stood, there is one tent now, with a crooked seam. A big grey dog lies in the doorway.</p>' : S.flags.verdict_end === 'camp' ? '<p>A big grey dog is asleep on somebody\'s feet by the fire.</p>' : '');
   C.quests.q_verdict = { title: "The Stranger's Verdict", type: 'Side quest', glyph: 'V', colour: '#5E9A9B', where: 'Hvitmark Camp',
     text: S => done(S, 'q_verdict') ? ({ vinna: 'You gave the dog to Vinna. Eivin went north.', eivin: 'You gave the dog to Eivin. He comes when he feels the stamp.', line: 'You let the dog guard the line. There is no line any more.', camp: 'The dog belongs to the camp, and to whoever is warmest.' })[S.flags.verdict_end] : 'Vinna and Eivin have halved everything they own. Only their old dog is left, and a stranger must judge.',
@@ -116,7 +116,7 @@
   sc.st_snow = { art: 'scene_greyhold', title: 'The Quietest Night',
     text: () => '<p>A Drakkin with a rope round her waist puts her hand over your mouth. She points up. Above the roofs of Greyhold hangs a wave of snow as big as the town itself, curled over like a finger.</p><p>"<b>Dagna</b>," she whispers. "Roofs and chimneys. At dawn the frost sets it hard, and then we can cut it down in pieces. Until dawn, one loud noise..." She lets her hand fall, flat, on her other hand. You look round at Greyhold: at the forges, the bells and the miners. The loudest town on the coast.</p>',
     choices: [
-      { t: 'Whisper: "What do you need?"', txt: '"Somebody who can be in three places," Dagna whispers. She has already cleared the Upper Street, right under the snow. Everybody from there is in the cellar of the Lamp and Pick, on straw. <b>New task. There are four noises in this town tonight, and you have time for three.</b>', fx: S => { S.time.phase = 3; H.quest(S, 'q_quiet', 'active'); }, xp: 2, go: 'st_hush' },
+      { t: 'Whisper: "What do you need?"', starts: 'q_quiet', txt: '"Somebody who can be in three places," Dagna whispers. She has already cleared the Upper Street, right under the snow. Everybody from there is in the cellar of the Lamp and Pick, on straw. <b>New task. There are four noises in this town tonight, and you have time for three.</b>', fx: S => { S.time.phase = 3; H.quest(S, 'q_quiet', 'active'); }, xp: 2, go: 'st_hush' },
       { t: 'Nod, and tiptoe away', repeat: true, go: 'w_greyhold' }
     ] };
   sc.st_hush = { art: 'scene_greyhold_snow', title: 'Sssh',
@@ -141,7 +141,7 @@
       fell: '<p>You drink something hot that tastes of soot. Round you, people are counting. They count twice. Everybody is there. "Then it is only roofs," says Dagna. "I <i>like</i> roofs." She has lost her voice completely, and she says it anyway.</p>' })[S.flags.quiet_end] || '',
     choices: [{ t: 'Back to the street', go: 'w_greyhold' }] };
   add('w_greyhold', [
-    { t: 'Everybody is whispering. Ask why', badge: '@talk', show: S => !q(S, 'q_quiet') && !active(S, 'q_hollow') && (done(S, 'q_mine') || !!S.flags.ch2_done), repeat: true, go: 'st_snow' },
+    { t: 'Everybody is whispering. Ask why', starts: 'q_quiet', badge: '@talk', show: S => !q(S, 'q_quiet') && !active(S, 'q_hollow') && (done(S, 'q_mine') || !!S.flags.ch2_done), repeat: true, go: 'st_snow' },
     { t: 'Go on keeping Greyhold quiet', show: S => active(S, 'q_quiet'), repeat: true, go: 'st_hush' }
   ]);
   later('w_greyhold', S => S.flags.quiet_end === 'held' ? (S.flags.quiet_sock ? '<p>Your sock hangs from the shift bell. Nobody wants to be the one who takes it down.</p>' : '<p>When a door slams, half the street still looks up. Then they grin at each other.</p>') : S.flags.quiet_end ? '<p>On the Upper Street, new beams stand yellow against the snow.</p>' : '');
@@ -157,7 +157,7 @@
   sc.st_undertaker = { art: 'scene_saltmere', title: 'The Wrong Coffin',
     text: () => '<p>A Felari in very clean black gloves is standing next to your cart, measuring it with her eyes. "<b>Mirren</b>," she says. "Funerals. You go to Ysmund, I believe? I have a gentleman who has to be there."</p><p>The gentleman is in an oak box with brass handles. <i>Captain Osvald Brask</i>, says the lid. "He passed away on Tuesday," says Mirren. "He was very <i>organised</i> about it. He even chose the pillow."</p>',
     choices: [
-      { t: 'Take the coffin to Ysmund (20 crowns)', txt: '"Half now, half when he is under," says Mirren. "Keep him flat, and keep him out of the rain." She hesitates. "And if he seems <i>restless</i>, that is only the road." <b>+10 crowns. New task: bring the coffin to Ysmund.</b>', fx: S => { S.gold += 10; H.quest(S, 'q_coffin', 'active'); }, xp: 2, go: 'w_saltmere' },
+      { t: 'Take the coffin to Ysmund (20 crowns)', starts: 'q_coffin', txt: '"Half now, half when he is under," says Mirren. "Keep him flat, and keep him out of the rain." She hesitates. "And if he seems <i>restless</i>, that is only the road." <b>+10 crowns. New task: bring the coffin to Ysmund.</b>', fx: S => { S.gold += 10; H.quest(S, 'q_coffin', 'active'); }, xp: 2, go: 'w_saltmere' },
       { t: 'You do not carry the dead', repeat: true, go: 'w_saltmere' }
     ] };
   sc.st_brask = { art: 'scene_coffin_cart', title: 'A Restless Gentleman',
@@ -191,7 +191,7 @@
     text: S => S.flags.coffin_end === 'gone' ? '<p>There is a grave by the harbour wall with a very good pillow in it. Months later, a peddler tells you about a cook on a salt boat, a terrible one, with a red nose. He says good evening to everybody, all day long. <b>+25 crowns.</b></p>'
       : S.flags.coffin_honest ? '<p>Nobody knows what was said in the widow\'s kitchen. But in the morning there is a new pair of boots on her step, and a man of seventy is chopping her wood, badly. <b>+30 crowns.</b></p>' : '<p>That night he sits at his old table in the Frozen Kettle. The door opens and closes, and every time, a red-nosed man half gets up and says good evening. Greta gives him soup. She says it is because of the shock. <b>+20 crowns.</b></p>',
     choices: [{ t: 'Back to the square', go: 'w_ysmund' }] };
-  add('w_saltmere', [{ t: 'Somebody is measuring your cart', badge: '@talk', day: true, show: S => trips(S) >= 3 && !q(S, 'q_coffin'), repeat: true, go: 'st_undertaker' }]);
+  add('w_saltmere', [{ t: 'Somebody is measuring your cart', starts: 'q_coffin', badge: '@talk', day: true, show: S => trips(S) >= 3 && !q(S, 'q_coffin'), repeat: true, go: 'st_undertaker' }]);
   add('w_ysmund', [
     { t: S => S.flags.coffin_open ? 'Lift the lid of the coffin' : 'Your coffin is snoring', show: S => active(S, 'q_coffin'), repeat: true, go: 'st_brask' },
     { t: 'Ask who is coming to the funeral', show: S => active(S, 'q_coffin') && S.flags.coffin_open, repeat: true, go: 'st_mourners' },
@@ -214,7 +214,7 @@
       : (S.flags.wed_step || 0) < 3 ? `<p>${['First: the place. Eleven aunts and seven uncles wait for your answer. One of the aunts is writing everything down.', 'Next: the food. This is where it can really go wrong. The aunts put down their knitting. The uncles put down their spears.', 'Last: the vow. The moment when it counts. Nobody is smiling now, and Nils and Ivri have stopped breathing.'][S.flags.wed_step || 0]}</p>`
       : '<p>It is all decided. Nils is trying on his father\'s coat, and Ivri is sewing the sleeves back on. "Two days," they say. "You will be there? You <i>have</i> to be there. If it goes wrong, we want to be able to look at somebody."</p>',
     choices: [
-      { t: 'Promise to run the wedding', show: S => !q(S, 'q_wedding'), txt: 'Ivri lets out a long breath, and it freezes in the air like a small cloud. "The place, the food and the vow," she says. "Whatever you say, they will do. We made them swear. Separately." <b>New task.</b>', fx: S => { H.quest(S, 'q_wedding', 'active'); }, xp: 2, go: 'st_wedding' },
+      { t: 'Promise to run the wedding', starts: 'q_wedding', show: S => !q(S, 'q_wedding'), txt: 'Ivri lets out a long breath, and it freezes in the air like a small cloud. "The place, the food and the vow," she says. "Whatever you say, they will do. We made them swear. Separately." <b>New task.</b>', fx: S => { H.quest(S, 'q_wedding', 'active'); }, xp: 2, go: 'st_wedding' },
       { t: 'In the Frozen Kettle, where it is warm', show: step(0), txt: 'The aunts look at the uncles. They do not say anything. They only sit up a little.', fx: lean(1, 0), xp: 1, go: 'st_wedding' },
       { t: 'Under the open sky at Hvitmark', show: step(0), txt: '"<i>Outside</i>?" says an aunt. "In <i>this</i>?" says another. An uncle offers them his second-best furs, and he is very gracious about it.', fx: lean(0, 1), xp: 1, go: 'st_wedding' },
       { t: 'On the harbour ice, half salt and half snow', show: step(0), txt: 'Both families frown. Then they notice that the others are frowning too, and that seems to cheer them up.', fx: S => { S.flags.wed_ice = true; lean(0, 0)(S); }, xp: 2, go: 'st_wedding' },
@@ -239,7 +239,7 @@
       snow: '<p>It is very beautiful, and very cold, and nobody says a word for nine hours. When the sun comes up, the smallest aunt takes something out of her sleeve. It is a bread roll. She has kept it warm all night. She breaks it, and gives them each a half, and looks round as if she would like to see somebody object. <b>+15 crowns, +1 Rimeborn Clans, +1 Hearty Fish Stew.</b></p>' })[S.flags.wed_end] || '',
     choices: [{ t: 'Go and find your bed', go: 'w_ys_harbour' }] };
   add('w_ys_harbour', [
-    { t: S => active(S, 'q_wedding') ? 'Talk to Nils and Ivri about the wedding' : 'Two families are smiling very hard', badge: '@talk', day: true, show: S => (active(S, 'q_wedding') || (!q(S, 'q_wedding') && trips(S) >= 4 && (S.rep.rimeborn || 0) >= 1)), repeat: true, go: 'st_wedding' },
+    { t: S => active(S, 'q_wedding') ? 'Talk to Nils and Ivri about the wedding' : 'Two families are smiling very hard', starts: 'q_wedding', badge: '@talk', day: true, show: S => (active(S, 'q_wedding') || (!q(S, 'q_wedding') && trips(S) >= 4 && (S.rep.rimeborn || 0) >= 1)), repeat: true, go: 'st_wedding' },
     { t: 'Go to the wedding', show: S => active(S, 'q_wedding') && !!S.flags.wed_day, need: S => S.time.day >= S.flags.wed_day, needTxt: S => `On day ${S.flags.wed_day}`, repeat: true, go: 'st_wed_day' }
   ]);
   later('w_ys_harbour', S => S.flags.wed_end ? '<p>One of the boats has a new name on it: <i>Salt and Snow</i>. There is a hunting spear where the boathook should be.</p>' : '');

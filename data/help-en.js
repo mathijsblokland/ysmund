@@ -6,6 +6,7 @@ window.HELP = {
     { id: 'choices', icon: 'talk', title: 'Reading your choices',
       body: () => `<p>The badge in front of a choice tells you what kind of choice it is, before you pick it.</p>
 ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the story on.'],
+  ['@quest', '<b>New quest</b>: here you can start a quest. Not every quest gives itself away like this.'],
   ['#test', '<b>A test</b>, numbered, in the colour of its ability. The label says which ability.'],
   ['#fight', '<b>A fight.</b>'],
   ['@visit', '<b>Visit</b> a place in town: an inn, the harbour, the forge.'],
@@ -16,11 +17,19 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
   ['@market', '<b>Trade</b> at the market, or <b>Shop</b> for gear.'], ['@craft', '<b>Craft</b> or cook.'],
   ['@map', '<b>Travel</b>: open the map.'], ['@chapter', '<b>A new chapter</b> of the story.'],
   ['@back', '<b>Back</b> to where you came from.']])}
-<p>A <b>lock</b> means you cannot pick it yet: it says what you need.</p>` },
+<p>A <b>lock</b> means you cannot pick it yet: it says what you need.</p>
+<p>What did you just get? <b>Tap an item or a material</b> to see its picture and what it does. That works after a choice, at the stove, in the recipe book, on the market and when you make a hero. In a fight a tap uses the item.</p>` },
+    { id: 'quests', icon: 'quests', title: 'Quests and the journal',
+      body: `<p>The <b>main quest</b> takes you from chapter to chapter. <b>Side quests</b> are small stories about the people you meet.</p>
+<ul><li>A golden badge with <b>New quest</b> stands on a choice where you can start one. It is gone once you have the quest.</li>
+<li>Some quests have no badge: they come out of an event, or you only find them at night. Look around.</li>
+<li>A number on the <b>Quests</b> tab means something new. The journal shows every quest with its steps and its clues, and what is done.</li>
+<li>In town something may happen while you walk about: <b>two events</b> at most in one stay. Travel on and come back for more.</li>
+<li>Your <b>achievements</b> and a look back at each finished chapter are in the journal too.</li></ul>` },
     { id: 'tests', icon: 'deck', title: 'Tests and the Fate Deck',
       body: `<p>When something could go either way, you make a <b>test</b>: your ability against a difficulty. You draw a card from your <b>Fate Deck</b> and add it to your ability. Reach the difficulty and you succeed.</p>
 <ul><li>The deck starts with twenty cards: mostly 0, +1 and −1, one +2, one −2, one <b>Miss</b> (you fail, whatever your ability) and one <b>×2</b> (your ability counts double).</li>
-<li>A <b>Curse</b> card makes a test fail; a <b>Blessing</b> helps. Both leave the deck once drawn.</li>
+<li>A <b>Curse</b> card makes a test fail; a <b>Blessing</b> counts as a ×2. Both leave the deck once drawn. You can have three Blessings at most.</li>
 <li>When the deck runs out it is shuffled again. Some skills take bad cards out or add good ones. Others swap ordinary cards for <b>class cards</b>: they count as 0, but in a fight they do something extra.</li>
 <li>Every test teaches you something: 2 xp when it works, 1 when it does not.</li></ul>
 <p>You can look at your deck any time under <b>Deck</b>.</p>` },
@@ -50,7 +59,8 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
       body: `<p>Xp comes from tests, fights, trade and crafting. Each new <b>level</b> gives you:</p>
 <ul><li><b>+2 maximum health.</b></li>
 <li><b>An ability point</b> (Hero → Gear, under Abilities): +1 to an ability. The ability you fight with makes your attacks land more often.</li>
-<li><b>A skill point</b> (Skills): a new action, a passive bonus or a better Fate Deck. The Skills page is one tree: your class in the middle and three paths outwards. At every step of a path you choose <b>one of two</b> skills, and the other closes. Steps open at levels 1, 4, 8 and 15; the last is your mastery, and you only get one.</li>
+<li><b>A skill point</b> (Skills): a new action, a passive bonus or a better Fate Deck. The Skills page is one tree: the picture of your class in the middle and three paths outwards. Drag and pinch to look around. At every step of a path you choose <b>one of two</b> skills, and the other closes. Steps open at levels 1, 4, 8 and 15; the last is your mastery, and you only get one. The third step costs 2 points and the mastery 3.</li>
+<li>Straight down runs the path of your <b>folk</b>, with the skill of your origin at the end.</li>
 <li>Changed your mind? There is one place where you can choose your class skills again: the pool under Saltmere Abbey. It costs some crowns.</li></ul>` },
     { id: 'travel', icon: 'map', title: 'Travel and the map',
       body: `<p>After chapter 1 the <b>Map</b> opens. Tap a place to see the road, the days it takes and what you know of its market, then travel.</p>
@@ -78,7 +88,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
       body: `<p>Under <b>Cook &amp; Craft</b> you make food, remedies, gear and trade goods from <b>materials</b>.</p>
 <ul><li>You need a <b>recipe</b>. Learn them from people (look for "teach", "ask how"), buy them, take an item apart, or <b>experiment</b>: put materials together and see what happens. A wrong guess gives a hint.</li>
 <li>Each craft needs a workplace: the campfire is everywhere; forges, workbenches, the alchemy table and the rune stones are in certain towns.</li>
-<li>Making something is a test with that craft's ability. A very good card (×2, or 3 above the difficulty) makes one extra. If it fails, your next try gets +1.</li>
+<li>Making something is a test with that craft's ability. A very good card (×2, or 3 above the difficulty) makes one extra. If it fails, the materials are lost, but your next try gets +1 (up to +3).</li>
 <li>The more you make, the better you get: each craft has its own level, and some recipes need a higher one.</li>
 <li><b>Your class's own craft</b> is tested with your class's ability: Fighter, Smithing with Arms; Mage, Runecraft with Arcana; Ranger, Leatherwork with Survival; Alchemist, Alchemy with Craft; Rogue, a few recipes with Stealth. Everyone can do every craft, but each class also makes <b>two pieces of gear</b> that no other class can. The Recipe Book shows them.</li>
 <li>Materials come from gathering, the road, the Supplies tab and search parties. You gather at the harbour in Ysmund, the hunters' fire at Hvitmark, the mine in Greyhold and the salt flats at Saltmere: half a day, three tries a week at each place, and a failed try finds nothing.</li></ul>` },
@@ -96,6 +106,11 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li><b>Dragon's Dice</b> at the Striped Sail in Saltmere: bet on low, high, seven or doubles. After the first die, a Lore test lets you change your bet, but then low and high pay less. A loaded die (Deceit, once an evening) wins for sure, but if the dealer catches you, you lose your stake and some goodwill with the Merchants.</li>
 <li><b>Arm wrestling</b> at the hunters' fire in Hvitmark: best of three, each round an Arms test. Once a match you can stare your rival down (Intimidation). Drakkin +1.</li>
 <li>Every inn gives you <b>one evening a week</b>: up to three games on one day. The stake doubles every game (5, 10, 20 crowns) and your rivals get better. After that the table is closed to you for a week.</li></ul>` },
+    { id: 'heroes', icon: 'book', title: 'Heroes and saving',
+      body: `<p>The game saves by itself after every choice, on this device. You can have <b>three journals</b> at the same time, each with its own hero.</p>
+<ul><li>When a hero's story ends for good, they stay on the home screen, in grey. They no longer take up a journal.</li>
+<li>Tap them to see how it ended. They can still roam the Rimewild, but without the main story.</li>
+<li><b>Save and quit</b> is in the menu, behind the cog in the top bar.</li></ul>` },
     { id: 'reputation', icon: 'flag', title: 'Reputation and factions',
       body: `<p>The people of the coast belong to <b>factions</b>: the Watch, the Sunken Quay, the Rimeborn Clans, the Greyhold Guild and the Saltmere Merchants. You see a faction once you have met them.</p>
 <ul><li>Your choices, deliveries and hunts change your <b>reputation</b> with them. Helping one can anger its rival.</li>

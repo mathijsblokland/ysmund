@@ -1,6 +1,14 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'what-is-this', date: '2026-12-26', title: 'What is this?',
+    items: [
+      'Your worn gear, your supplies and what you make now show their picture instead of an icon.',
+      'Tap an item, a material or a trade good to see what it is: when you make a hero, after a choice, at the stove, in the recipe book and on the market.',
+      'A choice that starts a quest now has its own golden mark. Some quests you still have to find yourself.',
+      'The picture of your class stands in the middle of the skill tree.',
+      'How to play is up to date again, with two new pages: Quests and the journal, and Heroes and saving.'
+    ] },
   { v: 'small-stories-2', date: '2026-12-25', title: 'Five more small stories',
     items: [
       'The Second Shadow: the landlady of the Striped Sail wants you to pay for two geese you never ate.',

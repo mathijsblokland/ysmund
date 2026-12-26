@@ -2,7 +2,7 @@
 // Run: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { game } = require('./game');
+const { game, css } = require('./game');
 function world() {
   const g = game().start({ cls: 'rogue' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.gold = 200; });
   g.q('#toworld').click(); g.settle(); g.S.pendingCity = false; return g;
@@ -42,13 +42,13 @@ test('every quest in the game has a marked start, except the surprises', () => {
 
 test('the picture of every class fits inside the stone in the skill tree, with room around it', async t => {
   let sharp; try { sharp = require('sharp'); } catch (e) { return t.skip('sharp is not installed'); }
-  const fit = game().w.H.coreFit(), W = 120, edge = (W - 8 - 8) / Math.SQRT2;    // the box, and the inner line of the stone: |x| + |y| = edge
+  const fit = game().w.H.coreFit(), W = +/\.tcore\.pic\{[^}]*width:(\d+)px/.exec(css)[1], edge = (W - 8 - 8) / Math.SQRT2;    // the box, and the inner line of the stone: |x| + |y| = edge
   for (const cls of Object.keys(fit)) {
     const { data, info } = await sharp(require('path').join(__dirname, '..', 'images', `class_${cls}.webp`)).resize(200, 200, { fit: 'contain', background: '#0000' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     const px = W * fit[cls] / 100 / 200; let far = 0;
     for (let y = 0; y < 200; y++) for (let x = 0; x < 200; x++) if (data[(y * 200 + x) * info.channels + 3] > 60) far = Math.max(far, (Math.abs(x - 99.5) + Math.abs(y - 99.5)) * px);
     const room = (edge - far) / Math.SQRT2;
-    assert.ok(room >= 5, `${cls}: ${room.toFixed(1)} px of room`); assert.ok(room <= 13, `${cls} is too small: ${room.toFixed(1)}`);
+    assert.ok(room >= 6, `${cls}: ${room.toFixed(1)} px of room`); assert.ok(room <= 13, `${cls} is too small: ${room.toFixed(1)}`);
   }
 });
 

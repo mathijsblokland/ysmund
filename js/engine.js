@@ -1916,7 +1916,7 @@ function treeView() {
 // The middle of the tree: the picture of your class on a dark stone; as long as it has none, its icon on a gold one.
 // CORE_FIT: how wide each picture is (in % of the middle), so that it stays inside the stone with room around it.
 // A round one can be larger than one that runs from corner to corner. Measured in tests/quest-start.test.js.
-const CORE_FIT = { fighter: 63, mage: 91, ranger: 52, rogue: 58, alchemist: 86 };
+const CORE_FIT = { fighter: 57, mage: 77, ranger: 48, rogue: 53, alchemist: 71 };
 function treeCore() {
   const src = (window.IMAGES || {})['class_' + S.cls];
   return `<div class="tcore ${src ? 'pic' : ''}"><span></span>${src ? picImg(src, CORE_FIT[S.cls]) : ico(CLASS_ICON[S.cls], 46, '#141A22', 1.6)}</div>`;

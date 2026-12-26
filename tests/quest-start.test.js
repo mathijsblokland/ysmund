@@ -48,7 +48,7 @@ test('the picture of every class fits inside the stone in the skill tree, with r
     const px = W * fit[cls] / 100 / 200; let far = 0;
     for (let y = 0; y < 200; y++) for (let x = 0; x < 200; x++) if (data[(y * 200 + x) * info.channels + 3] > 60) far = Math.max(far, (Math.abs(x - 99.5) + Math.abs(y - 99.5)) * px);
     const room = (edge - far) / Math.SQRT2;
-    assert.ok(room >= 4, `${cls}: ${room.toFixed(1)} px of room`); assert.ok(room <= 13, `${cls} is too small: ${room.toFixed(1)}`);
+    assert.ok(room >= 6, `${cls}: ${room.toFixed(1)} px of room`); assert.ok(room <= 13, `${cls} is too small: ${room.toFixed(1)}`);
   }
 });
 

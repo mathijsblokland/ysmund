@@ -13,11 +13,11 @@ De herbergen krijgen kleine kansspellen die je met de Fate Deck speelt. Er zijn 
 ## Nieuwe tabelrijen
 
 ```text
-| 257 | P3 | `scene_drinking_contest.png` | Scène | 16:9 | Te maken | 10 |
-| 258 | P3 | `scene_goblins_eye.png` | Scène | 16:9 | Te maken | 99 |
-| 259 | P3 | `scene_dragons_dice.png` | Scène | 16:9 | Te maken | 102 |
-| 260 | P3 | `scene_arm_wrestling.png` | Scène | 16:9 | Te maken | 38 |
-| 261 | P3 | `enemy_barrow_shade.png` | Vijand | 3:4 | Te maken | 30 |
+| 257 | P3 | `scene_drinking_contest.png` | Scène | 16:9 | In de game | 10 |
+| 258 | P3 | `scene_goblins_eye.png` | Scène | 16:9 | In de game | 99 |
+| 259 | P3 | `scene_dragons_dice.png` | Scène | 16:9 | In de game | 102 |
+| 260 | P3 | `scene_arm_wrestling.png` | Scène | 16:9 | In de game | 38 |
+| 261 | P3 | `enemy_barrow_shade.png` | Vijand | 3:4 | In de game | 30 |
 ```
 
 ## Nieuwe opdrachten
@@ -87,7 +87,7 @@ If supplied, use these references only for the indicated details. enemy_hollowed
 Verzamelen in Saltmere gebeurt nu op een eigen plek, The Salt Flats. Tot het beeld er is, toont de game de beschrijving.
 
 ```text
-| 264 | P3 | `scene_salt_flats.png` | Scène | 16:9 | Te maken | 102 |
+| 264 | P3 | `scene_salt_flats.png` | Scène | 16:9 | In de game | 102 |
 ```
 
 ### 264 · The Salt Flats

@@ -104,5 +104,5 @@ test('all pictures on this phone: a switch in the menu fetches what is missing, 
   kept.set('https://ysmund.test/js/engine.js', {}); down = true; open().click(); await rest(); assert.match(g.q('#prefpics').textContent, /Not finished/); assert.ok(kept.size < all);
   const before = kept.size - 1; asked.length = 0; down = false; w.dispatchEvent(new w.Event('online')); await rest();
   assert.equal(kept.size - 1, all); assert.equal(asked.length, all - before, 'only what was missing'); assert.match(g.q('#prefpics').textContent, /Everything is here/); assert.equal(g.q('#prefpics').getAttribute('aria-checked'), 'true');
-  g.q('#prefpics').click(); await rest(); assert.deepEqual([...kept.keys()], ['https://ysmund.test/js/engine.js']); assert.match(g.q('#prefpics').textContent, /About 40 MB/); assert.deepEqual(g.errors, []);
+  g.q('#prefpics').click(); await rest(); assert.deepEqual([...kept.keys()], ['https://ysmund.test/js/engine.js']); assert.match(g.q('#prefpics').textContent, /playing without a connection\.$/); w.PICTURES_MB = 39; assert.match(open().textContent, /connection\. 39 MB, best on Wi-Fi/); assert.deepEqual(g.errors, []);
 });

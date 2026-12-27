@@ -1126,7 +1126,7 @@ const readPrefs = () => { try { return Object.assign({ vibrate: true, sound: fal
 let PREFS = readPrefs();
 // All pictures on this phone: fetched while you play, and again after an update for the ones that changed.
 let PICS = null;   // [have, all] while it is busy, 'done', or 'part' when the connection dropped
-const picsSub = () => PICS === 'done' ? ui('prefPicsDone') : PICS === 'part' ? ui('prefPicsPart') : PICS ? ui('prefPicsBusy', { n: PICS[0], all: PICS[1] }) : ui('prefPicsSub');
+const picsSub = () => PICS === 'done' ? ui('prefPicsDone') : PICS === 'part' ? ui('prefPicsPart') : PICS ? ui('prefPicsBusy', { n: PICS[0], all: PICS[1] }) : ui('prefPicsSub') + (window.PICTURES_MB ? ' ' + ui('prefPicsSize', { mb: window.PICTURES_MB }) : '');   // the size comes from tools/build.mjs
 function showPics() { const b = $('#prefpics'); if (b) b.querySelector('span > span + span').textContent = picsSub(); }
 async function fetchPics() { if (!PREFS.pictures || !DEVICE.canKeep()) return; PICS = [0, 0];
   const ok = await DEVICE.keepPictures(Object.values(window.IMAGES || {}), (n, all) => { PICS = [n, all]; showPics(); }).catch(() => false); if (PREFS.pictures) { PICS = ok ? 'done' : 'part'; showPics(); if (ok) picturesBack(); } }

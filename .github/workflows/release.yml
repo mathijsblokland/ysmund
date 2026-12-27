@@ -1,4 +1,4 @@
-# Every merge into main is a release: it gets a tag (v0.6.0) and a page under Releases, with the new part of What's new.
+# Every merge into main is a release: it gets a tag (v0.1.0) and a page under Releases, with the new part of What's new.
 # The number comes from data/version.js.
 name: Release
 

@@ -30,6 +30,6 @@ Saves horen bij een webadres. Op het nieuwe adres begint iedereen zonder helden.
 
 Speel je op je iPhone vanaf het beginscherm? Die app heeft zijn eigen helden, los van Safari. Zet dus eerst het nieuwe adres op je beginscherm en haal je held daar terug.
 
-Helden uit de oude release kun je pas meenemen als 0.6.0 ook daar online staat; oudere versies hebben de knop niet.
+Helden uit de oude release kun je pas meenemen als 0.1.0 ook daar online staat; oudere versies hebben de knop niet.
 
 Deel daarom pas een link met testers als dit adres werkt.

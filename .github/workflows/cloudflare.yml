@@ -10,7 +10,7 @@ on:
   workflow_dispatch:   # GitHub only shows this button once this file is on main
     inputs:
       release:
-        description: "Something wrong with the release? Run this on main with an older one, for example v0.6.0"
+        description: "Something wrong with the release? Run this on main with an older one, for example v0.1.0"
         default: ""
 
 permissions:

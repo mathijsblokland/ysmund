@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: "Something wrong with the release? Put an older one online, for example v0.6.0"
+        description: "Something wrong with the release? Put an older one online, for example v0.1.0"
         default: main
 
 permissions:

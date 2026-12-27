@@ -9,6 +9,7 @@ Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een pl
 
 | Datum | Besluit | Waarom |
 |---|---|---|
+| 27-12-2026 | De eerste release heet 0.1.0 | Er was nog geen echte release; het nummer daarvoor was verzonnen |
 | 27-12-2026 | Het domein wordt `ysmund.app`, met `play.` voor de release en `test.` voor de testversie | Vaste adressen voordat we met testers delen, want saves horen bij een adres |
 | 27-12-2026 | De game komt op Cloudflare, zonder Docker | Het zijn losse bestanden. Gratis, ook als we gaan verkopen, en de repo kan dan privé worden |
 | 27-12-2026 | Elke merge naar `main` is een release met een versienummer en een tag | We weten welke versie iemand speelt en kunnen terug naar een oudere. Straks gaat dezelfde release ook als live update naar de app |
@@ -177,7 +178,7 @@ Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held
 - Apple staat dit toe zolang de app hetzelfde soort app blijft.
 - Een update gaat eerst naar een testgroep en daarna pas naar iedereen.
 - Alleen gewijzigde plaatjes downloaden, niet alles opnieuw.
-- **Versies:** 0.6.1 is een reparatie, 0.7.0 nieuwe verhalen of functies, 1.0.0 de eerste release in de winkels. Hoe je een release maakt, staat in de README.
+- **Versies:** 0.1.1 is een reparatie, 0.2.0 nieuwe verhalen of functies, 1.0.0 de eerste release in de winkels. Hoe je een release maakt, staat in de README.
 - **Saves:** een nieuwe versie leest oude saves altijd. Een oude versie mag een nieuwere save nooit weggooien.
 - De plugin hiervoor moet in de app zitten **voor** de eerste release in de winkel.
 

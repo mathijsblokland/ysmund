@@ -503,7 +503,9 @@ function visibleChoices(sc) {
   });
   // The start of a new chapter comes first, in its own colour: that is where the story goes on.
   // Craft, trade and travel open other screens: always at the bottom, in that order.
-  const rank = c => ({ '@chapter': -1, '@craft': 1, '@market': 2, '@peace': 2, '@map': 3 })[c.badge || c.go] || 0;
+  // The way back always stands last, below everything else.
+  const wayBack = c => !c._back && isBack(c) && !c.txt && !c.fx;
+  const rank = c => wayBack(c) ? 4 : ({ '@chapter': -1, '@craft': 1, '@market': 2, '@peace': 2, '@map': 3 })[c.badge || c.go] || 0;
   out.sort((a, b) => rank(a) - rank(b));
   return out;
 }

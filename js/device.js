@@ -29,12 +29,22 @@
 
   // ---------- vibration ----------
   // tap: a card turns; level: you grow; hit1, hit2, hit3: a blow, from light to heavy.
-  const SHAKE = { tap: 12, level: [30, 60, 30], hit1: 40, hit2: [50, 40, 60], hit3: [70, 40, 70, 40, 90] };
-  const FEEL = { tap: ['impact', { style: 'LIGHT' }], level: ['notification', { type: 'SUCCESS' }], hit1: ['impact', { style: 'MEDIUM' }], hit2: ['impact', { style: 'HEAVY' }], hit3: ['notification', { type: 'ERROR' }] };
+  // on: you switch vibration on, one firm tap.
+  const SHAKE = { on: 40, tap: 12, level: [30, 60, 30], hit1: 40, hit2: [50, 40, 60], hit3: [70, 40, 70, 40, 90] };
+  const HARD = ['impact', { style: 'HEAVY' }];   // each step: what, how, and after how many milliseconds
+  const FEEL = { on: [HARD], tap: [['impact', { style: 'MEDIUM' }]], level: [['notification', { type: 'SUCCESS' }]],
+    hit1: [HARD], hit2: [HARD, [...HARD, 110]], hit3: [['notification', { type: 'ERROR' }]] };
+  // iPhone: our own plugin (app/ios/App/App/CapacitorView.swift). When, how hard, how sharp, and how long it keeps pushing.
+  const TAPS = { on: [{ at: 0, strength: 1, sharp: 0.6, long: 0.08 }], tap: [{ at: 0, strength: 0.7, sharp: 0.7 }], level: [{ at: 0, strength: 0.7, sharp: 0.5 }, { at: 0.12, strength: 1, sharp: 0.6 }],
+    hit1: [{ at: 0, strength: 0.9, sharp: 0.4 }], hit2: [{ at: 0, strength: 1, sharp: 0.4, long: 0.08 }], hit3: [{ at: 0, strength: 1, sharp: 0.3, long: 0.12 }, { at: 0.18, strength: 1, sharp: 0.3, long: 0.12 }] };
+  // Warms up the motor when the game starts, so the first tap is not late.
+  function readyToBuzz() { const T = plugin('Taps'); if (T) quiet(T.ready()); }
   function buzz(kind) {
     try {
+      // In the app the switch in the menu decides, and the phone's own setting for haptics. 'Reduce motion' is about the screen.
+      const T = plugin('Taps'); if (T) { quiet(T.play({ taps: TAPS[kind] })); return; }
+      const H = plugin('Haptics'); if (H) { FEEL[kind].forEach(([f, o, at]) => at ? setTimeout(() => quiet(H[f](o)), at) : quiet(H[f](o))); return; }
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const H = plugin('Haptics'); if (H) { const [f, o] = FEEL[kind]; quiet(H[f](o)); return; }
       if (navigator.vibrate) { navigator.vibrate(SHAKE[kind]); return; }
       if (kind === 'tap') return;
       // iPhone Safari has no vibrate; since iOS 18 a switch (<input type=checkbox switch>) gives a haptic tick when it
@@ -42,7 +52,7 @@
       let sw = document.getElementById('hapticsw');
       if (!sw) { const l = document.createElement('label'); l.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
         l.innerHTML = '<input type="checkbox" switch id="hapticsw" tabindex="-1" aria-hidden="true">'; document.body.appendChild(l); sw = document.getElementById('hapticsw'); }
-      for (let i = 0; i < (kind === 'hit1' ? 1 : 2); i++) setTimeout(() => sw.parentElement.click(), i * 120);
+      for (let i = 0; i < (kind === 'hit1' || kind === 'on' ? 1 : 2); i++) setTimeout(() => sw.parentElement.click(), i * 120);
     } catch (e) { /* no haptics here: nothing to do */ }
   }
 
@@ -110,5 +120,5 @@
   }
   async function dropPictures() { round++; const c = await pictures(); await Promise.all((await c.keys()).filter(r => /\/images\//.test(new URL(r.url).pathname)).map(r => c.delete(r))); }
 
-  window.DEVICE = { canKeep, keepPictures, dropPictures, get native() { return native(); }, store, ready, buzz, sound, openSound: open, askReminder, remind, forget, shareFile, listenBack, SOUNDS };
+  window.DEVICE = { canKeep, keepPictures, dropPictures, get native() { return native(); }, store, ready, readyToBuzz, buzz, sound, openSound: open, askReminder, remind, forget, shareFile, listenBack, SOUNDS };
 })();

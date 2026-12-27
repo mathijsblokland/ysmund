@@ -1,12 +1,12 @@
 // Right after a release: keeps saves made by the version that was just released, and gives develop its next number.
-//   npm run next -- 0.7.0
+//   npm run next -- 0.2.0
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { git, isVersion, newer, versionOf } from './versions.mjs';
 const stop = (m) => { console.error('✗ ' + m); process.exit(1); };
-const next = process.argv[2]; if (!isVersion(next)) stop('Give the next version, for example: npm run next -- 0.7.0');
+const next = process.argv[2]; if (!isVersion(next)) stop('Give the next version, for example: npm run next -- 0.2.0');
 try { git('fetch', '-q', 'origin', '+main:refs/remotes/origin/main'); } catch (e) { console.log('Could not fetch main; using the copy that is here.'); }
 const out = versionOf('origin/main'); if (!newer(next, out)) stop(`${next} is not newer than ${out}, the release that is online now.`);
 

@@ -164,7 +164,7 @@ function fixup(s) {
 }
 
 // ---------- saving ----------
-// '0.6.0', and in the test version also which build it is: '0.6.0 test 1a2b3c4' (tools/build.mjs).
+// '0.1.0', and in the test version also which build it is: '0.1.0 test 1a2b3c4' (tools/build.mjs).
 const versionName = () => window.VERSION + (window.VERSION_NOTE ? ' ' + window.VERSION_NOTE : '');
 const slotKey = i => 'ysmund_slot_' + i;
 function save() { if (!S) return; clink(); S.version = window.VERSION; if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; }

@@ -40,4 +40,4 @@ function keepSaves(version, root = path.join(__dirname, 'saves')) {
   return Object.keys(all);
 }
 module.exports = { keepSaves };
-if (require.main === module) { const v = process.argv[2]; if (!/^\d+\.\d+\.\d+$/.test(v || '')) { console.error('Usage: node tests/keep-saves.js 0.6.0'); process.exit(1); } console.log(`Kept ${keepSaves(v).join(', ')}`); process.exit(0); }
+if (require.main === module) { const v = process.argv[2]; if (!/^\d+\.\d+\.\d+$/.test(v || '')) { console.error('Usage: node tests/keep-saves.js 0.1.0'); process.exit(1); } console.log(`Kept ${keepSaves(v).join(', ')}`); process.exit(0); }

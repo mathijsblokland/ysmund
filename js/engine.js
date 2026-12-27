@@ -503,7 +503,7 @@ function visibleChoices(sc) {
   });
   // The start of a new chapter comes first, in its own colour: that is where the story goes on.
   // Craft, trade and travel open other screens: always at the bottom, in that order.
-  const rank = c => ({ '@chapter': -1, '@craft': 1, '@market': 2, '@map': 3 })[c.badge || c.go] || 0;
+  const rank = c => ({ '@chapter': -1, '@craft': 1, '@market': 2, '@peace': 2, '@map': 3 })[c.badge || c.go] || 0;
   out.sort((a, b) => rank(a) - rank(b));
   return out;
 }
@@ -1422,7 +1422,7 @@ function shrinkArtOnScroll(scroller, art, box, artH, top, frame) {
 const KIND_BADGE = { '@quest': ['quest', '#231A12', '#8A4A0E', 'actQuest', '#F2B84B'], '@talk': ['talk', '#E9DCC0', null, null], '@visit': ['pin', '#7FC0C1', '#2E6566', 'actVisit'], '@rest': ['moon', '#A9B6E0', '#4A5A85', 'actRest'],
   '@wait': ['clock', '#A9B6E0', '#4A5A85', 'actWait'], '@crew': ['party', '#9CCB9F', '#3F6B4E', 'actCrew'], '@search': ['flag', '#9CCB9F', '#3F6B4E', 'actSearch'],
   '@learn': ['scroll', '#C7A9E0', '#6B4A85', 'actLearn'], '@game': ['dice', '#F2C46E', '#8A5A1A', 'actGame'], '@wagon': ['cart', '#F2C46E', '#8A5A1A', 'actWagon'],
-  '@buy': ['coin', '#F2C46E', '#8A5A1A', 'actBuy'] };
+  '@buy': ['coin', '#F2C46E', '#8A5A1A', 'actBuy'], '@peace': ['peace', '#9CCB9F', '#3F6B4E', 'actPeace'] };
 const KIND_SCENE = { w_hire: '@crew', w_exped: '@search', w_exped_site: '@search', w_drink: '@game', w_eye: '@game', w_dice: '@game', w_arm: '@game' };
 // A badge is dark with a coloured ring; the start of a quest is the other way round, so that it stands out.
 const badgeStyle = b => b[4] ? `background:${b[4]};box-shadow:inset 0 0 0 1.5px #8A5A1A,0 0 10px rgba(224,160,64,0.55)` : `box-shadow:inset 0 0 0 1.5px ${b[1]}`;
@@ -1915,13 +1915,18 @@ function questsView() {
   if (questTab === 'quests') body = [mainCard(C), ...active.map(k => questCard(k, Q[k]))].join('')
     + (doneQ.length ? `<div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span class="lab" style="color:#7D8C97">${ui('tabDone')} · ${doneQ.length}</span><span style="flex-grow:1;height:1px;background:#2A3440"></span></div>${doneQ.map(k => questCard(k, Q[k], true)).join('')}` : '');
   if (questTab === 'rep') body = `<div style="display:flex;flex-direction:column;gap:16px;padding:4px 2px">${metFactions().map(f => { const v = S.rep[f]; const lbl = repLabel(v); const col = v < 0 ? '#F0A592' : v < 2 ? '#B9C6CF' : '#A9D6D2'; const pos = Math.max(4, Math.min(96, 50 + v * 8));
-    return `<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:var(--fell);font-size:18px;color:#F3EBDA">${esc(L().ui.factions[f])}</span><span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${lbl}</span></div><span style="position:relative;display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#8E3524 0%,#3A4856 50%,#3F7778 100%)"><span style="position:absolute;left:50%;top:-2px;width:1px;height:12px;background:#C9D6DE"></span><span style="position:absolute;left:calc(${pos}% - 7px);top:-4px;width:14px;height:14px;transform:rotate(45deg);background:#F3EBDA;border:2px solid #141A22;box-sizing:border-box"></span></span><span style="font-size:13.5px;color:#9FB0BC">${esc((L().ui.factionDesc || {})[f] || '')}</span></div>`; }).join('')}</div>`;
+    return `<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:var(--fell);font-size:18px;color:#F3EBDA">${esc(L().ui.factions[f])}</span><span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${lbl}</span></div><span style="position:relative;display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#8E3524 0%,#3A4856 50%,#3F7778 100%)"><span style="position:absolute;left:50%;top:-2px;width:1px;height:12px;background:#C9D6DE"></span><span style="position:absolute;left:calc(${pos}% - 7px);top:-4px;width:14px;height:14px;transform:rotate(45deg);background:#F3EBDA;border:2px solid #141A22;box-sizing:border-box"></span></span><span style="font-size:13.5px;color:#9FB0BC">${esc((L().ui.factionDesc || {})[f] || '')}</span>${shutMarket(f)}</div>`; }).join('')}</div>`;
   if (questTab === 'achieve') body = achieveTab();
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px">${head}${body}</main>${nav()}`, 'radial-gradient(ellipse at 50% 0%,#1E2A35 0%,#141A22 55%)');
   document.querySelectorAll('[data-qtab]').forEach(b => b.onclick = () => { questTab = b.dataset.qtab; questsView(); });
   document.querySelectorAll('[data-qopen]').forEach(b => b.onclick = () => { questOpen = questOpen === b.dataset.qopen ? null : b.dataset.qopen; questsView(); });
   document.querySelectorAll('[data-recap]').forEach(b => b.onclick = () => renderRecap(+b.dataset.recap));
   bindChrome();
+}
+// Under Reputation: which market is closed to you, and where you open it again (data/peace.js).
+function shutMarket(f) {
+  const place = S.world && window.TRADE && Object.keys(T().markets).find(p => T().markets[p].faction === f); if (!place || !tradeClosed(place)) return '';
+  return `<span style="display:flex;align-items:center;gap:8px;font-size:14px;color:#F2C46E">${ico('peace', 18, '#9CCB9F', 1.8)}<span>${esc(ui('marketShut', { p: W().places[place].name }))}</span></span>`;
 }
 // A faction shows under Reputation once you have met it: your standing with it changed, or you have been
 // to its home (rules: factionHome). The Watch you meet on your first night in Ysmund. Once met, always shown.

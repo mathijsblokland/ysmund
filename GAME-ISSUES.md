@@ -224,4 +224,6 @@ De straf zelf is gelijk gebleven: −2 reputatie, drie dagen *Brush with Death*,
 
 **Hertest.** `tests/after-defeat.test.js` dekt dit voor alle vier de plaatsen, en controleert 200 puzzels op precies één oplossing.
 
+**Nagekomen: de puzzel in Ysmund was niet te vinden.** De puzzel werkte, maar stond zonder eigen icoon tussen de plaatsen om te bezoeken, ver van de gesloten markt. Ook was niet te zien dat de markt van Ysmund bij de Sunken Quay hoort. Vallen in hoofdstuk 1 kost juist reputatie bij de Watch, en die heeft geen markt. Nu staat de puzzel direct onder de gesloten markt en ook bij de haven, met een handdruk als icoon. Onder *Reputation* staat welke markt dicht is en waar je heen moet.
+
 **Resterend risico.** De 1.297 sessies zelf zijn niet nagespeeld. Of de puzzel de juiste moeilijkheid heeft, blijkt pas uit echt spelen.

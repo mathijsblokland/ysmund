@@ -31,6 +31,15 @@ for (const [place, [inn, folk, work, hub]] of Object.entries(TOWNS)) {
   });
 }
 
+test('you can find it: under the closed market with a handshake, at the harbour in Ysmund, under Reputation and in How to play', () => {
+  for (const place in TOWNS) { const g = shut(place), list = g.all('#app .choice').map(b => b.textContent), i = list.findIndex(t => /Trade at/.test(t)); assert.match(list[i + 1], /^PuzzleMake your peace/, place);
+    const path = b => b.querySelector('.actbadge path').getAttribute('d'); const hand = path(button(g, /Make your peace/)); assert.match(hand, /^M11 17l2 2/);
+    g.w.eval("openView('quests')"); g.q('[data-qtab="rep"]').click(); assert.equal((g.q('#app').textContent.match(/market is closed to you/g) || []).length, 1); assert.match(g.q('#app').textContent, new RegExp('Go to ' + g.w.WORLD.places[place].name)); }
+  const g = shut('ysmund'); g.at('w_ys_harbour'); button(g, /Make your peace/).click(); assert.equal(g.S.scene, 'w_peace');
+  const h = hero('ysmund').at('w_ys_harbour'); assert.equal(button(h, /Make your peace/), undefined, 'only when the market is closed');
+  assert.match(g.w.eval("HELP.topics.find(t => t.id === 'choices').body()"), /M11 17l2 2[^]*<b>Puzzle/);
+});
+
 test('every puzzle has one answer, and needs every hint', () => {
   const P = game().w.PEACE; for (let i = 0; i < 200; i++) { const h = P.make(); assert.equal(P.fits(h).length, 1); assert.ok(h.length >= 4 && h.length <= 5); h.forEach(x => assert.ok(P.fits(h.filter(y => y !== x)).length > 1)); }
 });

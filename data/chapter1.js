@@ -116,6 +116,7 @@ window.CHAPTERS = window.CHAPTERS || {};
           ok: { txt: S => has(S, 'black_shell') ? 'You bluff him bare. <b>+15 crowns.</b>' : 'He cannot pay, so he gives you a <b>black shell</b>. "That gets you into the Quay."', fx: S => { if (has(S, 'black_shell')) S.gold += 15; else H.give(S, 'black_shell'); }, go: 'kettle' },
           fail: { txt: 'He sees straight through you. <b>−5 crowns.</b>', fx: S => { S.gold = Math.max(0, S.gold - 5); }, go: 'kettle' } },
         { t: 'Rent a bed and rest (5 crowns)', repeat: true, cost: 1, need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', txt: S => 'You sleep deeply and dream of warm light. You are fully rested' + (S.flags.slept_blessed ? ', and a <b>Blessing</b> card joins your deck.' : '.'), fx: S => { S.flags.slept_blessed = !H.blessings(S); S.gold -= 5; H.rest(S); if (S.flags.slept_blessed) H.addCard(S, 'blessing'); }, go: 'kettle' },
+        { t: 'Scrub pots for a bed', repeat: true, cost: 1, show: S => S.gold < 5 && !S.flags.free_rooms, txt: 'Greta hands you a brush and a tower of pans. "Bed is upstairs when I can see my face in them." You sleep like the dead, and wake up fully rested.', fx: S => { H.rest(S); }, go: 'kettle' },
         { t: 'Buy a healing draught (8 crowns)', repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: 'Greta puts a small bottle of red herb-brew on the bar. "Don\'t drink it all at once. Actually, do."', fx: S => { S.gold -= 8; H.give(S, 'healing_draught'); }, go: 'kettle' },
         { t: 'Leave the inn', go: hub }
       ] },

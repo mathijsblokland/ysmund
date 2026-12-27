@@ -19,6 +19,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/intro-en.js`: the story intro shown before you create your hero.
 - `data/chapter1*.js`: chapter 1 (acts I–III, side quests, scenarios, events). `chapter1-journal.js` holds the quest steps, rewards and "your choices shaped this" for the Quest Journal.
 - `data/world.js`: the Rimewild, the open world after chapter 1: places, roads, day and night, place quests and events.
+- `data/peace.js`: the puzzle that opens a market that shut you out, new every time, with one right order
 - `data/tavern.js`: games at the inns, played with the Fate Deck: the drinking contest (Ysmund), Goblin's Eye (Greyhold), Dragon's Dice (Saltmere) and arm wrestling (Hvitmark).
 - `data/stories.js`: small stories (side quests) about people you already know: The Empty Chair (Greta), Honest Smugglers (Mira), Supper's Cold (Doran and Pell) and A Matter of Business (Ismay).
 - `data/mapterrain.js` and `js/mapart.js`: the map of the Rimewild, drawn by code instead of one big picture: coast, land, ice, names, little drawings and fog. Change the land in `data/mapterrain.js`; each place gets a round picture (`place_<id>`, a full square: the game cuts the circle and draws the rim) above its pin. Never scale the map at rest: Safari blurs a scaled layer, so everything gets its real size (`--s`).

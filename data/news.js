@@ -6,7 +6,8 @@ window.NEWS = [
     items: [
       'Close the game whenever you like, even in the middle of a test or a fight. You go on where you were, with the same card.',
       'In a fight, the same lesson counts once: guarding or running again and again gives no more experience.',
-      'A choice that would end the story of your hero for good now asks if you are sure.'
+      'A choice that would end the story of your hero for good now asks if you are sure.',
+      'No money for a room? Work for your bed. Is a market closed to you? Solve a puzzle, and make your peace with the town.'
     ] },
   { v: 'offline-pictures', version: '0.1.1', date: '2026-12-27', title: 'Pictures on the road',
     items: [

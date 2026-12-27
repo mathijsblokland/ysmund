@@ -198,3 +198,30 @@ De XP komt van eenmalige gesprekken, Doran redden en de eerste keer dat je een t
 **Oplossing.** Beide keuzes hebben nu eerst een eigen pagina in het verhaal. Die zegt dat het verhaal van je held hier eindigt, en je kunt terug zonder iets te verliezen. Op de pagina waar de keuze staat, waarschuwt een cursieve regel alvast dat sommige keuzes hier een verhaal beëindigen, zonder te zeggen welke. Het einde zelf, de voorwaarden en de gevolgen zijn gelijk gebleven.
 
 **Hertest.** `tests/fatal-choices.test.js`: 4 tests, waaronder een die elke nieuwe keuze meldt die rechtstreeks naar zo'n einde gaat. Het aantal uitkomsten in de playtests kan veranderen, maar dat is geen doel: de agent is niet aangepast.
+
+## Herstel na een nederlaag · GAME-UX-02
+
+**Onderzocht op** `1da447a`, met een held van 1 leven, zonder kronen en spullen, in alle vier de plaatsen, 's ochtends en 's nachts, bij reputatie 0 en −6. Ook hoofdstuk 1 en de gevechten van hoofdstuk 3 zijn nagelopen.
+
+**Geen blokkade.** Een val geeft vol leven en kost geen goud. De gevechten van het hoofdverhaal zijn na verlies opnieuw te proberen, en geen stap van het hoofdverhaal zit vast op een lage reputatie. Bij een open markt is er in elke plaats altijd een bezorgklus (40 van 40 keer, gemiddeld 19 tot 22 kronen) en kun je gratis verzamelen. Handel en zijmissies zijn dus vrijwillig, en 927 actieve sessies bij de staplimiet wijzen op zichzelf niet op vastlopen.
+
+**Wel een blokkade.** Een val kost 2 reputatie in die plaats. Vanaf −3 handelt een markt niet meer met je. Vanaf reputatie 0 gebeurt dat bij de tweede val, en 60 dagen wachten verandert niets. Klussen lopen ook via de markt, dus juist de twee herhaalbare manieren om je naam te herstellen vielen weg. Alleen een paar eenmalige opdrachten bleven over. Bij de clans verloor je ook de slaapplaats. In Saltmere was er zonder goud geen bed en geen werk.
+
+**Onduidelijk.** Nergens stond hoe je een gesloten markt weer open krijgt. En wie blut was, kon zich in de meeste plaatsen het snelst laten genezen door te vallen.
+
+**Oplossing.**
+
+- **De markt weer open.** Onder de gesloten markt staat *Make your peace*. Dat is een puzzel: zet vijf dingen in de goede volgorde met vier of vijf aanwijzingen. Er is altijd precies één oplossing, geen aanwijzing is overbodig, en elke dag is de puzzel nieuw.
+- **De inzet.** Een poging kost een halve dag, en je hebt er één per dag. Fout kost verder niets, zodat een markt nooit voorgoed dicht is. Goed geeft hoogstens 2 reputatie, tot −2. De markt is dan net open, met slechte prijzen; de rest win je terug met handel en klussen. Goud of ervaring levert het niet op.
+- **Een bed.** Wie de kamer niet kan betalen, werkt een nacht voor zijn bed. Bij de clans geldt dat voor wie niet vertrouwd wordt. Dit herstelt geen reputatie.
+- **Een ondergrens.** Een val brengt je reputatie niet lager dan −4. Wie door eigen keuzes lager staat, blijft daar en heeft meer dagen nodig.
+- **Uitleg.** De pagina na een val, de gesloten markt en *How to play* vertellen wat je kunt doen.
+- **Hoofdstuk 1** heeft hetzelfde bed zonder goud. Het kost een dag, net als een betaald bed, maar geeft geen Blessing.
+
+De straf zelf is gelijk gebleven: −2 reputatie, drie dagen *Brush with Death*, en een markt die na twee keer vallen dichtgaat.
+
+**Verworpen.** Eerst gaf werken voor je bed ook 1 reputatie. Na twee nachten was de markt dan open. Dat kostte te weinig moeite en vroeg niets van de speler.
+
+**Hertest.** `tests/after-defeat.test.js` dekt dit voor alle vier de plaatsen, en controleert 200 puzzels op precies één oplossing.
+
+**Resterend risico.** De 1.297 sessies zelf zijn niet nagespeeld. Of de puzzel de juiste moeilijkheid heeft, blijkt pas uit echt spelen.

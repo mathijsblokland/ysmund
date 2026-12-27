@@ -46,7 +46,8 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>Enemies grow with the place, with your level, and a little with your gear.</li></ul>` },
     { id: 'falling', icon: 'heart', title: 'Falling, and how you feel',
       body: `<p>If your health drops to 0, you <b>fall</b>. Someone carries you to the inn of the place where you fell. You are patched up to full health, and wounds, poison, frost and exhaustion are gone.</p>
-<ul><li>It costs no money, but the people who carried you think less of you: <b>−2 reputation</b> with the faction of that place.</li>
+<ul><li>It costs no money, but the people who carried you think less of you: <b>−2 reputation</b> with the faction of that place. Fall there twice, and their market may close to you. You will find a way to make your peace on the page of that town: a puzzle, one try a day.</li>
+<li>No money for a room? Work at the inn gives you a bed.</li>
 <li>For 3 days you have a <b>Brush with Death</b>: −4 maximum health and −1 on every test. Nothing cures it but time.</li>
 <li>In the <b>last fight of Chapter 1</b> nobody carries you home. You can stand up once, at full health, and have a Brush with Death afterwards. If you fall again, that hero's story ends.</li></ul>
 <p><b>Conditions</b> such as Wounded, Frostbitten, Poisoned or Exhausted show at the top of the screen. Rest at an inn, eat something warm, or use a remedy: tap a condition on the Gear page to see what helps.</p>` },

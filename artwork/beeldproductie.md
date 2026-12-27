@@ -134,7 +134,7 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 71 | P4 | `cart_forge.png` | Kar of slee | 4:3 | In de game | 66 |
 | 72 | P4 | `cart_alchemist.png` | Kar of slee | 4:3 | In de game | 66, 53 |
 | 73 | P4 | `cart_cold.png` | Kar of slee | 4:3 | In de game | 66 |
-| 74 | P4 | `scene_road_coast.png` | Scène | 16:9 | In de game | 67, 68 |
+| 74 | P4 | `scene_road_coast.png` | Scène | 16:9 | Te herzien | 67, 68 |
 | 75 | P4 | `map_rimewild.png` | Wereldkaart | 3:4 | Vervallen | 02, 61, 63, 64, 65 |
 | 76 | P4 | `enemy_ice_bear.png` | Vijand | 3:4 | In de game | 26 |
 | 77 | P4 | `enemy_bog_lurker.png` | Vijand | 3:4 | In de game | 64 |
@@ -1022,6 +1022,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_road_coast.png · 16:9 · transparent PNG
 
 At dawn a small caravan follows a snowy coastal road, the open sea on one side and pine-covered hills on the other. Curve the road just enough to show a mule cart and a covered wagon following one another. Put the nearest team below a narrow band of apricot light. Let distant wheels merge into the tracks.
+
+Place: A wild northern coast far from any town: rock, snow, open sea. No Beacon, no houses, no harbour, no moored ships, no paper lanterns.
+Revision. Supply the current scene_road_coast.png and edit it. Keep the road, the mule cart, the covered wagon and the dawn light. Change only the background: take out the town, its cliff and the Beacon, and let pine hills and open sea run on.
 
 If supplied, use these references only for the indicated details. cart_mule.png — mule cart and harness. cart_covered.png — covered wagon.
 ```

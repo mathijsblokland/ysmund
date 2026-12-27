@@ -68,3 +68,9 @@ Zet de status van het beeld in de productielijst tegelijk op *Te herzien*. Laat 
 | 2026-12-27 | `scene_harbour` | Achtergrond | Het Baken brandt boven de haven, maar je komt hier ook als het gedoofd is. De scène gaat over Rurik en de haven. Haal de toren helemaal uit beeld. | — |
 | 2026-12-27 | `scene_sunken_quay` | Achtergrond | Het Baken brandt links op de achtergrond, maar je komt hier ook als het gedoofd is. De scène gaat over de smokkelaars. Haal de toren helemaal uit beeld. | — |
 | 2026-12-27 | `scene_wreck` | Achtergrond | Het Baken brandt boven het dorp, maar bij het wrak kom je juist als het gedoofd is. Ook ligt het dorp te dichtbij: het wrak ligt een mijl uit de kust. Haal de toren en het dorp uit beeld. | — |
+| 2026-12-27 | `event_co_pools` | Achtergrond | Je bent op een verlaten kust, maar achter de rotspoelen ligt Ysmund met het Baken. | — |
+| 2026-12-27 | `event_co_signal` | Achtergrond | Iemand geeft stiekem lichtsignalen op een verlaten kaap, maar vlak achter hem ligt Ysmund met het Baken. | — |
+| 2026-12-27 | `event_co_whale` | Achtergrond | De walvis strandt op een verlaten strand, maar op de achtergrond ligt Ysmund met het Baken. | — |
+| 2026-12-27 | `scene_road_coast` | Achtergrond | Dit beeld staat bij elke reis, ook ver van Ysmund. Nu zie je altijd het dorp en het Baken. | — |
+| 2026-12-27 | `scene_drinking_contest` | Achtergrond | Greta staat er twee keer op: bij de haard en als drinker aan tafel, met hetzelfde gezicht en rode haar. | — |
+| 2026-12-27 | `portrait_ismay` | Achtergrond | Rechts naast haar elleboog zit een groen veegje buiten de rand van het portret. | — |

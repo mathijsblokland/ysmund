@@ -13,7 +13,7 @@ De herbergen krijgen kleine kansspellen die je met de Fate Deck speelt. Er zijn 
 ## Nieuwe tabelrijen
 
 ```text
-| 257 | P3 | `scene_drinking_contest.png` | Scène | 16:9 | In de game | 10 |
+| 257 | P3 | `scene_drinking_contest.png` | Scène | 16:9 | Te herzien | 10 |
 | 258 | P3 | `scene_goblins_eye.png` | Scène | 16:9 | In de game | 99 |
 | 259 | P3 | `scene_dragons_dice.png` | Scène | 16:9 | Te herzien | 102 |
 | 260 | P3 | `scene_arm_wrestling.png` | Scène | 16:9 | In de game | 38 |
@@ -30,6 +30,8 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_drinking_contest.png · 16:9 · transparent PNG
 
 The long table of the Frozen Kettle late in the evening. Two drinkers face each other across it, each with a foaming wooden mug of cloudberry ale raised: on the left a broad Northfolk woman with braided hair, on the right an empty bench left for the player. A row of empty mugs stands between them. Around the table, fishermen and Rimeborn hunters lean in, laughing and shouting. On the timber wall behind, a chalk tally of strokes. Greta stands at the bar with a full jug. Warm hearth light on faces and mugs; the rafters fall into soft brown shadow. No readable writing.
+
+Revision. Supply the current scene_drinking_contest.png and edit it. Keep the scene and Greta at the hearth. Change only the woman drinking on the left, so that nobody takes her for Greta: older and broader, straight ash-blonde hair in two long braids, a weathered face and a dark blue fisherman’s jumper.
 
 If supplied, use these references only for the indicated details. scene_frozen_kettle.png — the room, the hearth and the painting treatment.
 ```

@@ -1,23 +1,29 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
+// version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
-  { v: 'offline-pictures', date: '2026-12-27', title: 'Pictures on the road',
+  { v: 'go-on', version: '0.1.2', date: '2026-12-27', title: 'Where were we?',
+    items: [
+      'Close the game whenever you like, even in the middle of a test or a fight. You go on where you were, with the same card.',
+      'In a fight, the same lesson counts once: guarding or running again and again gives no more experience.'
+    ] },
+  { v: 'offline-pictures', version: '0.1.1', date: '2026-12-27', title: 'Pictures on the road',
     items: [
       'Playing without a connection? Switch on “All pictures on this phone” in the menu, and none will be missing.',
       'A picture that is not on your phone yet now shows as an icon, not as an empty spot.',
       'How to play has its own page, so the settings are easier to find.'
     ] },
-  { v: 'sound', date: '2026-12-27', title: 'Hear the cards turn',
+  { v: 'sound', version: '0.1.0', date: '2026-12-27', title: 'Hear the cards turn',
     items: [
       'The game has sounds now: cards, tests, coins, blows and a new level. They are off until you switch them on in the menu.',
       'Your phone also gives a small tick when you turn a card or gain a level. Vibration has its own switch.'
     ] },
-  { v: 'light-load', date: '2026-12-27', title: 'Lighter to carry',
+  { v: 'light-load', version: '0.1.0', date: '2026-12-27', title: 'Lighter to carry',
     items: [
       'The pictures download about three times faster and use far less of your data. They look the same on your phone.',
       'The lettering now comes with the game, so it also looks right without a connection.'
     ] },
-  { v: 'hero-file', date: '2026-12-27', title: 'Keep your hero safe',
+  { v: 'hero-file', version: '0.1.0', date: '2026-12-27', title: 'Keep your hero safe',
     items: [
       'Your hero can go into a file: open the menu and choose “Keep a copy of this hero”.',
       'On another phone, or after clearing your browser, choose “Bring back a hero from a file” on the first screen.',

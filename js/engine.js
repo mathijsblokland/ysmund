@@ -453,9 +453,17 @@ function go(id) {
   if (sc.redirect) { const r = sc.redirect(S); if (r) return go(r); }
   if (S.via && S.via.dest === id && S.via.scene !== id) { S.mem = S.mem || {}; S.mem['reach|' + S.via.scene + '|' + id] = 1; }
   if (S.via && S.via.scene !== id) S.via = null;
-  S.scene = id; S.fight = null; S.report = null; S.inter = null; S.lastTry = null;
+  S.scene = id; S.fight = null; S.report = null; S.inter = null; S.lastTry = null; S.tests = []; S.step = null;
   if (sc.enter) sc.enter(S);
   clamp(); save(); levelGate(render);
+}
+// Opening a journal: on from where you closed it. Nothing happens twice (you do not arrive again) and nothing is skipped: a test
+// you were in the middle of (S.tests) and an outcome you had not left yet (S.step) are in the save (tests/closing.test.js).
+function resume() {
+  CH = chapter();
+  if (!S.step && S.scene === 'w_travel' || !CH.scenes[S.scene]) return go(hub());   // journals from before S.step could end up nowhere
+  const sc = CH.scenes[S.scene]; if (sc.open) sc.open(S);
+  save(); if ((S.tests || []).length || S.step || S.fight) render(); else levelGate(render);
 }
 // ---------- story memory ----------
 // The world remembers what you did, for every choice in every scene (S.mem):
@@ -514,8 +522,6 @@ function coolState(key) {
 const cooling = c => !!(c.cooldown && coolState(coolKey(c)).n >= (c.limit || 1));
 // How many times a choice was taken in its current period (for stakes that rise each try).
 H.tries = (S_, scene, id) => coolState(scene + '#' + id).n;
-// Tests you can repeat (repeat or cooldown) are practice: they give no test experience. New things do.
-let PRACTICE = false;
 function snapshot() { return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
 function changes(a) {
   const out = [];
@@ -542,9 +548,13 @@ function choose(i) {
   S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
   if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
   if (c.time && S.world) passTime(S, c.time);
-  if (c.check) { const bonus = choiceBonus(c); PRACTICE = !!(c.repeat || c.cooldown || (S.tried || {})[S.lastTry]); showCheck(c.check[0], storyDc(c), bonus, false, (ok) => { S.lastCheck = { skill: c.check[0], ok }; if (ok && /^wv_/.test(S.scene)) { S.stats = S.stats || {}; S.stats.eventsWon = (S.stats.eventsWon || 0) + 1; } resolve(ok ? c.ok : c.fail, before); }); }
-  else { S.lastCheck = null; resolve(c, before); }
+  // Tests you can repeat (repeat or cooldown) are practice: they give no test experience. New things do.
+  if (c.check) showCheck({ k: c.check[0], dc: storyDc(c), bonus: choiceBonus(c), practice: !!(c.repeat || c.cooldown || (S.tried || {})[S.lastTry]), what: 'choice', p: { at: placeOf(c), before } });
+  else { S.lastCheck = null; resolve(c, '', before); }
 }
+// A choice in a save: its place in the scene, and its text to be sure that an update did not put another one there.
+const placeOf = c => c._i == null ? null : { i: c._i, key: memKey(S.scene, c, c._i) };
+function choiceAt(at) { const c = at && ((chapter().scenes[S.scene] || {}).choices || [])[at.i]; return c && memKey(S.scene, c, at.i) === at.key ? Object.assign({ _i: at.i }, c) : null; }
 function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
 // An empty deck is shuffled again from the chapter's own list (chapter.decks), so the road never goes quiet.
 // The event you saw last comes back last, and a deck of one event skips a turn.
@@ -568,6 +578,7 @@ function drawEvent(deck, after) {
     const id = d[i], ev = sc[id];
     if (!ev || (ev.req && !ev.req(S))) continue;
     d.splice(i, 1); for (const m in S.mem || {}) if (m.startsWith(id + '#')) delete S.mem[m];   // a new meeting: every choice is open again
+    for (const k in S.tried || {}) if (k.startsWith(id + '#')) delete S.tried[k]; for (const k in S.lessons || {}) if (k.startsWith(id + '|')) delete S.lessons[k];   // and there is something to learn again
     if (stay) stay.n++;
     S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
   }
@@ -580,30 +591,53 @@ H.quest = (S_, id, state) => { S_.quests = S_.quests || {}; const fresh = (S_.qu
 // An attempt that ended with you running away or being knocked out did not settle anything: that choice is
 // offered again, so a story or a task never gets stuck on it. The second time it gives no test experience.
 function tryAgain() { const k = S.lastTry; if (k && S.mem) { delete S.mem[k]; (S.tried = S.tried || {})[k] = 1; } S.lastTry = null; }
-function resolve(o, before) {
+// What a choice brings. part: 'ok' or 'fail' after a test, '' for the choice itself. S.step remembers it until you have gone on.
+function resolve(c, part, before) {
+  const o = part ? c[part] : c; S.step = c._i == null ? null : { at: placeOf(c), part };
   S.blessFull = false; if (o.fx) o.fx(S);
-  if (S.pendingCool) { const { key, days } = S.pendingCool, st = coolState(key); S.cool = S.cool || {}; S.cool[key] = { n: st.n + 1, until: st.until || nowDay() + days }; S.pendingCool = null; } if (o.xp) addXp(S, o.xp); clamp(); save();
-  const after = () => {
-    if (S.hp <= 0 && !o.fight) { tryAgain(); return go('ko'); }
-    if (o.fight) return startFight(o.fight);
-    let dest = val(o.go, S) || S.scene;
-    if (dest === '@after') dest = S.after || hub();
-    if (dest === '@map') { save(); return openView('map'); }
-    if (dest === '@market') return openMarket();
-    if (dest === '@craft') return openCraft();
-    if (o.event) { const ev = drawEvent(o.event, dest); if (ev) dest = ev; }
-    go(dest);
-  };
-  if (o.txt) { S.inter = val(o.txt, S) + (S.blessFull ? ' ' + ui('blessFull', { n: R.maxBlessings }) : ''); S.interChanges = before ? changes(before) : []; save(); levelGate(() => renderInter(after)); }
-  else levelGate(after);
+  if (S.pendingCool) { const { key, days } = S.pendingCool, st = coolState(key); S.cool = S.cool || {}; S.cool[key] = { n: st.n + 1, until: st.until || nowDay() + days }; S.pendingCool = null; } if (o.xp) addXp(S, o.xp); clamp();
+  S.inter = o.txt ? val(o.txt, S) + (S.blessFull ? ' ' + ui('blessFull', { n: R.maxBlessings }) : '') : null; S.interChanges = o.txt && before ? changes(before) : [];
+  save(); showStep(o);
 }
-
-
+// The outcome on the page (if there is a text), a new level, and then on.
+function showStep(o) { const on = () => goOn(o); if (S.inter) levelGate(() => renderInter(on)); else levelGate(on); }
+function goOn(o) {
+  S.step = null; if (o.home) return go(hub());
+  if (S.hp <= 0 && !o.fight) { tryAgain(); return go('ko'); }
+  if (o.fight) return startFight(o.fight);
+  let dest = val(o.go, S) || S.scene;
+  if (dest === '@after') dest = S.after || hub();
+  if (dest === '@map') { save(); return openView('map'); }
+  if (dest === '@market') return openMarket();
+  if (dest === '@craft') return openCraft();
+  if (o.event) { const ev = drawEvent(o.event, dest); if (ev) dest = ev; }
+  go(dest);
+}
+// Back on the page of an outcome after closing the game. Away from a fight or on the road, you go on to where you were going.
+function backToStep() {
+  const st = S.step, c = st.home ? st : choiceAt(st.at), o = c && (st.part ? c[st.part] : c);
+  if (!o) { S.step = null; return render(); }
+  showStep(o);
+}
 // ---------- fights ----------
+// What a test in a fight teaches you: 2 xp when it works, 1 when it does not, as everywhere. But the same lesson pays once,
+// as it does outside a fight (t.practice), so standing still or running in circles is no way to grow (tests/fight-xp.test.js).
+//   - An attack always counts: it brings the end of the fight closer. Any other move (guard, rally, scare, mend, run)
+//     counts the first time in this fight.
+//   - Did you run from this meeting, or fall in it? Then what you learned is kept (S.lessons), and the next try pays only for
+//     what goes beyond it. Winning closes the meeting, and an event that comes round again is a new one (drawEvent).
+const lessonKey = () => (S.fight.scene || S.scene) + '|' + S.fight.key;
+function learnInFight(id, ok) {
+  const F = S.fight, a = R.actions[id] || {};
+  if (!a.dmg && !a.execute) { F.taught = F.taught || {}; if (F.taught[id]) return; F.taught[id] = 1; }
+  const was = F.learned || 0, known = (S.lessons || {})[lessonKey()] || 0;
+  F.learned = was + (ok ? 2 : 1); addXp(S, Math.max(0, F.learned - Math.max(was, known)));
+}
+function keepLessons() { const k = lessonKey(), n = S.fight.learned || 0; if (n > ((S.lessons || {})[k] || 0)) (S.lessons = S.lessons || {})[k] = n; }
 function startFight(key) {
   const enc = chapter().encounters[key];
   const lv = threat(key), seen = {};
-  S.fight = { key, lv, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)) * (1 + R.scale.gearHp * gearExtra()));   // and a little tougher for every point of your gear
+  S.fight = { key, lv, scene: S.scene, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)) * (1 + R.scale.gearHp * gearExtra()));   // and a little tougher for every point of your gear
       // A crowd (rules: combat.crowd): three or more at once are each a little weaker, so a pack is hard, not hopeless.
       const crowd = enc.enemies.length >= R.combat.crowd.from && !E.boss ? R.combat.crowd : null;
       const hpC = crowd ? Math.max(2, Math.round(hp * crowd.hp)) : hp;
@@ -615,7 +649,7 @@ function startFight(key) {
   const F = S.fight; rollInitiative(F);
   F.log.unshift({ r: 1, t: ui('initLine', { n: F.init, l: byInit(F.enemies).map(e => `${foeName(e)} ${e.init}`).join(', ') }), k: '' });
   enemyTurns(living().filter(quicker)); if (S.hp < 1) S.hp = 1;      // a first strike can hurt, not fell you
-  S.inter = null; save(); levelGate(render);
+  S.inter = null; S.step = null; save(); levelGate(render);
 }
 const living = () => S.fight.enemies.filter(e => e.hp > 0);
 // Gives an ordinary enemy a random variant of its type (rules: variants), different from the others of its kind.
@@ -791,27 +825,11 @@ function enemyTurns(list, safe) {
   });
 }
 const beastBite = () => { const d = passive(S, 'companion'); if (d && aimed()) damage(aimed(), d); };   // your beast bites whenever you hit
+const leaves = t => { log(ui('flees', { e: foeName(t) }), 'good'); t.hp = 0; };   // an enemy walks away
 function fightAct(i) {
   const a = fightActions()[i]; if (!a) return; const F = S.fight;
   if (!living().length) return;
-  // Your move is done: the slower enemies act, a new round begins, and the quicker ones act before you do again.
-  const end = () => {
-    // Between your move and theirs: bleeding and burning, and a beast with a turn of its own.
-    living().forEach(e => { if (e.dot) { e.dot--; log(ui('dotTick', { e: foeName(e) })); damage(e, 1); } });
-    if (passive(S, 'alpha') && living().length) { passiveFrom(S, 'alpha').forEach(edge); damage(aimed(), passive(S, 'alpha')); }
-    if (living().length) {
-      const l = living(), slow = l.filter(e => !quicker(e)), fast = l.filter(quicker);
-      F.riposted = false; enemyTurns(slow, a.safe); F.round++; enemyTurns(fast, a.safe); F.guard = false;
-    }
-    if (S.conditions.poisoned) { S.hp -= 1; }
-    if (S.hp <= 0 && passive(S, 'secondWind') && !F.wind) { const k = Object.keys(S.items).find(x => S.items[x] > 0 && (R.items[x] || {}).heal && !R.items[x].food);
-      if (k) { F.wind = true; H.take(S, k); S.hp = Math.max(0, S.hp); log(ui('healed', { n: drinkUp(k) }), 'good'); passiveFrom(S, 'secondWind').forEach(edge); } }
-    if (S.hp <= 0 && passive(S, 'lastStand') && !F.lastStand) { F.lastStand = true; S.hp = 1; log(ui('lastStand'), 'bad'); passiveFrom(S, 'lastStand').forEach(edge); }
-    clamp(); save();
-    if (S.hp <= 0) return lose();
-    if (!living().length) return win();
-    render();
-  };
+  const end = () => endMove(a);
   if (a.uses) F.uses[a.id] = (F.uses[a.id] || 0) + 1;
   (a.cures || []).forEach(c => { if (S.conditions[c]) { delete S.conditions[c]; log(ui('cured', { c: (L().conditions[c] || [c])[0] }), 'good'); } });
   if (a.item) {
@@ -824,63 +842,84 @@ function fightAct(i) {
   }
   if (a.id === 'flee' && a.auto) return flee();
   if (a.escape) return flee();
-  const leaves = t => { log(ui('flees', { e: foeName(t) }), 'good'); t.hp = 0; };
   if (a.pay) S.gold -= a.pay;
   if (a.auto) { const t = aimed(); if (a.leaves && t) leaves(t); else if (a.dmg && t) {
       damage(t, a.weapon ? attackDmg(a, t) : a.dmg);
       if (a.weapon) { talentDmg(a, t).forEach(x => passiveFrom(S, x[0]).forEach(edge)); beastBite(); }     // Heartseeker is an attack like any other: bow, talents and beast count
     }
     return end(); }
-  // One swing: the test, and what your attack, the card and your talents do. `free` is an extra blow from a ×2.
-  const swing = (a, free) => {
+  swing(a);
+}
+// One swing: the test, and what your attack, the card and your talents do (landed). `free` is an extra blow from a ×2.
+function swing(a, free) {
+  const F = S.fight;
   if (a.hpCost) S.hp -= a.hpCost;
   if (hpCostOf(a) > (a.hpCost || 0) && S.hp > 1) { S.hp -= 1; }
   const dc = actionDc(a), attack = !!(a.dmg || a.execute), sure = attack && !F.struck && !!passive(S, 'unseen');
   if (attack) F.struck = true;
-  showCheck(a.skill, dc, 0, true, (ok, r) => {
-    if (r.card === 'c_refresh') { const h = Math.min(2, maxhp(S) - S.hp); S.hp += h; log(ui('healed', { n: h }), 'good'); }
-    if (r.card === 'c_drums') { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); }
-    if (a.id === 'flee') { if (ok) return flee(); F.fleeTries = (F.fleeTries || 0) + 1; log(ui('stumbled'), 'bad'); return end(); }
-    if (a.id === 'intimidate') { if (ok) { living().forEach(leaves); return end(); } log(ui('laughed'), 'bad'); return end(); }
-    if (!ok) { log(ui('youMiss'), 'bad'); (F.fx = F.fx || { foes: {} }).miss = aimed().n; return end(); }
-    if (a.guard) { F.guard = true; log(ui('guard'), 'good'); return end(); }
-    if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
-    if (a.heal) { S.hp = Math.min(maxhp(S), S.hp + a.heal); log(ui('healed', { n: a.heal }), 'good'); return end(); }
-    if (a.leaves) { leaves(aimed()); return end(); }
-    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2' || r.card === 'blessing';   // a Blessing is a ×2 too
-    // A ×2 can turn one arrow or one spell into a storm.
-    const storm = twice && !a.aoe && (passive(S, 'arrowStorm') && a.skill === 'arms' && (R.items[S.gear.main] || {}).bow && a.dmg ? 'arrowStorm' : passive(S, 'wildfire') && isSpell(a) ? 'wildfire' : '');
-    if (storm) passiveFrom(S, storm).forEach(edge);
-    const used = [], raged = F.rage;
-    let dealt = 0;
-    (a.aoe || storm ? living() : [first]).forEach(t => {
-      if (!t) return;
-      if (a.execute) { damage(t, t.hp <= a.execute ? t.hp : 2); return; }
-      if (a.dmg) {
-        const d = attackDmg(a, t) + extra; talentDmg(a, t).forEach(x => used.push(x[0]));
-        if (a.weapon && passive(S, 'weaponDmg')) used.push('weaponDmg');
-        for (const slot in S.gear) { const it = R.items[S.gear[slot]] || {}; if ((it.skillDmg || {})[a.skill]) edge(iname(S.gear[slot])); }
-        if (t === first) dealt = d;
-        damage(t, d);
-        if (F.round === 1 && passive(S, 'twinBlades') && t.hp > 0) { used.push('twinBlades'); damage(t, passive(S, 'twinBlades')); }
-        if (isVial(a) && passive(S, 'shrapnel') && t.hp > 0) { used.push('shrapnel'); t.dot = passive(S, 'shrapnel'); }
-      }
-      if ((a.stun || (twice && isSpell(a) && passive(S, 'deepCold'))) && t.hp > 0) stunFoe(t);
-    });
-    if (raged) F.rage = living().length < F.enemies.length && first.hp <= 0;   // spent, unless this blow felled another
-    if (isSpell(a) && passive(S, 'rimeShell')) F.shell = true;
-    [...new Set(used)].filter(Boolean).forEach(k => passiveFrom(S, k).forEach(edge));
-    if (attack) cardEffect(r.card, first, dealt);
-    if (attack) beastBite();
-    // Perfect Strike and Chain Reaction: a ×2 gives your basic attack once more, at once. Never more than one.
-    if (twice && !free && living().length && ((passive(S, 'perfectStrike') && attack) || (passive(S, 'chainReaction') && isVial(a)))) {
-      [...passiveFrom(S, 'perfectStrike'), ...passiveFrom(S, 'chainReaction')].forEach(edge); log(ui('onceMore'), 'good');
-      return swing(fightActions()[0], true);
+  showCheck({ k: a.skill, dc, bonus: 0, inFight: true, sure, what: 'move', p: { a, free: !!free } });
+}
+function landed(a, free, ok, r, dc) {
+  const F = S.fight, attack = !!(a.dmg || a.execute), end = () => endMove(a);
+  if (r.card === 'c_refresh') { const h = Math.min(2, maxhp(S) - S.hp); S.hp += h; log(ui('healed', { n: h }), 'good'); }
+  if (r.card === 'c_drums') { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); }
+  if (a.id === 'flee') { if (ok) return flee(); F.fleeTries = (F.fleeTries || 0) + 1; log(ui('stumbled'), 'bad'); return end(); }
+  if (a.id === 'intimidate') { if (ok) { living().forEach(leaves); return end(); } log(ui('laughed'), 'bad'); return end(); }
+  if (!ok) { log(ui('youMiss'), 'bad'); (F.fx = F.fx || { foes: {} }).miss = aimed().n; return end(); }
+  if (a.guard) { F.guard = true; log(ui('guard'), 'good'); return end(); }
+  if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
+  if (a.heal) { S.hp = Math.min(maxhp(S), S.hp + a.heal); log(ui('healed', { n: a.heal }), 'good'); return end(); }
+  if (a.leaves) { leaves(aimed()); return end(); }
+  const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2' || r.card === 'blessing';   // a Blessing is a ×2 too
+  // A ×2 can turn one arrow or one spell into a storm.
+  const storm = twice && !a.aoe && (passive(S, 'arrowStorm') && a.skill === 'arms' && (R.items[S.gear.main] || {}).bow && a.dmg ? 'arrowStorm' : passive(S, 'wildfire') && isSpell(a) ? 'wildfire' : '');
+  if (storm) passiveFrom(S, storm).forEach(edge);
+  const used = [], raged = F.rage;
+  let dealt = 0;
+  (a.aoe || storm ? living() : [first]).forEach(t => {
+    if (!t) return;
+    if (a.execute) { damage(t, t.hp <= a.execute ? t.hp : 2); return; }
+    if (a.dmg) {
+      const d = attackDmg(a, t) + extra; talentDmg(a, t).forEach(x => used.push(x[0]));
+      if (a.weapon && passive(S, 'weaponDmg')) used.push('weaponDmg');
+      for (const slot in S.gear) { const it = R.items[S.gear[slot]] || {}; if ((it.skillDmg || {})[a.skill]) edge(iname(S.gear[slot])); }
+      if (t === first) dealt = d;
+      damage(t, d);
+      if (F.round === 1 && passive(S, 'twinBlades') && t.hp > 0) { used.push('twinBlades'); damage(t, passive(S, 'twinBlades')); }
+      if (isVial(a) && passive(S, 'shrapnel') && t.hp > 0) { used.push('shrapnel'); t.dot = passive(S, 'shrapnel'); }
     }
-    end();
-  }, null, sure);
-  };
-  swing(a);
+    if ((a.stun || (twice && isSpell(a) && passive(S, 'deepCold'))) && t.hp > 0) stunFoe(t);
+  });
+  if (raged) F.rage = living().length < F.enemies.length && first.hp <= 0;   // spent, unless this blow felled another
+  if (isSpell(a) && passive(S, 'rimeShell')) F.shell = true;
+  [...new Set(used)].filter(Boolean).forEach(k => passiveFrom(S, k).forEach(edge));
+  if (attack) cardEffect(r.card, first, dealt);
+  if (attack) beastBite();
+  // Perfect Strike and Chain Reaction: a ×2 gives your basic attack once more, at once. Never more than one.
+  if (twice && !free && living().length && ((passive(S, 'perfectStrike') && attack) || (passive(S, 'chainReaction') && isVial(a)))) {
+    [...passiveFrom(S, 'perfectStrike'), ...passiveFrom(S, 'chainReaction')].forEach(edge); log(ui('onceMore'), 'good');
+    return swing(fightActions()[0], true);
+  }
+  end();
+}
+// Your move is done: the slower enemies act, a new round begins, and the quicker ones act before you do again.
+function endMove(a) {
+  const F = S.fight;
+  // Between your move and theirs: bleeding and burning, and a beast with a turn of its own.
+  living().forEach(e => { if (e.dot) { e.dot--; log(ui('dotTick', { e: foeName(e) })); damage(e, 1); } });
+  if (passive(S, 'alpha') && living().length) { passiveFrom(S, 'alpha').forEach(edge); damage(aimed(), passive(S, 'alpha')); }
+  if (living().length) {
+    const l = living(), slow = l.filter(e => !quicker(e)), fast = l.filter(quicker);
+    F.riposted = false; enemyTurns(slow, a.safe); F.round++; enemyTurns(fast, a.safe); F.guard = false;
+  }
+  if (S.conditions.poisoned) { S.hp -= 1; }
+  if (S.hp <= 0 && passive(S, 'secondWind') && !F.wind) { const k = Object.keys(S.items).find(x => S.items[x] > 0 && (R.items[x] || {}).heal && !R.items[x].food);
+    if (k) { F.wind = true; H.take(S, k); S.hp = Math.max(0, S.hp); log(ui('healed', { n: drinkUp(k) }), 'good'); passiveFrom(S, 'secondWind').forEach(edge); } }
+  if (S.hp <= 0 && passive(S, 'lastStand') && !F.lastStand) { F.lastStand = true; S.hp = 1; log(ui('lastStand'), 'bad'); passiveFrom(S, 'lastStand').forEach(edge); }
+  clamp(); save();
+  if (S.hp <= 0) return lose();
+  if (!living().length) return win();
+  render();
 }
 // What a class card does when it lands with an attack (rules: classCards). t: who you hit, d: how hard.
 function cardEffect(card, t, d) {
@@ -901,7 +940,7 @@ function drinkUp(k) {
   if (!it.food && passive(S, 'panacea')) { for (const c in S.conditions) if (!(R.conditions[c] || {}).lasting && c !== 'inspired' && c !== 'well_fed' && c !== 'warm') delete S.conditions[c]; S.extra = (S.extra || []).filter(c => c !== 'curse'); S.pile = S.pile.filter(c => c !== 'curse'); }
   return h;
 }
-function win() { if (S.fight.over) return; const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; if (enc.boss) S.stats.bosses = (S.stats.bosses || 0) + 1;
+function win() { if (S.fight.over) return; if (S.lessons) delete S.lessons[lessonKey()]; const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; if (enc.boss) S.stats.bosses = (S.stats.bosses || 0) + 1;
   // A battle report before the story goes on: who fell, what it cost, what you earned.
   const F = S.fight, dest = val(enc.win, S);
   S.report = { foes: F.enemies.map(e => e.id), rounds: F.round, lost: Math.max(0, (F.hp0 != null ? F.hp0 : S.hp) - S.hp), xp: 3, boss: !!enc.boss,
@@ -928,8 +967,8 @@ function renderReport() {      // a victory saved before the fight stayed on scr
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">${reportBlock()}</main>${nav()}`);
   bindReport(); bindChrome();
 }
-function lose() { const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); tryAgain(); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
-function flee() { tryAgain(); S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
+function lose() { keepLessons(); const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); tryAgain(); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
+function flee() { keepLessons(); tryAgain(); S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; S.step = { home: true }; save(); backToStep(); }
 
 
 // ---------- design tokens per skill ----------
@@ -1018,26 +1057,43 @@ function checkEdges(k, inFight) {
   if (inFight) out.filter(x => x[1]).forEach(x => edge(x[0].split(':')[0]));
   return out;
 }
-function showCheck(k, dc, bonus, inFight, cb, label, sure) {
-  SCREEN = 'test';
-  const r = doCheck(S, k, dc, bonus, inFight);
-  // A talent can make it certain: the first attack of Unseen, and one lie a chapter for a Spymaster.
-  const lieCh = (S.chapters || []).length + 1;
-  const certain = () => { if (r.ok) return; if (sure) { r.ok = true; r.sure = passiveFrom(S, 'unseen')[0]; } else if (!inFight && k === 'deceit' && passive(S, 'masterLie') && S.liedCh !== lieCh) { S.liedCh = lieCh; r.ok = true; r.sure = passiveFrom(S, 'masterLie')[0]; } };
-  certain(); const practice = PRACTICE; if (!PRACTICE) addXp(S, r.ok ? 2 : 1); PRACTICE = false;
-  S.stats = S.stats || { tests: 0, passed: 0 }; S.stats.tests++; if (r.ok) S.stats.passed++;
-  save();
-  const st = SKILL_STYLE[k];
-  let flipped = false, peek = false;
+// t: { k: the skill, dc, bonus, inFight, practice (no experience), sure (a talent makes it certain), label,
+//      what: who goes on with it (AFTER_TEST), p: what they need to know }.
+// The test is in the save (S.tests) until you go on, card and all: close the game, and it waits for you. So t holds no functions.
+const certain = t => { const r = t.r; if (r.ok) return; const lieCh = (S.chapters || []).length + 1;
+  if (t.sure) { r.ok = true; r.sure = passiveFrom(S, 'unseen')[0]; } else if (!t.inFight && t.k === 'deceit' && passive(S, 'masterLie') && S.liedCh !== lieCh) { S.liedCh = lieCh; r.ok = true; r.sure = passiveFrom(S, 'masterLie')[0]; } };
+function showCheck(t) {
+  t.r = doCheck(S, t.k, t.dc, t.bonus, t.inFight); certain(t);
+  S.stats = S.stats || { tests: 0, passed: 0 }; S.stats.tests++; if (t.r.ok) S.stats.passed++;
+  (S.tests = S.tests || []).push(t); save(); showTest();
+}
+const AFTER_TEST = {
+  choice: (p, ok) => { const c = choiceAt(p.at); if (!c) return render(); S.lastCheck = { skill: c.check[0], ok };
+    if (ok && /^wv_/.test(S.scene)) S.stats.eventsWon = (S.stats.eventsWon || 0) + 1; resolve(c, ok ? 'ok' : 'fail', p.before); },
+  move: (p, ok, r, dc) => landed(p.a, p.free, ok, r, dc),
+  craft: (p, ok, r) => cooked(p.r, p.lv, ok, r),
+  apart: (p, ok) => tookApart(p.k, ok),
+  repair: (p, ok) => repaired(ok)
+};
+function testDone(t) {
+  S.tests.pop(); const ok = t.r.ok; if (t.inFight) learnInFight(t.p.a.id, ok); else if (!t.practice) addXp(S, ok ? 2 : 1);
+  AFTER_TEST[t.what](t.p, ok, t.r, t.dc);
+}
+function showTest() {
+  const t = S.tests[S.tests.length - 1], { k, dc, inFight, label, r } = t;
+  // An update took this choice out of the story: then it is simply open again.
+  if (t.what === 'choice' && !choiceAt(t.p.at) || t.what === 'move' && !S.fight) { S.tests.pop(); if (t.what === 'choice' && t.p.at) delete (S.mem || {})[t.p.at.key]; return render(); }
+  SCREEN = 'test'; const st = SKILL_STYLE[k];
+  let flipped = !!t.flipped, peek = !!t.peek;
   // Talents that change the card you drew, once a fight: another card (Sleight of Hand), +2 (Spark Core), or a look
   // at it before you draw (Foresight).
   const F = inFight ? S.fight : null;
-  const recard = c => { const was = r.ok; r.card = c; r.total = cardTotal(c, r.base); r.ok = r.total !== null && r.total >= dc; r.sure = null; certain();
-    if (r.ok !== was) { S.stats.passed += r.ok ? 1 : -1; if (r.ok && !practice) addXp(S, 1); } save(); paint(); };
+  const recard = c => { const was = r.ok; r.card = c; r.total = cardTotal(c, r.base); r.ok = r.total !== null && r.total >= dc; r.sure = null; certain(t);
+    if (r.ok !== was) S.stats.passed += r.ok ? 1 : -1; save(); paint(); };
   const cardMoves = () => !F ? '' : [flipped && passive(S, 'swapCard') && !F.swapped ? ['cswap', ui('swapCard')] : 0, flipped && passive(S, 'sparkCore') && !F.sparked && r.card !== 'x2' ? ['cspark', ui('sparkCard')] : 0,
     !flipped && passive(S, 'foresight') && !F.foreseen ? ['cpeek', ui('peekCard')] : 0, !flipped && peek ? ['cthrow', ui('throwCard')] : 0].filter(Boolean).map(([id, t]) => `<button class="btn-line" id="${id}" style="flex:1">${ico('deck', 16, '#F2C46E')}${esc(t)}</button>`).join('');
   const paint = () => {
-    VIEW = 'story'; RESUME = paint;
+    t.flipped = flipped; t.peek = peek; VIEW = 'story'; RESUME = paint;
     const result = flipped ? parchment(`<div style="display:flex;align-items:center;justify-content:space-between"><span class="lab" style="color:#8A5A1A">${ui('result')}</span>${darkChip(r.ok ? ui('success') : ui('failure'), '#FFFFFF', r.ok ? '#3F7778' : '#A8432F', r.ok ? '#3F7778' : '#A8432F', r.ok ? 'check' : 'minus')}</div>
       <div style="display:flex;align-items:baseline;justify-content:center;gap:10px;font-family:var(--fell);color:#231A12"><span style="font-size:30px">${r.total === null ? ui('missed') : `${r.base} ${cardSign(r.card)} = ${r.total}`}</span><span style="font-size:20px;color:#6A5440">${r.sure ? esc(r.sure) : `${r.ok ? '≥' : '<'} ${dc}`}</span></div>
       ${(() => { const ed = checkEdges(k, inFight); return ed.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${ed.map(([t, good]) => chip(t, good ? 'good' : 'bad', good ? 'star' : 'drop')).join('')}</div>` : ''; })()}
@@ -1053,13 +1109,13 @@ function showCheck(k, dc, bonus, inFight, cb, label, sure) {
         <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="shield" style="width:54px;height:60px">${shieldBadge(54, 60, '#2B2118')}<span class="shn">${dc}</span></span><span class="lab" style="font-size:10px;color:#9FB0BC">${ui('difficulty')}</span></div>
       </div>${result}
       ${cardMoves() ? `<div style="margin-top:auto;display:flex;gap:8px">${cardMoves()}</div>` : ''}<div style="${cardMoves() ? '' : 'margin-top:auto;'}display:flex;gap:8px">${flipped ? goldBtn(ui('continueBtn'), 'ckgo') : ''}</div></main>${nav()}`);
-    $('#flipcard').onclick = () => { if (!flipped) { flipped = true; feel('tap'); hear('flip'); setTimeout(() => hear(r.ok ? 'pass' : 'fail'), 420); paint(); } };
+    $('#flipcard').onclick = () => { if (!flipped) { flipped = t.flipped = true; save(); feel('tap'); hear('flip'); setTimeout(() => hear(r.ok ? 'pass' : 'fail'), 420); paint(); } };
     const mv = (id, f) => { const b = $(id); if (b) b.onclick = f; };
     mv('#cswap', () => { F.swapped = true; passiveFrom(S, 'swapCard').forEach(edge); recard(draw(S)); });
     mv('#cspark', () => { F.sparked = true; passiveFrom(S, 'sparkCore').forEach(edge); recard('+2'); });
-    mv('#cpeek', () => { F.foreseen = true; peek = true; passiveFrom(S, 'foresight').forEach(edge); save(); paint(); });
-    mv('#cthrow', () => { peek = false; recard(draw(S)); });
-    const g = $('#ckgo'); if (g) g.onclick = () => { RESUME = null; cb(r.ok, r); };
+    mv('#cpeek', () => { F.foreseen = true; peek = t.peek = true; passiveFrom(S, 'foresight').forEach(edge); save(); paint(); });
+    mv('#cthrow', () => { peek = t.peek = false; recard(draw(S)); });
+    const g = $('#ckgo'); if (g) g.onclick = () => { RESUME = null; testDone(t); };
     bindChrome();
   };
   paint();
@@ -1187,7 +1243,7 @@ function renderAllNews() {
   SCREEN = 'news';
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="newsback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('whatsNew')}</h1></div>
-    ${(window.NEWS || []).map(n => parchment(`<span class="lab" style="color:#8A5A1A">${esc(n.date)}</span><span style="font-family:var(--fell);font-size:20px;color:#2B2118">${esc(n.title)}</span>${n.items.map(t => `<span style="font-size:14.5px;line-height:1.45">${esc(t)}</span>`).join('')}`, 'padding:12px 16px 14px')).join('')}
+    ${(window.NEWS || []).map(n => parchment(`<span class="lab" style="color:#8A5A1A">${newsLabel(n)}</span><span style="font-family:var(--fell);font-size:20px;color:#2B2118">${esc(n.title)}</span>${n.items.map(t => `<span style="font-size:14.5px;line-height:1.45">${esc(t)}</span>`).join('')}`, 'padding:12px 16px 14px')).join('')}
     <button class="btn-dark" id="newsdone">${ui('backToMenu')}</button></main>`);
   $('#newsback').onclick = renderMenu; $('#newsdone').onclick = renderMenu;
 }
@@ -1277,6 +1333,8 @@ function proseHtml(html, dropcap) {
 function render() {
   SCREEN = 'scene:' + S.scene;
   CH = chapter(); VIEW = 'story';
+  if ((S.tests || []).length) return showTest();   // you were in the middle of something
+  if (S.step) return backToStep();
   if (S.fight) return renderFight();
   if (S.report) return renderReport();
   if (S.world && (S.crew || []).length && S.wagesPaid != null && today(S) > S.wagesPaid) { const w = settleWages(); if (w) S.notes.push(`<p>${esc(w)}</p>`); }
@@ -1284,10 +1342,10 @@ function render() {
   if (S.arrival && !S.fight && !/^(wv_|ev_)|^w_travel$/.test(S.scene || '')) { S.notes = S.notes || []; S.notes.unshift(S.arrival); S.arrival = null; }
   // A search party meets you when you arrive in town, so not on the road: the road event comes first.
   if (S.world && window.EXPED && (S.crew || []).some(m => m.away) && !onTheRoad()) returnParties();
-  if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
+  if (S.notes && S.notes.length) return showNote();
   reconcile(S);                       // timed conditions run out
   const hurt = condTicks(); if (hurt) { S.notes = S.notes || []; S.notes.push(hurt); }
-  if (S.notes && S.notes.length) { S.inter = S.notes.shift(); S.interChanges = []; save(); return renderInter(render); }
+  if (S.notes && S.notes.length) return showNote();
   const sc = CH.scenes[S.scene]; const kind = sceneKind(S.scene, sc);
   if (kind !== 'scene') return renderEvent(sc, kind);
   if (sc.end) return renderEnd(sc);
@@ -1407,6 +1465,8 @@ function renderEvent(sc, kind) {
   document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choose(+b.dataset.c));
   bindChrome();
 }
+// News waits in S.notes until you have read it.
+function showNote() { S.inter = S.notes[0]; S.interChanges = []; save(); renderInter(() => { S.notes.shift(); save(); render(); }); }
 function renderInter(next) {
   SCREEN = 'outcome:' + S.scene;
   VIEW = 'story'; RESUME = () => renderInter(next);
@@ -1686,9 +1746,13 @@ function gearTab() {
     ${section(ui('attacksW'), atkList)}`;
 }
 let PACKMSG = '';
+// You mended the cart yourself: the materials and a part of the day are spent, whether it worked or not.
+function repaired(ok) { const n = CV().repair.self; for (const m in n) takeMat(S, m, n[m]); if (S.world) passTime(S, 1); if (ok) H.repairCart(S); PACKMSG = ui(ok ? 'repaired' : 'repairFailed'); save(); heroView(); }
 function takeApart(k) {
-  const r = CR().dismantle[k];
-  showCheck('craft', 3, 0, false, ok => { H.take(S, k); if (ok && r) learnRecipe(S, r); PACKMSG = ok && r ? ui('learnedApart', { r: recipeName(r) }) : ui('brokeIt', { i: iname(k) }); SEL = null; save(); heroView(); }, iname(k));
+  showCheck({ k: 'craft', dc: 3, bonus: 0, label: iname(k), what: 'apart', p: { k } });
+}
+function tookApart(k, ok) {
+  const r = CR().dismantle[k]; H.take(S, k); if (ok && r) learnRecipe(S, r); PACKMSG = ok && r ? ui('learnedApart', { r: recipeName(r) }) : ui('brokeIt', { i: iname(k) }); SEL = null; save(); heroView();
 }
 function packTab() {
   const inv = Object.keys(S.items).filter(k => S.items[k] > 0);
@@ -2103,8 +2167,7 @@ function travel(to) {
   checkGoals();
   // A road event happens on the road, so it comes first; the travel log waits until you arrive (render: S.arrival).
   if (ev) { S.arrival = `<p>${S.inter}</p>`; S.inter = null; save(); return go(ev); }
-  save();
-  renderInter(() => go(W().places[to].hub));
+  S.step = { home: true }; save(); backToStep();
 }
 // What you know about a place's market: the prices you saw there last, and deliveries due there.
 function mapTrade(id, sp) {
@@ -2306,7 +2369,7 @@ function ensureTrade(S_) {
 function market(place) {
   const M = T().markets[place]; if (!M) return null;
   ensureTrade(S);
-  let m = S.markets[place];
+  let m = S.markets[place]; const was = m && m.day;
   if (!m) m = S.markets[place] = { day: today(S), p: {}, stock: Object.assign({}, M.makes), ev: null, vol: 0 };
   while (m.day < today(S)) {          // catch up on the days since the last visit
     m.day++;
@@ -2317,6 +2380,7 @@ function market(place) {
     const can = list.filter(e => !e.req || e.req(S));   // some news only happens while a story runs (req)
     if (!m.ev && can.length && Math.random() < T().eventChance) { const e = pickOne(can); m.ev = { id: e.id, until: m.day + e.days }; }
   }
+  if (m.day !== was) save();   // kept at once: opening the game again does not bring other news
   return m;
 }
 function evOf(place) { const m = market(place); return m && m.ev ? (T().events[place] || []).find(e => e.id === m.ev.id) || null : null; }
@@ -2411,7 +2475,7 @@ function offerAt(place) {
     const [g, to] = pairs.length ? pickOne(pairs) : [pickOne(makes), pickOne(dests)];
     const days = findRoute(place, to).days, qty = 2 + Math.floor(Math.random() * 3);
     o = S.offers[place] = { id: place + today(S) + Math.floor(Math.random() * 1e4), day: today(S), from: place, to, good: g, qty, days,
-      pay: days * O.perDay + qty * O.perCrate, due: today(S) + days * 2 + 2, until: today(S) + 2, who: pickOne(O.who[place]) };
+      pay: days * O.perDay + qty * O.perCrate, due: today(S) + days * 2 + 2, until: today(S) + 2, who: pickOne(O.who[place]) }; save();
   }
   return o;
 }
@@ -2551,7 +2615,7 @@ function marketView() {
   $('#mktleave').onclick = () => { BASKET = {}; DEAL = ''; SEL = null; VIEW = 'story'; render(); };
   bindSel(marketView); bindChrome();
 }
-function openMarket() { mktTab = 'buy'; BASKET = {}; DEAL = ''; SEL = null; save(); marketView(); }
+function openMarket() { mktTab = 'buy'; BASKET = {}; DEAL = ''; SEL = null; marketView(); save(); }
 
 // ---------- gathering, cooking and crafting (phase B3) ----------
 // Materials, recipes and stations live in data/crafting.js. Materials have their own bag; what you make goes
@@ -2750,31 +2814,32 @@ function makeRecipe(r) {
   const R_ = CR().recipes[r], sk = craftSkill(r);
   if (missingFor(r).length || levelLocked(r)) return;
   if (R_.crate && cartUsed() >= capNow()) { CR_MSG = esc(ui('noRoomCrate')); return craftView(); }
-  S.made = S.made || {}; PRACTICE = !!S.made[r];
+  S.made = S.made || {};
   // The ingredients go into the pot now: a burnt stew is gone, and leaving the screen does not bring them back.
   for (const m in R_.needs) takeMat(S, m, R_.needs[m]);
   if (S.world) passTime(S, 1);
   save();
-  const lvBefore = craftLevel(R_.craft);
-  showCheck(sk, R_.dc, (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft) + homeBonus(r), false, (ok, res) => {
-    if (ok) {
-      S.craftBonus = 0;
-      S.craftXp = S.craftXp || {}; S.craftXp[R_.craft] = craftXp(R_.craft) + (S.made[r] ? 1 : CR().levels.xpFirst);
-      const fine = res && (res.card === 'x2' || res.total - R_.dc >= 3 - (passive(S, 'refine') || 0)) && R_.makes;
-      const skilled = R_.makes && lvBefore >= CR().levels.extraFrom && Math.random() < CR().levels.extraChance;
-      const n = R_.n + (fine ? 1 : 0) + (skilled ? 1 : 0) + (r === 'healing_draught' ? passive(S, 'brewMore') || 0 : 0);
-      if (R_.makes) H.give(S, R_.makes, n);
-      if (R_.crate) { const c = ensureTrade(S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
-        c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
-      if (R_.fx === 'harness') { ensureTrade(S); S.cart.cap += CR().harnessBonus; S.cart.harness = true; }
-      S.stats.crafted = (S.stats.crafted || 0) + 1; if (!S.made[r]) addXp(S, 1); S.made[r] = (S.made[r] || 0) + 1; if (R_.craft === 'cooking') S.flags.craft_cooked = true;
-      CR_MSG = esc(R_.crate ? ui('madeCrate', { g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
-      if (skilled) CR_MSG += ' ' + esc(ui('skilledExtra'));
-      const lvNow = craftLevel(R_.craft); if (lvNow > lvBefore) CR_MSG += ' ' + esc(ui('craftLevelUp', { c: ui('craft_' + R_.craft), n: lvNow }));
-    } else { S.craftBonus = Math.min(3, (S.craftBonus || 0) + 1); CR_MSG = esc(ui('craftFailed', { n: S.craftBonus })); }
-    const qd = craftQuestCheck(S); if (qd) CR_MSG += ' ' + qd;
-    save(); levelGate(craftView);
-  }, recipeName(r));
+  showCheck({ k: sk, dc: R_.dc, bonus: (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft) + homeBonus(r), practice: !!S.made[r], label: recipeName(r), what: 'craft', p: { r, lv: craftLevel(R_.craft) } });
+}
+function cooked(r, lvBefore, ok, res) {
+  const R_ = CR().recipes[r];
+  if (ok) {
+    S.craftBonus = 0;
+    S.craftXp = S.craftXp || {}; S.craftXp[R_.craft] = craftXp(R_.craft) + (S.made[r] ? 1 : CR().levels.xpFirst);
+    const fine = res && (res.card === 'x2' || res.total - R_.dc >= 3 - (passive(S, 'refine') || 0)) && R_.makes;
+    const skilled = R_.makes && lvBefore >= CR().levels.extraFrom && Math.random() < CR().levels.extraChance;
+    const n = R_.n + (fine ? 1 : 0) + (skilled ? 1 : 0) + (r === 'healing_draught' ? passive(S, 'brewMore') || 0 : 0);
+    if (R_.makes) H.give(S, R_.makes, n);
+    if (R_.crate) { const c = ensureTrade(S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
+      c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
+    if (R_.fx === 'harness') { ensureTrade(S); S.cart.cap += CR().harnessBonus; S.cart.harness = true; }
+    S.stats.crafted = (S.stats.crafted || 0) + 1; if (!S.made[r]) addXp(S, 1); S.made[r] = (S.made[r] || 0) + 1; if (R_.craft === 'cooking') S.flags.craft_cooked = true;
+    CR_MSG = esc(R_.crate ? ui('madeCrate', { g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
+    if (skilled) CR_MSG += ' ' + esc(ui('skilledExtra'));
+    const lvNow = craftLevel(R_.craft); if (lvNow > lvBefore) CR_MSG += ' ' + esc(ui('craftLevelUp', { c: ui('craft_' + R_.craft), n: lvNow }));
+  } else { S.craftBonus = Math.min(3, (S.craftBonus || 0) + 1); CR_MSG = esc(ui('craftFailed', { n: S.craftBonus })); }
+  const qd = craftQuestCheck(S); if (qd) CR_MSG += ' ' + qd;
+  save(); levelGate(craftView);
 }
 function experiment(craft) {
   const pick = CR_EXP.slice().sort().join(','); CR_EXP = [];
@@ -2875,7 +2940,7 @@ function hiresAt(place) {
     const names = HI.names[place].slice().sort(() => Math.random() - 0.5);
     const mottos = HI.mottos.slice().sort(() => Math.random() - 0.5), roles = HI.roles[place].slice().sort(() => Math.random() - 0.5);   // two different people
     h = S.hires[place] = { day: today(S), list: [0, 1].map(i => { const mt = mottos[i % mottos.length], lv = 1 + Math.floor(Math.random() * 3);
-      return { id: `h_${place}_${today(S)}_${i}`, name: names[i], role: roles[i % roles.length], lv, wage: lv + 1, motto: mt.motto, goal: Object.assign({}, mt.goal), goalTxt: mt.goalTxt, reward: mt.reward, from: place }; }) };
+      return { id: `h_${place}_${today(S)}_${i}`, name: names[i], role: roles[i % roles.length], lv, wage: lv + 1, motto: mt.motto, goal: Object.assign({}, mt.goal), goalTxt: mt.goalTxt, reward: mt.reward, from: place }; }) }; save();   // the same two people when you open the game again
   }
   return h.list.filter(m => !S.crew.some(x => x.id === m.id) && !(S.flags.parted || {})[m.id]);
 }
@@ -3004,7 +3069,7 @@ function crewFace(m) { const src = (window.IMAGES || {})['portrait_' + m.id];
   return `<span style="flex-shrink:0;width:48px;height:48px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#2C3A47;box-shadow:0 0 0 2px #0E131A,0 0 0 3px #C99A4A;font-family:var(--fell);font-size:22px;color:#C9D6DE">${src ? `<img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(m.name.charAt(0))}</span>`; }
 let DISMISS = null;
 function bindCaravan() {
-  const r = $('#cvrepair'); if (r) r.onclick = () => { PRACTICE = true; showCheck('craft', CV().repair.dc, 0, false, ok => { const n = CV().repair.self; for (const m in n) takeMat(S, m, n[m]); if (S.world) passTime(S, 1); if (ok) H.repairCart(S); PACKMSG = ui(ok ? 'repaired' : 'repairFailed'); save(); heroView(); }, ui('repairCart')); };
+  const r = $('#cvrepair'); if (r) r.onclick = () => showCheck({ k: 'craft', dc: CV().repair.dc, bonus: 0, practice: true, label: ui('repairCart'), what: 'repair', p: {} });
   const d = $('#cvdismiss'); if (d) d.onclick = () => { const id = SEL.slice(5); if (DISMISS === id) { leaveCrew(id); S.flags.parted = S.flags.parted || {}; S.flags.parted[id] = 'dismissed'; DISMISS = null; SEL = null; save(); } else DISMISS = id; heroView(); };
 }
 
@@ -3117,6 +3182,7 @@ function deckView() {
 // ---------- what's new ----------
 // Once after an update, players who already have a journal see what changed since they last played.
 const NEWS_KEY = 'ysmund_news';
+const newsLabel = n => (n.version ? esc(ui('newsVersion', { v: n.version })) + ' · ' : '') + esc(n.date);
 function unseenNews(hasSaves) {
   const N = window.NEWS || []; if (!N.length) return [];
   let seen = null; try { seen = DEVICE.store.get(NEWS_KEY); } catch (e) {}
@@ -3128,7 +3194,7 @@ function renderNews(list) {
   SCREEN = 'news';
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 18px)">
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#F2C46E">${ui('newsSince')}</span><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('newsTitle')}</h1>${divider(150, '#C99A4A')}</div>
-    ${list.map(n => parchment(`<span class="lab" style="color:#8A5A1A">${esc(n.date)}</span><span style="font-family:var(--fell);font-size:20px;color:#2B2118">${esc(n.title)}</span>${n.items.map(t => `<span style="font-size:14.5px;line-height:1.45"><span style="color:#8A5A1A">◆</span> ${esc(t)}</span>`).join('')}`, 'padding:14px 16px')).join('')}
+    ${list.map(n => parchment(`<span class="lab" style="color:#8A5A1A">${newsLabel(n)}</span><span style="font-family:var(--fell);font-size:20px;color:#2B2118">${esc(n.title)}</span>${n.items.map(t => `<span style="font-size:14.5px;line-height:1.45"><span style="color:#8A5A1A">◆</span> ${esc(t)}</span>`).join('')}`, 'padding:14px 16px')).join('')}
     <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${goldBtn(ui('newsGo'), 'newsgo')}</div></main>`);
   $('#newsgo').onclick = () => { markNewsSeen(); title(); };
 }
@@ -3171,7 +3237,7 @@ function title() {
     $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { wipe(i); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
 }
 
-function openJournal(i) { askToKeep(); S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); }
+function openJournal(i) { askToKeep(); S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); resume(); }
 // A hero whose story has ended: who they were, how it ended, and the open world to walk through, without the main story.
 function passedView(i) {
   SCREEN = 'passed:' + i; const s = load(i); if (!s) return title(); const p = s.passed;
@@ -3186,7 +3252,7 @@ function passedView(i) {
 }
 function roam(i) {
   if (load(i).world && load(i).roams) return openJournal(i);
-  S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); S.fight = null; S.inter = null; S.notes = []; S.roams = true; reshuffle(S);
+  S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); S.fight = null; S.inter = null; S.tests = []; S.step = null; S.notes = []; S.roams = true; reshuffle(S);
   if (S.flags.outcome1) S.flags.outcome = S.flags.outcome1;   // the towns remember chapter 1 as it was
   H.rest(S); const note = `<p>${ui('roamStart', { n: esc(S.name) })}</p>`;
   if (!S.world) { S.arrival = note; return enterWorld(); }
@@ -3304,7 +3370,7 @@ function create(slotN) {
 keepScrollOnRedraw($('#app'));
 // keep the game across page updates
 try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({ slot: S ? S.slot : null })); } catch (e) {}
-const boot = d => { if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = fixup(s); S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; if (S.fight) return render(); return go(S.scene); } } title(); };
+const boot = d => { if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = fixup(s); S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); return resume(); } } title(); };
 const begin = () => { try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {}); } catch (e) { title(); } };
 if (DEVICE.native) DEVICE.ready().then(() => { PREFS = readPrefs(); begin(); }); else begin();
 // Pictures that are still missing: after the start, and as soon as there is a connection again.

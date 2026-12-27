@@ -1,14 +1,18 @@
 # Ysmund uitbrengen: plan en besluiten
 
-Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een plek in de winkels. **Dit is alleen een plan. Er is nog niets van gebouwd.**
+Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een plek in de winkels. Wat er al klaarstaat, zie je in hoofdstuk 8.
 
 - **Besloten** staat in het besluitenlog. Alles daarbuiten is een voorstel of een open vraag.
-- Laatst bijgewerkt: 24 december 2026. Prijzen en winkelregels veranderen; controleer ze opnieuw vlak voor een stap waarvoor je betaalt.
+- Laatst bijgewerkt: 27 december 2026. Prijzen en winkelregels veranderen; controleer ze opnieuw vlak voor een stap waarvoor je betaalt.
 
 ## 1. Besluitenlog
 
 | Datum | Besluit | Waarom |
 |---|---|---|
+| 27-12-2026 | Kleine updates komen in de app zelf (live updates), grote via de winkel | Een typefout of bug oplossen zonder een nieuwe release |
+| 27-12-2026 | Trillen, geluid en meldingen zitten al in versie 1 van de app | Een live update kan geen nieuwe native functies toevoegen |
+| 27-12-2026 | Het spel bewaart altijd eerst op de telefoon; de database is een back-up | Offline spelen moet kunnen zonder voortgang te verliezen |
+| 27-12-2026 | Er komt een database, ook om te zien hoe mensen spelen | Zonder tellingen weten we niet waar mensen afhaken |
 | 24-12-2026 | We beginnen klein: eerst meten en testen, dan pas verkopen | Geen kosten maken voordat we weten of mensen door willen spelen |
 | 24-12-2026 | Betalen per seizoen (een aantal hoofdstukken), niet €4,99 voor het hele spel | Past bij een verhaal, en elk nieuw seizoen is iets nieuws om te verkopen |
 | 24-12-2026 | Een seizoen kost €1,99 of €2,99 (keuze volgt, zie open vragen) | Voelt goed voor de speler |
@@ -27,6 +31,9 @@ Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk
 | Mogen we de plaatjes verkopen? | De voorwaarden nalezen van alles waarmee ze gemaakt zijn (onder andere ChatGPT) | Fase 2 |
 | Wordt de repo privé, en waar staat het spel dan online? | Privé, ruim voor de verkoop (hoofdstuk 6) | Fase 2 |
 | Wie is de verkoper, en welk adres en telefoonnummer komen in de winkel? | Een postbus en een apart nummer | Fase 5 |
+| Welke dienst voor de database? | Supabase, met een project in de EU | Fase 1 (tellingen) |
+| Welke dienst voor live updates? | Capgo of Capawesome, of zelf hosten; pas kiezen als de app er komt | Fase 5 |
+| Wat wordt de vaste naam (app-ID) van de app in de winkels? | `nl.ysmund.app`. Na de eerste upload kan dit nooit meer veranderen | Fase 5 |
 | Is de naam Ysmund vrij? | Zoeken in beide winkels en het merkenregister | Fase 5 |
 
 ## 3. Wat we verkopen
@@ -86,7 +93,7 @@ Elke fase begint pas als de vorige goed genoeg was.
 
 ### Fase 2. Klaarmaken
 
-- Plaatjes verkleinen. Het spel is nu ongeveer 40 MB, bijna alles plaatjes. Een steekproef wijst op zo'n 17 MB. Eerst samen op een telefoon bekijken of je het verschil ziet.
+- Plaatjes verkleinen bij het publiceren. De originelen in de repo blijven zoals ze zijn. Het spel was op 27 december 118 MB, bijna alles plaatjes. Eerst op een telefoon bekijken of je het verschil ziet.
 - De lettertypes in het spel zelf zetten. Nu komen ze van Google: dat werkt niet altijd offline, en Google ziet dan het IP-adres van de speler.
 - Repo privé, en alleen het gratis deel openbaar online.
 - Rechten op de plaatjes uitzoeken.
@@ -109,7 +116,7 @@ Elke fase begint pas als de vorige goed genoeg was.
 
 Eerst Google Play, want dat is goedkoper en minder streng.
 
-- Een app-schil om het spel dat er al is, bijvoorbeeld met Capacitor. Het spel hoeft niet opnieuw gebouwd te worden.
+- Een app-schil om het spel dat er al is, met Capacitor. Het spel hoeft niet opnieuw gebouwd te worden.
 - **Google:** een nieuw persoonlijk account heeft eerst 12 testers nodig, die 14 dagen achter elkaar meedoen. De testers uit fase 1 kunnen dit zijn.
 - **Apple:** keurt apps af die aanvoelen als een verpakte website. Zorg dat het spel helemaal offline werkt, geen browser laat zien en trilling en meldingen van de telefoon zelf gebruikt.
 - Winkelpagina: icoon, schermafbeeldingen, korte tekst, leeftijdskeuring, privacyverklaring.
@@ -134,10 +141,40 @@ Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held
 
 ### Hoe het in elkaar zit
 
-- **Nu:** alles op de telefoon, saves in de browser. Browserdata wissen betekent alles kwijt.
-- **Straks:** het spel blijft op de telefoon werken, ook offline. De server doet alleen wat echt moet: tellingen, back-up, aankopen en later ruilen.
+| Onderdeel | Taak |
+|---|---|
+| De telefoon | Het hele spel, en als eerste opslaan. Werkt ook offline |
+| GitHub Pages | De testversie en de webversie, zolang we niets verkopen |
+| Supabase | Later: tellingen, account en back-up. Een eigen server is niet nodig |
+| Kleine functies bij Supabase | Later: aankopen controleren en ruilen. Dat mag nooit op de telefoon gebeuren |
+
+- **GitHub Pages** mag niet gebruikt worden om een online bedrijf of winkel te draaien, en rekent op hooguit 100 GB verkeer per maand. Voor de verkoop verhuist de webversie dus. Een privé-repo met Pages vraagt een betaald GitHub-account.
 - **Openbare repo:** iedereen kan nu het hele spel gratis spelen en alle code, plaatjes en ook dit plan bekijken. Wat al gekopieerd is, halen we niet terug.
-- Geen wachtwoorden of sleutels in de repo, nu niet en later niet.
+- **Sleutels:** de openbare sleutel van Supabase mag in het spel staan, als per tabel geregeld is wie wat mag zien. De geheime sleutel en wachtwoorden komen nooit in de repo.
+
+### Offline spelen en weer online komen
+
+1. Het spel bewaart elke stap op de telefoon.
+2. Is er internet, dan gaat de nieuwste save naar de database. Tussenstappen hoeven niet mee.
+3. Elke save heeft een volgnummer. Is er op een ander apparaat ook verder gespeeld, dan kiest de speler zelf: "level 7, dag 41" of "level 6, dag 38". De andere blijft als reserve bewaard. We voegen nooit twee saves samen.
+4. Ruilen en kopen kan alleen online. Anders kan iemand hetzelfde item twee keer weggeven.
+
+**Saves horen bij een webadres.** Verhuist het spel of stapt iemand over op de app, dan gaan ze niet vanzelf mee. Daarom is een save als bestand de eerste stap.
+
+### Live updates
+
+| Zonder nieuwe release | Wel een nieuwe release |
+|---|---|
+| Teksten, plaatjes, bugfixes, balans | Een nieuwe native functie of plugin |
+| Kleine verhalen en gebeurtenissen | Icoon, naam of rechten van de app |
+| | Betalen, en een nieuw betaald seizoen |
+
+- De speler speelt meteen met de versie op de telefoon. De nieuwe versie komt op de achtergrond en start de volgende keer. Start die niet goed op, dan gaat de app terug naar de vorige.
+- Apple staat dit toe zolang de app hetzelfde soort app blijft.
+- Een update gaat eerst naar een testgroep en daarna pas naar iedereen.
+- Alleen gewijzigde plaatjes downloaden, niet alles opnieuw.
+- **Saves:** een nieuwe versie leest oude saves altijd. Een oude versie mag een nieuwere save nooit weggooien.
+- De plugin hiervoor moet in de app zitten **voor** de eerste release in de winkel.
 
 ## 7. Regels om rekening mee te houden
 
@@ -149,17 +186,24 @@ Dit is geen juridisch of fiscaal advies. Vraag het na bij de instanties die erbi
 - **KVK en belasting:** KVK en de Belastingdienst bepalen elk op hun eigen manier of je ondernemer bent. Ook zonder inschrijving geef je inkomsten op. Voor kleine ondernemers (tot €20.000 omzet per jaar) is er een btw-regeling, de KOR. Vraag ook na wie de btw afdraagt bij verkoop via de winkels.
 - **Privacyverklaring:** nodig vanaf fase 1, zodra we iets meten.
 
-## 8. Eerste stap
+## 8. Waar we staan
 
-Als we beginnen, is dit de volgorde binnen fase 1:
+Elke stap is een eigen PR. Ze zijn gestapeld: merge ze van boven naar beneden.
 
-1. Kiezen welke leeftijd we willen, want dat bepaalt wat er met de herbergspellen gebeurt.
-2. Save als bestand bewaren en terugzetten.
-3. Tellingen, met toestemming en een korte privacyverklaring.
-4. Feedbackscherm na hoofdstuk 1.
-5. Testers uitnodigen.
+| Stap | Wat | Stand |
+|---|---|---|
+| 1 | Save als bestand bewaren en terugzetten | PR staat klaar |
+| 2 | Kleinere plaatjes bij het publiceren, niet onnodig opnieuw ophalen, eigen lettertypes | PR staat klaar |
+| 3 | Eén laag voor opslaan, trillen, geluid en meldingen | PR staat klaar |
+| 4 | De app-schil voor iPhone en Android | PR staat klaar, nog niet op een telefoon getest |
+| 5 | Tellingen, met toestemming en een korte privacyverklaring | Wacht op een Supabase-project |
+| 6 | Feedbackscherm na hoofdstuk 1, en testers uitnodigen | Nog niet begonnen |
+| 7 | Account en back-up in de database | Nog niet begonnen |
+| 8 | Live updates in de app | Wacht op de keuze van een dienst |
 
-## Bronnen (bekeken op 24 december 2026)
+**Nog van jou nodig:** de leeftijd kiezen (die bepaalt wat er met de herbergspellen gebeurt) en een Supabase-project aanmaken in de EU.
+
+## Bronnen (bekeken op 24 en 27 december 2026)
 
 - Google: [kosten per verkoop](https://support.google.com/googleplay/android-developer/answer/112622), [uitleg nieuwe tarieven](https://www.ghacks.net/2026/06/25/google-play-billing-choice-program-goes-live-june-30-with-lower-developer-fees-and-third-party-billing/), [accountkosten en testregel](https://magora-systems.com/google-play-developer-account-cost/)
 - Apple: [tarieven in de EU](https://www.macrumors.com/2026/08/18/eu-app-store-fee-change/), [account verwijderen](https://developer.apple.com/support/offering-account-deletion-in-your-app), [gegevens van handelaren](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-eu-digital-services-act-compliance-information)
@@ -167,3 +211,6 @@ Als we beginnen, is dit de volgorde binnen fase 1:
 - PEGI: [nieuwe regels vanaf juni 2026](https://www.gtlaw.com/en/insights/2026/3/pegi-updates-eu-video-game-age-rating-system), [gokken](https://en.wikipedia.org/wiki/PEGI) (via Wikipedia; nog nakijken bij PEGI zelf)
 - [Rijksoverheid: gegevens van kinderen](https://www.rijksoverheid.nl/themas/recht-veiligheid-en-defensie/veilige-online-leefomgeving/online-veiligheid-van-kinderen)
 - [Ondernemersplein: wanneer ben je ondernemer](https://ondernemersplein.overheid.nl/bedrijf-starten/inschrijven-bij-kvk/wanneer-bent-u-ondernemer/)
+- GitHub Pages: [grenzen en gebruik](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits)
+- Supabase: [openbare en geheime sleutels](https://supabase.com/docs/guides/api/api-keys)
+- Live updates: [wat de winkels toestaan](https://bitrise.io/blog/post/what-app-stores-allow-with-ota-updates-apple-and-google-policy-explained), [vergelijking van diensten](https://capawesome.io/blog/best-ota-update-tools-for-capacitor/) (geschreven door een van de aanbieders)

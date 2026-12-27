@@ -37,23 +37,32 @@ jobs:
         with:
           ref: develop
           path: develop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Only new pictures have to be made smaller; the rest comes from the last run.
+      - name: Get the small pictures of the last run
+        uses: actions/cache@v4
+        with:
+          path: |
+            main/.cache/pictures
+            develop/.cache/pictures
+          key: pictures-${{ hashFiles('main/images/**', 'develop/images/**', 'develop/tools/build.mjs') }}
+          restore-keys: pictures-
       - name: Build the site
         run: |
-          mkdir -p _site/develop
+          mkdir -p _site
           for src in main develop; do
-            dest=_site; [ "$src" = develop ] && dest=_site/develop
-            cp "$src/index.html" "$dest/"
-            cp -r "$src/js" "$src/data" "$dest/"
-            [ -d "$src/images" ] && cp -r "$src/images" "$dest/" || true
-            # The game as an app on your phone: manifest, offline copy and icons.
-            for f in manifest.webmanifest sw.js; do [ -f "$src/$f" ] && cp "$src/$f" "$dest/" || true; done
-            [ -d "$src/icons" ] && cp -r "$src/icons" "$dest/" || true
+            dest=_site; flag=""; [ "$src" = develop ] && dest=_site/develop && flag=--develop
+            if [ -f "$src/tools/build.mjs" ]; then
+              (cd "$src" && npm ci --no-audit --no-fund && node tools/build.mjs "../built-$src" $flag)
+              mkdir -p "$dest"; cp -r "built-$src/." "$dest/"
+            else
+              # A release from before tools/build.mjs: copy it as it is. (Can go after the next release to main.)
+              mkdir -p "$dest"; cp "$src/index.html" "$dest/"; cp -r "$src/js" "$src/data" "$dest/"
+              for f in images icons manifest.webmanifest sw.js; do [ -e "$src/$f" ] && cp -r "$src/$f" "$dest/" || true; done
+            fi
           done
-          # Separate saves for the test version, so testing develop never touches your main journals.
-          sed -i "s/'ysmund_slot_'/'ysmund_dev_slot_'/" _site/develop/js/engine.js
-          # Show which version you are playing.
-          sed -i "s#<title>\(.*\)</title>#<title>[develop] \1</title>#" _site/develop/index.html
-          [ -f _site/develop/manifest.webmanifest ] && sed -i 's/"short_name": "Ysmund"/"short_name": "Ysmund dev"/' _site/develop/manifest.webmanifest || true
           # Publish the library separately. Reuse the assets already in _site/develop.
           node develop/artwork/sync.mjs --publish _site/artwork
           touch _site/.nojekyll

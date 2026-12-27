@@ -1,6 +1,11 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'light-load', date: '2026-12-27', title: 'Lighter to carry',
+    items: [
+      'The pictures download about three times faster and use far less of your data. They look the same on your phone.',
+      'The lettering now comes with the game, so it also looks right without a connection.'
+    ] },
   { v: 'hero-file', date: '2026-12-27', title: 'Keep your hero safe',
     items: [
       'Your hero can go into a file: open the menu and choose “Keep a copy of this hero”.',

@@ -5,6 +5,8 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 ## Structure
 - `index.html`: the page, including all styles. The UI follows the Ysmund UI design study exactly.
 - `js/engine.js`: the rules and screens (saving, Fate Deck, fights, levelling, rendering).
+- `tools/build.mjs`: builds the game that players download, with small pictures; GitHub Pages runs it. `npm run build -- <folder>`. The files in `images/` stay as they are.
+- `fonts/`: the fonts of the game (SIL Open Font License).
 - `js/savefile.js`: a hero as a file: packs, checks and cleans it, and hands it to the player.
 - `js/gestures.js`: makes the page behave like an app: no zooming, selecting or dragging outside the map and the skill tree.
 - `js/icons.js`: icons and ornaments taken from the design (dividers, corners, shields, seals).

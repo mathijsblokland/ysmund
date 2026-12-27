@@ -84,7 +84,7 @@ De naam van de PNG in de productielijst blijft gelijk. De engine gebruikt voor s
 | Ter beoordeling | Er is een nieuwe versie om te beoordelen. De spelversie blijft actief. |
 | Vervallen | De game gebruikt dit beeld niet meer. De opdracht blijft in de lijst staan, zodat de nummers kloppen. Maak hem niet meer. |
 
-In [beeldcontrole-2026-12-26.md](beeldcontrole-2026-12-26.md) staat per beeld waarom het op *Te herzien* staat, en of je het oude beeld kunt aanpassen of opnieuw begint.
+Zet in [herzieningen.md](herzieningen.md) een rij met de datum, de reden en wat er moet gebeuren. De bibliotheek toont dat boven de opdracht en in de lijst, met of het beeld nog vervangen moet worden. De beeldimport vult de datum van vervanging in. Lost een nieuw beeld de reden niet op, zet dan in die PR de datum terug op een streepje en de status op *Te herzien*.
 
 ### Een nieuwe versie vergelijken
 

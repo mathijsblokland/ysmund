@@ -195,6 +195,9 @@ say('Pushen naar GitHub…');
 rollback = () => {};
 run('git', ['push', '-u', 'origin', branch]);
 
+// Waarom werd er om een nieuw beeld gevraagd? Zo zie je in de PR of dat nu is opgelost.
+const open = done.flatMap((d) => d.row.rev.filter((r) => !r.done).map((r) => `- [ ] \`${d.id}\` (gevraagd op ${r.date}): ${r.why}`));
+const asked = open.length ? '\n## Gevraagde aanpassingen: is dit opgelost?\nDeze staan nu op vervangen. Klopt er een nog niet, zet dan in `artwork/herzieningen.md` de datum terug op een streepje en de status op *Te herzien*.\n\n' + open.join('\n') + '\n' : '';
 const body = `## Wat verandert er?
 ${done.length === 1 ? 'Eén goedgekeurde illustratie gaat' : done.length + ' goedgekeurde illustraties gaan'} de game in. De originelen zijn omgezet met \`artwork/beelden-naar-pr.mjs\`, gekoppeld in \`data/images.js\` en staan in de productielijst op *${DONE}*.
 
@@ -205,7 +208,7 @@ ${done.length === 1 ? 'Eén goedgekeurde illustratie gaat' : done.length + ' goe
 | Nr. | Bestand | Soort | Formaat | Origineel → game | Gebruikt in |
 | ---: | --- | --- | --- | --- | --- |
 ${done.map((d) => `| ${d.row.nr} | \`${d.icon ? d.out : 'images/' + d.out}\` | ${d.row.kind} | ${d.w} × ${d.h} | ${kb(d.orig)} → ${kb(d.size)} (${d.how}) | ${d.used.length ? [...new Set(d.used)].map((u) => '`' + u + '`').join(', ') : (WHERE[d.row.kind] || 'nog geen vaste plek')} |`).join('\n')}
-${done.some((d) => d.warn.length) ? '\n**Let op:** ' + done.filter((d) => d.warn.length).map((d) => `\`${d.out}\`: ${d.warn.join(', ')}`).join('; ') + '.\n' : ''}${broken.length ? '\n## Let op: nog niet mergen\nMet deze beelden falen er tests. Vaak verwacht zo\'n test dat het beeld nog niet bestaat. Los ze eerst op:\n' + broken.map((x) => '- ' + x).join('\n') + '\n' : ''}${skipped.length ? '\n**Overgeslagen, nog in de inbox:** ' + skipped.map(([f, why]) => `\`${f}\` (${why})`).join('; ') + '\n' : ''}
+${done.some((d) => d.warn.length) ? '\n**Let op:** ' + done.filter((d) => d.warn.length).map((d) => `\`${d.out}\`: ${d.warn.join(', ')}`).join('; ') + '.\n' : ''}${broken.length ? '\n## Let op: nog niet mergen\nMet deze beelden falen er tests. Vaak verwacht zo\'n test dat het beeld nog niet bestaat. Los ze eerst op:\n' + broken.map((x) => '- ' + x).join('\n') + '\n' : ''}${skipped.length ? '\n**Overgeslagen, nog in de inbox:** ' + skipped.map(([f, why]) => `\`${f}\` (${why})`).join('; ') + '\n' : ''}${asked}
 ## Waar test ik dit?
 1. Open de testversie van deze branch lokaal (\`index.html\`) of na de merge op https://mathijsblokland.github.io/ysmund/develop/.
 2. Ga naar de scènes uit de kolom *Gebruikt in* en bekijk het beeld op telefoonformaat (±390 px breed).

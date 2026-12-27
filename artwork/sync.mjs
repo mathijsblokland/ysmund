@@ -18,7 +18,7 @@ assert(
   'Gebruik node artwork/sync.mjs [--check | --status bestand.json | --publish doelmap]',
 );
 
-for (const { nr, prio, f, kind, ratio: ar, state, links, title, px, brief, name, index } of rows) {
+for (const { nr, prio, f, kind, ratio: ar, state, links, title, px, brief, name, index, rev } of rows) {
   const n = Number(nr);
   const p = Number(prio.slice(1));
   assert(states.includes(state), 'Onbekende status ' + f);
@@ -35,7 +35,7 @@ for (const { nr, prio, f, kind, ratio: ar, state, links, title, px, brief, name,
           });
   const use =
     kind === 'Portret' || kind === 'Speelkaart' ? 'Later' : 'Beschikbaar';
-  entries.push({ n, p, f, title, kind, ar, px, state, refs, use, brief, name, index });
+  entries.push({ n, p, f, title, kind, ar, px, state, refs, use, brief, name, index, rev: rev.map(({ at, ...r }) => r) });
 }
 function revision() {
   const values = entries.map(({ index, ...row }) => row);
@@ -93,6 +93,8 @@ for (const { f, state } of entries) {
     }
   }
 }
+
+for (const { f, state, rev } of entries) if (state === 'Te herzien' && !rev.some(r => !r.done)) console.warn('Let op: ' + f + ' staat op Te herzien, maar heeft geen open rij in herzieningen.md.');
 
 const js = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
 const markers = /^\/\/ BEGIN synchronisatie\n[\s\S]*?^\/\/ END synchronisatie$/m;

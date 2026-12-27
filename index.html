@@ -121,6 +121,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .neardeath{color:#F0A592}
 #app img{opacity:0;transition:opacity 0.28s ease}
 #app img.loaded{opacity:1}
+/* an icon in the place of a picture that cannot be fetched (engine.js: standIn) */
+.nopic{align-items:center;justify-content:center;flex-shrink:0;color:#EDE3CC}.nopic svg{width:58%;height:58%;max-width:56px;max-height:56px}
+.ph>.nopic{color:#5B6E7C}.chip .nopic,.actpic.nopic{color:inherit}.chip.tap .nopic{width:18px;height:18px;margin:-2px 0}.chip .nopic svg,.actpic.nopic svg{width:80%;height:80%}
+.pickcard.on .nopic{color:#5A3A10}.pickcard.on .nopic.face{color:#8FA3B0}.nopic[data-pic=title]{visibility:hidden}
+.nopic.face{inset:0;width:auto!important;height:auto!important;left:0!important;top:0!important;color:#8FA3B0}.nopic.folkfig{display:none!important}.pickemblem .nopic{width:85%;height:85%}
+#offhint{position:fixed;left:16px;right:16px;bottom:calc(94px + env(safe-area-inset-bottom, 0px));max-width:398px;margin:0 auto;z-index:20}.coach>svg{flex-shrink:0}
 @media (prefers-reduced-motion:reduce){#app img{transition:none}}
 .fxrim{position:absolute;inset:0;pointer-events:none;z-index:60;border-radius:inherit}
 .drunkrim{position:absolute;inset:0;pointer-events:none;z-index:59;border-radius:inherit}.drunkrim i,.drunkrim b{position:absolute;inset:0;border-radius:inherit}.drunkrim b{animation:hazepulse 4.5s ease-in-out infinite}

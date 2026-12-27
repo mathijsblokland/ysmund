@@ -19,8 +19,9 @@ test('every topic has a title and a text, and every tip points to a topic', () =
 test('the menu opens from the top bar: how to play, settings, what is new; back returns to where you were', () => {
   const g = inWorld(); g.pick('Trade at the harbour market');
   g.q('#hMenu').click(); assert.match(text(g), /How to play/); assert.match(text(g), /Settings/); assert.match(text(g), /What's new/);
+  assert.equal(g.q('[data-topic]'), null, 'the pages have a screen of their own'); g.q('#menuhow').click(); assert.equal(g.all('[data-topic]').length, g.w.HELP.topics.length);
   g.q('[data-topic="crew"]').click(); assert.match(text(g), /eat one raw food a day/);
-  g.q('#helpdone').click(); assert.match(text(g), /Menu/);
+  g.q('#helpdone').click(); assert.ok(g.q('[data-topic="crew"]'), 'back at the list'); g.q('#howdone').click(); assert.match(text(g), /Settings/);
   g.q('#menudone').click(); assert.ok(g.q('#mktleave'), 'back at the market');
 });
 
@@ -38,6 +39,21 @@ test('a tip shows the first time you see a screen; "Got it" puts it away for goo
   assert.ok(g.q('#mktleave')); assert.doesNotMatch(text(g), /A mixed load pays better than one kind/);
   g.q('#mktleave').click(); g.settle(); g.pick('Trade at the harbour market'); assert.equal(g.q('[data-tipok]'), null);
   g.q('#hMenu').click(); g.q('#tipsagain').click(); g.q('#menudone').click(); assert.ok(g.q('[data-tipok="market"]'), 'shown again');
+});
+
+test('a picture that cannot be fetched becomes its icon, on the next screens too, and comes back with the connection', () => {
+  const g = inWorld(), w = g.w; let online = false; Object.defineProperty(w.navigator, 'onLine', { get: () => online });
+  Object.defineProperty(w.navigator, 'serviceWorker', { value: { controller: {} } }); w.caches = { open: async () => ({ match: async () => null, put: async () => {}, keys: async () => [] }) }; w.fetch = async () => { throw new Error('offline'); };
+  const scene = g.q('#app .ph img'); assert.ok(scene); const src = scene.getAttribute('src'); scene.dispatchEvent(new w.Event('error'));
+  assert.equal(g.all('#app img').filter(i => i.getAttribute('src') === src).length, 0); const icon = g.q('.ph .nopic'); assert.ok(icon.querySelector('svg')); assert.equal(w.IMAGES[icon.dataset.pic], src);
+  g.q('[data-nav=deck]').click(); g.q('[data-nav=story]').click(); assert.ok(g.q('.ph .nopic'), 'no second try without a connection');
+  assert.match(g.q('#offhint').textContent, /No connection/); g.q('#offno').click(); assert.equal(g.q('#offhint'), null);
+  const other = g.q('#app img'); other.dispatchEvent(new w.Event('error')); assert.equal(g.q('#offhint'), null, 'said once');
+  online = true; w.dispatchEvent(new w.Event('online')); assert.equal(g.q('.nopic'), null); assert.ok(g.all('#app img').some(i => i.getAttribute('src') === src)); assert.deepEqual(g.errors, []);
+});
+
+test('every picture has an icon that exists', () => {
+  const g = inWorld(); for (const id of Object.keys(g.w.IMAGES)) { const n = g.w.eval('pictureIcon')(id); assert.ok(g.w.eval('ICON_PATH')[n], id + ': ' + n); }
 });
 
 test('settings stay on this device: vibration and tips', () => {

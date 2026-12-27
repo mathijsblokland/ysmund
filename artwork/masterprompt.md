@@ -18,7 +18,7 @@ Use only what belongs to this moment. The specific request determines the fire, 
 
 ### One place per picture
 
-The Beacon, its cliff, the frozen harbour and the paper lanterns belong to Ysmund. Paint them only when the request names Ysmund, its harbour or the Beacon itself. Never add them as a familiar background. When the request has a line that starts with Place, that line overrides every reference image.
+The Beacon, its cliff, the frozen harbour and the paper lanterns belong to Ysmund. Paint them only when the request names Ysmund, its harbour or the Beacon itself. In Ysmund too, paint the Beacon only when the request asks for the Beacon itself. Its fire goes out during the story, so a burning tower in the background is often wrong. Never add them as a familiar background. When the request has a line that starts with Place, that line overrides every reference image.
 
 - **On the road** — wild country without a town: snow, rock, pines, an empty road.
 - **Saltmere** — a mild southern harbour. Painted houses, tiled roofs, cypresses, blossom, open water. No snow, icicles, drifting ice or pine forest.

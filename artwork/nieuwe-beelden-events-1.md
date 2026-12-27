@@ -9,18 +9,18 @@ De beschrijving komt uit de eventtekst, zonder wat mensen zeggen. De referentie 
 ## Nieuwe tabelrijen
 
 ```text
-| 154 | P5 | `event_drunk_guard.png` | Scène | 16:9 | In de game | 8 |
-| 155 | P5 | `event_snowball.png` | Scène | 16:9 | In de game | 8 |
-| 156 | P5 | `event_pickpocket.png` | Scène | 16:9 | In de game | 8 |
-| 157 | P5 | `event_peddler.png` | Scène | 16:9 | In de game | 8 |
-| 158 | P5 | `event_bell.png` | Scène | 16:9 | In de game | 8 |
-| 159 | P5 | `event_frozen_well.png` | Scène | 16:9 | In de game | 8 |
+| 154 | P5 | `event_drunk_guard.png` | Scène | 16:9 | Te herzien | 8 |
+| 155 | P5 | `event_snowball.png` | Scène | 16:9 | Te herzien | 8 |
+| 156 | P5 | `event_pickpocket.png` | Scène | 16:9 | Te herzien | 8 |
+| 157 | P5 | `event_peddler.png` | Scène | 16:9 | Te herzien | 8 |
+| 158 | P5 | `event_bell.png` | Scène | 16:9 | Te herzien | 8 |
+| 159 | P5 | `event_frozen_well.png` | Scène | 16:9 | Te herzien | 8 |
 | 160 | P5 | `event_hearth_priest.png` | Scène | 16:9 | In de game | 10 |
 | 161 | P5 | `event_brawl.png` | Scène | 16:9 | In de game | 10 |
-| 162 | P5 | `event_oskar.png` | Scène | 16:9 | In de game | 43 |
-| 163 | P5 | `event_fishwife.png` | Scène | 16:9 | In de game | 43 |
-| 164 | P5 | `event_lantern_maker.png` | Scène | 16:9 | In de game | 8 |
-| 165 | P5 | `event_storm.png` | Scène | 16:9 | In de game | 12 |
+| 162 | P5 | `event_oskar.png` | Scène | 16:9 | Te herzien | 43 |
+| 163 | P5 | `event_fishwife.png` | Scène | 16:9 | Te herzien | 43 |
+| 164 | P5 | `event_lantern_maker.png` | Scène | 16:9 | Te herzien | 8 |
+| 165 | P5 | `event_storm.png` | Scène | 16:9 | Te herzien | 12 |
 | 166 | P5 | `event_hollowed_edge.png` | Scène | 16:9 | In de game | 12 |
 | 167 | P5 | `event_whispers.png` | Scène | 16:9 | In de game | 10 |
 | 168 | P5 | `event_tracks.png` | Scène | 16:9 | In de game | 36 |
@@ -70,7 +70,10 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 event_drunk_guard.png · 16:9 · opaque full-bleed PNG, no border
 
-An event in town or on the road, called "A Loose Tongue". Paint this moment, as the player reads it (they are "you"): A young Watch guard is propped against a wall, singing to a lamppost. He waves at you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+An event in town, called "A Loose Tongue". Paint this moment, as the player reads it (they are "you"): A young Watch guard is propped against a wall, singing to a lamppost. He waves at you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current event_drunk_guard.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. scene_ysmund_square.png — the place, its light and weather.
 ```
@@ -82,7 +85,10 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 event_snowball.png · 16:9 · opaque full-bleed PNG, no border
 
-An event in town or on the road, called "Ambush". Paint this moment, as the player reads it (they are "you"): A snowball hits the back of your head. Then another. A gang of children shrieks with delight behind a sled. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+An event in town, called "Ambush". Paint this moment, as the player reads it (they are "you"): A snowball hits the back of your head. Then another. A gang of children shrieks with delight behind a sled. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current event_snowball.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. scene_ysmund_square.png — the place, its light and weather.
 ```
@@ -94,7 +100,10 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 event_pickpocket.png · 16:9 · opaque full-bleed PNG, no border
 
-An event in town or on the road, called "A Light Touch". Paint this moment, as the player reads it (they are "you"): Someone bumps into you in the crowd. A small figure hurries away. Your purse feels lighter. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+An event in town, called "A Light Touch". Paint this moment, as the player reads it (they are "you"): Someone bumps into you in the crowd. A small figure hurries away. Your purse feels lighter. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current event_pickpocket.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. scene_ysmund_square.png — the place, its light and weather.
 ```
@@ -106,7 +115,10 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 event_peddler.png · 16:9 · opaque full-bleed PNG, no border
 
-An event in town or on the road, called "The Felari Peddler". Paint this moment, as the player reads it (they are "you"): A Felari peddler with a tray of curiosities purrs at you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+An event in town, called "The Felari Peddler". Paint this moment, as the player reads it (they are "you"): A Felari peddler with a tray of curiosities purrs at you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current event_peddler.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. scene_ysmund_square.png — the place, its light and weather.
 ```
@@ -118,7 +130,10 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 event_bell.png · 16:9 · opaque full-bleed PNG, no border
 
-An event in town or on the road, called "The Bell". Paint this moment, as the player reads it (they are "you"): In the middle of the night, the old harbour bell rings. Once. Twice. There is nobody in the bell tower. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+An event in town, called "The Bell". Paint this moment, as the player reads it (they are "you"): In the middle of the night, the old harbour bell rings. Once. Twice. There is nobody in the bell tower. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current event_bell.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. scene_ysmund_square.png — the place, its light and weather.
 ```
@@ -130,7 +145,10 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 event_frozen_well.png · 16:9 · opaque full-bleed PNG, no border
 
-An event in town or on the road, called "The Frozen Well". Paint this moment, as the player reads it (they are "you"): A queue of grumbling townsfolk with buckets stands at the well. It has frozen solid overnight. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+An event in town, called "The Frozen Well". Paint this moment, as the player reads it (they are "you"): A queue of grumbling townsfolk with buckets stands at the well. It has frozen solid overnight. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current event_frozen_well.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. scene_ysmund_square.png — the place, its light and weather.
 ```
@@ -166,7 +184,10 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 event_oskar.png · 16:9 · opaque full-bleed PNG, no border
 
-An event in town or on the road, called "A Father Asks". Paint this moment, as the player reads it (they are "you"): A fisherman grabs your sleeve, eyes red. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+An event in town, called "A Father Asks". Paint this moment, as the player reads it (they are "you"): A fisherman grabs your sleeve, eyes red. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current event_oskar.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. scene_harbour.png — the place, its light and weather.
 ```
@@ -178,7 +199,10 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 event_fishwife.png · 16:9 · opaque full-bleed PNG, no border
 
-An event in town or on the road, called ""Thief!"". Paint this moment, as the player reads it (they are "you"): A fishwife has a Rimeborn boy by the ear. It is a long ear, and a good handle. The boy says nothing. The frost on his cheeks has gone dull with fright, and his hands are empty. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+An event in town, called ""Thief!"". Paint this moment, as the player reads it (they are "you"): A fishwife has a Rimeborn boy by the ear. It is a long ear, and a good handle. The boy says nothing. The frost on his cheeks has gone dull with fright, and his hands are empty. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current event_fishwife.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. scene_harbour.png — the place, its light and weather.
 ```
@@ -190,7 +214,10 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 event_lantern_maker.png · 16:9 · opaque full-bleed PNG, no border
 
-An event in town or on the road, called "The Lantern Maker". Paint this moment, as the player reads it (they are "you"): The old lantern maker sits among unlit paper lanterns. He holds one up to you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+An event in town, called "The Lantern Maker". Paint this moment, as the player reads it (they are "you"): The old lantern maker sits among unlit paper lanterns. He holds one up to you. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current event_lantern_maker.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. scene_ysmund_square.png — the place, its light and weather.
 ```
@@ -202,7 +229,10 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 event_storm.png · 16:9 · opaque full-bleed PNG, no border
 
-An event in town or on the road, called "Blizzard". Paint this moment, as the player reads it (they are "you"): A blizzard roars in off the sea. Shutters bang. Someone's roof is coming loose with a horrible groan. Show the scene from just behind or beside the hero; the hero's face is not needed. It is night: keep the light low and cold, lamps and moonlight only. No text or lettering.
+An event in town, called "Blizzard". Paint this moment, as the player reads it (they are "you"): A blizzard roars in off the sea. Shutters bang. Someone's roof is coming loose with a horrible groan. Show the scene from just behind or beside the hero; the hero's face is not needed. It is night: keep the light low and cold, lamps and moonlight only. No text or lettering.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current event_storm.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. scene_pale_silence.png — the place, its light and weather.
 ```

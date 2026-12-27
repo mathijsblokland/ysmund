@@ -55,7 +55,16 @@ Zet de status van het beeld in de productielijst tegelijk op *Te herzien*. Laat 
 | 2026-12-26 | `event_ct_strongbox` | Opnieuw | Komt voor in Ysmund, Greyhold en Saltmere, maar je ziet alleen Saltmere. De vrouw is een mens, maar heeft elfenoren. Die hebben alleen de Rimeborn. | — |
 | 2026-12-26 | `scene_salt_flats` | Achtergrond | Op de heuvel van Saltmere staat het Baken. | — |
 | 2026-12-26 | `scene_signe_kitchen` | Achtergrond | Door het raam zie je het Baken. | — |
-
-## Nog te beslissen
-
-In het tweede deel van hoofdstuk 1 is het Baken gedoofd. De stadsevents van Ysmund komen dan ook nog voor, maar op de beelden brandt het vuur: `event_drunk_guard`, `event_snowball`, `event_pickpocket`, `event_peddler`, `event_bell`, `event_frozen_well`, `event_oskar`, `event_fishwife`, `event_lantern_maker` en `event_storm`. Ook `scene_harbour` heeft dit. Deze beelden staan nog gewoon op *In de game*.
+| 2026-12-27 | `event_drunk_guard` | Achtergrond | Het Baken brandt op de achtergrond, maar dit event gaat over een dronken wachter die zingt. Het komt ook voor als het Baken gedoofd is. Haal de toren helemaal uit beeld, dan klopt het altijd. | — |
+| 2026-12-27 | `event_snowball` | Achtergrond | Het Baken brandt op de achtergrond, maar dit event gaat over een sneeuwbalgevecht. Het komt ook voor als het Baken gedoofd is. Haal de toren helemaal uit beeld, dan klopt het altijd. | — |
+| 2026-12-27 | `event_pickpocket` | Achtergrond | Het Baken brandt op de achtergrond, maar dit event gaat over een zakkenroller. Het komt ook voor als het Baken gedoofd is. Haal de toren helemaal uit beeld, dan klopt het altijd. | — |
+| 2026-12-27 | `event_peddler` | Achtergrond | Het Baken brandt op de achtergrond, maar dit event gaat over een Felari-koopman. Het komt ook voor als het Baken gedoofd is. Haal de toren helemaal uit beeld, dan klopt het altijd. | — |
+| 2026-12-27 | `event_bell` | Achtergrond | Het Baken brandt op de achtergrond, maar dit event gaat over de havenklok. Het komt ook voor als het Baken gedoofd is. Haal de toren helemaal uit beeld, dan klopt het altijd. | — |
+| 2026-12-27 | `event_frozen_well` | Achtergrond | Het Baken brandt op de achtergrond, maar dit event gaat over een bevroren put. Het komt ook voor als het Baken gedoofd is. Haal de toren helemaal uit beeld, dan klopt het altijd. | — |
+| 2026-12-27 | `event_oskar` | Achtergrond | Het Baken brandt op de achtergrond, maar dit event gaat over een vader die zijn dochter zoekt. Het komt ook voor als het Baken gedoofd is. Haal de toren helemaal uit beeld, dan klopt het altijd. | — |
+| 2026-12-27 | `event_fishwife` | Achtergrond | Het Baken brandt op de achtergrond, maar dit event gaat over een ruzie om een haring. Het komt ook voor als het Baken gedoofd is. Haal de toren helemaal uit beeld, dan klopt het altijd. | — |
+| 2026-12-27 | `event_lantern_maker` | Achtergrond | Het Baken brandt op de achtergrond, maar dit event gaat over de lantaarnmaker. Het komt ook voor als het Baken gedoofd is. Haal de toren helemaal uit beeld, dan klopt het altijd. | — |
+| 2026-12-27 | `event_storm` | Achtergrond | Het Baken brandt op de achtergrond, maar dit event gaat over een sneeuwstorm. Het komt ook voor als het Baken gedoofd is. Haal de toren helemaal uit beeld, dan klopt het altijd. | — |
+| 2026-12-27 | `scene_harbour` | Achtergrond | Het Baken brandt boven de haven, maar je komt hier ook als het gedoofd is. De scène gaat over Rurik en de haven. Haal de toren helemaal uit beeld. | — |
+| 2026-12-27 | `scene_sunken_quay` | Achtergrond | Het Baken brandt links op de achtergrond, maar je komt hier ook als het gedoofd is. De scène gaat over de smokkelaars. Haal de toren helemaal uit beeld. | — |
+| 2026-12-27 | `scene_wreck` | Achtergrond | Het Baken brandt boven het dorp, maar bij het wrak kom je juist als het gedoofd is. Ook ligt het dorp te dichtbij: het wrak ligt een mijl uit de kust. Haal de toren en het dorp uit beeld. | — |

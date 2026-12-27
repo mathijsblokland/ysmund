@@ -34,9 +34,15 @@
   const HARD = ['impact', { style: 'HEAVY' }];   // each step: what, how, and after how many milliseconds
   const FEEL = { on: [HARD], tap: [['impact', { style: 'MEDIUM' }]], level: [['notification', { type: 'SUCCESS' }]],
     hit1: [HARD], hit2: [HARD, [...HARD, 110]], hit3: [['notification', { type: 'ERROR' }]] };
+  // iPhone: our own plugin (app/ios/App/App/CapacitorView.swift). When, how hard, how sharp, and how long it keeps pushing.
+  const TAPS = { on: [{ at: 0, strength: 1, sharp: 0.6, long: 0.08 }], tap: [{ at: 0, strength: 0.7, sharp: 0.7 }], level: [{ at: 0, strength: 0.7, sharp: 0.5 }, { at: 0.12, strength: 1, sharp: 0.6 }],
+    hit1: [{ at: 0, strength: 0.9, sharp: 0.4 }], hit2: [{ at: 0, strength: 1, sharp: 0.4, long: 0.08 }], hit3: [{ at: 0, strength: 1, sharp: 0.3, long: 0.12 }, { at: 0.18, strength: 1, sharp: 0.3, long: 0.12 }] };
+  // Warms up the motor when the game starts, so the first tap is not late.
+  function readyToBuzz() { const T = plugin('Taps'); if (T) quiet(T.ready()); }
   function buzz(kind) {
     try {
       // In the app the switch in the menu decides, and the phone's own setting for haptics. 'Reduce motion' is about the screen.
+      const T = plugin('Taps'); if (T) { quiet(T.play({ taps: TAPS[kind] })); return; }
       const H = plugin('Haptics'); if (H) { FEEL[kind].forEach(([f, o, at]) => at ? setTimeout(() => quiet(H[f](o)), at) : quiet(H[f](o))); return; }
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (navigator.vibrate) { navigator.vibrate(SHAKE[kind]); return; }
@@ -114,5 +120,5 @@
   }
   async function dropPictures() { round++; const c = await pictures(); await Promise.all((await c.keys()).filter(r => /\/images\//.test(new URL(r.url).pathname)).map(r => c.delete(r))); }
 
-  window.DEVICE = { canKeep, keepPictures, dropPictures, get native() { return native(); }, store, ready, buzz, sound, openSound: open, askReminder, remind, forget, shareFile, listenBack, SOUNDS };
+  window.DEVICE = { canKeep, keepPictures, dropPictures, get native() { return native(); }, store, ready, readyToBuzz, buzz, sound, openSound: open, askReminder, remind, forget, shareFile, listenBack, SOUNDS };
 })();

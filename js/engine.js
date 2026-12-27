@@ -3313,5 +3313,6 @@ setTimeout(fetchPics, 4000); window.addEventListener('online', () => { if (PICS 
 document.addEventListener('pointerdown', () => { if (PREFS.sound) try { DEVICE.openSound(); } catch (e) {} }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!PREFS.remind) return; if (document.hidden) { if (S && !S.passed) DEVICE.remind({ title: ui('title'), body: ui('remindBody', { h: S.name }) }); } else DEVICE.forget(); });
 DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#helpback', '#howback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
+if (PREFS.vibrate) DEVICE.readyToBuzz();
 window.__ysmund = { get S() { return S; } };
 }

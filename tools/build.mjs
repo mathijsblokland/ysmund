@@ -43,9 +43,12 @@ const todo = [...files]; await Promise.all(Array.from({ length: Math.max(1, cpus
 
 const edit = (f, change) => { const p = join(to, f), old = readFileSync(p, 'utf8'), now = change(old); if (now === old) throw new Error('Nothing to change in ' + f); writeFileSync(p, now); };
 if (!APP && files.length) edit('data/images.js', (s) => s.replace(/(['"])(images\/[\w./-]+\.(?:webp|png))\1/g, (m, q, f) => (version[f] ? q + f + '?v=' + version[f] + q : m)).trimEnd() + `\nwindow.PICTURES_MB = ${Math.max(1, Math.round(after / 1e6))};   // together, for the switch in the menu\n`);
-if (DEV) {
+// In the test version and in the app the version also says which build it is, so you can see that the newest one runs.
+if (DEV || APP) {
   let build = ''; try { build = ' ' + execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { /* not a git folder */ }
-  if (existsSync(join(to, 'data/version.js'))) edit('data/version.js', (s) => s.trimEnd() + `\nwindow.VERSION_NOTE = 'test${build}';\n`);
+  if (existsSync(join(to, 'data/version.js'))) edit('data/version.js', (s) => s.trimEnd() + `\nwindow.VERSION_NOTE = '${APP ? 'app' : 'test'}${build}';\n`);
+}
+if (DEV) {
   edit('js/engine.js', (s) => s.replaceAll("'ysmund_slot_'", "'ysmund_dev_slot_'"));
   edit('index.html', (s) => s.replace(/<title>(.*)<\/title>/, '<title>[develop] $1</title>'));
   edit('manifest.webmanifest', (s) => s.replace('"short_name": "Ysmund"', '"short_name": "Ysmund dev"'));

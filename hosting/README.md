@@ -16,7 +16,9 @@
 4. **GitHub**, in deze repo onder Settings > Secrets and variables > Actions:
    - Secrets: `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID`
    - Variables: `CLOUDFLARE` met de waarde `on`
-5. Start onder Actions de workflow **Cloudflare** op `develop`. Na een paar minuten werkt `test.ysmund.app`.
+5. De eerstvolgende merge naar `develop` publiceert `test.ysmund.app`, en de eerstvolgende release `play.ysmund.app`. Ging er iets mis, los het dan op en kies onder Actions bij die run **Re-run all jobs**.
+
+De knop om de workflow zelf te starten (**Run workflow**) verschijnt pas als dit bestand ook op `main` staat, dus na de eerste release.
 
 Maak zelf geen DNS-regels voor `play` en `test`; dat doet Cloudflare bij de eerste publicatie. Staat er al een CNAME voor zo'n naam, haal die dan eerst weg.
 
@@ -25,5 +27,9 @@ Maak zelf geen DNS-regels voor `play` en `test`; dat doet Cloudflare bij de eers
 ## Helden verhuizen
 
 Saves horen bij een webadres. Op het nieuwe adres begint iedereen zonder helden. Neem ze mee met **Keep a copy of this hero** in het menu van de oude versie, en **Bring back a hero from a file** op het titelscherm van de nieuwe.
+
+Speel je op je iPhone vanaf het beginscherm? Die app heeft zijn eigen helden, los van Safari. Zet dus eerst het nieuwe adres op je beginscherm en haal je held daar terug.
+
+Helden uit de oude release kun je pas meenemen als 0.6.0 ook daar online staat; oudere versies hebben de knop niet.
 
 Deel daarom pas een link met testers als dit adres werkt.

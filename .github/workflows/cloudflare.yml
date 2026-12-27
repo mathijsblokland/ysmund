@@ -7,7 +7,11 @@ name: Cloudflare
 on:
   push:
     branches: [main, develop]
-  workflow_dispatch:
+  workflow_dispatch:   # GitHub only shows this button once this file is on main
+    inputs:
+      release:
+        description: "Something wrong with the release? Run this on main with an older one, for example v0.6.0"
+        default: ""
 
 permissions:
   contents: read
@@ -23,6 +27,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22

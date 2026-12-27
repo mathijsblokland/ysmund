@@ -1,5 +1,5 @@
-// After a fall with an empty purse there is always a way on: a bed, and a way to win back a market that shut you out.
-// Defeat stays a setback, and the work is no way to earn. Run: npm test
+// After a fall with an empty purse there is always a way on: a bed for a night of work, and a puzzle to open a market
+// that shut you out. Neither is a way to earn, and a market does not open by pushing a button. Run: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { game } = require('./game');
@@ -10,25 +10,48 @@ function hero(place, setup) {
 }
 const button = (g, re) => g.all('#app .choice').find(b => re.test(b.textContent));
 
+const put = (g, order) => order.forEach(x => g.q(`[data-put="${x}"]`).click());
+const right = g => g.w.PEACE.fits(g.S.peace.hints)[0];
+const wrong = g => { const o = [...right(g)]; [o[0], o[4]] = [o[4], o[0]]; return g.w.PEACE.fits(g.S.peace.hints).some(p => p.join() === o.join()) ? null : o; };
+const shut = (place, rep) => { const g = hero(place); if (rep) g.S.rep[TOWNS[place][1]] = rep; else { g.w.H.knockedOut(g.S); g.w.H.knockedOut(g.S); } g.S.time.phase = 0; g.at(TOWNS[place][3]); return g; };
+
 for (const [place, [inn, folk, work, hub]] of Object.entries(TOWNS)) {
-  test(`${place}: two falls close the market, and work at the place you wake up opens it again`, () => {
-    const g = hero(place); g.w.H.knockedOut(g.S); g.w.H.knockedOut(g.S); assert.equal(g.w.H.tradeClosed(g.S, place), true, 'a fall still costs you');
-    g.S.time.phase = 0; g.at(hub); const market = button(g, /^\s*(?!Walk).*Trade at/); assert.ok(market.disabled); assert.match(market.textContent, /trust you/);
-    let nights = 0; while (g.w.H.illFavoured(g.S, place)) { g.S.hp = 1; g.S.time.phase = nights % 2 ? 0 : 3; const day = g.S.time.day, max = g.w.H.maxhp(g.S); g.at(inn); button(g, work).click(); g.settle(); nights++; assert.equal(g.w.H.tradeClosed(g.S, place), nights < 2, 'two nights open the market'); assert.equal(g.S.time.day, day + 1); assert.ok(g.S.hp >= max, 'rested'); assert.equal(g.S.gold, 0, 'it pays nothing'); assert.ok(nights < 9); }
-    assert.equal(nights, 4); assert.equal(g.S.rep[folk], 0, 'no better than a stranger'); assert.equal(g.w.H.tradeClosed(g.S, place), false);
-    Object.assign(g.S, { gold: 50 }); g.at(inn); assert.equal(button(g, work), undefined, 'who can pay and is welcome, pays');
+  test(`${place}: two falls close the market, and only the right order opens it again, just`, () => {
+    const g = shut(place); assert.equal(g.S.rep[folk], -4); const market = button(g, /Trade at/); assert.ok(market.disabled); assert.match(market.textContent, /trust/);
+    button(g, /Make your peace/).click(); assert.equal(g.S.scene, 'w_peace'); assert.ok(button(g, /This is the order/).disabled); put(g, wrong(g)); const xp = g.S.xp, phase = g.S.time.phase;
+    button(g, /This is the order/).click(); g.settle(); assert.equal(g.S.rep[folk], -4, 'a wrong order wins nothing'); assert.equal(g.S.scene, hub); assert.equal(g.S.time.phase, phase + 2, 'and costs half a day');
+    g.S.time.phase = 1; g.at(hub); assert.ok(button(g, /Make your peace/).disabled, 'one try a day'); const old = JSON.stringify(g.S.peace.hints);
+    g.S.time.day++; g.at(hub); button(g, /Make your peace/).click(); assert.notEqual(JSON.stringify(g.S.peace.hints), old, 'a new puzzle'); put(g, right(g)); button(g, /This is the order/).click(); g.settle();
+    assert.equal(g.S.rep[folk], -2); assert.equal(g.w.H.tradeClosed(g.S, place), false); assert.equal(g.S.xp, xp); assert.equal(g.S.gold, 0); g.S.time.phase = 0; g.at(hub); assert.equal(button(g, /Make your peace/), undefined);
+  });
+  test(`${place}: work gives a bed, but no money and no trust`, () => {
+    const g = hero(place, S => { S.rep[folk] = -1; S.hp = 1; }).at(inn), day = g.S.time.day; button(g, work).click(); g.settle();
+    assert.equal(g.S.hp, g.w.H.maxhp(g.S)); assert.equal(g.S.time.day, day + 1); assert.equal(g.S.gold, 0); assert.equal(g.S.rep[folk], -1);
+    g.S.gold = 50; g.S.rep[folk] = 0; g.at(inn); assert.equal(button(g, work), undefined, 'who can pay, pays');
   });
 }
+
+test('every puzzle has one answer, and needs every hint', () => {
+  const P = game().w.PEACE; for (let i = 0; i < 200; i++) { const h = P.make(); assert.equal(P.fits(h).length, 1); assert.ok(h.length >= 4 && h.length <= 5); h.forEach(x => assert.ok(P.fits(h.filter(y => y !== x)).length > 1)); }
+});
+
+test('a name you ruined yourself takes more than one good day', () => {
+  const g = shut('greyhold', -7); for (const rep of [-5, -3, -2]) { button(g, /Make your peace/).click(); put(g, right(g)); button(g, /This is the order/).click(); g.settle(); assert.equal(g.S.rep.guild, rep); g.S.time.day++; g.S.time.phase = 0; g.at('w_greyhold'); }
+  assert.equal(button(g, /Make your peace/), undefined);
+});
+
+test('the puzzle waits for you: leaving it or closing the game changes nothing, and you can take things out', () => {
+  let g = shut('saltmere'); button(g, /Make your peace/).click(); const hints = JSON.stringify(g.S.peace.hints); put(g, [2, 0, 4]); g.q('[data-unput="1"]').click(); assert.deepEqual([...g.S.peace.put], [2, null, 4]);
+  g = game({ 0: JSON.parse(g.w.localStorage.getItem('ysmund_slot_0')) }); g.q('[data-load="0"]').click(); g.settle(); assert.equal(g.S.scene, 'w_peace'); assert.deepEqual([...g.S.peace.put], [2, null, 4]); assert.equal(JSON.stringify(g.S.peace.hints), hints);
+  put(g, [1]); assert.deepEqual([...g.S.peace.put], [2, 1, 4], 'the empty place first'); button(g, /Leave it/).click(); button(g, /Make your peace/).click(); assert.equal(JSON.stringify(g.S.peace.hints), hints);
+});
 
 test('bad luck alone takes no more than the floor; a worse name you made yourself stays', () => {
   const g = hero('greyhold'); for (let i = 0; i < 6; i++) g.w.H.knockedOut(g.S); assert.equal(g.S.rep.guild, -4);
   g.S.rep.guild = -7; g.w.H.knockedOut(g.S); assert.equal(g.S.rep.guild, -7);
 });
 
-test('a hero with a free room has no need to scrub, unless the harbour is cross', () => {
-  const g = hero('ysmund', S => { S.flags.free_rooms = true; }).at('w_ys_kettle'); assert.equal(button(g, /Scrub pots/), undefined);
-  g.S.rep.quay = -1; g.at('w_ys_kettle'); assert.ok(button(g, /Scrub pots/));
-});
+test('a hero with a free room has no need to scrub', () => { assert.equal(button(hero('ysmund', S => { S.flags.free_rooms = true; }).at('w_ys_kettle'), /Scrub pots/), undefined); });
 
 test('chapter 1: an empty purse still gets a bed, and it costs a night like any bed', () => {
   const g = game().start({ cls: 'fighter' }); Object.assign(g.S, { hp: 1, gold: 4 }); g.at('kettle'); const day = g.S.day; button(g, /Scrub pots/).click(); g.settle();

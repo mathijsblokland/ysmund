@@ -211,14 +211,17 @@ De XP komt van eenmalige gesprekken, Doran redden en de eerste keer dat je een t
 
 **Oplossing.**
 
-- In elke plaats kun je werken voor je bed. De keuze staat er alleen als je de kamer niet kunt betalen of als je reputatie daar onder 0 is.
-- Het werk levert geen goud op. Het geeft een nacht rust en 1 reputatie, tot hoogstens 0.
-- Een val brengt je reputatie niet lager dan −4. Wie door eigen keuzes lager staat, blijft daar staan.
-- De pagina na een val, de gesloten markt en de uitleg vertellen nu wat je kunt doen.
-- In hoofdstuk 1 geldt hetzelfde bed zonder goud. Het kost een dag, net als een betaald bed, maar geeft geen Blessing.
+- **De markt weer open.** Onder de gesloten markt staat *Make your peace*. Dat is een puzzel: zet vijf dingen in de goede volgorde met vier of vijf aanwijzingen. Er is altijd precies één oplossing, geen aanwijzing is overbodig, en elke dag is de puzzel nieuw.
+- **De inzet.** Een poging kost een halve dag, en je hebt er één per dag. Fout kost verder niets, zodat een markt nooit voorgoed dicht is. Goed geeft hoogstens 2 reputatie, tot −2. De markt is dan net open, met slechte prijzen; de rest win je terug met handel en klussen. Goud of ervaring levert het niet op.
+- **Een bed.** Wie de kamer niet kan betalen, werkt een nacht voor zijn bed. Bij de clans geldt dat voor wie niet vertrouwd wordt. Dit herstelt geen reputatie.
+- **Een ondergrens.** Een val brengt je reputatie niet lager dan −4. Wie door eigen keuzes lager staat, blijft daar en heeft meer dagen nodig.
+- **Uitleg.** De pagina na een val, de gesloten markt en *How to play* vertellen wat je kunt doen.
+- **Hoofdstuk 1** heeft hetzelfde bed zonder goud. Het kost een dag, net als een betaald bed, maar geeft geen Blessing.
 
 De straf zelf is gelijk gebleven: −2 reputatie, drie dagen *Brush with Death*, en een markt die na twee keer vallen dichtgaat.
 
-**Hertest.** `tests/after-defeat.test.js`: 7 tests. Na twee keer vallen is de markt in elke plaats na twee nachten werk weer open.
+**Verworpen.** Eerst gaf werken voor je bed ook 1 reputatie. Na twee nachten was de markt dan open. Dat kostte te weinig moeite en vroeg niets van de speler.
 
-**Resterend risico.** De 1.297 sessies zelf zijn niet nagespeeld. Of spelers het werk vinden en begrijpen, blijkt pas uit echt spelen.
+**Hertest.** `tests/after-defeat.test.js` dekt dit voor alle vier de plaatsen, en controleert 200 puzzels op precies één oplossing.
+
+**Resterend risico.** De 1.297 sessies zelf zijn niet nagespeeld. Of de puzzel de juiste moeilijkheid heeft, blijkt pas uit echt spelen.

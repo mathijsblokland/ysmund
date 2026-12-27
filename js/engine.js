@@ -1364,14 +1364,29 @@ function render() {
         <div id="scroll" style="position:relative;height:100%;overflow-y:auto;padding:4px 18px 30px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="color:#8A5A1A">${S.world ? ui('worldLabel', { t: when }) : ui('chapterLabel', { n: roman(S.chapter), t: when })}</span><h1 class="h1" style="font-size:27px;color:#231A12">${esc(sc.title)}</h1>${divider(150, '#B08A4E')}</div>
           <div class="prose">${proseHtml(val(sc.text, S) + (sc.fatal ? `<p><i>${ui('chooseWisely')}</i></p>` : ''), true)}</div>
+          ${sc.order ? orderPanel(sc.order(S)) : ''}
           ${sc.shop ? shopPanel(sc) : ''}
           ${choices}
         </div><div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(180deg,rgba(239,230,210,0) 0%,#EFE6D2 90%);pointer-events:none"></div></div></section>${nav()}`);
   document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choose(+b.dataset.c));
+  if (sc.order) bindOrder(sc.order(S));
   bindShop(sc);
   bindChrome();
   shrinkArtOnScroll($('#scroll'), $('#sceneart'), $('#scenebox'), ...placeArt($('#sceneart')));
   if (S.pendingLevel > 0) showLevelUp(render);
+}
+// A puzzle on a story page: put things in the right order (data/peace.js). Tap a thing to place it, tap a place to empty it.
+function orderPanel(o) {
+  const slots = o.things.map((_, i) => { const x = o.put[i], full = x != null;
+    return `<button type="button" class="oslot ${full ? 'full' : ''}" data-unput="${i}" ${full ? '' : 'disabled'} aria-label="${esc(ui('orderPlace', { n: i + 1 }))}: ${full ? esc(o.things[x]) : ui('orderEmpty')}"><span class="on">${i + 1}</span><span>${full ? esc(o.things[x]) : ''}</span></button>`; }).join('');
+  const left = o.things.map((t, i) => o.put.includes(i) ? '' : `<button type="button" class="othing" data-put="${i}">${esc(t)}</button>`).join('');
+  return `<section class="order" aria-label="${esc(o.title)}"><h2 class="ot">${esc(o.title)}</h2><ul>${o.hints.map(h => `<li>${h}</li>`).join('')}</ul>
+    <div class="oslots">${slots}</div><div class="oends" aria-hidden="true"><span>${ui('orderFirst')}</span><span>${ui('orderLast')}</span></div><div class="othings">${left || `<span class="ohelp">${ui('orderFull')}</span>`}</div></section>`;
+}
+function bindOrder(o) {
+  const again = () => { const at = $('#scroll').scrollTop; save(); render(); const s = $('#scroll'); if (s) s.scrollTop = at; };
+  document.querySelectorAll('[data-put]').forEach(b => b.onclick = () => { const x = +b.dataset.put; if (o.put.includes(x)) return; const i = [0, 1, 2, 3, 4].find(n => o.put[n] == null); o.put[i] = x; again(); });
+  document.querySelectorAll('[data-unput]').forEach(b => b.onclick = () => { o.put[+b.dataset.unput] = null; again(); });
 }
 // When you scroll the story text down, the picture above it shrinks, so the text gets more room.
 // It never shrinks past the top bar. Scrolling back up brings the picture back.
@@ -2686,10 +2701,6 @@ H.knockedOut = S_ => {
   const was = S_.rep[f] || 0; S_.rep[f] = Math.min(was, Math.max(D.floor, was + D.rep)); S_.lastPatched = f;   // bad luck alone never costs more than the floor
   S_.stats = S_.stats || {}; S_.stats.deaths = (S_.stats.deaths || 0) + 1;
 };
-// Your name with the people of a place, and a day's honest work to mend it: one step a time, never better than a stranger's.
-const folkOf = place => Object.keys(R.factionHome || {}).find(k => R.factionHome[k] === place);
-H.illFavoured = (S_, place) => ((S_.rep || {})[folkOf(place)] || 0) < 0;
-H.makeAmends = (S_, place) => { const f = folkOf(place); S_.amends = H.illFavoured(S_, place) ? f : null; if (S_.amends) S_.rep[f] += 1; };
 // Timed conditions (a good meal lasts a few days).
 H.addTimed = (S_, c, days) => { if (immuneTo(S_, c)) return; ensureCraft(S_); S_.conditions[c] = true; S_.condUntil[c] = (S_.time ? S_.time.day : (S_.day || 1)) + days; reconcile(S_); };
 // Eat, drink or use an item from the Pack outside a fight.

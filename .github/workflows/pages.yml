@@ -9,6 +9,10 @@ on:
   push:
     branches: [main, develop]
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Something wrong with the release? Put an older one online, for example v0.6.0"
+        default: main
 
 permissions:
   actions: read   # to look up the uploaded artifact
@@ -30,7 +34,7 @@ jobs:
       - name: Get main
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ inputs.release || 'main' }}
           path: main
       - name: Get develop
         uses: actions/checkout@v4

@@ -8,6 +8,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { cpus } from 'node:os';
+import { execFileSync } from 'node:child_process';
 
 const root = process.env.YSMUND_ROOT ? resolve(process.env.YSMUND_ROOT) : dirname(dirname(fileURLToPath(import.meta.url)));
 const args = process.argv.slice(2), APP = args.includes('--app'), DEV = args.includes('--develop'), out = args.find((a) => !a.startsWith('--'));
@@ -42,6 +43,8 @@ const todo = [...files]; await Promise.all(Array.from({ length: Math.max(1, cpus
 const edit = (f, change) => { const p = join(to, f), old = readFileSync(p, 'utf8'), now = change(old); if (now === old) throw new Error('Nothing to change in ' + f); writeFileSync(p, now); };
 if (!APP && files.length) edit('data/images.js', (s) => s.replace(/(['"])(images\/[\w./-]+\.(?:webp|png))\1/g, (m, q, f) => (version[f] ? q + f + '?v=' + version[f] + q : m)));
 if (DEV) {
+  let build = ''; try { build = ' ' + execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { /* not a git folder */ }
+  if (existsSync(join(to, 'data/version.js'))) edit('data/version.js', (s) => s.trimEnd() + `\nwindow.VERSION_NOTE = 'test${build}';\n`);
   edit('js/engine.js', (s) => s.replaceAll("'ysmund_slot_'", "'ysmund_dev_slot_'"));
   edit('index.html', (s) => s.replace(/<title>(.*)<\/title>/, '<title>[develop] $1</title>'));
   edit('manifest.webmanifest', (s) => s.replace('"short_name": "Ysmund"', '"short_name": "Ysmund dev"'));

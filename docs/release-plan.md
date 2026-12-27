@@ -9,6 +9,7 @@ Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een pl
 
 | Datum | Besluit | Waarom |
 |---|---|---|
+| 27-12-2026 | Elke merge naar `main` is een release met een versienummer en een tag | We weten welke versie iemand speelt en kunnen terug naar een oudere. Straks gaat dezelfde release ook als live update naar de app |
 | 27-12-2026 | Kleine updates komen in de app zelf (live updates), grote via de winkel | Een typefout of bug oplossen zonder een nieuwe release |
 | 27-12-2026 | Trillen, geluid en meldingen zitten al in versie 1 van de app | Een live update kan geen nieuwe native functies toevoegen |
 | 27-12-2026 | Het spel bewaart altijd eerst op de telefoon; de database is een back-up | Offline spelen moet kunnen zonder voortgang te verliezen |
@@ -173,6 +174,7 @@ Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held
 - Apple staat dit toe zolang de app hetzelfde soort app blijft.
 - Een update gaat eerst naar een testgroep en daarna pas naar iedereen.
 - Alleen gewijzigde plaatjes downloaden, niet alles opnieuw.
+- **Versies:** 0.6.1 is een reparatie, 0.7.0 nieuwe verhalen of functies, 1.0.0 de eerste release in de winkels. Hoe je een release maakt, staat in de README.
 - **Saves:** een nieuwe versie leest oude saves altijd. Een oude versie mag een nieuwere save nooit weggooien.
 - De plugin hiervoor moet in de app zitten **voor** de eerste release in de winkel.
 
@@ -196,6 +198,7 @@ Elke stap is een eigen PR. Ze zijn gestapeld: merge ze van boven naar beneden.
 | 2 | Kleinere plaatjes bij het publiceren, niet onnodig opnieuw ophalen, eigen lettertypes | PR staat klaar |
 | 3 | Eén laag voor opslaan, trillen, geluid en meldingen | PR staat klaar |
 | 4 | De app-schil voor iPhone en Android | PR staat klaar, nog niet op een telefoon getest |
+| 4b | Releases met een versienummer, en een test dat oude saves blijven werken | PR staat klaar |
 | 5 | Tellingen, met toestemming en een korte privacyverklaring | Wacht op een Supabase-project |
 | 6 | Feedbackscherm na hoofdstuk 1, en testers uitnodigen | Nog niet begonnen |
 | 7 | Account en back-up in de database | Nog niet begonnen |

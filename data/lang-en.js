@@ -143,7 +143,7 @@ window.LANG.en = {
     crownsW: 'Crowns', rewards: 'Rewards', tasksDone: '{n} tasks done', nextTest: 'next test', untilRest: 'until rest', kind_use: 'Consumable', kind_gear: 'Gear', kind_key: 'Keepsake',
     mainQuest: 'Main quest · {t}', health: 'health', abilities: 'Abilities', pointsToSpend: '{n} to spend', packN: 'Pack · {n} / {m}', cluesN: 'Clues · {n}', originSkillOf: 'Origin skill · {b}',
     ofN: '{a} of {b}', discarded: 'discarded', cardTalents: 'Card skills', fromTree: 'from your tree', minPlayed: '{n} min played', hPlayed: '{n} h played',
-    chapterShort: 'Chapter {n}', versionLine: 'Version 0.5 · {n} empty journals', lower: 'Lower', raiseL: 'Raise', random: 'Random', abilityPoints: 'Ability points', nLeft: '{n} left', beginJourney: 'Begin the journey',
+    chapterShort: 'Chapter {n}', versionLine: 'Version {v} · {n} empty journals', versionMenu: 'Version {v}', lower: 'Lower', raiseL: 'Raise', random: 'Random', abilityPoints: 'Ability points', nLeft: '{n} left', beginJourney: 'Begin the journey',
     mq1: 'Settle in Ysmund. Learn who is who, earn some coin, and find out why the beacon keeper is uneasy.',
     mq2a: 'The beacon has gone dark and the Pale Silence is coming. Find out who put the light out before the nights run out.',
     mq2b: 'You know how to wake the beacon. Climb the cliff and light it before the Silence takes the harbour.',

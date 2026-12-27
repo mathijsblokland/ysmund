@@ -24,8 +24,7 @@ test('index.html links the manifest and the iPhone icon, and registers the offli
 
 test('GitHub Pages publishes the app files for main and develop', () => {
   const y = read('.github/workflows/pages.yml');
-  assert.match(y, /manifest\.webmanifest sw\.js/); assert.match(y, /cp -r "\$src\/icons"/);
-  assert.match(y, /Ysmund dev/);
+  assert.match(y, /node tools\/build\.mjs "\.\.\/built-\$src" \$flag/); assert.match(y, /flag=--develop/);
 });
 
 test('it behaves like an app: no zoom, no selecting text, except in the name field; the map and the tree keep their own gestures', () => {
@@ -36,4 +35,46 @@ test('it behaves like an app: no zoom, no selecting text, except in the name fie
   const { game } = require('./game'), g = game().start(), d = g.w.document, fire = (t, el) => { const e = new g.w.Event(t, { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; };
   assert.ok(fire('gesturestart', d.body)); assert.ok(fire('selectstart', g.q('#app'))); assert.ok(fire('dragstart', g.q('#app')));
   const i = d.createElement('input'); d.body.appendChild(i); assert.ok(!fire('selectstart', i), 'you can still select your own name');
+});
+
+test('the fonts come with the game: no other site is asked for anything', () => {
+  const h = read('index.html'), css = read('fonts/fonts.css');
+  assert.match(h, /href="fonts\/fonts\.css"/); assert.doesNotMatch(h + css, /googleapis|gstatic/);
+  for (const [, f] of css.matchAll(/url\(([^)]+)\)/g)) assert.ok(fs.existsSync(path.join(root, 'fonts', f)), f);
+  for (const f of ['IM Fell English', 'Alegreya', 'Alegreya Sans SC']) assert.ok(css.includes(`font-family:'${f}'`), f);
+});
+
+test('the build for players: small pictures with a version, and the originals stay as they are', async () => {
+  const os = require('os'), { execFileSync } = require('child_process'), sharp = require('sharp');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ysmund-build-')), out = path.join(dir, 'out');
+  for (const d of ['js', 'data', 'fonts', 'icons', 'images']) fs.mkdirSync(path.join(dir, d));
+  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'js/engine.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  const noise = (w, h) => sharp({ create: { width: w, height: h, channels: 3, background: '#345', noise: { type: 'gaussian', mean: 120, sigma: 40 } } }).webp({ quality: 95 }).toBuffer();
+  fs.writeFileSync(path.join(dir, 'images/scene_a.webp'), await noise(1920, 1080)); fs.writeFileSync(path.join(dir, 'images/item_b.webp'), await noise(300, 300));
+  fs.writeFileSync(path.join(dir, 'data/images.js'), "window.IMAGES = { scene_a: 'images/scene_a.webp', item_b: 'images/item_b.webp' };");
+  const was = fs.readFileSync(path.join(dir, 'images/scene_a.webp'));
+  const build = (...a) => execFileSync(process.execPath, [path.join(root, 'tools/build.mjs'), out, ...a], { env: { ...process.env, YSMUND_ROOT: dir }, encoding: 'utf8' });
+  assert.match(build('--develop'), /2 made, 0 from the cache/);
+  const js = f => fs.readFileSync(path.join(out, f), 'utf8'), v = js('data/images.js').match(/scene_a\.webp\?v=([0-9a-f]{8})'/)[1];
+  assert.equal((await sharp(path.join(out, 'images/scene_a.webp')).metadata()).width, 1280); assert.equal((await sharp(path.join(out, 'images/item_b.webp')).metadata()).width, 300, 'never larger');
+  assert.ok(fs.readFileSync(path.join(dir, 'images/scene_a.webp')).equals(was));
+  assert.match(js('js/engine.js'), /'ysmund_dev_slot_'/); assert.match(js('index.html'), /<title>\[develop\] /); assert.match(js('manifest.webmanifest'), /Ysmund dev/);
+  // Only a changed picture gets a new version; the app build needs none.
+  fs.writeFileSync(path.join(dir, 'images/item_b.webp'), await noise(310, 310)); assert.match(build(), /1 made, 1 from the cache/);
+  assert.ok(js('data/images.js').includes('scene_a.webp?v=' + v)); assert.match(js('js/engine.js'), /'ysmund_slot_'/);
+  build('--app'); assert.doesNotMatch(js('data/images.js'), /\?v=/); assert.ok(!fs.existsSync(path.join(out, 'sw.js')));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('the offline copy: a picture with a version is fetched once, a new version replaces it, and an old one helps out offline', async () => {
+  const kept = new Map(), strip = u => u.split('?')[0], on = {}; let asked = [], online = true;
+  const res = body => ({ ok: true, body, clone() { return this; } });
+  const cache = { match: async (r, o) => o && o.ignoreSearch ? [...kept].filter(([u]) => strip(u) === strip(r.url)).map(x => x[1])[0] : kept.get(r.url), put: async (r, x) => { kept.set(r.url, x); }, delete: async r => { for (const u of [...kept.keys()]) if (strip(u) === strip(r.url)) kept.delete(u); } };
+  const ctx = { URL, Response: { error: () => 'error' }, location: { origin: 'https://x.test' }, caches: { open: async () => cache, match: async () => undefined }, fetch: async r => { asked.push(r.url); if (!online) throw new Error('offline'); return res(r.url); },
+    self: { registration: { scope: 'https://x.test/ysmund/' }, addEventListener: (t, f) => { on[t] = f; }, skipWaiting() {}, clients: { claim() {} } } };
+  require('vm').runInNewContext(read('sw.js'), ctx);
+  const get = async f => { let r; const wait = []; on.fetch({ request: { method: 'GET', url: 'https://x.test/ysmund/' + f }, respondWith: p => { r = p; }, waitUntil: p => wait.push(p) }); const x = await r; await Promise.all(wait); return x.body || x; };
+  await get('images/a.webp?v=1'); await get('images/a.webp?v=1'); assert.equal(asked.length, 1, 'once');
+  await get('images/a.webp?v=2'); assert.equal(asked.length, 2); assert.deepEqual([...kept.keys()], ['https://x.test/ysmund/images/a.webp?v=2']);
+  online = false; assert.match(await get('images/a.webp?v=3'), /v=2/); assert.equal(await get('images/b.webp?v=1'), 'error');
 });

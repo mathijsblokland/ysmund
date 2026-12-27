@@ -6,3 +6,4 @@ _bundle.html
 playtests/ai/
 /playthroughs/
 /nightly-playtest.log
+.cache/

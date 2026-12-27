@@ -1,0 +1,52 @@
+// Builds the game that people download: the same game, with smaller pictures. The files in images/ are never changed.
+//   node tools/build.mjs <folder>              for the web: every picture gets a version, so it is fetched only when it changed
+//   node tools/build.mjs <folder> --app        for the app: everything is inside, so no versions and no offline copy (sw.js)
+//   --develop                                  the test version: its own saves, title and app name
+// Small pictures are kept in .cache/pictures, so the next build only has to make the new ones.
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, extname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { cpus } from 'node:os';
+
+const root = process.env.YSMUND_ROOT ? resolve(process.env.YSMUND_ROOT) : dirname(dirname(fileURLToPath(import.meta.url)));
+const args = process.argv.slice(2), APP = args.includes('--app'), DEV = args.includes('--develop'), out = args.find((a) => !a.startsWith('--'));
+if (!out) { console.error('Usage: node tools/build.mjs <folder> [--app] [--develop]'); process.exit(1); }
+const to = resolve(out), at = (...p) => join(root, ...p);
+if (to === root || root.startsWith(to + '/')) { console.error('Choose a folder of its own to build in.'); process.exit(1); }
+
+// How wide a picture can appear: the game is at most 430 points wide, and a sharp phone has 3 pixels per point.
+const WIDTH = { scene: 1280, event: 1280, ending: 1280, intro: 1672, cart: 960, race: 720, enemy: 720, portrait: 720, card: 720, class: 640, item: 512, mat: 512, origin: 512 };
+const QUALITY = 82, RECIPE = `1-${QUALITY}`;   // change the number when the way pictures are made changes
+
+rmSync(to, { recursive: true, force: true }); mkdirSync(join(to, 'images'), { recursive: true });
+for (const f of ['index.html', 'manifest.webmanifest', ...(APP ? [] : ['sw.js'])]) cpSync(at(f), join(to, f));
+for (const d of ['js', 'data', 'fonts', 'icons']) cpSync(at(d), join(to, d), { recursive: true });
+
+const files = readdirSync(at('images')).filter((f) => /\.(webp|png)$/.test(f)), cache = at('.cache', 'pictures');
+mkdirSync(cache, { recursive: true });
+const { default: sharp } = await import('sharp'); sharp.concurrency(1);
+const version = {}; let before = 0, after = 0, made = 0;
+async function picture(f) {
+  const src = readFileSync(at('images', f)), max = WIDTH[basename(f).split('_')[0]] || 0;
+  const hash = createHash('sha256').update(RECIPE + '-' + max + '-').update(src).digest('hex').slice(0, 10), kept = join(cache, hash + extname(f));
+  let buf = existsSync(kept) ? readFileSync(kept) : null;
+  if (!buf) {
+    const small = extname(f) === '.webp' ? await sharp(src).resize(max ? { width: max, withoutEnlargement: true } : null).webp({ quality: QUALITY, alphaQuality: 90, effort: 5 }).toBuffer() : src;
+    buf = small.length < src.length ? small : src; writeFileSync(kept, buf); made++;
+  }
+  writeFileSync(join(to, 'images', f), buf); version['images/' + f] = hash.slice(0, 8); before += src.length; after += buf.length;
+}
+const todo = [...files]; await Promise.all(Array.from({ length: Math.max(1, cpus().length) }, async () => { while (todo.length) await picture(todo.pop()); }));
+
+const edit = (f, change) => { const p = join(to, f), old = readFileSync(p, 'utf8'), now = change(old); if (now === old) throw new Error('Nothing to change in ' + f); writeFileSync(p, now); };
+if (!APP && files.length) edit('data/images.js', (s) => s.replace(/(['"])(images\/[\w./-]+\.(?:webp|png))\1/g, (m, q, f) => (version[f] ? q + f + '?v=' + version[f] + q : m)));
+if (DEV) {
+  edit('js/engine.js', (s) => s.replaceAll("'ysmund_slot_'", "'ysmund_dev_slot_'"));
+  edit('index.html', (s) => s.replace(/<title>(.*)<\/title>/, '<title>[develop] $1</title>'));
+  edit('manifest.webmanifest', (s) => s.replace('"short_name": "Ysmund"', '"short_name": "Ysmund dev"'));
+}
+// Drop small pictures that no picture uses any more.
+const used = new Set(files.map((f) => version['images/' + f])); for (const k of readdirSync(cache)) if (!used.has(k.slice(0, 8))) rmSync(join(cache, k));
+const mb = (n) => (n / 1e6).toFixed(1) + ' MB';
+console.log(`${files.length} pictures: ${mb(before)} became ${mb(after)} (${made} made, ${files.length - made} from the cache). The game is in ${out}.`);

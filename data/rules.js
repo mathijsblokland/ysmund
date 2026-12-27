@@ -407,7 +407,7 @@ window.RULES = {
   // When you fall (health 0): you wake up in an inn, patched up to full health and rid of what the fight did to
   // you, with a Brush with Death. It costs no money, but the people who patched you up think less of you: `rep`
   // with the faction of that place (rules: factionHome; the Watch in Ysmund).
-  death: { days: 3, rep: -2, cures: ['wounded', 'poisoned', 'frostbitten', 'exhausted'] },
+  death: { days: 3, rep: -2, floor: -4, cures: ['wounded', 'poisoned', 'frostbitten', 'exhausted'] },
 
   factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants'],
   // Where you meet a faction, if you have not dealt with it before (Reputation shows only factions you met).

@@ -198,3 +198,27 @@ De XP komt van eenmalige gesprekken, Doran redden en de eerste keer dat je een t
 **Oplossing.** Beide keuzes hebben nu eerst een eigen pagina in het verhaal. Die zegt dat het verhaal van je held hier eindigt, en je kunt terug zonder iets te verliezen. Op de pagina waar de keuze staat, waarschuwt een cursieve regel alvast dat sommige keuzes hier een verhaal beëindigen, zonder te zeggen welke. Het einde zelf, de voorwaarden en de gevolgen zijn gelijk gebleven.
 
 **Hertest.** `tests/fatal-choices.test.js`: 4 tests, waaronder een die elke nieuwe keuze meldt die rechtstreeks naar zo'n einde gaat. Het aantal uitkomsten in de playtests kan veranderen, maar dat is geen doel: de agent is niet aangepast.
+
+## Herstel na een nederlaag · GAME-UX-02
+
+**Onderzocht op** `1da447a`, met een held van 1 leven, zonder kronen en spullen, in alle vier de plaatsen, 's ochtends en 's nachts, bij reputatie 0 en −6. Ook hoofdstuk 1 en de gevechten van hoofdstuk 3 zijn nagelopen.
+
+**Geen blokkade.** Een val geeft vol leven en kost geen goud. De gevechten van het hoofdverhaal zijn na verlies opnieuw te proberen, en geen stap van het hoofdverhaal zit vast op een lage reputatie. Bij een open markt is er in elke plaats altijd een bezorgklus (40 van 40 keer, gemiddeld 19 tot 22 kronen) en kun je gratis verzamelen. Handel en zijmissies zijn dus vrijwillig, en 927 actieve sessies bij de staplimiet wijzen op zichzelf niet op vastlopen.
+
+**Wel een blokkade.** Een val kost 2 reputatie in die plaats. Vanaf −3 handelt een markt niet meer met je. Vanaf reputatie 0 gebeurt dat bij de tweede val, en 60 dagen wachten verandert niets. Klussen lopen ook via de markt, dus juist de twee herhaalbare manieren om je naam te herstellen vielen weg. Alleen een paar eenmalige opdrachten bleven over. Bij de clans verloor je ook de slaapplaats. In Saltmere was er zonder goud geen bed en geen werk.
+
+**Onduidelijk.** Nergens stond hoe je een gesloten markt weer open krijgt. En wie blut was, kon zich in de meeste plaatsen het snelst laten genezen door te vallen.
+
+**Oplossing.**
+
+- In elke plaats kun je werken voor je bed. De keuze staat er alleen als je de kamer niet kunt betalen of als je reputatie daar onder 0 is.
+- Het werk levert geen goud op. Het geeft een nacht rust en 1 reputatie, tot hoogstens 0.
+- Een val brengt je reputatie niet lager dan −4. Wie door eigen keuzes lager staat, blijft daar staan.
+- De pagina na een val, de gesloten markt en de uitleg vertellen nu wat je kunt doen.
+- In hoofdstuk 1 geldt hetzelfde bed zonder goud. Het kost een dag, net als een betaald bed, maar geeft geen Blessing.
+
+De straf zelf is gelijk gebleven: −2 reputatie, drie dagen *Brush with Death*, en een markt die na twee keer vallen dichtgaat.
+
+**Hertest.** `tests/after-defeat.test.js`: 7 tests. Na twee keer vallen is de markt in elke plaats na twee nachten werk weer open.
+
+**Resterend risico.** De 1.297 sessies zelf zijn niet nagespeeld. Of spelers het werk vinden en begrijpen, blijkt pas uit echt spelen.

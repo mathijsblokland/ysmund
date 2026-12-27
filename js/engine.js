@@ -2683,9 +2683,13 @@ H.knockedOut = S_ => {
   const D = R.death; D.cures.forEach(c => { delete S_.conditions[c]; });
   H.addTimed(S_, 'near_death', D.days); S_.hp = maxhp(S_);
   const f = (S_.world && Object.keys(R.factionHome || {}).find(k => R.factionHome[k] === S_.place)) || 'watch';
-  S_.rep[f] = (S_.rep[f] || 0) + D.rep; S_.lastPatched = f;
+  const was = S_.rep[f] || 0; S_.rep[f] = Math.min(was, Math.max(D.floor, was + D.rep)); S_.lastPatched = f;   // bad luck alone never costs more than the floor
   S_.stats = S_.stats || {}; S_.stats.deaths = (S_.stats.deaths || 0) + 1;
 };
+// Your name with the people of a place, and a day's honest work to mend it: one step a time, never better than a stranger's.
+const folkOf = place => Object.keys(R.factionHome || {}).find(k => R.factionHome[k] === place);
+H.illFavoured = (S_, place) => ((S_.rep || {})[folkOf(place)] || 0) < 0;
+H.makeAmends = (S_, place) => { const f = folkOf(place); S_.amends = H.illFavoured(S_, place) ? f : null; if (S_.amends) S_.rep[f] += 1; };
 // Timed conditions (a good meal lasts a few days).
 H.addTimed = (S_, c, days) => { if (immuneTo(S_, c)) return; ensureCraft(S_); S_.conditions[c] = true; S_.condUntil[c] = (S_.time ? S_.time.day : (S_.day || 1)) + days; reconcile(S_); };
 // Eat, drink or use an item from the Pack outside a fight.

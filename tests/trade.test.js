@@ -122,7 +122,7 @@ test('reputation: friends get better prices, enemies are turned away, and frost 
   assert.equal(g.q('[data-mq="frost_crystals"][data-d="1"]').disabled, true);
   g.q('#mktleave').click();
   g.S.rep.rimeborn = -3; g.at('w_camp');
-  assert.match(g.choices().find(t => t.includes('Trade at the clan fires')), /will not trade with you/);
+  assert.match(g.choices().find(t => t.includes('Trade at the clan fires')), /do not trust you: help them first/);
 });
 
 test('steady selling makes friends with the market faction', () => {

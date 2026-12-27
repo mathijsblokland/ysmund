@@ -211,7 +211,7 @@ Elke stap is een eigen PR.
 | 1 | Save als bestand bewaren en terugzetten | Klaar, in 0.1.0 |
 | 2 | Kleinere plaatjes bij het publiceren, niet onnodig opnieuw ophalen, eigen lettertypes | Klaar, in 0.1.0 |
 | 3 | Eén laag voor opslaan, trillen, geluid en meldingen | Klaar, in 0.1.0 |
-| 4 | De app-schil voor iPhone en Android | PR #102: start in de simulator; nog testen op een echte iPhone (trillen) |
+| 4 | De app-schil voor iPhone en Android | Klaar: draait op een echte iPhone, met trillen, geluid en meldingen |
 | 4b | Releases met een versienummer, en een test dat oude saves blijven werken | Klaar, in 0.1.0 |
 | 4c | Publiceren op `play.ysmund.app` en `test.ysmund.app` | Klaar, beide adressen staan online |
 | 5 | Tellingen, met toestemming en een korte privacyverklaring | Wacht op een Supabase-project |

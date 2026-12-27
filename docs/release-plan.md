@@ -9,6 +9,7 @@ Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een pl
 
 | Datum | Besluit | Waarom |
 |---|---|---|
+| 27-12-2026 | Pushberichten komen later: na het betaalde Apple-account, maar voor de eerste winkelversie | Testen op iPhone kan alleen met dat account, en een live update kan push niet meer toevoegen |
 | 27-12-2026 | De eerste release heet 0.1.0 | Er was nog geen echte release; het nummer daarvoor was verzonnen |
 | 27-12-2026 | Het domein wordt `ysmund.app`, met `play.` voor de release en `test.` voor de testversie | Vaste adressen voordat we met testers delen, want saves horen bij een adres |
 | 27-12-2026 | De game komt op Cloudflare, zonder Docker | Het zijn losse bestanden. Gratis, ook als we gaan verkopen, en de repo kan dan privé worden |
@@ -182,6 +183,15 @@ Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held
 - **Saves:** een nieuwe versie leest oude saves altijd. Een oude versie mag een nieuwere save nooit weggooien.
 - De plugin hiervoor moet in de app zitten **voor** de eerste release in de winkel.
 
+### Pushberichten (later)
+
+De herinnering die er nu in zit, plant de telefoon zelf, zonder server. Een pushbericht stuur je zelf naar alle spelers.
+
+- **Wanneer:** zodra het Apple-account van $99 er is, en voor de eerste versie in de winkels.
+- **Versturen:** bijvoorbeeld met Firebase Cloud Messaging. Gratis, voor iPhone en Android, en je typt het bericht in een webpagina.
+- **Waarvoor:** spaarzaam, bijvoorbeeld een nieuw hoofdstuk of seizoen. Nooit om iemand die een dag niet speelt terug te halen.
+- **Privacy:** de speler geeft eerst toestemming en kan het in het menu weer uitzetten. Het adres waarop een telefoon berichten krijgt, hoort in de privacyverklaring.
+
 ## 7. Regels om rekening mee te houden
 
 Dit is geen juridisch of fiscaal advies. Vraag het na bij de instanties die erbij staan.
@@ -194,20 +204,21 @@ Dit is geen juridisch of fiscaal advies. Vraag het na bij de instanties die erbi
 
 ## 8. Waar we staan
 
-Elke stap is een eigen PR. Ze zijn gestapeld: merge ze van boven naar beneden.
+Elke stap is een eigen PR.
 
 | Stap | Wat | Stand |
 |---|---|---|
-| 1 | Save als bestand bewaren en terugzetten | PR staat klaar |
-| 2 | Kleinere plaatjes bij het publiceren, niet onnodig opnieuw ophalen, eigen lettertypes | PR staat klaar |
-| 3 | Eén laag voor opslaan, trillen, geluid en meldingen | PR staat klaar |
-| 4 | De app-schil voor iPhone en Android | PR staat klaar, nog niet op een telefoon getest |
-| 4b | Releases met een versienummer, en een test dat oude saves blijven werken | PR staat klaar |
-| 4c | Publiceren op `play.ysmund.app` en `test.ysmund.app` | PR staat klaar; wacht op het domein en het Cloudflare-account (`hosting/README.md`) |
+| 1 | Save als bestand bewaren en terugzetten | Klaar, in 0.1.0 |
+| 2 | Kleinere plaatjes bij het publiceren, niet onnodig opnieuw ophalen, eigen lettertypes | Klaar, in 0.1.0 |
+| 3 | Eén laag voor opslaan, trillen, geluid en meldingen | Klaar, in 0.1.0 |
+| 4 | De app-schil voor iPhone en Android | PR #102: start in de simulator; nog testen op een echte iPhone (trillen) |
+| 4b | Releases met een versienummer, en een test dat oude saves blijven werken | Klaar, in 0.1.0 |
+| 4c | Publiceren op `play.ysmund.app` en `test.ysmund.app` | Klaar, beide adressen staan online |
 | 5 | Tellingen, met toestemming en een korte privacyverklaring | Wacht op een Supabase-project |
 | 6 | Feedbackscherm na hoofdstuk 1, en testers uitnodigen | Nog niet begonnen |
 | 7 | Account en back-up in de database | Nog niet begonnen |
 | 8 | Live updates in de app | Wacht op de keuze van een dienst |
+| 9 | Pushberichten | Later, na het Apple-account |
 
 **Nog van jou nodig:** de leeftijd kiezen (die bepaalt wat er met de herbergspellen gebeurt) en een Supabase-project aanmaken in de EU.
 
@@ -222,3 +233,4 @@ Elke stap is een eigen PR. Ze zijn gestapeld: merge ze van boven naar beneden.
 - GitHub Pages: [grenzen en gebruik](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits)
 - Supabase: [openbare en geheime sleutels](https://supabase.com/docs/guides/api/api-keys)
 - Live updates: [wat de winkels toestaan](https://bitrise.io/blog/post/what-app-stores-allow-with-ota-updates-apple-and-google-policy-explained), [vergelijking van diensten](https://capawesome.io/blog/best-ota-update-tools-for-capacitor/) (geschreven door een van de aanbieders)
+- Pushberichten: [Capacitor en Firebase](https://capacitorjs.com/docs/guides/push-notifications-firebase)

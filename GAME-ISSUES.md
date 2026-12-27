@@ -61,11 +61,15 @@ Herhaal de handelingen na een spelwijziging ook op de nieuwe versie. Een gewijzi
 
   **Hertest en besluit, 27 december 2026.** Gereproduceerd op develop `873fe6b` en opgelost in de PR *Een gevecht leert je elke les maar één keer*. Zie [Ervaring in gevechten](#ervaring-in-gevechten--game-farm-01-en-game-farm-02).
 
-- [ ] [GAME-FARM-03 · H2 · herleid XP bij terugkeer in de mijn](https://github.com/mathijsblokland/ysmund/issues/111)
+- [x] [GAME-FARM-03 · H2 · herleid XP bij terugkeer in de mijn](https://github.com/mathijsblokland/ysmund/issues/111)
   In Greyhold zijn XP-signalen rond de mijn gemeld. Seed 108005 is een startpunt. Vluchten en eenmalige ontdekkingen kunnen de melding verklaren. Herhaal afdalen en terugkeren met en zonder gevecht. Isoleer XP per bron en controleer tijd, risico en queststatus. Sluit als er geen afzonderlijk lek is.
 
-- [ ] [GAME-UX-01 · H2 · controleer vervolg na The Cold Heart](https://github.com/mathijsblokland/ysmund/issues/112)
+  **Besluit, 27 december 2026.** Geen apart lek. Zie [XP rond de mijn](#xp-rond-de-mijn--game-farm-03).
+
+- [x] [GAME-UX-01 · H2 · controleer vervolg na The Cold Heart](https://github.com/mathijsblokland/ysmund/issues/112)
   2.284 definitieve uitkomsten bij The Cold Heart. Dat kan een bedoeld verhaalresultaat zijn. Doorloop verlies en succes. Controleer eindtekst, logboek, zichtbare gevolgen en beschikbare vervolgstappen. Documenteer bedoelde eindes en test eventuele onbedoelde blokkades.
+
+  **Besluit, 27 december 2026.** Het einde is bedoeld en blokkeert niets, maar kwam na één tik. Zie [The Cold Heart](#the-cold-heart--game-ux-01).
 
 - [ ] [GAME-UX-02 · H3 · controleer herstel na nederlaag](https://github.com/mathijsblokland/ysmund/issues/113)
   Van 1.297 H3-starts waren 927 nog actief bij de staplimiet. Dit bewijst geen blokkade of nederlaag. Controleer na verlies met weinig HP en goud of herstel en vervolg bereikbaar en begrijpelijk zijn. Scheid vrijwillige handel en zijmissies van een echte blokkade.
@@ -168,3 +172,29 @@ Wat er hierna moest gebeuren, stond alleen in het geheugen. En een journal opene
 
 - Een keuze die een oudere versie al kwijt was, komt niet terug: in de save is niet te zien dat er geen uitkomst was.
 - Wie tijdens een test of op een uitkomst via de kaart wegreist, laat die test of uitkomst achter. Dat was al zo en is niet veranderd.
+
+## XP rond de mijn · GAME-FARM-03
+
+Onderzocht op develop `279ac2a`, en met dezelfde seed op `873fe6b`, dus voor de fix van GAME-FARM-01. Per proef 30 afdalingen vanuit Greyhold, waarbij elke XP op de scène en de keuze is geboekt.
+
+| Proef | Speeltijd | XP per bron |
+| --- | --- | --- |
+| Zonder gevecht, fighter, seed 108005 | 18 dagen | 5 bronnen, elk 1 × |
+| Met vluchten, rogue, seed 108005 | 17 dagen | 9 bronnen, elk 1 × |
+| Met vechten, fighter, seed 108005 | 17 dagen | Eén gewonnen gevecht en 4 bronnen, elk 1 × |
+| Met vluchten en graven, fighter, seeds 108005, 7 en 21 | 18 tot 25 dagen | Geen bron vaker dan 1 × |
+| Met vluchten, rogue, seed 108005, op `873fe6b` | 15 dagen | 5 bronnen, elk 1 × |
+
+De XP komt van eenmalige gesprekken, Doran redden en de eerste keer dat je een test doet. Na ongeveer de eerste vier afdalingen komt er alleen nu en dan nog 1 of 2 XP bij, van iets wat je nog niet gedaan had. Elke afdaling kost een dagdeel. De meldingen passen bij die eenmalige bronnen en bij het vluchten uit GAME-FARM-01, dat al is opgelost.
+
+**Besluit:** geen wijziging nodig, sluiten.
+
+## The Cold Heart · GAME-UX-01
+
+**Bedoeld.** The Cold Heart is het donkere einde van hoofdstuk 2, zoals The Frost Lord dat van hoofdstuk 1 is. De eindpagina toont het oordeel en de gevolgen. De held blijft op het beginscherm staan met *Lost to the light* en kan zonder hoofdverhaal door de Rimewild blijven zwerven. Bestaande tests bewaken dat (`tests/passed-heroes.test.js`, `tests/chapter2.test.js`). Er is geen blokkade.
+
+**Wel gevonden.** De keuze was één tik, zonder enige waarschuwing, en eindigde de held voorgoed. Het is bovendien een van de twee keuzes die altijd open zijn; de andere is het Gilde laten graven. Dat gold ook voor The Frost Lord. Een bemanningslid opofferen vroeg wel om een bevestiging.
+
+**Oplossing.** Beide keuzes hebben nu eerst een eigen pagina in het verhaal. Die zegt dat het verhaal van je held hier eindigt, en je kunt terug zonder iets te verliezen. Op de pagina waar de keuze staat, waarschuwt een cursieve regel alvast dat sommige keuzes hier een verhaal beëindigen, zonder te zeggen welke. Het einde zelf, de voorwaarden en de gevolgen zijn gelijk gebleven.
+
+**Hertest.** `tests/fatal-choices.test.js`: 4 tests, waaronder een die elke nieuwe keuze meldt die rechtstreeks naar zo'n einde gaat. Het aantal uitkomsten in de playtests kan veranderen, maar dat is geen doel: de agent is niet aangepast.

@@ -93,7 +93,7 @@ test('the Guild gets rich, unless the Silence already hates you: then the Hollow
 
 test('taking the light yourself is an ending of its own, but while chapter 3 is unwritten your hero lives on', () => {
   const g = atSeam(); delete g.w.CHAPTERS.world.written[3]; g.S.quests.q_hollow = 'active'; g.at('c2_heart');
-  g.pick('take its light');
+  g.pick('take its light'); g.pick('Yes. Take the light');
   assert.equal(g.S.flags.outcome2, 'The Cold Heart');
   assert.match(text(g), /thief/);
   assert.match(text(g), /Chapter II complete\s*The Hollow Below/); assert.match(text(g), /Your verdict\s*The Cold Heart/);
@@ -106,7 +106,7 @@ test('taking the light yourself is an ending of its own, but while chapter 3 is 
 
 test('once chapter 3 exists, the Cold Heart ends the game again', () => {
   const g = atSeam(); g.S.quests.q_hollow = 'active'; g.at('c2_heart');   // chapter 3 exists now
-  g.pick('take its light');
+  g.pick('take its light'); g.pick('Yes. Take the light');
   assert.ok(g.q('#restart')); assert.equal(g.q('#endback'), null);
 });
 

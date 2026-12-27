@@ -17,11 +17,18 @@ In Xcode:
 
 1. Klik links op **App**, dan **Signing & Capabilities**, en kies bij **Team** je eigen naam.
 2. Sluit je iPhone aan en kies hem bovenin.
-3. Druk op de afspeelknop. De eerste keer vraagt je iPhone om de ontwikkelaar te vertrouwen: Instellingen > Algemeen > VPN en apparaatbeheer.
+3. Zet op je iPhone de ontwikkelaarsmodus aan: Instellingen > Privacy en beveiliging > Ontwikkelaarsmodus. De optie verschijnt pas als hij met Xcode verbonden is geweest.
+4. Druk op de afspeelknop. De eerste keer vraagt je iPhone om de ontwikkelaar te vertrouwen: Instellingen > Algemeen > VPN en apparaatbeheer.
 
 Met een gratis Apple ID werkt de app zeven dagen. Daarna druk je opnieuw op de afspeelknop. Je saves blijven staan.
 
 Zegt Xcode dat `app.ysmund.game` niet beschikbaar is, kies dan bij **Bundle Identifier** tijdelijk een andere naam.
+
+### Simulator en meldingen in Xcode
+
+De simulator kan niet trillen; test dat op een echte iPhone. Staat er `To Native -> Haptics impact` in de log, dan heeft het spel wel om een tik gevraagd.
+
+Deze regels in de log zijn ruis van Apple en geen fout in het spel: `UIKBDynamicRenderFactory`, `Unable to simultaneously satisfy constraints` (het toetsenbord), `Couldn't open ... .plist`, `WebPrivacy` en `makeImagePlus ... 'WEBP'` (de plaatjes verschijnen gewoon). Wel melden: `WebView process terminated`, of een regel die met `[error]` begint.
 
 ## Android
 

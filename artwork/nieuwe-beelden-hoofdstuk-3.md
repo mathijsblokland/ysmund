@@ -14,7 +14,7 @@ Hoofdstuk 3 speelt in Saltmere en op Skerry Point. Er zijn **29 nieuwe beelden**
 | 215 | P5 | `ending_quays_cut.png` | Einde | 16:9 | In de game | 35 |
 | 216 | P5 | `ending_crowns_bargain.png` | Einde | 16:9 | Te herzien | 63 |
 | 217 | P5 | `ending_mist_south.png` | Einde | 16:9 | Te herzien | 141 |
-| 218 | P5 | `portrait_ismay.png` | Portret | 3:4 | In de game | 16 |
+| 218 | P5 | `portrait_ismay.png` | Portret | 3:4 | Te herzien | 16 |
 | 219 | P5 | `portrait_wenna.png` | Portret | 3:4 | In de game | 03 |
 | 220 | P5 | `portrait_jorik_south.png` | Portret | 3:4 | In de game | 20 |
 | 221 | P5 | `enemy_lampwarden.png` | Vijand | 3:4 | In de game | 27 |
@@ -29,9 +29,9 @@ Hoofdstuk 3 speelt in Saltmere en op Skerry Point. Er zijn **29 nieuwe beelden**
 | 230 | P5 | `event_sm_painter.png` | Scène | 16:9 | Te herzien | 63, 16 |
 | 231 | P5 | `event_ys_choir.png` | Scène | 16:9 | In de game | 43 |
 | 232 | P5 | `event_gh_letter.png` | Scène | 16:9 | Te herzien | 61 |
-| 233 | P5 | `event_co_pools.png` | Scène | 16:9 | In de game | 74 |
-| 234 | P5 | `event_co_whale.png` | Scène | 16:9 | In de game | 74 |
-| 235 | P5 | `event_co_signal.png` | Scène | 16:9 | In de game | 74 |
+| 233 | P5 | `event_co_pools.png` | Scène | 16:9 | Te herzien | 74 |
+| 234 | P5 | `event_co_whale.png` | Scène | 16:9 | Te herzien | 74 |
+| 235 | P5 | `event_co_signal.png` | Scène | 16:9 | Te herzien | 74 |
 | 236 | P5 | `event_rd_post.png` | Scène | 16:9 | Te herzien | 41 |
 | 237 | P5 | `event_nt_walkers.png` | Scène | 16:9 | Te herzien | 41 |
 ```
@@ -166,6 +166,8 @@ Portret · 3:4 · 1200 × 1600 px aanbevolen
 portrait_ismay.png · 3:4 · transparent PNG
 
 Lady Ismay Corvane is a Felari merchant lady with silver-grey fur, sharp green eyes and a calm, polite smile. She wears rich southern clothes in deep blue and gold, rings on her fingers, a fur collar against the northern cold. Seated, one hand turning a ring on the other. Elegant, patient, dangerous. No text or lettering.
+
+Revision. Supply the current portrait_ismay.png and edit it. Keep everything. Only clean the edge: remove the dark green smudge outside the outline, to the right of her arm, so that spot is fully transparent.
 
 If supplied, use these references only for the indicated details. race_felari.png — Felari features.
 ```
@@ -359,6 +361,9 @@ event_co_pools.png · 16:9 · opaque full-bleed PNG, no border
 
 A coast at low tide: a wide field of rock pools under a pale sky. In the clear water lie pieces of green and blue sea glass. A coast road runs along the top of the beach. No text or lettering.
 
+Place: A wild northern coast far from any town: rock, snow, open sea. No Beacon, no houses, no harbour, no moored ships, no paper lanterns.
+Revision. Supply the current event_co_pools.png and edit it. Keep the figures, their poses, the composition and the light. Change only the background: take out the town, its cliff and the Beacon, and let bare coast and sea run on.
+
 If supplied, use these references only for the indicated details. scene_road_coast.png — the coast road.
 ```
 
@@ -371,6 +376,9 @@ event_co_whale.png · 16:9 · opaque full-bleed PNG, no border
 
 A young whale stranded in the shallows of a grey beach, the tide going out. Gulls circle above. A shovel lies in the sand beside a half-dug channel. No text or lettering.
 
+Place: A wild northern coast far from any town: rock, snow, open sea. No Beacon, no houses, no harbour, no moored ships, no paper lanterns.
+Revision. Supply the current event_co_whale.png and edit it. Keep the figures, their poses, the composition and the light. Change only the background: take out the town, its cliff and the Beacon, and let bare coast and sea run on.
+
 If supplied, use these references only for the indicated details. scene_road_coast.png — the coast.
 ```
 
@@ -382,6 +390,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 event_co_signal.png · 16:9 · opaque full-bleed PNG, no border
 
 A headland by the sea. On top, a small figure flashes a mirror towards the water. Far out at sea, a tiny point of light flashes back. No text or lettering.
+
+Place: A wild northern coast far from any town: rock, snow, open sea. No Beacon, no houses, no harbour, no moored ships, no paper lanterns.
+Revision. Supply the current event_co_signal.png and edit it. Keep the figures, their poses, the composition and the light. Change only the background: take out the town, its cliff and the Beacon, and let bare coast and sea run on.
 
 If supplied, use these references only for the indicated details. scene_road_coast.png — the coast.
 ```

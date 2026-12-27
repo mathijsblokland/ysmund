@@ -31,6 +31,12 @@ Nodig: Android Studio. `npm run android` bouwt de game en opent het project. Kie
 
 Draai `npm run ios` of `npm run android` opnieuw. Nieuw icoon? Draai eerst `node pictures.mjs`.
 
+## Werkt hij nog?
+
+Zet het label **build-app** op een PR. GitHub bouwt dan de app voor iPhone en Android en start hem in een iPhone-simulator. Een foto van het scherm staat bij die run onder **Artifacts**.
+
+Het versienummer van de app is dat van het spel; `npm run next` past beide aan.
+
 ## Wat er in versie 1 zit
 
 | Functie | Plugin |

@@ -7,6 +7,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `js/engine.js`: the rules and screens (saving, Fate Deck, fights, levelling, rendering).
 - `tools/build.mjs`: builds the game that players download, with small pictures; GitHub Pages runs it. `npm run build -- <folder>`. The files in `images/` stay as they are.
 - `fonts/`: the fonts of the game (SIL Open Font License).
+- `js/device.js`: the layer between the game and the phone: keeping journals, vibration, sound, the reminder and sharing. In the app it uses Capacitor, in a browser the nearest thing.
 - `js/savefile.js`: a hero as a file: packs, checks and cleans it, and hands it to the player.
 - `js/gestures.js`: makes the page behave like an app: no zooming, selecting or dragging outside the map and the skill tree.
 - `js/icons.js`: icons and ornaments taken from the design (dividers, corners, shields, seals).

@@ -165,19 +165,19 @@ function fixup(s) {
 
 // ---------- saving ----------
 const slotKey = i => 'ysmund_slot_' + i;
-function save() { if (!S) return; if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; }
-  try { localStorage.setItem(slotKey(S.slot), JSON.stringify(S)); SAVE_FAILED = false; } catch (e) { if (!SAVE_FAILED) { SAVE_FAILED = true; notice(ui('saveFailedT'), ui('saveFailed')); } } }
+function save() { if (!S) return; clink(); if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; }
+  try { DEVICE.store.set(slotKey(S.slot), JSON.stringify(S)); SAVE_FAILED = false; } catch (e) { if (!SAVE_FAILED) { SAVE_FAILED = true; notice(ui('saveFailedT'), ui('saveFailed')); } } }
 let SAVE_FAILED = false;   // the phone is full: say so once, not after every choice
 // Ask the browser not to clear the journals when it makes room (it may say no; nothing to show then).
 let KEPT_ASKED = false;
 function askToKeep() { if (KEPT_ASKED) return; KEPT_ASKED = true; try { const p = navigator.storage && navigator.storage.persist && navigator.storage.persist(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-function load(i) { try { const t = localStorage.getItem(slotKey(i)); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+function load(i) { try { const t = DEVICE.store.get(slotKey(i)); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
 // Heroes whose story has ended stay on the home screen (S.passed: how, why, title, chapter). They move out of your three
 // journals to a place of their own, so a new hero always has room.
 const PASSED_FROM = 100, PASSED_MAX = 12;
 function freePassed() { for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) if (!load(i)) return i; return -1; }
 function layToRest(s) { if (s.slot >= PASSED_FROM) return s.slot; const i = freePassed(); if (i < 0) return s.slot; const old = s.slot; s.slot = i;
-  try { localStorage.setItem(slotKey(i), JSON.stringify(s)); wipe(old); } catch (e) { s.slot = old; } return s.slot; }
+  try { DEVICE.store.set(slotKey(i), JSON.stringify(s)); wipe(old); } catch (e) { s.slot = old; } return s.slot; }
 // A short message on top of the screen, with one button.
 function notice(head, text) {
   const ov = $('#overlay'); if (!ov) return;
@@ -194,11 +194,11 @@ function bringBack(text) {
   const r = window.SAVEFILE.read(text); let h = r.hero, err = r.error;
   const i = h && h.passed ? freePassed() : [...Array(R.saveSlots).keys()].find(n => !load(n));
   if (h && (i == null || i < 0)) return notice(ui('noRoomT'), ui('noRoom'));
-  if (h) try { h = fixup(h); h.slot = i; localStorage.setItem(slotKey(i), JSON.stringify(h)); } catch (e) { err = 'broken'; }
+  if (h) try { h = fixup(h); h.slot = i; DEVICE.store.set(slotKey(i), JSON.stringify(h)); } catch (e) { err = 'broken'; }
   if (err) return notice(ui('fileT_' + err), ui('file_' + err));
   title(); notice(ui('broughtT', { h: h.name }), ui('brought'));
 }
-function wipe(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} }
+function wipe(i) { try { DEVICE.store.remove(slotKey(i)); } catch (e) {} }
 
 // ---------- derived stats ----------
 function perkFx(S) { return S.perks.map(p => (R.perks[p] || {}).fx || {}); }
@@ -1016,7 +1016,7 @@ function showCheck(k, dc, bonus, inFight, cb, label, sure) {
         <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="shield" style="width:54px;height:60px">${shieldBadge(54, 60, '#2B2118')}<span class="shn">${dc}</span></span><span class="lab" style="font-size:10px;color:#9FB0BC">${ui('difficulty')}</span></div>
       </div>${result}
       ${cardMoves() ? `<div style="margin-top:auto;display:flex;gap:8px">${cardMoves()}</div>` : ''}<div style="${cardMoves() ? '' : 'margin-top:auto;'}display:flex;gap:8px">${flipped ? goldBtn(ui('continueBtn'), 'ckgo') : ''}</div></main>${nav()}`);
-    $('#flipcard').onclick = () => { if (!flipped) { flipped = true; paint(); } };
+    $('#flipcard').onclick = () => { if (!flipped) { flipped = true; feel('tap'); hear('flip'); setTimeout(() => hear(r.ok ? 'pass' : 'fail'), 420); paint(); } };
     const mv = (id, f) => { const b = $(id); if (b) b.onclick = f; };
     mv('#cswap', () => { F.swapped = true; passiveFrom(S, 'swapCard').forEach(edge); recard(draw(S)); });
     mv('#cspark', () => { F.sparked = true; passiveFrom(S, 'sparkCore').forEach(edge); recard('+2'); });
@@ -1048,7 +1048,7 @@ function levelChoices() {
 }
 function perkIcon(id) { const t = (R.perks[id] || {}).type; return { action: 'swords', card: 'deck', stat: 'star', key: 'compass', passive: 'shield' }[t] || 'gem'; }
 function showLevelUp(next) {
-  SCREEN = 'levelup';
+  SCREEN = 'levelup'; feel('level'); hear('level');
   const lv = S.level - S.pendingLevel + 1;
   const paint = () => {
     VIEW = 'story'; RESUME = paint;
@@ -1085,8 +1085,9 @@ function screen(inner, bg) { const fx = S && S.conditions ? Object.keys(S.condit
 // ---------- menu, how to play, and first-time tips ----------
 // Your settings and which tips you have seen live on this device (localStorage), not in a save.
 const PREFS_KEY = 'ysmund_prefs';
-let PREFS = (() => { try { return Object.assign({ vibrate: true, tips: true, seen: {} }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); } catch (e) { return { vibrate: true, tips: true, seen: {} }; } })();
-function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} }
+const readPrefs = () => { try { return Object.assign({ vibrate: true, sound: false, remind: false, tips: true, seen: {} }, JSON.parse(DEVICE.store.get(PREFS_KEY) || '{}')); } catch (e) { return { vibrate: true, sound: false, remind: false, tips: true, seen: {} }; } };
+let PREFS = readPrefs();
+function savePrefs() { try { DEVICE.store.set(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} }
 // The "?" in the top bar opens the page of How to play that fits the screen you are on.
 function helpTopicNow() {
   if (!S) return null;
@@ -1114,11 +1115,13 @@ function renderMenu() {
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="menuback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('menuW')}</h1></div>
     ${section(ui('howToPlay'), `<div style="display:flex;flex-direction:column;gap:6px">${topics}</div>`)}
-    ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
+    ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('prefsound', PREFS.sound, ui('prefSound'), ui('prefSoundSub'))}${DEVICE.native ? toggle('prefremind', PREFS.remind, ui('prefRemind'), ui('prefRemindSub')) : ''}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
     ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px"><button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menucopy">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('giveCopy')}</span><span style="font-size:12px;color:#7D8C97">${ui('giveCopySub')}</span></span></button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
     <button class="btn-gold" id="menudone">${ui('backToGame')}</button></main>`);
   document.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => renderHelp(b.dataset.topic, 'menu'));
-  $('#prefvib').onclick = () => { PREFS.vibrate = !PREFS.vibrate; savePrefs(); renderMenu(); };
+  $('#prefvib').onclick = () => { PREFS.vibrate = !PREFS.vibrate; savePrefs(); renderMenu(); feel('tap'); };
+  $('#prefsound').onclick = () => { PREFS.sound = !PREFS.sound; savePrefs(); renderMenu(); hear('pass'); };
+  const rem = $('#prefremind'); if (rem) rem.onclick = async () => { if (!PREFS.remind && !await DEVICE.askReminder()) return notice(ui('noRemindT'), ui('noRemind')); PREFS.remind = !PREFS.remind; if (!PREFS.remind) DEVICE.forget(); savePrefs(); if (SCREEN === 'menu') renderMenu(); };
   $('#preftips').onclick = () => { PREFS.tips = !PREFS.tips; savePrefs(); renderMenu(); };
   $('#tipsagain').onclick = () => { PREFS.seen = {}; PREFS.tips = true; savePrefs(); renderMenu(); };
   $('#menunews').onclick = () => renderAllNews();
@@ -1665,24 +1668,14 @@ function onTheRoad() {
   const D = chapter().decks || {};
   return Object.keys(D).some(k => !k.startsWith('city_') && D[k].includes(S.scene));
 }
-// ---------- haptics: the phone shakes when you are hit ----------
-// Android (and other browsers with navigator.vibrate): a short pattern, longer for a harder hit.
-// iPhone Safari has no vibrate; since iOS 18 a switch (<input type=checkbox switch>) gives a haptic tick
-// when it flips, so we flip a hidden one, once or twice. Off with 'Reduce motion' on the phone.
-function buzz(dmg) {
-  try {
-    if (!PREFS.vibrate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const hard = Math.min(3, Math.max(1, Math.ceil(dmg / 2)));
-    const go = () => {
-      if (navigator.vibrate) { navigator.vibrate(hard === 1 ? 40 : hard === 2 ? [50, 40, 60] : [70, 40, 70, 40, 90]); return; }
-      let sw = document.getElementById('hapticsw');
-      if (!sw) { const l = document.createElement('label'); l.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
-        l.innerHTML = '<input type="checkbox" switch id="hapticsw" tabindex="-1" aria-hidden="true">'; document.body.appendChild(l); sw = document.getElementById('hapticsw'); }
-      for (let i = 0; i < Math.min(2, hard); i++) setTimeout(() => sw.parentElement.click(), i * 120);
-    };
-    setTimeout(go, 750);   // with the red flash, not before it
-  } catch (e) { /* no haptics here: nothing to do */ }
-}
+// ---------- vibration and sound (js/device.js), each with its own switch in the menu ----------
+const feel = kind => { if (PREFS.vibrate) DEVICE.buzz(kind); };
+const hear = name => { if (PREFS.sound) DEVICE.sound(name); };
+// You are hit: with the red flash, not before it.
+function buzz(dmg) { const hard = Math.min(3, Math.max(1, Math.ceil(dmg / 2))); setTimeout(() => { feel('hit' + hard); hear('hit'); }, 750); }
+// Coins: whenever what you carry changes, wherever that happened. Loading another hero is not a payment.
+let COINS = null;
+function clink() { const now = S.slot + ':' + S.gold; if (COINS !== null && COINS !== now && COINS.split(':')[0] === String(S.slot)) hear('coin'); COINS = now; }
 // ---------- shops: buy and sell at a counter (scene.shop, data/shops.js) ----------
 // A shop lives in the story, not in your Pack: Buy (light, the keeper's goods) above, Sell (dark, your Pack) below.
 // Tap an item for its card, choose how many with − and +, then buy or sell. Bought things go into your Pack.
@@ -3072,11 +3065,11 @@ function deckView() {
 const NEWS_KEY = 'ysmund_news';
 function unseenNews(hasSaves) {
   const N = window.NEWS || []; if (!N.length) return [];
-  let seen = null; try { seen = localStorage.getItem(NEWS_KEY); } catch (e) {}
+  let seen = null; try { seen = DEVICE.store.get(NEWS_KEY); } catch (e) {}
   if (seen == null) return hasSaves ? N.slice(0, 1) : [];          // first time with this page: only the latest
   const i = N.findIndex(n => n.v === seen); return i < 0 ? [] : N.slice(0, i);
 }
-function markNewsSeen() { try { if ((window.NEWS || []).length) localStorage.setItem(NEWS_KEY, window.NEWS[0].v); } catch (e) {} }
+function markNewsSeen() { try { if ((window.NEWS || []).length) DEVICE.store.set(NEWS_KEY, window.NEWS[0].v); } catch (e) {} }
 function renderNews(list) {
   SCREEN = 'news';
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 18px)">
@@ -3258,6 +3251,11 @@ keepScrollOnRedraw($('#app'));
 // keep the game across page updates
 try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({ slot: S ? S.slot : null })); } catch (e) {}
 const boot = d => { if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = fixup(s); S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; if (S.fight) return render(); return go(S.scene); } } title(); };
-try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {}); } catch (e) { title(); }
+const begin = () => { try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {}); } catch (e) { title(); } };
+if (DEVICE.native) DEVICE.ready().then(() => { PREFS = readPrefs(); begin(); }); else begin();
+// The first touch lets the phone make sound. Leaving the game sets the reminder, coming back takes it away.
+document.addEventListener('pointerdown', () => { if (PREFS.sound) try { DEVICE.openSound(); } catch (e) {} }, { passive: true });
+document.addEventListener('visibilitychange', () => { if (!PREFS.remind) return; if (document.hidden) { if (S && !S.passed) DEVICE.remind({ title: ui('title'), body: ui('remindBody', { h: S.name }) }); } else DEVICE.forget(); });
+DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#helpback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
 window.__ysmund = { get S() { return S; } };
 }

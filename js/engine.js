@@ -1087,8 +1087,14 @@ function screen(inner, bg) { const fx = S && S.conditions ? Object.keys(S.condit
 // ---------- menu, how to play, and first-time tips ----------
 // Your settings and which tips you have seen live on this device (localStorage), not in a save.
 const PREFS_KEY = 'ysmund_prefs';
-const readPrefs = () => { try { return Object.assign({ vibrate: true, sound: false, remind: false, tips: true, seen: {} }, JSON.parse(DEVICE.store.get(PREFS_KEY) || '{}')); } catch (e) { return { vibrate: true, sound: false, remind: false, tips: true, seen: {} }; } };
+const readPrefs = () => { try { return Object.assign({ vibrate: true, sound: false, remind: false, pictures: false, tips: true, seen: {} }, JSON.parse(DEVICE.store.get(PREFS_KEY) || '{}')); } catch (e) { return { vibrate: true, sound: false, remind: false, pictures: false, tips: true, seen: {} }; } };
 let PREFS = readPrefs();
+// All pictures on this phone: fetched while you play, and again after an update for the ones that changed.
+let PICS = null;   // [have, all] while it is busy, 'done', or 'part' when the connection dropped
+const picsSub = () => PICS === 'done' ? ui('prefPicsDone') : PICS === 'part' ? ui('prefPicsPart') : PICS ? ui('prefPicsBusy', { n: PICS[0], all: PICS[1] }) : ui('prefPicsSub');
+function showPics() { const b = $('#prefpics'); if (b) b.querySelector('span > span + span').textContent = picsSub(); }
+async function fetchPics() { if (!PREFS.pictures || !DEVICE.canKeep()) return; PICS = [0, 0];
+  const ok = await DEVICE.keepPictures(Object.values(window.IMAGES || {}), (n, all) => { PICS = [n, all]; showPics(); }).catch(() => false); if (PREFS.pictures) { PICS = ok ? 'done' : 'part'; showPics(); } }
 function savePrefs() { try { DEVICE.store.set(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} }
 // The "?" in the top bar opens the page of How to play that fits the screen you are on.
 function helpTopicNow() {
@@ -1117,13 +1123,14 @@ function renderMenu() {
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="menuback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('menuW')}</h1></div>
     ${section(ui('howToPlay'), `<div style="display:flex;flex-direction:column;gap:6px">${topics}</div>`)}
-    ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('prefsound', PREFS.sound, ui('prefSound'), ui('prefSoundSub'))}${DEVICE.native ? toggle('prefremind', PREFS.remind, ui('prefRemind'), ui('prefRemindSub')) : ''}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
+    ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('prefsound', PREFS.sound, ui('prefSound'), ui('prefSoundSub'))}${DEVICE.native ? toggle('prefremind', PREFS.remind, ui('prefRemind'), ui('prefRemindSub')) : ''}${DEVICE.canKeep() ? toggle('prefpics', PREFS.pictures, ui('prefPics'), picsSub()) : ''}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
     ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px"><button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menucopy">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('giveCopy')}</span><span style="font-size:12px;color:#7D8C97">${ui('giveCopySub')}</span></span></button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
     <button class="btn-gold" id="menudone">${ui('backToGame')}</button><div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionMenu', { v: versionName() })}</div></main>`);
   document.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => renderHelp(b.dataset.topic, 'menu'));
   $('#prefvib').onclick = () => { PREFS.vibrate = !PREFS.vibrate; savePrefs(); renderMenu(); feel('tap'); };
   $('#prefsound').onclick = () => { PREFS.sound = !PREFS.sound; savePrefs(); renderMenu(); hear('pass'); };
   const rem = $('#prefremind'); if (rem) rem.onclick = async () => { if (!PREFS.remind && !await DEVICE.askReminder()) return notice(ui('noRemindT'), ui('noRemind')); PREFS.remind = !PREFS.remind; if (!PREFS.remind) DEVICE.forget(); savePrefs(); if (SCREEN === 'menu') renderMenu(); };
+  const pics = $('#prefpics'); if (pics) pics.onclick = () => { PREFS.pictures = !PREFS.pictures; PICS = null; savePrefs(); if (PREFS.pictures) { askToKeep(); fetchPics(); } else DEVICE.dropPictures().catch(() => {}); renderMenu(); };
   $('#preftips').onclick = () => { PREFS.tips = !PREFS.tips; savePrefs(); renderMenu(); };
   $('#tipsagain').onclick = () => { PREFS.seen = {}; PREFS.tips = true; savePrefs(); renderMenu(); };
   $('#menunews').onclick = () => renderAllNews();
@@ -3255,6 +3262,8 @@ try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({ 
 const boot = d => { if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = fixup(s); S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; if (S.fight) return render(); return go(S.scene); } } title(); };
 const begin = () => { try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {}); } catch (e) { title(); } };
 if (DEVICE.native) DEVICE.ready().then(() => { PREFS = readPrefs(); begin(); }); else begin();
+// Pictures that are still missing: after the start, and as soon as there is a connection again.
+setTimeout(fetchPics, 4000); window.addEventListener('online', () => { if (PICS === 'part') fetchPics(); });
 // The first touch lets the phone make sound. Leaving the game sets the reminder, coming back takes it away.
 document.addEventListener('pointerdown', () => { if (PREFS.sound) try { DEVICE.openSound(); } catch (e) {} }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!PREFS.remind) return; if (document.hidden) { if (S && !S.passed) DEVICE.remind({ title: ui('title'), body: ui('remindBody', { h: S.name }) }); } else DEVICE.forget(); });

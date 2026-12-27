@@ -95,5 +95,20 @@
   // The back button of an Android phone: the back button on the screen, and else out of the app.
   function listenBack(back) { const A = plugin('App'); if (A && A.addListener) A.addListener('backButton', () => { if (!back()) quiet(A.minimizeApp()); }); }
 
-  window.DEVICE = { get native() { return native(); }, store, ready, buzz, sound, openSound: open, askReminder, remind, forget, shareFile, listenBack, SOUNDS };
+  // ---------- all pictures on this phone (only in a browser: in the app they are already inside) ----------
+  // The browser keeps every picture you have seen (sw.js). This fetches the rest too, four at a time, into the same place.
+  // step(have, all) tells how far it is. Gives back true when everything is there; false when it stopped halfway.
+  const canKeep = () => !native() && 'caches' in window && !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  const pictures = () => caches.open('ysmund-' + new URL('./', location.href).pathname);   // the same name as in sw.js
+  let round = 0;
+  async function keepPictures(list, step) {
+    const mine = ++round, c = await pictures(), todo = [...new Set(list)], all = todo.length; let have = 0, ok = true;
+    const work = async () => { while (todo.length && ok && mine === round) { const u = todo.pop();
+      try { if (!await c.match(u)) { const r = await fetch(u); if (!r.ok) throw new Error(u); await c.put(u, r); } if (mine === round) step(++have, all); } catch (e) { ok = false; } } };
+    await Promise.all([work(), work(), work(), work()]);
+    return ok && mine === round;
+  }
+  async function dropPictures() { round++; const c = await pictures(); await Promise.all((await c.keys()).filter(r => /\/images\//.test(new URL(r.url).pathname)).map(r => c.delete(r))); }
+
+  window.DEVICE = { canKeep, keepPictures, dropPictures, get native() { return native(); }, store, ready, buzz, sound, openSound: open, askReminder, remind, forget, shareFile, listenBack, SOUNDS };
 })();

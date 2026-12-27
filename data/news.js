@@ -1,6 +1,10 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'offline-pictures', date: '2026-12-27', title: 'Pictures on the road',
+    items: [
+      'Playing without a connection? Switch on “All pictures on this phone” in the menu, and none will be missing.'
+    ] },
   { v: 'sound', date: '2026-12-27', title: 'Hear the cards turn',
     items: [
       'The game has sounds now: cards, tests, coins, blows and a new level. They are off until you switch them on in the menu.',

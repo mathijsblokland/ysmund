@@ -110,7 +110,7 @@ Voor is develop `873fe6b`, na is met de fix. Het zijn nieuwe lokale metingen met
 | Eén gevecht met de ijsbeer, alleen guard, fighter level 10 (hoogste van 6 seeds) | +91 XP | +2 XP |
 | 10 × een kaart trekken en herladen | +17 XP | 0 XP |
 
-De XP van het Greyhold-pad bevat 1 XP voor de eerste, gewone verhaaltest onderweg. Elke afdaling kost daar een dagdeel. Bij de portier in hoofdstuk 1 was er geen enkele rem.
+De XP van het Greyhold-pad bevat 1 of 2 XP voor de eerste, gewone verhaaltest onderweg. Elke afdaling kost daar een dagdeel. Bij de portier in hoofdstuk 1 was er geen enkele rem.
 
 Normaal spel, 96 gevechten per rij op level 5 met drie klassen en vier ontmoetingen, gemiddelde XP van de gewonnen gevechten:
 

@@ -31,7 +31,8 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <ul><li>The deck starts with twenty cards: mostly 0, +1 and −1, one +2, one −2, one <b>Miss</b> (you fail, whatever your ability) and one <b>×2</b> (your ability counts double).</li>
 <li>A <b>Curse</b> card makes a test fail; a <b>Blessing</b> counts as a ×2. Both leave the deck once drawn. You can have three Blessings at most.</li>
 <li>When the deck runs out it is shuffled again. Some skills take bad cards out or add good ones. Others swap ordinary cards for <b>class cards</b>: they count as 0, but in a fight they do something extra.</li>
-<li>Every test teaches you something: 2 xp when it works, 1 when it does not.</li></ul>
+<li>Every test teaches you something: 2 xp when it works, 1 when it does not. The same lesson counts once.</li>
+<li>In a fight every attack counts. Guarding, scaring or running counts the first time. Come back to enemies you ran from, and you learn only what is new.</li></ul>
 <p>You can look at your deck any time under <b>Deck</b>.</p>` },
     { id: 'fights', icon: 'swords', title: 'Fights',
       body: `<p>A fight goes in turns. At the start everybody rolls for <b>initiative</b>: a die of 10, minus your best of Stealth and Survival (never below 1). The <b>lowest goes first</b>, as in Gloomhaven. The turn order stands on one line at the top.</p>

@@ -568,6 +568,7 @@ function drawEvent(deck, after) {
     const id = d[i], ev = sc[id];
     if (!ev || (ev.req && !ev.req(S))) continue;
     d.splice(i, 1); for (const m in S.mem || {}) if (m.startsWith(id + '#')) delete S.mem[m];   // a new meeting: every choice is open again
+    for (const k in S.tried || {}) if (k.startsWith(id + '#')) delete S.tried[k]; for (const k in S.lessons || {}) if (k.startsWith(id + '|')) delete S.lessons[k];   // and there is something to learn again
     if (stay) stay.n++;
     S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
   }
@@ -600,10 +601,24 @@ function resolve(o, before) {
 
 
 // ---------- fights ----------
+// What a test in a fight teaches you: 2 xp when it works, 1 when it does not, as everywhere. But the same lesson pays once,
+// as it does outside a fight (PRACTICE), so standing still or running in circles is no way to grow (tests/fight-xp.test.js).
+//   - An attack always counts: it brings the end of the fight closer. Any other move (guard, rally, scare, mend, run)
+//     counts the first time in this fight.
+//   - Did you run from this meeting, or fall in it? Then what you learned is kept (S.lessons), and the next try pays only for
+//     what goes beyond it. Winning closes the meeting, and an event that comes round again is a new one (drawEvent).
+const lessonKey = () => (S.fight.scene || S.scene) + '|' + S.fight.key;
+function learnInFight(id, ok) {
+  const F = S.fight, a = R.actions[id] || {};
+  if (!a.dmg && !a.execute) { F.taught = F.taught || {}; if (F.taught[id]) return; F.taught[id] = 1; }
+  const was = F.learned || 0, known = (S.lessons || {})[lessonKey()] || 0;
+  F.learned = was + (ok ? 2 : 1); addXp(S, Math.max(0, F.learned - Math.max(was, known)));
+}
+function keepLessons() { const k = lessonKey(), n = S.fight.learned || 0; if (n > ((S.lessons || {})[k] || 0)) (S.lessons = S.lessons || {})[k] = n; }
 function startFight(key) {
   const enc = chapter().encounters[key];
   const lv = threat(key), seen = {};
-  S.fight = { key, lv, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)) * (1 + R.scale.gearHp * gearExtra()));   // and a little tougher for every point of your gear
+  S.fight = { key, lv, scene: S.scene, enemies: enc.enemies.map((id, i) => { const E = R.enemies[id], hp = Math.round(E.hp * (1 + R.scale.hp * (lv - 1)) * (1 + R.scale.gearHp * gearExtra()));   // and a little tougher for every point of your gear
       // A crowd (rules: combat.crowd): three or more at once are each a little weaker, so a pack is hard, not hopeless.
       const crowd = enc.enemies.length >= R.combat.crowd.from && !E.boss ? R.combat.crowd : null;
       const hpC = crowd ? Math.max(2, Math.round(hp * crowd.hp)) : hp;
@@ -878,7 +893,7 @@ function fightAct(i) {
       return swing(fightActions()[0], true);
     }
     end();
-  }, null, sure);
+  }, null, sure, a.id);
   };
   swing(a);
 }
@@ -901,7 +916,7 @@ function drinkUp(k) {
   if (!it.food && passive(S, 'panacea')) { for (const c in S.conditions) if (!(R.conditions[c] || {}).lasting && c !== 'inspired' && c !== 'well_fed' && c !== 'warm') delete S.conditions[c]; S.extra = (S.extra || []).filter(c => c !== 'curse'); S.pile = S.pile.filter(c => c !== 'curse'); }
   return h;
 }
-function win() { if (S.fight.over) return; const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; if (enc.boss) S.stats.bosses = (S.stats.bosses || 0) + 1;
+function win() { if (S.fight.over) return; if (S.lessons) delete S.lessons[lessonKey()]; const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; if (enc.boss) S.stats.bosses = (S.stats.bosses || 0) + 1;
   // A battle report before the story goes on: who fell, what it cost, what you earned.
   const F = S.fight, dest = val(enc.win, S);
   S.report = { foes: F.enemies.map(e => e.id), rounds: F.round, lost: Math.max(0, (F.hp0 != null ? F.hp0 : S.hp) - S.hp), xp: 3, boss: !!enc.boss,
@@ -928,8 +943,8 @@ function renderReport() {      // a victory saved before the fight stayed on scr
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">${reportBlock()}</main>${nav()}`);
   bindReport(); bindChrome();
 }
-function lose() { const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); tryAgain(); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
-function flee() { tryAgain(); S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
+function lose() { keepLessons(); const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); tryAgain(); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
+function flee() { keepLessons(); tryAgain(); S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; save(); renderInter(() => go(hub())); }
 
 
 // ---------- design tokens per skill ----------
@@ -1018,13 +1033,14 @@ function checkEdges(k, inFight) {
   if (inFight) out.filter(x => x[1]).forEach(x => edge(x[0].split(':')[0]));
   return out;
 }
-function showCheck(k, dc, bonus, inFight, cb, label, sure) {
+// move: in a fight, the move this test belongs to.
+function showCheck(k, dc, bonus, inFight, cb, label, sure, move) {
   SCREEN = 'test';
   const r = doCheck(S, k, dc, bonus, inFight);
   // A talent can make it certain: the first attack of Unseen, and one lie a chapter for a Spymaster.
   const lieCh = (S.chapters || []).length + 1;
   const certain = () => { if (r.ok) return; if (sure) { r.ok = true; r.sure = passiveFrom(S, 'unseen')[0]; } else if (!inFight && k === 'deceit' && passive(S, 'masterLie') && S.liedCh !== lieCh) { S.liedCh = lieCh; r.ok = true; r.sure = passiveFrom(S, 'masterLie')[0]; } };
-  certain(); const practice = PRACTICE; if (!PRACTICE) addXp(S, r.ok ? 2 : 1); PRACTICE = false;
+  certain(); if (!inFight && !PRACTICE) addXp(S, r.ok ? 2 : 1); PRACTICE = false;   // in a fight: when the move is done (#ckgo)
   S.stats = S.stats || { tests: 0, passed: 0 }; S.stats.tests++; if (r.ok) S.stats.passed++;
   save();
   const st = SKILL_STYLE[k];
@@ -1033,7 +1049,7 @@ function showCheck(k, dc, bonus, inFight, cb, label, sure) {
   // at it before you draw (Foresight).
   const F = inFight ? S.fight : null;
   const recard = c => { const was = r.ok; r.card = c; r.total = cardTotal(c, r.base); r.ok = r.total !== null && r.total >= dc; r.sure = null; certain();
-    if (r.ok !== was) { S.stats.passed += r.ok ? 1 : -1; if (r.ok && !practice) addXp(S, 1); } save(); paint(); };
+    if (r.ok !== was) S.stats.passed += r.ok ? 1 : -1; save(); paint(); };
   const cardMoves = () => !F ? '' : [flipped && passive(S, 'swapCard') && !F.swapped ? ['cswap', ui('swapCard')] : 0, flipped && passive(S, 'sparkCore') && !F.sparked && r.card !== 'x2' ? ['cspark', ui('sparkCard')] : 0,
     !flipped && passive(S, 'foresight') && !F.foreseen ? ['cpeek', ui('peekCard')] : 0, !flipped && peek ? ['cthrow', ui('throwCard')] : 0].filter(Boolean).map(([id, t]) => `<button class="btn-line" id="${id}" style="flex:1">${ico('deck', 16, '#F2C46E')}${esc(t)}</button>`).join('');
   const paint = () => {
@@ -1059,7 +1075,7 @@ function showCheck(k, dc, bonus, inFight, cb, label, sure) {
     mv('#cspark', () => { F.sparked = true; passiveFrom(S, 'sparkCore').forEach(edge); recard('+2'); });
     mv('#cpeek', () => { F.foreseen = true; peek = true; passiveFrom(S, 'foresight').forEach(edge); save(); paint(); });
     mv('#cthrow', () => { peek = false; recard(draw(S)); });
-    const g = $('#ckgo'); if (g) g.onclick = () => { RESUME = null; cb(r.ok, r); };
+    const g = $('#ckgo'); if (g) g.onclick = () => { RESUME = null; if (inFight) learnInFight(move, r.ok); cb(r.ok, r); };
     bindChrome();
   };
   paint();

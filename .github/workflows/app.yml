@@ -1,0 +1,75 @@
+# Builds the app (app/) and starts it in an iPhone simulator, to see that it works before anyone opens Xcode.
+# Only when you ask for it: put the label "build-app" on a pull request (take it off and put it on again for another run).
+# Nothing is signed or sent to a store. The pictures of the screen are under Artifacts of the run.
+name: App
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.event.pull_request.number || github.ref }}-${{ github.event.label.name }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'build-app'
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The game in the app
+        run: |
+          npm ci --no-audit --no-fund
+          cd app && npm ci --no-audit --no-fund && npm run build
+      - name: Build with Xcode
+        run: |
+          xcodebuild -version
+          cd app/ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/xcode.log" 2>&1 || { grep -E "error:|BUILD FAILED" "$RUNNER_TEMP/xcode.log" | head -40; tail -30 "$RUNNER_TEMP/xcode.log"; exit 1; }
+          grep -E "warning: |BUILD SUCCEEDED" "$RUNNER_TEMP/xcode.log" | sort -u | head -20
+      - name: Start it in a simulator
+        run: |
+          mkdir -p shots
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null
+          xcrun simctl install "$id" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          app=$(python3 -c "import json; print(json.load(open('app/capacitor.config.json'))['appId'])")
+          (xcrun simctl launch --console-pty "$id" "$app" > shots/console.txt 2>&1 &)
+          sleep 30; xcrun simctl io "$id" screenshot shots/title.png
+          xcrun simctl listapps "$id" | grep -A12 "$app" | grep -E "Version|DisplayName" || true
+          echo "--- what the app says"; head -c 6000 shots/console.txt
+          xcrun simctl spawn "$id" launchctl list | grep -q "$app" || { echo "::error::The app is no longer running"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone
+          path: shots
+          if-no-files-found: ignore
+
+  android:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'build-app'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: The game in the app
+        run: |
+          npm ci --no-audit --no-fund
+          cd app && npm ci --no-audit --no-fund && npm run build
+      - name: Build with Gradle
+        run: cd app/android && ./gradlew assembleDebug --no-daemon -q && ls -lh app/build/outputs/apk/debug/

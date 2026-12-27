@@ -21,4 +21,6 @@ else {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 const f = 'data/version.js', s = readFileSync(f, 'utf8'); writeFileSync(f, s.replace(/window\.VERSION = '[^']*'/, `window.VERSION = '${next}'`));
+// The app carries the same number (app/).
+for (const [file, was, now] of [['app/ios/App/App.xcodeproj/project.pbxproj', /MARKETING_VERSION = [\d.]+;/g, `MARKETING_VERSION = ${next};`], ['app/android/app/build.gradle', /versionName "[^"]+"/, `versionName "${next}"`]]) writeFileSync(file, readFileSync(file, 'utf8').replace(was, now));
 console.log(`✓ develop is now ${next}. Run npm test, and commit this in a pull request to develop.`);

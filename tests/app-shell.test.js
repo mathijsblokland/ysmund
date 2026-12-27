@@ -19,3 +19,8 @@ test('the app stays upright, says what it uses, and the built game is not in the
   assert.match(read('ios/App/App.xcodeproj/project.pbxproj'), /PrivacyInfo\.xcprivacy in Resources/); assert.match(read('ios/App/App/PrivacyInfo.xcprivacy'), /UserDefaults[\s\S]*FileTimestamp/);
   assert.match(read('.gitignore'), /^www\/$/m); assert.match(read('package.json'), /tools\/build\.mjs www --app/);
 });
+
+test('the app has the same version as the game', () => {
+  const v = fs.readFileSync(path.join(root, 'data/version.js'), 'utf8').match(/VERSION = '([^']+)'/)[1], ios = [...read('ios/App/App.xcodeproj/project.pbxproj').matchAll(/MARKETING_VERSION = ([^;]+);/g)].map(m => m[1]);
+  assert.deepEqual(ios, [v, v]); assert.ok(read('android/app/build.gradle').includes(`versionName "${v}"`));
+});

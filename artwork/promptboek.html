@@ -745,7 +745,16 @@
               <option value="">Soort</option></select
             ><select id="source" aria-label="Aanvraag">
               <option value="">Aanvraag</option></select
-            ><select id="filter" aria-label="Productiestatus">
+            ><select id="audit" aria-label="Beeldcontrole">
+              <option value="">Beeldcontrole</option>
+              <option value="flag">Alle aandachtspunten</option>
+              <option value="redo">Opnieuw genereren</option>
+              <option value="check">Controleren</option>
+              <option value="ok">Goedgekeurd</option>
+              <option value="none">Ongecontroleerd</option>
+            </select>
+            <select id="batch" aria-label="Controlebatch"><option value="">Alle batches</option></select>
+            <select id="filter" aria-label="Productiestatus">
               <option value="">Status</option>
               <option value="images">Met afbeelding</option>
               <option value="missing">Zonder afbeelding</option>
@@ -811,6 +820,7 @@
               </figcaption>
             </figure>
             <div class="specs" id="specs"></div>
+            <div class="notice" id="verdict"></div>
             <div class="notice" id="notice"></div>
             <section class="card">
               <div class="row toolbar">
@@ -1227,7 +1237,7 @@ const data = [
 ];
 // END synchronisatie
       const $ = (s) => document.getElementById(s),
-        controls = ['search', 'prio', 'kind', 'source', 'filter'],
+        controls = ['search', 'prio', 'kind', 'source', 'filter', 'audit', 'batch'],
         storeKey = 'ysmund.artwork.' + revision,
         states = ['Te maken', 'Gemaakt', 'Goedgekeurd', 'In de game', 'Te herzien', 'Ter beoordeling', 'Vervallen'],
         num = (n) => String(n).padStart(2, '0');
@@ -1374,10 +1384,313 @@ const data = [
           .toLowerCase()
           .replace(/[_-]/g, ' ');
       }
+      // Momentopname van de spelbeelden. Nieuwe bestandsnamen krijgen geen automatisch oordeel.
+      // Bestandsnaam -> [batch, beoordeling, toelichting]. Productiestatus blijft onafhankelijk.
+      const audit = {
+        "card_back.png": [1, "ok", ""],
+        "card_blessing.png": [1, "ok", ""],
+        "card_curse.png": [1, "ok", ""],
+        "cart_alchemist.png": [1, "ok", ""],
+        "cart_cold.png": [1, "ok", ""],
+        "cart_covered.png": [1, "ok", ""],
+        "cart_forge.png": [1, "ok", ""],
+        "cart_handcart.png": [1, "ok", ""],
+        "cart_mule.png": [1, "ok", ""],
+        "cart_ox.png": [1, "ok", ""],
+        "cart_sledge.png": [1, "ok", ""],
+        "class_alchemist.png": [1, "ok", ""],
+        "class_fighter.png": [1, "ok", ""],
+        "class_mage.png": [1, "ok", ""],
+        "class_ranger.png": [1, "ok", ""],
+        "class_rogue.png": [1, "ok", ""],
+        "ending_bitter_flame.png": [1, "ok", ""],
+        "ending_blue_rush.png": [1, "redo", "Greyhold ligt in de bergen. Verwijder de haven, schepen en het baken uit het mijnstadje."],
+        "ending_cold_heart.png": [1, "redo", "Greyhold ligt in de bergen. Verwijder de haven, schepen en het baken uit het mijnstadje."],
+        "ending_crowns_bargain.png": [1, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "ending_dark_tower.png": [2, "ok", ""],
+        "ending_frost_lord.png": [2, "ok", ""],
+        "ending_hollow_wakes.png": [2, "redo", "Greyhold ligt in de bergen. Verwijder de haven, schepen en het baken uit het mijnstadje."],
+        "ending_light_returned.png": [2, "redo", "Greyhold ligt in de bergen. Verwijder de haven, schepen en het baken uit het mijnstadje. Controleer de uitsnede. De buitenrand bevat pigment (maximale alfa 84/255)."],
+        "ending_mist_south.png": [2, "redo", "Toon de mist vanaf open zee, zonder kade, publiek of stad."],
+        "ending_quays_cut.png": [2, "ok", ""],
+        "ending_sealed_deep.png": [2, "ok", ""],
+        "ending_silence.png": [2, "ok", ""],
+        "ending_true_light.png": [2, "ok", ""],
+        "ending_watch_light.png": [2, "ok", ""],
+        "enemy_barrow_shade.png": [2, "ok", ""],
+        "enemy_bog_lurker.png": [2, "ok", ""],
+        "enemy_deepcrawler.png": [2, "ok", ""],
+        "enemy_drowned_thug.png": [2, "ok", ""],
+        "enemy_frost_wolf.png": [2, "ok", ""],
+        "enemy_hollowed.png": [2, "ok", ""],
+        "enemy_ice_bear.png": [2, "check", "Controleer de klauwen en het aantal tenen van beide geheven poten."],
+        "enemy_jorik.png": [2, "ok", ""],
+        "enemy_lamplighter.png": [2, "ok", ""],
+        "enemy_lampwarden.png": [2, "ok", ""],
+        "enemy_mira_crew.png": [3, "ok", ""],
+        "enemy_pale_silence.png": [3, "ok", ""],
+        "enemy_quay_thug.png": [3, "ok", ""],
+        "enemy_rimeborn_spear.png": [3, "ok", ""],
+        "enemy_road_reaver.png": [3, "ok", ""],
+        "enemy_silence_wisp.png": [3, "ok", ""],
+        "event_aurora.png": [3, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_bell.png": [3, "ok", ""],
+        "event_brawl.png": [3, "ok", ""],
+        "event_co_pools.png": [3, "redo", "Het baken en de stad domineren de achtergrond van de gevraagde vrije kust."],
+        "event_co_signal.png": [3, "redo", "Het baken en de stad domineren de achtergrond van de gevraagde vrije kust."],
+        "event_co_whale.png": [3, "redo", "Het baken en de stad domineren de achtergrond van de gevraagde vrije kust."],
+        "event_cold_snap.png": [3, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_cp_aurora.png": [3, "redo", "Hvitmark heeft huidtenten op een open vlakte. Verwijder de houten stad en de bakentoren."],
+        "event_cp_race.png": [3, "check", "Controleer de greep van beide handen op de sledebeugel."],
+        "event_cp_spear.png": [3, "redo", "Hvitmark heeft huidtenten op een open vlakte. Verwijder de houten stad en de bakentoren."],
+        "event_cracking_ice.png": [3, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_ct_strongbox.png": [3, "redo", "De bloesem en haven achter de koopvrouw moeten plaatsmaken voor een neutrale straat met houten wand."],
+        "event_drunk_guard.png": [3, "ok", ""],
+        "event_fishwife.png": [3, "ok", ""],
+        "event_frozen_well.png": [4, "ok", ""],
+        "event_gh_cart.png": [4, "check", "Controleer de gestrekte vingers links en de richting van de ertskar ten opzichte van de kinderen."],
+        "event_gh_crystal.png": [4, "ok", ""],
+        "event_gh_letter.png": [4, "redo", "De mijnwerker heeft een menselijk gezicht. Geef hem een geschubde drakenkop en verwijder het baken."],
+        "event_gh_toll.png": [4, "check", "Tel de vingers aan de uitgestoken hand en de stafgreep. Drakkin hebben drie vingers plus duim."],
+        "event_hearth_priest.png": [4, "ok", ""],
+        "event_hollowed_edge.png": [4, "ok", ""],
+        "event_hollowed_road.png": [4, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_lantern_maker.png": [4, "ok", ""],
+        "event_lost_merchant.png": [4, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_nt_hollowed.png": [4, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_nt_inn.png": [4, "ok", ""],
+        "event_nt_lights.png": [4, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_nt_walkers.png": [4, "redo", "De lantaarnstoet loopt langs een verlichte stad. Maak de kust verlaten en donker."],
+        "event_oskar.png": [4, "ok", ""],
+        "event_peddler.png": [4, "redo", "Het blad steunt op één hand terwijl ze erop leunt. Gebruik de versie met tafel op één middenpoot, hand onder kin en andere hand in de zij."],
+        "event_pickpocket.png": [4, "check", "Controleer de grijpende hand bij de beurs en de aansluiting op de mouw."],
+        "event_ps_rockfall.png": [4, "ok", ""],
+        "event_raven.png": [4, "ok", ""],
+        "event_rd_axle.png": [4, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_rd_cart.png": [5, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_rd_post.png": [5, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_rd_rain.png": [5, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_rd_rovers.png": [5, "ok", ""],
+        "event_rd_scrap.png": [5, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_rd_shrine.png": [5, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_rd_sledge.png": [5, "ok", ""],
+        "event_rd_storm.png": [5, "ok", ""],
+        "event_rd_traveller.png": [5, "redo", "De weg moet door verlaten landschap lopen. Vervang de bebouwing en het baken door besneeuwde wildernis."],
+        "event_rd_wolves.png": [5, "ok", ""],
+        "event_roadside_shrine.png": [5, "redo", "De kaars brandt nog. Laat alleen een koude zwarte lont boven de bevroren munten zien."],
+        "event_shadowing_wolves.png": [5, "ok", ""],
+        "event_sm_auction.png": [5, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "event_sm_cat.png": [5, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "event_sm_cutpurse.png": [5, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "event_sm_painter.png": [5, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "event_sm_preacher.png": [5, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "event_sm_spicefire.png": [5, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "event_sn_tracks.png": [5, "ok", ""],
+        "event_snared_hunter.png": [5, "ok", ""],
+        "event_snowball.png": [6, "ok", ""],
+        "event_storm.png": [6, "ok", ""],
+        "event_tracks.png": [6, "ok", ""],
+        "event_whispers.png": [6, "ok", ""],
+        "event_ys_choir.png": [6, "ok", ""],
+        "event_ys_debt.png": [6, "ok", ""],
+        "event_ys_ice.png": [6, "ok", ""],
+        "event_ys_song.png": [6, "ok", ""],
+        "intro_beacon.png": [6, "ok", ""],
+        "intro_frostsea.png": [6, "ok", ""],
+        "intro_late_gull.png": [6, "ok", ""],
+        "intro_silence.png": [6, "ok", ""],
+        "item_antidote.png": [6, "ok", ""],
+        "item_archers_bracer.png": [6, "ok", ""],
+        "item_ash_wand.png": [6, "ok", ""],
+        "item_black_shell.png": [6, "ok", ""],
+        "item_brass_goggles.png": [6, "ok", ""],
+        "item_clear_lens.png": [6, "check", "Controleer de uitsnede. De buitenrand bevat pigment (maximale alfa 252/255)."],
+        "item_dark_hood.png": [6, "ok", ""],
+        "item_ember_rune.png": [6, "ok", ""],
+        "item_firepot.png": [7, "ok", ""],
+        "item_fish_stew.png": [7, "ok", ""],
+        "item_fletched_quiver.png": [7, "ok", ""],
+        "item_frost_salve.png": [7, "ok", ""],
+        "item_frostglass_staff.png": [7, "ok", ""],
+        "item_frostward_charm.png": [7, "ok", ""],
+        "item_fur_cloak.png": [7, "ok", ""],
+        "item_fur_hat.png": [7, "ok", ""],
+        "item_healing_draught.png": [7, "ok", ""],
+        "item_hunters_snare.png": [7, "ok", ""],
+        "item_ice_feather.png": [7, "ok", ""],
+        "item_iron_helm.png": [7, "ok", ""],
+        "item_iron_spikes.png": [7, "ok", ""],
+        "item_keeper_reply.png": [7, "ok", ""],
+        "item_keepers_lantern.png": [7, "ok", ""],
+        "item_knife_harness.png": [7, "ok", ""],
+        "item_lockpicks.png": [7, "ok", ""],
+        "item_longbow.png": [7, "ok", ""],
+        "item_lucky_charm.png": [7, "ok", ""],
+        "item_miners_pie.png": [7, "ok", ""],
+        "item_mulled_wine.png": [8, "ok", ""],
+        "item_night_cloak.png": [8, "ok", ""],
+        "item_oathblade.png": [8, "ok", ""],
+        "item_oilskin_coat.png": [8, "ok", ""],
+        "item_pestle_mace.png": [8, "ok", ""],
+        "item_quicksilver_coat.png": [8, "ok", ""],
+        "item_resin_bandage.png": [8, "ok", ""],
+        "item_round_shield.png": [8, "ok", ""],
+        "item_rune_band.png": [8, "ok", ""],
+        "item_rune_of_light.png": [8, "ok", ""],
+        "item_runed_staff.png": [8, "ok", ""],
+        "item_scale_mail.png": [8, "ok", ""],
+        "item_sea_boots.png": [8, "ok", ""],
+        "item_sea_chart.png": [8, "ok", ""],
+        "item_sealed_letter.png": [8, "ok", ""],
+        "item_signal_flare.png": [8, "ok", ""],
+        "item_silver_blade.png": [8, "ok", ""],
+        "item_smokebomb.png": [8, "ok", ""],
+        "item_smoked_whale.png": [8, "ok", ""],
+        "item_soft_boots.png": [8, "ok", ""],
+        "item_sparkstone.png": [9, "ok", ""],
+        "item_spiced_chowder.png": [9, "ok", ""],
+        "item_spiked_shield.png": [9, "ok", ""],
+        "item_steel_sword.png": [9, "ok", ""],
+        "item_stiletto.png": [9, "ok", ""],
+        "item_storm_bow.png": [9, "ok", ""],
+        "item_studded_leather.png": [9, "ok", ""],
+        "item_tide_amulet.png": [9, "check", "Controleer de uitsnede. De buitenrand bevat pigment (maximale alfa 252/255)."],
+        "item_vial_bandolier.png": [9, "ok", ""],
+        "item_vial_launcher.png": [9, "ok", ""],
+        "item_war_axe.png": [9, "ok", ""],
+        "item_warded_robes.png": [9, "ok", ""],
+        "item_work_gloves.png": [9, "ok", ""],
+        "item_wreckers_ledger.png": [9, "ok", ""],
+        "mat_bog_herb.png": [9, "ok", ""],
+        "mat_cloth.png": [9, "ok", ""],
+        "mat_coal.png": [9, "ok", ""],
+        "mat_cod.png": [9, "ok", ""],
+        "mat_frost_crystal.png": [9, "ok", ""],
+        "mat_frostcap.png": [9, "ok", ""],
+        "mat_furs.png": [10, "ok", ""],
+        "mat_hide.png": [10, "ok", ""],
+        "mat_iron_ore.png": [10, "ok", ""],
+        "mat_kelp.png": [10, "ok", ""],
+        "mat_pearl.png": [10, "ok", ""],
+        "mat_pine_resin.png": [10, "ok", ""],
+        "mat_salt.png": [10, "ok", ""],
+        "mat_salted_fish.png": [10, "ok", ""],
+        "mat_sea_glass.png": [10, "ok", ""],
+        "mat_silver.png": [10, "ok", ""],
+        "mat_snowberries.png": [10, "ok", ""],
+        "mat_spices.png": [10, "ok", ""],
+        "mat_tools.png": [10, "ok", ""],
+        "mat_whale_fat.png": [10, "ok", ""],
+        "mat_whale_oil.png": [10, "ok", ""],
+        "mat_whalebone.png": [10, "ok", ""],
+        "mat_wine.png": [10, "ok", ""],
+        "origin_acolyte.png": [10, "ok", ""],
+        "origin_hunter.png": [10, "ok", ""],
+        "origin_merchant.png": [10, "ok", ""],
+        "origin_noble.png": [11, "ok", ""],
+        "origin_sailor.png": [11, "ok", ""],
+        "origin_thief.png": [11, "ok", ""],
+        "place_camp.png": [11, "redo", "De hoeken zijn effen opgevuld rond een vignet. Schilder het landschap door tot in alle vier de hoeken."],
+        "place_greyhold.png": [11, "redo", "De hoeken zijn effen opgevuld rond een vignet. Schilder het landschap door tot in alle vier de hoeken."],
+        "place_ruin.png": [11, "redo", "De hoeken zijn effen opgevuld rond een vignet. Schilder het landschap door tot in alle vier de hoeken."],
+        "place_saltmere.png": [11, "redo", "De hoeken zijn effen opgevuld rond een vignet. Schilder het landschap door tot in alle vier de hoeken."],
+        "place_ysmund.png": [11, "redo", "De hoeken zijn effen opgevuld rond een vignet. Schilder het landschap door tot in alle vier de hoeken."],
+        "portrait_ada.png": [11, "check", "Controleer of de vingers rond de rol volledig behaard zijn."],
+        "portrait_aslak.png": [11, "ok", ""],
+        "portrait_brann.png": [11, "ok", ""],
+        "portrait_edda.png": [11, "ok", ""],
+        "portrait_greta.png": [11, "ok", ""],
+        "portrait_hedda.png": [11, "ok", ""],
+        "portrait_hesk.png": [11, "ok", ""],
+        "portrait_ismay.png": [11, "check", "Controleer de uitsnede. De buitenrand bevat pigment (maximale alfa 55/255). Controleer de vacht tot aan de vingertoppen van beide handen."],
+        "portrait_jorik.png": [11, "ok", ""],
+        "portrait_jorik_south.png": [11, "check", "Controleer de gespreide hand boven de munten en de duim van de andere hand."],
+        "portrait_lies.png": [11, "ok", ""],
+        "portrait_mira.png": [11, "ok", ""],
+        "portrait_orsa.png": [12, "ok", ""],
+        "portrait_ottar.png": [12, "check", "Controleer de Drakkin-klauwen bij de blauwe gloed en het pikhouweel."],
+        "portrait_ottelien.png": [12, "ok", ""],
+        "portrait_rurik.png": [12, "ok", ""],
+        "portrait_siv.png": [12, "ok", ""],
+        "portrait_wenna.png": [12, "ok", ""],
+        "race_drakkin.png": [12, "ok", ""],
+        "race_felari.png": [12, "ok", ""],
+        "race_frogfolk.png": [12, "ok", ""],
+        "race_human.png": [12, "ok", ""],
+        "race_rimeborn.png": [12, "ok", ""],
+        "scene_arm_wrestling.png": [12, "redo", "De rechter armworstelaar heeft een menselijk gezicht. Herstel de Drakkin-kop en geschubde arm met drie vingers en duim."],
+        "scene_arrival.png": [12, "ok", ""],
+        "scene_battle.png": [12, "redo", "Hvitmark heeft huidtenten op een open vlakte. Verwijder de houten stad en de bakentoren."],
+        "scene_beacon_dark.png": [12, "ok", ""],
+        "scene_beacon_keeper.png": [12, "ok", ""],
+        "scene_black_lamp.png": [12, "ok", ""],
+        "scene_cellar.png": [12, "ok", ""],
+        "scene_coffin_cart.png": [12, "ok", ""],
+        "scene_corvane_house.png": [12, "redo", "De hoge stoel is leeg. Lady Ismay hoort achter de kaartentafel te zitten."],
+        "scene_crystal_gallery.png": [13, "ok", ""],
+        "scene_dragons_dice.png": [13, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "scene_drinking_contest.png": [13, "check", "Controleer de uitsnede. De buitenrand bevat pigment (maximale alfa 48/255)."],
+        "scene_drowned_spire.png": [13, "check", "Controleer de uitsnede. De buitenrand bevat pigment (maximale alfa 35/255)."],
+        "scene_drying_sheds.png": [13, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "scene_empty_chair.png": [13, "ok", ""],
+        "scene_frozen_kettle.png": [13, "ok", ""],
+        "scene_funeral.png": [13, "ok", ""],
+        "scene_goblins_eye.png": [13, "ok", ""],
+        "scene_greyhold.png": [13, "ok", ""],
+        "scene_greyhold_forge.png": [13, "check", "Controleer het aantal Drakkin-vingers rond hamer en tang."],
+        "scene_greyhold_inn.png": [13, "ok", ""],
+        "scene_greyhold_mine.png": [13, "ok", ""],
+        "scene_greyhold_snow.png": [13, "ok", ""],
+        "scene_half_tent.png": [13, "ok", ""],
+        "scene_harbour.png": [13, "check", "Controleer de wollen muts van Rurik en de draad tussen zijn handen."],
+        "scene_heartstone.png": [13, "ok", ""],
+        "scene_hollow_stair.png": [13, "ok", ""],
+        "scene_hvitmark.png": [13, "ok", ""],
+        "scene_ice_shrine.png": [13, "ok", ""],
+        "scene_ice_wedding.png": [14, "ok", ""],
+        "scene_icewood.png": [14, "ok", ""],
+        "scene_lantern_night.png": [14, "ok", ""],
+        "scene_murkwater.png": [14, "ok", ""],
+        "scene_oomba_stage.png": [14, "ok", ""],
+        "scene_pale_silence.png": [14, "ok", ""],
+        "scene_pell_attic.png": [14, "ok", ""],
+        "scene_quartermaster.png": [14, "ok", ""],
+        "scene_reading_room.png": [14, "ok", ""],
+        "scene_road_coast.png": [14, "redo", "Het baken en de stad domineren de achtergrond van de gevraagde vrije kust."],
+        "scene_road_pass.png": [14, "ok", ""],
+        "scene_salt_flats.png": [14, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "scene_saltmere.png": [14, "ok", ""],
+        "scene_saltmere_abbey.png": [14, "ok", ""],
+        "scene_saltmere_tavern.png": [14, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "scene_signe_kitchen.png": [14, "redo", "In Saltmere hoort geen winters Ysmund. Verwijder het baken en eventuele sneeuw of ijs uit het uitzicht."],
+        "scene_singing_deep.png": [14, "check", "Tel de vijf mijnwerkers tussen de kristallen. De voorste figuur is lastig te onderscheiden."],
+        "scene_skerry_night.png": [14, "check", "Controleer de uitsnede. De buitenrand bevat pigment (maximale alfa 41/255)."],
+        "scene_skerry_point.png": [14, "ok", ""],
+        "scene_spire_stairs.png": [14, "ok", ""],
+        "scene_spire_top.png": [15, "ok", ""],
+        "scene_sunken_quay.png": [15, "ok", ""],
+        "scene_watchtower.png": [15, "ok", ""],
+        "scene_wreck.png": [15, "redo", "Het brandende baken en dorp staan direct bij het wrak. Toon open pakijs op afstand van de kust."],
+        "scene_ysmund_square.png": [15, "ok", ""],
+        "title.png": [15, "ok", ""],
+      };
+      const labels = { ok: 'Goedgekeurd', check: 'Controleren', redo: 'Opnieuw genereren', none: 'Ongecontroleerd' };
+      const assessment = x => assets[x.f] && audit[x.f] || [0, 'none', ''];
+      for (const id of new Set(Object.values(audit).map(row => row[0])))
+        $('batch').add(new Option('Batch ' + id, id));
+
+      function matchesAudit(x) {
+        const [batch, status] = assessment(x);
+        const filter = $('audit').value;
+        return (!$('batch').value || batch === Number($('batch').value)) &&
+          (filter === 'flag' ? status === 'check' || status === 'redo' : !filter || filter === status);
+      }
+
       function apply(doScroll = true) {
         let q = normalize($('search').value.trim());
         subset = data.filter(
           (x) =>
+            matchesAudit(x) &&
             (!$('prio').value || x.p === Number($('prio').value)) &&
             (!$('kind').value || x.kind === $('kind').value) &&
             (!$('source').value || x.name === $('source').value) &&
@@ -1404,6 +1717,11 @@ const data = [
           b.setAttribute('aria-current', String(current === x));
           let detail = elem('span', '', x.title);
           detail.append(elem('span', 'tiny', x.f));
+          const [, status, reason] = assessment(x);
+          if (status === 'check' || status === 'redo') {
+            detail.append(elem('strong', 'tiny', labels[status]));
+            b.title += ' · ' + reason;
+          }
           b.append(
             elem('span', 'nr', num(x.n)),
             detail,
@@ -1448,6 +1766,8 @@ const data = [
         $('state').value = x.state;
         $('title').textContent = x.title;
         $('file').textContent = x.f;
+        const [batch, status, reason] = assessment(x);
+        $('verdict').textContent = (batch ? 'Batch ' + batch : 'Beeldcontrole') + ' · ' + labels[status] + (reason ? ' — ' + reason : '');
         showArt(x);
         $('specs').replaceChildren(
           ...[
@@ -1463,7 +1783,8 @@ const data = [
             : x.f === 'app_icon.png'
               ? 'Exporteer dit beeld apart naar icons/. Laat de achtergrond tot de rand doorlopen.'
             : filled(x)
-              ? 'Vult de eventkaart (16:9). Geen getekende rand, marge of transparantie. De game tekent de lijst.'
+              ? x.f.startsWith('place_') ? 'Vierkant kaartbeeld. Schilder door tot in de hoeken.'
+                : 'Vult de eventkaart (16:9). Geen getekende rand, marge of transparantie. De game tekent de lijst.'
             : x.f === 'map_rimewild.png'
               ? 'Gebruik de vaste posities in de opdracht. De game plaatst zelf de kaartpinnen.'
               : x.use === 'Later'
@@ -1502,7 +1823,7 @@ const data = [
         }
       }
       // Pictures that fill their canvas: the app icon and every event.
-      function filled(x) { return x.f === 'app_icon.png' || x.f.startsWith('event_'); }
+      function filled(x) { return x.f === 'app_icon.png' || /^(event|place)_/.test(x.f); }
       // Closes every prompt with people in it, also the short one: what stands last is remembered best.
       const HANDS =
         '\n\nLast check before you deliver, for every person in the picture: count the fingers (four and a thumb; Frogfolk three and a thumb), check by the thumb that each left arm has a left hand and each right arm a right hand, and that two hands on one object are one left and one right. Correct any mistake first.';

@@ -95,15 +95,15 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 32 | P2 | `enemy_jorik.png` | Vijand | 3:4 | In de game | 20 |
 | 33 | P2 | `enemy_drowned_thug.png` | Vijand | 3:4 | In de game | — |
 | 34 | P2 | `enemy_pale_silence.png` | Vijand | 3:4 | In de game | 12 |
-| 35 | P2 | `scene_sunken_quay.png` | Scène | 16:9 | In de game | 28, 31 |
+| 35 | P2 | `scene_sunken_quay.png` | Scène | 16:9 | Te herzien | 28, 31 |
 | 36 | P2 | `scene_icewood.png` | Scène | 16:9 | In de game | 26 |
 | 37 | P2 | `scene_ice_shrine.png` | Scène | 16:9 | In de game | 22 |
 | 38 | P2 | `scene_hvitmark.png` | Scène | 16:9 | In de game | 29, 14 |
 | 39 | P2 | `scene_quartermaster.png` | Scène | 16:9 | In de game | 20 |
 | 40 | P2 | `scene_battle.png` | Scène | 16:9 | Te herzien | — |
 | 41 | P2 | `scene_road_pass.png` | Scène | 16:9 | In de game | — |
-| 42 | P2 | `scene_wreck.png` | Scène | 16:9 | In de game | — |
-| 43 | P2 | `scene_harbour.png` | Scène | 16:9 | In de game | 21, 42 |
+| 42 | P2 | `scene_wreck.png` | Scène | 16:9 | Te herzien | — |
+| 43 | P2 | `scene_harbour.png` | Scène | 16:9 | Te herzien | 21, 42 |
 | 44 | P2 | `scene_cellar.png` | Scène | 16:9 | In de game | 39 |
 | 45 | P2 | `scene_lantern_night.png` | Scène | 16:9 | In de game | 11, 01 |
 | 46 | P2 | `ending_bitter_flame.png` | Einde | 16:9 | In de game | 01, 38 |
@@ -553,6 +553,9 @@ scene_sunken_quay.png · 16:9 · transparent PNG
 
 Under an old frozen pier at night, timber pilings descend into shadow. Barrels and crates form a path to a heavy door blocked by the huge shaved-headed doorman in a fur vest, cudgel under his folded arms. Green lanterns stain the wet timber. Place the doorman and one green reflection together in the central gap.
 
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current scene_sunken_quay.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
+
 If supplied, use these references only for the indicated details. enemy_quay_thug.png — same doorman and cudgel. enemy_mira_crew.png — green lantern design.
 ```
 
@@ -635,6 +638,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_wreck.png · 16:9 · transparent PNG
 
 A mile offshore, a wrecked sailing ship lists steeply, frozen fast into sea ice. Its black, frost-rimmed hull cuts across the pale surface. Snapped masts lean at different angles, with one broken spar pointing down towards the ice. Pale mist drifts behind the hull. No flames, survivors or readable ship name.
+
+Place: Open pack ice on the Frostsea, a mile from shore. The coast is only a low, faint line on the horizon.
+Revision. Supply the current scene_wreck.png and edit it. Keep the ship, the composition and the light. Take the Beacon, its cliff and the town out completely: no tower, no houses and no fire. Fill that side with pack ice, grey sky and pale mist.
 ```
 
 ### 43 · De bevroren haven
@@ -645,6 +651,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_harbour.png · 16:9 · transparent PNG
 
 On a small frozen harbour, fishing boats are locked in ice and frozen nets stand stiff. Rurik, the huge bearded sailor in a wool cap, sits on an upturned barrel mending a net. Show the tension of the thread between his tattooed forearms. Above one shoulder, far out on the ice, retain the tiny dark tilt of the broken-masted wreck.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current scene_harbour.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. portrait_rurik.png — Rurik at work. scene_wreck.png — tilted wreck in the distance.
 ```

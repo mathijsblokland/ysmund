@@ -48,6 +48,8 @@ De verhoudingen en namen liggen vast in de aangeleverde lijst. Pixelmaten, volgo
 
 ### Controle voor goedkeuring
 
+- **Handen eerst.** Bekijk elk zichtbaar persoon op ware grootte. Tel de vingers: vier en een duim, bij Frogfolk drie en een duim. Kijk aan de duim of er een linkerhand aan de linkerarm zit en een rechterhand aan de rechterarm. Duwt, trekt of draagt iemand iets met twee handen, dan is dat één linker- en één rechterhand. Volg elke arm terug naar de schouder. Klopt één hand niet, dan keur je het beeld af.
+- **Eventbeelden (`event_*`)** vullen het hele vlak van 16:9. Ze zijn dekkend, zonder getekende rand, marge, rafelrand of vervaging, want de game zet ze in een kaart met een eigen lijst. De punten over transparantie hieronder gelden niet voor deze beelden.
 - Bekijk de PNG op donkerblauw `#101C29` en ivoor `#F5F0E7`. Buiten de verf is het beeld volledig transparant. Zachte pigmentranden houden gedeeltelijke dekking. Wit haar, schuim en sneeuw blijven zichtbaar.
 - Controleer de werkelijke uitsnede in de app. Bij een gecentreerde, beeldvullende uitsnede van 16:9 naar 9:16 blijft slechts 31,6% van de breedte over. Gebruik dit als strenge proef. De werkelijke beeldhouder kan breder zijn.
 - Bekijk losse symbolen op 64 px, controleer complete voeten, wapens, wielen en oren en vergelijk terugkerende personen met hun goedgekeurde beeld.
@@ -93,15 +95,15 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 32 | P2 | `enemy_jorik.png` | Vijand | 3:4 | In de game | 20 |
 | 33 | P2 | `enemy_drowned_thug.png` | Vijand | 3:4 | In de game | — |
 | 34 | P2 | `enemy_pale_silence.png` | Vijand | 3:4 | In de game | 12 |
-| 35 | P2 | `scene_sunken_quay.png` | Scène | 16:9 | In de game | 28, 31 |
+| 35 | P2 | `scene_sunken_quay.png` | Scène | 16:9 | Te herzien | 28, 31 |
 | 36 | P2 | `scene_icewood.png` | Scène | 16:9 | In de game | 26 |
 | 37 | P2 | `scene_ice_shrine.png` | Scène | 16:9 | In de game | 22 |
 | 38 | P2 | `scene_hvitmark.png` | Scène | 16:9 | In de game | 29, 14 |
 | 39 | P2 | `scene_quartermaster.png` | Scène | 16:9 | In de game | 20 |
-| 40 | P2 | `scene_battle.png` | Scène | 16:9 | In de game | — |
+| 40 | P2 | `scene_battle.png` | Scène | 16:9 | Te herzien | — |
 | 41 | P2 | `scene_road_pass.png` | Scène | 16:9 | In de game | — |
-| 42 | P2 | `scene_wreck.png` | Scène | 16:9 | In de game | — |
-| 43 | P2 | `scene_harbour.png` | Scène | 16:9 | In de game | 21, 42 |
+| 42 | P2 | `scene_wreck.png` | Scène | 16:9 | Te herzien | — |
+| 43 | P2 | `scene_harbour.png` | Scène | 16:9 | Te herzien | 21, 42 |
 | 44 | P2 | `scene_cellar.png` | Scène | 16:9 | In de game | 39 |
 | 45 | P2 | `scene_lantern_night.png` | Scène | 16:9 | In de game | 11, 01 |
 | 46 | P2 | `ending_bitter_flame.png` | Einde | 16:9 | In de game | 01, 38 |
@@ -123,7 +125,7 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 62 | P4 | `scene_greyhold_mine.png` | Scène | 16:9 | In de game | 61 |
 | 63 | P4 | `scene_saltmere.png` | Scène | 16:9 | In de game | — |
 | 64 | P4 | `scene_murkwater.png` | Scène | 16:9 | In de game | 15 |
-| 65 | P4 | `scene_drowned_spire.png` | Scène | 16:9 | Te herzien | — |
+| 65 | P4 | `scene_drowned_spire.png` | Scène | 16:9 | In de game | — |
 | 66 | P4 | `cart_handcart.png` | Kar of slee | 4:3 | In de game | — |
 | 67 | P4 | `cart_mule.png` | Kar of slee | 4:3 | In de game | 66 |
 | 68 | P4 | `cart_covered.png` | Kar of slee | 4:3 | In de game | 67 |
@@ -132,7 +134,7 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 71 | P4 | `cart_forge.png` | Kar of slee | 4:3 | In de game | 66 |
 | 72 | P4 | `cart_alchemist.png` | Kar of slee | 4:3 | In de game | 66, 53 |
 | 73 | P4 | `cart_cold.png` | Kar of slee | 4:3 | In de game | 66 |
-| 74 | P4 | `scene_road_coast.png` | Scène | 16:9 | In de game | 67, 68 |
+| 74 | P4 | `scene_road_coast.png` | Scène | 16:9 | Te herzien | 67, 68 |
 | 75 | P4 | `map_rimewild.png` | Wereldkaart | 3:4 | Vervallen | 02, 61, 63, 64, 65 |
 | 76 | P4 | `enemy_ice_bear.png` | Vijand | 3:4 | In de game | 26 |
 | 77 | P4 | `enemy_bog_lurker.png` | Vijand | 3:4 | In de game | 64 |
@@ -551,6 +553,9 @@ scene_sunken_quay.png · 16:9 · transparent PNG
 
 Under an old frozen pier at night, timber pilings descend into shadow. Barrels and crates form a path to a heavy door blocked by the huge shaved-headed doorman in a fur vest, cudgel under his folded arms. Green lanterns stain the wet timber. Place the doorman and one green reflection together in the central gap.
 
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current scene_sunken_quay.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
+
 If supplied, use these references only for the indicated details. enemy_quay_thug.png — same doorman and cudgel. enemy_mira_crew.png — green lantern design.
 ```
 
@@ -610,6 +615,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_battle.png · 16:9 · transparent PNG
 
 At first light a brief clash of swords and spears throws sparks into airborne snow. Group the opposing silhouettes around one point of impact, with a warm orange break in the dawn sky directly behind it. Keep the far fighters almost lost in blue-grey snow. Convey movement through bent knees and diagonal weapons. No plate armour.
+
+Place: The Rimeborn camp of Hvitmark on the open white plain: tents of whalebone and hide, racks of furs, spears, sledges, a small fire. Onlookers are Rimeborn. No Beacon, no harbour town, no moored ships, no paper lanterns. No timber houses.
+New version. Do not use the current scene_battle.png as an example. The Watch, humans in dark cloaks with swords, comes from the left. Rimeborn with spears stand before their tents. This scene is also shown when the camp burns: let thin dark smoke rise behind the tents.
 ```
 
 ### 41 · De bergpas
@@ -630,6 +638,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_wreck.png · 16:9 · transparent PNG
 
 A mile offshore, a wrecked sailing ship lists steeply, frozen fast into sea ice. Its black, frost-rimmed hull cuts across the pale surface. Snapped masts lean at different angles, with one broken spar pointing down towards the ice. Pale mist drifts behind the hull. No flames, survivors or readable ship name.
+
+Place: Open pack ice on the Frostsea, a mile from shore. The coast is only a low, faint line on the horizon.
+Revision. Supply the current scene_wreck.png and edit it. Keep the ship, the composition and the light. Take the Beacon, its cliff and the town out completely: no tower, no houses and no fire. Fill that side with pack ice, grey sky and pale mist.
 ```
 
 ### 43 · De bevroren haven
@@ -640,6 +651,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_harbour.png · 16:9 · transparent PNG
 
 On a small frozen harbour, fishing boats are locked in ice and frozen nets stand stiff. Rurik, the huge bearded sailor in a wool cap, sits on an upturned barrel mending a net. Show the tension of the thread between his tattooed forearms. Above one shoulder, far out on the ice, retain the tiny dark tilt of the broken-masted wreck.
+
+Place: Ysmund, the northern harbour town, without the Beacon in view.
+Revision. Supply the current scene_harbour.png and edit it. Keep the figures, their poses, the composition and the light. Take the Beacon out completely: no tower, no cliff with a tower and no fire above the roofs. Fill that spot with cloud, snowy hillside or more rooftops. Do not replace it with a dark or unlit tower.
 
 If supplied, use these references only for the indicated details. portrait_rurik.png — Rurik at work. scene_wreck.png — tilted wreck in the distance.
 ```
@@ -1008,6 +1022,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_road_coast.png · 16:9 · transparent PNG
 
 At dawn a small caravan follows a snowy coastal road, the open sea on one side and pine-covered hills on the other. Curve the road just enough to show a mule cart and a covered wagon following one another. Put the nearest team below a narrow band of apricot light. Let distant wheels merge into the tracks.
+
+Place: A wild northern coast far from any town: rock, snow, open sea. No Beacon, no houses, no harbour, no moored ships, no paper lanterns.
+Revision. Supply the current scene_road_coast.png and edit it. Keep the road, the mule cart, the covered wagon and the dawn light. Change only the background: take out the town, its cliff and the Beacon, and let pine hills and open sea run on.
 
 If supplied, use these references only for the indicated details. cart_mule.png — mule cart and harness. cart_covered.png — covered wagon.
 ```

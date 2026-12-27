@@ -9,7 +9,7 @@ De [basislijst](beeldproductie.md) en alle bestanden `artwork/nieuwe-beelden-*.m
 ## Eén beeld van aanvraag tot spel
 
 1. **Kies** bijvoorbeeld `intro_beacon.png`. Klik op *Zelfstandig* en *Kopieer prompt*. Plak de tekst in ChatGPT en voeg de goedgekeurde referenties toe. Staat de masterprompt al in het gesprek, gebruik dan *Kort*.
-2. **Beoordeel** de eerste versie. Gebruik *Controleer beeld* om lokaal bestandsnaam, afmetingen, bestandsgrootte, transparantie en randen op twee achtergronden te controleren. Bekijk ook de uitsnede in de game. Bewaar het PNG-origineel privé met de exacte naam uit de lijst.
+2. **Beoordeel** de eerste versie. Gebruik *Controleer beeld* om lokaal bestandsnaam, afmetingen, bestandsgrootte, transparantie en randen op twee achtergronden te controleren. Bekijk ook de uitsnede in de game, en controleer elke hand (zie *Controle voor goedkeuring* in de [basislijst](beeldproductie.md)). Bewaar het PNG-origineel privé met de exacte naam uit de lijst.
 3. **Geef feedback of akkoord**. Bijvoorbeeld “Behoud de compositie, maak de vlam kleiner” of “Ik keur intro_beacon.png goed. Maak een beeld-PR naar develop.” Een gegenereerde versie wacht op jouw akkoord.
 4. **Maak een aparte PR** op basis van de nieuwste `develop`. Neem alleen de gekozen spelversie in `images/` op. Koppel de ID in [data/images.js](../data/images.js) en werk de status in de productielijst bij. Neem het gewijzigde promptboek mee. Voeg de schermlocatie, bestandsgroottes en testuitkomsten toe aan de PR.
 5. **Controleer de PR**. Voor het eerste beeld kies je een nieuw journaal en ga je twee keer verder naar *The Beacon of Ysmund*. Kijk vooral naar de vuurschaal en de haven bij 390 px breedte. Na de merge en een geslaagde Pages-build kun je het resultaat in de [testversie](https://mathijsblokland.github.io/ysmund/develop/) zien. De release op `main` volgt apart.
@@ -44,13 +44,18 @@ Heb je één of meer beelden goedgekeurd, dan kan het script `beelden-naar-pr` s
    - Het zet je terug op je eigen branch.
 4. Verwerkte originelen gaan naar `artwork/inbox/verwerkt/`.
 
-Gaat er iets mis voor de commit, dan zet het script alles terug en blijft de inbox staan. Zonder GitHub CLI wordt de branch wel gepusht. Het script toont dan de link om de PR zelf te openen.
+Gelukte beelden gaan altijd mee:
+
+- Een beeld dat niet klopt of niet te lezen is, wordt overgeslagen en blijft in de inbox. De rest gaat door.
+- Falen er tests, dan komt er toch een PR, als **concept**. In de tekst staat welke beelden erin zitten en welke tests falen. Merge hem pas als die zijn opgelost.
+
+Gaat er iets anders mis voor de commit, dan zet het script alles terug en blijft de inbox staan. Zonder GitHub CLI wordt de branch wel gepusht. Het script toont dan de link om de PR zelf te openen.
 
 Wil je eerst kijken zonder iets te veranderen? Met `npm run beelden:proef` komen de omgezette bestanden in `artwork/inbox/proef/`.
 
 ## PNG en WebP
 
-Begin met een transparante PNG als origineel. Probeer voor de game eerst verliesvrije WebP. Vergelijk bij grote landschappen eventueel ook WebP met kwaliteit 90 en verliesvrije alpha. Vergelijk bij dezelfde afmetingen op lichte en donkere ondergrond, op ware grootte en in de app. Controleer sneeuw, fijne haren, mist en pigmentkorrel. Kies de kleinste versie die de illustratie goed weergeeft. Houd PNG aan als die kleiner is of de gewenste weergave beter bewaart.
+Begin met een transparante PNG als origineel. Eventbeelden (`event_*`, 16:9) en plaatsbeelden voor de kaart (`place_*`, 1:1) zijn de uitzondering: die zijn dekkend en vullen het hele vlak, zonder getekende rand. Van een plaatsbeeld snijdt de game zelf een cirkel uit en tekent hij de gouden rand. De beeldimport slaat een event- of plaatsbeeld met transparantie over. Probeer voor de game eerst verliesvrije WebP. Vergelijk bij grote landschappen eventueel ook WebP met kwaliteit 90 en verliesvrije alpha. Vergelijk bij dezelfde afmetingen op lichte en donkere ondergrond, op ware grootte en in de app. Controleer sneeuw, fijne haren, mist en pigmentkorrel. Kies de kleinste versie die de illustratie goed weergeeft. Houd PNG aan als die kleiner is of de gewenste weergave beter bewaart.
 
 Bijvoorbeeld met [cwebp](https://developers.google.com/speed/webp/docs/cwebp) in de lokale werkmap met originelen. Deze twee proeven krijgen tijdelijk verschillende namen.
 
@@ -78,6 +83,8 @@ De naam van de PNG in de productielijst blijft gelijk. De engine gebruikt voor s
 | Te herzien | Een bestaande illustratie moet opnieuw worden gemaakt of aangepast. |
 | Ter beoordeling | Er is een nieuwe versie om te beoordelen. De spelversie blijft actief. |
 | Vervallen | De game gebruikt dit beeld niet meer. De opdracht blijft in de lijst staan, zodat de nummers kloppen. Maak hem niet meer. |
+
+Zet in [herzieningen.md](herzieningen.md) een rij met de datum, de reden en wat er moet gebeuren. De bibliotheek toont dat boven de opdracht en in de lijst, met of het beeld nog vervangen moet worden. De beeldimport vult de datum van vervanging in. Lost een nieuw beeld de reden niet op, zet dan in die PR de datum terug op een streepje en de status op *Te herzien*.
 
 ### Een nieuwe versie vergelijken
 
@@ -114,4 +121,4 @@ De synchronisatie vervangt alleen het gemarkeerde gegevensblok in `promptboek.ht
 1. Maak `artwork/nieuwe-beelden-<onderwerp>.md` met een korte naam zonder spaties. Gebruik het [receptenbestand](nieuwe-beelden-recepten.md) als voorbeeld. Nummer vanaf het hoogste nummer op develop plus één. Behoud per bestand dezelfde volgorde voor rijen en opdrachten.
 2. Geef elke PNG een unieke naam. Gebruik eerdere nummers als referentie en noem hun bestandsnamen in de prompt. Pas een bestaande opdracht in het oorspronkelijke bestand aan.
 3. Draai `node artwork/sync.mjs` en `node artwork/sync.mjs --check`. Commit het aanvraagbestand en het bijgewerkte promptboek samen. De website vindt de aanvragen automatisch. Je kunt een verwijzing toevoegen aan de basislijst.
-4. Bewaar het bestand na de merge. De GitHub-link, statusimport en beeldimport gebruiken de oorspronkelijke tabel. Het app-icoon (148) vraagt een dekkende PNG en heeft een aparte export naar `icons/` nodig.
+4. Bewaar het bestand na de merge. De GitHub-link, statusimport en beeldimport gebruiken de oorspronkelijke tabel. Het app-icoon (148) vraagt een vierkante, dekkende PNG van minstens 512 px. De beeldimport maakt daar de drie maten in `icons/` van en geeft het icoon een nieuw versienummer, zodat Safari het oude niet vasthoudt.

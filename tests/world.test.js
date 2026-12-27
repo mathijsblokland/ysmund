@@ -31,7 +31,7 @@ test('endings that end the story still offer a new tale', () => {
 });
 
 test('map: the Map tab appears in the world, with the four known places and no ruin yet', () => {
-  const g = inWorld();
+  const g = inWorld(); g.S.perks = [];          // no Sea Legs
   assert.deepEqual(g.all('[data-nav]').map(b => b.dataset.nav), ['story', 'map', 'quests', 'hero', 'skills', 'deck']);
   openMap(g);
   assert.deepEqual(g.all('[data-sel^="place:"]').map(b => b.dataset.sel.slice(6)).sort(), ['camp', 'greyhold', 'saltmere', 'ysmund']);
@@ -50,7 +50,7 @@ test('travel takes whole days and keeps the part of the day; you arrive at the p
 });
 
 test('travel goes the shortest way over known roads', () => {
-  const g = inWorld();
+  const g = inWorld(); g.S.perks = [];          // no Sea Legs
   g.S.place = 'camp';
   openMap(g); g.q('[data-sel="place:saltmere"]').click();
   assert.match(g.q('.mapsheet').textContent, /4 days/, 'camp → Ysmund → Saltmere is 1 + 3');

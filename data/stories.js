@@ -25,8 +25,8 @@
     text: S => `<p>There is a chair by the hearth of the Frozen Kettle that nobody uses. Not on market day, not on Lantern Night, not when men are drinking standing up. You are about to find out why, because you have just sat down in it.</p>
       <p>The room goes quiet. Greta comes round the bar with a cloth in her hand. "Not that one," she says. No shouting. That is the worrying part.</p>`,
     choices: [
-      { t: 'Get up and ask whose chair it is', txt: '"My daughter\'s," Greta says, and wipes the seat although it is clean. "Signe. We had words, eleven winters ago. About soup, if you must know. She said I would never let anyone else near the pot. I said that was right." She folds the cloth. "Went south on the salt boat. I keep the chair. That is all there is to it. Do you want to eat or not?" <b>New task.</b>', fx: S => { H.quest(S, 'q_chair', 'active'); }, xp: 2, go: 'w_ys_kettle' },
-      { t: 'Stay where you are and look at the fire', txt: 'Greta looks at you for a long time. Then she sits down on the floor next to the chair, which nobody in Ysmund has ever seen. "Signe used to put her feet right there," she says. "On the warm stone. My girl. Eleven winters ago she went south on the salt boat, after a quarrel about soup. <i>Soup</i>." She gets up again. "Now get out of her chair." <b>New task.</b>', fx: S => { H.quest(S, 'q_chair', 'active'); S.flags.chair_soft = true; }, xp: 3, go: 'w_ys_kettle' }
+      { t: 'Get up and ask whose chair it is', starts: 'q_chair', txt: '"My daughter\'s," Greta says, and wipes the seat although it is clean. "Signe. We had words, eleven winters ago. About soup, if you must know. She said I would never let anyone else near the pot. I said that was right." She folds the cloth. "Went south on the salt boat. I keep the chair. That is all there is to it. Do you want to eat or not?" <b>New task.</b>', fx: S => { H.quest(S, 'q_chair', 'active'); }, xp: 2, go: 'w_ys_kettle' },
+      { t: 'Stay where you are and look at the fire', starts: 'q_chair', txt: 'Greta looks at you for a long time. Then she sits down on the floor next to the chair, which nobody in Ysmund has ever seen. "Signe used to put her feet right there," she says. "On the warm stone. My girl. Eleven winters ago she went south on the salt boat, after a quarrel about soup. <i>Soup</i>." She gets up again. "Now get out of her chair." <b>New task.</b>', fx: S => { H.quest(S, 'q_chair', 'active'); S.flags.chair_soft = true; }, xp: 3, go: 'w_ys_kettle' }
     ] };
 
   sc.st_signe = { art: 'scene_signe_kitchen', title: 'The Cook of the Striped Sail',
@@ -74,7 +74,7 @@
     choices: [{ t: 'Back to the bar', go: 'w_ys_kettle' }] };
 
   add('w_ys_kettle', [
-    { t: 'Sit down in the empty chair by the fire', badge: '@talk', show: S => !q(S, 'q_chair'), repeat: true, go: 'st_chair' },
+    { t: 'Sit down in the empty chair by the fire', starts: 'q_chair', badge: '@talk', show: S => !q(S, 'q_chair'), repeat: true, go: 'st_chair' },
     { t: 'Tell Greta that you found Signe', show: S => active(S, 'q_chair') && S.flags.chair_asked && !S.flags.chair_letters, repeat: true, go: 'st_drawer' },
     { t: 'Follow the shouting into the kitchen', show: S => active(S, 'q_chair') && S.flags.chair_end === 'home', repeat: true, go: 'st_chair_home' },
     { t: 'Give Greta the pot from Saltmere', show: S => active(S, 'q_chair') && S.flags.chair_pot, repeat: true, go: 'st_chair_taste' },
@@ -163,7 +163,7 @@
       ? `<p><b>Runa</b>, Pell's mother, has a miner's hands and the eyes of somebody who does not sleep. She sits down opposite you without asking.</p><p>"You brought my boy up," she says. "So I am asking you. He eats. He laughs. And every night he sits up in bed and talks, and it is not him." She pushes her mug round in a circle. "It uses my words. It says <i>supper's cold</i>."</p>`
       : `<p>${seeker(S) === 'Doran' ? '<b>Doran</b> is sitting alone, with frost still in his scales that no fire seems to melt. There is a pot on the table with a cloth tied over it.</p><p>"Pell\'s supper," he says. "His mum cooks it, and I take it down. Every night. I call him, the way she does." He looks at you. "Twice now, something put the empty bowl back."' : '<b>Runa</b>, Pell\'s mother, is tying a cloth over a pot of stew. Nobody at the bar looks at her.</p><p>"I take it to the mine," she says. "Every night. I call him in, the way I always did. They think I am mad." She pulls the knot tight. "Doran\'s father thought so too. Then I showed him the bowl. It comes back <i>empty</i>."'}</p>`,
     choices: [
-      { t: S => home(S) ? 'Promise to sit with Pell tonight' : `Promise to go down with ${seeker(S)} tonight`, txt: S => home(S) ? '"He does not remember it in the morning," Runa says. "I do." <b>New task. Come back at night.</b>' : '"Bring something warm," is all you hear. "It is cold where he is." <b>New task. Come back at night. A hot meal in your Pack may help.</b>', fx: S => { H.quest(S, 'q_supper', 'active'); }, xp: 2, go: 'w_gh_inn' },
+      { t: S => home(S) ? 'Promise to sit with Pell tonight' : `Promise to go down with ${seeker(S)} tonight`, starts: 'q_supper', txt: S => home(S) ? '"He does not remember it in the morning," Runa says. "I do." <b>New task. Come back at night.</b>' : '"Bring something warm," is all you hear. "It is cold where he is." <b>New task. Come back at night. A hot meal in your Pack may help.</b>', fx: S => { H.quest(S, 'q_supper', 'active'); }, xp: 2, go: 'w_gh_inn' },
       { t: 'Not now', go: 'w_gh_inn' }
     ] };
 
@@ -218,7 +218,7 @@
   { const raw = sc.st_supper_after.text; sc.st_supper_after.text = S => { const t = raw(S); return typeof t === 'function' ? t(S) : t; }; }
 
   add('w_gh_inn', [
-    { t: S => home(S) || seeker(S) === 'Runa' ? "Pell's mother wants to talk to you" : 'Sit down with Doran', badge: '@talk', show: S => !!S.flags.ch2_done && !q(S, 'q_supper'), repeat: true, go: 'st_runa' },
+    { t: S => home(S) || seeker(S) === 'Runa' ? "Pell's mother wants to talk to you" : 'Sit down with Doran', starts: 'q_supper', badge: '@talk', show: S => !!S.flags.ch2_done && !q(S, 'q_supper'), repeat: true, go: 'st_runa' },
     { t: 'Sit with Pell through the night', show: S => active(S, 'q_supper') && home(S), need: S => H.isNight(S), needTxt: 'Only at night', repeat: true, go: 'st_pell_night' },
     { t: S => `Go down into the mine with ${seeker(S)}`, show: S => active(S, 'q_supper') && !home(S), need: S => H.isNight(S), needTxt: 'Only at night', repeat: true, go: 'st_pell_down' },
     { t: 'Wait for nightfall', badge: '@wait', show: S => active(S, 'q_supper') && !H.isNight(S), repeat: true, txt: 'You find a corner by the stove and let the afternoon go past.', fx: S => { S.time.phase = 3; }, go: 'w_gh_inn' }
@@ -247,7 +247,7 @@
       : `<p>${partner(S) ? 'Lady Ismay Corvane pours the wine herself. Partners get the good glasses.' : S.flags.outcome3 === "The Watch's Light" ? 'There are two Watchmen at the bottom of the marble stair. Hedda has let Lady Ismay Corvane go home to wait for her trial, and not one step further. She pours the wine as if they are her own servants.' : 'The maps are gone from the walls, and half the furniture. Lady Ismay Corvane pours the wine herself. There is nobody left to do it for her.'}</p>
         <p>"I will not pretend that we are friends," she says. "This is business. My grandmother, Ysolde, kept the lamp on Skerry Point. She wrote a letter before she died, and the sisters at the abbey have it. A confession, I am told. Twelve ships." She turns her ring. "My family has lost enough. Sixty crowns, and nobody reads it."</p>${trap(S) ? '<p>She smiles. You have seen that smile slip once. It does not slip now, and that is what is wrong with it.</p>' : ''}`,
     choices: [
-      { t: 'Take the job', show: S => !q(S, 'q_business'), txt: '"The sisters lock the reading room at night," Ismay says. "I mention it only because you strike me as somebody who likes to know such things." <b>New task.</b>', fx: S => { H.quest(S, 'q_business', 'active'); }, xp: 2, go: 'w_saltmere' },
+      { t: 'Take the job', starts: 'q_business', show: S => !q(S, 'q_business'), txt: '"The sisters lock the reading room at night," Ismay says. "I mention it only because you strike me as somebody who likes to know such things." <b>New task.</b>', fx: S => { H.quest(S, 'q_business', 'active'); }, xp: 2, go: 'w_saltmere' },
       { t: 'Watch her face while she talks', show: S => trap(S) && !q(S, 'q_business') && !S.flags.biz_warned, check: ['deceit', 3],
         ok: { txt: 'She has told you when the room is empty, which window is bad, and what you will be paid. She has not asked you to be careful. People who want a thing stolen always ask you to be careful. <b>You will be expected.</b>', fx: S => { S.flags.biz_warned = true; }, xp: 2, go: 'st_ismay' },
         fail: { txt: 'She has closed a hundred deals with that face. You learn that the wine is excellent.', go: 'st_ismay' } },
@@ -288,7 +288,7 @@
       hedda: '<p>Hedda reads it out on the quay, in front of everybody, in her flat Watch voice. It helps, in a way. People finally know whose hand it was. But you think about a woman in a high room who heard it from the street. <b>+30 crowns, +2 Watch, −2 Saltmere Merchants.</b></p>' })[S.flags.biz_end] || '',
     choices: [{ t: 'Back to the harbour', show: S => S.flags.biz_end !== 'hedda', go: 'w_saltmere' }, { t: 'Back to the square', show: S => S.flags.biz_end === 'hedda', go: 'w_ysmund' }] };
 
-  add('w_saltmere', [{ t: S => active(S, 'q_business') ? 'Go up to House Corvane' : 'A clerk in Corvane grey is waiting for you', badge: '@talk', day: true, show: S => !!S.flags.ch3_done && (!q(S, 'q_business') || onBiz(S)), repeat: true, go: 'st_ismay' }]);
+  add('w_saltmere', [{ t: S => active(S, 'q_business') ? 'Go up to House Corvane' : 'A clerk in Corvane grey is waiting for you', starts: 'q_business', badge: '@talk', day: true, show: S => !!S.flags.ch3_done && (!q(S, 'q_business') || onBiz(S)), repeat: true, go: 'st_ismay' }]);
   add('w_sm_abbey', [{ t: 'Go to the reading room', show: S => onBiz(S) && !S.flags.biz_letter, repeat: true, go: 'st_reading' },
     { t: "Take out Ysolde's letter", show: S => onBiz(S) && S.flags.biz_letter, repeat: true, go: 'st_letter' }]);
   // The abbey is closed at night, but you can get into the reading room if you have a reason to.

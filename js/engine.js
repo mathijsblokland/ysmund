@@ -116,7 +116,7 @@ function warmNext() {
       [c.go, c.ok && c.ok.go, c.fail && c.fail.go].forEach(g => { if (typeof g === 'string' && C.scenes[g]) go.push(g); });
       [c.fight, c.ok && c.ok.fight, c.fail && c.fail.fight].forEach(f => { const e = typeof f === 'string' && (C.encounters || {})[f]; if (e && Array.isArray(e.enemies)) foes.push(...e.enemies); }); });
     if (S.world) Object.keys(W().places).forEach(id => { if ((S.known || {})[id]) go.push(W().places[id].hub); });
-    const later = () => { foes.forEach(e => warm(IM['enemy_' + e])); go.forEach(id => { const n = C.scenes[id]; if (!n) return; let a; try { a = val(n.art, S); } catch (e) { return; } warm(IM[a]); }); };
+    const later = () => { warm(IM['class_' + S.cls]); foes.forEach(e => warm(IM['enemy_' + e])); go.forEach(id => { const n = C.scenes[id]; if (!n) return; let a; try { a = val(n.art, S); } catch (e) { return; } warm(IM[a]); }); };
     (typeof requestIdleCallback !== 'undefined' ? requestIdleCallback : f => setTimeout(f, 200))(later);
   } catch (e) { /* preloading is a nicety */ }
 }
@@ -158,21 +158,49 @@ function fixup(s) {
 // New events also reach a world that is already being played: once, on top of the decks it has.
   if (s.world && s.decks && s.evV !== 1) { s.evV = 1; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_strongbox'], ['city_greyhold', 'wv_ct_strongbox'], ['city_saltmere', 'wv_ct_strongbox'], ['road', 'wv_rd_sledge']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
   if (s.treeV !== 2) { if (s.perks.some(id => classTalents(s.cls).includes(id))) { forgetTalents(s); s.treeNews = true; } s.treeV = 2; }
+  if (s.perks.includes('adaptable') && s.adapted !== 2) { s.talentPts = (s.talentPts || 0) + 1; s.adapted = 2; }   // it used to give back only what it cost
   s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
   return reconcile(s);
 }
 
 // ---------- saving ----------
+// '0.1.0', and in the test version also which build it is: '0.1.0 test 1a2b3c4' (tools/build.mjs).
+const versionName = () => window.VERSION + (window.VERSION_NOTE ? ' ' + window.VERSION_NOTE : '');
 const slotKey = i => 'ysmund_slot_' + i;
-function save() { if (!S) return; if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; } try { localStorage.setItem(slotKey(S.slot), JSON.stringify(S)); } catch (e) {} }
-function load(i) { try { const t = localStorage.getItem(slotKey(i)); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+function save() { if (!S) return; clink(); S.version = window.VERSION; if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; }
+  try { DEVICE.store.set(slotKey(S.slot), JSON.stringify(S)); SAVE_FAILED = false; } catch (e) { if (!SAVE_FAILED) { SAVE_FAILED = true; notice(ui('saveFailedT'), ui('saveFailed')); } } }
+let SAVE_FAILED = false;   // the phone is full: say so once, not after every choice
+// Ask the browser not to clear the journals when it makes room (it may say no; nothing to show then).
+let KEPT_ASKED = false;
+function askToKeep() { if (KEPT_ASKED) return; KEPT_ASKED = true; try { const p = navigator.storage && navigator.storage.persist && navigator.storage.persist(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+function load(i) { try { const t = DEVICE.store.get(slotKey(i)); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
 // Heroes whose story has ended stay on the home screen (S.passed: how, why, title, chapter). They move out of your three
 // journals to a place of their own, so a new hero always has room.
 const PASSED_FROM = 100, PASSED_MAX = 12;
 function freePassed() { for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) if (!load(i)) return i; return -1; }
 function layToRest(s) { if (s.slot >= PASSED_FROM) return s.slot; const i = freePassed(); if (i < 0) return s.slot; const old = s.slot; s.slot = i;
-  try { localStorage.setItem(slotKey(i), JSON.stringify(s)); wipe(old); } catch (e) { s.slot = old; } return s.slot; }
-function wipe(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} }
+  try { DEVICE.store.set(slotKey(i), JSON.stringify(s)); wipe(old); } catch (e) { s.slot = old; } return s.slot; }
+// A short message on top of the screen, with one button.
+function notice(head, text) {
+  const ov = $('#overlay'); if (!ov) return;
+  ov.innerHTML = `<div class="dialog" role="alertdialog" aria-label="${esc(head)}">${parchment(`<span style="font-family:var(--fell);font-size:21px;line-height:1.15;color:#231A12">${esc(head)}</span><p style="margin:0;font-size:15px;line-height:1.5">${esc(text)}</p><button class="btn-dark" id="nok" style="margin-top:4px">${ui('gotIt')}</button>`, 'padding:16px')}</div>`;
+  ov.classList.add('on'); $('#nok').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; };
+}
+// ---------- a hero as a file (js/savefile.js) ----------
+async function giveCopy() {
+  if (!S) return; save(); const F = window.SAVEFILE;
+  try { if (await F.hand(F.fileName(S), F.pack(S)) === 'saved') notice(ui('copySavedT'), ui('copySaved')); } catch (e) { notice(ui('copyFailedT'), ui('copyFailed')); }
+}
+// Puts the hero from a file in an empty journal. Never replaces a hero you already have.
+function bringBack(text) {
+  const r = window.SAVEFILE.read(text); let h = r.hero, err = r.error;
+  const i = h && h.passed ? freePassed() : [...Array(R.saveSlots).keys()].find(n => !load(n));
+  if (h && (i == null || i < 0)) return notice(ui('noRoomT'), ui('noRoom'));
+  if (h) try { h = fixup(h); h.slot = i; DEVICE.store.set(slotKey(i), JSON.stringify(h)); } catch (e) { err = 'broken'; }
+  if (err) return notice(ui('fileT_' + err), ui('file_' + err));
+  title(); notice(ui('broughtT', { h: h.name }), ui('brought'));
+}
+function wipe(i) { try { DEVICE.store.remove(slotKey(i)); } catch (e) {} }
 
 // ---------- derived stats ----------
 function perkFx(S) { return S.perks.map(p => (R.perks[p] || {}).fx || {}); }
@@ -307,13 +335,14 @@ function applyPerk(S, id) {
   const fx = (R.perks[id] || {}).fx || {};
   if (fx.skill) for (const k in fx.skill) S.skills[k] = Math.min(R.maxSkill, (S.skills[k] || 0) + fx.skill[k]);
   if (fx.maxhp) S.hp += fx.maxhp;
-  if (fx.tree) S.talentPts += fx.tree;
+  if (fx.tree) { S.talentPts += fx.tree; S.adapted = 2; }
   if (fx.rep) for (const k in fx.rep) S.rep[k] = (S.rep[k] || 0) + fx.rep[k];
   if (fx.recipe) learnRecipe(S, fx.recipe);
   S.gifts = S.gifts || {};
   if (fx.gift && !S.gifts[id]) { S.gifts[id] = 1; for (const k in fx.gift) H.give(S, k, fx.gift[k]); }   // once, also after you rethink your talents
   chapterBlessing(S);
   if (fx.deck) reshuffle(S);
+  if (id === 'sparkrune') S.flags.sparkrune_learned = true;         // the same rune the old seer teaches: it lights a Beacon
   if (fx.cures) { fx.cures.forEach(c => delete S.conditions[c]); S.cured = S.cured || []; if (!S.cured.includes(id)) S.cured.push(id); }
   reconcile(S);
 }
@@ -330,6 +359,7 @@ function forgetTalents(S) {
   S.perks = S.perks.filter(id => !mine.includes(id));
   const folk = R.races[S.race].branch.filter(id => S.perks.includes(id));
   S.talentPts = S.level + (R.races[S.race].treePoints || 0) + folk.reduce((n, id) => n + ((R.perks[id].fx || {}).tree || 0), 0) - folk.length;
+  if (folk.includes('adaptable')) S.adapted = 2;
   reshuffle(S); reconcile(S);
 }
 function learn(S, id) { const c = canLearn(S, id); if (!c.ok) return false; S.talentPts -= perkCost(perkSource(S, id)); S.perks.push(id); applyPerk(S, id); save(); return true; }
@@ -458,8 +488,8 @@ function changes(a) {
   if (S.hp < a.hp) out.push(['bad', `−${a.hp - S.hp} ${ui('hp').toLowerCase()}`]);
   if (S.hp > a.hp) out.push(['good', `+${S.hp - a.hp} ${ui('hp').toLowerCase()}`]);
   R.factions.forEach(f => { const d = S.rep[f] - a.rep[f]; if (d) out.push([d > 0 ? 'good' : 'bad', `${d > 0 ? '+' : '−'} ${L().ui.factions[f]}`]); });
-  Object.keys(S.items).forEach(k => { const d = (S.items[k] || 0) - (a.items[k] || 0); if (d > 0) out.push(['gain', `${ui('gained')}: ${iname(k)}`]); });
-  Object.keys(a.items).forEach(k => { if ((S.items[k] || 0) < a.items[k]) out.push(['bad', `${ui('lost')}: ${iname(k)}`]); });
+  Object.keys(S.items).forEach(k => { const d = (S.items[k] || 0) - (a.items[k] || 0); if (d > 0) out.push(['gain', `${ui('gained')}: ${iname(k)}`, 'item:' + k]); });
+  Object.keys(a.items).forEach(k => { if ((S.items[k] || 0) < a.items[k]) out.push(['bad', `${ui('lost')}: ${iname(k)}`, 'item:' + k]); });
   (chapter().clues || []).forEach(k => { if (S.flags[k] && !a.flags[k]) out.push(['clue', `${ui('newClue')}: ${L().clues[k] || k}`]); });
   Object.keys(S.quests || {}).forEach(k => { if (S.quests[k] !== a.quests[k]) out.push(['clue', `${S.quests[k] === 'done' ? ui('questDone') : ui('questNew')}: ${(chapter().quests[k] || {}).title || k}`]); });
   Object.keys(S.conditions).forEach(k => { if (!a.conds[k]) out.push([k === 'inspired' ? 'good' : 'bad', (L().conditions[k] || [k])[0]]); });
@@ -483,7 +513,11 @@ function choose(i) {
 function hub() { const c = chapter(); return c.hub ? c.hub(S) : 'square'; }
 // An empty deck is shuffled again from the chapter's own list (chapter.decks), so the road never goes quiet.
 // The event you saw last comes back last, and a deck of one event skips a turn.
+// In a town, events are few: never more than two for as long as you stay (rules: cityEventsPerStay). A stay ends when you
+// travel on; in chapter 1, where every trip leads back to Ysmund, it lasts until the story moves on (act 1, 2, 3).
+const cityStay = () => { const k = S.world ? `${S.place}#${(S.stats || {}).journeys || 0}` : `act${S.act}`; if (!S.cityEv || S.cityEv.k !== k) S.cityEv = { k, n: 0 }; return S.cityEv; };
 function drawEvent(deck, after) {
+  const stay = /^city/.test(deck) ? cityStay() : null; if (stay && stay.n >= R.cityEventsPerStay) return null;
   S.decks = S.decks || {};
   const base = (chapter().decks || {})[deck];
   if ((!S.decks[deck] || !S.decks[deck].length) && base && base.length) {
@@ -493,10 +527,13 @@ function drawEvent(deck, after) {
   }
   const d = S.decks[deck]; if (!d || !d.length) return null;
   const sc = chapter().scenes;
+  // The last event of a stay is one that starts a quest, if the deck still has one: few events must not cost you a story.
+  if (stay && stay.n === R.cityEventsPerStay - 1) { const at = d.findIndex(id => (sc[id] || {}).starts && (!sc[id].req || sc[id].req(S))); if (at > -1) d.push(d.splice(at, 1)[0]); }
   for (let i = d.length - 1; i >= 0; i--) {
     const id = d[i], ev = sc[id];
     if (!ev || (ev.req && !ev.req(S))) continue;
     d.splice(i, 1); for (const m in S.mem || {}) if (m.startsWith(id + '#')) delete S.mem[m];   // a new meeting: every choice is open again
+    if (stay) stay.n++;
     S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
   }
   return null;
@@ -702,6 +739,7 @@ function enemyTurns(list, safe) {
     const hush = F.round === 1 && (passive(S, 'snowGhost') ? 'snowGhost' : passive(S, 'calmBeasts') && R.enemies[e.id].type === 'beast' ? 'calmBeasts' : '');
     if (hush) { passiveFrom(S, hush).forEach(edge); log(ui('missesYou', { e: foeName(e) })); return; }
     if (die() <= R.combat.defence + (passive(S, 'evasion') || 0) + (safe ? R.combat.safe : 0)) { log(ui('missesYou', { e: foeName(e) })); return; }
+    if (passive(S, 'leapClear') && !F.leapt) { F.leapt = true; passiveFrom(S, 'leapClear').forEach(edge); log(ui('leapt', { e: foeName(e) }), 'good'); return; }
     if (passive(S, 'ward') && !F.warded) { F.warded = true; passiveFrom(S, 'ward').forEach(edge); log(ui('warded', { e: foeName(e) }), 'good'); return; }
     let d = eDmg(e), red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
     for (const slot in S.gear) { const ar = (R.items[S.gear[slot]] || {}).armour || 0; if (ar) { red += ar; edge(iname(S.gear[slot])); } }
@@ -717,6 +755,7 @@ function enemyTurns(list, safe) {
     const rip = passive(S, 'riposte'); if (rip && !F.riposted) { F.riposted = true; passiveFrom(S, 'riposte').forEach(edge); damage(e, rip); }
   });
 }
+const beastBite = () => { const d = passive(S, 'companion'); if (d && aimed()) damage(aimed(), d); };   // your beast bites whenever you hit
 function fightAct(i) {
   const a = fightActions()[i]; if (!a) return; const F = S.fight;
   if (!living().length) return;
@@ -752,7 +791,11 @@ function fightAct(i) {
   if (a.escape) return flee();
   const leaves = t => { log(ui('flees', { e: foeName(t) }), 'good'); t.hp = 0; };
   if (a.pay) S.gold -= a.pay;
-  if (a.auto) { const t = aimed(); if (a.leaves && t) leaves(t); else if (a.dmg && t) damage(t, a.dmg); return end(); }
+  if (a.auto) { const t = aimed(); if (a.leaves && t) leaves(t); else if (a.dmg && t) {
+      damage(t, a.weapon ? attackDmg(a, t) : a.dmg);
+      if (a.weapon) { talentDmg(a, t).forEach(x => passiveFrom(S, x[0]).forEach(edge)); beastBite(); }     // Heartseeker is an attack like any other: bow, talents and beast count
+    }
+    return end(); }
   // One swing: the test, and what your attack, the card and your talents do. `free` is an extra blow from a ×2.
   const swing = (a, free) => {
   if (a.hpCost) S.hp -= a.hpCost;
@@ -769,7 +812,7 @@ function fightAct(i) {
     if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
     if (a.heal) { S.hp = Math.min(maxhp(S), S.hp + a.heal); log(ui('healed', { n: a.heal }), 'good'); return end(); }
     if (a.leaves) { leaves(aimed()); return end(); }
-    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2';
+    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2' || r.card === 'blessing';   // a Blessing is a ×2 too
     // A ×2 can turn one arrow or one spell into a storm.
     const storm = twice && !a.aoe && (passive(S, 'arrowStorm') && a.skill === 'arms' && (R.items[S.gear.main] || {}).bow && a.dmg ? 'arrowStorm' : passive(S, 'wildfire') && isSpell(a) ? 'wildfire' : '');
     if (storm) passiveFrom(S, storm).forEach(edge);
@@ -793,7 +836,7 @@ function fightAct(i) {
     if (isSpell(a) && passive(S, 'rimeShell')) F.shell = true;
     [...new Set(used)].filter(Boolean).forEach(k => passiveFrom(S, k).forEach(edge));
     if (attack) cardEffect(r.card, first, dealt);
-    const comp = passive(S, 'companion'); if (attack && comp && aimed()) damage(aimed(), comp);
+    if (attack) beastBite();
     // Perfect Strike and Chain Reaction: a ×2 gives your basic attack once more, at once. Never more than one.
     if (twice && !free && living().length && ((passive(S, 'perfectStrike') && attack) || (passive(S, 'chainReaction') && isVial(a)))) {
       [...passiveFrom(S, 'perfectStrike'), ...passiveFrom(S, 'chainReaction')].forEach(edge); log(ui('onceMore'), 'good');
@@ -819,7 +862,7 @@ function cardEffect(card, t, d) {
 }
 // Drinking something that heals: how much, and what your talents add. Returns the health it gives.
 function drinkUp(k) {
-  const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? 3 : 0); S.hp = Math.min(maxhp(S), S.hp + h);
+  const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? Math.round(it.heal / 2) : 0) + (!it.food && passive(S, 'drinkMore') || 0); S.hp = Math.min(maxhp(S), S.hp + h);
   if (!it.food && passive(S, 'panacea')) { for (const c in S.conditions) if (!(R.conditions[c] || {}).lasting && c !== 'inspired' && c !== 'well_fed' && c !== 'warm') delete S.conditions[c]; S.extra = (S.extra || []).filter(c => c !== 'curse'); S.pile = S.pile.filter(c => c !== 'curse'); }
   return h;
 }
@@ -909,13 +952,15 @@ function faceSlot(race, size, fs, label, ring) {
   const F = window.FACES || {}, f = F[id] || F.default || { x: 50, y: 0, size: 33 }, pc = n => (n / f.size * 100).toFixed(1) + '%';
   return `<span style="${base}"><img class="face" src="${esc(src)}" alt="" style="position:absolute;max-width:none;width:${pc(100)};height:auto;left:${pc(f.size / 2 - f.x)};top:${pc(-f.y)}"></span>`;
 }
-function chip(text, kind, icon) {
+// ref (item:, mat: or good:) makes the chip something you can tap to see what it is (see: what is this?).
+function chip(text, kind, icon, ref) {
   const K = {
     test: ['#3F7778', '#3F7778', '#FFFFFF'], cost: ['rgba(224,160,64,0.25)', 'rgba(138,90,26,0.45)', '#5A3A10'], bad: ['rgba(176,74,52,0.12)', 'rgba(142,53,36,0.4)', '#8E3524'],
     good: ['rgba(94,154,155,0.18)', 'rgba(46,101,102,0.4)', '#2E6566'], lock: ['#6B6257', '#6B6257', '#FFFFFF'], gold: ['rgba(224,160,64,0.25)', 'rgba(138,90,26,0.45)', '#5A3A10'],
     reward: ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#5A3A10'], link: ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#2E6566']
   }[kind] || (String(kind).startsWith('skill:') ? [SKILL_STYLE[kind.slice(6)].badge, SKILL_STYLE[kind.slice(6)].badge, '#FFFFFF'] : ['rgba(214,196,158,0.55)', 'rgba(140,105,55,0.3)', '#5A3A10']);
-  return `<span class="chip" style="background:${K[0]};border:1px solid ${K[1]};color:${K[2]}">${icon ? ico(icon, 13, K[2]) : ''}<span class="ct">${esc(text)}</span></span>`;
+  const pic = ref && refPic(ref);
+  return `<${ref ? `button type="button" data-info="${ref}"` : 'span'} class="chip${ref ? ' tap' : ''}" style="background:${K[0]};border:1px solid ${K[1]};color:${K[2]}">${pic ? `<img src="${esc(pic)}" alt="">` : icon ? ico(icon, 13, K[2]) : ''}<span class="ct">${esc(text)}</span></${ref ? 'button' : 'span'}>`;
 }
 function darkChip(text, colour, bg, border, icon, size) { return `<span class="chip" style="background:${bg};border:1px solid ${border};color:${colour};font-size:${size || 12}px">${icon ? ico(icon, 13, colour) : ''}<span class="ct">${esc(text)}</span></span>`; }
 function parchment(inner, extra) { return `<div class="parch" style="${extra || ''}">${grain()}${corners()}<div class="pin">${inner}</div></div>`; }
@@ -973,7 +1018,7 @@ function showCheck(k, dc, bonus, inFight, cb, label, sure) {
         <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="shield" style="width:54px;height:60px">${shieldBadge(54, 60, '#2B2118')}<span class="shn">${dc}</span></span><span class="lab" style="font-size:10px;color:#9FB0BC">${ui('difficulty')}</span></div>
       </div>${result}
       ${cardMoves() ? `<div style="margin-top:auto;display:flex;gap:8px">${cardMoves()}</div>` : ''}<div style="${cardMoves() ? '' : 'margin-top:auto;'}display:flex;gap:8px">${flipped ? goldBtn(ui('continueBtn'), 'ckgo') : ''}</div></main>${nav()}`);
-    $('#flipcard').onclick = () => { if (!flipped) { flipped = true; paint(); } };
+    $('#flipcard').onclick = () => { if (!flipped) { flipped = true; feel('tap'); hear('flip'); setTimeout(() => hear(r.ok ? 'pass' : 'fail'), 420); paint(); } };
     const mv = (id, f) => { const b = $(id); if (b) b.onclick = f; };
     mv('#cswap', () => { F.swapped = true; passiveFrom(S, 'swapCard').forEach(edge); recard(draw(S)); });
     mv('#cspark', () => { F.sparked = true; passiveFrom(S, 'sparkCore').forEach(edge); recard('+2'); });
@@ -1005,7 +1050,7 @@ function levelChoices() {
 }
 function perkIcon(id) { const t = (R.perks[id] || {}).type; return { action: 'swords', card: 'deck', stat: 'star', key: 'compass', passive: 'shield' }[t] || 'gem'; }
 function showLevelUp(next) {
-  SCREEN = 'levelup';
+  SCREEN = 'levelup'; feel('level'); hear('level');
   const lv = S.level - S.pendingLevel + 1;
   const paint = () => {
     VIEW = 'story'; RESUME = paint;
@@ -1042,14 +1087,15 @@ function screen(inner, bg) { const fx = S && S.conditions ? Object.keys(S.condit
 // ---------- menu, how to play, and first-time tips ----------
 // Your settings and which tips you have seen live on this device (localStorage), not in a save.
 const PREFS_KEY = 'ysmund_prefs';
-let PREFS = (() => { try { return Object.assign({ vibrate: true, tips: true, seen: {} }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); } catch (e) { return { vibrate: true, tips: true, seen: {} }; } })();
-function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} }
+const readPrefs = () => { try { return Object.assign({ vibrate: true, sound: false, remind: false, tips: true, seen: {} }, JSON.parse(DEVICE.store.get(PREFS_KEY) || '{}')); } catch (e) { return { vibrate: true, sound: false, remind: false, tips: true, seen: {} }; } };
+let PREFS = readPrefs();
+function savePrefs() { try { DEVICE.store.set(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} }
 // The "?" in the top bar opens the page of How to play that fits the screen you are on.
 function helpTopicNow() {
   if (!S) return null;
   if (S.fight) return 'fights';
   if (VIEW === 'story' && /^w_(drink|eye|dice|arm|game_end)/.test(S.scene || '')) return 'tavern';
-  return ({ market: 'trade', craft: 'craft', recipes: 'craft', hero: heroTab === 'caravan' ? 'crew' : heroTab === 'gear' ? 'gear' : heroTab === 'pack' ? 'gear' : 'craft', story: 'choices', deck: 'tests', map: 'travel', skills: 'levels', quests: 'reputation' })[VIEW] || null;
+  return ({ market: 'trade', craft: 'craft', recipes: 'craft', hero: heroTab === 'caravan' ? 'crew' : heroTab === 'gear' ? 'gear' : heroTab === 'pack' ? 'gear' : 'craft', story: 'choices', deck: 'tests', map: 'travel', skills: 'levels', quests: questTab === 'rep' ? 'reputation' : 'quests' })[VIEW] || null;
 }
 // Back to where you were before the menu or a help page.
 function backFromMenu() { SCREEN = null; if (VIEW === 'story') { if (RESUME) RESUME(); else render(); } else openView(VIEW); }
@@ -1071,14 +1117,17 @@ function renderMenu() {
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="menuback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('menuW')}</h1></div>
     ${section(ui('howToPlay'), `<div style="display:flex;flex-direction:column;gap:6px">${topics}</div>`)}
-    ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
-    ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px"><button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
-    <button class="btn-gold" id="menudone">${ui('backToGame')}</button></main>`);
+    ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('prefsound', PREFS.sound, ui('prefSound'), ui('prefSoundSub'))}${DEVICE.native ? toggle('prefremind', PREFS.remind, ui('prefRemind'), ui('prefRemindSub')) : ''}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
+    ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px"><button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menucopy">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('giveCopy')}</span><span style="font-size:12px;color:#7D8C97">${ui('giveCopySub')}</span></span></button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
+    <button class="btn-gold" id="menudone">${ui('backToGame')}</button><div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionMenu', { v: versionName() })}</div></main>`);
   document.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => renderHelp(b.dataset.topic, 'menu'));
-  $('#prefvib').onclick = () => { PREFS.vibrate = !PREFS.vibrate; savePrefs(); renderMenu(); };
+  $('#prefvib').onclick = () => { PREFS.vibrate = !PREFS.vibrate; savePrefs(); renderMenu(); feel('tap'); };
+  $('#prefsound').onclick = () => { PREFS.sound = !PREFS.sound; savePrefs(); renderMenu(); hear('pass'); };
+  const rem = $('#prefremind'); if (rem) rem.onclick = async () => { if (!PREFS.remind && !await DEVICE.askReminder()) return notice(ui('noRemindT'), ui('noRemind')); PREFS.remind = !PREFS.remind; if (!PREFS.remind) DEVICE.forget(); savePrefs(); if (SCREEN === 'menu') renderMenu(); };
   $('#preftips').onclick = () => { PREFS.tips = !PREFS.tips; savePrefs(); renderMenu(); };
   $('#tipsagain').onclick = () => { PREFS.seen = {}; PREFS.tips = true; savePrefs(); renderMenu(); };
   $('#menunews').onclick = () => renderAllNews();
+  $('#menucopy').onclick = giveCopy;
   $('#menuquit').onclick = () => { save(); title(); };
   $('#menuback').onclick = backFromMenu; $('#menudone').onclick = backFromMenu;
 }
@@ -1195,8 +1244,8 @@ function render() {
   let shieldN = 0;
   const choices = list.map((c, i) => { const { ok, chips } = choiceParts(c); const sk = c.check ? SKILL_STYLE[c.check[0]] : null;
     const kind = ok ? choiceKind(c) : null, act = kind && (ACTION_BADGE[kind] || KIND_BADGE[kind]);
-    const badge = act ? `<span class="backbadge actbadge" aria-hidden="true" style="box-shadow:inset 0 0 0 1.5px ${act[1]}">${ico(act[0], 18, act[1], 1.8)}</span>` : kind === '@back' ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${++shieldN}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
-    const lab = act && act[3] ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : act ? '' : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${c.crew ? esc(H.crewName(S, c.crew)) + ' · ' : ''}${esc(sname(c.check[0]))}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
+    const badge = act ? `<span class="backbadge actbadge" aria-hidden="true" style="${badgeStyle(act)}">${ico(act[0], 18, act[1], 1.8)}</span>` : kind === '@back' ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${++shieldN}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
+    const lab = act && act[3] ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : act ? '' : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${c.crew ? esc(H.crewName(S, c.crew)) + ' · ' : ''}${esc(sname(c.check[0]))}${startsQuest(c) ? ' · ' + ui('actQuest') : ''}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
     return `<button class="choice ${ok ? '' : 'locked'} ${!lab && !chips ? 'plain' : ''} ${kind === '@chapter' ? 'start' : ''}" data-c="${i}" ${ok ? '' : 'disabled'}>${badge}<span style="display:flex;flex-direction:column;gap:5px;min-width:0">${lab}<span style="font-size:15.5px;line-height:1.38;color:#2B2118">${esc(val(c.t, S))}</span>${chips ? `<span style="display:flex;gap:5px;flex-wrap:wrap">${chips}</span>` : ''}</span></button>`; }).join('');
   $('#app').innerHTML = screen(`<div id="sceneart" style="position:absolute;left:0;right:0;top:0;height:${ART_TOP + ART_H}px;overflow:hidden">${slot(artOf(S.scene, sc), 'position:absolute;inset:0;height:100%', null, ART_TOP)}<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,rgba(20,26,34,0.55) 100%);pointer-events:none"></div></div>
     ${hud('over')}
@@ -1243,13 +1292,19 @@ function shrinkArtOnScroll(scroller, art, box, artH, top, frame) {
 // Choices that open another screen get their own badge instead of a numbered shield.
 // Every choice shows what kind of choice it is. Tests and fights keep their numbered shield; everything else gets an
 // icon (and a label, but story and talk go without). See choiceKind; a choice can name its kind with badge: '@rest'.
-const KIND_BADGE = { '@talk': ['talk', '#E9DCC0', null, null], '@visit': ['pin', '#7FC0C1', '#2E6566', 'actVisit'], '@rest': ['moon', '#A9B6E0', '#4A5A85', 'actRest'],
+// starts: 'q_id' marks a choice that starts a quest, or leads to the person who has one. The mark is gone once you have
+// the quest. Leave starts out for a surprise: a quest from an event, or one you only find at night.
+const KIND_BADGE = { '@quest': ['quest', '#231A12', '#8A4A0E', 'actQuest', '#F2B84B'], '@talk': ['talk', '#E9DCC0', null, null], '@visit': ['pin', '#7FC0C1', '#2E6566', 'actVisit'], '@rest': ['moon', '#A9B6E0', '#4A5A85', 'actRest'],
   '@wait': ['clock', '#A9B6E0', '#4A5A85', 'actWait'], '@crew': ['party', '#9CCB9F', '#3F6B4E', 'actCrew'], '@search': ['flag', '#9CCB9F', '#3F6B4E', 'actSearch'],
   '@learn': ['scroll', '#C7A9E0', '#6B4A85', 'actLearn'], '@game': ['dice', '#F2C46E', '#8A5A1A', 'actGame'], '@wagon': ['cart', '#F2C46E', '#8A5A1A', 'actWagon'],
   '@buy': ['coin', '#F2C46E', '#8A5A1A', 'actBuy'] };
 const KIND_SCENE = { w_hire: '@crew', w_exped: '@search', w_exped_site: '@search', w_drink: '@game', w_eye: '@game', w_dice: '@game', w_arm: '@game' };
+// A badge is dark with a coloured ring; the start of a quest is the other way round, so that it stands out.
+const badgeStyle = b => b[4] ? `background:${b[4]};box-shadow:inset 0 0 0 1.5px #8A5A1A,0 0 10px rgba(224,160,64,0.55)` : `box-shadow:inset 0 0 0 1.5px ${b[1]}`;
 // What kind a choice is, for its icon: its own badge, where it goes, or what it says. null = the numbered shield.
+const startsQuest = c => !!c.starts && !(S.quests || {})[c.starts];
 function choiceKind(c) {
+  if (startsQuest(c) && !c.check && !c.fight) return '@quest';
   if (c.badge) return c.badge;
   const go = typeof c.go === 'string' ? c.go : '';
   if (go.startsWith('@') && ACTION_BADGE[go]) return go;
@@ -1269,7 +1324,7 @@ function choiceKind(c) {
 // For How to play: one row per kind of choice, with its icon as it looks on a choice.
 // '#test' and '#fight' draw the numbered shield.
 function kindRows(rows) { return rows.map(([k, text]) => { const b = ACTION_BADGE[k] || KIND_BADGE[k];
-  const badge = k === '@back' ? `<span class="backbadge" style="position:static">${ico('goback', 18, '#F2C46E', 2)}</span>` : k[0] === '#' ? `<span class="shield" style="width:30px;height:34px;flex-shrink:0">${shieldBadge(30, 34, k === '#fight' ? FIGHT_COLOUR : SKILL_STYLE.lore.badge)}<span class="shn">1</span></span>` : `<span class="backbadge actbadge" style="position:static;box-shadow:inset 0 0 0 1.5px ${b[1]}">${ico(b[0], 18, b[1], 1.8)}</span>`;
+  const badge = k === '@back' ? `<span class="backbadge" style="position:static">${ico('goback', 18, '#F2C46E', 2)}</span>` : k[0] === '#' ? `<span class="shield" style="width:30px;height:34px;flex-shrink:0">${shieldBadge(30, 34, k === '#fight' ? FIGHT_COLOUR : SKILL_STYLE.lore.badge)}<span class="shn">1</span></span>` : `<span class="backbadge actbadge" style="position:static;${badgeStyle(b)}">${ico(b[0], 18, b[1], 1.8)}</span>`;
   return `<div style="display:flex;align-items:center;gap:10px;margin:6px 0">${badge}<span>${text}</span></div>`; }).join(''); }
 // (H.kindNames, for the tests: every kind a badge exists for)
 const ACTION_BADGE = { '@chapter': ['book', '#A9E0DF', '#A9E0DF', 'actChapter'], '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@shop': ['coin', '#F2C46E', '#8A5A1A', 'actShop'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'] };
@@ -1305,7 +1360,7 @@ function renderInter(next) {
   VIEW = 'story'; RESUME = () => renderInter(next);
   const sc = chapter().scenes[S.scene]; const lc = S.lastCheck; const ch = S.interChanges || [];
   const title = sc.title.replace(/^(City|Road) Event: /, '');
-  const chipsHtml = ch.map(([t, s]) => chip(s, t === 'bad' ? 'bad' : 'good')).join('');
+  const chipsHtml = ch.map(([t, s, ref]) => chip(s, t === 'bad' ? 'bad' : 'good', null, ref)).join('');
   $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:${ART_TOP + ART_H}px;overflow:hidden">${slot(artOf(S.scene, sc), 'position:absolute;inset:0;height:100%', null, ART_TOP)}<div style="position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,#141A22 100%)"></div></div>
     ${hud('over')}
     <div id="outclip" style="position:absolute;left:16px;right:16px;top:${ART_TOP + ART_SHOW}px;bottom:100px;overflow:hidden">
@@ -1349,7 +1404,7 @@ function renderFight() {
     const folk = a.perk && ((R.races[S.race] || {}).branch || []).includes(a.perk);
     const kind = primary ? '' : a.perk ? 'talent' : a.item ? 'useitem' : '';
     const tagTxt = a.perk ? ui(folk ? 'actFolk' : 'actTalent') : '';
-    return `<button class="act ${kind}" data-f="${i}" style="${primary ? 'background:#E0A040;color:#1B1208;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,200,0.55),inset 0 0 0 4px #E0A040,inset 0 0 0 5px rgba(122,74,16,0.45)' : kind ? '' : 'background:#18212A;color:#E7ECEF;border:1px solid #3A4856'}">${tagTxt ? `<span class="acttag">${esc(tagTxt)}</span>` : ''}${ico(icon, 20, primary ? '#1B1208' : a.perk ? '#E9DDFB' : '#F2C46E')}<span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;line-height:1.1">${esc(actionLabel(a))}</span><span style="font-size:11.5px;opacity:0.85;line-height:1.2">${esc(actionSub(a))}</span></button>`; }).join('');
+    return `<button class="act ${kind}" data-f="${i}" style="${primary ? 'background:#E0A040;color:#1B1208;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,200,0.55),inset 0 0 0 4px #E0A040,inset 0 0 0 5px rgba(122,74,16,0.45)' : kind ? '' : 'background:#18212A;color:#E7ECEF;border:1px solid #3A4856'}">${tagTxt ? `<span class="acttag">${esc(tagTxt)}</span>` : ''}${a.item && refPic('item:' + a.item) ? `<img class="actpic" src="${esc(refPic('item:' + a.item))}" alt="">` : ico(icon, 20, primary ? '#1B1208' : a.perk ? '#E9DDFB' : '#F2C46E')}<span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;line-height:1.1">${esc(actionLabel(a))}</span><span style="font-size:11.5px;opacity:0.85;line-height:1.2">${esc(actionSub(a))}</span></button>`; }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="overflow-y:auto">
     ${F.over ? '' : coach('fight') + turnRow}<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 class="h1" style="font-size:22px;color:#F3EBDA">${esc(title)}</h1>${darkChip(ui('roundN', { n: F.round }), '#F2C46E', 'rgba(224,160,64,0.14)', 'rgba(224,160,64,0.45)')}</div>
 <div style="display:flex;gap:10px">${foes}</div>
@@ -1386,7 +1441,7 @@ function renderEnd(sc) {
     <div style="display:flex;align-items:center;justify-content:center;gap:14px">${medal(esc(out.replace(/^The /, '').charAt(0)))}<div style="display:flex;flex-direction:column;gap:4px"><span class="lab" style="font-size:10px;color:#C9A56A">${ui('yourVerdict')}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA;max-width:170px">${esc(out)}</span><span style="display:flex;gap:3px">${[1, 2, 3, 4].map(i => ico('star', 18, i <= stars ? '#E0A040' : '#3A4856')).join('')}</span></div></div>
     ${parchment(`<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${[[S.day || 1, ui('days')], [(gained >= 0 ? '+' : '') + gained, ui('crownsW')], [`${st.passed || 0}/${st.tests || 0}`, ui('tests')], [(chapter().clues || []).filter(k => S.flags[k]).length, ui('cluesWord')]].map(([v, l]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:10px;background:rgba(214,196,158,0.45)"><span style="font-family:var(--fell);font-size:24px;line-height:1;color:#231A12">${esc(String(v))}</span><span class="lab" style="font-size:9px;color:#6A5440">${l}</span></div>`).join('')}</div>
       ${echoes.length ? `<span class="lab" style="color:#8A5A1A">${ui('echoes')}</span>${echoes.map(e => `<span style="font-size:14.5px;line-height:1.4"><span style="color:#8A5A1A">◆</span> ${esc(e.text)}</span>`).join('')}` : ''}
-      <span class="lab" style="color:#8A5A1A">${ui('rewards')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chip(ui('levelN', { n: S.level }), 'reward', 'star')}${chip(ui('tasksDone', { n: done }), 'reward', 'scroll')}${S.flags.rurik_friend ? chip(L().items.brass_compass[0], 'reward', 'compass') : ''}${S.items.watch_badge ? chip(iname('watch_badge'), 'reward', 'shield') : ''}</div>
+      <span class="lab" style="color:#8A5A1A">${ui('rewards')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chip(ui('levelN', { n: S.level }), 'reward', 'star')}${chip(ui('tasksDone', { n: done }), 'reward', 'scroll')}${S.flags.rurik_friend ? chip(L().items.brass_compass[0], 'reward', 'compass', 'item:brass_compass') : ''}${S.items.watch_badge ? chip(iname('watch_badge'), 'reward', 'shield') : ''}</div>
       <span class="lab" style="color:#8A5A1A">${ui('reputation')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${metFactions().map(f => chip(`${L().ui.factions[f]}: ${repLabel(S.rep[f])}`, S.rep[f] < 0 ? 'bad' : S.rep[f] >= 2 ? 'good' : 'reward')).join('')}</div>`, 'padding:14px 16px')}
     <div class="prose dark">${val(sc.text, S)}</div>
     ${nx ? '' : `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('endingsHint')} ${ui('staysWithYou', { n: esc(S.name) })}</p>`}${nx && nx !== 'world' ? `<p style="margin:0;text-align:center;font-size:13px;color:#9FB0BC;font-style:italic">${ui('notWrittenYet')}</p>` : ''}<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${nx === 'world' ? goldBtn(ui('toGreyhold'), 'toworld', 'map') : nx ? goldBtn(ui('backToWild'), 'endback', 'map') : goldBtn(ui('newTale'), 'restart')}</div></main>${nav()}`);
@@ -1421,6 +1476,33 @@ function bindSel(redraw) {
 const tipLab = (t, colour) => `<span class="lab" style="font-size:10px;color:${colour || '#8A5A1A'}">${t}</span>`;
 const tipName = t => `<span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#231A12">${t}</span>`;
 const tipText = t => `<span style="font-size:13.5px;line-height:1.4;color:#5A4632">${t}</span>`;
+// ---------- what is this? ----------
+// Wherever an item, a material or a trade good is shown and tapping it does nothing else, it carries data-info
+// ('item:lockpicks', 'mat:furs', 'good:wine') and opens this card: picture, kind, name, and what it does.
+const placeNames = ps => ps.map(p => W().places[p].name).join(', ') || '—';
+function infoText(ref) {
+  const [t, k] = ref.split(':');
+  if (t === 'item') { const it = R.items[k] || {}; return `${tipLab(`${itemKind(k)}${it.slot ? ' · ' + ui('slot_' + it.slot) : ''}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}`; }
+  if (t === 'mat') { const n = (S && S.mats || {})[k] || 0, uses = S && S.perks ? Object.keys(CR().recipes).filter(r => CR().recipes[r].needs[k] && knows(S, r)).map(recipeName) : [];
+    return `${tipLab(`${ui(CR().mats[k].rare ? 'rareMat' : 'material')}${n ? ` · ×${n}` : ''}`)}${tipName(esc(mname(k)))}${tipText(esc(mdesc(k)))}${tipText(`${ui('foundW')}: ${esc(whereToGet(k) || '—')}`)}${S.perks.includes('assay') ? tipText(`${ui('worthW')}: ${ui('payN', { n: matSalePrice(k) })}`) : ''}${uses.length ? tipText(`${ui('usedIn')}: ${esc(uses.join(', '))}`) : ''}`; }
+  const M = T().markets, by = f => placeNames(Object.keys(M).filter(f));
+  return `${tipLab(ui('goodsW'))}${tipName(esc(gname(k)))}${tipText(esc(gdesc(k)))}${tipText(`${ui('madeIn')}: ${esc(by(p => M[p].makes[k] != null))}<br>${ui('wantedIn')}: ${esc(by(p => M[p].wants.includes(k)))}`)}`;
+}
+const refIcon = ref => { const [t, k] = ref.split(':'); return t === 'item' ? itemIcon(k) : (t === 'mat' ? CR().mats[k] : T().goods[k]).icon; };
+function closeInfo() { const o = $('#info'); if (!o) return false; const b = o.from; o.remove(); if (b && b.isConnected) b.focus({ preventScroll: true }); return true; }
+function openInfo(ref, from) {
+  closeInfo(); const host = document.querySelector('#app .screen') || $('#app'), src = refPic(ref), o = document.createElement('div');
+  o.id = 'info'; o.className = 'infoback'; o.from = from;
+  o.innerHTML = `<div class="infocard" role="dialog" aria-modal="true" aria-label="${esc(ui('whatIsThis'))}">${parchment(`<div style="display:flex;align-items:flex-start;gap:12px"><span class="infopic">${src ? picImg(src, 88) : ico(refIcon(ref), 30, '#EDE3CC')}</span><div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:4px">${infoText(ref)}</div><button type="button" id="infoclose" aria-label="${ui('close')}">✕</button></div>`, 'padding:14px 12px 14px 14px')}</div>`;
+  host.appendChild(o); $('#infoclose').focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest) return;
+  if ($('#info')) { if (!e.target.closest('.infocard') || e.target.closest('#infoclose')) { e.preventDefault(); e.stopPropagation(); closeInfo(); } return; }
+  const t = e.target.closest('[data-info]'); if (!t) return;
+  e.preventDefault(); e.stopPropagation(); openInfo(t.dataset.info, t);
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && closeInfo()) { e.preventDefault(); e.stopPropagation(); } }, true);
 function tabs(list, current, attr) {
   return `<div role="tablist" class="tabs">${list.map(([id, label, extra, icon]) => { const on = id === current;
     return `<button role="tab" aria-selected="${on}" data-${attr}="${id}" class="tab ${on ? 'on' : ''}">${icon ? ico(icon, 16, on ? '#1B1208' : '#B9C6CF') : ''}${label}${extra != null ? `<span class="tabcount">${extra}</span>` : ''}</button>`; }).join('')}</div>`;
@@ -1433,6 +1515,11 @@ let heroTab = 'gear', packFilter = 'all';
 const GEAR_SLOTS = { left: [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['hands', 'glove']], right: [['neck', 'amulet'], ['trinket', 'gem'], ['off', 'shield'], ['feet', 'boot']] };
 const ITEM_ICON = { miners_pie: 'flame', frost_salve: 'flask', silver_blade: 'sword', fur_cloak: 'hood', tide_amulet: 'amulet', wreckers_ledger: 'scroll', blue_shard: 'diamondgem', fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
 function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[k] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'gear' ? ({ body: 'armour', head: 'hood', hands: 'glove', feet: 'boot', off: 'shield', neck: 'amulet', trinket: 'gem' }[it.slot] || (it.bow ? 'eye' : 'sword')) : 'scroll'); }
+// The picture of an item, a material or a trade good; as long as it has none, its icon. Every screen uses these.
+const refPic = ref => { const [t, k] = ref.split(':'); return (window.IMAGES || {})[t === 'item' ? 'item_' + k : t === 'mat' ? (CR().mats[k] || {}).img : (T().goods[k] || {}).img]; };
+const picImg = (src, pct) => `<img src="${esc(src)}" alt="" style="width:${pct || 80}%;height:${pct || 80}%;object-fit:contain;display:block">`;
+const itemPic = (k, size, col, pct) => { const src = refPic('item:' + k); return src ? picImg(src, pct) : ico(itemIcon(k), size || 24, col || '#EDE3CC'); };
+const matPic = (m, size, pct) => { const src = refPic('mat:' + m); return src ? picImg(src, pct || 86) : ico(CR().mats[m].icon, size || 26, '#EDE3CC'); };
 function itemColour(k) { const it = R.items[k] || {}; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; }
 const itemKind = k => ui('kind_' + ((R.items[k] || {}).kind || 'key'));
 function heroView() {
@@ -1511,7 +1598,7 @@ function heroAttacks() {
 function gearTab() {
   const slotBtn = ([s, icon]) => { const id = S.gear[s]; const key = 'gear' + s + ':' + (id || '');
     const sel = SEL === key; const c = id ? '#E0A040' : '#3A4856';
-    return `<button class="gslot ${id ? '' : 'empty'}" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(ui('slot_' + s))}: ${esc(id ? iname(id) : ui('emptySlot'))}" style="${id ? `border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40` : ''}${sel ? ';outline:2px solid #F3EBDA;outline-offset:3px' : ''}">${ico(icon, 24, id ? '#EDE3CC' : '#4A5A68')}${id ? `<span class="tdia" style="background:${c}"></span>` : ''}</button>`; };
+    return `<button class="gslot ${id ? '' : 'empty'}" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(ui('slot_' + s))}: ${esc(id ? iname(id) : ui('emptySlot'))}" style="${id ? `border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40` : ''}${sel ? ';outline:2px solid #F3EBDA;outline-offset:3px' : ''}">${id ? itemPic(id, 24) : ico(icon, 24, '#4A5A68')}${id ? `<span class="tdia" style="background:${c}"></span>` : ''}</button>`; };
   const abil = R.skills.map(k => { const key = 'abil:' + k, sel = SEL === key, can = S.abilityPts > 0 && S.skills[k] < R.maxSkill;
     return `<button class="abil" data-sel="${key}" aria-expanded="${sel}"><span class="orb44" style="background:radial-gradient(circle at 50% 35%,${SKILL_STYLE[k].orb} 0%,#141A22 95%)${sel ? ';outline:2px solid #F3EBDA;outline-offset:3px' : ''}">${skill(S, k)}${can ? '<span class="abplus">+</span>' : ''}</span><span style="font-family:var(--sc);font-weight:700;font-size:11px;color:#9FB0BC">${esc(sname(k))}</span></button>`; }).join('');
   const conds = Object.keys(S.conditions).map(c => { const [col, icon] = COND_STYLE[c] || ['#9FB0BC', 'star']; return `<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#18212A;border:1px solid ${col}55">${ico(icon, 20, col)}<span style="flex-grow:1;display:flex;flex-direction:column"><span style="font-family:var(--sc);font-weight:800;font-size:13px;letter-spacing:0.05em;color:${col}">${esc((L().conditions[c] || [c])[0])}</span><span style="font-size:13.5px;color:#B9C6CF">${esc((L().conditions[c] || ['', ''])[1])}</span></span><span class="lab" style="font-size:10px;color:#7D8C97">${c === 'inspired' ? ui('nextTest') : (S.condUntil || {})[c] ? ui('untilDay', { n: S.condUntil[c] }) : ui('untilRest')}</span></div>`; }).join('');
@@ -1583,24 +1670,14 @@ function onTheRoad() {
   const D = chapter().decks || {};
   return Object.keys(D).some(k => !k.startsWith('city_') && D[k].includes(S.scene));
 }
-// ---------- haptics: the phone shakes when you are hit ----------
-// Android (and other browsers with navigator.vibrate): a short pattern, longer for a harder hit.
-// iPhone Safari has no vibrate; since iOS 18 a switch (<input type=checkbox switch>) gives a haptic tick
-// when it flips, so we flip a hidden one, once or twice. Off with 'Reduce motion' on the phone.
-function buzz(dmg) {
-  try {
-    if (!PREFS.vibrate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const hard = Math.min(3, Math.max(1, Math.ceil(dmg / 2)));
-    const go = () => {
-      if (navigator.vibrate) { navigator.vibrate(hard === 1 ? 40 : hard === 2 ? [50, 40, 60] : [70, 40, 70, 40, 90]); return; }
-      let sw = document.getElementById('hapticsw');
-      if (!sw) { const l = document.createElement('label'); l.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
-        l.innerHTML = '<input type="checkbox" switch id="hapticsw" tabindex="-1" aria-hidden="true">'; document.body.appendChild(l); sw = document.getElementById('hapticsw'); }
-      for (let i = 0; i < Math.min(2, hard); i++) setTimeout(() => sw.parentElement.click(), i * 120);
-    };
-    setTimeout(go, 750);   // with the red flash, not before it
-  } catch (e) { /* no haptics here: nothing to do */ }
-}
+// ---------- vibration and sound (js/device.js), each with its own switch in the menu ----------
+const feel = kind => { if (PREFS.vibrate) DEVICE.buzz(kind); };
+const hear = name => { if (PREFS.sound) DEVICE.sound(name); };
+// You are hit: with the red flash, not before it.
+function buzz(dmg) { const hard = Math.min(3, Math.max(1, Math.ceil(dmg / 2))); setTimeout(() => { feel('hit' + hard); hear('hit'); }, 750); }
+// Coins: whenever what you carry changes, wherever that happened. Loading another hero is not a payment.
+let COINS = null;
+function clink() { const now = S.slot + ':' + S.gold; if (COINS !== null && COINS !== now && COINS.split(':')[0] === String(S.slot)) hear('coin'); COINS = now; }
 // ---------- shops: buy and sell at a counter (scene.shop, data/shops.js) ----------
 // A shop lives in the story, not in your Pack: Buy (light, the keeper's goods) above, Sell (dark, your Pack) below.
 // Tap an item for its card, choose how many with − and +, then buy or sell. Bought things go into your Pack.
@@ -1611,20 +1688,22 @@ const packUsed = () => Object.values(S.items).reduce((n, v) => n + (v > 0 ? v : 
 const packCap = () => R.packSize || 24;
 function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
 function shopMax(sh, side, k) {
-  if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / sh.stock[k]), packCap() - packUsed()));
+  if (side === 'buy') return Math.max(0, Math.min(Math.floor(S.gold / shopCost(sh, k)), packCap() - packUsed()));
   return sh.buys && itemValue(k) ? S.items[k] || 0 : 0;
 }
 function shopCell(sh, side, k) {
   const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})['item_' + k];
-  const price = side === 'buy' ? sh.stock[k] : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
+  const price = side === 'buy' ? shopCost(sh, k) : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
   const n = side === 'sell' ? S.items[k] : 0;
   return `<button class="pcell ${side === 'buy' ? 'scell' : ''} ${side === 'sell' && !price ? 'nosale' : ''}" data-shop="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${n > 1 ? ' ×' + n : ''}${price ? ' · ' + price : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid ' + (side === 'buy' ? '#2B2118' : '#F3EBDA') + ';outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${n > 1 ? `<span class="pqty">${n}</span>` : ''}${price ? `<span class="ptag">${price}</span>` : ''}</button>`;
 }
+// What something costs you in a shop: Haggler takes off 15%, Bog Remedy a quarter of anything that heals (the better of the two counts).
+const shopCost = (sh, k) => { const v = sh.stock[k], off = Math.max(passive(S, 'haggle') || 0, !(R.items[k] || {}).food && (R.items[k] || {}).heal ? passive(S, 'cheapDrinks') || 0 : 0); return v == null ? v : off ? Math.max(1, Math.ceil(v * (1 - off))) : v; };
 function shopTip(sh, side, k) {
   const max = shopMax(sh, side, k), q = Math.max(1, Math.min(SHOPQ, max || 1)), place = shopPlace(sh);
-  const total = side === 'buy' ? sh.stock[k] * q : sellTotal(place, k, q);
+  const total = side === 'buy' ? shopCost(sh, k) * q : sellTotal(place, k, q);
   const step = max > 1 ? `<span class="mstep"><button id="shopless" aria-label="${ui('less')}" ${q > 1 ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" id="shopmore" aria-label="${ui('more')}" ${q < max ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span>` : '';
-  const why = side === 'buy' ? (S.gold < sh.stock[k] ? ui('needsN', { n: sh.stock[k] }) : ui('packFull')) : ui('innNoBuy');
+  const why = side === 'buy' ? (S.gold < shopCost(sh, k) ? ui('needsN', { n: shopCost(sh, k) }) : ui('packFull')) : ui('innNoBuy');
   const act = max ? `<button class="btn-gold" id="shopdeal" style="padding:8px 14px">${ico('coin', 16, '#1B1208')}${esc(ui(side === 'buy' ? 'buyNFor' : 'sellNFor', { q, n: total }))}</button>` : `<span style="font-size:13px;color:#6A5440">${esc(why)}</span>`;
   const liked = side === 'sell' && max && (CR().sell.likes[place] || []).includes(k) ? `<span style="font-size:12.5px;color:#2E6566">${esc(ui('shopWanted'))}</span>` : '';
   const own = side === 'buy' && S.items[k] ? `<span style="font-size:12.5px;color:#6A5440">${esc(ui('youHaveN', { n: S.items[k] }))}</span>` : '';
@@ -1659,7 +1738,7 @@ function bindShop(sc) {
   const more = $('#shopmore'); if (more) more.onclick = () => { SHOPQ++; redraw(); };
   const deal = $('#shopdeal'); if (deal) deal.onclick = () => {
     const [side, k] = SHOPSEL.split(':'), q = Math.max(1, Math.min(SHOPQ, shopMax(sh, side, k)));
-    if (side === 'buy') { S.gold -= sh.stock[k] * q; H.give(S, k, q); SHOPMSG = ui('boughtN', { q, i: iname(k), n: sh.stock[k] * q }); }
+    if (side === 'buy') { S.gold -= shopCost(sh, k) * q; H.give(S, k, q); SHOPMSG = ui('boughtN', { q, i: iname(k), n: shopCost(sh, k) * q }); }
     else { const place = S.place; if (!S.world) S.place = shopPlace(sh); let n = 0; for (let i = 0; i < q; i++) n += H.sellMade(S, k); if (!S.world) S.place = place; SHOPMSG = ui('soldN', { q, i: iname(k), n }); if (!(S.items[k] > 0)) SHOPSEL = null; }
     SHOPQ = 1; save(); redraw(); shopToast();
   };
@@ -1848,12 +1927,20 @@ function treeView() {
         <g fill="none" stroke="#C99A4A" stroke-opacity="0.2"><circle r="112" stroke-width="1.4"></circle><circle r="214" stroke-width="1.4"></circle><circle r="316" stroke-width="1.4"></circle><circle r="424" stroke-width="1.6"></circle><circle r="432" stroke-width="1" stroke-dasharray="2 9"></circle></g>
         ${line(lines.off, 'stroke="#2C3844" stroke-width="2"')}${line(lines.dim, 'stroke="#465666" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"')}${line(lines.can, 'stroke="#C99A4A" stroke-width="3" stroke-linecap="round"')}${line(lines.own, 'stroke="#E0A040" stroke-opacity="0.28" stroke-width="13" stroke-linecap="round"')}${line(lines.own, 'stroke="#F2C46E" stroke-width="4.5" stroke-linecap="round"')}${line(lines.folkDim, 'stroke="#465666" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"')}${line(lines.folk, 'stroke="#5E9A9B" stroke-width="4.5" stroke-linecap="round"')}
         ${lines.gemDim ? `<path d="${lines.gemDim}" fill="#141A22" stroke="#465666" stroke-width="2"></path>` : ''}${lines.gem ? `<path d="${lines.gem}" fill="#F2C46E" stroke="#7A4A10" stroke-width="1.5"></path>` : ''}</svg>
-      ${rings}<div class="tcore"><span></span>${ico(CLASS_ICON[S.cls], 46, '#141A22', 1.6)}</div>${nodes}${titles}</div></div>
+      ${rings}${treeCore()}${nodes}${titles}</div></div>
     <div class="tscrim" aria-hidden="true"></div>
     <div class="thead"><span>${ui('classTreeW')}</span><h1 class="h1">${esc(L().classes[S.cls].name)}</h1></div>
     <span class="ptspill treepts"><span></span>${S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: S.talentPts })}</span>
     ${sel ? treeSheet(sel) : `<div class="tzooms">${zbtn('tzin', ui('zoomIn'), 'plus')}${zbtn('tzout', ui('zoomOut'), 'minus')}${zbtn('tzfit', ui('wholeTree'), 'fit')}</div>${S.treeNews ? `<section class="tsheet" id="treenews"><p>${esc(ui('treeNews', { n: S.talentPts }))}</p><button class="btn-dark" id="treeok">${ui('treeNewsOk')}</button></section>` : ''}<div class="tlegend">${legend}</div>`}</main>${nav()}`);
   bindTree(sel); bindChrome();
+}
+// The middle of the tree: the picture of your class on a dark stone; as long as it has none, its icon on a gold one.
+// CORE_FIT: how wide each picture is (in % of the middle), so that it stays inside the stone with room around it.
+// A round one can be larger than one that runs from corner to corner. Measured in tests/quest-start.test.js.
+const CORE_FIT = { fighter: 57, mage: 77, ranger: 48, rogue: 53, alchemist: 71 };
+function treeCore() {
+  const src = (window.IMAGES || {})['class_' + S.cls];
+  return `<div class="tcore ${src ? 'pic' : ''}"><span></span>${src ? picImg(src, CORE_FIT[S.cls]) : ico(CLASS_ICON[S.cls], 46, '#141A22', 1.6)}</div>`;
 }
 // The stars behind the tree: always the same ones for a class.
 const TSTARS = {};
@@ -1937,7 +2024,8 @@ function findRoute(from, to) {
   if (dist[to] == null) return null;
   const legs = []; for (let p = to; p !== from; p = prev[p].from) legs.unshift(prev[p].r);
   // Pathfinder: a day less, never less than one. Secret Roads: one step safer.
-  return { days: Math.max(1, dist[to] - (S.perks ? passive(S, 'fastRoad') || 0 : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
+  const coast = legs.some(l => l.days > 1 && [l.a, l.b].includes('ysmund') && [l.a, l.b].includes('saltmere'));   // Sea Legs: the road along the sea
+  return { days: Math.max(1, dist[to] - (S.perks ? (passive(S, 'fastRoad') || 0) + (coast ? passive(S, 'coastRoad') || 0 : 0) : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
 }
 const DANGER = ['low', 'moderate', 'high'];
 function travel(to) {
@@ -1985,6 +2073,8 @@ function mapTrade(id, sp) {
   return `<span class="lab" style="position:relative;font-size:11px;color:#6A5440">${icoIn('coin', 12, '#6A5440')}${ui('pricesFrom', { n: seen.day })}</span>`
     + line(ui('theySell'), Object.keys(M.makes).map(g => pr(g, seen.p[g].buy)).join(' · ')) + line(ui('theyPay'), pays.map(g => pr(g, seen.p[g].sell)).join(' · ')) + jobsHtml;
 }
+// A spot on the map in CSS: the place on the 390 × 520 sheet times the zoom (--s), and then dx, dy real pixels aside.
+const onMap = (x, y, dx, dy) => `left:calc(var(--s,1)*${Math.round(x * 10) / 10}px + ${dx || 0}px);top:calc(var(--s,1)*${Math.round(y * 10) / 10}px + ${dy || 0}px)`;
 function mapView() {
   SCREEN = 'map';
   VIEW = 'map';
@@ -1997,15 +2087,15 @@ function mapView() {
   const days = [];
   const lines = knownRoutes().map(r => { const a = P[r.a], b = P[r.b], on = r.a === S.place || r.b === S.place;
     const mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.12, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.12;
-    days.push(`<span class="mday ${on ? 'on' : ''}" style="left:${Math.round(0.25 * a.x + 0.5 * mx + 0.25 * b.x)}px;top:${Math.round(0.25 * a.y + 0.5 * my + 0.25 * b.y)}px">${icoIn(r.sea ? 'compass' : 'clock', 11, on ? '#1B1208' : '#C9D6DE')}${r.days === 1 ? ui('oneDayW') : ui('daysN', { n: r.days })}</span>`);
-    return `<path d="M${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" stroke="${on ? '#E0A040' : '#C9D6DE'}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${on ? 3 : 2}" stroke-dasharray="1 8" stroke-linecap="round" fill="none"></path>`; }).join('');
+    days.push(`<span class="mday ${on ? 'on' : ''}" style="${onMap(0.25 * a.x + 0.5 * mx + 0.25 * b.x, 0.25 * a.y + 0.5 * my + 0.25 * b.y)}">${icoIn(r.sea ? 'compass' : 'clock', 11, on ? '#1B1208' : '#C9D6DE')}${r.days === 1 ? ui('oneDayW') : ui('daysN', { n: r.days })}</span>`);
+    return `<path d="M${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" stroke="${on ? '#E0A040' : '#C9D6DE'}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${on ? 4 : 3}" stroke-dasharray="1 9" stroke-linecap="round" fill="none"></path>`; }).join('');
   // Crew on a search party come back to the place they left from, and wait for you there.
   ensureCaravan(S);
   const out = S.crew.filter(m => m.away), partyHome = {};
   out.forEach(m => { partyHome[m.away.from] = true; });
   const pins = ids.map(id => { const p = P[id], sel = id === selId, here = id === S.place, known = !!S.known[id], left = p.x > 250;
     const vig = known ? `<span class="mvig">${slot('place_' + id, 'position:absolute;inset:0;border-radius:50%;padding:4px;font-size:8.5px;line-height:1.15', p.name)}</span>` : '';
-    return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="left:${left ? p.x - 160 + 22 : p.x - 22}px;top:${p.y - 22}px;flex-direction:${left ? 'row-reverse' : 'row'};transform-origin:${left ? 138 : 22}px 22px"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}">${vig}${partyHome[id] ? `<span class="mparty" title="${esc(ui('partyPin'))}">${ico('party', 12, '#EAF6F5', 2)}</span>` : ''}<span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? `<span class="mherepin" title="${esc(ui('youAreHere'))}">${ico('pin', 14, '#1B1208', 2.2)}</span>` : ''}</span></button>`; }).join('');
+    return `<button class="mpin" data-sel="place:${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}" style="${onMap(p.x, p.y, left ? -138 : -22, -22)};flex-direction:${left ? 'row-reverse' : 'row'};transform-origin:${left ? 138 : 22}px 22px"><span class="mring" style="${sel ? 'background:radial-gradient(circle,rgba(242,196,110,0.55) 0%,rgba(242,196,110,0) 70%)' : ''}">${vig}${partyHome[id] ? `<span class="mparty" title="${esc(ui('partyPin'))}">${ico('party', 12, '#EAF6F5', 2)}</span>` : ''}<span class="mdot" style="width:${sel ? 24 : 20}px;height:${sel ? 24 : 20}px;background:${known ? p.colour : 'rgba(12,17,23,0.6)'};border:${known ? '3px solid #0E131A' : '2px dashed #E7ECEF'};box-shadow:${sel ? '0 0 0 2px #F3EBDA' : '0 0 0 1px rgba(201,154,74,0.6),0 2px 6px rgba(0,0,0,0.6)'}"></span></span><span class="mlabel" style="${sel ? 'color:#1B1208;background:#F2C46E' : ''}">${esc(p.name)}${here ? `<span class="mherepin" title="${esc(ui('youAreHere'))}">${ico('pin', 14, '#1B1208', 2.2)}</span>` : ''}</span></button>`; }).join('');
   const allPins = pins + threatPins(thIds, thSel);
   const route = selId !== S.place && S.known[selId] ? findRoute(S.place, selId) : null;
   const travelTxt = selId === S.place ? ui('youAreHere') : route ? (route.days === 1 ? ui('oneDayW') : ui('daysN', { n: route.days })) : ui('unknownW');
@@ -2016,7 +2106,7 @@ function mapView() {
   const cta = selId === S.place ? goldBtn(ui('enterX', { p: sp.name }), 'mapgo', 'arrow') : deadly ? `<span class="deathnote">${icoIn('drop', 14, '#8E3524')}${esc(ui('noTravelHow', { n: condLossAhead(route.days), h: S.hp }))}</span><button class="btn-gold" id="mapgo" disabled style="opacity:0.55">${esc(ui('noTravelShort'))}</button>` : route ? goldBtn(ui('travelN', { n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord') }), 'mapgo', 'map') : `<button class="btn-gold" disabled style="opacity:0.55">${ui('askAround')}</button>`;
   const back = Math.min(...out.map(m => m.away.back));
   const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('party', 15, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
-  const nightNote = route && S.time.phase >= 2 ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
+  const nightNote = route && S.time.phase >= 2 && !passive(S, 'nightRoad') && !crewWith(S, 'scout') ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
   const placeSheet = thSel ? '' : `<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
           <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('clock', 14, '#8A5A1A')}${travelTxt}</span><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8A5A1A')}${dangerTxt}</span></div></div>
         ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
@@ -2024,7 +2114,7 @@ function mapView() {
   const th = thSel ? threatSheet(thSel) : null;
   $('#app').innerHTML = screen(`${hud('solid')}${coach('map') ? `<div style="padding:8px 16px 0">${coach('map')}</div>` : ''}<div class="mapwrap">
       <div class="mlayer" id="mlayer"><div id="mterrain" class="mterrain"></div>${window.MAP_ART ? MAP_ART.overlay(S.known) : ''}
-        <svg width="390" height="520" viewBox="0 0 390 520" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true">${lines.replace(/stroke-width="(\d)"/g, 'stroke-width="$1" vector-effect="non-scaling-stroke"')}</svg>
+        <svg class="mover" viewBox="0 0 390 520" aria-hidden="true">${lines.replace(/stroke-width="(\d)"/g, 'stroke-width="$1" vector-effect="non-scaling-stroke"')}</svg>
         <div class="mpins">${days.join('')}${allPins}</div></div>
       <div style="position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(8,11,15,0.75);pointer-events:none"></div>
       <div class="mzoom"><button id="mzin" class="mzbtn" aria-label="${ui('zoomIn')}">${ico('plus', 20, '#F3EBDA')}</button>
@@ -2045,7 +2135,7 @@ const threatState = id => (S.threats || {})[id] || { n: 0, until: 0 };
 const threatQuiet = id => today(S) < threatState(id).until;
 function threatPins(ids, selTh) {
   return ids.map(id => { const t = chapter().threats[id], quiet = threatQuiet(id), sel = id === selTh, left = t.x > 250;
-    return `<button class="mpin mthreat ${quiet ? 'quiet' : ''}" data-sel="threat:${id}" aria-pressed="${sel}" aria-label="${esc(t.name)}" style="${left ? `right:${390 - t.x - 18}px` : `left:${t.x - 18}px`};top:${t.y - 18}px;flex-direction:${left ? 'row-reverse' : 'row'};transform-origin:${left ? 'calc(100% - 18px)' : '18px'} 18px"><span class="mthring ${sel ? 'on' : ''}">${ico(quiet ? 'check' : 'swords', 15, quiet ? '#9FB0BC' : '#FFE1D6', 2)}</span>${sel ? `<span class="mlabel" style="color:#1B1208;background:#F0A592">${esc(t.name)}</span>` : ''}</button>`; }).join('');
+    return `<button class="mpin mthreat ${quiet ? 'quiet' : ''}" data-sel="threat:${id}" aria-pressed="${sel}" aria-label="${esc(t.name)}" style="${left ? onMap(t.x, t.y, 0, -18).replace(/^left:[^;]*/, `right:calc(var(--s,1)*${390 - t.x}px - 18px)`) : onMap(t.x, t.y, -18, -18)};flex-direction:${left ? 'row-reverse' : 'row'};transform-origin:${left ? 'calc(100% - 18px)' : '18px'} 18px"><span class="mthring ${sel ? 'on' : ''}">${ico(quiet ? 'check' : 'swords', 15, quiet ? '#9FB0BC' : '#FFE1D6', 2)}</span>${sel ? `<span class="mlabel" style="color:#1B1208;background:#F0A592">${esc(t.name)}</span>` : ''}</button>`; }).join('');
 }
 function threatSheet(id) {
   const P = W().places, C = chapter(), t = C.threats[id], st = threatState(id), quiet = threatQuiet(id), here = S.place === t.near;
@@ -2089,7 +2179,13 @@ function clampMap(b) {
 }
 function bindMapGestures(selId) {
   const wrap = $('.mapwrap'), layer = $('#mlayer'); if (!wrap || !layer) return;
-  const apply = () => { clampMap(mapBox()); layer.style.transform = `translate(${MAPT.x}px,${MAPT.y}px) scale(${MAPT.s})`; layer.style.setProperty('--inv', String(1 / MAPT.s));
+  // At rest the map has its real size (--s), so it is drawn sharp. While your fingers move it, that would be slow: then the
+  // drawn map is scaled (live) and drawn again when you let go.
+  let drawn = 1; const dot = n => { const r = window.devicePixelRatio || 1; return Math.round(n * r) / r; };
+  const apply = live => { clampMap(mapBox());
+    if (live) { const k = MAPT.s / drawn; layer.style.transform = `translate(${MAPT.x}px,${MAPT.y}px) scale(${k})`; layer.style.setProperty('--inv', String(1 / k)); }
+    else { drawn = MAPT.s; layer.style.setProperty('--s', String(drawn)); layer.style.transform = `translate(${dot(MAPT.x)}px,${dot(MAPT.y)}px)`; }
+    layer.classList.toggle('live', !!live);
     const lv = mapLevel(); wrap.classList.toggle('z-roads', lv !== 'world'); wrap.classList.toggle('z-detail', lv === 'detail');
     document.querySelectorAll('.mzlvl').forEach(b => { const on = b.dataset.zl === lv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
   const zbtn = (id, f) => { const b = $(id); if (b) b.onclick = e => { e.stopPropagation(); const bx = mapBox(); start = { c: { x: bx.r.left + bx.w / 2, y: bx.r.top + bx.vis / 2 }, t: Object.assign({}, MAPT) }; zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * f)), start.c.x, start.c.y, start.c); apply(); }; };
@@ -2117,10 +2213,7 @@ function bindMapGestures(selId) {
   const home = $('#mzhome'); if (home) home.onclick = e => { e.stopPropagation(); const p = W().places[S.place]; MAPT = { x: 0, y: 0, s: ZM().roads };
     if (SEL !== 'place:' + S.place) { SEL = 'place:' + S.place; MAP_HOME = true; return mapView(); } zoomCentre(MAPT.s, p.x, p.y); };
   if (MAP_HOME) { MAP_HOME = false; const p = W().places[S.place]; zoomCentre(MAPT.s, p.x, p.y); }
-  // While you drag or pinch, the map is one moving layer (fast); when you let go it is drawn sharp again at the new zoom.
-  let rest = null;
-  const moving = on => { clearTimeout(rest); if (on) layer.classList.add('moving'); else rest = setTimeout(() => layer.classList.remove('moving'), 150); };
-  wrap.onpointerdown = e => { if (e.target.closest('.mzoom')) return; moving(true); MAP_DRAGGED = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; begin(); };
+  wrap.onpointerdown = e => { if (e.target.closest('.mzoom')) return; MAP_DRAGGED = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; begin(); };
   wrap.onpointermove = e => {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -2129,15 +2222,16 @@ function bindMapGestures(selId) {
     zoomTo(s, now.x, now.y, start.c);
     moved = Math.max(moved, Math.hypot(now.x - start.c.x, now.y - start.c.y));
     if (moved > 6 && !wrap.hasPointerCapture(e.pointerId)) try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
-    apply();
+    apply(true);
   };
-  const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (moved > 6) MAP_DRAGGED = true; if (pts.size) begin(); else moving(false); };
+  const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (moved > 6) MAP_DRAGGED = true; if (pts.size) begin(); else apply(); };
   wrap.onpointerup = up; wrap.onpointercancel = up;
   if (wrap.__click) { wrap.removeEventListener('click', wrap.__click, true); wrap.removeEventListener('wheel', wrap.__wheel); }   // the page is reused
   wrap.__click = e => { if (MAP_DRAGGED) { MAP_DRAGGED = false; e.stopPropagation(); e.preventDefault(); } };
   wrap.addEventListener('click', wrap.__click, true);
-  wrap.__wheel = e => { e.preventDefault(); moving(true); moving(false); start = { c: { x: e.clientX, y: e.clientY }, t: Object.assign({}, MAPT) };
-    zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * Math.exp(-e.deltaY * 0.002))), e.clientX, e.clientY, start.c); apply(); };
+  let rest = null;
+  wrap.__wheel = e => { e.preventDefault(); clearTimeout(rest); rest = setTimeout(() => apply(), 150); start = { c: { x: e.clientX, y: e.clientY }, t: Object.assign({}, MAPT) };
+    zoomTo(Math.max(ZM().min, Math.min(ZM().max, MAPT.s * Math.exp(-e.deltaY * 0.002))), e.clientX, e.clientY, start.c); apply(true); };
   wrap.addEventListener('wheel', wrap.__wheel, { passive: false });
   wrap.ondblclick = e => { if (e.target.closest('.mzoom')) return; MAPT = { x: 0, y: 0, s: 1 }; apply(); };
 }
@@ -2185,7 +2279,7 @@ const modsOf = place => (T().mods || []).filter(x => x.place === place && (!x.wh
 const modFactor = (place, g) => modsOf(place).filter(x => x.good === g).reduce((f, x) => f * x.factor, 1);
 function repOf(place) { const f = T().markets[place].faction; return f ? (S.rep[f] || 0) : 0; }
 function repAdj(place, side) { const r = Math.max(-2, Math.min(4, repOf(place))); const t = (S.crew || []).some(m => m.role === 'trader') || (place === 'ysmund' && S.flags.rurik_harbourmaster) ? CV().traderBonus : 0;
-  const t2 = t + (passive(S, 'haggle') || 0) + (side === 'sell' ? passive(S, 'tradeSell') || 0 : 0);
+  const t2 = t + (passive(S, 'haggle') || 0) + (T().markets[place].faction === 'merchants' ? passive(S, 'houseHaggle') || 0 : 0) + (side === 'sell' ? passive(S, 'tradeSell') || 0 : 0);
   return side === 'buy' ? (1 - 0.04 * r) * (1 - t2) : (1 + 0.03 * r) * (1 + t2); }
 // One crate, after n crates already in the same deal.
 function unitPrice(place, g, side, n) {
@@ -2335,13 +2429,13 @@ function marketView() {
   let body;
   const supRow = m => { const q = BASKET[m] || 0, room = (() => { const T_ = JSON.parse(JSON.stringify({ mats: S.mats || {}, condUntil: {}, recipes: {} })); for (const k in BASKET) giveMat(T_, k, BASKET[k]); return giveMat(T_, m, 1); })();
     const canMore = room && S.gold >= total + SUP[m];
-    return `<div class="mrow"><span class="mgood" style="border-color:#A9894E">${ico(CR().mats[m].icon, 22, '#EDE3CC')}</span>
+    return `<div class="mrow"><button type="button" class="mgood" data-info="mat:${m}" aria-label="${esc(mname(m))}" style="border-color:#A9894E">${matPic(m, 22)}</button>
       <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:#6A5440">${esc(ui('inBag', { n: H.mat(S, m) }))}</span></span>
       <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${SUP[m]}</span>
         <span class="mstep"><button data-mq="${m}" data-d="-1" aria-label="${ui('less')} ${esc(mname(m))}" ${q ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" data-mq="${m}" data-d="1" aria-label="${ui('more')} ${esc(mname(m))}" ${canMore ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span></span></div>`; };
   // Selling loose materials: everything in your bag, at half what it is worth (matSalePrice).
   const sellRow = m => { const q = BASKET[m] || 0, have = H.mat(S, m);
-    return `<div class="mrow"><span class="mgood" style="border-color:#A9894E">${ico(CR().mats[m].icon, 22, '#EDE3CC')}</span>
+    return `<div class="mrow"><button type="button" class="mgood" data-info="mat:${m}" aria-label="${esc(mname(m))}" style="border-color:#A9894E">${matPic(m, 22)}</button>
       <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:#6A5440">${esc(ui('inBag', { n: have }))}</span></span>
       <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${matSalePrice(m)}</span>
         <span class="mstep"><button data-mq="${m}" data-d="-1" aria-label="${ui('less')} ${esc(mname(m))}" ${q ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" data-mq="${m}" data-d="1" aria-label="${ui('more')} ${esc(mname(m))}" ${q < have ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span></span></div>`; };
@@ -2441,6 +2535,7 @@ const craftSkill = r => { const base = CR().crafts[CR().recipes[r].craft].skill,
 const homeBonus = r => isHome(r) ? passive(S, 'homeCraft') || 0 : 0;
 H.craftSkill = r => craftSkill(r);
 function learnRecipe(S_, r) { ensureCraft(S_); if (S_.recipes[r] || !CR().recipes[r] || CR().recipes[r].cls) return false; S_.recipes[r] = 1; if ((S_.quests || {}).q_craft === 'active') S_.flags.craft_learned = true; craftQuestCheck(S_); return true; }
+const madeOf = R_ => R_.makes ? 'item:' + R_.makes : R_.crate ? 'good:' + R_.crate : null;   // what a recipe gives, to tap on
 const recipeName = r => { const R_ = CR().recipes[r]; return R_.makes ? iname(R_.makes) : R_.crate ? ui('crateOf', { g: gname(R_.crate) }) : (L().ui['fx_' + R_.fx] || r); };
 const listMats = got => got.map(([m, n]) => `${n} ${mname(m)}`).join(', ');
 function addMats(S_, picks) { const got = {}; picks.forEach(m => { if (giveMat(S_, m, 1)) got[m] = (got[m] || 0) + 1; }); return Object.entries(got); }
@@ -2503,10 +2598,13 @@ function itemValue(k) {
 }
 function makePrice(place, k, extra = 0) { const SL = CR().sell, v = itemValue(k); if (!v) return 0;
   const liked = (SL.likes[place] || []).includes(k), p = (soldHere(place).p[k] || 0) + extra;
-  return Math.max(1, Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p))); }
+  // Never more than the cheapest shop asks you for it: buying something to sell it on is what the market is for.
+  const asks = Object.values(window.SHOPS || {}).filter(sh => sh.chapter === 'world' && sh.stock[k] != null).map(sh => shopCost(sh, k));
+  return Math.max(1, Math.min(Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p)), ...asks.map(n => n - 1))); }
 H.iname = k => iname(k);
-H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
+H.shopCost = shopCost; H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 H.skill = (S_, k) => skill(S_, k);
+H.coreFit = () => CORE_FIT;   // (for the tests)
 H.kindNames = () => Object.assign({ '@back': 1 }, ACTION_BADGE, KIND_BADGE);
 H.classTalentsOf = S_ => S_.perks.filter(id => classTalents(S_.cls).includes(id));
 H.canRethink = S_ => S_.perks.some(id => classTalents(S_.cls).includes(id)); H.rethinkPrice = S_ => R.respecPrice * S_.level; H.rethink = S_ => forgetTalents(S_);
@@ -2545,8 +2643,8 @@ function craftView() {
   const craft = CR().stations[CR_ST].craft;
   const known = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === craft && knows(S, r));
   if (CR_SEL !== 'exp' && !known.includes(CR_SEL)) CR_SEL = known[0] || 'exp';
-  const box = (icon, short, label, sub, col) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:86px"><span class="cslot" style="${short ? 'border:1.5px dashed #B04A34' : ''}">${icon}</span><span style="font-size:13px;line-height:1.2;text-align:center;color:#E7ECEF">${esc(label)}</span>${sub ? `<span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${sub}</span>` : ''}</div>`;
-  const matIco = (m, size) => { const src = (window.IMAGES || {})[CR().mats[m].img]; return src ? `<img src="${esc(src)}" alt="" style="width:86%;height:86%;object-fit:contain">` : ico(CR().mats[m].icon, size || 26, '#EDE3CC'); };
+  const box = (icon, short, label, sub, col, ref) => `<button type="button" class="cbox" data-info="${ref}"><span class="cslot" style="${short ? 'border:1.5px dashed #B04A34' : ''}">${icon}</span><span style="font-size:13px;line-height:1.2;text-align:center;color:#E7ECEF">${esc(label)}</span>${sub ? `<span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${sub}</span>` : ''}</button>`;
+  const matIco = matPic;
   const stTabs = `<div style="display:flex;gap:8px">${sts.map(st => { const on = st === CR_ST; return `<button class="cstation ${on ? 'on' : ''}" data-st="${st}" aria-pressed="${on}">${ico(CR().stations[st].icon, 22, on ? '#F2C46E' : '#9FB0BC')}<span>${ui('st_' + st)}</span></button>`; }).join('')}</div>`;
   const chips = `<div style="display:flex;gap:6px;flex-wrap:wrap">${known.map(r => `<button class="filt ${CR_SEL === r ? 'on' : ''}" data-rc="${r}">${esc(recipeName(r))}</button>`).join('')}<button class="filt ${CR_SEL === 'exp' ? 'on' : ''}" data-rc="exp">${ico('eye', 14, CR_SEL === 'exp' ? '#1B1208' : '#B9C6CF')} ${ui('experiment')}</button></div>`;
   let card, hint = '', btn;
@@ -2556,18 +2654,18 @@ function craftView() {
     const mine = Object.keys(S.mats).filter(m => S.mats[m] > 0);
     card = `<div class="ccard"><span class="lab" style="font-size:11px;color:#C9A56A">${ui('experimentAt', { s: ui('st_' + CR_ST) })}</span>
       <span style="font-size:14px;line-height:1.4;color:#B9C6CF;text-align:center">${ui('experimentHelp')}</span>
-      <div style="display:flex;justify-content:center;gap:4px;min-height:60px">${CR_EXP.length ? CR_EXP.map(m => box(matIco(m), false, mname(m), '', '')).join('') : `<span style="align-self:center;font-size:14px;font-style:italic;color:#7D8C97">${ui('pickMats')}</span>`}</div>
+      <div style="display:flex;justify-content:center;gap:4px;min-height:60px">${CR_EXP.length ? CR_EXP.map(m => box(matIco(m), false, mname(m), '', '', 'mat:' + m)).join('') : `<span style="align-self:center;font-size:14px;font-style:italic;color:#7D8C97">${ui('pickMats')}</span>`}</div>
       ${mine.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${mine.map(m => `<button class="filt ${CR_EXP.includes(m) ? 'on' : ''}" data-xm="${m}">${esc(mname(m))} ×${S.mats[m]}</button>`).join('')}</div>` : `<span style="font-size:14px;color:#7D8C97;text-align:center">${ui('bagEmpty')}</span>`}</div>`;
     btn = `<button class="btn-gold" id="crgo" ${CR_EXP.length >= 2 ? '' : 'disabled style="opacity:0.55"'}>${ico('eye', 18, '#1B1208')}${ui('tryIt')}</button>`;
   } else {
     const R_ = CR().recipes[CR_SEL], miss = missingFor(CR_SEL), done_ = R_.fx === 'harness' && S.cart && S.cart.harness;
-    const ings = Object.keys(R_.needs).map(m => { const have = H.mat(S, m), need = R_.needs[m]; return box(matIco(m), have < need, mname(m), `${Math.min(have, need)} / ${need}`, have < need ? '#F0A592' : '#A9D6D2'); }).join('');
-    const resultIco = R_.makes ? ico(itemIcon(R_.makes), 26, '#EDE3CC') : ico('cart', 26, '#EDE3CC');
+    const ings = Object.keys(R_.needs).map(m => { const have = H.mat(S, m), need = R_.needs[m]; return box(matIco(m), have < need, mname(m), `${Math.min(have, need)} / ${need}`, have < need ? '#F0A592' : '#A9D6D2', 'mat:' + m); }).join('');
+    const madeRef = madeOf(R_), resultIco = R_.makes ? itemPic(R_.makes, 26) : R_.crate ? goodPic(R_.crate, 26) : ico('cart', 26, '#EDE3CC');
     const effect = R_.makes ? idesc(R_.makes) : R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus });
     card = `<div class="ccard"><span class="lab" style="font-size:11px;color:#C9A56A">${ui('recipeX', { r: esc(recipeName(CR_SEL)) })}</span>
       <div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap">${ings}</div>
       <span style="display:flex;align-items:center;gap:8px"><span style="width:60px;height:1px;background:#C99A4A"></span>${ico('down', 20, '#E0A040', 2)}<span style="width:60px;height:1px;background:#C99A4A"></span></span>
-      <div class="cresult"><span class="cslot" style="width:54px;height:54px;border-color:#5E9A9B">${resultIco}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(recipeName(CR_SEL))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(effect)}</span></span></div></div>`;
+      <div class="cresult"><${madeRef ? `button type="button" data-info="${madeRef}" aria-label="${esc(recipeName(CR_SEL))}"` : 'span'} class="cslot" style="width:54px;height:54px;padding:0;border-color:#5E9A9B">${resultIco}</${madeRef ? 'button' : 'span'}><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:19px;color:#231A12">${esc(recipeName(CR_SEL))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(effect)}</span></span></div></div>`;
     if (miss.length) hint = `<div class="chint">${ico('eye', 16, '#F0A592')}<span>${esc(ui('youNeed', { g: miss.map(([m, n]) => `${n} ${mname(m)}`).join(', ') }))} ${esc(whereToGet(miss[0][0]))}.</span></div>`;
     const sk = craftSkill(CR_SEL), dc = R_.dc, bonus = S.craftBonus || 0;
     const lvNeed = R_.level || 0, lockedLv = lvNeed > craftLevel(craft);
@@ -2646,7 +2744,7 @@ function recipesView() {
     const n = rs.filter(r => knows(S, r)).length, all = rs.filter(r => !CR().recipes[r].cls || CR().recipes[r].cls === S.cls).length;
     const rows = rs.map(r => { const R_ = CR().recipes[r];
       if (!knows(S, r)) return `<div class="brow unknown">${ico('lock', 18, '#6B6257')}<span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:17px;color:#6A5440">${R_.cls ? esc(recipeName(r)) : ui('unknownRecipe')}</span><span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(R_.cls ? ui('classWork', { c: (L().classes[R_.cls] || {}).name || R_.cls }) : R_.how)}</span></span></div>`;
-      return `<div class="brow">${ico(R_.makes ? itemIcon(R_.makes) : 'cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : (R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus })))}</span>${levelLocked(r) ? `<span style="font-size:12.5px;color:#A8432F">${ico('lock', 12, '#A8432F')} ${esc(ui('craftLevelN', { c: ui('craft_' + cr), n: R_.level }))}</span>` : ''}</span></div>`; }).join('');
+      return `<div class="brow">${madeOf(R_) ? `<button type="button" class="mgood sm" data-info="${madeOf(R_)}" aria-label="${esc(recipeName(r))}">${R_.makes ? itemPic(R_.makes, 20) : goodPic(R_.crate, 20)}</button>` : ico('cart', 18, '#8A5A1A')}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · '))}</span><span style="font-size:12.5px;line-height:1.35;color:#2E6566">${esc(R_.makes ? idesc(R_.makes) : (R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus })))}</span>${levelLocked(r) ? `<span style="font-size:12.5px;color:#A8432F">${ico('lock', 12, '#A8432F')} ${esc(ui('craftLevelN', { c: ui('craft_' + cr), n: R_.level }))}</span>` : ''}</span></div>`; }).join('');
     return section(`${ui('craft_' + cr)} · ${esc(ui('lvShort', { n: craftLevel(cr) }))} · ${n} / ${all}`, parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:4px 14px'), `<span class="lab" style="font-size:10px;color:#7D8C97">${ui('stationFor_' + cr)}</span>`);
   }).join('');
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><h1 class="h1" style="font-size:30px;color:#F3EBDA">${ui('recipeBook')}</h1>${divider(160, '#C99A4A')}</div>
@@ -2667,8 +2765,7 @@ function matsTab() {
     return `<button class="pcell" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(mname(m))} ×${n}" style="border:1.5px solid ${col};box-shadow:inset 0 0 12px ${col}40${sel ? ';outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${src ? `<img src="${esc(src)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(CR().mats[m].icon, 24, '#EDE3CC')}${n > 1 ? `<span class="pqty">${n}</span>` : ''}</button>`; }).join('');
   let tip = '';
   if (SEL && SEL.startsWith('mat:')) { const m = SEL.slice(4);
-    const uses = Object.keys(CR().recipes).filter(r => CR().recipes[r].needs[m] && knows(S, r)).map(recipeName);
-    tip = tipCard(`${tipLab(`${ui(CR().mats[m].rare ? 'rareMat' : 'material')} · ×${S.mats[m]}`)}${tipName(esc(mname(m)))}${tipText(esc(mdesc(m)))}${tipText(`${ui('foundW')}: ${esc(whereToGet(m) || '—')}`)}${uses.length ? tipText(`${ui('usedIn')}: ${esc(uses.join(', '))}`) : ''}`, mname(m)); }
+    tip = tipCard(infoText('mat:' + m), mname(m)); }
   const used = bagSlots(S);
   return `<div style="display:flex;align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#E0C48A">${ico('bag', 14, '#E0C48A')}${ui('bagCap', { a: used, b: CR().bag.slots })}</span><span class="bar" style="height:6px"><span style="width:${Math.min(100, used / CR().bag.slots * 100)}%;background:#A9894E"></span></span></div>
     <div style="position:relative"><div class="pgrid">${grid}</div>${tip}</div>
@@ -2970,11 +3067,11 @@ function deckView() {
 const NEWS_KEY = 'ysmund_news';
 function unseenNews(hasSaves) {
   const N = window.NEWS || []; if (!N.length) return [];
-  let seen = null; try { seen = localStorage.getItem(NEWS_KEY); } catch (e) {}
+  let seen = null; try { seen = DEVICE.store.get(NEWS_KEY); } catch (e) {}
   if (seen == null) return hasSaves ? N.slice(0, 1) : [];          // first time with this page: only the latest
   const i = N.findIndex(n => n.v === seen); return i < 0 ? [] : N.slice(0, i);
 }
-function markNewsSeen() { try { if ((window.NEWS || []).length) localStorage.setItem(NEWS_KEY, window.NEWS[0].v); } catch (e) {} }
+function markNewsSeen() { try { if ((window.NEWS || []).length) DEVICE.store.set(NEWS_KEY, window.NEWS[0].v); } catch (e) {} }
 function renderNews(list) {
   SCREEN = 'news';
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 18px)">
@@ -2986,7 +3083,8 @@ function renderNews(list) {
 function title() {
   SCREEN = 'title';
   S = null; CH = null; VIEW = 'story'; RESUME = null;
-  const slots = []; for (let i = 0; i < R.saveSlots; i++) { const s = load(i); if (s && s.v !== 3) wipe(i); slots.push(s && s.v === 3 ? s : null); }
+  const newer = new Set();   // journals made by a newer version: this one cannot open them, and must not throw them away
+  const slots = []; for (let i = 0; i < R.saveSlots; i++) { const s = load(i); if (s && !(s.v >= 3)) wipe(i); if (s && s.v > 3) newer.add(i); slots.push(s && s.v === 3 ? s : null); }
   const news = unseenNews(slots.some(Boolean));
   if (news.length) return renderNews(news);
   markNewsSeen();
@@ -2997,7 +3095,7 @@ function title() {
     if (s.passed && layToRest(s) !== i) slots[i] = null; });
   const gone = []; for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) { const s = load(i); if (s && s.v === 3) gone.push(s); }
   slots.forEach((s, i) => { if (s && s.passed) { gone.push(s); } });
-  const free = slots.findIndex(s => !s); const nFree = slots.filter(s => !s).length;
+  const isFree = (s, i) => !s && !newer.has(i), free = slots.findIndex(isFree), nFree = slots.filter(isFree).length;
   const ph = n => faceSlot(n.race, 52, 9, n.name.split(' ')[0], true);
   const hours = s => { const m = Math.round((s.played || 0) / 60000); return m < 60 ? ui('minPlayed', { n: m }) : ui('hPlayed', { n: Math.round(m / 60) }); };
   const list = slots.map((s, i) => s && !s.passed ? `<div style="position:relative"><button class="jslot ${i === slots.findIndex(x => x) ? 'first' : ''}" data-load="${i}">${ph(s)}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#F3EBDA">${esc(s.name)}</span><span class="lab" style="font-size:10px;color:#C9A56A">${ui('lv')} ${s.level} · ${esc(L().classes[s.cls].name)} · ${esc(L().races[s.race].name.replace(' (Northfolk)', ''))}</span><span style="font-size:13.5px;color:#9FB0BC">${ui('chapterShort', { n: roman(s.chapter) })} · ${esc(window.CHAPTERS[s.chapter].place)}</span></span><span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="lab" style="font-size:10px;color:#7D8C97">${hours(s)}</span>${ico('chev', 18, i === slots.findIndex(x => x) ? '#C99A4A' : '#5B6E7C')}</span></button><button class="jdel" data-del="${i}" aria-label="${ui('delete')} ${esc(s.name)}">✕</button></div>` : '').join('');
@@ -3008,8 +3106,12 @@ function title() {
     <div class="journals">${list ? `<span class="lab" style="color:#C9A56A;text-align:center">${ui('chooseJournal')}</span>${list}` : ''}
       ${free > -1 ? `<button class="newj" data-new="${free}">${ico('plus', 20, '#F2C46E')}${ui('beginNew')}</button>` : ''}
       ${goneList ? `<span class="lab" style="color:#8C98A1;text-align:center;margin-top:4px">${ui('talesEnded')}</span>${goneList}` : ''}
-      <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { n: nFree })}</div></div></div>`;
+      ${newer.size ? `<p style="margin:0;text-align:center;font-size:13.5px;line-height:1.4;color:#E9D9B6">${ui('newerJournal')}</p>` : ''}
+      <button class="btn-line" id="fromfile" style="align-self:center;background:rgba(14,19,26,0.6)">${ico('book', 16, '#C9A56A')}${ui('fromFile')}</button><input type="file" id="heroin" accept=".json,application/json" hidden>
+      <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { v: versionName(), n: nFree })}</div></div></div>`;
   document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => openJournal(+b.dataset.load));
+  $('#fromfile').onclick = () => $('#heroin').click();
+  $('#heroin').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (f.size > 4e6) return notice(ui('fileT_notours'), ui('file_notours')); f.text().then(bringBack, () => notice(ui('fileT_broken'), ui('file_broken'))); e.target.value = ''; };
   document.querySelectorAll('[data-gone]').forEach(b => b.onclick = () => passedView(+b.dataset.gone));
   document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => intro(+b.dataset.new, 0));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; const ov = $('#overlay');
@@ -3017,7 +3119,7 @@ function title() {
     $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { wipe(i); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
 }
 
-function openJournal(i) { S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); }
+function openJournal(i) { askToKeep(); S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); }
 // A hero whose story has ended: who they were, how it ended, and the open world to walk through, without the main story.
 function passedView(i) {
   SCREEN = 'passed:' + i; const s = load(i); if (!s) return title(); const p = s.passed;
@@ -3110,10 +3212,10 @@ function create(slotN) {
         ${detail(l, bonusChips(r.skills, r.hp) + (r.freePoints ? chip(ui('extraPoint'), 'gold', 'star') : '') + (r.treePoints ? chip(ui('extraTalent'), 'gold', 'star') : ''), `<span class="lab" style="color:#8A5A1A">${ui('racialBranch')}</span><p style="margin:0;font-size:14px;line-height:1.45;color:#3A2C1E">${r.branch.map(id => `<b>${esc(pname(id))}</b>: ${esc(pdesc(id))}`).join('<br>')}</p>`, (window.IMAGES || {})['race_' + st.race])}`; }
     if (st.step === 2) { const b = R.backgrounds[st.bg], l = L().backgrounds[st.bg];
       body = `<div class="picklist">${Object.keys(R.backgrounds).map(id => card('b', id, L().backgrounds[id].name, L().backgrounds[id].desc, id === st.bg, 'origin_' + id)).join('')}</div>
-        ${detail(l, bonusChips(b.skills, 0, b.gold) + Object.keys(b.items || {}).map(k => chip(iname(k), 'reward', itemIcon(k))).join(''), `<span class="lab" style="color:#8A5A1A">${ui('originSkill')}</span><p style="margin:0;font-size:14px;line-height:1.45;color:#3A2C1E"><b>${esc(pname(b.perk))}</b>: ${esc(pdesc(b.perk))}</p>`)}`; }
+        ${detail(l, bonusChips(b.skills, 0, b.gold) + Object.keys(b.items || {}).map(k => chip(iname(k), 'reward', itemIcon(k), 'item:' + k)).join(''), `<span class="lab" style="color:#8A5A1A">${ui('originSkill')}</span><p style="margin:0;font-size:14px;line-height:1.45;color:#3A2C1E"><b>${esc(pname(b.perk))}</b>: ${esc(pdesc(b.perk))}</p>`)}`; }
     if (st.step === 3) { const c = R.classes[st.cls], l = L().classes[st.cls];
       body = `<div class="picklist">${Object.keys(R.classes).map(id => card('c', id, L().classes[id].name, L().classes[id].desc, id === st.cls, 'class_' + id)).join('')}</div>
-        ${detail(l, bonusChips(c.skills, c.hp) + [...Object.values(c.gear), ...Object.keys(c.items)].map(k => chip(iname(k), 'reward', itemIcon(k))).join(''), `<span class="lab" style="color:#8A5A1A">${ui('branches')}</span><p style="margin:0;font-size:14px;line-height:1.45;color:#3A2C1E">${c.branches.map(b => `<b>${esc(L().branches[b])}</b>: ${R.branches[b].map(pname).join(' → ')}`).join('<br>')}</p>`)}`; }
+        ${detail(l, bonusChips(c.skills, c.hp) + [...Object.values(c.gear), ...Object.keys(c.items)].map(k => chip(iname(k), 'reward', itemIcon(k), 'item:' + k)).join(''), `<span class="lab" style="color:#8A5A1A">${ui('branches')}</span><p style="margin:0;font-size:14px;line-height:1.45;color:#3A2C1E">${c.branches.map(b => `<b>${esc(L().branches[b])}</b>: ${R.branches[b].map(st => esc([].concat(st).map(pname).join(' / '))).join(' → ')}`).join('<br>')}</p>`)}`; }
     if (st.step === 4) {
       const sk = {}; R.skills.forEach(k => sk[k] = (R.classes[st.cls].skills[k] || 0) + (R.races[st.race].skills[k] || 0) + (R.backgrounds[st.bg].skills[k] || 0) + (st.extra[k] || 0));
       const rowAb = k => { const v = sk[k]; return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #D9C9A3"><span style="flex-grow:1;display:flex;flex-direction:column;min-width:0"><span style="font-size:16px;color:#231A12">${esc(sname(k))}</span><span style="font-size:12px;color:#6A5440">${esc((L().skillDesc || {})[k] || '')}</span></span><span style="display:flex;gap:6px;padding:0 4px">${Array.from({ length: R.createMax }, (_, i) => `<span style="width:10px;height:10px;transform:rotate(45deg);${i < v ? 'background:#8A5A1A' : 'border:1.5px solid #B9A47C;box-sizing:border-box'}"></span>`).join('')}</span><button data-m="${k}" aria-label="${ui('lower')} ${esc(sname(k))}" ${!st.extra[k] ? 'disabled' : ''} class="pmbtn" style="background:transparent;border:1px solid #B9A47C">${ico('minus', 16, '#8A5A1A')}</button><button data-p="${k}" aria-label="${ui('raiseL')} ${esc(sname(k))}" ${used() >= free() || v >= R.createMax ? 'disabled' : ''} class="pmbtn" style="background:#2B2118;border:0">${ico('plus', 16, '#F2C46E')}</button></div>`; };
@@ -3151,6 +3253,11 @@ keepScrollOnRedraw($('#app'));
 // keep the game across page updates
 try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({ slot: S ? S.slot : null })); } catch (e) {}
 const boot = d => { if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = fixup(s); S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; if (S.fight) return render(); return go(S.scene); } } title(); };
-try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {}); } catch (e) { title(); }
+const begin = () => { try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {}); } catch (e) { title(); } };
+if (DEVICE.native) DEVICE.ready().then(() => { PREFS = readPrefs(); begin(); }); else begin();
+// The first touch lets the phone make sound. Leaving the game sets the reminder, coming back takes it away.
+document.addEventListener('pointerdown', () => { if (PREFS.sound) try { DEVICE.openSound(); } catch (e) {} }, { passive: true });
+document.addEventListener('visibilitychange', () => { if (!PREFS.remind) return; if (document.hidden) { if (S && !S.passed) DEVICE.remind({ title: ui('title'), body: ui('remindBody', { h: S.name }) }); } else DEVICE.forget(); });
+DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#helpback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
 window.__ysmund = { get S() { return S; } };
 }

@@ -1,0 +1,8 @@
+{
+  "name": "ysmund-play",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "../built-play", "not_found_handling": "none" },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "play.ysmund.app", "custom_domain": true }]
+}

@@ -5,9 +5,14 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 ## Structure
 - `index.html`: the page, including all styles. The UI follows the Ysmund UI design study exactly.
 - `js/engine.js`: the rules and screens (saving, Fate Deck, fights, levelling, rendering).
+- `tools/build.mjs`: builds the game that players download, with small pictures; GitHub Pages runs it. `npm run build -- <folder>`. The files in `images/` stay as they are.
+- `fonts/`: the fonts of the game (SIL Open Font License).
+- `js/device.js`: the layer between the game and the phone: keeping journals, vibration, sound, the reminder and sharing. In the app it uses Capacitor, in a browser the nearest thing.
+- `js/savefile.js`: a hero as a file: packs, checks and cleans it, and hands it to the player.
 - `js/gestures.js`: makes the page behave like an app: no zooming, selecting or dragging outside the map and the skill tree.
 - `js/icons.js`: icons and ornaments taken from the design (dividers, corners, shields, seals).
 - `docs/ui-colours.md`: which colour belongs to which skill and kind of choice.
+- `docs/release-plan.md`: the plan and decision log for releasing the game as an app (in Dutch).
 - `data/rules.js`: folk, backgrounds, classes, skills, talents, items and enemies.
 - `data/lang-en.js`: all English text. To add another language, copy this file.
 - `data/intro-en.js`: the story intro shown before you create your hero.
@@ -15,7 +20,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/world.js`: the Rimewild, the open world after chapter 1: places, roads, day and night, place quests and events.
 - `data/tavern.js`: games at the inns, played with the Fate Deck: the drinking contest (Ysmund), Goblin's Eye (Greyhold), Dragon's Dice (Saltmere) and arm wrestling (Hvitmark).
 - `data/stories.js`: small stories (side quests) about people you already know: The Empty Chair (Greta), Honest Smugglers (Mira), Supper's Cold (Doran and Pell) and A Matter of Business (Ismay).
-- `data/mapterrain.js` and `js/mapart.js`: the map of the Rimewild, drawn by code instead of one big picture: coast, land, ice, names, little drawings and fog. Change the land in `data/mapterrain.js`; each place gets a small round picture (`place_<id>`) above its pin.
+- `data/mapterrain.js` and `js/mapart.js`: the map of the Rimewild, drawn by code instead of one big picture: coast, land, ice, names, little drawings and fog. Change the land in `data/mapterrain.js`; each place gets a round picture (`place_<id>`, a full square: the game cuts the circle and draws the rim) above its pin. Never scale the map at rest: Safari blurs a scaled layer, so everything gets its real size (`--s`).
 - `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.
 - `data/crafting.js`: gathering, cooking and crafting: materials, where you find them, stations, recipes and how you learn them.
 - `data/caravan.js`: carts, crew roles, wages and moods, named crew with their life mottos, and people for hire at the inns.
@@ -46,11 +51,22 @@ Every change goes through a pull request. The template in `.github/pull_request_
 
 ## Branches and releases
 - `develop`: the test version. Every pull request goes into `develop`.
-- `main`: the released version. Now and then `develop` is merged into `main` as a release.
+- `main`: the released version. Every merge into `main` is a release.
+
+The version is in `data/version.js`. In `develop` it is always the *next* release. The title screen and the menu show it; the test version adds which build it is.
+
+Making a release:
+1. Is everything in `develop` tested? Open a pull request from `develop` into `main`, called "Release 0.1.0". `npm run release-notes` prints the text for it.
+2. Merge it. `.github/workflows/release.yml` makes the tag `v0.1.0` and a page under Releases, and GitHub Pages puts it online.
+3. Run `npm run next -- 0.2.0` and commit that to `develop`. It keeps a few heroes from the release in `tests/saves/`, so the tests can prove that later versions still open them.
+
+Something wrong with a release? Under Actions, run **Cloudflare** (on `main`) and **GitHub Pages** by hand and give the older tag (`v0.1.0`). It stays online until the next push, so repair `develop` and make a new release.
 
 Both are on GitHub Pages, built by `.github/workflows/pages.yml`:
 - Release (`main`): https://mathijsblokland.github.io/ysmund/
 - Test (`develop`): https://mathijsblokland.github.io/ysmund/develop/
+
+The game is ready to move to `play.ysmund.app` and `test.ysmund.app` on Cloudflare: see [hosting/README.md](hosting/README.md) (in Dutch).
 
 The test version keeps its own saves, so testing never touches your journals in the release.
 

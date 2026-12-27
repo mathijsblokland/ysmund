@@ -5,20 +5,20 @@ Elke klasse maakt nu twee eigen stukken uitrusting, en in de winkels liggen vier
 ## Nieuwe tabelrijen
 
 ```text
-| 265 | P5 | `item_ash_wand.png` | Voorwerp | 1:1 | Te maken | — |
-| 266 | P5 | `item_rune_band.png` | Voorwerp | 1:1 | Te maken | — |
-| 267 | P5 | `item_brass_goggles.png` | Voorwerp | 1:1 | Te maken | — |
-| 268 | P5 | `item_pestle_mace.png` | Voorwerp | 1:1 | Te maken | — |
-| 269 | P5 | `item_spiked_shield.png` | Voorwerp | 1:1 | Te maken | — |
-| 270 | P5 | `item_oathblade.png` | Voorwerp | 1:1 | Te maken | — |
-| 271 | P5 | `item_ember_rune.png` | Voorwerp | 1:1 | Te maken | — |
-| 272 | P5 | `item_frostglass_staff.png` | Voorwerp | 1:1 | Te maken | — |
-| 273 | P5 | `item_knife_harness.png` | Voorwerp | 1:1 | Te maken | — |
-| 274 | P5 | `item_night_cloak.png` | Voorwerp | 1:1 | Te maken | — |
-| 275 | P5 | `item_fletched_quiver.png` | Voorwerp | 1:1 | Te maken | — |
-| 276 | P5 | `item_storm_bow.png` | Voorwerp | 1:1 | Te maken | — |
-| 277 | P5 | `item_vial_launcher.png` | Voorwerp | 1:1 | Te maken | — |
-| 278 | P5 | `item_quicksilver_coat.png` | Voorwerp | 1:1 | Te maken | — |
+| 265 | P5 | `item_ash_wand.png` | Voorwerp | 1:1 | In de game | — |
+| 266 | P5 | `item_rune_band.png` | Voorwerp | 1:1 | In de game | — |
+| 267 | P5 | `item_brass_goggles.png` | Voorwerp | 1:1 | In de game | — |
+| 268 | P5 | `item_pestle_mace.png` | Voorwerp | 1:1 | In de game | — |
+| 269 | P5 | `item_spiked_shield.png` | Voorwerp | 1:1 | In de game | — |
+| 270 | P5 | `item_oathblade.png` | Voorwerp | 1:1 | In de game | — |
+| 271 | P5 | `item_ember_rune.png` | Voorwerp | 1:1 | In de game | — |
+| 272 | P5 | `item_frostglass_staff.png` | Voorwerp | 1:1 | In de game | — |
+| 273 | P5 | `item_knife_harness.png` | Voorwerp | 1:1 | In de game | — |
+| 274 | P5 | `item_night_cloak.png` | Voorwerp | 1:1 | In de game | — |
+| 275 | P5 | `item_fletched_quiver.png` | Voorwerp | 1:1 | In de game | — |
+| 276 | P5 | `item_storm_bow.png` | Voorwerp | 1:1 | In de game | — |
+| 277 | P5 | `item_vial_launcher.png` | Voorwerp | 1:1 | In de game | — |
+| 278 | P5 | `item_quicksilver_coat.png` | Voorwerp | 1:1 | In de game | — |
 ```
 
 ## Nieuwe opdrachten

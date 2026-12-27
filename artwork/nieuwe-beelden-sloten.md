@@ -10,8 +10,8 @@ Twee nieuwe events waarin je een slot openpeutert met Iron Lockpicks. Tot de bee
 ## Nieuwe tabelrijen
 
 ```text
-| 262 | P5 | `event_ct_strongbox.png` | Scène | 16:9 | Te maken | 63 |
-| 263 | P5 | `event_rd_sledge.png` | Scène | 16:9 | Te maken | 41 |
+| 262 | P5 | `event_ct_strongbox.png` | Scène | 16:9 | Te herzien | 63 |
+| 263 | P5 | `event_rd_sledge.png` | Scène | 16:9 | In de game | 41 |
 ```
 
 ## Nieuwe opdrachten
@@ -21,11 +21,14 @@ Twee nieuwe events waarin je een slot openpeutert met Iron Lockpicks. Tot de bee
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_ct_strongbox.png · 16:9 · transparent PNG
+event_ct_strongbox.png · 16:9 · opaque full-bleed PNG, no border
 
-An event in town, called "The Lost Key". Paint this moment, as the player reads it (they are "you"): a cloth merchant sits on a heavy iron strongbox in the middle of a harbour-town street, close to tears, rolls of cloth around her feet. In the foreground a pair of hands holds a small roll of iron lockpicks. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
+An event in town, called "The Lost Key". Paint this moment, as the player reads it (they are "you"): a cloth merchant sits on a heavy iron strongbox in the middle of a street, close to tears, rolls of cloth around her feet. In the foreground a pair of hands holds a small roll of iron lockpicks. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 
-If supplied, use these references only for the indicated details. scene_saltmere.png — the light and the painting treatment.
+Place: Any town in the Rimewild: a close view of worn cobbles, a plain timber wall and the corner of a market stall. No sea, no ships, no blossom, no snow, no Beacon: nothing that gives the town away.
+New version. Do not use the current event_ct_strongbox.png as an example. The merchant is an ordinary human woman with small round ears.
+
+If supplied, use these references only for the indicated details. scene_saltmere.png — the painting treatment only, not the place.
 ```
 
 ### 263 · The Sledge in the Ditch
@@ -33,7 +36,7 @@ If supplied, use these references only for the indicated details. scene_saltmere
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_sledge.png · 16:9 · transparent PNG
+event_rd_sledge.png · 16:9 · opaque full-bleed PNG, no border
 
 An event on the road, called "The Sledge in the Ditch". Paint this moment, as the player reads it (they are "you"): a freight sledge lies on its side below a mountain road, half under the snow, no tracks leading away from it. An iron-bound chest with a large lock is chained to its frame. Show the scene from just behind or beside the hero; the hero's face is not needed. No text or lettering.
 

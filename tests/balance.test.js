@@ -101,7 +101,7 @@ test('your talents look different from the basic moves', () => {
 
 test('the phone vibrates when you are hit, harder for a harder hit, and not with Reduce motion', () => {
   const g = inWorld(); g.w.RULES.variantChance = 0;
-  const calls = []; g.w.navigator.vibrate = p => { calls.push(p); return true; };
+  const calls = []; g.w.navigator.vibrate = p => { if (p !== 12) calls.push(p); return true; };   // 12: the small tick of a turning card
   let reduce = false; g.w.matchMedia = () => ({ matches: reduce });
   g.S.place = 'ysmund'; g.S.hp = 20; g.w.RULES.combat.defence = 99; g.w.H.startFight('road_wolves_w'); g.settle(); g.w.RULES.combat.defence = 0;
   g.nextCards('-2', '-2'); g.q('[data-f="0"]').click(); g.settle();

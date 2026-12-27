@@ -30,6 +30,8 @@ test('the same seed always draws the same map', () => {
 test('every known place has a town picture, with its name until the picture exists', () => {
   const g = onMap();
   const known = Object.keys(g.S.known);
+  known.forEach(id => { delete g.w.IMAGES['place_' + id]; });   // as if none has been made yet, however many there are by now
+  g.q('[data-nav=story]').click(); g.q('[data-nav=map]').click();
   known.forEach(id => {
     const vig = g.q(`[data-sel="place:${id}"] .mvig`);
     assert.ok(vig, 'picture for ' + id);
@@ -65,7 +67,7 @@ test('every road you know shows how many days it takes', () => {
 
 test('fog lies over land you have not found: only known places clear it', () => {
   const g = onMap();
-  const holes = g.all('#mfog circle').map(c => c.getAttribute('cx') + ',' + c.getAttribute('cy'));
+  const holes = g.q('#mfog').dataset.holes.split(' ');
   const P = g.w.WORLD.places;
   assert.equal(holes.length, Object.keys(g.S.known).length);
   assert.ok(!holes.includes(P.ruin.x + ',' + P.ruin.y), 'the Drowned Spire is still in the fog');
@@ -83,4 +85,19 @@ test('the zoom panel: tap a level to jump there, the pin brings you back to wher
   g.q('#mzhome').click();
   assert.match(g.q('.mapsheet').textContent, new RegExp(g.w.WORLD.places[g.S.place].name));
   assert.ok(g.q('.mapwrap').classList.contains('z-roads'), 'at least the roads level');
+});
+
+// Safari draws a scaled layer small and stretches it: blurred names and pictures. So at rest nothing on the map is scaled.
+test('the map is never scaled at rest: the layer gets its real size, and pins get real places', () => {
+  const g = onMap(), layer = () => g.q('#mlayer'), wrap = g.q('.mapwrap');
+  const sharp = s => { assert.doesNotMatch(layer().style.transform, /scale/); assert.ok(!layer().classList.contains('live')); assert.ok(Math.abs(+layer().style.getPropertyValue('--s') - s) < 0.01, layer().style.getPropertyValue('--s')); };
+  sharp(1); g.q('[data-zl="detail"]').click(); sharp(2.2);
+  assert.match(g.q('[data-sel="place:ysmund"]').getAttribute('style'), /left:calc\(var\(--s,1\)\*/);
+  // two fingers: scaled while they move, drawn again at the new zoom when both are up
+  const ev = (id, x, y) => ({ pointerId: id, clientX: x, clientY: y, target: wrap });
+  wrap.setPointerCapture = wrap.hasPointerCapture = () => false;
+  wrap.onpointerdown(ev(1, 100, 100)); wrap.onpointerdown(ev(2, 200, 100)); wrap.onpointermove(ev(2, 150, 100));
+  assert.match(layer().style.transform, /scale\(0\.5\)/); assert.ok(layer().classList.contains('live'));
+  wrap.onpointerup(ev(1, 100, 100)); wrap.onpointerup(ev(2, 150, 100)); sharp(1.1);
+  assert.doesNotMatch(g.w.MAP_ART._land(), /<filter|filter=/, 'no SVG filters: Safari blurs them');
 });

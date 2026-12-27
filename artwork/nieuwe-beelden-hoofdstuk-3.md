@@ -5,35 +5,35 @@ Hoofdstuk 3 speelt in Saltmere en op Skerry Point. Er zijn **29 nieuwe beelden**
 ## Nieuwe tabelrijen
 
 ```text
-| 209 | P5 | `scene_corvane_house.png` | Scène | 16:9 | Te maken | 63 |
-| 210 | P5 | `scene_drying_sheds.png` | Scène | 16:9 | Te maken | 63 |
-| 211 | P5 | `scene_skerry_night.png` | Scène | 16:9 | Te maken | 146 |
-| 212 | P5 | `scene_black_lamp.png` | Scène | 16:9 | Te maken | 146 |
-| 213 | P5 | `ending_dark_tower.png` | Einde | 16:9 | Te maken | 146 |
-| 214 | P5 | `ending_watch_light.png` | Einde | 16:9 | Te maken | 146, 43 |
-| 215 | P5 | `ending_quays_cut.png` | Einde | 16:9 | Te maken | 35 |
-| 216 | P5 | `ending_crowns_bargain.png` | Einde | 16:9 | Te maken | 63 |
-| 217 | P5 | `ending_mist_south.png` | Einde | 16:9 | Te maken | 141 |
-| 218 | P5 | `portrait_ismay.png` | Portret | 3:4 | Te maken | 16 |
-| 219 | P5 | `portrait_wenna.png` | Portret | 3:4 | Te maken | 03 |
-| 220 | P5 | `portrait_jorik_south.png` | Portret | 3:4 | Te maken | 20 |
-| 221 | P5 | `enemy_lampwarden.png` | Vijand | 3:4 | Te maken | 27 |
-| 222 | P5 | `enemy_lamplighter.png` | Vijand | 3:4 | Te maken | 27 |
-| 223 | P5 | `item_spiced_chowder.png` | Voorwerp | 1:1 | Te maken | 124 |
-| 224 | P5 | `item_signal_flare.png` | Voorwerp | 1:1 | Te maken | 82 |
-| 225 | P5 | `item_oilskin_coat.png` | Voorwerp | 1:1 | Te maken | 152 |
-| 226 | P5 | `item_clear_lens.png` | Voorwerp | 1:1 | Te maken | 153 |
-| 227 | P5 | `mat_sea_glass.png` | Grondstof | 1:1 | Te maken | 117 |
-| 228 | P5 | `event_sm_auction.png` | Scène | 16:9 | Te maken | 63 |
-| 229 | P5 | `event_sm_spicefire.png` | Scène | 16:9 | Te maken | 63 |
-| 230 | P5 | `event_sm_painter.png` | Scène | 16:9 | Te maken | 63, 16 |
-| 231 | P5 | `event_ys_choir.png` | Scène | 16:9 | Te maken | 43 |
-| 232 | P5 | `event_gh_letter.png` | Scène | 16:9 | Te maken | 61 |
-| 233 | P5 | `event_co_pools.png` | Scène | 16:9 | Te maken | 74 |
-| 234 | P5 | `event_co_whale.png` | Scène | 16:9 | Te maken | 74 |
-| 235 | P5 | `event_co_signal.png` | Scène | 16:9 | Te maken | 74 |
-| 236 | P5 | `event_rd_post.png` | Scène | 16:9 | Te maken | 74 |
-| 237 | P5 | `event_nt_walkers.png` | Scène | 16:9 | Te maken | 74 |
+| 209 | P5 | `scene_corvane_house.png` | Scène | 16:9 | Te herzien | 63 |
+| 210 | P5 | `scene_drying_sheds.png` | Scène | 16:9 | Te herzien | 63 |
+| 211 | P5 | `scene_skerry_night.png` | Scène | 16:9 | In de game | 146 |
+| 212 | P5 | `scene_black_lamp.png` | Scène | 16:9 | In de game | 146 |
+| 213 | P5 | `ending_dark_tower.png` | Einde | 16:9 | In de game | 146 |
+| 214 | P5 | `ending_watch_light.png` | Einde | 16:9 | In de game | 146, 43 |
+| 215 | P5 | `ending_quays_cut.png` | Einde | 16:9 | In de game | 35 |
+| 216 | P5 | `ending_crowns_bargain.png` | Einde | 16:9 | Te herzien | 63 |
+| 217 | P5 | `ending_mist_south.png` | Einde | 16:9 | Te herzien | 141 |
+| 218 | P5 | `portrait_ismay.png` | Portret | 3:4 | Te herzien | 16 |
+| 219 | P5 | `portrait_wenna.png` | Portret | 3:4 | In de game | 03 |
+| 220 | P5 | `portrait_jorik_south.png` | Portret | 3:4 | In de game | 20 |
+| 221 | P5 | `enemy_lampwarden.png` | Vijand | 3:4 | In de game | 27 |
+| 222 | P5 | `enemy_lamplighter.png` | Vijand | 3:4 | In de game | 27 |
+| 223 | P5 | `item_spiced_chowder.png` | Voorwerp | 1:1 | In de game | 124 |
+| 224 | P5 | `item_signal_flare.png` | Voorwerp | 1:1 | In de game | 82 |
+| 225 | P5 | `item_oilskin_coat.png` | Voorwerp | 1:1 | In de game | 152 |
+| 226 | P5 | `item_clear_lens.png` | Voorwerp | 1:1 | In de game | 153 |
+| 227 | P5 | `mat_sea_glass.png` | Grondstof | 1:1 | In de game | 117 |
+| 228 | P5 | `event_sm_auction.png` | Scène | 16:9 | Te herzien | 63 |
+| 229 | P5 | `event_sm_spicefire.png` | Scène | 16:9 | Te herzien | 63 |
+| 230 | P5 | `event_sm_painter.png` | Scène | 16:9 | Te herzien | 63, 16 |
+| 231 | P5 | `event_ys_choir.png` | Scène | 16:9 | In de game | 43 |
+| 232 | P5 | `event_gh_letter.png` | Scène | 16:9 | Te herzien | 61 |
+| 233 | P5 | `event_co_pools.png` | Scène | 16:9 | Te herzien | 74 |
+| 234 | P5 | `event_co_whale.png` | Scène | 16:9 | Te herzien | 74 |
+| 235 | P5 | `event_co_signal.png` | Scène | 16:9 | Te herzien | 74 |
+| 236 | P5 | `event_rd_post.png` | Scène | 16:9 | Te herzien | 41 |
+| 237 | P5 | `event_nt_walkers.png` | Scène | 16:9 | Te herzien | 41 |
 ```
 
 ## Nieuwe opdrachten
@@ -45,7 +45,10 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 ```text
 scene_corvane_house.png · 16:9 · transparent PNG
 
-A high room in a Saltmere merchant house, full of southern light through tall windows. Maps of the coast and the far south cover a long table, held down by brass weights and a bowl of oranges. Behind the table, an empty high-backed chair turned towards the window and the harbour full of masts. Warm yellow and blue walls, polished floor, a sense of quiet money. No text or lettering.
+A high room in a Saltmere merchant house, full of southern light through tall windows. A few maps of the coast lie on a long table, held down by brass weights. Behind the table, in a high-backed chair, sits Lady Ismay Corvane. The harbour full of masts shows through the window. Warm yellow and blue walls, polished floor, a sense of quiet money. No text or lettering.
+
+Place: Saltmere, the southern harbour: houses painted yellow, blue and pink, tiled roofs, cypresses, pink blossom, open water. Mild air. No snow, no icicles, no drifting ice, no pine forest, no Beacon and no Drowned Spire.
+New version. Do not use the current scene_corvane_house.png as an example. A room up a marble stair. One person only: Lady Ismay Corvane, an elegant older Felari with silver in her fur, rings on her fingers and a cool, polite smile. She sits at the long table facing the viewer. A few maps, plenty of empty floor and wall. Supply portrait_ismay.png too: it shows her face, fur and clothes.
 
 If supplied, use these references only for the indicated details. scene_saltmere.png — the Saltmere colours and harbour.
 ```
@@ -58,6 +61,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_drying_sheds.png · 16:9 · transparent PNG
 
 The inside of a long wooden fish-drying shed behind a harbour, in half-dark. Rows of split fish hang from poles under the roof. At the far end, by a small window, an old woman sits on a low stool mending a fishing net across her knees, her face turned to the work. Grey light, salt and smoke. No text or lettering.
+
+Place: Through the window: Saltmere, the southern harbour: houses painted yellow, blue and pink, tiled roofs, cypresses, pink blossom, open water. Mild air. No snow, no icicles, no drifting ice, no pine forest, no Beacon and no Drowned Spire.
+Revision. Supply the current scene_drying_sheds.png and edit it. Keep the shed, the woman and the net. Change only the view through the window, and take the ice off the frame.
 
 If supplied, use these references only for the indicated details. scene_saltmere.png — the harbour town outside the window.
 ```
@@ -131,6 +137,9 @@ ending_crowns_bargain.png · 16:9 · transparent PNG
 
 A grand southern ship with a gilded prow sails out of a harbour at dawn, its hold glowing faintly blue through the hatches. On the quay, a charter scroll with a red seal and gold ink lies on a barrel. Far out on the sea, a pale mist watches the ship go, but does not follow. No text or lettering.
 
+Place: Saltmere, the southern harbour: houses painted yellow, blue and pink, tiled roofs, cypresses, pink blossom, open water. Mild air. No snow, no icicles, no drifting ice, no pine forest, no Beacon and no Drowned Spire.
+Revision. Supply the current ending_crowns_bargain.png and edit it. Keep the figures, their poses and the composition. Change only the surroundings. The pale mist stays far out at sea.
+
 If supplied, use these references only for the indicated details. scene_saltmere.png — the harbour.
 ```
 
@@ -143,6 +152,9 @@ ending_mist_south.png · 16:9 · transparent PNG
 
 A grand southern ship with a gilded prow sails south over a darkening sea. Behind it, close and patient, a wall of white mist follows like a shadow. The ship's lanterns burn pale blue. Ominous and quiet. No text or lettering.
 
+Place: Open sea at dusk, seen from the water. No town, no quay, no onlookers, no Beacon, no Drowned Spire.
+New version. Do not use the current ending_mist_south.png as an example. Only the ship and the wall of mist close behind her.
+
 If supplied, use these references only for the indicated details. ending_blue_rush.png — the colour of the stolen blue light.
 ```
 
@@ -154,6 +166,8 @@ Portret · 3:4 · 1200 × 1600 px aanbevolen
 portrait_ismay.png · 3:4 · transparent PNG
 
 Lady Ismay Corvane is a Felari merchant lady with silver-grey fur, sharp green eyes and a calm, polite smile. She wears rich southern clothes in deep blue and gold, rings on her fingers, a fur collar against the northern cold. Seated, one hand turning a ring on the other. Elegant, patient, dangerous. No text or lettering.
+
+Revision. Supply the current portrait_ismay.png and edit it. Keep everything. Only clean the edge: remove the dark green smudge outside the outline, to the right of her arm, so that spot is fully transparent.
 
 If supplied, use these references only for the indicated details. race_felari.png — Felari features.
 ```
@@ -271,9 +285,12 @@ If supplied, use these references only for the indicated details. mat_pearl.png 
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_sm_auction.png · 16:9 · transparent PNG
+event_sm_auction.png · 16:9 · opaque full-bleed PNG, no border
 
 On a sunny Saltmere quay, an auctioneer stands on a crate selling things from the sea: a carved figurehead, a green ship's bell, and an open little chest of black, wet coins. A crowd of merchants and sailors looks on. No text or lettering.
+
+Place: Saltmere, the southern harbour: houses painted yellow, blue and pink, tiled roofs, cypresses, pink blossom, open water. Mild air. No snow, no icicles, no drifting ice, no pine forest, no Beacon and no Drowned Spire.
+Revision. Supply the current event_sm_auction.png and edit it. Keep the figures, their poses and the composition. Change only the surroundings.
 
 If supplied, use these references only for the indicated details. scene_saltmere.png — the quay.
 ```
@@ -283,9 +300,12 @@ If supplied, use these references only for the indicated details. scene_saltmere
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_sm_spicefire.png · 16:9 · transparent PNG
+event_sm_spicefire.png · 16:9 · opaque full-bleed PNG, no border
 
 A narrow Saltmere street of warehouses. Smoke pours out of one, reddish with spice, and people carry sacks out while others sneeze and cover their faces. No text or lettering.
+
+Place: Saltmere, the southern harbour: houses painted yellow, blue and pink, tiled roofs, cypresses, pink blossom, open water. Mild air. No snow, no icicles, no drifting ice, no pine forest, no Beacon and no Drowned Spire.
+Revision. Supply the current event_sm_spicefire.png and edit it. Keep the figures, their poses and the composition. Change only the surroundings.
 
 If supplied, use these references only for the indicated details. scene_saltmere.png — the street colours.
 ```
@@ -295,9 +315,12 @@ If supplied, use these references only for the indicated details. scene_saltmere
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_sm_painter.png · 16:9 · transparent PNG
+event_sm_painter.png · 16:9 · opaque full-bleed PNG, no border
 
 A Felari painter with paint in her whiskers stands at an easel on a sunny quay, waving at the viewer to sit on a barrel. The harbour with coloured houses behind her. No text or lettering.
+
+Place: Saltmere, the southern harbour: houses painted yellow, blue and pink, tiled roofs, cypresses, pink blossom, open water. Mild air. No snow, no icicles, no drifting ice, no pine forest, no Beacon and no Drowned Spire.
+Revision. Supply the current event_sm_painter.png and edit it. Keep the figures, their poses and the composition. Change only the surroundings. The canvas on her easel shows the sea, not a tower.
 
 If supplied, use these references only for the indicated details. scene_saltmere.png — the harbour. race_felari.png — Felari features.
 ```
@@ -307,7 +330,7 @@ If supplied, use these references only for the indicated details. scene_saltmere
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_ys_choir.png · 16:9 · transparent PNG
+event_ys_choir.png · 16:9 · opaque full-bleed PNG, no border
 
 Thick fog in a small northern harbour. At the end of the quay a group of fishwives stand close together singing, one holding up a lantern. Dim shapes of boats in the fog. No text or lettering.
 
@@ -319,9 +342,12 @@ If supplied, use these references only for the indicated details. scene_harbour.
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_gh_letter.png · 16:9 · transparent PNG
+event_gh_letter.png · 16:9 · opaque full-bleed PNG, no border
 
 A soot-dark mining street. A young Drakkin miner holds out a crumpled piece of paper and a stub of pencil, cap in his other hand, hopeful and shy. No text or lettering.
+
+Place: Greyhold, a mining town high on a mountain, far from the sea: slate roofs, mine mouth, ore carts, forge smoke, peaks behind. No harbour, no ships, no Beacon, no paper lanterns.
+Revision. Supply the current event_gh_letter.png and edit it. Keep the figures, their poses and the composition. Change only the surroundings. Give the miner a full Drakkin head and neck, scaled all over, with no human skin.
 
 If supplied, use these references only for the indicated details. scene_greyhold.png — the mining town.
 ```
@@ -331,9 +357,12 @@ If supplied, use these references only for the indicated details. scene_greyhold
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_co_pools.png · 16:9 · transparent PNG
+event_co_pools.png · 16:9 · opaque full-bleed PNG, no border
 
 A coast at low tide: a wide field of rock pools under a pale sky. In the clear water lie pieces of green and blue sea glass. A coast road runs along the top of the beach. No text or lettering.
+
+Place: A wild northern coast far from any town: rock, snow, open sea. No Beacon, no houses, no harbour, no moored ships, no paper lanterns.
+Revision. Supply the current event_co_pools.png and edit it. Keep the figures, their poses, the composition and the light. Change only the background: take out the town, its cliff and the Beacon, and let bare coast and sea run on.
 
 If supplied, use these references only for the indicated details. scene_road_coast.png — the coast road.
 ```
@@ -343,9 +372,12 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_co_whale.png · 16:9 · transparent PNG
+event_co_whale.png · 16:9 · opaque full-bleed PNG, no border
 
 A young whale stranded in the shallows of a grey beach, the tide going out. Gulls circle above. A shovel lies in the sand beside a half-dug channel. No text or lettering.
+
+Place: A wild northern coast far from any town: rock, snow, open sea. No Beacon, no houses, no harbour, no moored ships, no paper lanterns.
+Revision. Supply the current event_co_whale.png and edit it. Keep the figures, their poses, the composition and the light. Change only the background: take out the town, its cliff and the Beacon, and let bare coast and sea run on.
 
 If supplied, use these references only for the indicated details. scene_road_coast.png — the coast.
 ```
@@ -355,9 +387,12 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_co_signal.png · 16:9 · transparent PNG
+event_co_signal.png · 16:9 · opaque full-bleed PNG, no border
 
 A headland by the sea. On top, a small figure flashes a mirror towards the water. Far out at sea, a tiny point of light flashes back. No text or lettering.
+
+Place: A wild northern coast far from any town: rock, snow, open sea. No Beacon, no houses, no harbour, no moored ships, no paper lanterns.
+Revision. Supply the current event_co_signal.png and edit it. Keep the figures, their poses, the composition and the light. Change only the background: take out the town, its cliff and the Beacon, and let bare coast and sea run on.
 
 If supplied, use these references only for the indicated details. scene_road_coast.png — the coast.
 ```
@@ -367,11 +402,14 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_rd_post.png · 16:9 · transparent PNG
+event_rd_post.png · 16:9 · opaque full-bleed PNG, no border
 
 A post rider sits in a snowdrift beside a lame horse, hugging a leather mail bag. Snowy road, grey sky. No text or lettering.
 
-If supplied, use these references only for the indicated details. scene_road_coast.png — the road.
+Place: An empty snowy road through the wild: deep drifts under a grey sky, the road lost in snow. No Beacon, no harbour town, no moored ships, no paper lanterns. No houses in sight.
+Revision. Supply the current event_rd_post.png and edit it. Keep the figures, their poses and the composition. Change only the surroundings.
+
+If supplied, use these references only for the indicated details. scene_road_pass.png — the snow, the rock and the weather only.
 ```
 
 ### 237 · De lantaarnlopers
@@ -379,9 +417,12 @@ If supplied, use these references only for the indicated details. scene_road_coa
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
 ```text
-event_nt_walkers.png · 16:9 · transparent PNG
+event_nt_walkers.png · 16:9 · opaque full-bleed PNG, no border
 
 Night on a beach. A silent line of people each carrying a small lantern walks towards the sea. At the waterline the first of them have put their lanterns out. No text or lettering.
 
-If supplied, use these references only for the indicated details. scene_road_coast.png — the coast at night.
+Place: A lonely dark shore at night. No Beacon, no harbour town, no moored ships, no paper lanterns. No houses in sight.
+Revision. Supply the current event_nt_walkers.png and edit it. Keep the figures, their poses and the composition. Change only the surroundings. Their own small lanterns are the only light.
+
+If supplied, use these references only for the indicated details. scene_road_pass.png — the snow, the rock and the weather only.
 ```

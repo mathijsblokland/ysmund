@@ -1,6 +1,52 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'sound', date: '2026-12-27', title: 'Hear the cards turn',
+    items: [
+      'The game has sounds now: cards, tests, coins, blows and a new level. They are off until you switch them on in the menu.',
+      'Your phone also gives a small tick when you turn a card or gain a level. Vibration has its own switch.'
+    ] },
+  { v: 'light-load', date: '2026-12-27', title: 'Lighter to carry',
+    items: [
+      'The pictures download about three times faster and use far less of your data. They look the same on your phone.',
+      'The lettering now comes with the game, so it also looks right without a connection.'
+    ] },
+  { v: 'hero-file', date: '2026-12-27', title: 'Keep your hero safe',
+    items: [
+      'Your hero can go into a file: open the menu and choose “Keep a copy of this hero”.',
+      'On another phone, or after clearing your browser, choose “Bring back a hero from a file” on the first screen.',
+      'If your phone has no room left to save, the game now tells you.'
+    ] },
+  { v: 'sharp-map', date: '2026-12-26', title: 'A sharp map',
+    items: [
+      'The map is sharp now, however far you zoom in: names, travel days, roads and pictures. On an iPhone they used to blur.',
+      'The picture of a place is a full circle with a golden rim, and it grows when you come closer.'
+    ] },
+  { v: 'what-is-this', date: '2026-12-26', title: 'What is this?',
+    items: [
+      'Your worn gear, your supplies and what you make now show their picture instead of an icon.',
+      'Tap an item, a material or a trade good to see what it is: when you make a hero, after a choice, at the stove, in the recipe book and on the market.',
+      'A choice that starts a quest now has its own golden mark. Some quests you still have to find yourself.',
+      'The picture of your class stands in the middle of the skill tree.',
+      'How to play is up to date again, with two new pages: Quests and the journal, and Heroes and saving.'
+    ] },
+  { v: 'small-stories-2', date: '2026-12-25', title: 'Five more small stories',
+    items: [
+      'The Second Shadow: the landlady of the Striped Sail wants you to pay for two geese you never ate.',
+      'The Stranger\'s Verdict: in Hvitmark, somebody is sawing a pot in two, and you have to be the judge.',
+      'The Quietest Night: the loudest town on the coast must not make a sound until dawn.',
+      'The Wrong Coffin: bring a gentleman from Saltmere to his funeral in Ysmund. Keep him flat.',
+      'Salt and Snow: two families, one wedding, and nobody agrees when it counts.'
+    ] },
+  { v: 'skills-checked', date: '2026-12-25', title: 'Skills that keep their word',
+    items: [
+      'Every skill was checked against its text. Backstab now really is deadly, and Volley and Heartseeker count the damage of your bow.',
+      'Haggler also works in the shops, and a Blessing counts as a ×2 for skills that wait for one.',
+      'Adaptable gave back only what it cost. It now gives two points for one, and humans who already had it get the missing point.',
+      'Frogfolk hold their own in a fight: with Long Leap you leap clear of the first blow, and Bog Remedy makes draughts and salves heal 2 more.',
+      'A town has two events for you at most while you stay there, so you see them less quickly.',
+      'Sea Legs, Common Tongue, Iceglass Eyes, Bog Remedy, Clan Oath, Ledger Mind, Tracker, Assay and Sparkrune now do what they say. You need not choose again.'
+    ] },
   { v: 'last-night', date: '2026-12-25', title: 'A second chance at the Beacon',
     items: [
       'If you lose the last fight of Chapter 1, you can stand up once more, at full health. It costs you a Brush with Death afterwards. Lose again and your story ends.',

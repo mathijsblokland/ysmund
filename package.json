@@ -8,6 +8,9 @@
     "playtest": "node tests/playtest.js",
     "fightsim": "node tests/fightsim.js",
     "levelpace": "node tests/levelpace.js",
+    "build": "node tools/build.mjs",
+    "next": "node tools/next.mjs",
+    "release-notes": "node tools/release-notes.mjs",
     "beelden": "node artwork/beelden-naar-pr.mjs",
     "beelden:proef": "node artwork/beelden-naar-pr.mjs --proef"
   },

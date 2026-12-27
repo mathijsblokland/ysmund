@@ -10,8 +10,8 @@
   const f = k => S => !!S.flags[k];
   const here = (S, id) => (S.crew || []).some(m => m.id === id && !m.away);
   const present = S => (S.crew || []).filter(m => !m.away);
-  const clan = S => S.flags.clan || 0;
-  const addClan = (S, n) => { S.flags.clan = clan(S) + n; };
+  const clan = S => (S.flags.clan || 0) + (S.perks.includes('clan_oath') ? 1 : 0);   // Clan Oath: one of their own
+  const addClan = (S, n) => { S.flags.clan = (S.flags.clan || 0) + n; };
   const outcome = S => S.flags.outcome || 'The True Light';
   // Who would hold the bridge for you: a guard if you have one, otherwise whoever is with you.
   const holder = S => present(S).find(m => m.role === 'guard') || present(S)[0] || null;

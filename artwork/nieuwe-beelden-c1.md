@@ -17,7 +17,7 @@ Er is **1 nieuw beeld** nodig: Aslak, de Rimeborn-verkenner die je bij Hvitmark 
 ## Nieuwe tabelrij
 
 ```text
-| 134 | P4 | `portrait_aslak.png` | Portret | 3:4 | Te maken | 14, 21 |
+| 134 | P4 | `portrait_aslak.png` | Portret | 3:4 | In de game | 14, 21 |
 ```
 
 ## Nieuwe opdracht

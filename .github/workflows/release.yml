@@ -1,0 +1,29 @@
+# Every merge into main is a release: it gets a tag (v0.1.0) and a page under Releases, with the new part of What's new.
+# The number comes from data/version.js.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # this version and the one before it
+      - name: Make the tag and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -e "globalThis.window={}; require('./data/version.js'); console.log(window.VERSION)")
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "::error::Version $version was already released. Raise it with: npm run next -- <new version>"
+            exit 1
+          fi
+          node tools/release-notes.mjs HEAD^1 > notes.md
+          gh release create "v$version" --target "$GITHUB_SHA" --title "Ysmund $version" --notes-file notes.md

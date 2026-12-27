@@ -3,3 +3,10 @@ node_modules
 artwork/inbox/*
 !artwork/inbox/LEESMIJ.md
 _bundle.html
+playtests/ai/
+/playthroughs/
+/nightly-playtest.log
+.cache/
+built-play/
+built-test/
+.wrangler/

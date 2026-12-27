@@ -1,5 +1,5 @@
 // A hero as a file: to keep a copy, or to take a hero to another phone, another address or the app.
-// The file is JSON: { game, format, saved, hero }. 'hero' is the save as the game keeps it (S).
+// The file is JSON: { game, format, version, saved, hero }. 'hero' is the save as the game keeps it (S).
 // A file can come from anyone, so reading one checks it and takes out every bit of code before the game sees it.
 (function () {
   const FORMAT = 1, SAVE_V = 3, MAX = 4e6;
@@ -13,7 +13,7 @@
     if (plain(v)) { const o = {}; for (const k of Object.keys(v)) if (!['__proto__', 'constructor', 'prototype'].includes(k)) o[clean(k)] = scrub(v[k], deep + 1); return o; }
     return v;
   }
-  const pack = hero => JSON.stringify({ game: 'ysmund', format: FORMAT, saved: new Date().toISOString(), hero: Object.assign({}, hero, { sessionStart: undefined, slot: undefined }) });
+  const pack = hero => JSON.stringify({ game: 'ysmund', format: FORMAT, version: window.VERSION, saved: new Date().toISOString(), hero: Object.assign({}, hero, { sessionStart: undefined, slot: undefined }) });
   const fileName = hero => `Ysmund ${String(hero.name).replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 30) || 'hero'} level ${hero.level}.json`;
   // Gives { hero } or { error }: 'notours' (not a file of this game), 'newer' (made by a newer version) or 'broken'.
   function read(text) {

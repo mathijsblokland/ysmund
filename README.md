@@ -52,11 +52,22 @@ Every change goes through a pull request. The template in `.github/pull_request_
 
 ## Branches and releases
 - `develop`: the test version. Every pull request goes into `develop`.
-- `main`: the released version. Now and then `develop` is merged into `main` as a release.
+- `main`: the released version. Every merge into `main` is a release.
+
+The version is in `data/version.js`. In `develop` it is always the *next* release. The title screen and the menu show it; the test version adds which build it is.
+
+Making a release:
+1. Is everything in `develop` tested? Open a pull request from `develop` into `main`, called "Release 0.1.0". `npm run release-notes` prints the text for it.
+2. Merge it. `.github/workflows/release.yml` makes the tag `v0.1.0` and a page under Releases, and GitHub Pages puts it online.
+3. Run `npm run next -- 0.2.0` and commit that to `develop`. It keeps a few heroes from the release in `tests/saves/`, so the tests can prove that later versions still open them.
+
+Something wrong with a release? Under Actions, run **Cloudflare** (on `main`) and **GitHub Pages** by hand and give the older tag (`v0.1.0`). It stays online until the next push, so repair `develop` and make a new release.
 
 Both are on GitHub Pages, built by `.github/workflows/pages.yml`:
 - Release (`main`): https://mathijsblokland.github.io/ysmund/
 - Test (`develop`): https://mathijsblokland.github.io/ysmund/develop/
+
+The game is ready to move to `play.ysmund.app` and `test.ysmund.app` on Cloudflare: see [hosting/README.md](hosting/README.md) (in Dutch).
 
 The test version keeps its own saves, so testing never touches your journals in the release.
 

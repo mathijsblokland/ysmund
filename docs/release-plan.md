@@ -9,6 +9,10 @@ Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een pl
 
 | Datum | Besluit | Waarom |
 |---|---|---|
+| 27-12-2026 | De eerste release heet 0.1.0 | Er was nog geen echte release; het nummer daarvoor was verzonnen |
+| 27-12-2026 | Het domein wordt `ysmund.app`, met `play.` voor de release en `test.` voor de testversie | Vaste adressen voordat we met testers delen, want saves horen bij een adres |
+| 27-12-2026 | De game komt op Cloudflare, zonder Docker | Het zijn losse bestanden. Gratis, ook als we gaan verkopen, en de repo kan dan privé worden |
+| 27-12-2026 | Elke merge naar `main` is een release met een versienummer en een tag | We weten welke versie iemand speelt en kunnen terug naar een oudere. Straks gaat dezelfde release ook als live update naar de app |
 | 27-12-2026 | Kleine updates komen in de app zelf (live updates), grote via de winkel | Een typefout of bug oplossen zonder een nieuwe release |
 | 27-12-2026 | Trillen, geluid en meldingen zitten al in versie 1 van de app | Een live update kan geen nieuwe native functies toevoegen |
 | 27-12-2026 | Het spel bewaart altijd eerst op de telefoon; de database is een back-up | Offline spelen moet kunnen zonder voortgang te verliezen |
@@ -33,7 +37,7 @@ Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk
 | Wie is de verkoper, en welk adres en telefoonnummer komen in de winkel? | Een postbus en een apart nummer | Fase 5 |
 | Welke dienst voor de database? | Supabase, met een project in de EU | Fase 1 (tellingen) |
 | Welke dienst voor live updates? | Capgo of Capawesome, of zelf hosten; pas kiezen als de app er komt | Fase 5 |
-| Wat wordt de vaste naam (app-ID) van de app in de winkels? | `nl.ysmund.app`. Na de eerste upload kan dit nooit meer veranderen | Fase 5 |
+| Wat wordt de vaste naam (app-ID) van de app in de winkels? | `app.ysmund.game`, afgeleid van het domein. Na de eerste upload kan dit nooit meer veranderen | Fase 5 |
 | Is de naam Ysmund vrij? | Zoeken in beide winkels en het merkenregister | Fase 5 |
 
 ## 3. Wat we verkopen
@@ -144,7 +148,8 @@ Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held
 | Onderdeel | Taak |
 |---|---|
 | De telefoon | Het hele spel, en als eerste opslaan. Werkt ook offline |
-| GitHub Pages | De testversie en de webversie, zolang we niets verkopen |
+| Cloudflare | Het spel op `play.ysmund.app` en `test.ysmund.app` |
+| GitHub Pages | Zoals nu, tot iedereen verhuisd is |
 | Supabase | Later: tellingen, account en back-up. Een eigen server is niet nodig |
 | Kleine functies bij Supabase | Later: aankopen controleren en ruilen. Dat mag nooit op de telefoon gebeuren |
 
@@ -173,6 +178,7 @@ Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held
 - Apple staat dit toe zolang de app hetzelfde soort app blijft.
 - Een update gaat eerst naar een testgroep en daarna pas naar iedereen.
 - Alleen gewijzigde plaatjes downloaden, niet alles opnieuw.
+- **Versies:** 0.1.1 is een reparatie, 0.2.0 nieuwe verhalen of functies, 1.0.0 de eerste release in de winkels. Hoe je een release maakt, staat in de README.
 - **Saves:** een nieuwe versie leest oude saves altijd. Een oude versie mag een nieuwere save nooit weggooien.
 - De plugin hiervoor moet in de app zitten **voor** de eerste release in de winkel.
 
@@ -196,6 +202,8 @@ Elke stap is een eigen PR. Ze zijn gestapeld: merge ze van boven naar beneden.
 | 2 | Kleinere plaatjes bij het publiceren, niet onnodig opnieuw ophalen, eigen lettertypes | PR staat klaar |
 | 3 | Eén laag voor opslaan, trillen, geluid en meldingen | PR staat klaar |
 | 4 | De app-schil voor iPhone en Android | PR staat klaar, nog niet op een telefoon getest |
+| 4b | Releases met een versienummer, en een test dat oude saves blijven werken | PR staat klaar |
+| 4c | Publiceren op `play.ysmund.app` en `test.ysmund.app` | PR staat klaar; wacht op het domein en het Cloudflare-account (`hosting/README.md`) |
 | 5 | Tellingen, met toestemming en een korte privacyverklaring | Wacht op een Supabase-project |
 | 6 | Feedbackscherm na hoofdstuk 1, en testers uitnodigen | Nog niet begonnen |
 | 7 | Account en back-up in de database | Nog niet begonnen |

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 // The app icon, the event pictures and the round pictures on the map fill their canvas: opaque, no margin and no painted edge (see masterprompt.md, Output).
@@ -41,7 +41,26 @@ export function loadSources() {
     seen.add(f);
   });
 
-  function save(changes) {
+  // Every request to change a picture: when, why, and the day it was replaced ('' while it still has to be).
+  const revFile = new URL('herzieningen.md', dir);
+  const revLines = existsSync(revFile) ? readFileSync(revFile, 'utf8').replace(/\r\n/g, '\n').split('\n') : [];
+  const byName = new Map(rows.map(row => [row.f, row]));
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  rows.forEach(row => { row.rev = []; });
+  revLines.forEach((line, at) => {
+    if (!/^\| \d/.test(line)) return;
+    const cells = line.split('|').slice(1, -1).map(s => s.trim());
+    const [date, name, how, why, done] = cells;
+    const f = name?.replace(/`/g, '') + '.png';
+    const where = 'herzieningen.md regel ' + (at + 1) + ': ';
+    assert(cells.length === 5, where + 'verwacht vijf kolommen');
+    assert(byName.has(f), where + 'onbekend beeld ' + name);
+    assert(day.test(date) && (done === '—' || day.test(done)), where + 'schrijf datums als jjjj-mm-dd');
+    assert(['Achtergrond', 'Opnieuw'].includes(how) && why, where + 'vul een reden in, en Achtergrond of Opnieuw');
+    byName.get(f).rev.push({ date, how, why, done: done === '—' ? '' : done, at });
+  });
+
+  function save(changes, today = new Date().toLocaleDateString('sv-SE')) {
     const changed = new Set();
     for (const { name, index, state, f } of rows) {
       if (!changes.has(f) || changes.get(f) === state) continue;
@@ -50,8 +69,15 @@ export function loadSources() {
       files.get(name)[index] = fields.join('|');
       changed.add(name);
     }
+    // A picture that goes into the game closes its open requests.
+    let closed = false;
+    for (const { f, rev } of rows) if (changes.get(f) === 'In de game') for (const r of rev) if (!r.done) {
+      revLines[r.at] = revLines[r.at].replace(/\| — \|\s*$/, '| ' + today + ' |');
+      closed = true;
+    }
+    if (closed) writeFileSync(revFile, revLines.join('\n'));
     for (const name of changed) writeFileSync(new URL(name, dir), files.get(name).join('\n'));
-    return [...changed].map(name => 'artwork/' + name);
+    return [...changed, ...(closed ? ['herzieningen.md'] : [])].map(name => 'artwork/' + name);
   }
   return { rows, save };
 }

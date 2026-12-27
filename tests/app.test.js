@@ -78,3 +78,19 @@ test('the offline copy: a picture with a version is fetched once, a new version 
   await get('images/a.webp?v=2'); assert.equal(asked.length, 2); assert.deepEqual([...kept.keys()], ['https://x.test/ysmund/images/a.webp?v=2']);
   online = false; assert.match(await get('images/a.webp?v=3'), /v=2/); assert.equal(await get('images/b.webp?v=1'), 'error');
 });
+
+test('offline works after one visit: the copy fetches every script, style and font of the game by itself', async () => {
+  const kept = new Map(), on = {}, dir = f => path.join(root, f === './' ? 'index.html' : f);
+  const ctx = { URL, location: { origin: 'https://x.test' }, caches: { open: async () => ({ put: async (u, r) => { kept.set(u, r); } }) }, self: { registration: { scope: 'https://x.test/' }, addEventListener: (t, f) => { on[t] = f; }, skipWaiting() {}, clients: { claim() {} } },
+    fetch: async f => { const ok = fs.existsSync(dir(f)), r = { ok, text: async () => fs.readFileSync(dir(f), 'utf8') }; r.clone = () => r; return r; } };
+  require('vm').runInNewContext(read('sw.js'), ctx); let done; on.install({ waitUntil: p => { done = p; } }); await done;
+  const want = ['./', 'fonts/fonts.css', ...[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m => m[1])]; assert.ok(want.length > 15);
+  for (const f of want) assert.ok(kept.has(f), f);
+  assert.ok([...kept.keys()].filter(f => /^fonts\/.*-latin-.*woff2$/.test(f)).length >= 7, 'the fonts');
+});
+
+test('Cloudflare: each branch its own address, off until it is switched on, and no secrets in the repository', () => {
+  const y = read('.github/workflows/cloudflare.yml'), cfg = s => JSON.parse(read(`hosting/${s}.json`));
+  assert.match(y, /if: vars\.CLOUDFLARE == 'on'/); assert.match(y, /secrets\.CLOUDFLARE_API_TOKEN/);
+  for (const s of ['play', 'test']) { assert.deepEqual(cfg(s).routes, [{ pattern: s + '.ysmund.app', custom_domain: true }]); assert.equal(cfg(s).assets.directory, '../built-' + s); assert.equal(cfg(s).account_id, undefined); }
+});

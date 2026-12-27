@@ -2,7 +2,16 @@
 // Network first (except pictures): online you always get the newest version; offline you get the last copy you played.
 // Every copy of the game (main and /develop/) keeps its own cache.
 const CACHE = 'ysmund-' + new URL(self.registration.scope).pathname;
-self.addEventListener('install', () => self.skipWaiting());
+// On the first visit the page is already loaded before this copy starts, so it fetches the game itself: the page, and
+// every script, style and font that it names. If that fails, the copy fills up while you play.
+async function keepGame() {
+  const c = await caches.open(CACHE), page = await fetch('./'); if (!page.ok) return;
+  const html = await page.clone().text(); await c.put('./', page);
+  const files = [...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+)"/g)].map(m => m[1]);
+  await Promise.all(files.map(async f => { const res = await fetch(f); if (!res.ok) return; const css = /\.css$/.test(f) ? await res.clone().text() : ''; await c.put(f, res);
+    await Promise.all([...css.matchAll(/url\(([\w.-]+-latin-\d+-\w+\.woff2)\)/g)].map(m => { const u = f.replace(/[^/]*$/, '') + m[1]; return fetch(u).then(r => r.ok && c.put(u, r)); })); }));
+}
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(keepGame().catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const req = e.request;

@@ -5,21 +5,21 @@ De beginuitrusting en een paar bijzondere voorwerpen hadden nog geen beeld en oo
 ## Nieuwe tabelrijen
 
 ```text
-| 289 | P3 | `item_sword.png` | Voorwerp | 1:1 | Te maken | — |
-| 290 | P3 | `item_axe.png` | Voorwerp | 1:1 | Te maken | — |
-| 291 | P3 | `item_spear.png` | Voorwerp | 1:1 | Te maken | — |
-| 292 | P3 | `item_dagger.png` | Voorwerp | 1:1 | Te maken | — |
-| 293 | P3 | `item_bow.png` | Voorwerp | 1:1 | Te maken | — |
-| 294 | P3 | `item_staff.png` | Voorwerp | 1:1 | Te maken | — |
-| 295 | P3 | `item_wool_robes.png` | Voorwerp | 1:1 | Te maken | — |
-| 296 | P3 | `item_leather_armour.png` | Voorwerp | 1:1 | Te maken | — |
-| 297 | P3 | `item_chain_mail.png` | Voorwerp | 1:1 | Te maken | — |
-| 298 | P3 | `item_signet_ring.png` | Voorwerp | 1:1 | Te maken | — |
-| 299 | P3 | `item_spark_shard.png` | Voorwerp | 1:1 | Te maken | — |
-| 300 | P3 | `item_blue_shard.png` | Voorwerp | 1:1 | Te maken | — |
-| 301 | P3 | `item_cloudberry_cask.png` | Voorwerp | 1:1 | Te maken | — |
-| 302 | P3 | `item_brass_compass.png` | Voorwerp | 1:1 | Te maken | — |
-| 303 | P3 | `item_watch_badge.png` | Voorwerp | 1:1 | Te maken | — |
+| 289 | P3 | `item_sword.png` | Voorwerp | 1:1 | In de game | — |
+| 290 | P3 | `item_axe.png` | Voorwerp | 1:1 | In de game | — |
+| 291 | P3 | `item_spear.png` | Voorwerp | 1:1 | In de game | — |
+| 292 | P3 | `item_dagger.png` | Voorwerp | 1:1 | In de game | — |
+| 293 | P3 | `item_bow.png` | Voorwerp | 1:1 | In de game | — |
+| 294 | P3 | `item_staff.png` | Voorwerp | 1:1 | In de game | — |
+| 295 | P3 | `item_wool_robes.png` | Voorwerp | 1:1 | In de game | — |
+| 296 | P3 | `item_leather_armour.png` | Voorwerp | 1:1 | In de game | — |
+| 297 | P3 | `item_chain_mail.png` | Voorwerp | 1:1 | In de game | — |
+| 298 | P3 | `item_signet_ring.png` | Voorwerp | 1:1 | In de game | — |
+| 299 | P3 | `item_spark_shard.png` | Voorwerp | 1:1 | In de game | — |
+| 300 | P3 | `item_blue_shard.png` | Voorwerp | 1:1 | In de game | — |
+| 301 | P3 | `item_cloudberry_cask.png` | Voorwerp | 1:1 | In de game | — |
+| 302 | P3 | `item_brass_compass.png` | Voorwerp | 1:1 | In de game | — |
+| 303 | P3 | `item_watch_badge.png` | Voorwerp | 1:1 | In de game | — |
 ```
 
 ## Nieuwe opdrachten

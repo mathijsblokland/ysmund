@@ -1,6 +1,11 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'sound', date: '2026-12-27', title: 'Hear the cards turn',
+    items: [
+      'The game has sounds now: cards, tests, coins, blows and a new level. They are off until you switch them on in the menu.',
+      'Your phone also gives a small tick when you turn a card or gain a level. Vibration has its own switch.'
+    ] },
   { v: 'light-load', date: '2026-12-27', title: 'Lighter to carry',
     items: [
       'The pictures download about three times faster and use far less of your data. They look the same on your phone.',

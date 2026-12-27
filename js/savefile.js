@@ -36,6 +36,7 @@
   // Hands the file to the player: the share sheet on a phone that can share files, else a download.
   // Gives 'shared', 'saved' or 'stopped' (the player closed the share sheet).
   async function hand(name, text) {
+    const app = window.DEVICE ? await window.DEVICE.shareFile(name, text) : null; if (app) return app;
     const file = typeof File !== 'undefined' ? new File([text], name, { type: 'application/json' }) : null;
     if (file && navigator.canShare && navigator.canShare({ files: [file] }) && window.matchMedia && matchMedia('(pointer:coarse)').matches) {
       try { await navigator.share({ files: [file], title: name }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'stopped'; }

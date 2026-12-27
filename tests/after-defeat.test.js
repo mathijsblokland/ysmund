@@ -40,6 +40,13 @@ test('you can find it: under the closed market with a handshake, at the harbour 
   assert.match(g.w.eval("HELP.topics.find(t => t.id === 'choices').body()"), /M11 17l2 2[^]*<b>Puzzle/);
 });
 
+test('the way back is always the last choice: under the puzzle, and on every page in town', () => {
+  const g = shut('ysmund'); button(g, /Make your peace/).click(); const last = () => g.all('#app .choice').map(b => b.textContent.trim());
+  assert.match(last()[0], /This is the order/); assert.match(last().at(-1), /^Leave it for now/); put(g, right(g)); assert.match(last().at(-1), /^Leave it for now/);
+  const C = g.w.CHAPTERS.world.scenes, back = /^(Leave it for now|Leave$|Back\b)/;
+  for (const id in C) { if (!/^w_(ys|gh|sm|camp)_/.test(id) || C[id].end) continue; g.S.place = { ys: 'ysmund', gh: 'greyhold', sm: 'saltmere', ca: 'camp' }[id.slice(2, 4)]; g.at(id); const t = last(), i = t.findIndex(x => back.test(x)); if (i > -1) assert.ok(t.slice(i).every(x => back.test(x)), `${id}: ${t.join(' | ')}`); }
+});
+
 test('every puzzle has one answer, and needs every hint', () => {
   const P = game().w.PEACE; for (let i = 0; i < 200; i++) { const h = P.make(); assert.equal(P.fits(h).length, 1); assert.ok(h.length >= 4 && h.length <= 5); h.forEach(x => assert.ok(P.fits(h.filter(y => y !== x)).length > 1)); }
 });

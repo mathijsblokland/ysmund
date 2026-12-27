@@ -79,20 +79,55 @@ const READY = new Set();                      // every src that has been on scre
 function swapKeepingPictures(el, v, html) {
   const t = document.createElement('template'); html.set.call(t, v);
   if (!t.content || !t.content.querySelectorAll) return html.set.call(el, v);
-  t.content.querySelectorAll('img[src]').forEach(n => n.setAttribute('data-src0', n.getAttribute('src')));
+  t.content.querySelectorAll('img[src]').forEach(n => { const k = n.getAttribute('src'); if (isLost(k)) n.replaceWith(standIn(n, k)); else n.setAttribute('data-src0', k); });
   const gone = [], added = [];
   morphKids(el, t.content, gone, added);
   gone.forEach(g => picsIn(g).forEach(keepPicture));
   added.forEach(a => picsIn(a).forEach(n => {
     const k = n.getAttribute('src'), l = KEPT.get(k); let i = n;
+    for (let j = (l || []).length - 1; j >= 0; j--) if (l[j].complete && !l[j].naturalWidth) l.splice(j, 1);   // failed while it was off the screen: try again
     if (l && l.length) { const r = l.findIndex(isReady); i = l.splice(Math.max(0, r), 1)[0]; morphEl(i, n, [], []); n.replaceWith(i); }
     if (isReady(i) || READY.has(k)) { i.decoding = 'sync'; i.classList.add('loaded'); }   // sync: never an empty frame first
   }));
-  warmNext();
+  warmNext(); if (el.querySelector('.nopic')) offlineHint();
+}
+// A picture that cannot be fetched (no connection, and never seen before): its icon takes its place, with the same size.
+// The picture comes back by itself: when the connection does, and otherwise the next time after half a minute.
+const LOST = new Map(), STOOD = new WeakMap();   // src → when it failed; the icon → the picture it stands in for
+const isLost = src => LOST.has(src) && (navigator.onLine === false || Date.now() - LOST.get(src) < 30000);
+let PIC_IDS = null;
+function pictureId(src) { if (!PIC_IDS) { PIC_IDS = new Map(); for (const [id, s] of Object.entries(window.IMAGES || {})) PIC_IDS.set(s, id); } return PIC_IDS.get(src); }
+function pictureIcon(id) {
+  const kind = id.split('_')[0], k = id.slice(kind.length + 1);
+  if (kind === 'item' && R.items[k]) return itemIcon(k);
+  const thing = [...Object.values(CR().mats), ...Object.values(T().goods)].find(x => x.img === id); if (thing) return thing.icon;
+  if (kind === 'class') return { fighter: 'sword', rogue: 'mask', mage: 'star', ranger: 'leaf', alchemist: 'flask' }[k] || 'hero';
+  return { item: 'bag', mat: 'leaf', race: 'hero', portrait: 'hero', origin: 'scroll', enemy: 'swords', cart: 'cart', card: 'deck', place: 'pin', title: 'lantern', intro: 'map' }[kind] || 'compass';
+}
+function standIn(img, src) {
+  const n = document.createElement('span'), id = pictureId(src) || ''; n.style.cssText = img.style.cssText; n.style.display = 'flex';
+  n.className = 'nopic ' + img.className.replace(/\bloaded\b/, ''); n.dataset.pic = id; n.setAttribute('aria-hidden', 'true'); n.innerHTML = ico(pictureIcon(id), 24, 'currentColor');
+  const back = img.cloneNode(); back.classList.remove('loaded'); STOOD.set(n, [back, src]); return n;
+}
+function pictureLost(img, src) { LOST.set(src, Date.now()); if (img.parentNode) img.replaceWith(standIn(img, src)); offlineHint(); }
+function picturesBack() {
+  LOST.clear();
+  document.querySelectorAll('.nopic').forEach(n => { const [img, src] = STOOD.get(n) || []; if (!img) return; if (n.style.top) img.style.top = n.style.top; img.setAttribute('data-src0', src); n.replaceWith(img); });
+}
+window.addEventListener('online', picturesBack);
+// Playing without a connection while pictures are missing: say once how to keep them all on the phone.
+function offlineHint() {
+  if (!S || navigator.onLine !== false || !DEVICE.canKeep() || PREFS.pictures || PREFS.seen.offline || $('#offhint')) return;
+  const el = document.createElement('div'); el.id = 'offhint'; el.className = 'coach'; el.setAttribute('role', 'status');
+  el.innerHTML = `${ico('info', 20, '#8A5A1A')}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${ui('offHintT')}</span><span style="font-size:13.5px;line-height:1.4;color:#5A4632">${ui('offHint')}</span>
+    <span style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"><button class="coachbtn" id="offget">${ui('offGet')}</button><button class="coachbtn more" id="offno">${ui('gotIt')}</button></span></span>`;
+  document.body.appendChild(el);
+  const done = () => { PREFS.seen.offline = 1; savePrefs(); el.remove(); };
+  $('#offno').onclick = done; $('#offget').onclick = () => { PREFS.pictures = true; done(); askToKeep(); fetchPics(); };
 }
 // Only the very first time a picture is shown it fades in, once it has loaded, instead of popping in half-drawn.
 if (typeof document !== 'undefined') {
-  const shown = e => { const t = e.target; if (!t || t.tagName !== 'IMG') return; if (e.type === 'load') READY.add(srcKey(t)); t.classList.add('loaded'); };
+  const shown = e => { const t = e.target; if (!t || t.tagName !== 'IMG') return; if (e.type === 'load') READY.add(srcKey(t)); else if (pictureId(srcKey(t))) return pictureLost(t, srcKey(t)); t.classList.add('loaded'); };
   document.addEventListener('load', shown, true);
   document.addEventListener('error', shown, true);
 }
@@ -926,7 +961,7 @@ const ART_H = 240, ART_SHOW = 172, ART_TOP = 88;   // picture height, how much o
 function placeArt(art) {
   const hudEl = document.querySelector('.hud'), h = hudEl ? hudEl.offsetHeight : 0;
   const y = h ? h - 16 : ART_TOP;            // the bar ends in 20px of fade: start just under its content
-  const img = art.querySelector('img'), fade = art.querySelector('.artfade'), ph = art.querySelector('.ph');
+  const img = art.querySelector('img, .nopic'), fade = art.querySelector('.artfade'), ph = art.querySelector('.ph');
   if (img) { img.style.top = y + 'px'; if (fade) fade.style.top = y + 'px'; } else if (ph) ph.style.paddingTop = (y + 14) + 'px';
   art.style.height = (y + ART_H) + 'px';
   return [y + ART_H, y + ART_SHOW];
@@ -1094,7 +1129,7 @@ let PICS = null;   // [have, all] while it is busy, 'done', or 'part' when the c
 const picsSub = () => PICS === 'done' ? ui('prefPicsDone') : PICS === 'part' ? ui('prefPicsPart') : PICS ? ui('prefPicsBusy', { n: PICS[0], all: PICS[1] }) : ui('prefPicsSub');
 function showPics() { const b = $('#prefpics'); if (b) b.querySelector('span > span + span').textContent = picsSub(); }
 async function fetchPics() { if (!PREFS.pictures || !DEVICE.canKeep()) return; PICS = [0, 0];
-  const ok = await DEVICE.keepPictures(Object.values(window.IMAGES || {}), (n, all) => { PICS = [n, all]; showPics(); }).catch(() => false); if (PREFS.pictures) { PICS = ok ? 'done' : 'part'; showPics(); } }
+  const ok = await DEVICE.keepPictures(Object.values(window.IMAGES || {}), (n, all) => { PICS = [n, all]; showPics(); }).catch(() => false); if (PREFS.pictures) { PICS = ok ? 'done' : 'part'; showPics(); if (ok) picturesBack(); } }
 function savePrefs() { try { DEVICE.store.set(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} }
 // The "?" in the top bar opens the page of How to play that fits the screen you are on.
 function helpTopicNow() {
@@ -1112,21 +1147,31 @@ function renderHelp(id, from) {
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="helpback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><span class="lab" style="color:#C9A56A">${ui('howToPlay')}</span></div>
     ${parchment(`<div class="helpbody" style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px">${ico(t.icon, 22, '#8A5A1A')}<span style="font-family:var(--fell);font-size:24px;line-height:1.1;color:#231A12">${esc(t.title)}</span></span>${typeof t.body === 'function' ? t.body() : t.body}</div>`, 'padding:14px 16px 16px')}
-    <button class="btn-dark" id="helpdone" style="margin-top:auto">${from === 'menu' ? ui('backToMenu') : ui('backToGame')}</button></main>`);
-  const back = () => from === 'menu' ? renderMenu() : backFromMenu();
+    <button class="btn-dark" id="helpdone" style="margin-top:auto">${from === 'menu' ? ui('backToHow') : ui('backToGame')}</button></main>`);
+  const back = () => from === 'menu' ? renderHow() : backFromMenu();
   $('#helpback').onclick = back; $('#helpdone').onclick = back;
+}
+// All pages of How to play, behind one button in the menu.
+function renderHow() {
+  SCREEN = 'how';
+  const topics = ((window.HELP || {}).topics || []).map(t => `<button class="menurow" data-topic="${t.id}">${ico(t.icon, 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${esc(t.title)}</span>${ico('chev', 16, '#7D8C97')}</button>`).join('');
+  $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
+    <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="howback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('howToPlay')}</h1></div>
+    <div style="display:flex;flex-direction:column;gap:6px">${topics}</div>
+    <button class="btn-dark" id="howdone">${ui('backToMenu')}</button></main>`);
+  document.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => renderHelp(b.dataset.topic, 'menu'));
+  $('#howback').onclick = renderMenu; $('#howdone').onclick = renderMenu;
 }
 function renderMenu() {
   SCREEN = 'menu';
-  const topics = ((window.HELP || {}).topics || []).map(t => `<button class="menurow" data-topic="${t.id}">${ico(t.icon, 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${esc(t.title)}</span>${ico('chev', 16, '#7D8C97')}</button>`).join('');
   const toggle = (id, on, label, sub) => `<button class="menurow" id="${id}" role="switch" aria-checked="${on}"><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(label)}</span><span style="font-size:12px;color:#7D8C97">${esc(sub)}</span></span><span class="toggle ${on ? 'on' : ''}"><span></span></span></button>`;
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="menuback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('menuW')}</h1></div>
-    ${section(ui('howToPlay'), `<div style="display:flex;flex-direction:column;gap:6px">${topics}</div>`)}
+    <button class="menurow" id="menuhow">${ico('help', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('howToPlay')}</span><span style="font-size:12px;color:#7D8C97">${ui('howSub')}</span></span>${ico('chev', 16, '#7D8C97')}</button>
     ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('prefsound', PREFS.sound, ui('prefSound'), ui('prefSoundSub'))}${DEVICE.native ? toggle('prefremind', PREFS.remind, ui('prefRemind'), ui('prefRemindSub')) : ''}${DEVICE.canKeep() ? toggle('prefpics', PREFS.pictures, ui('prefPics'), picsSub()) : ''}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
     ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px"><button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menucopy">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('giveCopy')}</span><span style="font-size:12px;color:#7D8C97">${ui('giveCopySub')}</span></span></button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
     <button class="btn-gold" id="menudone">${ui('backToGame')}</button><div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionMenu', { v: versionName() })}</div></main>`);
-  document.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => renderHelp(b.dataset.topic, 'menu'));
+  $('#menuhow').onclick = renderHow;
   $('#prefvib').onclick = () => { PREFS.vibrate = !PREFS.vibrate; savePrefs(); renderMenu(); feel('tap'); };
   $('#prefsound').onclick = () => { PREFS.sound = !PREFS.sound; savePrefs(); renderMenu(); hear('pass'); };
   const rem = $('#prefremind'); if (rem) rem.onclick = async () => { if (!PREFS.remind && !await DEVICE.askReminder()) return notice(ui('noRemindT'), ui('noRemind')); PREFS.remind = !PREFS.remind; if (!PREFS.remind) DEVICE.forget(); savePrefs(); if (SCREEN === 'menu') renderMenu(); };
@@ -3267,6 +3312,6 @@ setTimeout(fetchPics, 4000); window.addEventListener('online', () => { if (PICS 
 // The first touch lets the phone make sound. Leaving the game sets the reminder, coming back takes it away.
 document.addEventListener('pointerdown', () => { if (PREFS.sound) try { DEVICE.openSound(); } catch (e) {} }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!PREFS.remind) return; if (document.hidden) { if (S && !S.passed) DEVICE.remind({ title: ui('title'), body: ui('remindBody', { h: S.name }) }); } else DEVICE.forget(); });
-DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#helpback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
+DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#helpback', '#howback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
 window.__ysmund = { get S() { return S; } };
 }

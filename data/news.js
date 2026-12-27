@@ -3,7 +3,9 @@
 window.NEWS = [
   { v: 'offline-pictures', date: '2026-12-27', title: 'Pictures on the road',
     items: [
-      'Playing without a connection? Switch on “All pictures on this phone” in the menu, and none will be missing.'
+      'Playing without a connection? Switch on “All pictures on this phone” in the menu, and none will be missing.',
+      'A picture that is not on your phone yet now shows as an icon, not as an empty spot.',
+      'How to play has its own page, so the settings are easier to find.'
     ] },
   { v: 'sound', date: '2026-12-27', title: 'Hear the cards turn',
     items: [

@@ -14,6 +14,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
   ['@crew', '<b>Crew</b>: hire people.'], ['@search', '<b>Search party</b>: send your crew out, or plan where.'],
   ['@learn', '<b>Learn</b> a recipe or blueprint.'], ['@buy', '<b>Buy</b> something on the spot.'],
   ['@wagon', '<b>Wagon</b>: buy or repair a cart.'], ['@game', '<b>Tavern game</b>.'],
+  ['@peace', '<b>Puzzle</b>: make your peace with a town that closed its market to you.'],
   ['@market', '<b>Trade</b> at the market, or <b>Shop</b> for gear.'], ['@craft', '<b>Craft</b> or cook.'],
   ['@map', '<b>Travel</b>: open the map.'], ['@chapter', '<b>A new chapter</b> of the story.'],
   ['@back', '<b>Back</b> to where you came from.']])}
@@ -120,6 +121,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
       body: `<p>The people of the coast belong to <b>factions</b>: the Watch, the Sunken Quay, the Rimeborn Clans, the Greyhold Guild and the Saltmere Merchants. You see a faction once you have met them.</p>
 <ul><li>Your choices, deliveries and hunts change your <b>reputation</b> with them. Helping one can anger its rival.</li>
 <li>Good standing gives better prices in their town and opens choices; bad standing closes doors.</li>
+<li>At <b>Hostile</b> their market is closed to you: the Quay for Ysmund, the clans for Hvitmark, the Guild for Greyhold, the merchants for Saltmere. Make your peace in that town, by day, with a puzzle. The Watch has no market.</li>
 <li>Falling costs reputation with the faction that patched you up.</li></ul>
 <p>See your standing in the journal under <b>Reputation</b>.</p>` }
   ],

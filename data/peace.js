@@ -9,7 +9,7 @@
     step: 2,          // reputation for one right order, never above the first step over `hostile`
     parts: 2,         // what a try costs: two parts of the day
     places: {
-      ysmund: { hub: 'w_ysmund', art: 'scene_harbour', t: 'Make your peace with the harbour', title: 'A Boat to Load', things: ['Rope', 'Salt', 'Cod', 'Lamp oil', 'Anchor'],
+      ysmund: { hub: 'w_ysmund', also: 'w_ys_harbour', art: 'scene_harbour', t: 'Make your peace with the harbour', title: 'A Boat to Load', things: ['Rope', 'Salt', 'Cod', 'Lamp oil', 'Anchor'],
         ask: '"Want us to trade with you again?" An old docker points at an open boat. "Then load her. Bow to stern. Do it wrong and she rolls over in the first wave, and you can explain it to the crew."',
         ok: 'The boat settles on the water, level as a table. The docker walks around her twice, looking for something to complain about. "Hm," he says. Along the quay, people start talking to you again.',
         no: 'She leans. Then she leans further. The docker sighs and starts unloading. "Come back tomorrow. With your head on."' },
@@ -65,14 +65,15 @@
     text: S => `<p>${here(S).ask}</p>`,
     order: S => ({ title: here(S).title, things: here(S).things, put: S.peace.put, hints: S.peace.hints.map(([k, a, b]) => SAY[k](here(S).things[a], here(S).things[b])) }),
     choices: [
-      { t: 'This is the order', repeat: true, badge: '@talk', need: S => S.peace.put.filter(x => x != null).length === N, needTxt: 'Place all five first', time: P.parts,
+      { t: 'This is the order', repeat: true, badge: '@peace', need: S => S.peace.put.filter(x => x != null).length === N, needTxt: 'Place all five first', time: P.parts,
         txt: S => S.peace.right ? `${here(S).ok} <b>+${S.peace.won} ${window.LANG.en.ui.factions[T.markets[S.peace.place].faction]}.</b>${S.peace.open ? ' They will trade with you again, but not at a friend\'s price.' : ' It is a start. They want to see it again tomorrow.'}` : here(S).no,
         fx: S => { const p = S.peace, f = T.markets[p.place].faction, was = S.rep[f] || 0; p.right = P.fits(p.hints).some(o => o.every((x, i) => x === p.put[i])); p.tried = day(S);
           if (p.right) { S.rep[f] = Math.max(was, Math.min(was + P.step, T.hostile + 1)); p.won = S.rep[f] - was; p.open = S.rep[f] > T.hostile; } }, go: S => here(S).hub },
       { t: 'Leave it for now', go: S => here(S).hub }
     ]
   };
-  // It stands right under the closed market, in every town.
-  for (const place in P.places) { const L = C.scenes[P.places[place].hub].choices, i = L.findIndex(c => c.go === '@market');
-    L.splice(i + 1, 0, { t: P.places[place].t, repeat: true, day: true, show: S => window.H.tradeClosed(S, place), need: S => !(S.peace && S.peace.place === place && S.peace.tried === day(S)), needTxt: 'Come back tomorrow', go: 'w_peace' }); }
+  // It stands right under the closed market, in every town, and in Ysmund also down at the harbour: that is who you make peace with.
+  for (const place in P.places) { const p = P.places[place], L = C.scenes[p.hub].choices, i = L.findIndex(c => c.go === '@market');
+    const way = { t: p.t, badge: '@peace', repeat: true, day: true, show: S => window.H.tradeClosed(S, place), need: S => !(S.peace && S.peace.place === place && S.peace.tried === day(S)), needTxt: 'Come back tomorrow', go: 'w_peace' };
+    L.splice(i + 1, 0, way); if (p.also) C.scenes[p.also].choices.unshift(way); }
 })();

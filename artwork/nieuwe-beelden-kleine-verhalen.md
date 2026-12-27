@@ -6,7 +6,7 @@ De vier kleine verhalen (The Empty Chair, Honest Smugglers, Supper's Cold en A M
 
 ```text
 | 279 | P3 | `scene_empty_chair.png` | Scène | 16:9 | In de game | 10 |
-| 280 | P3 | `scene_signe_kitchen.png` | Scène | 16:9 | In de game | 102 |
+| 280 | P3 | `scene_signe_kitchen.png` | Scène | 16:9 | Te herzien | 102 |
 | 281 | P3 | `scene_pell_attic.png` | Scène | 16:9 | In de game | 99 |
 | 282 | P3 | `scene_reading_room.png` | Scène | 16:9 | In de game | — |
 ```
@@ -33,6 +33,9 @@ Scène · 16:9 · 1920 × 1080 px aanbevolen
 scene_signe_kitchen.png · 16:9 · transparent PNG
 
 The kitchen of the Striped Sail in Saltmere: hot, small and very tidy, with copper pans in a row and a big black pot steaming on the stove. Signe, a broad woman of about thirty with rolled-up sleeves and a white apron, holds a shining ladle and looks over her shoulder at the viewer, suspicious. A small window shows blue evening and a mast. Warm orange light from the stove. No readable writing.
+
+Place: Through the window: a blue evening sky, a mast and a few lit southern houses. No Beacon and no snow.
+Revision. Supply the current scene_signe_kitchen.png and edit it. Keep Signe and the kitchen. Change only the view through the window.
 
 If supplied, use these references only for the indicated details. scene_saltmere_tavern.png — the colours of the tavern.
 ```

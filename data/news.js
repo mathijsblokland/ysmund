@@ -1,6 +1,11 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'go-on', date: '2026-12-27', title: 'Where were we?',
+    items: [
+      'Close the game whenever you like, even in the middle of a test or a fight. You go on where you were, with the same card.',
+      'In a fight, the same lesson counts once: guarding or running again and again gives no more experience.'
+    ] },
   { v: 'offline-pictures', date: '2026-12-27', title: 'Pictures on the road',
     items: [
       'Playing without a connection? Switch on “All pictures on this phone” in the menu, and none will be missing.',

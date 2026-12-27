@@ -109,7 +109,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li><b>Arm wrestling</b> at the hunters' fire in Hvitmark: best of three, each round an Arms test. Once a match you can stare your rival down (Intimidation). Drakkin +1.</li>
 <li>Every inn gives you <b>one evening a week</b>: up to three games on one day. The stake doubles every game (5, 10, 20 crowns) and your rivals get better. After that the table is closed to you for a week.</li></ul>` },
     { id: 'heroes', icon: 'book', title: 'Heroes and saving',
-      body: `<p>The game saves by itself after every choice, on this device. You can have <b>three journals</b> at the same time, each with its own hero.</p>
+      body: `<p>The game saves by itself, on this device. Close it whenever you like, even in the middle of a test or a fight: you go on where you were. You can have <b>three journals</b> at the same time, each with its own hero.</p>
 <ul><li>When a hero's story ends for good, they stay on the home screen, in grey. They no longer take up a journal.</li>
 <li>Tap them to see how it ended. They can still roam the Rimewild, but without the main story.</li>
 <li><b>Keep a copy of this hero</b>, in the menu, puts your hero in a file. Use it before you clear your browser or change phones. On the first screen, <b>Bring back a hero from a file</b> puts them in an empty journal.</li>

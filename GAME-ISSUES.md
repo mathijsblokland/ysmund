@@ -129,6 +129,42 @@ Terugkomen na vluchten levert dus evenveel op als meteen winnen, en niet langer 
 - Het aantal missers bij aanvallen is niet begrensd. Een aanval op een gewone vijand is nooit moeilijker dan je vaardigheid +1, dus het gevecht eindigt vanzelf.
 - De agent en de playtest-infrastructuur zijn niet aangepast.
 
-### Bijvangst, nog open
+### Bijvangst
 
-Sluit je het spel tijdens een **verhaaltest**, dan is de keuze daarna weg zonder uitkomst. Gereproduceerd in `c2_deep` met *Call Pell the way his mother does*: na herladen is de keuze verdwenen en is Pell niet gered. Op een telefoon kan dat vaker gebeuren, omdat die apps op de achtergrond afsluit. Dit vraagt een eigen issue.
+Bij dit onderzoek bleek dat sluiten van het spel meer kapotmaakte. Zie hieronder.
+
+## Het spel sluiten en verdergaan
+
+### Waarneming
+
+Gereproduceerd op develop `873fe6b`. Op een telefoon gebeurt dit vaak, omdat die apps op de achtergrond afsluit.
+
+| Moment van sluiten | Na openen, voor de fix |
+| --- | --- |
+| Tijdens een verhaaltest (`c2_deep`, *Call Pell the way his mother does*) | De keuze was weg, zonder uitkomst |
+| Op de pagina met de uitkomst | Het vervolg was weg. Een verloren test die tot een gevecht leidt, was zo te ontwijken |
+| Onderweg tussen twee steden | Een pagina zonder keuzes |
+| Tijdens koken of maken | De ingrediënten waren weg |
+| In een scène met iets bij binnenkomst | Dat gebeurde opnieuw: +15 kronen in de kelder, +3 XP en +3 reputatie in het kamp. Na een nederlaag een extra dag, −2 reputatie en een vloek |
+| Bij de herberg of de markt | Andere huurlingen, ander nieuws, een andere opdracht |
+
+### Oorzaak en oplossing
+
+Wat er hierna moest gebeuren, stond alleen in het geheugen. En een journal openen liep opnieuw de scène binnen (`go`).
+
+- `S.tests`: de test waar je mee bezig bent, met de getrokken kaart. Opnieuw openen geeft dus geen andere kaart.
+- `S.step`: de uitkomst die je nog niet verlaten hebt, en waar je daarna heen gaat.
+- `resume()`: opent een journal zonder opnieuw aan te komen. Een stad mag dan wel iets nieuws brengen na een update (`open`), zolang dat niets dubbel geeft.
+- Berichten blijven staan tot je ze gelezen hebt. Huurlingen, marktnieuws en opdrachten worden meteen bewaard.
+- Haalt een update een keuze weg waar je mee bezig was, dan komt de scène gewoon terug. Een held die door een oudere versie onderweg vastzat, komt weer in de stad.
+
+### Hertest
+
+- `tests/closing.test.js`: 11 tests; de 10 die er waren toen ik de vorige versie controleerde, faalden daar allemaal.
+- Willekeurig gespeeld met vijf klassen, waarbij het spel na elke klik werd gesloten en geopend: 840 stappen. In de tests, uitkomsten, gevechten en berichten was geen verschil. In stadsscènes bleven alleen lijstjes over die het spel bij het volgende scherm zelf weer aanvult.
+- In Chrome op telefoonformaat gesloten voor de kaart, na de kaart, op de uitkomst en erna.
+
+### Resterend risico
+
+- Een keuze die een oudere versie al kwijt was, komt niet terug: in de save is niet te zien dat er geen uitkomst was.
+- Wie tijdens een test of op een uitkomst via de kaart wegreist, laat die test of uitkomst achter. Dat was al zo en is niet veranderd.

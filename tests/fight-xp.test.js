@@ -66,10 +66,10 @@ test('an event that comes round again is a new meeting', () => {
   start(g, id, key); assert.equal(gained(g, () => run(g)), 2);
 });
 
-test('closing the game in the middle of a move gives nothing: the move is not done yet', () => {
-  let g = hero(); start(g, 'c2_deep', 'ice_bear'); const xp = g.S.xp;
-  for (let i = 0; i < 5; i++) { g.q('[data-f="0"]').click(); g.q('#flipcard').click(); g = game({ 0: JSON.parse(g.w.localStorage.getItem('ysmund_slot_0')) }); g.q('[data-load="0"]').click(); assert.ok(g.S.fight); }
-  assert.equal(g.S.xp, xp); assert.equal(gained(g, () => move(g, 'attack', '+1')), 2);
+test('closing the game in the middle of a move does not teach you anything twice', () => {
+  let g = hero(); start(g, 'c2_deep', 'ice_bear'); const xp = g.S.xp; g.nextCards('+1'); g.q('[data-f="0"]').click(); g.q('#flipcard').click();
+  for (let i = 0; i < 5; i++) { g = game({ 0: JSON.parse(g.w.localStorage.getItem('ysmund_slot_0')) }); g.q('[data-load="0"]').click(); assert.ok(g.S.fight); assert.equal(g.S.xp, xp); }
+  g.q('#ckgo').click(); assert.equal(g.S.xp, xp + 2);
 });
 
 test('a card you change counts as it ends, once', () => {

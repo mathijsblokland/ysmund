@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ysmund</string>
+    <string name="title_activity_main">Ysmund</string>
+    <string name="package_name">nl.ysmund.app</string>
+    <string name="custom_url_scheme">nl.ysmund.app</string>
+</resources>

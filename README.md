@@ -5,6 +5,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 ## Structure
 - `index.html`: the page, including all styles. The UI follows the Ysmund UI design study exactly.
 - `js/engine.js`: the rules and screens (saving, Fate Deck, fights, levelling, rendering).
+- `app/`: the game as an app for iPhone and Android (Capacitor), with its own README (in Dutch).
 - `tools/build.mjs`: builds the game that players download, with small pictures; GitHub Pages runs it. `npm run build -- <folder>`. The files in `images/` stay as they are.
 - `fonts/`: the fonts of the game (SIL Open Font License).
 - `js/device.js`: the layer between the game and the phone: keeping journals, vibration, sound, the reminder and sharing. In the app it uses Capacitor, in a browser the nearest thing.

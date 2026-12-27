@@ -71,14 +71,20 @@ Herhaal de handelingen na een spelwijziging ook op de nieuwe versie. Een gewijzi
 
   **Besluit, 27 december 2026.** Het einde is bedoeld en blokkeert niets, maar kwam na één tik. Zie [The Cold Heart](#the-cold-heart--game-ux-01).
 
-- [ ] [GAME-UX-02 · H3 · controleer herstel na nederlaag](https://github.com/mathijsblokland/ysmund/issues/113)
+- [x] [GAME-UX-02 · H3 · controleer herstel na nederlaag](https://github.com/mathijsblokland/ysmund/issues/113)
   Van 1.297 H3-starts waren 927 nog actief bij de staplimiet. Dit bewijst geen blokkade of nederlaag. Controleer na verlies met weinig HP en goud of herstel en vervolg bereikbaar en begrijpelijk zijn. Scheid vrijwillige handel en zijmissies van een echte blokkade.
 
-- [ ] [GAME-BAL-01 · Onderzoek bereikbaarheid en nut van craftingrecepten](https://github.com/mathijsblokland/ysmund/issues/114)
+  **Besluit, 27 december 2026.** Het hoofdverhaal liep niet vast, maar een markt kon voorgoed dichtgaan. Dat is opgelost. Zie [Herstel na een nederlaag](#herstel-na-een-nederlaag--game-ux-02).
+
+- [x] [GAME-BAL-01 · Onderzoek bereikbaarheid en nut van craftingrecepten](https://github.com/mathijsblokland/ysmund/issues/114)
   1.064 keer fish_stew tegenover 94 lockpicks en 3 healing_draught. Agentvoorkeur kan dit verklaren. Vergelijk per ontgrendeld recept vindbaarheid, ingrediënten, prijs en alternatief bij handelaren. Test handmatig met voldoende materialen vóór balanswijzigingen.
 
-- [ ] [GAME-BAL-02 · Handel · toets nettowinst na H1](https://github.com/mathijsblokland/ysmund/issues/115)
+  **Besluit, 27 december 2026.** Alle recepten zijn te maken en te vinden. Eén recept was zinloos en is aangepast. Zie [Craftingrecepten](#craftingrecepten--game-bal-01).
+
+- [x] [GAME-BAL-02 · Handel · toets nettowinst na H1](https://github.com/mathijsblokland/ysmund/issues/115)
   80 signalen rond Sell 1 for 5 crowns. Bij merchant-0-28 seed 2147551648 kwam +100 mede door +80 en +30 uit andere keuzes. Geen bewezen duplicatie. Herhaal dezelfde handelsroute zonder questinkomsten. Vergelijk voorraad, inkoop, verkoop, reizen, overnachting en tijd. Controleer toegang na H1. Behoud rendabele reguliere handel.
+
+  **Besluit, 27 december 2026.** Geen duplicatie, geen lek en geen wijziging. Zie [Handel na hoofdstuk 1](#handel-na-hoofdstuk-1--game-bal-02).
 
 ## Ervaring in gevechten · GAME-FARM-01 en GAME-FARM-02
 
@@ -227,3 +233,49 @@ De straf zelf is gelijk gebleven: −2 reputatie, drie dagen *Brush with Death*,
 **Nagekomen: de puzzel in Ysmund was niet te vinden.** De puzzel werkte, maar stond zonder eigen icoon tussen de plaatsen om te bezoeken, ver van de gesloten markt. Ook was niet te zien dat de markt van Ysmund bij de Sunken Quay hoort. Vallen in hoofdstuk 1 kost juist reputatie bij de Watch, en die heeft geen markt. Nu staat de puzzel direct onder de gesloten markt en ook bij de haven, met een handdruk als icoon. Onder *Reputation* staat welke markt dicht is en waar je heen moet.
 
 **Resterend risico.** De 1.297 sessies zelf zijn niet nagespeeld. Of de puzzel de juiste moeilijkheid heeft, blijkt pas uit echt spelen.
+
+## Craftingrecepten · GAME-BAL-01
+
+**Onderzocht op** `7d047f7`. Alle 36 recepten zijn met de echte prijzen vergeleken, en elk recept is met genoeg materiaal echt gemaakt op het scherm.
+
+**Bereikbaar.** Elk recept is te maken, elk ingrediënt is te vinden of te koop, en elk recept heeft een plek waar je het leert.
+
+**Waarom vooral stoofpot.** Dit volgt uit het spel, niet uit een fout. Fish Stew leer je gratis in de eerste opdracht, de test is makkelijk (2), je kunt hem overal koken, en alle ingrediënten zijn in Ysmund te koop.
+
+| | Fish Stew | Lockpicks | Healing Draught |
+|---|---|---|---|
+| Leren | gratis | 12 kronen in Greyhold | 10 kronen in Saltmere |
+| Ingrediënten | Ysmund | Greyhold | moeraskruid bij Saltmere, sneeuwbessen in het noorden |
+| Test | 2 | 3 | 2 |
+| In de winkel | niet te koop | niet te koop | 9 kronen |
+| Zelf maken | 5 kronen voor 2 | 5 kronen | ongeveer 4 kronen |
+| Verkoop, hoogste prijs | 5 per stuk | 8 | 8 |
+
+Healing Draught is dus nuttig, maar vraagt een reis. Dieven kennen Lockpicks en alchemisten kennen Healing Draught vanaf het begin.
+
+**Wel gevonden.** Alleen de kist gezouten vis was zinloos. De ingrediënten zijn los 6 kronen waard en de kist bracht hoogstens 8 op, terwijl de test bij een vaardigheid van 2 in 35% van de gevallen mislukt. Dezelfde kist koop je in Ysmund voor 4. Eén keer zouten levert nu twee kisten op. De andere recepten zijn niet aangepast. Bij de zeldzame recepten verlies je geregeld duur materiaal, maar die maak je om te dragen of te gebruiken.
+
+**Bijvangst.** In het receptenboek stond *only a Alchemist*. De zin is herschreven.
+
+## Handel na hoofdstuk 1 · GAME-BAL-02
+
+**Onderzocht op** `7d047f7`. Elke route is 40 keer herhaald met de echte markt: 30 kronen, een handkar voor 6 kisten, een kamer bij elke stop en geen opdrachten. Gebeurtenissen onderweg zijn niet meegerekend.
+
+| Route | Dagen | Inkoop | Verkoop | Overnachten | Netto | Per dag |
+|---|---|---|---|---|---|---|
+| Ysmund, Saltmere | 56 | 605 | 1142 | 82 | 455 | 8,1 |
+| Ysmund, Greyhold | 60 | 842 | 1676 | 104 | 730 | 12,2 |
+| Ysmund, Hvitmark | 80 | 1613 | 2374 | 97 | 664 | 8,3 |
+| Hvitmark, Greyhold | 60 | 1121 | 1997 | 55 | 822 | 13,7 |
+| Greyhold, Saltmere | 56 | 641 | 914 | 81 | 192 | 3,4 |
+| Rondreis langs alle vier | 65 | 720 | 1206 | 92 | 395 | 6,1 |
+
+**Geen duplicatie.** Het aantal gekochte kisten is gelijk aan het aantal verkochte plus wat nog op de kar ligt. Op dezelfde plek kopen en terugverkopen kost altijd minstens 1 kroon, ook met goede reputatie, een handelaar en marktnieuws.
+
+**Verkopen voor 5 kronen.** Dat is de hoogste prijs voor zelfgemaakte Fish Stew bij Greta, dus dit verklaart de signalen waarschijnlijk. Ingrediënten kopen, koken en verkopen levert minder dan 1 kroon per dag op, ook als er nooit iets mislukt. De prijs zakt namelijk per stuk en herstelt langzaam.
+
+**Toegang na hoofdstuk 1.** Je begint met een handkar en alle vier de plaatsen op de kaart. Ysmund en Hvitmark leveren samen in de eerste weken weinig op (0,6 per dag), tot de clans je frostkristallen verkopen.
+
+**Besluit.** Niets aangepast. Gewone handel blijft lonend en vraagt reistijd.
+
+**Hertest van beide punten.** `tests/worth.test.js`: 5 tests. **Resterend risico.** De oorspronkelijke sessie met seed 2147551648 is niet exact nagespeeld.

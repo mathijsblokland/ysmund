@@ -97,7 +97,8 @@
       rune_of_light: { craft: 'runecraft', needs: { frost_crystal: 1, pearl: 1 }, makes: 'rune_of_light', n: 1, dc: 4, how: 'Only by experimenting at a runestone. Light and the sea belong together.' },
       // Phase C: things worth making, and worth selling. crate: makes a crate of trade goods for your cart.
       miners_pie: { craft: 'cooking', level: 2, needs: { cod: 1, whale_fat: 1, frostcap: 1 }, makes: 'miners_pie', n: 2, dc: 3, how: 'The cook at the Lamp and Pick in Greyhold bakes them for the night shift. Taste one.' },
-      salted_crate: { craft: 'cooking', needs: { cod: 3, salt: 2, kelp: 1 }, crate: 'salted_fish', n: 1, dc: 2, how: 'Ysmund harbour salts its catch by the barrel. Help out on the quay and watch.' },
+      // Two crates: one was worth less at the market than the fish that went in.
+      salted_crate: { craft: 'cooking', needs: { cod: 3, salt: 2, kelp: 1 }, crate: 'salted_fish', n: 2, dc: 2, how: 'Ysmund harbour salts its catch by the barrel. Help out on the quay and watch.' },
       frost_salve: { craft: 'alchemy', needs: { whale_fat: 1, frostcap: 1 }, makes: 'frost_salve', n: 2, dc: 3, how: 'Commander Hedda\'s patrols carry it in tins. Earn the Watch\'s trust and ask at the Watchtower.' },
       smokebomb: { craft: 'alchemy', needs: { coal: 1, pine_resin: 1, salt: 1 }, makes: 'smokebomb', n: 1, dc: 3, how: 'Smugglers on Ysmund harbour sell the trick at night. Or take a smokebomb apart.' },
       silver_blade: { craft: 'smithing', level: 3, needs: { iron_ore: 2, coal: 1, silver: 1 }, makes: 'silver_blade', n: 1, dc: 4, how: 'The smith in Greyhold forges them for those the Guild trusts. Silver bites the hollowed.' },

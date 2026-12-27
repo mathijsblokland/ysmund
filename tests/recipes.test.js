@@ -24,15 +24,15 @@ test('a crate of salted fish goes on your cart, and sells at a market', () => {
   const g = inWorld();
   H(g).learn(g.S, 'salted_crate'); H(g).giveMat(g.S, 'cod', 3); H(g).giveMat(g.S, 'salt', 2); H(g).giveMat(g.S, 'kelp', 1);
   g.pick('Cook and craft'); g.q('[data-rc=salted_crate]').click(); g.nextCards('+1'); g.q('#crgo').click(); g.settle();
-  assert.equal(g.S.cart.goods.salted_fish, 1);
-  assert.match(main(g), /You pack a crate of Salted fish/);
+  assert.equal(g.S.cart.goods.salted_fish, 2);
+  assert.match(main(g), /You pack 2 crates of Salted fish/);
   assert.ok(g.S.cart.cost.salted_fish > 0, 'it is worth what it would have cost to buy');
-  g.q('#crbook').click(); assert.match(main(g), /A crate of Salted fish\s*3 Cod · 2 Salt · 1 Kelp\s*One crate of Salted fish for your cart/); assert.doesNotMatch(main(g), /fxd_/);
+  g.q('#crbook').click(); assert.match(main(g), /A crate of Salted fish ×2\s*3 Cod · 2 Salt · 1 Kelp\s*Salted fish for your cart/); assert.doesNotMatch(main(g), /fxd_/);
 });
 
 test('no crate when the cart is full', () => {
   const g = inWorld();
-  g.S.cart.goods = { whale_oil: 6 };
+  g.S.cart.goods = { whale_oil: 5 };   // one place left, and you would pack two
   H(g).learn(g.S, 'salted_crate'); H(g).giveMat(g.S, 'cod', 3); H(g).giveMat(g.S, 'salt', 2); H(g).giveMat(g.S, 'kelp', 1);
   g.pick('Cook and craft'); g.q('[data-rc=salted_crate]').click(); g.q('#crgo').click(); g.settle();
   assert.match(main(g), /no room on your cart/); assert.equal(g.S.mats.cod, 3);

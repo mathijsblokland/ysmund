@@ -110,7 +110,7 @@
         { t: 'No. Find another way', repeat: true, go: 'c2_vault' }
       ] },
 
-    c2_heart: { art: 'scene_heartstone', title: 'The Heartstone',
+    c2_heart: { art: 'scene_heartstone', title: 'The Heartstone', fatal: true,   // fatal: a line under the text warns you, without saying which choice
       text: S => `<p>Up close, the light inside the crystal is not asleep. It is <i>listening</i>. And then a voice fills the cave, not loud, not cruel. Tired.</p><p>"${outcome(S) === 'A Bitter Flame' ? 'You smell of smoke. You burned the ones who sang to me. Why should I listen to you?' : outcome(S) === 'The True Light' ? 'You lit my sister-fire in Ysmund and did not keep it for yourself. Strange creature. Why are you here?' : 'You lit the fire in Ysmund. You did not ask why it was stolen. Ask now.'}"</p><p>${knowsTruth(S) ? 'You know what this is. The light of the Silence, taken by the Vael, locked in a jar of stone. Everything the mist does, it does to get this back.' : 'You do not know what this voice is. Only that the mist that came for Ysmund came for <i>this</i>.'}</p>${S.flags.c2_buyer ? '<p>And somewhere in the south, someone paying in Vael silver wants it too.</p>' : ''}`,
       choices: [
         { t: 'Give the light back to the Silence', show: knowsTruth, need: S => outcome(S) !== 'A Bitter Flame' || clan(S) >= 3, needTxt: 'The Silence does not trust you', go: 'c2_end_light' },

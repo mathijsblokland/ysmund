@@ -254,7 +254,7 @@ window.CHAPTERS = window.CHAPTERS || {};
         { t: 'Watch the silence fall', show: S => !(has(S, 'sparkstone') || S.flags.sparkrune_learned), go: 'end_silence' }
       ] },
 
-    beacon: { art: 'scene_beacon_dark', title: 'The Beacon',
+    beacon: { art: 'scene_beacon_dark', title: 'The Beacon', fatal: true,   // see c2_heart
       enter: S => { S.hp = Math.max(S.hp, Math.ceil(H.maxhp(S) * 0.75)); },
       text: () => '<p>On the cliff stands the Beacon: a tower of black stone with an empty bowl at the top. The old stones still hold a little warmth, and you take a breath of it. A white mist is climbing the cliff. A face is forming in it. <b>The Pale Silence has seen you.</b></p>',
       choices: [

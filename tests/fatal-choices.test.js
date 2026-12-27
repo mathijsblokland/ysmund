@@ -10,7 +10,7 @@ const cases = [
 const press = (g, re) => { const b = g.all('#app .choice').find(x => re.test(x.textContent)); assert.ok(b, String(re)); b.click(); g.settle(); };
 
 for (const [name, from, choice, yes, no, end, start] of cases) test(`${name}: you are told that it is the end, you can go back, and only a second yes ends it`, () => {
-  const g = start().at(from), before = g.choices().length; g.pick(choice); assert.equal(g.S.passed, undefined); assert.match(g.q('#app').textContent, /ends here\. This cannot be undone/);
+  const g = start().at(from), before = g.choices().length; assert.match(g.q('#app .prose').textContent, /Some choices here end a story for good\. Choose wisely\.$/); g.pick(choice); assert.equal(g.S.passed, undefined); assert.match(g.q('#app').textContent, /ends here\. This cannot be undone/);
   press(g, no); assert.equal(g.S.scene, from); assert.equal(g.choices().length, before, 'every choice is still there'); assert.equal(g.S.passed, undefined);
   g.pick(choice); press(g, yes); assert.equal(g.S.scene, end); assert.equal(g.S.passed.title, name); assert.ok(g.q('#restart')); assert.deepEqual(g.errors, []);
 });
@@ -20,4 +20,11 @@ test('no choice in the story goes straight to an ending that a page before it do
   const g = game().start(), ok = new Set(['c2_take', 'beacon_keep', 'beacon_fall', 'silence_comes']), found = [];
   for (const ch of Object.values(g.w.CHAPTERS)) for (const [id, sc] of Object.entries(ch.scenes)) for (const c of sc.choices || []) for (const o of [c, c.ok, c.fail]) if (o && typeof o.go === 'string' && (ch.scenes[o.go] || {}).passed && !ok.has(id)) found.push(id + ' → ' + o.go);
   assert.deepEqual(found, []);
+});
+
+test('the page where such a choice waits warns you, without pointing at it', () => {
+  const g = game().start(), C = Object.values(g.w.CHAPTERS), ends = new Set(), asks = new Set();
+  for (const ch of C) for (const [id, sc] of Object.entries(ch.scenes)) if (sc.passed) ends.add(id);
+  for (const ch of C) for (const [id, sc] of Object.entries(ch.scenes)) if ((sc.choices || []).some(c => ends.has(c.go) && /^Yes/.test(c.t))) asks.add(id);
+  assert.equal(asks.size, 2); for (const ch of C) for (const [id, sc] of Object.entries(ch.scenes)) assert.equal(!!sc.fatal, (sc.choices || []).some(c => asks.has(c.go)), id);
 });

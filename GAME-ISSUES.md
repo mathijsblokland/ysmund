@@ -195,6 +195,6 @@ De XP komt van eenmalige gesprekken, Doran redden en de eerste keer dat je een t
 
 **Wel gevonden.** De keuze was één tik, zonder enige waarschuwing, en eindigde de held voorgoed. Het is bovendien een van de twee keuzes die altijd open zijn; de andere is het Gilde laten graven. Dat gold ook voor The Frost Lord. Een bemanningslid opofferen vroeg wel om een bevestiging.
 
-**Oplossing.** Beide keuzes hebben nu eerst een eigen pagina in het verhaal. Die zegt dat het verhaal van je held hier eindigt, en je kunt terug zonder iets te verliezen. Het einde zelf, de voorwaarden en de gevolgen zijn gelijk gebleven.
+**Oplossing.** Beide keuzes hebben nu eerst een eigen pagina in het verhaal. Die zegt dat het verhaal van je held hier eindigt, en je kunt terug zonder iets te verliezen. Op de pagina waar de keuze staat, waarschuwt een cursieve regel alvast dat sommige keuzes hier een verhaal beëindigen, zonder te zeggen welke. Het einde zelf, de voorwaarden en de gevolgen zijn gelijk gebleven.
 
-**Hertest.** `tests/fatal-choices.test.js`: 3 tests, waaronder een die elke nieuwe keuze meldt die rechtstreeks naar zo'n einde gaat. Het aantal uitkomsten in de playtests kan veranderen, maar dat is geen doel: de agent is niet aangepast.
+**Hertest.** `tests/fatal-choices.test.js`: 4 tests, waaronder een die elke nieuwe keuze meldt die rechtstreeks naar zo'n einde gaat. Het aantal uitkomsten in de playtests kan veranderen, maar dat is geen doel: de agent is niet aangepast.

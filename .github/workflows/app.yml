@@ -43,9 +43,12 @@ jobs:
           xcrun simctl install "$id" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
           app=$(python3 -c "import json; print(json.load(open('app/capacitor.config.json'))['appId'])")
           (xcrun simctl launch --console-pty "$id" "$app" > shots/console.txt 2>&1 &)
-          sleep 30; xcrun simctl io "$id" screenshot shots/title.png
+          # The game is running once it has asked our own vibration plugin to get ready, and got an answer.
+          for i in $(seq 1 60); do grep -q '"way"' shots/console.txt && break; sleep 3; done; sleep 3
+          xcrun simctl io "$id" screenshot shots/title.png
           xcrun simctl listapps "$id" | grep -A12 "$app" | grep -E "Version|DisplayName" || true
           echo "--- what the app says"; head -c 6000 shots/console.txt
+          grep -q '"way"' shots/console.txt || { echo "::error::The game did not start, or our vibration plugin (CapacitorView.swift) did not answer"; exit 1; }
           xcrun simctl spawn "$id" launchctl list | grep -q "$app" || { echo "::error::The app is no longer running"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()

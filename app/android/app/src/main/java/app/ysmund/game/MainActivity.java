@@ -1,4 +1,4 @@
-package nl.ysmund.app;
+package app.ysmund.game;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

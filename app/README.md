@@ -21,7 +21,7 @@ In Xcode:
 
 Met een gratis Apple ID werkt de app zeven dagen. Daarna druk je opnieuw op de afspeelknop. Je saves blijven staan.
 
-Zegt Xcode dat `nl.ysmund.app` niet beschikbaar is, kies dan bij **Bundle Identifier** tijdelijk een andere naam.
+Zegt Xcode dat `app.ysmund.game` niet beschikbaar is, kies dan bij **Bundle Identifier** tijdelijk een andere naam.
 
 ## Android
 
@@ -45,7 +45,7 @@ Geluid zit in de game zelf en heeft geen plugin nodig. Alles loopt via `js/devic
 
 ## Voor de eerste release in een winkel
 
-- [ ] Het app-ID kiezen. Nu `nl.ysmund.app`; na de eerste upload kan het nooit meer veranderen. Het staat in `capacitor.config.json`, het Xcode-project, `android/app/build.gradle` en `strings.xml`.
+- [ ] Het app-ID nog een keer bevestigen: `app.ysmund.game`, van het domein `ysmund.app`; na de eerste upload kan het nooit meer veranderen. Het staat in `capacitor.config.json`, het Xcode-project, `android/app/build.gradle` en `strings.xml`.
 - [ ] Een dienst voor live updates kiezen en de plugin inbouwen. Dat kan niet meer met een live update zelf.
 - [ ] Het icoon opnieuw maken uit het origineel van 1024 pixels: `node pictures.mjs pad/naar/app_icon.png`. Nu is het vergroot uit 512.
 - [ ] De rest staat in `docs/release-plan.md`.

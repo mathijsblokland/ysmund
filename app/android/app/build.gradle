@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "nl.ysmund.app"
+    namespace = "app.ysmund.game"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "nl.ysmund.app"
+        applicationId "app.ysmund.game"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

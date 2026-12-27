@@ -60,11 +60,13 @@ Making a release:
 2. Merge it. `.github/workflows/release.yml` makes the tag `v0.6.0` and a page under Releases, and GitHub Pages puts it online.
 3. Run `npm run next -- 0.7.0` and commit that to `develop`. It keeps a few heroes from the release in `tests/saves/`, so the tests can prove that later versions still open them.
 
-Something wrong with a release? Under Actions, run **GitHub Pages** by hand and give the older tag (`v0.5.0`). It stays online until the next push, so repair `develop` and make a new release.
+Something wrong with a release? Under Actions, run **Cloudflare** (on `main`) and **GitHub Pages** by hand and give the older tag (`v0.6.0`). It stays online until the next push, so repair `develop` and make a new release.
 
 Both are on GitHub Pages, built by `.github/workflows/pages.yml`:
 - Release (`main`): https://mathijsblokland.github.io/ysmund/
 - Test (`develop`): https://mathijsblokland.github.io/ysmund/develop/
+
+The game is ready to move to `play.ysmund.app` and `test.ysmund.app` on Cloudflare: see [hosting/README.md](hosting/README.md) (in Dutch).
 
 The test version keeps its own saves, so testing never touches your journals in the release.
 

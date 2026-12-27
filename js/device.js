@@ -29,11 +29,10 @@
 
   // ---------- vibration ----------
   // tap: a card turns; level: you grow; hit1, hit2, hit3: a blow, from light to heavy.
-  // on: you switch vibration on. In the app three hard taps, then one long buzz: two different ways to move the phone,
-  // so you can tell which of them your phone allows.
-  const SHAKE = { on: [60, 80, 60, 80, 60, 300, 400], tap: 12, level: [30, 60, 30], hit1: 40, hit2: [50, 40, 60], hit3: [70, 40, 70, 40, 90] };
+  // on: you switch vibration on, one firm tap.
+  const SHAKE = { on: 40, tap: 12, level: [30, 60, 30], hit1: 40, hit2: [50, 40, 60], hit3: [70, 40, 70, 40, 90] };
   const HARD = ['impact', { style: 'HEAVY' }];   // each step: what, how, and after how many milliseconds
-  const FEEL = { on: [HARD, [...HARD, 180], [...HARD, 360], ['vibrate', { duration: 400 }, 1100]], tap: [['impact', { style: 'MEDIUM' }]], level: [['notification', { type: 'SUCCESS' }]],
+  const FEEL = { on: [HARD], tap: [['impact', { style: 'MEDIUM' }]], level: [['notification', { type: 'SUCCESS' }]],
     hit1: [HARD], hit2: [HARD, [...HARD, 110]], hit3: [['notification', { type: 'ERROR' }]] };
   function buzz(kind) {
     try {
@@ -47,7 +46,7 @@
       let sw = document.getElementById('hapticsw');
       if (!sw) { const l = document.createElement('label'); l.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
         l.innerHTML = '<input type="checkbox" switch id="hapticsw" tabindex="-1" aria-hidden="true">'; document.body.appendChild(l); sw = document.getElementById('hapticsw'); }
-      for (let i = 0; i < (kind === 'hit1' ? 1 : 2); i++) setTimeout(() => sw.parentElement.click(), i * 120);
+      for (let i = 0; i < (kind === 'hit1' || kind === 'on' ? 1 : 2); i++) setTimeout(() => sw.parentElement.click(), i * 120);
     } catch (e) { /* no haptics here: nothing to do */ }
   }
 

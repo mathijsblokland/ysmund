@@ -13,7 +13,7 @@ function app({ kept = {}, local = {}, allow = true } = {}) {
   const log = (p, f, give) => async o => { calls.push([p + '.' + f, o]); return give ? give(o) : {}; };
   const Plugins = {
     Preferences: { keys: async () => ({ keys: [...phone.keys()] }), get: async ({ key }) => ({ value: phone.get(key) ?? null }), set: async ({ key, value }) => { phone.set(key, value); }, remove: async ({ key }) => { phone.delete(key); } },
-    Haptics: { impact: log('Haptics', 'impact'), notification: log('Haptics', 'notification'), vibrate: log('Haptics', 'vibrate') },
+    Haptics: { impact: log('Haptics', 'impact'), notification: log('Haptics', 'notification') },
     LocalNotifications: { requestPermissions: log('Notify', 'ask', () => ({ display: allow ? 'granted' : 'denied' })), schedule: log('Notify', 'schedule'), cancel: log('Notify', 'cancel') },
     Filesystem: { writeFile: log('File', 'write', o => ({ uri: 'file:///cache/' + o.path })) }, Share: { share: log('Share', 'share') },
     App: { addListener: (t, f) => { listeners[t] = f; }, minimizeApp: log('App', 'minimize') }
@@ -66,8 +66,8 @@ test('sound is off until you switch it on, and then follows what happens', () =>
   for (const [n, notes] of Object.entries(D.SOUNDS)) for (const x of notes) { assert.equal(x.length, 6, n); assert.ok(x[1] > 0 && x[2] > 0 && x[4] > 0 && x[5] <= 0.6, n); }
 });
 
-test('switching vibration on is a clear trial: three hard taps and one long buzz, also with Reduce motion; off is silent', async () => {
+test('switching vibration on gives one firm tap, also with Reduce motion; off is silent', async () => {
   const a = app({ local: { ysmund_slot_0: hero() } }); a.w.matchMedia = () => ({ matches: true }); await tick(); a.q('[data-load="0"]').click(); a.q('#hMenu').click();
   a.q('#prefvib').click(); await new Promise(r => setTimeout(r, 30)); assert.equal(a.calls.filter(c => /^Haptics/.test(c[0])).length, 0, 'off');
-  a.q('#prefvib').click(); await new Promise(r => setTimeout(r, 1300)); assert.deepEqual(a.did('Haptics.impact').map(o => o.style), ['HEAVY', 'HEAVY', 'HEAVY']); assert.equal(a.did('Haptics.vibrate')[0].duration, 400);
+  a.q('#prefvib').click(); await new Promise(r => setTimeout(r, 300)); assert.deepEqual(a.did('Haptics.impact').map(o => o.style), ['HEAVY']);
 });

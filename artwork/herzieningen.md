@@ -35,11 +35,11 @@ Zet de status van het beeld in de productielijst tegelijk op *Te herzien*. Laat 
 | 2026-12-26 | `event_rd_cart` | Achtergrond | Kan op elke weg voorkomen, maar achter de kar ligt Ysmund met het Baken. | — |
 | 2026-12-26 | `event_nt_lights` | Achtergrond | Speelt onderweg, maar je ziet een straat met een herberg en het Baken. | — |
 | 2026-12-26 | `event_nt_hollowed` | Achtergrond | Speelt op de weg, maar je ziet een straat en de haven van Ysmund. | — |
-| 2026-12-26 | `place_ysmund` | Opnieuw | De geschilderde rafelrand vulde de cirkel op de kaart niet. Het beeld moet het hele vierkant vullen. | — |
-| 2026-12-26 | `place_camp` | Opnieuw | De geschilderde rafelrand vulde de cirkel op de kaart niet. Het beeld moet het hele vierkant vullen. | — |
-| 2026-12-26 | `place_greyhold` | Opnieuw | De geschilderde rafelrand vulde de cirkel op de kaart niet. Het beeld moet het hele vierkant vullen. | — |
-| 2026-12-26 | `place_saltmere` | Opnieuw | De geschilderde rafelrand vulde de cirkel op de kaart niet. Het beeld moet het hele vierkant vullen. | — |
-| 2026-12-26 | `place_ruin` | Opnieuw | De geschilderde rafelrand vulde de cirkel op de kaart niet. Het beeld moet het hele vierkant vullen. | — |
+| 2026-12-26 | `place_ysmund` | Opnieuw | De geschilderde rafelrand vulde de cirkel op de kaart niet. Het beeld moet het hele vierkant vullen. | 2026-12-27 |
+| 2026-12-26 | `place_camp` | Opnieuw | De geschilderde rafelrand vulde de cirkel op de kaart niet. Het beeld moet het hele vierkant vullen. | 2026-12-27 |
+| 2026-12-26 | `place_greyhold` | Opnieuw | De geschilderde rafelrand vulde de cirkel op de kaart niet. Het beeld moet het hele vierkant vullen. | 2026-12-27 |
+| 2026-12-26 | `place_saltmere` | Opnieuw | De geschilderde rafelrand vulde de cirkel op de kaart niet. Het beeld moet het hele vierkant vullen. | 2026-12-27 |
+| 2026-12-26 | `place_ruin` | Opnieuw | De geschilderde rafelrand vulde de cirkel op de kaart niet. Het beeld moet het hele vierkant vullen. | 2026-12-27 |
 | 2026-12-26 | `scene_corvane_house` | Opnieuw | Lady Ismay Corvane hoort hier alleen te zitten. Je ziet vijf reizigers rond een kaart en een lege stoel. | — |
 | 2026-12-26 | `scene_drying_sheds` | Achtergrond | Wenna woont in Saltmere, maar door het raam zie je sneeuw en het Baken. | — |
 | 2026-12-26 | `ending_crowns_bargain` | Achtergrond | Saltmere met sneeuw, dennen, ijsschotsen en het Baken. | — |
@@ -51,7 +51,7 @@ Zet de status van het beeld in de productielijst tegelijk op *Te herzien*. Laat 
 | 2026-12-26 | `event_rd_post` | Achtergrond | Hij is bang dat de post het volgende dorp niet haalt, maar Ysmund ligt vlak achter hem. | — |
 | 2026-12-26 | `event_nt_walkers` | Achtergrond | Kan op elke weg voorkomen, maar achter de rij ligt Ysmund met het Baken. | — |
 | 2026-12-26 | `scene_dragons_dice` | Achtergrond | Door de deur zie je het Baken, en er ligt sneeuw op de kade. | — |
-| 2026-12-26 | `scene_arm_wrestling` | Achtergrond | De tegenstander moet een jonge Drakkin zijn, maar is een mens met elfenoren en kleine horens. | — |
+| 2026-12-26 | `scene_arm_wrestling` | Achtergrond | De tegenstander moet een jonge Drakkin zijn, maar is een mens met elfenoren en kleine horens. | 2026-12-27 |
 | 2026-12-26 | `event_ct_strongbox` | Opnieuw | Komt voor in Ysmund, Greyhold en Saltmere, maar je ziet alleen Saltmere. De vrouw is een mens, maar heeft elfenoren. Die hebben alleen de Rimeborn. | — |
 | 2026-12-26 | `scene_salt_flats` | Achtergrond | Op de heuvel van Saltmere staat het Baken. | — |
 | 2026-12-26 | `scene_signe_kitchen` | Achtergrond | Door het raam zie je het Baken. | — |

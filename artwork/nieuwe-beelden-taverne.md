@@ -16,7 +16,7 @@ De herbergen krijgen kleine kansspellen die je met de Fate Deck speelt. Er zijn 
 | 257 | P3 | `scene_drinking_contest.png` | Scène | 16:9 | In de game | 10 |
 | 258 | P3 | `scene_goblins_eye.png` | Scène | 16:9 | In de game | 99 |
 | 259 | P3 | `scene_dragons_dice.png` | Scène | 16:9 | Te herzien | 102 |
-| 260 | P3 | `scene_arm_wrestling.png` | Scène | 16:9 | Te herzien | 38 |
+| 260 | P3 | `scene_arm_wrestling.png` | Scène | 16:9 | In de game | 38 |
 | 261 | P3 | `enemy_barrow_shade.png` | Vijand | 3:4 | In de game | 30 |
 ```
 

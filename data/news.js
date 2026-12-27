@@ -1,6 +1,12 @@
 // What's new: shown once after an update, to players who already have a journal, before the title screen.
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 window.NEWS = [
+  { v: 'hero-file', date: '2026-12-27', title: 'Keep your hero safe',
+    items: [
+      'Your hero can go into a file: open the menu and choose “Keep a copy of this hero”.',
+      'On another phone, or after clearing your browser, choose “Bring back a hero from a file” on the first screen.',
+      'If your phone has no room left to save, the game now tells you.'
+    ] },
   { v: 'sharp-map', date: '2026-12-26', title: 'A sharp map',
     items: [
       'The map is sharp now, however far you zoom in: names, travel days, roads and pictures. On an iPhone they used to blur.',

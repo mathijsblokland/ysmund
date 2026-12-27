@@ -165,7 +165,12 @@ function fixup(s) {
 
 // ---------- saving ----------
 const slotKey = i => 'ysmund_slot_' + i;
-function save() { if (!S) return; if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; } try { localStorage.setItem(slotKey(S.slot), JSON.stringify(S)); } catch (e) {} }
+function save() { if (!S) return; if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; }
+  try { localStorage.setItem(slotKey(S.slot), JSON.stringify(S)); SAVE_FAILED = false; } catch (e) { if (!SAVE_FAILED) { SAVE_FAILED = true; notice(ui('saveFailedT'), ui('saveFailed')); } } }
+let SAVE_FAILED = false;   // the phone is full: say so once, not after every choice
+// Ask the browser not to clear the journals when it makes room (it may say no; nothing to show then).
+let KEPT_ASKED = false;
+function askToKeep() { if (KEPT_ASKED) return; KEPT_ASKED = true; try { const p = navigator.storage && navigator.storage.persist && navigator.storage.persist(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 function load(i) { try { const t = localStorage.getItem(slotKey(i)); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
 // Heroes whose story has ended stay on the home screen (S.passed: how, why, title, chapter). They move out of your three
 // journals to a place of their own, so a new hero always has room.
@@ -173,6 +178,26 @@ const PASSED_FROM = 100, PASSED_MAX = 12;
 function freePassed() { for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) if (!load(i)) return i; return -1; }
 function layToRest(s) { if (s.slot >= PASSED_FROM) return s.slot; const i = freePassed(); if (i < 0) return s.slot; const old = s.slot; s.slot = i;
   try { localStorage.setItem(slotKey(i), JSON.stringify(s)); wipe(old); } catch (e) { s.slot = old; } return s.slot; }
+// A short message on top of the screen, with one button.
+function notice(head, text) {
+  const ov = $('#overlay'); if (!ov) return;
+  ov.innerHTML = `<div class="dialog" role="alertdialog" aria-label="${esc(head)}">${parchment(`<span style="font-family:var(--fell);font-size:21px;line-height:1.15;color:#231A12">${esc(head)}</span><p style="margin:0;font-size:15px;line-height:1.5">${esc(text)}</p><button class="btn-dark" id="nok" style="margin-top:4px">${ui('gotIt')}</button>`, 'padding:16px')}</div>`;
+  ov.classList.add('on'); $('#nok').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; };
+}
+// ---------- a hero as a file (js/savefile.js) ----------
+async function giveCopy() {
+  if (!S) return; save(); const F = window.SAVEFILE;
+  try { if (await F.hand(F.fileName(S), F.pack(S)) === 'saved') notice(ui('copySavedT'), ui('copySaved')); } catch (e) { notice(ui('copyFailedT'), ui('copyFailed')); }
+}
+// Puts the hero from a file in an empty journal. Never replaces a hero you already have.
+function bringBack(text) {
+  const r = window.SAVEFILE.read(text); let h = r.hero, err = r.error;
+  const i = h && h.passed ? freePassed() : [...Array(R.saveSlots).keys()].find(n => !load(n));
+  if (h && (i == null || i < 0)) return notice(ui('noRoomT'), ui('noRoom'));
+  if (h) try { h = fixup(h); h.slot = i; localStorage.setItem(slotKey(i), JSON.stringify(h)); } catch (e) { err = 'broken'; }
+  if (err) return notice(ui('fileT_' + err), ui('file_' + err));
+  title(); notice(ui('broughtT', { h: h.name }), ui('brought'));
+}
 function wipe(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} }
 
 // ---------- derived stats ----------
@@ -1090,13 +1115,14 @@ function renderMenu() {
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="menuback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('menuW')}</h1></div>
     ${section(ui('howToPlay'), `<div style="display:flex;flex-direction:column;gap:6px">${topics}</div>`)}
     ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
-    ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px"><button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
+    ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px"><button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menucopy">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('giveCopy')}</span><span style="font-size:12px;color:#7D8C97">${ui('giveCopySub')}</span></span></button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
     <button class="btn-gold" id="menudone">${ui('backToGame')}</button></main>`);
   document.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => renderHelp(b.dataset.topic, 'menu'));
   $('#prefvib').onclick = () => { PREFS.vibrate = !PREFS.vibrate; savePrefs(); renderMenu(); };
   $('#preftips').onclick = () => { PREFS.tips = !PREFS.tips; savePrefs(); renderMenu(); };
   $('#tipsagain').onclick = () => { PREFS.seen = {}; PREFS.tips = true; savePrefs(); renderMenu(); };
   $('#menunews').onclick = () => renderAllNews();
+  $('#menucopy').onclick = giveCopy;
   $('#menuquit').onclick = () => { save(); title(); };
   $('#menuback').onclick = backFromMenu; $('#menudone').onclick = backFromMenu;
 }
@@ -3062,7 +3088,8 @@ function renderNews(list) {
 function title() {
   SCREEN = 'title';
   S = null; CH = null; VIEW = 'story'; RESUME = null;
-  const slots = []; for (let i = 0; i < R.saveSlots; i++) { const s = load(i); if (s && s.v !== 3) wipe(i); slots.push(s && s.v === 3 ? s : null); }
+  const newer = new Set();   // journals made by a newer version: this one cannot open them, and must not throw them away
+  const slots = []; for (let i = 0; i < R.saveSlots; i++) { const s = load(i); if (s && !(s.v >= 3)) wipe(i); if (s && s.v > 3) newer.add(i); slots.push(s && s.v === 3 ? s : null); }
   const news = unseenNews(slots.some(Boolean));
   if (news.length) return renderNews(news);
   markNewsSeen();
@@ -3073,7 +3100,7 @@ function title() {
     if (s.passed && layToRest(s) !== i) slots[i] = null; });
   const gone = []; for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) { const s = load(i); if (s && s.v === 3) gone.push(s); }
   slots.forEach((s, i) => { if (s && s.passed) { gone.push(s); } });
-  const free = slots.findIndex(s => !s); const nFree = slots.filter(s => !s).length;
+  const isFree = (s, i) => !s && !newer.has(i), free = slots.findIndex(isFree), nFree = slots.filter(isFree).length;
   const ph = n => faceSlot(n.race, 52, 9, n.name.split(' ')[0], true);
   const hours = s => { const m = Math.round((s.played || 0) / 60000); return m < 60 ? ui('minPlayed', { n: m }) : ui('hPlayed', { n: Math.round(m / 60) }); };
   const list = slots.map((s, i) => s && !s.passed ? `<div style="position:relative"><button class="jslot ${i === slots.findIndex(x => x) ? 'first' : ''}" data-load="${i}">${ph(s)}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#F3EBDA">${esc(s.name)}</span><span class="lab" style="font-size:10px;color:#C9A56A">${ui('lv')} ${s.level} · ${esc(L().classes[s.cls].name)} · ${esc(L().races[s.race].name.replace(' (Northfolk)', ''))}</span><span style="font-size:13.5px;color:#9FB0BC">${ui('chapterShort', { n: roman(s.chapter) })} · ${esc(window.CHAPTERS[s.chapter].place)}</span></span><span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="lab" style="font-size:10px;color:#7D8C97">${hours(s)}</span>${ico('chev', 18, i === slots.findIndex(x => x) ? '#C99A4A' : '#5B6E7C')}</span></button><button class="jdel" data-del="${i}" aria-label="${ui('delete')} ${esc(s.name)}">✕</button></div>` : '').join('');
@@ -3084,8 +3111,12 @@ function title() {
     <div class="journals">${list ? `<span class="lab" style="color:#C9A56A;text-align:center">${ui('chooseJournal')}</span>${list}` : ''}
       ${free > -1 ? `<button class="newj" data-new="${free}">${ico('plus', 20, '#F2C46E')}${ui('beginNew')}</button>` : ''}
       ${goneList ? `<span class="lab" style="color:#8C98A1;text-align:center;margin-top:4px">${ui('talesEnded')}</span>${goneList}` : ''}
+      ${newer.size ? `<p style="margin:0;text-align:center;font-size:13.5px;line-height:1.4;color:#E9D9B6">${ui('newerJournal')}</p>` : ''}
+      <button class="btn-line" id="fromfile" style="align-self:center;background:rgba(14,19,26,0.6)">${ico('book', 16, '#C9A56A')}${ui('fromFile')}</button><input type="file" id="heroin" accept=".json,application/json" hidden>
       <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { n: nFree })}</div></div></div>`;
   document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => openJournal(+b.dataset.load));
+  $('#fromfile').onclick = () => $('#heroin').click();
+  $('#heroin').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (f.size > 4e6) return notice(ui('fileT_notours'), ui('file_notours')); f.text().then(bringBack, () => notice(ui('fileT_broken'), ui('file_broken'))); e.target.value = ''; };
   document.querySelectorAll('[data-gone]').forEach(b => b.onclick = () => passedView(+b.dataset.gone));
   document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => intro(+b.dataset.new, 0));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; const ov = $('#overlay');
@@ -3093,7 +3124,7 @@ function title() {
     $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { wipe(i); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
 }
 
-function openJournal(i) { S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); }
+function openJournal(i) { askToKeep(); S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); S.inter = null; CH = chapter(); if (S.fight) render(); else go(S.scene); }
 // A hero whose story has ended: who they were, how it ended, and the open world to walk through, without the main story.
 function passedView(i) {
   SCREEN = 'passed:' + i; const s = load(i); if (!s) return title(); const p = s.passed;

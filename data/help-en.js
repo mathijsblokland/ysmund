@@ -111,6 +111,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
       body: `<p>The game saves by itself after every choice, on this device. You can have <b>three journals</b> at the same time, each with its own hero.</p>
 <ul><li>When a hero's story ends for good, they stay on the home screen, in grey. They no longer take up a journal.</li>
 <li>Tap them to see how it ended. They can still roam the Rimewild, but without the main story.</li>
+<li><b>Keep a copy of this hero</b>, in the menu, puts your hero in a file. Use it before you clear your browser or change phones. On the first screen, <b>Bring back a hero from a file</b> puts them in an empty journal.</li>
 <li><b>Save and quit</b> is in the menu, behind the cog in the top bar.</li></ul>` },
     { id: 'reputation', icon: 'flag', title: 'Reputation and factions',
       body: `<p>The people of the coast belong to <b>factions</b>: the Watch, the Sunken Quay, the Rimeborn Clans, the Greyhold Guild and the Saltmere Merchants. You see a faction once you have met them.</p>

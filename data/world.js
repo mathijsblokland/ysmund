@@ -24,6 +24,8 @@
 
   window.WORLD = {
     startKnown: { ysmund: 1, camp: 1, greyhold: 1, saltmere: 1 },
+    // Where the open world begins after chapter 1: you set out for Greyhold, so you arrive there, two days later.
+    start: { place: 'greyhold', day: 3, text: 'Two days over the pass. The beacon of Ysmund stays behind you for a long time: a gold spark, then a glow, then only a feeling between your shoulders. On the second evening you sleep in a shepherd\'s hut that smells of sheep. On the third morning you see smoke, a great deal of it, and under the smoke lies <b>Greyhold</b>.' },
     // x, y: position on the map (390 × 400 area). colour: the pin.
     places: {
       ysmund: { name: 'Ysmund', kind: 'Harbour town', hub: 'w_ysmund', x: 92, y: 222, colour: '#E0A040',
@@ -64,7 +66,7 @@
   const chestFx = S => { S.flags.spire_chest = true; H.learn(S, 'frostward_charm'); H.giveMat(S, 'silver', 1); H.giveMat(S, 'frost_crystal', 1); S.gold += 5; };
   // Cooking, crafting and gathering open with a short quest (q_craft), started from the first "Cook and craft".
   const open_ = S => !!S.flags.craft_open;
-  const craftChoice = [{ t: 'Cook and craft', show: open_, go: '@craft' }, { t: 'Cook and craft', badge: '@craft', show: S => !open_(S), go: 'w_craft_intro' }];
+  const craftChoice = [{ t: 'Cook and craft', show: open_, go: '@craft' }, { t: 'Cook and craft', starts: 'q_craft', badge: '@craft', show: S => !open_(S), go: 'w_craft_intro' }];
   const MENTOR = {
     ysmund: ['Greta comes out of the Kettle with a pot under her arm and sits down next to you.', '"You eat like a sparrow and you cook like a Watchman. Let me show you something."'],
     camp: ['A young hunter called Aslak drops down beside your fire and looks at your empty pot with pity.', '"Southerners. You carry gold and starve. Listen."'],
@@ -95,7 +97,7 @@
 
     // ---------------- YSMUND ----------------
     w_ysmund: { art: 'scene_ysmund_square', title: 'Ysmund', redirect: arrive('ysmund'),
-      text: S => `<p>${({ 'The True Light': 'The beacon burns gold above the town, and Ysmund has started to laugh again.', 'Light Without Answers': 'The beacon burns, but people still glance at the sea before they go to bed.', 'A Bitter Flame': 'The beacon burns. Out on the plain, smoke still rises where a camp once stood.', 'The Frost Lord': 'A cold blue light burns in the beacon now. Nobody talks about it.' })[outcome(S)] || 'The beacon burns above the town.'}</p><p>${night(S) ? 'Lanterns sway in the dark streets. Most doors are shut.' : 'Fishermen chop at the harbour ice and children drag sleds through the snow.'}</p>`,
+      text: S => `<p>${({ 'The True Light': 'The beacon burns gold above the town, and Ysmund has started to laugh again.', 'Light Without Answers': 'The beacon burns, but people still glance at the sea before they go to bed.', 'A Bitter Flame': 'The beacon burns. Out on the plain, smoke still rises where a camp once stood.', 'The Frost Lord': 'A cold blue light burns in the beacon now. Nobody talks about it.', 'The Pale Silence': 'It is very quiet in Ysmund. People move their lips, and you only hear them when they stand close to you. It is as if you remember the town more than you see it.' })[outcome(S)] || 'The beacon burns above the town.'}</p><p>${night(S) ? 'Lanterns sway in the dark streets. Most doors are shut.' : 'Fishermen chop at the harbour ice and children drag sleds through the snow.'}</p>`,
       choices: [
         { t: 'Go to the Frozen Kettle', go: 'w_ys_kettle' },
         { t: 'Go to the harbour', go: 'w_ys_harbour' },
@@ -182,7 +184,7 @@
       choices: [
         { t: 'Ask Siv to teach you to smoke whale', show: S => !H.knows(S, 'smoked_whale') && (S.rep.rimeborn || 0) >= 1, txt: 'Siv laughs. "A southerner who wants to eat like us." She shows you how to wrap the fat in resin and smoke it slowly. <b>New recipe: Smoked Whale.</b>', fx: S => { H.learn(S, 'smoked_whale'); }, go: 'w_camp_elder' },
         { t: 'Show Siv your frostward charm', show: S => has(S, 'frostward_charm'), once: 'siv_charm', txt: 'Siv holds it up to the light for a long time. "The old sign. Our grandmothers wore it." She touches her forehead to yours. <b>+1 Rimeborn.</b>', fx: S => { S.rep.rimeborn = (S.rep.rimeborn || 0) + 1; }, xp: 2, go: 'w_camp_elder' },
-        { t: 'Ask why the camp is so quiet', show: S => !q(S, 'q_hunt'), txt: '"Five hunters went out three days ago, after the great white bear. They should be back. My grandson is with them." Her voice does not shake, but her hands do. "Follow their trail. Bring them home." <b>New task.</b>', fx: S => { H.quest(S, 'q_hunt', 'active'); }, xp: 1, go: 'w_camp_elder' },
+        { t: 'Ask why the camp is so quiet', starts: 'q_hunt', show: S => !q(S, 'q_hunt'), txt: '"Five hunters went out three days ago, after the great white bear. They should be back. My grandson is with them." Her voice does not shake, but her hands do. "Follow their trail. Bring them home." <b>New task.</b>', fx: S => { H.quest(S, 'q_hunt', 'active'); }, xp: 1, go: 'w_camp_elder' },
         { t: 'Tell Siv her hunters are safe', show: S => active(S, 'q_hunt') && S.flags.hunters_found, txt: 'Siv closes her eyes and breathes out for a long time. Then she presses a bone charm into your hand. "From now on, you have a place at our fires." <b>+15 crowns, +2 Rimeborn.</b>', fx: S => { H.quest(S, 'q_hunt', 'done'); S.gold += 15; S.rep.rimeborn += 2; }, xp: 5, go: 'w_camp_elder' },
         { t: 'Back to the camp', go: 'w_camp' }
       ] },
@@ -246,7 +248,7 @@
       text: () => '<p>Foreman Brann, a Drakkin with soot in his scales, blocks the entrance to the old shaft with his arms crossed.</p>',
       choices: [
         gatherAt('greyhold', 'w_gh_mine', 'Dig through the spoil heaps', 'arms', 'The miners throw away more than you would think.', 'Mostly you find rock. Grey rock.', 'Your back has had enough of the spoil heaps'),
-        { t: 'Ask Brann about the knocking', show: S => !q(S, 'q_mine'), txt: '"So you heard." He sighs. "Three knocks, every night, from a shaft that caved in forty years ago. My men won\'t go down. Will you?" <b>New task.</b> "Only at night. That\'s when it knocks."', fx: S => { H.quest(S, 'q_mine', 'active'); }, xp: 1, go: 'w_gh_mine' },
+        { t: 'Ask Brann about the knocking', starts: 'q_mine', show: S => !q(S, 'q_mine'), txt: '"So you heard." He sighs. "Three knocks, every night, from a shaft that caved in forty years ago. My men won\'t go down. Will you?" <b>New task.</b> "Only at night. That\'s when it knocks."', fx: S => { H.quest(S, 'q_mine', 'active'); }, xp: 1, go: 'w_gh_mine' },
         { t: 'Go down the old shaft', show: S => active(S, 'q_mine') && !S.flags.mine_done, need: S => night(S), needTxt: 'Only at night', go: 'w_gh_deep' },
         { t: 'Wait at the mine until nightfall', show: S => active(S, 'q_mine') && !night(S), repeat: true, txt: 'You sit on an ore cart and watch the shifts change. When it is dark, Brann hands you a lantern.', fx: S => { S.time.phase = 3; }, go: 'w_gh_mine' },
         { t: 'Ask Brann about the new seam', show: S => exploredAll(S) && !S.flags.ch2_hook, go: 'w_gh_seam' },
@@ -341,7 +343,7 @@
       text: () => '<p>Quiet halls of white stone. Felari sisters in grey robes walk between shelves of rolled star-charts.</p>',
       choices: [
         { t: 'Ask Sister Ada about the old herbals', show: S => done(S, 'q_letter') && !H.knows(S, 'antidote'), txt: 'Ada brings a book older than the abbey. "Frostcap and bog herb," she reads. "Against every poison of the deep places." <b>New recipe: Antidote.</b>', fx: S => { H.learn(S, 'antidote'); }, go: 'w_sm_abbey' },
-        { t: 'Speak with Sister Ada', show: S => !q(S, 'q_letter'), txt: '"You come from Ysmund?" Sister Ada\'s ears twitch. "Then carry this to the keeper of the beacon. Only the keeper. It is about the first fire." She presses a sealed letter into your hand. <b>New task.</b>', fx: S => { H.quest(S, 'q_letter', 'active'); H.give(S, 'sealed_letter'); }, xp: 1, go: 'w_sm_abbey' },
+        { t: 'Speak with Sister Ada', starts: 'q_letter', show: S => !q(S, 'q_letter'), txt: '"You come from Ysmund?" Sister Ada\'s ears twitch. "Then carry this to the keeper of the beacon. Only the keeper. It is about the first fire." She presses a sealed letter into your hand. <b>New task.</b>', fx: S => { H.quest(S, 'q_letter', 'active'); H.give(S, 'sealed_letter'); }, xp: 1, go: 'w_sm_abbey' },
         { t: "Give Sister Ada the keeper's reply", show: S => active(S, 'q_letter') && has(S, 'keeper_reply'), txt: 'Ada reads the reply and her tail goes very still. "Two fires," she says. "Then the old charts are right." She gives you the chart: a sea stack north of Ysmund, marked with a small flame. <b>+15 crowns, +1 Sea Chart.</b>', fx: S => { H.take(S, 'keeper_reply'); H.quest(S, 'q_letter', 'done'); S.gold += 15; H.give(S, 'sea_chart'); S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 4, go: 'w_sm_abbey' },
         { t: 'Study the star-charts', show: S => !S.flags.saw_charts, repeat: true, time: 1, check: ['lore', 3], ok: { txt: 'You find a chart of the northern coast centuries old. The beacon is on it, and another flame, out at sea.', fx: S => { S.flags.saw_charts = true; }, xp: 2, go: 'w_sm_abbey' }, fail: { txt: 'The stars swim together. A sister gently takes the chart away before you drool on it.', go: 'w_sm_abbey' } },
         { t: 'Back to the harbour', go: 'w_saltmere' }
@@ -448,6 +450,7 @@
         { t: 'Shout a warning', txt: 'The children scatter. The cart crashes into a fence, which nobody liked anyway.', go: A }]),
       city('greyhold', 'wv_gh_toll', 'The Toll Keeper', 'scene_road_pass', 'A Drakkin toll keeper holds out a scaly hand. "Road tax. Two crowns. Or a good reason."', [
         { t: 'Pay (2 crowns)', need: S => S.gold >= 2, needTxt: 'Needs 2 crowns', txt: 'He bites the coins, nods and waves you on.', fx: S => { S.gold -= 2; }, go: A },
+        { t: 'Show him your Watch badge', show: S => has(S, 'watch_badge'), txt: 'He reads the iron crest with one finger. "Holm," he says. "She once made me pay my own toll." He steps aside, and he almost salutes.', go: A },
         { t: 'Give him a good reason', check: ['persuasion', 3], ok: { txt: 'He laughs so hard he forgets the tax.', go: A }, fail: { txt: '"Not good enough." <b>−4 crowns.</b>', fx: S => { S.gold = Math.max(0, S.gold - 4); }, go: A } }]),
       city('greyhold', 'wv_gh_crystal', 'Blue Light', 'scene_greyhold_mine', 'A miner shows you a sliver of blue crystal, glowing softly in her palm. "Found it deep. Want it? Five crowns."', [
         { t: 'Buy it (5 crowns)', need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', txt: 'It is warm, which crystal should not be. <b>+1 Spark Shard.</b>', fx: S => { S.gold -= 5; H.give(S, 'spark_shard'); }, go: A },

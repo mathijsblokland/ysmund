@@ -107,3 +107,41 @@ test('A replacement preview leaves the game image available for comparison', t =
     } else assert.equal(urls.length, 1);
   }
 });
+
+test('The library shows why and since when a picture has to change, and when it was replaced', t => {
+  const { cpSync, mkdirSync, writeFileSync } = require('node:fs');
+  const root = mkdtempSync(join(tmpdir(), 'ysmund-revisions-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const art = join(root, 'artwork'), site = join(root, 'site'), log = join(art, 'herzieningen.md');
+  mkdirSync(art); mkdirSync(join(root, 'data')); mkdirSync(join(root, 'images'));
+  for (const file of ['sync.mjs', 'sources.mjs', 'masterprompt.md', 'promptboek.html']) cpSync(join(__dirname, '../artwork', file), join(art, file));
+  writeFileSync(join(root, 'data/images.js'), "window.IMAGES = { example: 'images/example.webp' };");
+  writeFileSync(join(root, 'images/example.webp'), 'original');
+  writeFileSync(join(art, 'beeldproductie.md'), [
+    '| 01 | P1 | `example.png` | Scène | 16:9 | Te herzien | — |', '### 01 · Test', '', 'Scène · 16:9 · 1920 × 1080 px aanbevolen', '',
+    '```text', 'example.png · 16:9 · transparent PNG', '', 'Test', '```'].join('\n'));
+  writeFileSync(log, '| Gevraagd | Beeld | Wat doen | Reden | Vervangen |\n| --- | --- | --- | --- | --- |\n| 2026-12-26 | `example` | Achtergrond | Er staat een toren te veel. | — |\n');
+  const show = () => {
+    execFileSync(process.execPath, [join(art, 'sync.mjs'), '--publish', site]);
+    const dom = new JSDOM(readFileSync(join(site, 'index.html'), 'utf8'), { url: 'https://example.org/artwork/#example', runScripts: 'dangerously' });
+    t.after(() => dom.window.close());
+    return dom.window.document;
+  };
+  let doc = show();
+  assert.match(doc.getElementById('revs').textContent, /Moet nog vervangen worden.*Er staat een toren te veel\..*gevraagd op 26 december 2026/);
+  assert.match(doc.getElementById('b1').textContent, /Gevraagd 26 dec/);
+  // the import puts the picture in the game: the request gets the day it was replaced
+  execFileSync(process.execPath, ['--input-type=module', '-e', `import { loadSources } from ${JSON.stringify(require('node:url').pathToFileURL(join(art, 'sources.mjs')).href)}; console.log(loadSources().save(new Map([['example.png', 'In de game']]), '2027-01-03'));`]);
+  assert.match(readFileSync(log, 'utf8'), /toren te veel\. \| 2027-01-03 \|/);
+  doc = show();
+  assert.match(doc.getElementById('revs').textContent, /Vervangen op 3 januari 2027/);
+  assert.doesNotMatch(doc.getElementById('b1').textContent, /Gevraagd/);
+});
+
+test('Every picture that has to be revised says why', () => {
+  const art = join(__dirname, '../artwork');
+  const log = readFileSync(join(art, 'herzieningen.md'), 'utf8');
+  for (const name of readdirSync(art).filter(n => n === 'beeldproductie.md' || n.startsWith('nieuwe-beelden-')))
+    for (const [, f] of readFileSync(join(art, name), 'utf8').matchAll(/^\| \d+ \| P\d \| `(\w+)\.png` .*\| Te herzien \|/gm))
+      assert.match(log, new RegExp('^\\| [\\d-]+ \\| `' + f + '` \\|.*\\| — \\|$', 'm'), f + ' has no open row in herzieningen.md');
+});

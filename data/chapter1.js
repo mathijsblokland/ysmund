@@ -32,7 +32,8 @@ window.CHAPTERS = window.CHAPTERS || {};
     raid: { enemies: ['rimeborn_spear', 'rimeborn_spear'], win: 'raid_after', winFx: S => { S.rep.rimeborn -= 6; S.rep.watch += 2; S.flags.war = true; S.flags.raid_done = true; S.flags.camp_done = true; } },
     jorik: { enemies: ['jorik'], win: 'jorik_after', winFx: S => { S.flags.confession = true; S.flags.jorik_done = true; S.flags.jorik_fought = true; } },
     silence: {
-      enemies: ['pale_silence'], win: 'finale', lose: 'end_silence', boss: true,
+      enemies: ['pale_silence'], win: 'finale', lose: S => S.flags.beacon_fell ? 'end_silence' : 'beacon_fall', boss: true,   // you may stand up once, and pay for it afterwards
+      winFx: S => { if (S.flags.beacon_fell) H.addTimed(S, 'near_death', window.RULES.death.days); },
       start: S => {
         const l = []; let d = 0;
         if (S.flags.rime_ally) { d += 4; l.push('The Rimeborn sing from the ice. The Silence falters (−4).'); }
@@ -264,6 +265,15 @@ window.CHAPTERS = window.CHAPTERS || {};
         { t: 'Keep the Sparkstone for yourself', need: S => has(S, 'sparkstone') && S.skills.arcana >= 3, needTxt: 'Needs the Sparkstone and Arcana 3', go: 'end_frostlord' }
       ] },
 
+    // Lost the last fight: one second chance, at a price. Lose again and the story ends (end_silence).
+    beacon_fall: { art: 'scene_beacon_dark', title: 'The Last Warmth',
+      enter: S => { S.flags.beacon_fell = true; window.RULES.death.cures.forEach(k => { delete S.conditions[k]; }); S.hp = H.maxhp(S); S.stats = S.stats || {}; S.stats.deaths = (S.stats.deaths || 0) + 1; },
+      text: () => '<p>You fall. The mist closes over you, and for a moment there is no cold, no sound, and nothing left to be afraid of.</p><p>Then something warm touches your back. The old stones of the Beacon give you the last of three hundred years of fire. It is enough to stand up. <b>It will not be enough twice.</b></p><p><b>You are back at full health, but what you used in the fight is gone. If you win, you pay for it afterwards with a Brush with Death: −4 maximum health and −1 on every check, for three days. If you fall again, your story ends here.</b></p>',
+      choices: [
+        { t: 'Stand up and face the Silence again', fight: 'silence' },
+        { t: 'Stay down, and let the light go out', go: 'end_silence' }
+      ] },
+
     finale: { art: 'ending_true_light', title: 'The Light Returns',
       redirect: S => S.flags.war ? 'end_bitter' : (S.flags.confession && (S.flags.rime_ally || S.flags.hedda_peace || S.flags.camp_spared || S.flags.fled)) ? 'end_light' : 'end_half', text: () => '', choices: [] },
 
@@ -273,9 +283,9 @@ window.CHAPTERS = window.CHAPTERS || {};
       text: S => `<p>The Beacon burns again and the Silence retreats. Ysmund cheers.</p><p>But who truly stole the stone remains a question that drifts through the harbour. ${S.flags.confession ? 'You know, but the truth has not reached everyone.' : 'Somewhere in Ysmund, someone pours a relieved glass of wine.'} ${S.flags.rime_ally ? 'The Rimeborn nod to you when you pass.' : 'The Rimeborn stay far away, and wary.'}</p>` },
     end_bitter: { art: 'ending_bitter_flame', title: 'A Bitter Flame', enter: S => { S.flags.outcome = 'A Bitter Flame'; }, choices: [{ t: 'Continue', fx: S => { S.act = 3; S.day++; S.pendingCity = true; }, go: 'aftermath' }],
       text: S => `<p>The Beacon burns and the Silence falls back. But for days the snow to the north was stained red. The Rimeborn camp is gone.</p><p>${S.flags.confession ? 'And you know it was all for nothing. Jorik Flint stole the stone, not them. The thought will not leave you.' : 'Hedda is hailed as a hero. You wonder whether you ever had the right enemy.'}</p>` },
-    end_frostlord: { art: 'ending_frost_lord', title: 'Ending: The Frost Lord', end: true, enter: S => { S.flags.outcome = 'The Frost Lord'; },
+    end_frostlord: { art: 'ending_frost_lord', title: 'Ending: The Frost Lord', end: true, passed: { how: 'Lost to the light', why: 'Kept the light of the Sparkstone, and became the ruler of a town that is afraid.' }, enter: S => { S.flags.outcome = 'The Frost Lord'; },
       text: S => `<p>You close your fist around the Sparkstone. The light does not flow into the Beacon, but into <b>your veins</b>. The Pale Silence stops at the edge of the cliff... and bows.</p><p>Not to the light. To you. Ysmund is saved, but the Beacon stays dark. Only you hold back the mist now, and everyone knows it. ${H.esc(S.name)} is no longer a hero. ${H.esc(S.name)} is a ruler.</p>` },
-    end_silence: { art: 'ending_silence', title: 'Ending: The Pale Silence', end: true, enter: S => { S.flags.outcome = 'The Pale Silence'; },
+    end_silence: { art: 'ending_silence', title: 'Ending: The Pale Silence', end: true, passed: { how: 'Passed away', why: 'The Beacon stayed dark, and the Pale Silence rolled over Ysmund.' }, enter: S => { S.flags.outcome = 'The Pale Silence'; },
       text: () => '<p>The mist rolls over Ysmund. Sounds vanish one by one: first the gulls, then the bells, then the voices.</p><p>Somewhere beneath the white silence, a harbour sleeps. Perhaps someone will find a new Sparkstone one day. Not you.</p>' }
   };
 
@@ -289,6 +299,7 @@ window.CHAPTERS = window.CHAPTERS || {};
       { when: S => S.flags.lies_friend, text: 'You set Lies free of her debt.' },
       { when: S => S.flags.ilvi_home, text: 'You brought Ilvi home to her father.' },
       { when: S => S.flags.ilvi_seer, text: 'You let Ilvi stay and learn the old runes.' },
+      { when: S => S.flags.beacon_fell, text: 'You fell at the Beacon, and stood up again.' },
       { when: S => S.flags.mira_partner, text: 'Mira Saltfinger wants to do business with you.' }
     ], scenes, encounters, clues: ['rurik', 'stilte_kennis', 'fake_claw', 'suspect_jorik', 'mira_told', 'witness', 'confession', 'sparkrune_learned', 'hedda_ally', 'rime_ally'] };
 })();

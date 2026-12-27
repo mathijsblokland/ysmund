@@ -7,11 +7,11 @@ Een voorwerp met een beeld toont dat in je Pack en op het kaartje. Zonder beeld 
 ## Nieuwe tabelrijen
 
 ```text
-| 149 | P4 | `item_miners_pie.png` | Voorwerp | 1:1 | Te maken | 82 |
-| 150 | P4 | `item_frost_salve.png` | Voorwerp | 1:1 | Te maken | 82 |
-| 151 | P4 | `item_silver_blade.png` | Voorwerp | 1:1 | Te maken | 82 |
-| 152 | P4 | `item_fur_cloak.png` | Voorwerp | 1:1 | Te maken | 14 |
-| 153 | P4 | `item_tide_amulet.png` | Voorwerp | 1:1 | Te maken | 83 |
+| 149 | P4 | `item_miners_pie.png` | Voorwerp | 1:1 | In de game | 82 |
+| 150 | P4 | `item_frost_salve.png` | Voorwerp | 1:1 | In de game | 82 |
+| 151 | P4 | `item_silver_blade.png` | Voorwerp | 1:1 | In de game | 82 |
+| 152 | P4 | `item_fur_cloak.png` | Voorwerp | 1:1 | In de game | 14 |
+| 153 | P4 | `item_tide_amulet.png` | Voorwerp | 1:1 | In de game | 83 |
 ```
 
 ## Nieuwe opdrachten

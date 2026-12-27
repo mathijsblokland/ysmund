@@ -16,7 +16,7 @@
       wine: { base: 12, icon: 'flask', img: 'mat_wine' },
       spices: { base: 20, icon: 'leaf', img: 'mat_spices' },
       cloth: { base: 11, icon: 'scroll', img: 'mat_cloth' },
-      salt: { base: 5, icon: 'drop' }
+      salt: { base: 5, icon: 'drop', img: 'mat_salt' }
     },
 
     // makes: goods you can buy here, with the stock the market keeps. wants: goods that sell well here.

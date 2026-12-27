@@ -71,6 +71,10 @@
       ruin: ['campfire', 'runestone']
     },
     // Cooking tests Survival, the other crafts test Craft; runes test Arcana.
+    // home: the craft that belongs to your class. You test it with your class's own ability when that is better.
+    // The Rogue has no craft but a trade: a few recipes from anywhere, done with quick fingers.
+    home: { fighter: { craft: 'smithing', skill: 'arms' }, mage: { craft: 'runecraft', skill: 'arcana' }, rogue: { recipes: ['lockpicks', 'smokebomb', 'knife_harness', 'night_cloak'], skill: 'stealth' },
+      ranger: { craft: 'leatherwork', skill: 'survival' }, alchemist: { craft: 'alchemy', skill: 'craft' } },
     crafts: {
       cooking: { skill: 'survival' }, alchemy: { skill: 'craft' }, smithing: { skill: 'craft' },
       leatherwork: { skill: 'craft' }, runecraft: { skill: 'arcana' }
@@ -107,6 +111,17 @@
       signal_flare: { craft: 'alchemy', needs: { whale_oil: 1, spices: 1 }, makes: 'signal_flare', n: 2, dc: 3, how: 'The Watch makes them. Commander Hedda shows you, if you are working for her.' },
       oilskin_coat: { craft: 'leatherwork', level: 2, needs: { hide: 2, whale_oil: 1 }, makes: 'oilskin_coat', n: 1, dc: 3, how: 'The old wreckers of Skerry Point wore them on the flats. Someone in Saltmere still remembers.' },
       clear_lens: { craft: 'runecraft', needs: { sea_glass: 2, silver: 1 }, makes: 'clear_lens', n: 1, dc: 4, how: 'Sister Ada at Saltmere Abbey polishes sea glass into lenses for the star-charts. Bring her sea glass.' },
+      // Class work: only this class can make it, and knows how from the start. What you make, anyone can wear.
+      spiked_shield: { cls: 'fighter', craft: 'smithing', needs: { iron_ore: 2, hide: 1, coal: 1 }, makes: 'spiked_shield', n: 1, dc: 3 },
+      oathblade: { cls: 'fighter', craft: 'smithing', level: 3, needs: { iron_ore: 3, silver: 1, frost_crystal: 1 }, makes: 'oathblade', n: 1, dc: 5 },
+      ember_rune: { cls: 'mage', craft: 'runecraft', needs: { coal: 1, silver: 1 }, makes: 'ember_rune', n: 1, dc: 3 },
+      frostglass_staff: { cls: 'mage', craft: 'runecraft', level: 3, needs: { frost_crystal: 2, sea_glass: 1 }, makes: 'frostglass_staff', n: 1, dc: 5 },
+      knife_harness: { cls: 'rogue', craft: 'leatherwork', needs: { hide: 1, iron_ore: 1 }, makes: 'knife_harness', n: 1, dc: 3 },
+      night_cloak: { cls: 'rogue', craft: 'leatherwork', level: 3, needs: { hide: 2, coal: 1, pearl: 1 }, makes: 'night_cloak', n: 1, dc: 5 },
+      fletched_quiver: { cls: 'ranger', craft: 'leatherwork', needs: { hide: 2, pine_resin: 1, iron_ore: 1 }, makes: 'fletched_quiver', n: 1, dc: 3 },
+      storm_bow: { cls: 'ranger', craft: 'leatherwork', level: 3, needs: { hide: 1, pine_resin: 2, frost_crystal: 1 }, makes: 'storm_bow', n: 1, dc: 5 },
+      vial_launcher: { cls: 'alchemist', craft: 'alchemy', needs: { iron_ore: 1, coal: 1, pine_resin: 1 }, makes: 'vial_launcher', n: 1, dc: 3 },
+      quicksilver_coat: { cls: 'alchemist', craft: 'alchemy', level: 3, needs: { silver: 1, hide: 2, frostcap: 1 }, makes: 'quicksilver_coat', n: 1, dc: 5 }
     },
     // Hints when an experiment comes close: the recipe shares an ingredient with what you tried.
     hints: {
@@ -154,7 +169,8 @@
     sell: {
       value: { fish_stew: 5, smoked_whale: 7, mulled_wine: 7, miners_pie: 8, healing_draught: 9, antidote: 9, firepot: 11, smokebomb: 9,
         frost_salve: 9, lockpicks: 9, iron_spikes: 11, hunters_snare: 7, frostward_charm: 30, rune_of_light: 26, fur_cloak: 30, silver_blade: 42, tide_amulet: 36,
-        spiced_chowder: 6, signal_flare: 8, oilskin_coat: 24, clear_lens: 32, resin_bandage: 5 },
+        spiced_chowder: 6, signal_flare: 8, oilskin_coat: 24, clear_lens: 32, resin_bandage: 5,
+        spiked_shield: 32, oathblade: 60, ember_rune: 32, frostglass_staff: 60, knife_harness: 30, night_cloak: 55, fletched_quiver: 28, storm_bow: 58, vial_launcher: 34, quicksilver_coat: 55 },
       share: 0.6, liked: 1.5, drop: 0.12, recover: 0.04, floor: 0.4,
       likes: {
         ysmund: ['fish_stew', 'iron_spikes', 'rune_of_light', 'silver_blade', 'oilskin_coat'],

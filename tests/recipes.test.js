@@ -17,7 +17,7 @@ const text = g => g.q('#app').textContent.replace(/\s+/g, ' ');
 test('every recipe of a craft has its own set of ingredients, so experimenting can find each one', () => {
   const g = inWorld(); const C = g.w.CRAFT.recipes, seen = {};
   for (const r in C) { const key = C[r].craft + ':' + Object.keys(C[r].needs).sort().join(','); assert.ok(!seen[key], `${r} and ${seen[key]} need the same things`); seen[key] = r; }
-  for (const r in C) assert.ok(g.w.CRAFT.hints[r], 'a hint for ' + r);
+  for (const r in C) if (!C[r].cls) assert.ok(g.w.CRAFT.hints[r], 'a hint for ' + r);
 });
 
 test('a crate of salted fish goes on your cart, and sells at a market', () => {

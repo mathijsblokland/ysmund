@@ -37,7 +37,7 @@ test('talents: a save from before gets its class talents back as points, once; t
   S.level = 5; S.perks.push('rune_sight', 'firebolt', 'adaptable'); S.skills.lore = lore + 1; S.talentPts = 0; delete S.treeV;
   const g2 = g.reload(), s = g2.S;
   assert.ok(!s.perks.includes('firebolt') && s.perks.includes('adaptable')); assert.equal(s.skills.lore, lore);
-  assert.equal(s.talentPts, 5 + 1 + 1 - 1); g2.q('[data-nav=skills]').click(); assert.ok(g2.q('#treenews')); g2.q('#treeok').click(); assert.equal(g2.q('#treenews'), null);
+  assert.equal(s.talentPts, 5 + 1 + 2 - 1); g2.q('[data-nav=skills]').click(); assert.ok(g2.q('#treenews')); g2.q('#treeok').click(); assert.equal(g2.q('#treenews'), null);
   s.perks.push('firebolt'); assert.ok(g2.reload().S.perks.includes('firebolt'), 'only once');
 });
 test('talents: choosing again is possible in one place, after a story and a page that names what you lose', () => {
@@ -143,6 +143,45 @@ test('story talents: road and market', () => {
   p.S.place = f.S.place = 'saltmere'; assert.ok(f.w.H.makePrice(f.S, 'clear_lens') > p.w.H.makePrice(p.S, 'clear_lens'));
   const c = world('rogue', 'contacts'); c.S.place = 'ysmund'; c.S.seen = {}; c.S.time.phase = 1; c.at('w_ysmund'); c.pick('Trade at the harbour market'); assert.deepEqual(Object.keys(c.S.seen).sort(), ['camp', 'greyhold', 'saltmere', 'ysmund']);
 });
+test('checked against the text: weapons, gear, beasts and Blessings count where they should', () => {
+  const hit = (cls, t, name, main, card = '0', foes) => { const g = fight(cls, t, foes, { setup: S => { S.gear.main = main; } }); g.act(name, card); return g.lost(); };
+  for (const main of ['dagger', 'stiletto', 'silver_blade', 'oathblade']) assert.ok(hit('rogue', ['backstab'], 'Backstab', main) >= hit('rogue', [], 'Cut from the shadows', main) * 1.6, main);
+  const w = game().start().w.RULES.items; for (const [id, name] of [['volley', 'Volley'], ['heartseeker', 'Heartseeker']]) assert.ok(hit('ranger', [id], name, 'storm_bow', id === 'heartseeker' ? null : '0') - hit('ranger', [id], name, 'bow', id === 'heartseeker' ? null : '0') >= w.storm_bow.weaponDmg - w.bow.weaponDmg, id);
+  assert.equal(hit('ranger', ['heartseeker'], 'Heartseeker', 'bow', null), 7, 'as before with the first bow'); assert.equal(hit('ranger', ['heartseeker', 'animal_companion'], 'Heartseeker', 'bow', null), 9, 'the beast bites');
+  let g = fight('mage', ['wildfire'], ['quay_thug', 'quay_thug']); g.S.extra = ['blessing']; g.first('blessing'); assert.ok(g.lost(1) > 0, 'a Blessing is a ×2');
+  g = fight('alchemist', ['potent_brews'], ['quay_thug'], { hp: 10 }); g.foe().stun = true; g.act('Healing Draught', null); assert.equal(g.S.hp, 10 + 7 + 4, '50% more');
+  g = fight('fighter', ['bog_remedy'], ['quay_thug'], { hp: 10 }); g.foe().stun = true; g.act('Healing Draught', null); assert.equal(g.S.hp, 10 + 7 + 2, 'Bog Remedy');
+  g = fight('fighter', ['riposte'], ['quay_thug', 'quay_thug']); g.first('miss'); assert.equal(g.lost(0) + g.lost(1), 2, 'once a round');
+});
+test('talents of folk and past, and of the road, do what they say', () => {
+  const inWorld = (...ids) => { const g = game().start({ cls: 'rogue' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); g.S.perks = ids; g.S.gold = 200; g.S.known = { ysmund: 1, camp: 1, greyhold: 1, saltmere: 1 }; g.S.cityIn = 0; g.S.pendingCity = false; return g; };
+  const sk = (id, k) => { const g = game().start({ cls: 'fighter' }), v = g.w.H.skill(g.S, k); g.S.perks.push(id); return g.w.H.skill(g.S, k) - v; };
+  assert.equal(sk('common_tongue', 'persuasion'), 1);
+  // Haggler and Bog Remedy in the shops; and selling back at once never pays.
+  const cost = (perks, shop, k) => { const g = inWorld(...perks); return g.w.H.shopCost(g.w.SHOPS[shop], k); };
+  assert.equal(cost([], 'hunters', 'longbow'), 50); assert.equal(cost(['haggler'], 'hunters', 'longbow'), 43); assert.equal(cost(['bog_remedy'], 'hunters', 'longbow'), 50);
+  assert.equal(cost(['bog_remedy'], 'hunters', 'healing_draught'), 7); assert.equal(cost(['bog_remedy'], 'hunters', 'frost_salve'), 9);
+  for (const shop in inWorld().w.SHOPS) { const g = inWorld('haggler', 'fence', 'bog_remedy'), sh = g.w.SHOPS[shop]; if (sh.chapter !== 'world') continue; for (const k in sh.stock) for (const pl of ['ysmund', 'camp', 'greyhold', 'saltmere']) assert.ok(g.w.H.makePrice(Object.assign(g.S, { place: pl }), k) < g.w.H.shopCost(sh, k), `${shop} ${k} ${pl}`); }
+  const days = (...ids) => { const g = inWorld(...ids); g.S.place = 'ysmund'; g.at('w_ysmund'); g.q('[data-nav=map]').click(); g.q('[data-sel="place:saltmere"]').click(); return +g.q('.mapsheet').textContent.match(/(\d) days?/)[1]; };
+  assert.equal(days(), 3); assert.equal(days('sea_legs'), 2);
+  let g = game().start({ cls: 'mage' }); g.S.level = 9; g.S.talentPts = 9; ['rune_sight', 'warding_glyph', 'sparkrune'].forEach(t => g.w.H.learnTalent(g.S, t)); assert.ok(g.S.flags.sparkrune_learned);
+});
+test('Adaptable is worth a point, also for humans who learned it when it gave back only what it cost', () => {
+  const g = game().start({ race: 'human' }), S = g.S; S.talentPts = 3; g.w.H.learnTalent(S, 'adaptable'); assert.equal(S.talentPts, 4);
+  g.w.H.rethink(S); assert.equal(S.talentPts, S.level + 1 + 2 - 1);
+  const old = JSON.parse(JSON.stringify(S)); delete old.adapted; old.talentPts = 0; const fix = o => { g.w.localStorage.setItem('ysmund_slot_0', JSON.stringify(o)); g.w.__ysmund.title && g.w.__ysmund.title(); return o; };
+  fix(old); g.q('#hMenu').click(); g.q('#menuquit').click(); g.w.localStorage.setItem('ysmund_slot_0', JSON.stringify(old)); const b = g.q('[data-load="0"]'); b.click(); assert.equal(g.S.talentPts, 1);
+});
+test('Velvet Purse works with the merchant houses of Saltmere, and nowhere else', () => {
+  const g = game().start({ race: 'felari' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); g.w.Math.random = () => 0.5; const p = (pl, good, side) => g.w.H.trade.dealTotal(pl, good, side, 4);
+  g.S.perks = []; const a = p('saltmere', 'wine', 'buy'), b = p('ysmund', 'whale_oil', 'buy'); g.S.perks = ['velvet_purse']; assert.ok(p('saltmere', 'wine', 'buy') < a); assert.equal(p('ysmund', 'whale_oil', 'buy'), b);
+});
+test('no talent promises something that nothing in the game does', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), R = game().start().w.RULES;
+  const src = ['js/engine.js', ...fs.readdirSync(path.join(root, 'data')).filter(f => !/^(rules|lang|help|news)/.test(f)).map(f => 'data/' + f)].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+  for (const id in R.perks) { const fx = R.perks[id].fx || {}; for (const k in fx.passive || {}) assert.ok(new RegExp(`\\b${k}\\b`).test(src), `${id}: ${k}`);
+    if (Object.keys(fx).join() === 'key') assert.ok(new RegExp(`['"]${fx.key}['"]`).test(src), `${id} does nothing`); }
+});
 test('every talent of every class survives a few fights without an error', () => {
   for (const cls of ['fighter', 'mage', 'rogue', 'ranger', 'alchemist']) for (const side of [0, 1]) {
     const R0 = game().w.RULES, ids = R0.classes[cls].branches.flatMap(b => R0.branches[b].map(f => f[side]));
@@ -153,5 +192,12 @@ test('every talent of every class survives a few fights without an error', () =>
       bs[Math.floor(rnd() * bs.length)].click(); for (const k of ['#cpeek', '#cthrow']) if (g.q(k)) g.q(k).click(); if (g.q('#flipcard') && !g.q('#ckgo')) g.q('#flipcard').click(); for (const k of ['#cswap', '#cspark']) if (g.q(k)) g.q(k).click(); g.settle();
       g.S.hp = Math.max(g.S.hp, 30); }
     assert.deepEqual(g.errors, [], cls);
+  }
+});
+test('Long Leap: the first blow that would hit you misses, once per fight, and a boss is no exception', () => {
+  for (const foe of ['quay_thug', 'pale_silence']) {
+    const g = fight('fighter', ['long_leap'], [foe]), full = g.S.hp;
+    g.first(); assert.equal(g.S.hp, full, foe + ': leapt clear'); assert.ok(g.S.fight.log.some(l => /you leap clear/.test(l.t)));
+    g.first(); assert.ok(g.S.hp < full, foe + ': only once');
   }
 });

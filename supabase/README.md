@@ -1,0 +1,65 @@
+# De database
+
+Hier staan de tabellen voor accounts en de online kopie van je helden. De telefoon bewaart altijd eerst; de database is een back-up. Het spel gebruikt hem nog niet: inloggen en automatisch opslaan komen in de volgende PR's.
+
+## Wat staat erin?
+
+| Tabel | Inhoud |
+|---|---|
+| `auth.users` | E-mailadres en inloggen. Beheert Supabase zelf |
+| `profiles` | Wanneer het account is gemaakt, en de bevestiging van 16+ en de privacyverklaring |
+| `heroes` | Per held één rij: naam, level, dag en hoofdstuk voor de lijst, en de hele save |
+| `hero_backups` | Per held hoogstens vijf dagelijkse kopieën, en vijf saves die de speler niet koos |
+
+## Wat kan het spel?
+
+Een speler mag alleen zijn eigen rijen lezen. Schrijven kan niet rechtstreeks, alleen met deze functies:
+
+| Functie | Wat het doet |
+|---|---|
+| `start_account` | Maakt het account compleet, met 16+ en de privacyverklaring |
+| `save_hero` | Bewaart een held. Speelde een ander toestel verder, dan komt die save terug en kiest de speler |
+| `keep_other` | Bewaart de save die de speler niet koos |
+| `delete_hero` | Wist een held en zijn kopieën. Alleen het nummer blijft, zodat een ander toestel hem niet terugzet |
+| `delete_account` | Wist het account en alles wat erbij hoort |
+
+Een save van een oudere versie overschrijft nooit een save van een nieuwere versie.
+
+## Eenmalig instellen
+
+**1. Supabase**
+
+1. Maak een account op [supabase.com](https://supabase.com) en een project `ysmund-test`, regio **Frankfurt**.
+2. Zet *Automatically expose new tables* uit.
+3. Bewaar het databasewachtwoord in je wachtwoordkluis.
+
+**2. Resend**
+
+1. Maak een account op [resend.com](https://resend.com).
+2. Voeg bij *Domains* `mail.ysmund.app` toe. Zet de regels die Resend toont in Cloudflare, bij DNS. Klik daarna op *Verify*.
+3. Koppel Supabase bij *Settings → Integrations*, met afzender `beacon@mail.ysmund.app` en naam `Ysmund`. Dat vult de mailinstellingen van Supabase voor je in.
+
+**3. De mail met de code**
+
+Ga in Supabase naar *Authentication → Emails*. Plak [templates/code.html](templates/code.html) in **twee** sjablonen: *Confirm signup* en *Magic link*. Onderwerp: `Your code for Ysmund`.
+
+**4. De tabellen**
+
+Doe dit op je eigen computer, in de map van het spel. De *project ref* is het stukje voor `.supabase.co` in de Project URL.
+
+```bash
+npx supabase login
+npx supabase link --project-ref <project ref>
+npx supabase db push
+```
+
+Kijk daarna in Supabase bij *Advisors → Security*. Daar mag geen fout staan. Een waarschuwing dat ingelogde spelers de vijf functies hierboven mogen gebruiken klopt: dat is de bedoeling.
+
+## Sleutels
+
+- **Mag in het spel en in de chat:** de *Project URL* en de *publishable key*.
+- **Nooit in de repo of in de chat:** de *secret key*, het databasewachtwoord en de sleutel van Resend.
+
+## Iets veranderen
+
+Maak een nieuw bestand in `migrations/`, met datum en tijd ervoor. Pas een bestand dat al in Supabase staat niet meer aan. `node --test tests/database.test.js` test alles in een echte Postgres op je eigen computer, zonder Supabase.

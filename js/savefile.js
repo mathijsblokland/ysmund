@@ -3,6 +3,12 @@
 // A file can come from anyone, so reading one checks it and takes out every bit of code before the game sees it.
 (function () {
   const FORMAT = 1, SAVE_V = 3, MAX = 4e6;
+  // Every hero has a number of its own (hero.uid), the same on every phone. The online copy knows a hero by it.
+  const isId = u => typeof u === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(u);
+  function newId() {   // crypto.randomUUID is missing on older phones
+    const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    return Array.from(b, x => x.toString(16).padStart(2, '0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+  }
   const plain = o => o && typeof o === 'object' && !Array.isArray(o);
   // Texts in a save may hold simple marks (<b>, <p>...), never attributes, links or scripts.
   const clean = t => t.replace(/<(?!\/?(?:b|i|em|strong|p|br|ul|li)\s*\/?>)/gi, '&lt;');
@@ -29,7 +35,7 @@
       if (!has(R.races, h.race) || !has(R.classes, h.cls) || !C || !has(C.scenes, h.scene)) return { error: 'broken' };
       if (![h.perks, h.pile].every(Array.isArray) || ![h.flags, h.items, h.conditions, h.skills].every(plain)) return { error: 'broken' };
       if (h.perks.some(p => !has(R.perks, p))) return { error: 'broken' };
-      delete h.slot; delete h.sessionStart;
+      delete h.slot; delete h.sessionStart; if (!isId(h.uid)) delete h.uid;
       return { hero: h };
     } catch (e) { return { error: 'broken' }; }
   }
@@ -45,5 +51,5 @@
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
     return 'saved';
   }
-  window.SAVEFILE = { pack, fileName, read, hand, SAVE_V };
+  window.SAVEFILE = { pack, fileName, read, hand, isId, newId, SAVE_V };
 })();

@@ -173,6 +173,7 @@ function keepScrollOnRedraw(app) {
   });
 }
 function fixup(s) {
+  if (!window.SAVEFILE.isId(s.uid)) s.uid = window.SAVEFILE.newId();   // heroes from before 0.1.3 had no number of their own
   // Sleeping used to add a Blessing every night, without end. Decks from then go back to the limit.
   if (blessings(s) > R.maxBlessings) { let n = 0; s.extra = s.extra.filter(c => c !== 'blessing' || ++n <= R.maxBlessings); reshuffle(s); }
   if (!s.world) ((window.CHAPTERS[s.chapter] || {}).migrate || []).forEach(f => f(s));
@@ -212,6 +213,7 @@ function load(i) { try { const t = DEVICE.store.get(slotKey(i)); return t ? JSON
 // Heroes whose story has ended stay on the home screen (S.passed: how, why, title, chapter). They move out of your three
 // journals to a place of their own, so a new hero always has room.
 const PASSED_FROM = 100, PASSED_MAX = 12;
+const allSlots = () => [...Array(R.saveSlots).keys(), ...Array.from({ length: PASSED_MAX }, (_, n) => PASSED_FROM + n)];
 function freePassed() { for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) if (!load(i)) return i; return -1; }
 function layToRest(s) { if (s.slot >= PASSED_FROM) return s.slot; const i = freePassed(); if (i < 0) return s.slot; const old = s.slot; s.slot = i;
   try { DEVICE.store.set(slotKey(i), JSON.stringify(s)); wipe(old); } catch (e) { s.slot = old; } return s.slot; }
@@ -231,6 +233,8 @@ function bringBack(text) {
   const r = window.SAVEFILE.read(text); let h = r.hero, err = r.error;
   const i = h && h.passed ? freePassed() : [...Array(R.saveSlots).keys()].find(n => !load(n));
   if (h && (i == null || i < 0)) return notice(ui('noRoomT'), ui('noRoom'));
+  // Is this hero still on the phone? Then the one from the file goes its own way, with a number of its own.
+  if (h && h.uid && allSlots().some(n => (load(n) || {}).uid === h.uid)) delete h.uid;
   if (h) try { h = fixup(h); h.slot = i; DEVICE.store.set(slotKey(i), JSON.stringify(h)); } catch (e) { err = 'broken'; }
   if (err) return notice(ui('fileT_' + err), ui('file_' + err));
   title(); notice(ui('broughtT', { h: h.name }), ui('brought'));
@@ -416,7 +420,7 @@ function newHero(slot, name, race, bg, cls, extra) {
   const add = o => { for (const k in o) sk[k] += o[k]; };
   add(R.classes[cls].skills); add(R.races[race].skills); add(R.backgrounds[bg].skills); add(extra);
   const hp = R.classes[cls].hp + (R.races[race].hp || 0);
-  const s = { v: 3, memV: 2, treeV: 2, evV: 1, slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
+  const s = { v: 3, memV: 2, treeV: 2, evV: 1, uid: window.SAVEFILE.newId(), slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
     xp: 0, level: 1, abilityPts: 0, talentPts: 1 + (R.races[race].treePoints || 0), pendingLevel: 0,
     perks: [R.backgrounds[bg].perk], items: {}, gear: Object.assign({}, R.classes[cls].gear), conditions: {}, flags: {},
     rep: { watch: 0, quay: 0, rimeborn: 0 }, nights: 0, pile: [], extra: [], needShuffle: false, fight: null, inter: null };

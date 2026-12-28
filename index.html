@@ -121,6 +121,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .neardeath{color:#F0A592}
 #app img{opacity:0;transition:opacity 0.28s ease}
 #app img.loaded{opacity:1}
+/* an icon in the place of a picture that cannot be fetched (engine.js: standIn) */
+.nopic{align-items:center;justify-content:center;flex-shrink:0;color:#EDE3CC}.nopic svg{width:58%;height:58%;max-width:56px;max-height:56px}
+.ph>.nopic{color:#5B6E7C}.chip .nopic,.actpic.nopic{color:inherit}.chip.tap .nopic{width:18px;height:18px;margin:-2px 0}.chip .nopic svg,.actpic.nopic svg{width:80%;height:80%}
+.pickcard.on .nopic{color:#5A3A10}.pickcard.on .nopic.face{color:#8FA3B0}.nopic[data-pic=title]{visibility:hidden}
+.nopic.face{inset:0;width:auto!important;height:auto!important;left:0!important;top:0!important;color:#8FA3B0}.nopic.folkfig{display:none!important}.pickemblem .nopic{width:85%;height:85%}
+#offhint{position:fixed;left:16px;right:16px;bottom:calc(94px + env(safe-area-inset-bottom, 0px));max-width:398px;margin:0 auto;z-index:20}.coach>svg{flex-shrink:0}
 @media (prefers-reduced-motion:reduce){#app img{transition:none}}
 .fxrim{position:absolute;inset:0;pointer-events:none;z-index:60;border-radius:inherit}
 .drunkrim{position:absolute;inset:0;pointer-events:none;z-index:59;border-radius:inherit}.drunkrim i,.drunkrim b{position:absolute;inset:0;border-radius:inherit}.drunkrim b{animation:hazepulse 4.5s ease-in-out infinite}
@@ -154,6 +160,17 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .shoptoast{position:absolute;left:18px;right:18px;bottom:96px;z-index:30;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:#18212A;border:1px solid #3F7778;box-shadow:0 8px 22px rgba(0,0,0,0.45);font-size:14.5px;color:#D7ECEA;pointer-events:none;animation:toast 2.8s ease forwards}
 @keyframes toast{0%{opacity:0;transform:translateY(8px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 .innhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#18212A;border:1px solid #A9894E}
+.order{border:1px solid rgba(140,105,55,0.45);border-radius:10px;background:rgba(251,245,232,0.55);padding:12px}
+.order .ot{margin:0;font-family:var(--fell);font-weight:400;font-size:19px;color:#231A12}
+.order ul{margin:6px 0 12px;padding-left:18px;font-size:15.5px;line-height:1.5}
+.oslots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.oslot{min-height:62px;padding:4px 1px;border-radius:8px;border:1px dashed rgba(107,98,87,0.7);background:rgba(214,196,158,0.3);color:#231A12;font-family:var(--body);font-size:13.5px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
+.oslot.full{border:1px solid #C99A4A;background:#FBF5E8;font-weight:700}
+.oslot .on{font-size:12px;font-weight:400;color:#6A5440}
+.oends{display:flex;justify-content:space-between;font-size:12.5px;color:#6A5440;margin:3px 2px 10px}
+.othings{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-items:center}
+.othing{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #8A5A1A;background:#231A12;color:#F2C46E;font-family:var(--body);font-size:15.5px}
+.ohelp{font-size:14px;color:#6A5440}
 .choice.locked{opacity:0.62;background:rgba(214,196,158,0.3);border:1px dashed rgba(107,98,87,0.6)}
 .evopt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:rgba(214,196,158,0.45);border:1px solid rgba(140,105,55,0.28);font-family:var(--body)}
 .evopt:hover:not(:disabled){background:#FBF5E8;border-color:#C99A4A}
@@ -408,6 +425,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 <script src="data/shops.js"></script>
 <script src="data/threats.js"></script>
 <script src="data/tavern.js"></script>
+<script src="data/peace.js"></script>
 <script src="data/stories.js"></script>
 <script src="data/stories2.js"></script>
 <script src="js/icons.js"></script>

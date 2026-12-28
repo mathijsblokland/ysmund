@@ -81,6 +81,10 @@
     show: S => ids(S).length > 0, need: S => S.gold >= H.partyCost(S, S.exSite, ids(S).map(m => m.id)), needTxt: 'Not enough crowns for their wages',
     txt: S => `${S.lastParty} shoulder their packs and set off for ${H.siteName(S.exSite)}. They will be back in ${window.WORLD.places[S.place].name} on day ${S.time.day + window.EXPED.sites[S.exSite].days}.`,
     fx: S => { const p = ids(S); S.lastParty = p.map(m => m.name).join(' and '); H.sendParty(S, S.exSite, p.map(m => m.id)); }, go: 'w_exped' });
+  // An empty purse still gets a bed, for a night of work. At Hvitmark, where a bed is free, it is for who is not trusted.
+  // It pays nothing and mends no reputation: for that, see data/peace.js.
+  const workForBed = (place, price, scene, t, story) => ({ t: S => `${t} ${H.bedTime(S)}`, repeat: true, show: S => place === 'camp' ? S.rep.rimeborn < 0 : S.gold < price && !(place === 'ysmund' && S.flags.free_rooms),
+    txt: S => story + H.stillUnwell(S), fx: S => { H.sleep(S); }, go: scene });
   // Selling what you made: a stall in every town, by day.
   // Selling what you made: to the innkeeper, from your Pack. Inns are open day and night.
   // The inn of each place: its scene, its picture, and how the story names it.
@@ -92,7 +96,7 @@
     // You fell. Someone carries you to the inn of the place (from the Drowned Spire: back to Ysmund).
     ko: { art: S => INN[S.place === 'ruin' ? 'ysmund' : S.place][1], title: 'Carried to Safety',
       enter: S => { if (S.place === 'ruin') S.place = 'ysmund'; H.knockedOut(S); H.untilMorning(S); },
-      text: S => `<p>Someone finds you in the snow and carries you to ${INN[S.place][2]}. They clean your wounds and sit you by the fire, and by morning you can stand again. Nobody asks for money, but everybody talks about it. <b>Full health, and what the fight did to you is gone. −${-window.RULES.death.rep} ${window.LANG.en.ui.factions[S.lastPatched]}. And a Brush with Death:</b> −4 maximum health and −1 on every check for ${window.RULES.death.days} days. Nothing cures it but time.</p>`,
+      text: S => `<p>Someone finds you in the snow and carries you to ${INN[S.place][2]}. They clean your wounds and sit you by the fire, and by morning you can stand again. Nobody asks for money, but everybody talks about it. <b>Full health, and what the fight did to you is gone. −${-window.RULES.death.rep} ${window.LANG.en.ui.factions[S.lastPatched]}. And a Brush with Death:</b> −4 maximum health and −1 on every check for ${window.RULES.death.days} days. Nothing cures it but time.</p>${H.tradeClosed(S, S.place) ? '<p>The people here have had enough of your trouble. <b>Their market is closed to you</b>, until you make your peace with them.</p>' : ''}`,
       choices: [{ t: 'Get up', go: S => INN[S.place][0] }] },
 
     // ---------------- YSMUND ----------------
@@ -105,7 +109,7 @@
         { t: 'Visit the Watchtower', day: true, go: 'w_ys_watch' },
         searchChoice,
         ...craftChoice,
-        { t: 'Trade at the harbour market', day: true, need: S => !H.tradeClosed(S, 'ysmund'), needTxt: 'They will not trade with you', go: '@market' },
+        { t: 'Trade at the harbour market', day: true, need: S => !H.tradeClosed(S, 'ysmund'), needTxt: 'They no longer trust you', go: '@market' },
         { t: 'Visit the wainwright', day: true, go: 'w_ys_wright' },
         leave
       ] },
@@ -119,6 +123,7 @@
         { t: 'Ask Greta to teach you her stew', show: S => !H.knows(S, 'fish_stew') && done(S, 'q_cask'), txt: '"For the one who brought my cloudberry wine home? Sit." She shows you, and tells you twice not to forget the salt. <b>New recipe: Hearty Fish Stew.</b>', fx: S => { H.learn(S, 'fish_stew'); }, go: 'w_ys_kettle' },
         { t: S => S.flags.free_rooms ? `Sleep in your free room ${H.bedTime(S)}` : `Take a room ${H.bedTime(S)} (5 crowns)`, repeat: true, need: S => S.flags.free_rooms || S.gold >= 5, needTxt: 'Needs 5 crowns',
           txt: S => 'You sleep like the dead. In the morning Greta puts porridge in front of you without asking.' + H.stillUnwell(S), fx: S => { if (!S.flags.free_rooms) S.gold -= 5; H.sleep(S); }, go: 'w_ys_kettle' },
+        workForBed('ysmund', 5, 'w_ys_kettle', 'Scrub pots for a bed', 'Greta hands you a brush and a tower of pans. "Bed is upstairs when I can see my face in them." You sleep like the dead.'),
         { t: 'Ask Greta what the roads are like', time: 1, txt: '"The coast road to Saltmere is long but safe. Greyhold pass? Rovers, and worse when it snows. And nobody with sense travels at night." She wipes a mug. "You don\'t have sense. Be careful anyway."', go: 'w_ys_kettle' },
         { t: 'Ask about the old ruin on the sea stack', show: S => active(S, 'q_ruin') && !S.known.ruin, repeat: true, check: ['lore', 3], time: 1,
           ok: { txt: 'An old fisherman at the next table snorts. "The Drowned Spire? North along the cliffs, a day\'s walk. You can only cross at low tide, by day." <b>The Drowned Spire is on your map.</b>', fx: S => { S.known.ruin = 1; S.flags.ruin_known = true; }, xp: 2, go: 'w_ys_kettle' },
@@ -175,8 +180,9 @@
         { t: "Sit at the hunters' fire", go: 'w_camp_fire' },
         searchChoice,
         ...craftChoice,
-        { t: 'Trade at the clan fires', day: true, need: S => !H.tradeClosed(S, 'camp'), needTxt: 'The clans will not trade with you', go: '@market' },
+        { t: 'Trade at the clan fires', day: true, need: S => !H.tradeClosed(S, 'camp'), needTxt: 'The clans no longer trust you', go: '@market' },
         { t: S => `Sleep by the fire ${H.bedTime(S)}`, repeat: true, need: S => S.rep.rimeborn >= 0, needTxt: 'The clans do not trust you', txt: S => 'You sleep between strangers wrapped in furs. Nobody robs you. In the morning someone has left you a cup of hot broth.' + H.stillUnwell(S), fx: S => { H.sleep(S); }, go: 'w_camp' },
+        workForBed('camp', 0, 'w_camp', 'Haul ice and wood for the clan, and sleep by the fire', 'Nobody asks you to, and nobody stops you. When the last log is stacked, you may lie down at the edge of the light. It is warm enough.'),
         leave
       ] },
     w_camp_elder: { art: 'scene_hvitmark', title: "The Elder's Tent",
@@ -232,7 +238,7 @@
         { t: 'Visit the forge', day: true, go: 'w_gh_forge' },
         searchChoice,
         ...craftChoice,
-        { t: 'Trade at the Guild market', day: true, need: S => !H.tradeClosed(S, 'greyhold'), needTxt: 'The Guild will not trade with you', go: '@market' },
+        { t: 'Trade at the Guild market', day: true, need: S => !H.tradeClosed(S, 'greyhold'), needTxt: 'The Guild no longer trusts you', go: '@market' },
         leave
       ] },
     w_gh_inn: { art: 'scene_greyhold_inn', title: 'The Lamp and Pick',
@@ -241,6 +247,7 @@
         { t: 'Look for people to hire', fx: S => { S.hireBack = 'w_gh_inn'; }, go: 'w_hire' },
         { t: 'Buy a lockpick blueprint from the Guild clerk (12 crowns)', show: S => !H.knows(S, 'lockpicks'), need: S => S.gold >= 12, needTxt: 'Needs 12 crowns', txt: 'The clerk looks left, looks right, and slides a folded paper across the table. "For opening your own chests, of course." <b>New recipe: Iron Lockpicks.</b>', fx: S => { S.gold -= 12; H.learn(S, 'lockpicks'); }, go: 'w_gh_inn' },
         { t: S => `Take a room ${H.bedTime(S)} (6 crowns)`, repeat: true, need: S => S.gold >= 6, needTxt: 'Needs 6 crowns', txt: S => 'The bed is hard and the walls shake every time a cart goes by. You sleep anyway.' + H.stillUnwell(S), fx: S => { S.gold -= 6; H.sleep(S); }, go: 'w_gh_inn' },
+        workForBed('greyhold', 6, 'w_gh_inn', 'Carry coal for a bed', 'Forty sacks, up from the yard and down to the cellar. The innkeeper counts every one. Then you may sleep.'),
         { t: 'Listen to the miners', time: 1, txt: '"There\'s knocking in the old shaft," a miner mutters. "Every night. Three knocks, then nothing. Foreman Brann won\'t let anyone near it." The others shush him.', fx: S => { S.flags.heard_knocking = true; }, go: 'w_gh_inn' },
         { t: 'Back to the street', go: 'w_greyhold' }
       ] },
@@ -318,7 +325,7 @@
         { t: 'Walk through the market', day: true, go: 'w_sm_market' },
         searchChoice,
         ...craftChoice,
-        { t: 'Trade at the Salt Exchange', day: true, need: S => !H.tradeClosed(S, 'saltmere'), needTxt: 'The merchants will not trade with you', go: '@market' },
+        { t: 'Trade at the Salt Exchange', day: true, need: S => !H.tradeClosed(S, 'saltmere'), needTxt: 'The merchants no longer trust you', go: '@market' },
         { t: 'Walk out to the salt flats', day: true, go: 'w_sm_flats' },
         { t: 'Visit Saltmere Abbey', day: true, go: 'w_sm_abbey' },
         { t: 'Go to the Striped Sail tavern', go: 'w_sm_tavern' },
@@ -355,6 +362,7 @@
           txt: 'A familiar laugh: Lies, from the boat to Ysmund, with a pile of other people\'s coins in front of her. "You again! Still dragging crates up and down the coast? Take me along. I know every price on this sea." <b>Lies joins your crew (Trader).</b>', fx: S => { H.joinNamed(S, 'lies'); }, go: 'w_sm_tavern' },
         { t: 'Look for people to hire', fx: S => { S.hireBack = 'w_sm_tavern'; }, go: 'w_hire' },
         { t: S => `Take a room ${H.bedTime(S)} (8 crowns)`, repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: S => 'Clean sheets. A window over the sea. You almost forget the north.' + H.stillUnwell(S), fx: S => { S.gold -= 8; H.sleep(S); }, go: 'w_sm_tavern' },
+        workForBed('saltmere', 8, 'w_sm_tavern', 'Gut fish in the kitchen for a bed', 'A barrel of cod, a blunt knife, and a cook who sings. You sleep under the stairs and smell of the sea.'),
         { t: 'Back to the harbour', go: 'w_saltmere' }
       ] },
 
@@ -610,5 +618,6 @@
   // Only a loaded cart can lose a crate.
   scenes.wv_rd_axle.req = S => H.cargo(S) > 0;
   scenes.wv_rd_rain.req = S => H.cargo(S) > 0;
-  for (const id in window.WORLD.places) { const h = scenes[window.WORLD.places[id].hub]; const r = h.redirect; h.enter = S => { S.visited = S.visited || {}; S.visited[id] = 1; if (has(S, 'brass_compass') && !done(S, 'q_compass')) H.quest(S, 'q_compass', 'active'); }; h.redirect = r; }
+  for (const id in window.WORLD.places) { const h = scenes[window.WORLD.places[id].hub]; const r = h.redirect; h.enter = S => { S.visited = S.visited || {}; S.visited[id] = 1; if (has(S, 'brass_compass') && !done(S, 'q_compass')) H.quest(S, 'q_compass', 'active'); }; h.redirect = r;
+    h.open = h.enter; }   // also when you open your journal here (resume in js/engine.js), so an update can bring a town something new. Never gives anything twice.
 })();

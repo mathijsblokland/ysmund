@@ -33,7 +33,7 @@ test('a fighter forges a spiked shield with Arms, and Steady Hand helps', () => 
 
 test('the Recipe Book shows the work of other classes as theirs', () => {
   const g = world('mage'); g.pick('Cook and craft'); g.q('#crbook').click();
-  assert.match(g.q('main').textContent, /Oathblade\s*Fighter work: only a Fighter can make this/);
+  assert.match(g.q('main').textContent, /Oathblade\s*Fighter work: nobody else can make this/);
 });
 
 test('enemies grow only with gear that helps your class', () => {

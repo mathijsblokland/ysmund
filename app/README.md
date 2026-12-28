@@ -1,0 +1,64 @@
+# Ysmund als app
+
+De game uit deze repo in een schil voor iPhone en Android, met [Capacitor](https://capacitorjs.com). De game zelf staat hier niet: `npm run build` haalt hem uit de map erboven, met kleine plaatjes.
+
+## Op je iPhone zetten (Mac)
+
+Nodig: Xcode uit de App Store, Node 24 of nieuwer, en je Apple ID. Een betaald account is pas nodig voor TestFlight en de App Store.
+
+```sh
+npm ci              # in de hoofdmap, een keer
+cd app
+npm ci              # een keer
+npm run ios         # bouwt de game en opent Xcode
+```
+
+In Xcode:
+
+1. Klik links op **App**, dan **Signing & Capabilities**, en kies bij **Team** je eigen naam.
+2. Sluit je iPhone aan en kies hem bovenin.
+3. Zet op je iPhone de ontwikkelaarsmodus aan: Instellingen > Privacy en beveiliging > Ontwikkelaarsmodus. De optie verschijnt pas als hij met Xcode verbonden is geweest.
+4. Druk op de afspeelknop. De eerste keer vraagt je iPhone om de ontwikkelaar te vertrouwen: Instellingen > Algemeen > VPN en apparaatbeheer.
+
+Met een gratis Apple ID werkt de app zeven dagen. Daarna druk je opnieuw op de afspeelknop. Je saves blijven staan.
+
+Zegt Xcode dat `app.ysmund.game` niet beschikbaar is, kies dan bij **Bundle Identifier** tijdelijk een andere naam.
+
+### Simulator en meldingen in Xcode
+
+De simulator kan niet trillen; test dat op een echte iPhone. Staat er `To Native -> Haptics impact` in de log, dan heeft het spel wel om een tik gevraagd.
+
+Deze regels in de log zijn ruis van Apple en geen fout in het spel: `UIKBDynamicRenderFactory`, `Unable to simultaneously satisfy constraints` (het toetsenbord), `Couldn't open ... .plist`, `WebPrivacy` en `makeImagePlus ... 'WEBP'` (de plaatjes verschijnen gewoon). Wel melden: `WebView process terminated`, of een regel die met `[error]` begint.
+
+## Android
+
+Nodig: Android Studio. `npm run android` bouwt de game en opent het project. Kies je telefoon en druk op de afspeelknop.
+
+## Na een wijziging in de game
+
+Draai `npm run ios` of `npm run android` opnieuw. Nieuw icoon? Draai eerst `node pictures.mjs`.
+
+## Werkt hij nog?
+
+Zet het label **build-app** op een PR. GitHub bouwt dan de app voor iPhone en Android en start hem in een iPhone-simulator. Een foto van het scherm staat bij die run onder **Artifacts**.
+
+Het versienummer van de app is dat van het spel; `npm run next` past beide aan.
+
+## Wat er in versie 1 zit
+
+| Functie | Plugin |
+|---|---|
+| Saves ook bij de telefoon bewaren | Preferences |
+| Trillen | Haptics |
+| Een herinnering na drie dagen, als de speler dat wil | Local Notifications |
+| Een held delen als bestand | Filesystem, Share |
+| De terugknop van Android | App |
+
+Geluid zit in de game zelf en heeft geen plugin nodig. Alles loopt via `js/device.js`.
+
+## Voor de eerste release in een winkel
+
+- [ ] Het app-ID nog een keer bevestigen: `app.ysmund.game`, van het domein `ysmund.app`; na de eerste upload kan het nooit meer veranderen. Het staat in `capacitor.config.json`, het Xcode-project, `android/app/build.gradle` en `strings.xml`.
+- [ ] Een dienst voor live updates kiezen en de plugin inbouwen. Dat kan niet meer met een live update zelf.
+- [ ] Het icoon opnieuw maken uit het origineel van 1024 pixels: `node pictures.mjs pad/naar/app_icon.png`. Nu is het vergroot uit 512.
+- [ ] De rest staat in `docs/release-plan.md`.

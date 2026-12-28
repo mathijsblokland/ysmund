@@ -42,7 +42,7 @@ test('what is on the phone already is never replaced by an older copy', async ()
 
 test('the app uses the phone: haptics, one reminder that goes away again, sharing a hero, and the back button', async () => {
   const a = app({ local: { ysmund_slot_0: hero() } }); await tick(); a.q('[data-load="0"]').click(); await tick();
-  const D = a.w.DEVICE; D.buzz('hit1'); D.buzz('hit3'); assert.deepEqual(JSON.parse(JSON.stringify([a.did('Haptics.impact')[0], a.did('Haptics.notification')[0]])), [{ style: 'MEDIUM' }, { type: 'ERROR' }]);
+  const D = a.w.DEVICE; D.buzz('hit1'); D.buzz('hit3'); assert.deepEqual(JSON.parse(JSON.stringify([a.did('Haptics.impact')[0], a.did('Haptics.notification')[0]])), [{ style: 'HEAVY' }, { type: 'ERROR' }]);
   a.q('#hMenu').click(); a.q('#prefremind').click(); await tick(); assert.equal(a.q('#prefremind').getAttribute('aria-checked'), 'true');
   const hide = h => { Object.defineProperty(a.w.document, 'hidden', { value: h, configurable: true }); a.w.document.dispatchEvent(new a.w.Event('visibilitychange')); };
   hide(true); const n = a.did('Notify.schedule'); assert.equal(n.length, 1); assert.equal(n[0].notifications.length, 1); assert.match(n[0].notifications[0].body, /Ylva is still waiting/);
@@ -64,4 +64,19 @@ test('sound is off until you switch it on, and then follows what happens', () =>
   g.nextCards('+1'); const b = g.all('#app .choice').find(x => /Test ·/.test(x.textContent)); b.click(); g.q('#flipcard').click();
   assert.ok(heard.includes('flip') && (heard.includes('pass') || heard.includes('fail')), heard.join());
   for (const [n, notes] of Object.entries(D.SOUNDS)) for (const x of notes) { assert.equal(x.length, 6, n); assert.ok(x[1] > 0 && x[2] > 0 && x[4] > 0 && x[5] <= 0.6, n); }
+});
+
+test('switching vibration on gives one firm tap, also with Reduce motion; off is silent', async () => {
+  const a = app({ local: { ysmund_slot_0: hero() } }); a.w.matchMedia = () => ({ matches: true }); await tick(); a.q('[data-load="0"]').click(); a.q('#hMenu').click();
+  a.q('#prefvib').click(); await new Promise(r => setTimeout(r, 30)); assert.equal(a.calls.filter(c => /^Haptics/.test(c[0])).length, 0, 'off');
+  a.q('#prefvib').click(); await new Promise(r => setTimeout(r, 300)); assert.deepEqual(a.did('Haptics.impact').map(o => o.style), ['HEAVY']);
+});
+
+test('on an iPhone our own plugin taps: ready at the start, one tap for the switch, and every kind within what the motor takes', async () => {
+  const a = app({ local: { ysmund_slot_0: hero() } }), kinds = ['on', 'tap', 'level', 'hit1', 'hit2', 'hit3'], seen = [];
+  a.w.Capacitor.Plugins.Taps = { ready: async () => { seen.push('ready'); }, play: async o => { seen.push(JSON.parse(JSON.stringify(o.taps))); } }; await tick();
+  a.w.DEVICE.readyToBuzz(); assert.deepEqual(seen, ['ready']); seen.length = 0;
+  a.q('[data-load="0"]').click(); a.q('#hMenu').click(); a.q('#prefvib').click(); assert.equal(seen.length, 0); a.q('#prefvib').click();
+  assert.equal(seen.length, 1); assert.equal(seen[0].length, 1); assert.equal(seen[0][0].strength, 1); assert.equal(a.did('Haptics.impact').length, 0, 'not both');
+  for (const k of kinds) { seen.length = 0; a.w.DEVICE.buzz(k); assert.ok(seen[0].length, k); for (const t of seen[0]) assert.ok(t.at >= 0 && t.strength > 0 && t.strength <= 1 && t.sharp >= 0 && t.sharp <= 1, k); }
 });

@@ -94,3 +94,23 @@ test('Cloudflare: each branch its own address, off until it is switched on, and 
   assert.match(y, /if: vars\.CLOUDFLARE == 'on'/); assert.match(y, /secrets\.CLOUDFLARE_API_TOKEN/);
   for (const s of ['play', 'test']) { assert.deepEqual(cfg(s).routes, [{ pattern: s + '.ysmund.app', custom_domain: true }]); assert.equal(cfg(s).assets.directory, '../built-' + s); assert.equal(cfg(s).account_id, undefined); }
 });
+
+test('all pictures on this phone: a switch in the menu fetches what is missing, goes on later, and off makes room again', async () => {
+  const { game } = require('./game'), g = game().start(), w = g.w, kept = new Map(), asked = []; let down = false; const abs = u => new URL(u.url || u, 'https://ysmund.test/').href;
+  g.q('#hMenu').click(); assert.equal(g.q('#prefpics'), null, 'no switch where the browser cannot keep them');
+  w.caches = { open: async n => { assert.equal(n, 'ysmund-/'); return { match: async u => kept.get(abs(u)), put: async (u, r) => { kept.set(abs(u), r); }, keys: async () => [...kept.keys()].map(url => ({ url })), delete: async r => kept.delete(r.url) }; } };
+  Object.defineProperty(w.navigator, 'serviceWorker', { value: { controller: {} } }); w.fetch = async u => { asked.push(u); if (down && asked.length > 9) throw new Error('offline'); return { ok: true }; };
+  const open = () => { g.q('#menudone').click(); g.q('#hMenu').click(); return g.q('#prefpics'); }, rest = () => new Promise(r => setTimeout(r, 60)), all = new Set(Object.values(w.IMAGES)).size;
+  kept.set('https://ysmund.test/js/engine.js', {}); down = true; open().click(); await rest(); assert.match(g.q('#prefpics').textContent, /Not finished/); assert.ok(kept.size < all);
+  const before = kept.size - 1; asked.length = 0; down = false; w.dispatchEvent(new w.Event('online')); await rest();
+  assert.equal(kept.size - 1, all); assert.equal(asked.length, all - before, 'only what was missing'); assert.match(g.q('#prefpics').textContent, /Everything is here/); assert.equal(g.q('#prefpics').getAttribute('aria-checked'), 'true');
+  g.q('#prefpics').click(); await rest(); assert.deepEqual([...kept.keys()], ['https://ysmund.test/js/engine.js']); assert.match(g.q('#prefpics').textContent, /playing without a connection\.$/); w.PICTURES_MB = 39; assert.match(open().textContent, /connection\. 39 MB, best on Wi-Fi/); assert.deepEqual(g.errors, []);
+});
+
+test("What's new says which version brought it, and the newest entry is never ahead of the game", () => {
+  const { game } = require('./game'), g = game({ 0: { ...JSON.parse(read('tests/saves/0.1.0/rogue-world.json')), slot: 0, v: 3 } }), N = g.w.NEWS, num = v => v.split('.').reduce((n, x) => n * 1000 + +x, 0);
+  const V = N.filter(n => n.version); assert.ok(V.length >= 5); V.forEach((n, i) => { assert.match(n.version, /^\d+\.\d+\.\d+$/); if (i) assert.ok(num(n.version) <= num(V[i - 1].version), n.v); });
+  assert.equal(N[0].version !== undefined, true, 'a new entry names its version'); assert.ok(num(N[0].version) <= num(g.w.VERSION));
+  g.q('[data-load="0"]').click(); g.settle(); g.q('#hMenu').click(); g.q('#menunews').click(); assert.ok(g.q('#app').textContent.includes('Version ' + N[0].version + ' · ' + N[0].date));
+  g.w.localStorage.setItem('ysmund_news', N[1].v); g.w.eval('title')(); assert.match(g.q('#app').textContent, /Since you last played/); assert.ok(g.q('#app').textContent.includes('Version ' + N[0].version)); assert.ok(!g.q('#app').textContent.includes(N[1].title));
+});

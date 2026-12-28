@@ -116,6 +116,7 @@ window.CHAPTERS = window.CHAPTERS || {};
           ok: { txt: S => has(S, 'black_shell') ? 'You bluff him bare. <b>+15 crowns.</b>' : 'He cannot pay, so he gives you a <b>black shell</b>. "That gets you into the Quay."', fx: S => { if (has(S, 'black_shell')) S.gold += 15; else H.give(S, 'black_shell'); }, go: 'kettle' },
           fail: { txt: 'He sees straight through you. <b>−5 crowns.</b>', fx: S => { S.gold = Math.max(0, S.gold - 5); }, go: 'kettle' } },
         { t: 'Rent a bed and rest (5 crowns)', repeat: true, cost: 1, need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', txt: S => 'You sleep deeply and dream of warm light. You are fully rested' + (S.flags.slept_blessed ? ', and a <b>Blessing</b> card joins your deck.' : '.'), fx: S => { S.flags.slept_blessed = !H.blessings(S); S.gold -= 5; H.rest(S); if (S.flags.slept_blessed) H.addCard(S, 'blessing'); }, go: 'kettle' },
+        { t: 'Scrub pots for a bed', repeat: true, cost: 1, show: S => S.gold < 5 && !S.flags.free_rooms, txt: 'Greta hands you a brush and a tower of pans. "Bed is upstairs when I can see my face in them." You sleep like the dead, and wake up fully rested.', fx: S => { H.rest(S); }, go: 'kettle' },
         { t: 'Buy a healing draught (8 crowns)', repeat: true, need: S => S.gold >= 8, needTxt: 'Needs 8 crowns', txt: 'Greta puts a small bottle of red herb-brew on the bar. "Don\'t drink it all at once. Actually, do."', fx: S => { S.gold -= 8; H.give(S, 'healing_draught'); }, go: 'kettle' },
         { t: 'Leave the inn', go: hub }
       ] },
@@ -254,7 +255,7 @@ window.CHAPTERS = window.CHAPTERS || {};
         { t: 'Watch the silence fall', show: S => !(has(S, 'sparkstone') || S.flags.sparkrune_learned), go: 'end_silence' }
       ] },
 
-    beacon: { art: 'scene_beacon_dark', title: 'The Beacon',
+    beacon: { art: 'scene_beacon_dark', title: 'The Beacon', fatal: true,   // see c2_heart
       enter: S => { S.hp = Math.max(S.hp, Math.ceil(H.maxhp(S) * 0.75)); },
       text: () => '<p>On the cliff stands the Beacon: a tower of black stone with an empty bowl at the top. The old stones still hold a little warmth, and you take a breath of it. A white mist is climbing the cliff. A face is forming in it. <b>The Pale Silence has seen you.</b></p>',
       choices: [
@@ -262,7 +263,15 @@ window.CHAPTERS = window.CHAPTERS || {};
         { t: 'Light the Beacon with the Sparkrune', need: f('sparkrune_learned'), needTxt: 'Needs the Sparkrune', check: ['arcana', 5], bonus: S => (has(S, 'sparkstone') ? 2 : 0) + (has(S, 'spark_shard') ? 1 : 0) + (S.flags.ilvi_seer ? 1 : 0),
           ok: { txt: 'You slam your burning hand against the bowl. A pillar of light bursts upwards. The Silence shrieks and recoils...', xp: 3, go: 'finale' },
           fail: { txt: 'The light flickers and dies. It costs you dearly. The Silence seizes its chance!', fx: S => { S.hp -= 4; }, fight: 'silence' } },
-        { t: 'Keep the Sparkstone for yourself', need: S => has(S, 'sparkstone') && S.skills.arcana >= 3, needTxt: 'Needs the Sparkstone and Arcana 3', go: 'end_frostlord' }
+        { t: 'Keep the Sparkstone for yourself', repeat: true, need: S => has(S, 'sparkstone') && S.skills.arcana >= 3, needTxt: 'Needs the Sparkstone and Arcana 3', go: 'beacon_keep' }
+      ] },
+
+    // The end of this hero is never one tap away: first you feel what it costs (tests/fatal-choices.test.js).
+    beacon_keep: { art: 'scene_beacon_dark', title: 'The Stone in Your Hand',
+      text: S => `<p>The Sparkstone beats against your palm like a second heart. If you close your fist now, you will never be cold again. In the mist, the face stops moving. It is waiting to see what you do.</p><p>Below you there is a light in one window, then in another. People are looking up at a dark tower, and at you.</p><p><b>If you keep the stone, the story of ${H.esc(S.name)} ends here.</b> This cannot be undone.</p>`,
+      choices: [
+        { t: 'Yes. Close your fist around the light', repeat: true, go: 'end_frostlord' },
+        { t: 'No. Open your hand', repeat: true, go: 'beacon' }
       ] },
 
     // Lost the last fight: one second chance, at a price. Lose again and the story ends (end_silence).

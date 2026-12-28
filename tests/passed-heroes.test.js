@@ -34,7 +34,7 @@ test('they can roam the Rimewild, without the main story, and you find them wher
 
 test('the Cold Heart: lost in chapter 2, and Ysmund remembers chapter 1 as it was', () => {
   const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); g.S.pendingCity = false; g.S.place = 'greyhold'; g.S.quests.q_hollow = 'active';
-  g.at('c2_heart'); g.pick('take its light'); g.q('#restart').click(); assert.match(g.q('[data-gone]').textContent, /Lost to the light · The Cold Heart/);
+  g.at('c2_heart'); g.pick('take its light'); g.pick('Yes. Take the light'); g.q('#restart').click(); assert.match(g.q('[data-gone]').textContent, /Lost to the light · The Cold Heart/);
   g.q('[data-gone]').click(); g.q('#roam').click(); g.settle(); assert.equal(g.S.place, 'greyhold'); assert.equal(g.S.flags.outcome, 'The True Light');
 });
 

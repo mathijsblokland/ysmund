@@ -110,13 +110,21 @@
         { t: 'No. Find another way', repeat: true, go: 'c2_vault' }
       ] },
 
-    c2_heart: { art: 'scene_heartstone', title: 'The Heartstone',
+    c2_heart: { art: 'scene_heartstone', title: 'The Heartstone', fatal: true,   // fatal: a line under the text warns you, without saying which choice
       text: S => `<p>Up close, the light inside the crystal is not asleep. It is <i>listening</i>. And then a voice fills the cave, not loud, not cruel. Tired.</p><p>"${outcome(S) === 'A Bitter Flame' ? 'You smell of smoke. You burned the ones who sang to me. Why should I listen to you?' : outcome(S) === 'The True Light' ? 'You lit my sister-fire in Ysmund and did not keep it for yourself. Strange creature. Why are you here?' : 'You lit the fire in Ysmund. You did not ask why it was stolen. Ask now.'}"</p><p>${knowsTruth(S) ? 'You know what this is. The light of the Silence, taken by the Vael, locked in a jar of stone. Everything the mist does, it does to get this back.' : 'You do not know what this voice is. Only that the mist that came for Ysmund came for <i>this</i>.'}</p>${S.flags.c2_buyer ? '<p>And somewhere in the south, someone paying in Vael silver wants it too.</p>' : ''}`,
       choices: [
         { t: 'Give the light back to the Silence', show: knowsTruth, need: S => outcome(S) !== 'A Bitter Flame' || clan(S) >= 3, needTxt: 'The Silence does not trust you', go: 'c2_end_light' },
         { t: "Seal the Hollow again with the clan's runes", need: S => clan(S) >= 2 || (S.rep.rimeborn || 0) >= 2, needTxt: 'You need the trust of the old clan, or the Rimeborn\'s rune-songs', go: 'c2_end_sealed' },
         { t: 'Let the Guild dig it out', go: 'c2_end_rush' },
-        { t: "Put your hands on the Heartstone and take its light", go: 'c2_end_cold' }
+        { t: "Put your hands on the Heartstone and take its light", repeat: true, go: 'c2_take' }
+      ] },
+
+    // The end of this hero is never one tap away: first you feel what it costs (tests/fatal-choices.test.js).
+    c2_take: { art: 'scene_heartstone', title: 'The Light Under Your Hands',
+      text: S => `<p>The crystal is warm. Then it is not warm, and neither are your hands. The light leans towards you, the way a flame leans towards an open door, and for one breath you know what it would be like to never be tired, or afraid, or cold again.</p><p>"Put it down," says the voice, very quietly. "The last one who carried it is the reason I have no name."</p><p><b>If you take the light, the story of ${H.esc(S.name)} ends here.</b> This cannot be undone.</p>`,
+      choices: [
+        { t: 'Yes. Take the light, and pay for it', repeat: true, go: 'c2_end_cold' },
+        { t: 'No. Pull your hands back', repeat: true, go: 'c2_heart' }
       ] },
 
     c2_end_light: { art: 'ending_light_returned', title: 'The Light Returned',

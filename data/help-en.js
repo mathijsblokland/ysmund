@@ -14,6 +14,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
   ['@crew', '<b>Crew</b>: hire people.'], ['@search', '<b>Search party</b>: send your crew out, or plan where.'],
   ['@learn', '<b>Learn</b> a recipe or blueprint.'], ['@buy', '<b>Buy</b> something on the spot.'],
   ['@wagon', '<b>Wagon</b>: buy or repair a cart.'], ['@game', '<b>Tavern game</b>.'],
+  ['@peace', '<b>Puzzle</b>: make your peace with a town that closed its market to you.'],
   ['@market', '<b>Trade</b> at the market, or <b>Shop</b> for gear.'], ['@craft', '<b>Craft</b> or cook.'],
   ['@map', '<b>Travel</b>: open the map.'], ['@chapter', '<b>A new chapter</b> of the story.'],
   ['@back', '<b>Back</b> to where you came from.']])}
@@ -31,7 +32,8 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <ul><li>The deck starts with twenty cards: mostly 0, +1 and −1, one +2, one −2, one <b>Miss</b> (you fail, whatever your ability) and one <b>×2</b> (your ability counts double).</li>
 <li>A <b>Curse</b> card makes a test fail; a <b>Blessing</b> counts as a ×2. Both leave the deck once drawn. You can have three Blessings at most.</li>
 <li>When the deck runs out it is shuffled again. Some skills take bad cards out or add good ones. Others swap ordinary cards for <b>class cards</b>: they count as 0, but in a fight they do something extra.</li>
-<li>Every test teaches you something: 2 xp when it works, 1 when it does not.</li></ul>
+<li>Every test teaches you something: 2 xp when it works, 1 when it does not. The same lesson counts once.</li>
+<li>In a fight every attack counts. Guarding, scaring or running counts the first time. Come back to enemies you ran from, and you learn only what is new.</li></ul>
 <p>You can look at your deck any time under <b>Deck</b>.</p>` },
     { id: 'fights', icon: 'swords', title: 'Fights',
       body: `<p>A fight goes in turns. At the start everybody rolls for <b>initiative</b>: a die of 10, minus your best of Stealth and Survival (never below 1). The <b>lowest goes first</b>, as in Gloomhaven. The turn order stands on one line at the top.</p>
@@ -45,7 +47,8 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>Enemies grow with the place, with your level, and a little with your gear.</li></ul>` },
     { id: 'falling', icon: 'heart', title: 'Falling, and how you feel',
       body: `<p>If your health drops to 0, you <b>fall</b>. Someone carries you to the inn of the place where you fell. You are patched up to full health, and wounds, poison, frost and exhaustion are gone.</p>
-<ul><li>It costs no money, but the people who carried you think less of you: <b>−2 reputation</b> with the faction of that place.</li>
+<ul><li>It costs no money, but the people who carried you think less of you: <b>−2 reputation</b> with the faction of that place. Fall there twice, and their market may close to you. You will find a way to make your peace on the page of that town: a puzzle, one try a day.</li>
+<li>No money for a room? Work at the inn gives you a bed.</li>
 <li>For 3 days you have a <b>Brush with Death</b>: −4 maximum health and −1 on every test. Nothing cures it but time.</li>
 <li>In the <b>last fight of Chapter 1</b> nobody carries you home. You can stand up once, at full health, and have a Brush with Death afterwards. If you fall again, that hero's story ends.</li></ul>
 <p><b>Conditions</b> such as Wounded, Frostbitten, Poisoned or Exhausted show at the top of the screen. Rest at an inn, eat something warm, or use a remedy: tap a condition on the Gear page to see what helps.</p>` },
@@ -108,15 +111,17 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li><b>Arm wrestling</b> at the hunters' fire in Hvitmark: best of three, each round an Arms test. Once a match you can stare your rival down (Intimidation). Drakkin +1.</li>
 <li>Every inn gives you <b>one evening a week</b>: up to three games on one day. The stake doubles every game (5, 10, 20 crowns) and your rivals get better. After that the table is closed to you for a week.</li></ul>` },
     { id: 'heroes', icon: 'book', title: 'Heroes and saving',
-      body: `<p>The game saves by itself after every choice, on this device. You can have <b>three journals</b> at the same time, each with its own hero.</p>
+      body: `<p>The game saves by itself, on this device. Close it whenever you like, even in the middle of a test or a fight: you go on where you were. You can have <b>three journals</b> at the same time, each with its own hero.</p>
 <ul><li>When a hero's story ends for good, they stay on the home screen, in grey. They no longer take up a journal.</li>
 <li>Tap them to see how it ended. They can still roam the Rimewild, but without the main story.</li>
 <li><b>Keep a copy of this hero</b>, in the menu, puts your hero in a file. Use it before you clear your browser or change phones. On the first screen, <b>Bring back a hero from a file</b> puts them in an empty journal.</li>
+<li>You can play <b>without a connection</b>. A picture that is not on your phone yet shows as an icon. In a browser, <b>All pictures on this phone</b> in the menu fetches them all.</li>
 <li><b>Save and quit</b> is in the menu, behind the cog in the top bar.</li></ul>` },
     { id: 'reputation', icon: 'flag', title: 'Reputation and factions',
       body: `<p>The people of the coast belong to <b>factions</b>: the Watch, the Sunken Quay, the Rimeborn Clans, the Greyhold Guild and the Saltmere Merchants. You see a faction once you have met them.</p>
 <ul><li>Your choices, deliveries and hunts change your <b>reputation</b> with them. Helping one can anger its rival.</li>
 <li>Good standing gives better prices in their town and opens choices; bad standing closes doors.</li>
+<li>At <b>Hostile</b> their market is closed to you: the Quay for Ysmund, the clans for Hvitmark, the Guild for Greyhold, the merchants for Saltmere. Make your peace in that town, by day, with a puzzle. The Watch has no market.</li>
 <li>Falling costs reputation with the faction that patched you up.</li></ul>
 <p>See your standing in the journal under <b>Reputation</b>.</p>` }
   ],

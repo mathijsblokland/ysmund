@@ -221,9 +221,11 @@ Elke stap is een eigen PR.
 | 5 | Tellingen, met toestemming en een korte privacyverklaring | Wacht op een Supabase-project |
 | 6 | Feedbackscherm na hoofdstuk 1, en testers uitnodigen | Nog niet begonnen |
 | 7a | Elke held een eigen nummer | Klaar, in 0.1.3 |
-| 7b | Tabellen en beveiliging voor accounts en saves, met tests | Mee bezig |
-| 7c | Inloggen, uitloggen en account verwijderen | Wacht op het Supabase-project |
-| 7d | Automatisch opslaan en ophalen, en kiezen tussen twee saves | Na 7c |
+| 7b | Tabellen en beveiliging voor accounts en saves, met tests | Gebouwd; nog op Supabase zetten |
+| 7c | Inloggen met een code per mail, uitloggen en account verwijderen | Gebouwd; gaat aan zodra het adres in `data/online.js` staat |
+| 7d | Automatisch opslaan en ophalen, kiezen tussen twee saves, en eerdere saves terughalen | Gebouwd; tegelijk met 7c |
+| 7e | *Log in met Apple* in de iPhone-app | Na het Apple-account, voor de eerste winkelversie |
+| 7f | Privacyverklaring met naam en contactadres | Nodig voordat andere mensen een account maken |
 | 8 | Live updates in de app | Wacht op de keuze van een dienst |
 | 9 | Pushberichten | Later, na het Apple-account |
 

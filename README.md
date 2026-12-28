@@ -30,6 +30,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/chapter2.js`: chapter 2, The Hollow Below: the scenes under Greyhold, its fights, its quest and its endings.
 - `supabase/`: the database for accounts and the online copy of heroes, with a guide to set it up.
 - `data/online.js`, `js/online.js`: which database the game uses (none while the address is empty), and signing in.
+- `js/sync.js`: keeps the heroes on the phone and the ones online the same, and asks when two phones both played on.
 - `manifest.webmanifest`, `sw.js`, `icons/`: the game as an app on your phone. Open the game in Safari or Chrome and choose "Add to Home Screen".
 - `data/images.js`: real images go here. Until an image is added, the game shows its description in a placeholder.
 

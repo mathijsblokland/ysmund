@@ -41,11 +41,21 @@ Een save van een oudere versie overschrijft nooit een save van een nieuwere vers
 2. Zet *Automatically expose new tables* uit.
 3. Bewaar het databasewachtwoord in je wachtwoordkluis.
 
-**2. Resend**
+**2. Mail via Cloudflare**
 
-1. Maak een account op [resend.com](https://resend.com).
-2. Voeg bij *Domains* `mail.ysmund.app` toe. Zet de regels die Resend toont in Cloudflare, bij DNS. Klik daarna op *Verify*.
-3. Koppel Supabase bij *Settings → Integrations*, met afzender `beacon@mail.ysmund.app` en naam `Ysmund`. Dat vult de mailinstellingen van Supabase voor je in.
+1. Ga naar *Compute → Email Service → Email Sending*, kies *Onboard Domain* en dan `ysmund.app`.
+2. Voeg bij *Email Routing → Destination addresses* je eigen e-mailadres toe en bevestig het. Met het gratis plan kun je alleen naar zulke adressen mailen; naar andere mensen kan het met het plan van $5 per maand.
+3. Maak een API-token met alleen het recht *Email Sending: Edit*.
+4. Vul in Supabase bij *Authentication → Emails → SMTP Settings* in:
+
+| Veld | Waarde |
+|---|---|
+| Sender email | `beacon@ysmund.app` |
+| Sender name | `Ysmund` |
+| Host | `smtp.mx.cloudflare.net` |
+| Port | `465` |
+| Username | `api_token` |
+| Password | het API-token |
 
 **3. De mail met de code**
 
@@ -81,7 +91,7 @@ Alleen accounts in die lijst zien de cijfers. De database geeft nooit namen, e-m
 ## Sleutels
 
 - **Mag in het spel en in de chat:** de *Project URL* en de *publishable key*.
-- **Nooit in de repo of in de chat:** de *secret key*, het databasewachtwoord en de sleutel van Resend.
+- **Nooit in de repo of in de chat:** de *secret key*, het databasewachtwoord en het API-token van Cloudflare.
 
 ## Iets veranderen
 

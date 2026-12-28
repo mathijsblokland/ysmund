@@ -10,7 +10,7 @@ Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een pl
 | Datum | Besluit | Waarom |
 |---|---|---|
 | 28-12-2026 | Accounts en back-up komen bij Supabase, met de servers in de EU | Inloggen zit er kant-en-klaar in. Cloudflare is goedkoper, maar dan zijn we zelf verantwoordelijk voor het inloggen |
-| 28-12-2026 | De mail met de inlogcode gaat via Resend | Gratis tot 100 mails per dag, ook naar testers |
+| 28-12-2026 | De mail met de inlogcode gaat via Cloudflare | Het domein staat er al. Gratis naar eigen, bevestigde adressen; naar andere mensen $5 per maand, met 3.000 mails erbij |
 | 27-12-2026 | Pushberichten komen later: na het betaalde Apple-account, maar voor de eerste winkelversie | Testen op iPhone kan alleen met dat account, en een live update kan push niet meer toevoegen |
 | 27-12-2026 | De eerste release heet 0.1.0 | Er was nog geen echte release; het nummer daarvoor was verzonnen |
 | 27-12-2026 | Het domein wordt `ysmund.app`, met `play.` voor de release en `test.` voor de testversie | Vaste adressen voordat we met testers delen, want saves horen bij een adres |
@@ -72,6 +72,7 @@ Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk
 | Google Play | $25, eenmalig | Fase 5 |
 | Apple | $99 per jaar | Fase 5 |
 | Supabase (accounts en database) | Gratis, of $25 per maand | Fase 3 |
+| Cloudflare (inlogcodes mailen naar andere mensen) | $5 per maand | Fase 3 |
 
 De gratis versie van Supabase kan 50.000 spelers per maand aan, maar gaat na een week zonder gebruik op pauze. Voor een spel dat verkocht wordt is de betaalde versie dus nodig.
 
@@ -230,7 +231,7 @@ Elke stap is een eigen PR.
 | 8 | Live updates in de app | Wacht op de keuze van een dienst |
 | 9 | Pushberichten | Later, na het Apple-account |
 
-**Nog van jou nodig:** de leeftijd kiezen (die bepaalt wat er met de herbergspellen gebeurt) een Supabase-project aanmaken in de EU, en een account bij Resend.
+**Nog van jou nodig:** de leeftijd kiezen (die bepaalt wat er met de herbergspellen gebeurt), en het betaalde plan van Cloudflare zodra andere mensen een account mogen maken.
 
 ## Bronnen (bekeken op 24 en 27 december 2026)
 

@@ -11,13 +11,23 @@ De sleutel staat in `soundwork/werk/` op je eigen computer. Die map gaat nooit n
 
 ## Een geluid maken
 
-1. Kies links een geluid. De proefmix staat al in de mix.
+1. Kies links een geluid. Bovenaan staat wanneer je het in het spel hoort.
 2. Pas de opdracht aan en klik op **Maak dit geluid**. Op de knop staat wat het kost.
-3. Zet het nieuwe geluid **In de mix**, los of boven op de proefmix.
-4. Schuif aan *Warmte*, *Volheid* en *Ruimte* tot het klopt.
+3. Kies **Alleen deze**: je hoort het geluid zoals ElevenLabs het maakte. Met **Erbij** stapel je het op een andere bron.
+4. Wil je het voller? Klik op **Warm en vol** of schuif zelf. **Zoals gemaakt** zet alles terug op nul.
 5. Klik op **Goedkeuren**. Met **Zet in een PR** gaan alle goedgekeurde geluiden in één keer naar `sounds/`.
 
 Een bestand van een andere site kan ook: **Bestand kiezen**.
+
+## De opdracht
+
+ElevenLabs krijgt drie stukken tekst, samen hoogstens 450 tekens:
+
+1. **De opdracht:** wie of wat, wat er gebeurt, en het gevoel erbij.
+2. **De soort:** een korte regel voor voorwerpen, magie, mensen, monsters of achtergronden.
+3. **De wereld:** voor welk spel het is, en hoe dat klinkt.
+
+De laatste twee zijn de masterprompt. Je past hem aan met de knop **Masterprompt**. Onder *Dit gaat naar ElevenLabs* lees je de hele tekst voordat je betaalt.
 
 ## Credits
 
@@ -37,7 +47,7 @@ De proefmixen komen uit vrije opnames. Zie [proef/herkomst.md](proef/herkomst.md
 | Bestand | Wat |
 |---|---|
 | `geluidsproductie.md` | de 62 geluiden met hun opdracht |
-| `bron.mjs` | leest de lijst en voegt de vaste stijl toe |
+| `bron.mjs` | leest de lijst; hier staat ook de masterprompt |
 | `elevenlabs.mjs` | de enige plek die ElevenLabs aanroept, met de rem op de credits |
 | `studio.mjs` en `studio.html` | de studio |
 | `proef/` | de mixen uit de luisterproef |

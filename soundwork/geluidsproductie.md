@@ -1,104 +1,94 @@
 # Geluidsproductie: 62 geluiden
 
-De lijst achter de [geluidsstudio](README.md). Eén rij is één geluid. De opdrachten zijn in het Engels; de vaste stijl komt er vanzelf bij (zie `STIJL` in [bron.mjs](bron.mjs)).
+De lijst achter de [geluidsstudio](README.md). Eén rij is één geluid.
 
-Schrijf op wat je wél wilt horen: de handeling, de plek en de sfeer.
-
-**Sec** is hoe lang het geluid in het spel ongeveer duurt.
+- **Moment** vertelt wanneer je het in het spel hoort, en wat je dan moet voelen.
+- **Opdracht** gaat in het Engels naar ElevenLabs. Beschrijf wie, wat en waar, in de volgorde waarin het gebeurt, met het gevoel erbij.
+- **Soort** bepaalt welke regel van de [masterprompt](bron.mjs) erachter komt. Samen is het hoogstens 450 tekens.
 
 ## Kaarten, munten en menu (8)
 
-Kort en droog.
-
-| Nr | ID | Waar | Sec | Opdracht |
-|---:|---|---|---:|---|
-| 01 | `card_flip` | Kaart omdraaien | 0.6 | A single thick old playing card turned over on a wooden table, dry paper snap and soft slide, close microphone |
-| 02 | `card_shuffle` | Kaarten schudden | 2 | Small deck of worn thick paper cards shuffled by hand on a wooden table, close and dry |
-| 03 | `test_good` | Test geslaagd | 0.5 | Short confident thump of a hand on a wooden table with a light leather creak, warm |
-| 04 | `test_bad` | Test mislukt | 0.8 | Dull wooden knock followed by a small dry crack, disappointing |
-| 05 | `coins` | Goud erbij of eraf | 0.9 | Small handful of old silver coins dropped into a leather purse, dull and heavy |
-| 06 | `level_up` | Nieuw level | 2.5 | Deep breath of wind, a low skin drum hit and a fire flaring up, solemn |
-| 07 | `drink` | Drankje of eten | 2 | Cork pulled from a small bottle, two swallows, bottle set down on wood |
-| 08 | `page` | Bladzijde of paneel | 0.9 | One large parchment page turned slowly in an old book, close and dry |
+| Nr | ID | Waar | Moment | Soort | Sec | Opdracht |
+|---:|---|---|---|---|---:|---|
+| 01 | `card_flip` | Kaart omdraaien | Je draait een Fate Card om. Heel vaak te horen, dus kort en prettig. | kort | 0.6 | A heavy gilded tarot card flipped over on an old oak table: crisp paper snap, soft slide, and the faintest sparkle of magic as it lands. |
+| 02 | `card_shuffle` | Kaarten schudden | Je lotsdek wordt geschud, aan het begin van een gevecht. | kort | 1.8 | An enchanted deck of thick old tarot cards shuffled by skilled hands on an oak table, a fast paper flutter ending in one neat tap. |
+| 03 | `test_good` | Test geslaagd | Je haalt een vaardigheidstest. Een klein geluksmoment: helder, licht en trots. | magie | 1.2 | Success reward: a bright, high, ascending sparkle of three crystal bell notes in a major key over a soft warm harp shimmer, joyful, hopeful and gentle on the ears. |
+| 04 | `test_bad` | Test mislukt | Je haalt een test net niet. Jammer, maar niet zwaar: je mag verder. | magie | 1 | Failure cue: two soft descending wooden marimba notes in a minor key, a spark of magic fizzling out like a candle, a gentle and slightly playful let-down. |
+| 05 | `coins` | Goud erbij of eraf | Je verdient of betaalt kronen. | kort | 0.9 | A handful of old gold and silver crowns poured into a leather pouch, rich satisfying metallic clinks with a warm jingle, treasure found on an adventure. |
+| 06 | `level_up` | Nieuw level | Je held stijgt een level. Het grootste feestmoment van het spel. | magie | 2.8 | Triumphant level up: a rising swirl of golden magic, a warm horn and harp swell in a major key, blooming into a bright shimmering bell chord, heroic and proud. |
+| 07 | `drink` | Drankje of eten | Je drinkt een toverdrank of eet iets. | kort | 1.6 | A cork pops from a small glass potion bottle, two quick gulps, then a soft bubbling magical shimmer as the potion starts to work. |
+| 08 | `page` | Bladzijde of paneel | Je bladert in je dagboek of opent een ander scherm. | kort | 0.7 | One large parchment page turned in an ancient leather-bound spellbook, a soft crisp rustle with a light airy finish. |
 
 ## Achtergrond (12)
 
-Loopt naadloos rond. De studio knipt begin en eind aan elkaar.
-
-| Nr | ID | Waar | Sec | Opdracht |
-|---:|---|---|---:|---|
-| 09 | `amb_harbour` | Haven, Sunken Quay, wrak, Skerry Point, zoutvlakte | 30 | Cold northern harbour, small waves against wooden boats, ropes creaking, distant gulls, light wind |
-| 10 | `amb_town` | Plein, wachttoren, Hvitmark, straten van Greyhold en Saltmere | 30 | Quiet medieval town in winter, footsteps in snow, a distant hammer, muffled far voices without words, light wind |
-| 11 | `amb_tavern` | Herbergen, dobbelen, armworstelen, bruiloft | 30 | Small crowded medieval tavern, crackling fireplace, low murmur without understandable words, mugs on wood |
-| 12 | `amb_icewood` | IJswoud en sneeuw | 30 | Snowy pine forest at dusk, soft wind through branches, wood cracking from frost, one distant owl |
-| 13 | `amb_coast` | Kustweg | 30 | Windy sea cliff road, big waves far below, gusts of wind, dry grass |
-| 14 | `amb_pass` | Bergpas | 30 | High mountain pass in winter, howling wind, loose snow blowing, very empty |
-| 15 | `amb_mine` | Mijn, kristalgalerij, The Singing Deep | 30 | Deep old mine, slow water drops with long echo, wooden beams creaking, faint low rumble |
-| 16 | `amb_ruin` | Drowned Spire, ijsschrijn, kelders | 30 | Flooded stone tower, water dripping and sloshing below, hollow wind through cracks, cold echo |
-| 17 | `amb_hall` | Abdij, leeszaal, stille huizen | 30 | Quiet old stone library, one candle flame, faint wind outside, a distant door, very soft |
-| 18 | `amb_forge` | Smederij | 30 | Medieval forge, coal fire with bellows breathing, slow hammer on anvil in the next room |
-| 19 | `amb_beacon` | Vuurbaken, kampvuur, goede eindes | 30 | Large open bonfire on a high tower, strong flames and wind, distant sea |
-| 20 | `amb_silence` | Pale Silence, Heartstone, donkere eindes | 30 | Unnatural silence, very low cold drone that slowly breathes, faint ice cracking |
+| Nr | ID | Waar | Moment | Soort | Sec | Opdracht |
+|---:|---|---|---|---|---:|---|
+| 09 | `amb_harbour` | Haven, Sunken Quay, wrak, Skerry Point, zoutvlakte | Je loopt door de haven van Ysmund. | lang | 20 | A frozen fantasy harbour at dusk: dark waves lapping against wooden longships, ropes and masts creaking, ice floes knocking together, distant gulls and a faraway ship bell. |
+| 10 | `amb_town` | Plein, wachttoren, Hvitmark, straten van Greyhold en Saltmere | Je bent buiten in een stad of kamp. | lang | 20 | A small medieval fantasy town in snow: a distant blacksmith, a creaking inn sign, a cart on cobbles, muffled murmuring townsfolk, a raven and a cold breeze between the houses. |
+| 11 | `amb_tavern` | Herbergen, dobbelen, armworstelen, bruiloft | Je zit veilig binnen, bij het vuur. | lang | 20 | A cosy crowded fantasy tavern on a winter night: a big crackling hearth, warm murmuring adventurers, clinking tankards, soft laughter, chairs creaking and wind outside the shutters. |
+| 12 | `amb_icewood` | IJswoud en sneeuw | Je reist door het betoverde ijswoud. | lang | 20 | An enchanted frozen pine forest at twilight: soft wind in snowy branches, trees cracking with frost, an owl, a distant wolf, and faint glassy whispers of old magic in the air. |
+| 13 | `amb_coast` | Kustweg | Je reist langs de kliffen. | lang | 20 | A wild northern cliff road: huge waves booming on rocks far below, salty gusts of wind, a sea eagle crying, and a lonely, adventurous feeling of a long journey. |
+| 14 | `amb_pass` | Bergpas | Je steekt de bergen over in de sneeuwstorm. | lang | 20 | A high mountain pass in a blizzard: deep howling wind rising and falling between the peaks, snow hissing over ice, a distant avalanche rumble, epic and dangerous. |
+| 15 | `amb_mine` | Mijn, kristalgalerij, The Singing Deep | Je daalt af in de oude mijn, waar de kristallen zingen. | lang | 20 | An ancient dwarven-style mine deep under a mountain: echoing water drops, groaning timber, a low rumble from below, and glowing crystals humming softly like a distant choir. |
+| 16 | `amb_ruin` | Drowned Spire, ijsschrijn, kelders | Je verkent een verdronken toren of ruïne. | lang | 20 | Inside a half-drowned haunted wizard tower: water dripping and sloshing in the dark, wind moaning through broken walls, chains swaying, ghostly echoes far away, mysterious. |
+| 17 | `amb_hall` | Abdij, leeszaal, stille huizen | Je bent op een stille, oude plek. | lang | 20 | A silent candlelit abbey library full of old spellbooks: soft candle flames, a slow wooden creak, a page turning far away, quiet wind behind stained glass, peaceful and sacred. |
+| 18 | `amb_forge` | Smederij | Je bent bij de smid of maakt zelf iets. | lang | 20 | A busy fantasy blacksmith forge: roaring coals, big leather bellows breathing, a hammer ringing in steady rhythm on an anvil in the back, hot metal hissing in water. |
+| 19 | `amb_beacon` | Vuurbaken, kampvuur, goede eindes | Het baken brandt weer. Hoop en warmte. | lang | 20 | A great magical beacon fire burning on top of a lighthouse: strong warm flames, a soft golden hum of ancient magic, wind and sea far below, hopeful and majestic. |
+| 20 | `amb_silence` | Pale Silence, Heartstone, donkere eindes | De grote dreiging is dichtbij. Kippenvel. | lang | 20 | The lair of an ancient ice spirit: a deep cold breathing drone, ice slowly cracking, faint ghostly voices whispering backwards, a chilling and beautiful sense of dread. |
 
 ## Aanvallen (15)
 
-Alleen de beweging, nog niet de inslag.
-
-| Nr | ID | Waar | Sec | Opdracht |
-|---:|---|---|---:|---|
-| 21 | `atk_blade` | Zwaard, Silver Blade, Oathblade | 0.7 | Steel longsword swung fast through the air, short metallic whoosh |
-| 22 | `atk_dagger` | Dolk, stiletto, aanval uit de schaduw | 0.5 | Small dagger drawn and stabbed quickly, light cloth movement, very short |
-| 23 | `atk_axe` | Bijl en War Axe | 1 | Heavy axe swung hard, deep slow whoosh, leather grip creak |
-| 24 | `atk_spear` | Speer | 0.6 | Wooden spear thrust forward, sharp short air movement and wood creak |
-| 25 | `atk_blunt` | Pestle Mace en blote handen | 0.8 | Heavy blunt mace swung, low dull whoosh |
-| 26 | `atk_bow` | Bogen en alle schoten | 1.2 | Longbow drawn, string released, arrow flying away, dry and tight |
-| 27 | `atk_magic` | Staf, Ash Wand, gewone spreuk | 1.2 | Short burst of raw arcane force, low hum rising into a dry crackle |
-| 28 | `atk_throw` | Vial Launcher en gegooide flesjes | 1.2 | Small glass vial thrown and breaking on stone, liquid splash and hiss |
-| 29 | `atk_fire` | Vuurspreuken en Ember Breath | 1.3 | Sudden roaring burst of flame, deep and short |
-| 30 | `atk_frost` | Vorstspreuken en Frost Flask | 1.3 | Ice forming very fast, sharp cracking and a cold gust |
-| 31 | `atk_blast` | Firepot en Grand Detonation | 2 | Clay pot full of oil exploding, deep boom, shards falling |
-| 32 | `atk_block` | Verdedigen en schild | 0.6 | Wooden shield with iron rim raised and struck once |
-| 33 | `atk_miss` | Mis | 0.6 | Weapon swinging through empty air, light whoosh, boot sliding in snow |
-| 34 | `atk_smoke` | Rook, afleiden, vluchten | 1.4 | Smoke bomb popping softly, thick hiss, running footsteps in snow |
-| 35 | `heal` | Genezen | 1.8 | Slow relieved breath, soft cloth bandage tightened, faint warm ember crackle |
+| Nr | ID | Waar | Moment | Soort | Sec | Opdracht |
+|---:|---|---|---|---|---:|---|
+| 21 | `atk_blade` | Zwaard, Silver Blade, Oathblade | Jij slaat toe met een zwaard. Alleen de zwaai. | kort | 0.8 | A heroic knight's longsword drawn through the air in one powerful swing: a clear steel ring and a sharp full whoosh. |
+| 22 | `atk_dagger` | Dolk, stiletto, aanval uit de schaduw | Jij steekt snel en stil toe. | kort | 0.6 | A rogue strikes from the shadows: a quick cloak rustle and a fast thin dagger slash, sharp and sneaky. |
+| 23 | `atk_axe` | Bijl en War Axe | Jij haalt uit met een zware bijl. | kort | 1 | A huge viking war axe swung with both hands: a slow heavy whoosh building in power, leather grip creaking. |
+| 24 | `atk_spear` | Speer | Jij stoot met een speer. | kort | 0.7 | A long war spear thrust forward by a warrior: a fast piercing whoosh with a short wooden shaft vibration. |
+| 25 | `atk_blunt` | Pestle Mace en blote handen | Jij haalt uit met een knots of je vuist. | kort | 0.8 | A heavy iron mace swung in a wide arc: a deep, weighty, rolling whoosh. |
+| 26 | `atk_bow` | Bogen en alle schoten | Jij schiet een pijl af. | kort | 1.1 | An elven-style longbow: the wood tightens, the string snaps loose with a strong twang, and the arrow whistles away. |
+| 27 | `atk_magic` | Staf, Ash Wand, gewone spreuk | Jij spreekt een spreuk uit. | magie | 1.3 | A wizard casts an arcane bolt: magic energy gathers in a rising glowing hum, then bursts out with a bright crackling whoosh and a sparkling tail. |
+| 28 | `atk_throw` | Vial Launcher en gegooide flesjes | Jij gooit een flesje van de alchemist. | kort | 1.2 | An alchemist throws a glass vial: a short spinning whoosh, glass shattering on stone, and a bubbling hiss of magical acid. |
+| 29 | `atk_fire` | Vuurspreuken en Ember Breath | Jij gooit vuur, of spuwt het als een draak. | magie | 1.4 | A roaring fireball spell: flames ignite with a deep whoof, rush forward like dragon breath, and leave crackling embers. |
+| 30 | `atk_frost` | Vorstspreuken en Frost Flask | Jij bevriest een vijand. | magie | 1.4 | An ice spell freezes everything: a glittering blast of cold wind, then crystals growing fast with bright glassy crackles. |
+| 31 | `atk_blast` | Firepot en Grand Detonation | Een grote ontploffing. | kort | 2 | A magical fire bomb explodes: a huge deep boom with a punchy shockwave, roaring flames, and burning debris raining down on stone. |
+| 32 | `atk_block` | Verdedigen en schild | Je heft je schild. | kort | 0.7 | A sturdy round viking shield raised and braced: solid wood and iron thunk, strong and safe. |
+| 33 | `atk_miss` | Mis | Een klap die naast gaat. | kort | 0.7 | A weapon swings and misses: one empty light whoosh passing close by, then a quick boot slide in snow. |
+| 34 | `atk_smoke` | Rook, afleiden, vluchten | Je verdwijnt in de rook. | kort | 1.4 | A rogue's smoke bomb: a soft pop, a thick magical puff of smoke, and light footsteps running away through snow. |
+| 35 | `heal` | Genezen | Je krijgt leven terug. | magie | 1.8 | A healing spell: a warm golden glow rising with soft harp notes and gentle sparkles, like sunlight and a relieved breath, comforting. |
 
 ## Inslag (3)
 
-Heel kort.
-
-| Nr | ID | Waar | Sec | Opdracht |
-|---:|---|---|---:|---|
-| 36 | `hit_body` | Raak op mens of dier, en op je held | 0.4 | Heavy hit on a body through thick winter clothes, dull thud |
-| 37 | `hit_armour` | Raak op pantser of schild | 0.5 | Weapon hitting iron and leather armour, short clang with a dull body |
-| 38 | `hit_ice` | Raak op de Silence en op schubben | 0.8 | Weapon hitting hard ice, sharp crack and small falling pieces |
+| Nr | ID | Waar | Moment | Soort | Sec | Opdracht |
+|---:|---|---|---|---|---:|---|
+| 36 | `hit_body` | Raak op mens of dier, en op je held | Een klap is raak. | kort | 0.5 | A powerful fantasy combat hit on a body in leather and fur: a deep punchy thud with a short snappy attack. |
+| 37 | `hit_armour` | Raak op pantser of schild | Een klap op metaal. | kort | 0.7 | A sword strikes heavy plate armour: a strong metallic clang with a deep punch and a few bright sparks. |
+| 38 | `hit_ice` | Raak op de Silence en op schubben | Een klap op betoverd ijs. | kort | 0.9 | A weapon smashes into enchanted ice armour: a hard crystal crack, then glittering shards tinkling onto stone. |
 
 ## Vijanden (24)
 
-Geen bloed en geen lang gegil.
-
-| Nr | ID | Waar | Sec | Opdracht |
-|---:|---|---|---:|---|
-| 39 | `foe_wolf_attack` | Frost Wolf: aanval | 1 | Large winter wolf, aggressive snarl and lunge, close and natural |
-| 40 | `foe_wolf_hurt` | Frost Wolf: geraakt | 0.7 | Large winter wolf, short pained yelp, close and natural |
-| 41 | `foe_wolf_end` | Frost Wolf: einde | 1.8 | Large winter wolf, last whimper fading out, close and natural |
-| 42 | `foe_bear_attack` | Great White Bear: aanval | 1 | Huge white bear, deep powerful roar, close and natural |
-| 43 | `foe_bear_hurt` | Great White Bear: geraakt | 0.7 | Huge white bear, angry pained growl, close and natural |
-| 44 | `foe_bear_end` | Great White Bear: einde | 1.8 | Huge white bear, long heavy groan and a big body falling in snow, close and natural |
-| 45 | `foe_crawler_attack` | Deepcrawler: aanval | 1 | Giant cave insect, fast clicking legs and a dry hiss, close and natural |
-| 46 | `foe_crawler_hurt` | Deepcrawler: geraakt | 0.7 | Giant cave insect, sharp insect screech, close and natural |
-| 47 | `foe_crawler_end` | Deepcrawler: einde | 1.8 | Giant cave insect, legs scratching stone and stopping, close and natural |
-| 48 | `foe_man_attack` | Doorman, Jorik, en mannen onder rovers, smokkelaars, speerdragers en Lampwardens: aanval | 1 | Rough adult man, short effort shout, close and natural |
-| 49 | `foe_man_hurt` | Doorman, Jorik, en mannen onder rovers, smokkelaars, speerdragers en Lampwardens: geraakt | 0.7 | Rough adult man, short grunt of pain, close and natural |
-| 50 | `foe_man_end` | Doorman, Jorik, en mannen onder rovers, smokkelaars, speerdragers en Lampwardens: einde | 1.8 | Rough adult man, breath knocked out, falling to his knees in snow, close and natural |
-| 51 | `foe_woman_attack` | Vrouwen in dezelfde groepen, en bij Mira's Crew: aanval | 1 | Tough adult woman, short effort shout, close and natural |
-| 52 | `foe_woman_hurt` | Vrouwen in dezelfde groepen, en bij Mira's Crew: geraakt | 0.7 | Tough adult woman, short grunt of pain, close and natural |
-| 53 | `foe_woman_end` | Vrouwen in dezelfde groepen, en bij Mira's Crew: einde | 1.8 | Tough adult woman, breath knocked out, falling to her knees in snow, close and natural |
-| 54 | `foe_hollow_attack` | Hollowed, Hollowed Miner en Barrow Shade: aanval | 1 | Frozen undead human, empty breathy moan with cracking ice, close and natural |
-| 55 | `foe_hollow_hurt` | Hollowed, Hollowed Miner en Barrow Shade: geraakt | 0.7 | Frozen undead human, hollow rasp and ice splitting, close and natural |
-| 56 | `foe_hollow_end` | Hollowed, Hollowed Miner en Barrow Shade: einde | 1.8 | Frozen undead human, long last breath, ice crumbling to the ground, close and natural |
-| 57 | `foe_silence_attack` | The Pale Silence: aanval | 1 | Ancient spirit of cold and silence, all sound sucked away and then a deep freezing pulse, close and natural |
-| 58 | `foe_silence_hurt` | The Pale Silence: geraakt | 0.7 | Ancient spirit of cold and silence, low distorted wail like wind through ice, close and natural |
-| 59 | `foe_silence_end` | The Pale Silence: einde | 1.8 | Ancient spirit of cold and silence, huge ice breaking slowly, then a clean gust of wind, close and natural |
-| 60 | `foe_lamplighter_attack` | The Lamplighter: aanval | 1 | Old fanatical man beside a humming black glass lamp, low angry shout without words and a pulse of the lamp, close and natural |
-| 61 | `foe_lamplighter_hurt` | The Lamplighter: geraakt | 0.7 | Old fanatical man beside a humming black glass lamp, pained gasp and the lamp flickering, close and natural |
-| 62 | `foe_lamplighter_end` | The Lamplighter: einde | 1.8 | Old fanatical man beside a humming black glass lamp, last breath and black glass shattering, close and natural |
+| Nr | ID | Waar | Moment | Soort | Sec | Opdracht |
+|---:|---|---|---|---|---:|---|
+| 39 | `foe_wolf_attack` | Frost Wolf: aanval | De vijand valt je aan. | wezen | 1.2 | A giant frost wolf lunges: a savage deep snarl and a snapping bite, icy breath. |
+| 40 | `foe_wolf_hurt` | Frost Wolf: geraakt | Jij raakt de vijand. | wezen | 0.8 | A giant frost wolf is wounded: a sharp angry yelp turning into a growl. |
+| 41 | `foe_wolf_end` | Frost Wolf: einde | De vijand is verslagen. | wezen | 2 | A giant frost wolf is defeated: a fading howl, then its heavy body drops into soft snow and turns to frost. |
+| 42 | `foe_bear_attack` | Great White Bear: aanval | De vijand valt je aan. | wezen | 1.2 | A monstrous white bear attacks: a massive chest-shaking roar and a heavy paw swipe. |
+| 43 | `foe_bear_hurt` | Great White Bear: geraakt | Jij raakt de vijand. | wezen | 0.8 | A monstrous white bear is wounded: a short furious bellow of pain. |
+| 44 | `foe_bear_end` | Great White Bear: einde | De vijand is verslagen. | wezen | 2 | A monstrous white bear is defeated: a long tired groan and an enormous body crashing down in the snow. |
+| 45 | `foe_crawler_attack` | Deepcrawler: aanval | De vijand valt je aan. | wezen | 1.2 | A giant armoured cave insect attacks: clicking mandibles, rushing legs on stone and a wet hiss. |
+| 46 | `foe_crawler_hurt` | Deepcrawler: geraakt | Jij raakt de vijand. | wezen | 0.8 | A giant armoured cave insect is wounded: a harsh screech and a cracking shell. |
+| 47 | `foe_crawler_end` | Deepcrawler: einde | De vijand is verslagen. | wezen | 2 | A giant armoured cave insect is defeated: a dying hiss, legs curling and scraping, and its shell collapsing on stone. |
+| 48 | `foe_man_attack` | Doorman, Jorik, en mannen onder rovers, smokkelaars, speerdragers en Lampwardens: aanval | De vijand valt je aan. | stem | 1.2 | A tough male bandit attacks: a short fierce battle shout with full strength. |
+| 49 | `foe_man_hurt` | Doorman, Jorik, en mannen onder rovers, smokkelaars, speerdragers en Lampwardens: geraakt | Jij raakt de vijand. | stem | 0.8 | A tough male bandit is hit: a short deep grunt of pain, breath knocked out. |
+| 50 | `foe_man_end` | Doorman, Jorik, en mannen onder rovers, smokkelaars, speerdragers en Lampwardens: einde | De vijand is verslagen. | stem | 2 | A tough male bandit is defeated: a low groan, his weapon clatters down, and he drops to his knees in snow. |
+| 51 | `foe_woman_attack` | Vrouwen in dezelfde groepen, en bij Mira's Crew: aanval | De vijand valt je aan. | stem | 1.2 | A fierce female pirate attacks: a short strong battle shout with full strength. |
+| 52 | `foe_woman_hurt` | Vrouwen in dezelfde groepen, en bij Mira's Crew: geraakt | Jij raakt de vijand. | stem | 0.8 | A fierce female pirate is hit: a short grunt of pain through clenched teeth. |
+| 53 | `foe_woman_end` | Vrouwen in dezelfde groepen, en bij Mira's Crew: einde | De vijand is verslagen. | stem | 2 | A fierce female pirate is defeated: a tired groan, her blade clatters down, and she drops to her knees in snow. |
+| 54 | `foe_hollow_attack` | Hollowed, Hollowed Miner en Barrow Shade: aanval | De vijand valt je aan. | wezen | 1.2 | A frozen undead warrior attacks: a hollow ghostly moan rising into a rasping scream, ice cracking in its joints. |
+| 55 | `foe_hollow_hurt` | Hollowed, Hollowed Miner en Barrow Shade: geraakt | Jij raakt de vijand. | wezen | 0.8 | A frozen undead warrior is hit: a hollow rasp and brittle ice splitting. |
+| 56 | `foe_hollow_end` | Hollowed, Hollowed Miner en Barrow Shade: einde | De vijand is verslagen. | wezen | 2 | A frozen undead warrior is defeated: a long last breath as its spirit escapes in a soft whisper, and icy bones crumble. |
+| 57 | `foe_silence_attack` | The Pale Silence: aanval | De vijand valt je aan. | magie | 1.2 | An ancient ice god strikes: all sound is sucked away in a reverse swell, then a colossal freezing shockwave. |
+| 58 | `foe_silence_hurt` | The Pale Silence: geraakt | Jij raakt de vijand. | magie | 0.8 | An ancient ice god is wounded: an unearthly wail like a choir in a storm, and deep ice cracking. |
+| 59 | `foe_silence_end` | The Pale Silence: einde | De vijand is verslagen. | magie | 3 | An ancient ice god is defeated: a mountain of ice shatters slowly, a spirit sighs, and warm light and birdsong return. |
+| 60 | `foe_lamplighter_attack` | The Lamplighter: aanval | De vijand valt je aan. | stem | 1.2 | A mad old cult leader raises a cursed black lamp: a hoarse furious cry and a dark pulsing hum of evil magic. |
+| 61 | `foe_lamplighter_hurt` | The Lamplighter: geraakt | Jij raakt de vijand. | stem | 0.8 | A mad old cult leader is hit: a pained gasp while the magic of his cursed lamp flickers and buzzes. |
+| 62 | `foe_lamplighter_end` | The Lamplighter: einde | De vijand is verslagen. | stem | 2 | A mad old cult leader is defeated: a last rattling breath, then his cursed lamp shatters and dark magic rushes out. |

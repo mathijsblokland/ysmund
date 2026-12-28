@@ -6,7 +6,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HIER, PROEF, ROOT, WERK, alles, bewaar, staat } from './bron.mjs';
+import { HIER, MASTER, MAX, PROEF, ROOT, WERK, alles, bewaar, master, staat } from './bron.mjs';
 import { maak, overzicht, zetLimiet, zetSleutel } from './elevenlabs.mjs';
 
 const POORT = +process.env.PORT || 8123;
@@ -36,13 +36,14 @@ function naarPr() {
   for (const g of klaar) pas(g.id, (x) => { x.goed.pr = url; }); return { url };
 }
 const api = {
-  'GET /api/lijst': () => ({ geluiden: alles() }),
+  'GET /api/lijst': () => ({ geluiden: alles(), master: master(), standaard: MASTER, max: MAX }),
+  'POST /api/master': (b) => { const s = staat(); s.master = {}; for (const k in MASTER) if (typeof b[k] === 'string' && b[k].trim() !== MASTER[k]) s.master[k] = b[k].trim().slice(0, 300); bewaar(s); return { master: master() }; },
   'GET /api/account': overzicht,
   'POST /api/sleutel': async (b) => { await zetSleutel(String(b.sleutel || '').trim()); return overzicht(); },
   'POST /api/limiet': (b) => { zetLimiet(b.limiet); return overzicht(); },
   'POST /api/maak': async (b) => { const g = ken(b.id), r = await maak(b); const bron = nieuweBron(g.id, r.geluid, 'mp3', { soort: 'elevenlabs', tekst: String(b.tekst).trim(), sec: +b.sec, kost: r.kost, plan: r.plan }); return { bron, account: await overzicht() }; },
   'POST /api/invoer': (b) => { ken(b.id); const d = Buffer.from(String(b.data || ''), 'base64'), ext = isWav(d) ? 'wav' : isMp3(d) ? 'mp3' : isM4a(d) ? 'm4a' : ''; if (!ext) throw new Error('Kies een MP3, WAV of M4A.'); return nieuweBron(b.id, d, ext, { soort: 'bestand', naam: String(b.naam || '').slice(0, 80) }); },
-  'POST /api/bewaar': (b) => pas(b.id, (g) => { if (b.mix) g.mix = b.mix; if (typeof b.tekst === 'string') g.tekst = b.tekst.slice(0, 2000); }),
+  'POST /api/bewaar': (b) => pas(b.id, (g) => { if (b.mix) g.mix = b.mix; if (typeof b.tekst === 'string') { if (g.tekst && g.v !== 2) g.oud = g.tekst; g.tekst = b.tekst.slice(0, 2000); g.v = 2; } }),
   'POST /api/weg': (b) => pas(b.id, (g) => { const i = g.bronnen.findIndex((x) => x.f === b.f); if (i < 0) throw new Error('Onbekende bron'); rmSync(join(WERK, 'bron', g.bronnen[i].f), { force: true }); g.bronnen.splice(i, 1); if (g.mix) g.mix.lagen = g.mix.lagen.filter((l) => l.src !== 'bron/' + b.f); }),
   'POST /api/goed': (b) => {
     const g = ken(b.id), d = Buffer.from(String(b.data || ''), 'base64'); if (!isMp3(d)) throw new Error('Dit is geen MP3.');
@@ -51,7 +52,7 @@ const api = {
     return pas(g.id, (x) => { x.mix = b.mix; x.goed = { sec: +b.sec, op: new Date().toLocaleDateString('sv'), bronnen: gebruikt.map(({ soort, tekst, naam }) => ({ soort, ...(tekst ? { tekst } : {}), ...(naam ? { naam } : {}) })), gratis: gebruikt.some((x) => x.soort === 'elevenlabs' && /^(free|)$/.test(x.plan)) }; });
   },
   'POST /api/terug': (b) => pas(b.id, (g) => { delete g.goed; rmSync(join(WERK, 'klaar', b.id + '.mp3'), { force: true }); }),
-  'POST /api/eigen': (b) => { const id = String(b.id || ''), sec = +b.sec; if (!/^[a-z][a-z0-9_]{2,40}$/.test(id)) throw new Error('Gebruik voor de naam kleine letters, cijfers en _.'); if (alles().some((g) => g.id === id)) throw new Error('Deze naam bestaat al.'); if (!b.waar || !(sec >= 0.3 && sec <= 30)) throw new Error('Vul in waar het geluid voor is en hoe lang het duurt.'); const s = staat(); s.eigen.push({ nr: 0, id, groep: 'Eigen geluiden', waar: String(b.waar).slice(0, 80), sec, soort: id.startsWith('amb_') ? 'lang' : 'kort', opdracht: '' }); bewaar(s); return {}; },
+  'POST /api/eigen': (b) => { const id = String(b.id || ''), sec = +b.sec; if (!/^[a-z][a-z0-9_]{2,40}$/.test(id)) throw new Error('Gebruik voor de naam kleine letters, cijfers en _.'); if (alles().some((g) => g.id === id)) throw new Error('Deze naam bestaat al.'); if (!b.waar || !(sec >= 0.3 && sec <= 30)) throw new Error('Vul in waar het geluid voor is en hoe lang het duurt.'); const s = staat(); s.eigen.push({ nr: 0, id, groep: 'Eigen geluiden', waar: String(b.waar).slice(0, 80), moment: '', sec, soort: id.startsWith('amb_') ? 'lang' : 'kort', opdracht: '' }); bewaar(s); return {}; },
   'POST /api/pr': naarPr,
 };
 const SOORT = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4' };

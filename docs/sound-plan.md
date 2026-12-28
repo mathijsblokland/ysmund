@@ -31,8 +31,8 @@ Beter afstellen lost dit niet op. Er zijn echte opnames of gemaakte geluiden nod
 In de **geluidsstudio**, een editor op je eigen computer (`npm run studio`). Hoe die werkt, staat in [soundwork/README.md](../soundwork/README.md).
 
 1. De mixen uit de luisterproef zijn de basis, want die passen het best bij de sfeer.
-2. Waar iets mist, maak je een geluid met ElevenLabs en stapel je het op de mix.
-3. Met *Warmte*, *Volheid* en *Ruimte* krijgt alles dezelfde volle klank.
+2. Waar iets mist, maak je een geluid met ElevenLabs en gebruik je het zoals het is, of stapel je het op de mix.
+3. Klinkt iets te dun, dan maak je het voller met *Warmte*, *Volheid* en *Ruimte*. Die staan standaard op nul.
 4. Alles blijft op je computer tot je het goedkeurt. Dan gaat het in één PR naar `sounds/`.
 
 | Weg | Besluit |

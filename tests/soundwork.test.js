@@ -24,9 +24,16 @@ test.before(async () => {
 });
 test.after(() => { for (const s of [server, eleven]) { s.close(); s.closeAllConnections(); } fs.rmSync(tmp, { recursive: true, force: true }); });
 
-test('the list: 62 sounds, each once, with a length and a full prompt', async () => {
-  const L = (await ask('GET', '/api/lijst')).j.geluiden; assert.equal(L.length, 62); assert.equal(new Set(L.map(g => g.id)).size, 62);
-  for (const g of L) { assert.ok(g.sec >= 0.3 && g.sec <= 30, g.id); assert.match(g.opdracht, /[Ff]ull/, g.id); } assert.equal(L.filter(g => g.proef).length, 55);
+test('the list: 62 sounds, each once; with the master prompt every prompt fits what ElevenLabs takes', async () => {
+  const d = (await ask('GET', '/api/lijst')).j, L = d.geluiden; assert.equal(L.length, 62); assert.equal(new Set(L.map(g => g.id)).size, 62); assert.equal(L.filter(g => g.proef).length, 55); assert.match(d.master.wereld, /fantasy adventure game/);
+  for (const g of L) { assert.ok(g.sec >= 0.5 && g.sec <= 30, g.id); assert.ok(g.moment.length > 8, g.id); assert.ok(g.opdracht.length >= 60, g.id); assert.ok([g.opdracht, d.master[g.soort], d.master.wereld].join(' ').length <= d.max, g.id); assert.doesNotMatch(g.opdracht, /\b(no|not|without)\b/, g.id); }
+  assert.match(L.find(g => g.id === 'test_good').opdracht, /bright, high.*major key.*joyful/); assert.doesNotMatch(d.master.wereld, /dark/, 'the world must not make happy sounds sad');
+});
+
+test('the master prompt can be changed and put back; a text from before the new prompts is kept, not used', async () => {
+  const std = (await ask('GET', '/api/lijst')).j.standaard; let r = await post('master', { ...std, wereld: 'Een andere wereld' }); assert.equal(r.j.master.wereld, 'Een andere wereld'); assert.equal(r.j.master.kort, std.kort); r = await post('master', std); assert.deepEqual(r.j.master, std);
+  const f = path.join(work, 'index.json'), s = JSON.parse(fs.readFileSync(f, 'utf8')); s.geluiden.page = { bronnen: [], tekst: 'mijn oude tekst' }; fs.writeFileSync(f, JSON.stringify(s)); let g = await sound('page'); assert.equal(g.tekst, undefined); assert.equal(g.oud, 'mijn oude tekst');
+  await post('bewaar', { id: 'page', tekst: 'nieuw' }); g = await sound('page'); assert.equal(g.tekst, 'nieuw'); assert.equal(g.oud, 'mijn oude tekst');
 });
 
 test('the key stays on this computer, and only a key that works is kept', async () => {
@@ -39,7 +46,7 @@ test('a sound has a fixed length and price; the guard stops before your limit or
   const r = await make(); assert.equal(r.code, 200, JSON.stringify(r.j)); assert.equal(r.j.bron.kost, 48); assert.equal(r.j.account.vandaag, 48);
   assert.deepEqual(el.calls.at(-1), { url: '/v1/sound-generation?output_format=mp3_44100_128', text: 'Old coins in a purse', duration_seconds: 1.2, loop: false, prompt_influence: 0.4, model_id: 'eleven_text_to_sound_v3' });
   assert.equal((await ask('GET', '/bron/' + r.j.bron.f)).code, 200); const n = el.calls.length;
-  assert.match((await make({ sec: 30 })).j.fout, /daglimiet/); for (const sec of [0, 31, null, 'x']) assert.match((await make({ sec })).j.fout, /lengte/); assert.match((await make({ tekst: ' ' })).j.fout, /opdracht/);
+  assert.match((await make({ sec: 30 })).j.fout, /daglimiet/); for (const sec of [0, 31, null, 'x']) assert.match((await make({ sec })).j.fout, /lengte/); assert.match((await make({ tekst: ' ' })).j.fout, /opdracht/); assert.match((await make({ tekst: 'a'.repeat(451) })).j.fout, /451 tekens/);
   el.left = 20; assert.match((await make()).j.fout, /nog 20 credits/); el.left = 5000; assert.equal(el.calls.length, n, 'none of these reached ElevenLabs');
   const two = await Promise.all([make(), make()]); assert.deepEqual(two.map(x => x.code).sort(), [200, 400], 'one at a time'); assert.equal(el.calls.length, n + 1);
   el.say = [429, '{}']; assert.match((await make()).j.fout, /druk/); el.say = null; assert.equal((await ask('GET', '/api/account')).j.vandaag, 96, 'a refusal costs nothing');

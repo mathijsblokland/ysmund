@@ -2,7 +2,7 @@
 // één tegelijk, nooit vanzelf, en nooit over je daglimiet of je tegoed heen.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { WERK, bewaarKosten, kosten } from './bron.mjs';
+import { MAX, WERK, bewaarKosten, kosten } from './bron.mjs';
 
 const API = process.env.YSMUND_ELEVEN || 'https://api.elevenlabs.io', SLEUTEL = join(WERK, 'sleutel'), MODEL = 'eleven_text_to_sound_v3';
 export const PER_SECONDE = 40;
@@ -39,7 +39,7 @@ export async function zetSleutel(s) {
 export function zetLimiet(n) { n = Math.floor(+n); if (!(n >= 0 && n <= 1e6)) throw new Error('Geef een getal van 0 of hoger.'); bewaarKosten({ ...kosten(), limiet: n }); }
 export async function maak({ tekst, sec, rond, trouw }) {
   tekst = String(tekst || '').trim(); sec = Math.round(+sec * 10) / 10;
-  if (tekst.length < 3 || tekst.length > 2000) throw new Error('Schrijf eerst een opdracht (hoogstens 2.000 tekens).');
+  if (tekst.length < 3) throw new Error('Schrijf eerst een opdracht.'); if (tekst.length > MAX) throw new Error(`De opdracht is ${tekst.length} tekens lang; ElevenLabs neemt er hoogstens ${MAX} aan. Maak hem korter.`);
   if (!(sec >= 0.5 && sec <= 30)) throw new Error('De lengte moet tussen 0,5 en 30 seconden liggen.');
   if (!sleutel()) throw new Error('Vul eerst je sleutel van ElevenLabs in.'); if (bezig) throw new Error('Er wordt al een geluid gemaakt.');
   bezig = true;

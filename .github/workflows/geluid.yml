@@ -1,0 +1,62 @@
+# Makes sounds with Stable Audio 3, for when nobody is at a computer that can do it (soundwork/README.md).
+#   - put the label "maak-geluid" on a pull request: it makes what stands in soundwork/bestelling.txt, and adds it to that pull request, or
+#   - by hand: Actions > Geluid maken > Run workflow (this button shows once this file is on main).
+# Free for a public repo. The secret HF_TOKEN is not needed; it only makes the download of the model faster.
+name: Geluid maken
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Which sounds, for example: card_flip coins"
+        required: true
+      aantal:
+        description: "How many versions of each"
+        default: "3"
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: geluid-${{ github.event.pull_request.number || github.ref }}-${{ github.event.label.name }}
+
+jobs:
+  maak:
+    if: github.event_name == 'workflow_dispatch' || (github.event.label.name == 'maak-geluid' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || 'develop' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Keep the model between runs
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/stable-audio-3
+            ~/.cache/huggingface
+          key: stable-audio-3-${{ hashFiles('soundwork/maak.mjs') }}
+      - name: Make them
+        env:
+          IDS: ${{ inputs.ids }}
+          AANTAL: ${{ inputs.aantal || '3' }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          [ -n "$HF_TOKEN" ] || unset HF_TOKEN
+          [ -n "$IDS" ] || IDS=$(grep -v '^#' soundwork/bestelling.txt | tr '\n' ' ')
+          set -f; node soundwork/maak.mjs $IDS --aantal "$AANTAL"
+      - name: Add them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAK: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$TAK" ]; then TAK="geluid/run-$GITHUB_RUN_ID"; git switch -c "$TAK"; NIEUW=1; fi
+          git add soundwork/gemaakt; git commit -m "Nieuwe geluiden van Stable Audio"; git push origin "HEAD:$TAK"
+          if [ -n "$NIEUW" ]; then gh pr create --base develop --head "$TAK" --title "Nieuwe geluiden" --body "Gemaakt met Stable Audio 3." || echo "Open the pull request by hand: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/develop...$TAK"; fi

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Geluidsbibliotheek Ysmund</title>
+<!-- Dezelfde pagina op twee plekken: openbaar (luisteren en beoordelen) en in de studio op je computer (npm run studio), waar de maakknoppen erbij komen. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=IM+Fell+English&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#101a24;--ink:#f1e6cf;--soft:#b9c0c4;--paper:#eadfc5;--dark:#2a1c10;--brown:#6a4a2a;--gold:#e2a443;--line:#2a1c1033}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:24px 16px 120px}h1,h2{font-family:'IM Fell English',Georgia,serif;font-weight:400;line-height:1.1;margin:0}h1{font-size:36px}h2{font-size:26px;margin:32px 0 12px}p{margin:8px 0;color:var(--soft);max-width:66ch}
+button,select{font:inherit;color:inherit;border:0;min-height:44px;cursor:pointer}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.bar select{background:#1d2a36;border-radius:10px;padding:0 12px;flex:1 1 150px}.gold{background:var(--gold);color:var(--dark);font-weight:700;border-radius:10px;padding:0 16px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}@media(max-width:640px){.g{grid-template-columns:minmax(0,1fr)}}
+.c{background:var(--paper);color:var(--dark);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}.c h3{margin:0;font-size:18px;line-height:1.2;overflow-wrap:anywhere}.c small{font-size:14px;color:var(--brown)}
+.v{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}.v button{border-radius:8px;padding:0 12px;background:#d8c69f}.v .p{text-align:left}.v .on,.v [aria-pressed=true]{background:var(--dark);color:var(--paper)}.proef .p{background:none;box-shadow:inset 0 0 0 1px var(--line)}.proef{grid-template-columns:minmax(0,1fr)}
+details{border-top:1px solid var(--line);padding-top:4px;margin-top:auto}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px}details p{color:var(--dark);font-size:15px;margin:0 0 8px}.row{display:flex;flex-wrap:wrap;gap:8px}.row button{border-radius:8px;padding:0 14px;background:#d8c69f}.row .gold{background:var(--gold)}
+#foot{position:fixed;left:0;right:0;bottom:0;background:#0b131b;border-top:1px solid #33424f;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}#msg{flex:1 1 200px;max-width:640px;font-size:15px;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>Geluidsbibliotheek</h1><p id="intro"></p><p id="tel"></p>
+<div class="bar"><select id="groep" aria-label="Groep"><option value="">Alle groepen</option></select><select id="stand" aria-label="Status"><option value="">Elke status</option><option>Te maken</option><option>Gemaakt</option><option>Goedgekeurd</option></select></div>
+<div id="all"></div></main>
+<div id="foot"><span id="msg" aria-live="polite"></span><button class="gold" id="hoofd"></button></div>
+<script>{
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let L=[],studio=false,ctx,bed=null,nu=null,oud='',mijn={};try{mijn=JSON.parse(localStorage.getItem('ysmund-geluid')||'{}')}catch(e){}
+const keur=v=>studio?v.keur:mijn[v.f]??v.keur,stand=g=>!g.versies.length?'Te maken':g.versies.some(v=>keur(v)==='goed')?'Goedgekeurd':'Gemaakt',msg=t=>{$('msg').textContent=t};
+const speel=(src,id)=>`<button class="p" data-src="${src}" data-lang="${id.startsWith('amb_')?1:''}">▶ `;
+const kaart=g=>`<article class="c" id="${g.id}"><h3>${esc(g.waar)}</h3><small>${g.id} · ongeveer ${String(g.sec).replace('.',',')} s · ${stand(g)}</small>
+${g.versies.map((v,i)=>`<div class="v">${speel('gemaakt/'+v.f,g.id)}Versie ${i+1}</button><button data-keur="goed" data-f="${v.f}" aria-pressed="${keur(v)==='goed'}">Goed</button><button data-keur="anders" data-f="${v.f}" aria-pressed="${keur(v)==='anders'}">Anders</button></div>`).join('')}
+${g.proef?`<div class="v proef">${speel('proef/'+g.id+'.mp3',g.id)}Proefmix, om te vergelijken</button></div>`:''}
+${studio?`<div class="row"><button class="gold" data-maak="${g.id}">${g.versies.length?'Maak er 3 bij':'Maak 3 versies'}</button>${g.versies.some(v=>keur(v)==='anders')?`<button data-weg="${g.id}">Wis “Anders”</button>`:''}</div>`:''}
+<details><summary>Opdracht</summary><p>${esc(g.prompt)}</p><div class="row"><button data-kopie="${g.id}">Kopieer</button></div></details></article>`;
+function teken(){const open=new Set([...document.querySelectorAll('details[open]')].map(d=>d.closest('.c').id)),gr=$('groep').value,st=$('stand').value,W=L.filter(g=>(!gr||g.groep===gr)&&(!st||stand(g)===st));
+$('all').innerHTML=[...new Set(W.map(g=>g.groep))].map(n=>`<h2>${esc(n)}</h2><div class="g">${W.filter(g=>g.groep===n).map(kaart).join('')}</div>`).join('')||'<p>Hier staat nu niets. Kies een andere groep of status.</p>';
+open.forEach(i=>{const d=document.querySelector('#'+i+' details');if(d)d.open=true});if(nu)merk(nu,true);
+const n=s=>L.filter(g=>stand(g)===s).length;$('tel').textContent=`${n('Goedgekeurd')} van ${L.length} goedgekeurd, ${n('Gemaakt')} te beoordelen, ${n('Te maken')} nog te maken.`}
+const merk=(src,aan)=>{const b=document.querySelector(`[data-src="${src}"]`);if(b)b.classList.toggle('on',aan)};
+const stop=()=>{if(!bed)return;const b=bed;bed=null;merk(b.src,false);if(nu===b.src)nu=null;b.g.gain.setTargetAtTime(0,ctx.currentTime,.12);setTimeout(()=>{try{b.s.stop()}catch(e){}},700)};
+async function luister(src,lang){ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();const was=bed&&bed.src;if(lang||was)if(lang)stop();if(lang&&was===src)return;
+const a=await(await fetch(src)).arrayBuffer(),b=await new Promise((y,n)=>ctx.decodeAudioData(a,y,n)),s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.connect(g).connect(ctx.destination);
+if(lang){s.loop=true;s.loopStart=.06;s.loopEnd=b.duration-.06;bed={src,s,g};nu=src}s.onended=()=>{if(!lang)merk(src,false)};s.start(0,lang?.06:0);merk(src,true)}
+const post=async(p,b)=>{const r=await fetch('api/'+p,{method:'POST',body:JSON.stringify(b||{})}),j=await r.json();if(!r.ok)throw new Error(j.fout);return j};
+const kopieer=async(t,ok)=>{try{await navigator.clipboard.writeText(t);msg(ok)}catch(e){msg('Kopiëren lukte niet.')}};
+async function haal(){L=(await(await fetch('data.json',{cache:'no-store'})).json()).geluiden;teken()}
+async function kijk(){try{const s=await(await fetch('api/status')).json(),k=JSON.stringify([s.bezig,s.rij]);if(k!==oud||s.bezig){if(s.fout)msg('Mislukt. '+s.fout);else if(s.bezig)msg(`Bezig met ${s.bezig}${s.rij.length?`, daarna nog ${s.rij.length}`:''}. ${s.regel}`);else if(oud&&oud!=='[null,[]]')msg('Klaar. Luister en kies.')}if(k!==oud||s.bezig&&/versie/.test(s.regel)&&s.regel!==kijk.r){kijk.r=s.regel;await haal()}oud=k}catch(e){msg('De studio is gestopt. Start hem opnieuw met npm run studio.')}setTimeout(kijk,1500)}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;try{
+if(d.src)await luister(d.src,!!d.lang);
+else if(d.keur){const g=L.find(g=>g.versies.some(v=>v.f===d.f)),v=g.versies.find(v=>v.f===d.f),k=keur(v)===d.keur?'':d.keur;if(studio){await post('keur',{id:g.id,f:v.f,keur:k});v.keur=k}else{mijn[v.f]=k;try{localStorage.setItem('ysmund-geluid',JSON.stringify(mijn))}catch(e){}}teken()}
+else if(d.maak){await post('maak',{id:d.maak,aantal:3});msg('In de wachtrij: '+d.maak)}
+else if(d.weg){for(const v of L.find(g=>g.id===d.weg).versies.filter(v=>v.keur==='anders'))await post('weg',{id:d.weg,f:v.f});await haal()}
+else if(d.kopie)kopieer(L.find(g=>g.id===d.kopie).prompt,'De opdracht is gekopieerd.');
+else if(b.id==='hoofd'){if(studio){b.disabled=true;msg('Bezig met GitHub…');const{url}=await post('pr');$('msg').innerHTML=`Staat op GitHub: <a href="${esc(url)}" style="color:var(--gold)">open de PR</a>`}else{const t=L.flatMap(g=>g.versies.map((v,i)=>keur(v)?`${g.id}, versie ${i+1} (${v.f}): ${keur(v)}`:'')).filter(Boolean).join('\n');t?kopieer(t,'Gekopieerd. Plak het in het gesprek met Claude.'):msg('Beoordeel eerst een geluid met Goed of Anders.')}}
+}catch(x){msg(d.src?'Dit geluid wilde niet laden.':x.message)}finally{if(b.id==='hoofd')b.disabled=false}});
+$('groep').onchange=$('stand').onchange=teken;
+(async()=>{try{const r=await fetch('api/status');studio=r.ok&&(await r.json()).studio===true}catch(e){}
+$('intro').textContent=studio?'Tik op Maak 3 versies, luister en kies. Alles gebeurt op deze computer. De eerste keer duurt langer, want dan wordt het model opgehaald.':'Tik op een versie om te luisteren en kies Goed of Anders. Zet je telefoon niet op stil. Nieuwe geluiden maak je in de studio op je computer.';
+$('hoofd').textContent=studio?'Zet op GitHub':'Kopieer mijn oordeel';await haal();$('groep').innerHTML+=[...new Set(L.map(g=>g.groep))].map(g=>`<option>${esc(g)}</option>`).join('');if(studio)kijk()})();
+}</script></body></html>

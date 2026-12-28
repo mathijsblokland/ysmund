@@ -1,0 +1,7 @@
+# Wat het label maak-geluid op een PR maakt. Eén ID per regel, uit geluidsproductie.md.
+card_flip
+coins
+atk_blade
+foe_man_hurt
+foe_woman_hurt
+amb_harbour

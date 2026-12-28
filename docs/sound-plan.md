@@ -1,6 +1,6 @@
 # Geluid en stemmen in Ysmund: plan
 
-Voorstel, 28 december 2026. Er is nog niets gebouwd. De lijst met alle geluiden en opdrachten staat in [soundwork/geluidsproductie.md](../soundwork/geluidsproductie.md).
+Voorstel, 28 december 2026. De geluidsbibliotheek is er; in het spel zelf is nog niets veranderd. De lijst met alle geluiden en opdrachten staat in [soundwork/geluidsproductie.md](../soundwork/geluidsproductie.md).
 
 ## 1. Wat er nu mis is
 
@@ -28,22 +28,21 @@ Beter afstellen lost dit niet op. Er zijn echte opnames of gemaakte geluiden nod
 
 ## 3. Hoe we ze maken
 
-| Bron | Kosten | Goed voor | Let op |
-|---|---|---|---|
-| ElevenLabs Sound Effects | $6 per maand (Starter) | Alles wat bij Ysmund moet passen | Alleen een betaald plan geeft commerciële rechten |
-| Kenney, RPG Audio | gratis, CC0 | Papier, munten, metaal | Klein pakket van 50 geluiden |
-| Sonniss GDC-bundel | gratis, zonder naamsvermelding | Wind, zee, dieren | Heel groot, dus veel zoekwerk |
+Met **Stable Audio 3 Small SFX**, een vrij te downloaden model dat op je eigen computer draait. Het kost niets en vraagt geen account.
 
-**Voorstel:** maak ze met ElevenLabs, zodat alles bij elkaar past. Eén geluid kost ongeveer 200 credits en levert vier versies op. Kies je zelf de lengte, dan kost het 40 credits per seconde. Alles één keer maken kost zo ongeveer 24.000 credits, met 30 seconden per achtergrond. Starter geeft er 30.000 per maand. Reken voor herkansingen op één tot twee maanden.
+1. `npm run studio` opent de geluidsbibliotheek op je computer, met een maakknop bij elk geluid.
+2. Je luistert en kiest *Goed* of *Anders*.
+3. De knop *Zet op GitHub* opent een PR met de geluiden.
 
-**Eerst nakijken: de openbare repo.** Iedereen kan daar losse bestanden downloaden. Of dat mag, staat niet duidelijk in wat ik over ElevenLabs en Sonniss vond. Bij CC0 is het geen probleem. Lees dus eerst de voorwaarden, of maak de repo privé. Dat laatste stond al in het releaseplan.
+Zonder computer in de buurt maakt GitHub ze, met een label op een PR. Alles staat in [soundwork/README.md](../soundwork/README.md).
 
-**Werkwijze, net als bij de beelden**
-
-1. Kopieer de opdracht uit de lijst en maak het geluid.
-2. Kies de beste versies en geef ze de naam uit de lijst.
-3. Een script knipt stilte weg, maakt alles even hard, zet het om naar `.m4a` en opent een PR.
-4. Beluister het in de testversie, op je telefoon.
+| Weg | Waarom wel of niet |
+|---|---|
+| Stable Audio 3 Small SFX | Gekozen. De geluiden zijn van jou en je mag ze verkopen tot $1 miljoen omzet per jaar |
+| ChatGPT, geluid in de Work-modus | Tweede keus, bijvoorbeeld voor mensenstemmen. Vraagt een betaald abonnement |
+| Mixen van losse opnames | Alleen als proef, om mee te vergelijken |
+| ElevenLabs | Kost elke maand geld |
+| AudioGen van Meta | Verbiedt commercieel gebruik |
 
 ## 4. In het spel
 
@@ -81,8 +80,8 @@ Aparte stemmen per personage komen pas daarna. Eén goede verteller past ook bij
 | Stap | Wat | Wie |
 |---|---|---|
 | 1 | Geluid uit bestanden, drie schakelaars, en de 8 geluiden voor kaarten en munten. De piepen verdwijnen | Claude bouwt, jij maakt of kiest de geluiden |
-| 2 | De 12 achtergronden | Jij maakt, Claude koppelt |
-| 3 | Aanvallen, inslagen en vijanden | Jij maakt, Claude koppelt |
+| 2 | De 12 achtergronden | Samen in de studio, Claude koppelt |
+| 3 | Aanvallen, inslagen en vijanden | Samen in de studio, Claude koppelt |
 | 4 | De knop Read aloud, met de plugin voor de app | Claude |
 | 5 | Proef met een opgenomen verteller | Samen |
 
@@ -92,7 +91,6 @@ De stappen 1 en 4 hangen niet van elkaar af.
 
 | Vraag | Voorstel |
 |---|---|
-| Zelf maken of een gratis pakket? | Zelf maken met ElevenLabs Starter; Kenney voor papier en munten als dat goed genoeg klinkt |
 | Mag de held ook geluid maken? | Ja, maar het spel vraagt nu niet of je held man of vrouw is. Laat de speler kiezen: lage stem, hoge stem of geen |
 | Muziek? | Nog niet. Eerst de achtergronden |
 | Welke verteller? | Een rustige, oudere stem met een Brits accent, want de tekst is Brits Engels |
@@ -103,7 +101,5 @@ Bekeken op 28 december 2026. Prijzen veranderen, dus kijk ze na voordat je betaa
 
 - [ElevenLabs, prijzen voor de API](https://elevenlabs.io/pricing/api)
 - [ElevenLabs, plannen](https://elevenlabs.io/pricing)
-- [Overzicht van limieten, credits en rechten bij geluidseffecten](https://www.stork.ai/blog/elevenlabs-sound-effects-2026) (november 2026, niet van ElevenLabs zelf)
-- [Kenney, RPG Audio](https://kenney.nl/assets/rpg-audio)
-- [Sonniss, licentie](https://sonniss.com/gdc-bundle-license) (nog zelf lezen)
+- [Stable Audio 3](https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models) en de [licentie](https://stability.ai/license)
 - [Voorlezen in Android WebView](https://docs.responsivevoice.org/guides/browser-support/) en [een plugin voor Capacitor](https://www.npmjs.com/package/@capacitor-community/text-to-speech)

@@ -10,7 +10,7 @@ const names = g => [0, 1, 2].map(i => (store(g, i) || {}).name || null);
 const online = async uid => (await s.db.query('select * from public.heroes where id = $1', [uid])).rows[0];
 const world = name => { const g = game().start({ name }).at('chapter_end', x => { x.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); return plain(g.S); };
 async function phone(email, saves) {
-  const g = game(saves || {}, s.opts), A = g.w.ONLINE_API; g.sync = () => g.w.SYNC.sync(true); g.push = () => g.w.SYNC.push(); g.state = g.w.SYNC.state;
+  const g = game(saves || {}, { ...s.opts, store: { ysmund_prefs: '{"tips":false,"numbers":false}' } }), A = g.w.ONLINE_API; g.sync = () => g.w.SYNC.sync(true); g.push = () => g.w.SYNC.push(); g.state = g.w.SYNC.state;
   if (email) { await A.sendCode(email); await A.enter(email, s.mails.at(-1).code, true); await g.sync(); } return g;
 }
 // Plays a little: something changes and the game saves.

@@ -14,7 +14,7 @@ const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
 function game(saves, opts = {}) {
   const page = html.replace(/window\.ONLINE = \{[\s\S]*?\n\};/, () => `window.ONLINE = ${JSON.stringify(opts.online || {})};`);
   const dom = new JSDOM(page, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/',
-    beforeParse(win) { if (opts.fetch) win.fetch = opts.fetch; for (const k in opts.store || {}) win.localStorage.setItem(k, opts.store[k]); if (!opts.tips) win.localStorage.setItem('ysmund_prefs', JSON.stringify({ tips: false })); if (opts.news !== null) win.localStorage.setItem('ysmund_news', opts.news || '__seen__'); for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
+    beforeParse(win) { if (opts.fetch) win.fetch = opts.fetch; if (!opts.tips) win.localStorage.setItem('ysmund_prefs', JSON.stringify({ tips: false })); for (const k in opts.store || {}) win.localStorage.setItem(k, opts.store[k]); if (opts.news !== null) win.localStorage.setItem('ysmund_news', opts.news || '__seen__'); for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
   const w = dom.window; w.scrollTo = () => {}; w.setTimeout = opts.fetch ? () => 0 : f => f();
   if (w.WORLD && !opts.realStart) w.WORLD.start = { place: 'ysmund', day: 1 };   // most tests begin in Ysmund; the game itself begins in Greyhold
   const errors = []; w.console.error = (...a) => errors.push(a.join(' '));

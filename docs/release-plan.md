@@ -9,6 +9,7 @@ Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een pl
 
 | Datum | Besluit | Waarom |
 |---|---|---|
+| 28-12-2026 | Cijfers zonder account staan standaard aan, met een duidelijke melding en een uitknop | Met een vraag vooraf missen we te veel spelers. Laten nakijken voor de winkelversie, ook voor kinderen |
 | 28-12-2026 | Accounts en back-up komen bij Supabase, met de servers in de EU | Inloggen zit er kant-en-klaar in. Cloudflare is goedkoper, maar dan zijn we zelf verantwoordelijk voor het inloggen |
 | 28-12-2026 | De mail met de inlogcode gaat via Cloudflare | Het domein staat er al. Gratis naar eigen, bevestigde adressen; naar andere mensen $5 per maand, met 3.000 mails erbij |
 | 27-12-2026 | Pushberichten komen later: na het betaalde Apple-account, maar voor de eerste winkelversie | Testen op iPhone kan alleen met dat account, en een live update kan push niet meer toevoegen |
@@ -147,7 +148,7 @@ Pas als er genoeg leuke items te maken zijn. De server moet dan bijhouden wie wa
 | Einde hoofdstuk 1, 2 en 3 | Hoeveel spelen door? |
 | Terug na 1 dag en na 7 dagen | Is het leuk genoeg om terug te komen? |
 
-Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held sturen we ook niet mee, want daar vullen mensen hun eigen naam in. Voor "terug na 7 dagen" onthoudt de telefoon zelf de startdatum en stuurt alleen "dag 7", zodat we geen spelers hoeven te volgen. We vragen vooraf toestemming, en nee zeggen verandert niets aan het spel.
+Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held sturen we ook niet mee, want daar vullen mensen hun eigen naam in. Voor "terug na 7 dagen" onthoudt de telefoon zelf de startdatum en stuurt alleen "dag 7", zodat we geen spelers hoeven te volgen. Het spel vertelt het bij de eerste held, en je zet het uit in het menu; dan verdwijnt ook wat al verstuurd was.
 
 ### Hoe het in elkaar zit
 
@@ -219,14 +220,14 @@ Elke stap is een eigen PR.
 | 4 | De app-schil voor iPhone en Android | Klaar: draait op een echte iPhone, met trillen, geluid en meldingen |
 | 4b | Releases met een versienummer, en een test dat oude saves blijven werken | Klaar, in 0.1.0 |
 | 4c | Publiceren op `play.ysmund.app` en `test.ysmund.app` | Klaar, beide adressen staan online |
-| 5 | Tellingen, met toestemming en een korte privacyverklaring | Wacht op een Supabase-project |
+| 5 | Tellingen, met een melding, een uitknop en een korte privacyverklaring | Gebouwd (7g en 7h); de privacyverklaring nog niet |
 | 6 | Feedbackscherm na hoofdstuk 1, en testers uitnodigen | Nog niet begonnen |
 | 7a | Elke held een eigen nummer | Klaar, in 0.1.3 |
 | 7b | Tabellen en beveiliging voor accounts en saves, met tests | Gebouwd; nog op Supabase zetten |
 | 7c | Inloggen met een code per mail, uitloggen en account verwijderen | Gebouwd; gaat aan zodra het adres in `data/online.js` staat |
 | 7d | Automatisch opslaan en ophalen, kiezen tussen twee saves, en eerdere saves terughalen | Gebouwd; tegelijk met 7c |
 | 7g | Het logboek: cijfers over accounts, helden en het verhaal | Gebouwd, met voorbeeldcijfers tot de database er is |
-| 7h | Cijfers over helden zonder account, na toestemming | Gebouwd; de nieuwe tabel nog naar Supabase sturen |
+| 7h | Cijfers over helden zonder account, met een melding en een uitknop | Gebouwd; de nieuwe tabel nog naar Supabase sturen |
 | 7e | *Log in met Apple* in de iPhone-app | Na het Apple-account, voor de eerste winkelversie |
 | 7f | Privacyverklaring met naam en contactadres | Nodig voordat andere mensen een account maken |
 | 8 | Live updates in de app | Wacht op de keuze van een dienst |

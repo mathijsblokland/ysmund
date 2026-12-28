@@ -1,4 +1,4 @@
-// Numbers about heroes of players without an account, only after they said yes (engine.js asks). They help to make the
+// Numbers about heroes of players without an account, only after the game told them (engine.js), until they switch it off in the menu. They help to make the
 // game better: how far do people get? Never the name of a hero, the whole save or anything else that tells who it is.
 // Every hero gets a random number for this, that is not used anywhere else. Heroes with an account count there instead.
 (function () {

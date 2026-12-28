@@ -235,12 +235,13 @@ const openPlace = passed => { const i = passed ? freePassed() : [...Array(R.save
 // Heroes from before 0.1.3 get their number before anything else happens with them.
 function numberHeroes() { for (const i of allSlots()) { const s = load(i); if (s && s.v === 3 && !window.SAVEFILE.isId(s.uid)) { s.uid = window.SAVEFILE.newId(); try { DEVICE.store.set(slotKey(i), JSON.stringify(s)); } catch (e) {} } } }
 TALLY.use({ yes: () => PREFS.numbers === true, heroes: () => allSlots().map(slot => ({ slot, hero: load(slot) })).filter(x => x.hero && x.hero.v === 3 && window.SAVEFILE.isId(x.hero.uid)) });
-// May we count your heroes? Asked once, when there is a hero; both answers are fine. Not in a browser that a test steers.
-function askNumbers() {
+// We count your heroes: told once, when there is a hero, and nothing is sent before that. The switch in the menu turns it
+// off for good (PREFS.numbers false; whoever once said no stays off). Not in a browser that a test steers.
+function tellNumbers() {
   if (PREFS.numbers != null || !NET.on() || navigator.webdriver || NET.user || !allSlots().some(i => load(i))) return false;
-  const answer = yes => { PREFS.numbers = yes; savePrefs(); const ov = $('#overlay'); ov.classList.remove('on'); ov.innerHTML = ''; TALLY.send(); tell(); };
-  $('#overlay').innerHTML = `<div class="dialog" role="alertdialog" aria-label="${esc(ui('numT'))}">${parchment(`<span style="font-family:var(--fell);font-size:21px;line-height:1.15;color:#231A12">${ui('numT')}</span><p style="margin:0;font-size:15px;line-height:1.5">${ui('numText')}</p><p style="margin:0;font-size:13.5px;line-height:1.45">${ui('numMore')}</p><button class="btn-paper" id="numyes">${ui('numYes')}</button><button class="btn-paper" id="numno">${ui('numNo')}</button>`, 'padding:16px')}</div>`;
-  $('#overlay').classList.add('on'); $('#numyes').onclick = () => answer(true); $('#numno').onclick = () => answer(false); return true;
+  const seen = () => { PREFS.numbers = true; savePrefs(); const ov = $('#overlay'); ov.classList.remove('on'); ov.innerHTML = ''; TALLY.send(); tell(); };
+  $('#overlay').innerHTML = `<div class="dialog" role="alertdialog" aria-label="${esc(ui('numT'))}">${parchment(`<span style="font-family:var(--fell);font-size:21px;line-height:1.15;color:#231A12">${ui('numT')}</span><p style="margin:0;font-size:15px;line-height:1.5">${ui('numText')}</p><p style="margin:0;font-size:13.5px;line-height:1.45">${ui('numMore')}</p><button class="btn-dark" id="numok">${ui('numOk')}</button>`, 'padding:16px')}</div>`;
+  $('#overlay').classList.add('on'); $('#numok').onclick = seen; return true;
 }
 let NOTES = [];   // things to tell once the screen is free
 SYNC.use({
@@ -258,7 +259,7 @@ SYNC.use({
 function tell() {
   const ov = $('#overlay'); if (!ov || ov.classList.contains('on') || SYNC.state.busy) return;
   if (NOTES.length) { notice(...NOTES.shift()); const ok = $('#nok'), f = ok.onclick; ok.onclick = () => { f(); tell(); }; return; }
-  if (askNumbers()) return;
+  if (tellNumbers()) return;
   const q = SYNC.question(); if (!q || !NET.user) return;
   const n = q.phone.name, close = () => { ov.classList.remove('on'); ov.innerHTML = ''; }, line = (b, t) => `<span style="font-size:13px;opacity:0.8">${esc(ui('synBrief', { l: b.level, d: b.day }) + (t ? ' · ' + when(t) : ''))}</span>`;
   const btn = (id, label, sub) => `<button class="btn-paper" id="${id}" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 14px">${esc(label)}${sub}</button>`;
@@ -3496,7 +3497,7 @@ function create(slotN) {
     const rn = $('#rname'); if (rn) rn.onclick = () => { const p = NAME_POOL[st.race]; st.name = p[Math.floor(Math.random() * p.length)]; st.nameErr = ''; paint(); };
     const g = $('#go'); if (g) g.onclick = () => {
       if (!validName(st.name)) { st.nameErr = !st.name.trim() ? ui('needName') : badName(st.name) ? ui('nameBad') : ui('nameShort'); paint(); $('#nm').focus(); return; }
-      S = newHero(slotN, st.name.trim(), st.race, st.bg, st.cls, st.extra); S.stats = { tests: 0, passed: 0, goldStart: S.gold }; S.sessionStart = Date.now(); go(chapter().start); if (!$('#overlay').classList.contains('on')) askNumbers();
+      S = newHero(slotN, st.name.trim(), st.race, st.bg, st.cls, st.extra); S.stats = { tests: 0, passed: 0, goldStart: S.gold }; S.sessionStart = Date.now(); go(chapter().start); if (!$('#overlay').classList.contains('on')) tellNumbers();
     };
   };
   paint();
@@ -3516,7 +3517,7 @@ document.addEventListener('visibilitychange', () => { if (!PREFS.remind) return;
 // Leaving the game: what is new goes online at once. Coming back: did another phone play on?
 document.addEventListener('visibilitychange', () => { if (document.hidden) { SYNC.push({ keepalive: true }); TALLY.send({ keepalive: true }); } else SYNC.sync(); });
 window.addEventListener('online', () => { SYNC.push(); SYNC.sync(true); TALLY.send(); });
-DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#sureno', '#synlater', '#numno', '#accback', '#helpback', '#howback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
+DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#sureno', '#synlater', '#numok', '#accback', '#helpback', '#howback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
 if (PREFS.vibrate) DEVICE.readyToBuzz();
 window.__ysmund = { get S() { return S; } };
 }

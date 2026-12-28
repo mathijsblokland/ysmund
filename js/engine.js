@@ -237,6 +237,10 @@ function numberHeroes() { for (const i of allSlots()) { const s = load(i); if (s
 TALLY.use({ yes: () => PREFS.numbers === true, heroes: () => allSlots().map(slot => ({ slot, hero: load(slot) })).filter(x => x.hero && x.hero.v === 3 && window.SAVEFILE.isId(x.hero.uid)) });
 // We count your heroes: told once, when there is a hero, and nothing is sent before that. The switch in the menu turns it
 // off for good (PREFS.numbers false; whoever once said no stays off). Not in a browser that a test steers.
+// A short code for one hero, for when a player asks for help: the start of its number online, or of its number for the counting.
+function heroCode() {
+  if (!S || !NET.on()) return ''; const id = ((NET.read().heroes || {})[S.uid] || {}).rev ? S.uid : TALLY.id(S.uid); return id ? (id.slice(0, 4) + '-' + id.slice(4, 8)).toUpperCase() : '';
+}
 function tellNumbers() {
   if (PREFS.numbers != null || !NET.on() || navigator.webdriver || NET.user || !allSlots().some(i => load(i))) return false;
   const seen = () => { PREFS.numbers = true; savePrefs(); const ov = $('#overlay'); ov.classList.remove('on'); ov.innerHTML = ''; TALLY.send(); tell(); };
@@ -1281,7 +1285,7 @@ function renderMenu() {
     <button class="menurow" id="menuhow">${ico('help', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('howToPlay')}</span><span style="font-size:12px;color:#7D8C97">${ui('howSub')}</span></span>${ico('chev', 16, '#7D8C97')}</button>
     ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('prefsound', PREFS.sound, ui('prefSound'), ui('prefSoundSub'))}${DEVICE.native ? toggle('prefremind', PREFS.remind, ui('prefRemind'), ui('prefRemindSub')) : ''}${DEVICE.canKeep() ? toggle('prefpics', PREFS.pictures, ui('prefPics'), picsSub()) : ''}${NET.on() && !NET.user ? toggle('prefnum', PREFS.numbers === true, ui('prefNum'), ui('prefNumSub')) : ''}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
     ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px">${NET.on() ? accRow('menuacc', 'hero', ui('account'), accLine()) : ''}<button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menucopy">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('giveCopy')}</span><span style="font-size:12px;color:#7D8C97">${ui('giveCopySub')}</span></span></button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
-    <button class="btn-gold" id="menudone">${ui('backToGame')}</button><div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionMenu', { v: versionName() })}</div></main>`);
+    <button class="btn-gold" id="menudone">${ui('backToGame')}</button><div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionMenu', { v: versionName() })}</div>${heroCode() ? `<div id="herocode" style="text-align:center;font-size:13px;line-height:1.4;color:#9FB0BC">${ui('heroCode', { c: `<b style="color:#D7DEE3;user-select:all;-webkit-user-select:all">${heroCode()}</b>` })}</div>` : ''}</main>`);
   $('#menuhow').onclick = renderHow;
   $('#prefvib').onclick = () => { PREFS.vibrate = !PREFS.vibrate; savePrefs(); renderMenu(); feel('on'); };
   $('#prefsound').onclick = () => { PREFS.sound = !PREFS.sound; savePrefs(); renderMenu(); hear('pass'); };

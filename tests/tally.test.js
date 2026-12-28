@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const { game } = require('./game'); const { supabase, until } = require('./fake-supabase');
 let s; test.before(async () => { s = await supabase(); }); test.after(() => s.close());
 const old = (f, more) => ({ ...JSON.parse(fs.readFileSync(path.join(__dirname, 'saves/0.1.2', f + '.json'), 'utf8')), uid: game().w.SAVEFILE.newId(), version: '0.1.3', ...more });
-const rows = async () => (await s.db.query('select * from private.guests order by made_at')).rows, clear = () => s.db.exec('delete from private.guests; delete from private.days');
+const rows = async () => (await s.db.query('select * from private.guests order by made_at')).rows, clear = () => s.db.exec('delete from private.guests; delete from private.days; delete from private.leftovers');
 const over = g => g.q('#overlay').classList.contains('on') ? g.q('#overlay').textContent : '', tallies = () => s.calls.filter(c => /tally/.test(c)).length, open = g => { g.q('[data-load="0"]').click(); g.settle(); }, quit = g => { g.q('#hMenu').click(); g.q('#menuquit').click(); };
 const ask = hero => game({ 0: hero }, s.opts);
 
@@ -26,12 +26,12 @@ test('the numbers go, without a name or the number of the hero, and follow the s
 
 test('without a connection it waits; switching it off in the menu deletes what was sent', async () => {
   await clear(); const g = ask(old('mage-world')); s.down = true; g.q('#numok').click(); await g.w.TALLY.send(); s.down = false; assert.equal((await rows()).length, 0); await g.w.TALLY.send(); assert.equal((await rows()).length, 1);
-  open(g); g.q('#hMenu').click(); assert.equal(g.q('#prefnum').getAttribute('aria-checked'), 'true'); s.down = true; g.q('#prefnum').click(); await g.w.TALLY.send(); s.down = false; await g.w.TALLY.send(); assert.equal((await rows()).length, 0, 'also when it was offline at first'); assert.equal(g.q('#prefnum').getAttribute('aria-checked'), 'false');
+  open(g); g.q('#hMenu').click(); assert.equal(g.q('#prefnum').getAttribute('aria-checked'), 'true'); s.down = true; g.q('#prefnum').click(); await g.w.TALLY.send(); s.down = false; await g.w.TALLY.send(); assert.equal((await rows()).length, 0, 'also when it was offline at first'); const left = (await s.db.query('select why, numbers from private.leftovers')).rows; assert.deepEqual(left.map(l => l.why), ['off']); assert.equal(left[0].numbers.cls, 'mage'); await g.w.TALLY.send(); assert.equal((await s.db.query('select count(*)::int n from private.leftovers')).rows[0].n, 1); assert.equal(g.q('#prefnum').getAttribute('aria-checked'), 'false');
 });
 
 test('with an account a hero counts once: there', async () => {
   await clear(); const g = ask(old('rogue-world')), A = g.w.ONLINE_API; g.q('#numok').click(); await g.w.TALLY.send(); assert.equal((await rows()).length, 1);
-  await A.sendCode('tel@example.com'); await A.enter('tel@example.com', s.mails.at(-1).code, true); await g.w.SYNC.sync(true); await g.w.TALLY.send(); assert.equal((await rows()).length, 0); assert.equal((await s.db.query('select count(*)::int n from public.heroes')).rows[0].n, 1);
+  await A.sendCode('tel@example.com'); await A.enter('tel@example.com', s.mails.at(-1).code, true); await g.w.SYNC.sync(true); await g.w.TALLY.send(); assert.equal((await rows()).length, 0); assert.equal((await s.db.query('select count(*)::int n from private.leftovers')).rows[0].n, 0, 'not kept twice'); assert.equal((await s.db.query('select count(*)::int n from public.heroes')).rows[0].n, 1);
   await A.signOut(); open(g); g.S.gold = 9; quit(g); await g.w.TALLY.send(); assert.equal((await rows()).length, 0, 'still online after signing out');
   await s.db.query('insert into private.admins select id from auth.users'); await A.sendCode('tel@example.com'); await A.enter('tel@example.com', s.mails.at(-1).code, true); await ask(old('mage-world')).w.ONLINE_API.open('tally', { p_id: game().w.SAVEFILE.newId(), p_hero: { cls: 'mage', level: 2 } });
   const d = JSON.parse(JSON.stringify(await A.run('dashboard'))); assert.deepEqual([d.count, d.guests, d.heroes.map(h => h.guest).sort()], [1, 1, [false, true]]);
@@ -47,4 +47,10 @@ test('strange numbers do no harm, and too much is refused', async () => {
 test('a problem with sending the mail is called our problem, not a missing connection', async () => {
   const g = game({}, s.opts), real = s.fetch; s.fetch = async () => ({ ok: false, status: 500, text: async () => '{"msg":"Error sending confirmation email"}' }); g.q('#titleacc').click(); const m = g.q('#accmail'); m.value = 'a@b.nl'; m.dispatchEvent(new g.w.Event('input')); g.q('#accagree').click(); g.q('#accsend').click();
   await until(() => g.q('[role="alert"]')); s.fetch = real; assert.match(g.q('[role="alert"]').textContent, /on our side/);
+});
+
+test('the menu shows a hero code once the hero is known online, with and without an account', async () => {
+  const g = ask(old('fighter-world')); const code = () => { g.q('#hMenu').click(); const c = (g.q('#herocode b') || {}).textContent; g.q('#menudone').click(); return c; }; g.q('#numok').click(); await g.w.TALLY.send(); open(g); const one = code(); assert.match(one, /^[0-9A-F]{4}-[0-9A-F]{4}$/); assert.equal(one.replace('-', '').toLowerCase(), g.w.TALLY.id(g.S.uid).slice(0, 8));
+  const A = g.w.ONLINE_API; await A.sendCode('code@example.com'); await A.enter('code@example.com', s.mails.at(-1).code, true); await g.w.SYNC.sync(true); assert.equal(code().replace('-', '').toLowerCase(), g.S.uid.slice(0, 8));
+  const no = game({ 0: old('fighter-world') }); open(no); no.q('#hMenu').click(); assert.equal(no.q('#herocode'), null); assert.deepEqual(g.errors, []);
 });

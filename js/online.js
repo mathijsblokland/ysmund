@@ -1,7 +1,7 @@
 // Talks to the database: signing in with a code by email, and everything that needs an account. No screens here (engine.js).
 // The phone always saves first; without a connection or an account the game works the same.
 (function () {
-  const P = (window.ONLINE || {})[window.ONLINE_USE || 'test'] || {}, WAIT = 15000, PRIVACY = '2026-12';
+  const P = (window.ONLINE || {})[window.ONLINE_USE || 'test'] || {}, WAIT = 15000, PRIVACY = '2026-12-29';
   const on = () => !!(/^https:\/\//.test(P.url || '') && P.key && window.fetch);
   // What this phone remembers, per project: { user, email, session: { access, refresh, until }, ready, ended }.
   const KEY = 'ysmund_online_' + String(P.url || '').replace(/^https:\/\//, '').replace(/\W.*$/, '');

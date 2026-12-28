@@ -33,7 +33,7 @@ test('a second save on the same day is the same player; a deleted account stays 
 
 test('the page: sign in, see the numbers, choose which heroes count', async () => {
   const p = page(s.opts); assert.match(p.text(), /Inloggen/); p.q('#f').value = 'geheim@example.com'; p.q('#go').click(); await until(() => p.q('#other')); p.q('#f').value = s.mails.at(-1).code; p.q('#go').click(); await until(() => /Hoe ver komen ze/.test(p.text()));
-  assert.match(p.text(), /Hieronder: 3 helden/); assert.doesNotMatch(p.text(), /undefined|NaN|\[object|Geheimnaam|verzonnen/); assert.equal(p.q('img[src="x"]'), null); p.q('[data-set="mine"]').click(); assert.match(p.text(), /Hieronder: 1 held[^e]/); p.q('[data-set="since7"]').click(); assert.equal(p.q('[data-set="since7"]').getAttribute('aria-pressed'), 'true'); assert.deepEqual(p.errors, []);
+  assert.match(p.text(), /Hieronder: 5 helden/); assert.doesNotMatch(p.text(), /undefined|NaN|\[object|Geheimnaam|verzonnen/); assert.equal(p.q('img[src="x"]'), null); p.q('[data-set="mine"]').click(); assert.match(p.text(), /Hieronder: 3 helden/); p.q('[data-set="since7"]').click(); assert.equal(p.q('[data-set="since7"]').getAttribute('aria-pressed'), 'true'); assert.deepEqual(p.errors, []);
   const no = page(s.opts); no.q('#f').value = 'raar@example.com'; no.q('#go').click(); await until(() => no.q('#other')); no.q('#f').value = s.mails.at(-1).code; no.q('#go').click(); await until(() => /mag het logboek nog niet zien/.test(no.text())); assert.match(no.text(), /private\.admins/);
 });
 
@@ -43,4 +43,24 @@ test('a hero knows how often it was played and how much it earned', () => {
   const g = game().start(), save = () => { g.q('#hMenu').click(); g.q('#menuquit').click(); const x = JSON.parse(g.w.localStorage.getItem('ysmund_slot_0')); g.q('[data-load="0"]').click(); g.settle(); return x; };
   g.S.gold = 50; let h = save(); const e = h.earned; assert.equal(h.times, 1); g.S.gold = 80; h = save(); assert.equal(h.earned, e + 30); g.S.gold = 10; h = save(); assert.equal(h.earned, e + 30, 'spending is not earning less'); assert.equal(h.times, 1);
   g.S.lastAt -= 36e5; h = save(); assert.equal(h.times, 2);
+});
+
+test('a deleted hero or account leaves rounded numbers that lead nowhere', async () => {
+  await s.db.exec('delete from private.leftovers'); const h = old('fighter-world'), g = { ...h, name: 'Wegnaam', gold: 1237, earned: 2346, played: 3700000, version: '0.1.3' }, A = await player('vier@example.com', [g, { ...old('mage-world'), name: 'Accountnaam' }]);
+  await A.run('delete_hero', { p_id: g.uid, p_rev: 1 }); let r = (await s.db.query('select * from private.leftovers')).rows; assert.equal(r.length, 1); assert.equal(r[0].why, 'hero'); assert.deepEqual([r[0].numbers.gold, r[0].numbers.earned, r[0].numbers.played, r[0].numbers.step], [1240, 2350, 3600000, 1]);
+  await A.remove(); r = (await s.db.query('select * from private.leftovers order by why')).rows; assert.deepEqual(r.map(x => x.why), ['account', 'hero']); const t = JSON.stringify(r); for (const no of ['Wegnaam', 'Accountnaam', g.uid, 'vier@']) assert.ok(!t.includes(no), no);
+  assert.equal(new Date(r[0].made_week).getUTCDay() % 7 <= 1, true, 'only the week'); assert.equal((await s.db.query("select count(*)::int n from public.heroes where id = $1", [g.uid])).rows[0].n, 0);
+});
+
+test('popular names show from five players on, and only then', async () => {
+  for (let i = 0; i < 5; i++) { await player(`naam${i}@example.com`, [{ ...old('fighter-new'), name: i % 2 ? 'rowan ' : 'Rowan' }, ...(i < 4 ? [{ ...old('fighter-new'), name: 'Zeldzaam' }] : [])]); }
+  await player('naam0@example.com', [{ ...old('fighter-new'), name: 'Zeldzaam' }]);   // the same player twice is one player
+  const A = game({}, s.opts).w.ONLINE_API; await A.sendCode('geheim@example.com'); await A.enter('geheim@example.com', s.mails.at(-1).code, true); const d = plain(await A.run('dashboard')); assert.deepEqual(d.names, [{ name: 'Rowan', players: 5 }]); assert.ok(!JSON.stringify(d).includes('Zeldzaam'));
+});
+
+test('a hero code finds that one hero, for an admin only', async () => {
+  const h = { ...old('rogue-world'), name: 'Hulpvraag' }, B = await player('hulp@example.com', [h]), code = h.uid.slice(0, 8); await assert.rejects(B.run('find_hero', { p_code: code }), /not_allowed/); await assert.rejects(B.open('find_hero', { p_code: code }), /permission denied/);
+  const p = page(s.opts); p.q('#f').value = 'geheim@example.com'; p.q('#go').click(); await until(() => p.q('#other')); p.q('#f').value = s.mails.at(-1).code; p.q('#go').click(); await until(() => p.q('#seek'));
+  const seek = async v => { p.q('#code').value = v; p.q('#seek').click(); await until(() => !p.q('#seek').disabled); return p.q('#find').textContent; };
+  assert.match(await seek('12'), /8 tekens/); assert.match(await seek('0000-0000'), /Geen held gevonden/); assert.match(await seek((code.slice(0, 4) + '-' + code.slice(4)).toUpperCase()), /Hulpvraag/); assert.ok(p.q('[data-get]')); assert.deepEqual(p.errors, []);
 });

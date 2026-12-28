@@ -40,7 +40,7 @@ Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk
 | Mogen we de plaatjes verkopen? | De voorwaarden nalezen van alles waarmee ze gemaakt zijn (onder andere ChatGPT) | Fase 2 |
 | Wordt de repo privé, en waar staat het spel dan online? | Privé, ruim voor de verkoop (hoofdstuk 6) | Fase 2 |
 | Wie is de verkoper, en welk adres en telefoonnummer komen in de winkel? | Een postbus en een apart nummer | Fase 5 |
-| Vanaf welke leeftijd mag je een account maken? | Vanaf 16 jaar, want daaronder moet een ouder toestemming geven. Jongere spelers bewaren hun held als bestand. Laten nakijken voor de winkelversie | Fase 3 |
+| Vanaf welke leeftijd mag je een account maken? | Vanaf 16 jaar, want daaronder moet een ouder toestemming geven. Jongere spelers spelen zonder account; hun helden staan alleen op hun telefoon. Laten nakijken voor de winkelversie | Fase 3 |
 | Komt het verhaal ook in de database? | Nee: het spel moet offline werken, en verhaal en versie moeten bij elkaar passen. Wel het verhaal losmaken van de code, met een proef voor hoofdstuk 4 | Hoofdstuk 4 |
 | Welke dienst voor live updates? | Capgo of Capawesome, of zelf hosten; pas kiezen als de app er komt | Fase 5 |
 | Wat wordt de vaste naam (app-ID) van de app in de winkels? | `app.ysmund.game`, afgeleid van het domein. Na de eerste upload kan dit nooit meer veranderen | Fase 5 |

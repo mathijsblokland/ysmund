@@ -24,6 +24,7 @@ Een speler mag alleen zijn eigen rijen lezen. Schrijven kan niet rechtstreeks, a
 | `keep_other` | Bewaart de save die de speler niet koos |
 | `delete_hero` | Wist een held en zijn kopieën. Alleen het nummer blijft, zodat een ander toestel hem niet terugzet |
 | `tally`, `tally_off`, `tally_forget` | Cijfers over een held zonder account bewaren, losmaken en wissen. Ook zonder in te loggen |
+| `is_admin` | Zegt of je een beheerder bent. Alleen dan toont het spel de knoppen om een held als bestand te bewaren en terug te halen |
 | `dashboard`, `find_hero` | De cijfers, en één held opzoeken met zijn heldcode. Alleen voor beheerders |
 | `delete_account` | Wist het account en alles wat erbij hoort |
 
@@ -92,7 +93,7 @@ select id from auth.users where email = 'jouw@adres.nl';
 
 Alleen accounts in die lijst zien de cijfers. De database geeft nooit e-mailadressen of nummers van spelers mee. Een naam zie je alleen als vijf spelers hem kozen, of als je een held opzoekt.
 
-**Een speler helpen:** vraag om de heldcode, die onderaan in het menu van het spel staat, en zoek hem op in het logboek. Van een speler met een account kun je de held downloaden en in je eigen spel openen met *Bring back a hero from a file*.
+**Een speler helpen:** vraag om de heldcode, die onderaan in het menu van het spel staat, en zoek hem op in het logboek. Van een speler met een account kun je de held downloaden en in je eigen spel openen met *Bring back a hero from a file*. Die knop zien alleen beheerders.
 
 ## Sleutels
 

@@ -114,7 +114,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
       body: () => `<p>The game saves by itself, on this device. Close it whenever you like, even in the middle of a test or a fight: you go on where you were. You can have <b>three journals</b> at the same time, each with its own hero.</p>
 <ul><li>When a hero's story ends for good, they stay on the home screen, in grey. They no longer take up a journal.</li>
 <li>Tap them to see how it ended. They can still roam the Rimewild, but without the main story.</li>
-<li><b>Keep a copy of this hero</b>, in the menu, puts your hero in a file. Use it before you clear your browser or change phones. On the first screen, <b>Bring back a hero from a file</b> puts them in an empty journal.</li>
+${!window.ONLINE_API.on() || window.ONLINE_API.admin ? `<li><b>Keep a copy of this hero</b>, in the menu, puts your hero in a file. Use it before you clear your browser or change phones. On the first screen, <b>Bring back a hero from a file</b> puts them in an empty journal.</li>` : ''}
 ${window.ONLINE_API.on() ? '<li>With <b>an account</b>, in the menu, your heroes are kept online too. Sign in on another phone and they come along. Without a connection you play on; the game catches up later. Played on two phones at once? Then you choose which story you keep. <b>Earlier saves</b> takes you back to an earlier day.</li>\n' : ''}<li>You can play <b>without a connection</b>. A picture that is not on your phone yet shows as an icon. In a browser, <b>All pictures on this phone</b> in the menu fetches them all.</li>
 <li><b>Save and quit</b> is in the menu, behind the cog in the top bar.</li></ul>` },
     { id: 'reputation', icon: 'flag', title: 'Reputation and factions',

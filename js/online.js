@@ -65,15 +65,22 @@
     }
     await run('start_account', { p_over16: over16 === true, p_privacy: PRIVACY }); change(m => { m.ready = true; });
   }
+  // Is this one of the makers? Asked once each time the game starts, and after signing in. Without a connection the last answer counts.
+  let asked = null;
+  async function checkAdmin() {
+    const who = read(); if (!who.session || !who.ready || asked === who.user) return false; asked = who.user;
+    try { const yes = await run('is_admin') === true, was = !!read().admin; change(m => { if (m.user === who.user) m.admin = yes; }); return yes !== was; } catch (e) { asked = null; return false; }
+  }
   async function signOut() {
     const s = read().session; if (s) { let t = s.access; if (s.until < Date.now()) t = await renew().catch(() => null); if (t) await call('/auth/v1/logout?scope=local', { token: t }).catch(() => {}); }
-    change(m => { delete m.session; m.ready = false; m.ended = false; });
+    change(m => { delete m.session; delete m.admin; m.ready = false; m.ended = false; }); asked = null;
   }
-  async function remove() { await run('delete_account'); write({}); }
+  async function remove() { await run('delete_account'); write({}); asked = null; }
 
   window.ONLINE_API = {
-    on, sendCode, enter, signOut, remove, run, open, signed, trouble, read, change,
+    on, sendCode, enter, signOut, remove, run, open, checkAdmin, signed, trouble, read, change,
     get email() { return read().email || ''; }, get ended() { return !!read().ended; },
+    get admin() { return !!(this.user && read().admin); },
     get user() { const m = read(); return on() && m.session && m.ready ? m.user : null; }
   };
 })();

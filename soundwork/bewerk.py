@@ -3,13 +3,14 @@
 import sys
 import numpy as np, soundfile as sf
 
-def hoogdoorlaat(x, sr, hz=45):                       # gerommel dat een telefoon toch niet laat horen
-    f = np.fft.rfft(x); fr = np.fft.rfftfreq(len(x), 1 / sr); return np.fft.irfft(f * np.clip((fr - hz * .6) / (hz * .4), 0, 1), len(x))
+def schoon(x, sr, laag=45, hoog=11000):              # gerommel onderin, en de fluittoon die het model soms rond 14 kHz maakt
+    f = np.fft.rfft(x); fr = np.fft.rfftfreq(len(x), 1 / sr)
+    return np.fft.irfft(f * np.clip((fr - laag * .6) / (laag * .4), 0, 1) * np.clip((hoog * 1.15 - fr) / (hoog * .15), 0, 1), len(x))
 
 def klaar(x, sr, sec, rond):
     x = np.asarray(x, float); x = x.mean(axis=1) if x.ndim > 1 else x
     if not len(x) or np.abs(x).max() < 1e-4: raise SystemExit('stil: het model gaf geen geluid')
-    x = hoogdoorlaat(x, sr)
+    x = schoon(x, sr)
     if rond:
         f = min(int(2 * sr), len(x) // 4); a = np.sqrt(np.linspace(0, 1, f)); y = x[:len(x) - f].copy()
         y[:f] = y[:f] * a + x[-f:] * a[::-1]                                       # het eind loopt over in het begin

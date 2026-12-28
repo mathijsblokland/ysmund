@@ -10,3 +10,4 @@ playtests/ai/
 built-play/
 built-test/
 .wrangler/
+__pycache__/

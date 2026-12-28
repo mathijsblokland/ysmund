@@ -1,1 +1,1614 @@
-{}
+{
+ "amb_beacon": [
+  {
+   "f": "amb_beacon-574150.mp3",
+   "seed": 574150,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Large open bonfire on a high tower, strong flames and wind, distant sea",
+   "keur": ""
+  },
+  {
+   "f": "amb_beacon-474898.mp3",
+   "seed": 474898,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Large open bonfire on a high tower, strong flames and wind, distant sea",
+   "keur": ""
+  },
+  {
+   "f": "amb_beacon-680672.mp3",
+   "seed": 680672,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Large open bonfire on a high tower, strong flames and wind, distant sea",
+   "keur": ""
+  }
+ ],
+ "amb_coast": [
+  {
+   "f": "amb_coast-432208.mp3",
+   "seed": 432208,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Windy sea cliff road, big waves far below, gusts of wind, dry grass",
+   "keur": ""
+  },
+  {
+   "f": "amb_coast-291765.mp3",
+   "seed": 291765,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Windy sea cliff road, big waves far below, gusts of wind, dry grass",
+   "keur": ""
+  },
+  {
+   "f": "amb_coast-631581.mp3",
+   "seed": 631581,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Windy sea cliff road, big waves far below, gusts of wind, dry grass",
+   "keur": ""
+  }
+ ],
+ "amb_forge": [
+  {
+   "f": "amb_forge-782897.mp3",
+   "seed": 782897,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Medieval forge, coal fire with bellows breathing, slow hammer on anvil in the next room",
+   "keur": ""
+  },
+  {
+   "f": "amb_forge-490599.mp3",
+   "seed": 490599,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Medieval forge, coal fire with bellows breathing, slow hammer on anvil in the next room",
+   "keur": ""
+  },
+  {
+   "f": "amb_forge-676144.mp3",
+   "seed": 676144,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Medieval forge, coal fire with bellows breathing, slow hammer on anvil in the next room",
+   "keur": ""
+  }
+ ],
+ "amb_hall": [
+  {
+   "f": "amb_hall-563671.mp3",
+   "seed": 563671,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Quiet old stone library, one candle flame, faint wind outside, a distant door, very soft",
+   "keur": ""
+  },
+  {
+   "f": "amb_hall-914759.mp3",
+   "seed": 914759,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Quiet old stone library, one candle flame, faint wind outside, a distant door, very soft",
+   "keur": ""
+  },
+  {
+   "f": "amb_hall-557595.mp3",
+   "seed": 557595,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Quiet old stone library, one candle flame, faint wind outside, a distant door, very soft",
+   "keur": ""
+  }
+ ],
+ "amb_harbour": [
+  {
+   "f": "amb_harbour-340416.mp3",
+   "seed": 340416,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Cold northern harbour, small waves against wooden boats, ropes creaking, distant gulls, light wind",
+   "keur": ""
+  },
+  {
+   "f": "amb_harbour-239523.mp3",
+   "seed": 239523,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Cold northern harbour, small waves against wooden boats, ropes creaking, distant gulls, light wind",
+   "keur": ""
+  },
+  {
+   "f": "amb_harbour-595912.mp3",
+   "seed": 595912,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Cold northern harbour, small waves against wooden boats, ropes creaking, distant gulls, light wind",
+   "keur": ""
+  }
+ ],
+ "amb_icewood": [
+  {
+   "f": "amb_icewood-465721.mp3",
+   "seed": 465721,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Snowy pine forest at dusk, soft wind through branches, wood cracking from frost, one distant owl",
+   "keur": ""
+  },
+  {
+   "f": "amb_icewood-344242.mp3",
+   "seed": 344242,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Snowy pine forest at dusk, soft wind through branches, wood cracking from frost, one distant owl",
+   "keur": ""
+  },
+  {
+   "f": "amb_icewood-997805.mp3",
+   "seed": 997805,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Snowy pine forest at dusk, soft wind through branches, wood cracking from frost, one distant owl",
+   "keur": ""
+  }
+ ],
+ "amb_mine": [
+  {
+   "f": "amb_mine-290093.mp3",
+   "seed": 290093,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Deep old mine, slow water drops with long echo, wooden beams creaking, faint low rumble",
+   "keur": ""
+  },
+  {
+   "f": "amb_mine-870856.mp3",
+   "seed": 870856,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Deep old mine, slow water drops with long echo, wooden beams creaking, faint low rumble",
+   "keur": ""
+  },
+  {
+   "f": "amb_mine-855526.mp3",
+   "seed": 855526,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Deep old mine, slow water drops with long echo, wooden beams creaking, faint low rumble",
+   "keur": ""
+  }
+ ],
+ "amb_pass": [
+  {
+   "f": "amb_pass-554284.mp3",
+   "seed": 554284,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "High mountain pass in winter, howling wind, loose snow blowing, very empty",
+   "keur": ""
+  },
+  {
+   "f": "amb_pass-511499.mp3",
+   "seed": 511499,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "High mountain pass in winter, howling wind, loose snow blowing, very empty",
+   "keur": ""
+  },
+  {
+   "f": "amb_pass-397543.mp3",
+   "seed": 397543,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "High mountain pass in winter, howling wind, loose snow blowing, very empty",
+   "keur": ""
+  }
+ ],
+ "amb_ruin": [
+  {
+   "f": "amb_ruin-491971.mp3",
+   "seed": 491971,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Flooded stone tower, water dripping and sloshing below, hollow wind through cracks, cold echo",
+   "keur": ""
+  },
+  {
+   "f": "amb_ruin-310053.mp3",
+   "seed": 310053,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Flooded stone tower, water dripping and sloshing below, hollow wind through cracks, cold echo",
+   "keur": ""
+  },
+  {
+   "f": "amb_ruin-779415.mp3",
+   "seed": 779415,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Flooded stone tower, water dripping and sloshing below, hollow wind through cracks, cold echo",
+   "keur": ""
+  }
+ ],
+ "amb_silence": [
+  {
+   "f": "amb_silence-102628.mp3",
+   "seed": 102628,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Unnatural silence, very low cold drone that slowly breathes, faint ice cracking",
+   "keur": ""
+  },
+  {
+   "f": "amb_silence-693824.mp3",
+   "seed": 693824,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Unnatural silence, very low cold drone that slowly breathes, faint ice cracking",
+   "keur": ""
+  },
+  {
+   "f": "amb_silence-827408.mp3",
+   "seed": 827408,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Unnatural silence, very low cold drone that slowly breathes, faint ice cracking",
+   "keur": ""
+  }
+ ],
+ "amb_tavern": [
+  {
+   "f": "amb_tavern-081597.mp3",
+   "seed": 81597,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Small crowded medieval tavern, crackling fireplace, low murmur without understandable words, mugs on wood",
+   "keur": ""
+  },
+  {
+   "f": "amb_tavern-294835.mp3",
+   "seed": 294835,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Small crowded medieval tavern, crackling fireplace, low murmur without understandable words, mugs on wood",
+   "keur": ""
+  },
+  {
+   "f": "amb_tavern-213285.mp3",
+   "seed": 213285,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Small crowded medieval tavern, crackling fireplace, low murmur without understandable words, mugs on wood",
+   "keur": ""
+  }
+ ],
+ "amb_town": [
+  {
+   "f": "amb_town-472924.mp3",
+   "seed": 472924,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Quiet medieval town in winter, footsteps in snow, a distant hammer, muffled far voices without words, light wind",
+   "keur": ""
+  },
+  {
+   "f": "amb_town-140399.mp3",
+   "seed": 140399,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Quiet medieval town in winter, footsteps in snow, a distant hammer, muffled far voices without words, light wind",
+   "keur": ""
+  },
+  {
+   "f": "amb_town-349462.mp3",
+   "seed": 349462,
+   "sec": 30,
+   "op": "2026-12-28",
+   "opdracht": "Quiet medieval town in winter, footsteps in snow, a distant hammer, muffled far voices without words, light wind",
+   "keur": ""
+  }
+ ],
+ "atk_axe": [
+  {
+   "f": "atk_axe-953926.mp3",
+   "seed": 953926,
+   "sec": 0.7,
+   "op": "2026-12-28",
+   "opdracht": "Heavy axe swung hard, deep slow whoosh, leather grip creak",
+   "keur": ""
+  },
+  {
+   "f": "atk_axe-347356.mp3",
+   "seed": 347356,
+   "sec": 0.66,
+   "op": "2026-12-28",
+   "opdracht": "Heavy axe swung hard, deep slow whoosh, leather grip creak",
+   "keur": ""
+  },
+  {
+   "f": "atk_axe-355884.mp3",
+   "seed": 355884,
+   "sec": 0.55,
+   "op": "2026-12-28",
+   "opdracht": "Heavy axe swung hard, deep slow whoosh, leather grip creak",
+   "keur": ""
+  }
+ ],
+ "atk_blade": [
+  {
+   "f": "atk_blade-287717.mp3",
+   "seed": 287717,
+   "sec": 0.57,
+   "op": "2026-12-28",
+   "opdracht": "Steel longsword swung fast through the air, short metallic whoosh",
+   "keur": ""
+  },
+  {
+   "f": "atk_blade-415996.mp3",
+   "seed": 415996,
+   "sec": 0.61,
+   "op": "2026-12-28",
+   "opdracht": "Steel longsword swung fast through the air, short metallic whoosh",
+   "keur": ""
+  },
+  {
+   "f": "atk_blade-288070.mp3",
+   "seed": 288070,
+   "sec": 0.52,
+   "op": "2026-12-28",
+   "opdracht": "Steel longsword swung fast through the air, short metallic whoosh",
+   "keur": ""
+  }
+ ],
+ "atk_blast": [
+  {
+   "f": "atk_blast-439165.mp3",
+   "seed": 439165,
+   "sec": 1.52,
+   "op": "2026-12-28",
+   "opdracht": "Clay pot full of oil exploding, deep boom, shards falling",
+   "keur": ""
+  },
+  {
+   "f": "atk_blast-330799.mp3",
+   "seed": 330799,
+   "sec": 1.4,
+   "op": "2026-12-28",
+   "opdracht": "Clay pot full of oil exploding, deep boom, shards falling",
+   "keur": ""
+  },
+  {
+   "f": "atk_blast-746162.mp3",
+   "seed": 746162,
+   "sec": 1.29,
+   "op": "2026-12-28",
+   "opdracht": "Clay pot full of oil exploding, deep boom, shards falling",
+   "keur": ""
+  }
+ ],
+ "atk_block": [
+  {
+   "f": "atk_block-413323.mp3",
+   "seed": 413323,
+   "sec": 0.4,
+   "op": "2026-12-28",
+   "opdracht": "Wooden shield with iron rim raised and struck once",
+   "keur": ""
+  },
+  {
+   "f": "atk_block-877464.mp3",
+   "seed": 877464,
+   "sec": 0.24,
+   "op": "2026-12-28",
+   "opdracht": "Wooden shield with iron rim raised and struck once",
+   "keur": ""
+  },
+  {
+   "f": "atk_block-574071.mp3",
+   "seed": 574071,
+   "sec": 0.36,
+   "op": "2026-12-28",
+   "opdracht": "Wooden shield with iron rim raised and struck once",
+   "keur": ""
+  }
+ ],
+ "atk_blunt": [
+  {
+   "f": "atk_blunt-918471.mp3",
+   "seed": 918471,
+   "sec": 0.79,
+   "op": "2026-12-28",
+   "opdracht": "Heavy blunt mace swung, low dull whoosh",
+   "keur": ""
+  },
+  {
+   "f": "atk_blunt-069252.mp3",
+   "seed": 69252,
+   "sec": 0.42,
+   "op": "2026-12-28",
+   "opdracht": "Heavy blunt mace swung, low dull whoosh",
+   "keur": ""
+  },
+  {
+   "f": "atk_blunt-087204.mp3",
+   "seed": 87204,
+   "sec": 0.32,
+   "op": "2026-12-28",
+   "opdracht": "Heavy blunt mace swung, low dull whoosh",
+   "keur": ""
+  }
+ ],
+ "atk_bow": [
+  {
+   "f": "atk_bow-462311.mp3",
+   "seed": 462311,
+   "sec": 1.02,
+   "op": "2026-12-28",
+   "opdracht": "Longbow drawn, string released, arrow flying away, dry and tight",
+   "keur": ""
+  },
+  {
+   "f": "atk_bow-838862.mp3",
+   "seed": 838862,
+   "sec": 1.63,
+   "op": "2026-12-28",
+   "opdracht": "Longbow drawn, string released, arrow flying away, dry and tight",
+   "keur": ""
+  },
+  {
+   "f": "atk_bow-617186.mp3",
+   "seed": 617186,
+   "sec": 0.48,
+   "op": "2026-12-28",
+   "opdracht": "Longbow drawn, string released, arrow flying away, dry and tight",
+   "keur": ""
+  }
+ ],
+ "atk_dagger": [
+  {
+   "f": "atk_dagger-987113.mp3",
+   "seed": 987113,
+   "sec": 0.2,
+   "op": "2026-12-28",
+   "opdracht": "Small dagger drawn and stabbed quickly, light cloth movement, very short",
+   "keur": ""
+  },
+  {
+   "f": "atk_dagger-137869.mp3",
+   "seed": 137869,
+   "sec": 0.2,
+   "op": "2026-12-28",
+   "opdracht": "Small dagger drawn and stabbed quickly, light cloth movement, very short",
+   "keur": ""
+  },
+  {
+   "f": "atk_dagger-426751.mp3",
+   "seed": 426751,
+   "sec": 0.2,
+   "op": "2026-12-28",
+   "opdracht": "Small dagger drawn and stabbed quickly, light cloth movement, very short",
+   "keur": ""
+  }
+ ],
+ "atk_fire": [
+  {
+   "f": "atk_fire-344209.mp3",
+   "seed": 344209,
+   "sec": 1.23,
+   "op": "2026-12-28",
+   "opdracht": "Sudden roaring burst of flame, deep and short",
+   "keur": ""
+  },
+  {
+   "f": "atk_fire-036660.mp3",
+   "seed": 36660,
+   "sec": 0.91,
+   "op": "2026-12-28",
+   "opdracht": "Sudden roaring burst of flame, deep and short",
+   "keur": ""
+  },
+  {
+   "f": "atk_fire-783602.mp3",
+   "seed": 783602,
+   "sec": 1.46,
+   "op": "2026-12-28",
+   "opdracht": "Sudden roaring burst of flame, deep and short",
+   "keur": ""
+  }
+ ],
+ "atk_frost": [
+  {
+   "f": "atk_frost-951837.mp3",
+   "seed": 951837,
+   "sec": 2.08,
+   "op": "2026-12-28",
+   "opdracht": "Ice forming very fast, sharp cracking and a cold gust",
+   "keur": ""
+  },
+  {
+   "f": "atk_frost-598295.mp3",
+   "seed": 598295,
+   "sec": 2.08,
+   "op": "2026-12-28",
+   "opdracht": "Ice forming very fast, sharp cracking and a cold gust",
+   "keur": ""
+  },
+  {
+   "f": "atk_frost-572672.mp3",
+   "seed": 572672,
+   "sec": 2.08,
+   "op": "2026-12-28",
+   "opdracht": "Ice forming very fast, sharp cracking and a cold gust",
+   "keur": ""
+  }
+ ],
+ "atk_magic": [
+  {
+   "f": "atk_magic-723147.mp3",
+   "seed": 723147,
+   "sec": 1.28,
+   "op": "2026-12-28",
+   "opdracht": "Short burst of raw arcane force, low hum rising into a dry crackle",
+   "keur": ""
+  },
+  {
+   "f": "atk_magic-110575.mp3",
+   "seed": 110575,
+   "sec": 0.64,
+   "op": "2026-12-28",
+   "opdracht": "Short burst of raw arcane force, low hum rising into a dry crackle",
+   "keur": ""
+  },
+  {
+   "f": "atk_magic-806814.mp3",
+   "seed": 806814,
+   "sec": 1.2,
+   "op": "2026-12-28",
+   "opdracht": "Short burst of raw arcane force, low hum rising into a dry crackle",
+   "keur": ""
+  }
+ ],
+ "atk_miss": [
+  {
+   "f": "atk_miss-098423.mp3",
+   "seed": 98423,
+   "sec": 0.83,
+   "op": "2026-12-28",
+   "opdracht": "Weapon swinging through empty air, light whoosh, boot sliding in snow",
+   "keur": ""
+  },
+  {
+   "f": "atk_miss-367358.mp3",
+   "seed": 367358,
+   "sec": 0.82,
+   "op": "2026-12-28",
+   "opdracht": "Weapon swinging through empty air, light whoosh, boot sliding in snow",
+   "keur": ""
+  },
+  {
+   "f": "atk_miss-498183.mp3",
+   "seed": 498183,
+   "sec": 0.8,
+   "op": "2026-12-28",
+   "opdracht": "Weapon swinging through empty air, light whoosh, boot sliding in snow",
+   "keur": ""
+  }
+ ],
+ "atk_smoke": [
+  {
+   "f": "atk_smoke-432732.mp3",
+   "seed": 432732,
+   "sec": 1.97,
+   "op": "2026-12-28",
+   "opdracht": "Smoke bomb popping softly, thick hiss, running footsteps in snow",
+   "keur": ""
+  },
+  {
+   "f": "atk_smoke-389662.mp3",
+   "seed": 389662,
+   "sec": 2.06,
+   "op": "2026-12-28",
+   "opdracht": "Smoke bomb popping softly, thick hiss, running footsteps in snow",
+   "keur": ""
+  },
+  {
+   "f": "atk_smoke-621654.mp3",
+   "seed": 621654,
+   "sec": 1.3,
+   "op": "2026-12-28",
+   "opdracht": "Smoke bomb popping softly, thick hiss, running footsteps in snow",
+   "keur": ""
+  }
+ ],
+ "atk_spear": [
+  {
+   "f": "atk_spear-801462.mp3",
+   "seed": 801462,
+   "sec": 0.78,
+   "op": "2026-12-28",
+   "opdracht": "Wooden spear thrust forward, sharp short air movement and wood creak",
+   "keur": ""
+  },
+  {
+   "f": "atk_spear-175654.mp3",
+   "seed": 175654,
+   "sec": 0.77,
+   "op": "2026-12-28",
+   "opdracht": "Wooden spear thrust forward, sharp short air movement and wood creak",
+   "keur": ""
+  },
+  {
+   "f": "atk_spear-738861.mp3",
+   "seed": 738861,
+   "sec": 0.81,
+   "op": "2026-12-28",
+   "opdracht": "Wooden spear thrust forward, sharp short air movement and wood creak",
+   "keur": ""
+  }
+ ],
+ "atk_throw": [
+  {
+   "f": "atk_throw-971450.mp3",
+   "seed": 971450,
+   "sec": 0.48,
+   "op": "2026-12-28",
+   "opdracht": "Small glass vial thrown and breaking on stone, liquid splash and hiss",
+   "keur": ""
+  },
+  {
+   "f": "atk_throw-196857.mp3",
+   "seed": 196857,
+   "sec": 0.51,
+   "op": "2026-12-28",
+   "opdracht": "Small glass vial thrown and breaking on stone, liquid splash and hiss",
+   "keur": ""
+  },
+  {
+   "f": "atk_throw-213153.mp3",
+   "seed": 213153,
+   "sec": 1.34,
+   "op": "2026-12-28",
+   "opdracht": "Small glass vial thrown and breaking on stone, liquid splash and hiss",
+   "keur": ""
+  }
+ ],
+ "card_flip": [
+  {
+   "f": "card_flip-010526.mp3",
+   "seed": 10526,
+   "sec": 0.78,
+   "op": "2026-12-28",
+   "opdracht": "A single thick old playing card turned over on a wooden table, dry paper snap and soft slide, close microphone",
+   "keur": ""
+  },
+  {
+   "f": "card_flip-256487.mp3",
+   "seed": 256487,
+   "sec": 0.69,
+   "op": "2026-12-28",
+   "opdracht": "A single thick old playing card turned over on a wooden table, dry paper snap and soft slide, close microphone",
+   "keur": ""
+  },
+  {
+   "f": "card_flip-928409.mp3",
+   "seed": 928409,
+   "sec": 0.71,
+   "op": "2026-12-28",
+   "opdracht": "A single thick old playing card turned over on a wooden table, dry paper snap and soft slide, close microphone",
+   "keur": ""
+  }
+ ],
+ "card_shuffle": [
+  {
+   "f": "card_shuffle-352367.mp3",
+   "seed": 352367,
+   "sec": 0.92,
+   "op": "2026-12-28",
+   "opdracht": "Small deck of worn thick paper cards shuffled by hand on a wooden table, close and dry",
+   "keur": ""
+  },
+  {
+   "f": "card_shuffle-893840.mp3",
+   "seed": 893840,
+   "sec": 0.98,
+   "op": "2026-12-28",
+   "opdracht": "Small deck of worn thick paper cards shuffled by hand on a wooden table, close and dry",
+   "keur": ""
+  },
+  {
+   "f": "card_shuffle-133486.mp3",
+   "seed": 133486,
+   "sec": 0.8,
+   "op": "2026-12-28",
+   "opdracht": "Small deck of worn thick paper cards shuffled by hand on a wooden table, close and dry",
+   "keur": ""
+  }
+ ],
+ "coins": [
+  {
+   "f": "coins-681558.mp3",
+   "seed": 681558,
+   "sec": 0.8,
+   "op": "2026-12-28",
+   "opdracht": "Small handful of old silver coins dropped into a leather purse, dull and heavy",
+   "keur": ""
+  },
+  {
+   "f": "coins-370444.mp3",
+   "seed": 370444,
+   "sec": 0.7,
+   "op": "2026-12-28",
+   "opdracht": "Small handful of old silver coins dropped into a leather purse, dull and heavy",
+   "keur": ""
+  },
+  {
+   "f": "coins-347036.mp3",
+   "seed": 347036,
+   "sec": 0.85,
+   "op": "2026-12-28",
+   "opdracht": "Small handful of old silver coins dropped into a leather purse, dull and heavy",
+   "keur": ""
+  }
+ ],
+ "drink": [
+  {
+   "f": "drink-626512.mp3",
+   "seed": 626512,
+   "sec": 1.23,
+   "op": "2026-12-28",
+   "opdracht": "Cork pulled from a small bottle, two swallows, bottle set down on wood",
+   "keur": ""
+  },
+  {
+   "f": "drink-790840.mp3",
+   "seed": 790840,
+   "sec": 0.8,
+   "op": "2026-12-28",
+   "opdracht": "Cork pulled from a small bottle, two swallows, bottle set down on wood",
+   "keur": ""
+  },
+  {
+   "f": "drink-076797.mp3",
+   "seed": 76797,
+   "sec": 1.12,
+   "op": "2026-12-28",
+   "opdracht": "Cork pulled from a small bottle, two swallows, bottle set down on wood",
+   "keur": ""
+  }
+ ],
+ "foe_bear_attack": [
+  {
+   "f": "foe_bear_attack-943896.mp3",
+   "seed": 943896,
+   "sec": 0.94,
+   "op": "2026-12-28",
+   "opdracht": "Huge white bear, deep powerful roar, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_bear_attack-778554.mp3",
+   "seed": 778554,
+   "sec": 0.94,
+   "op": "2026-12-28",
+   "opdracht": "Huge white bear, deep powerful roar, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_bear_attack-772442.mp3",
+   "seed": 772442,
+   "sec": 0.94,
+   "op": "2026-12-28",
+   "opdracht": "Huge white bear, deep powerful roar, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_bear_end": [
+  {
+   "f": "foe_bear_end-612410.mp3",
+   "seed": 612410,
+   "sec": 1.8,
+   "op": "2026-12-28",
+   "opdracht": "Huge white bear, long heavy groan and a big body falling in snow, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_bear_end-316951.mp3",
+   "seed": 316951,
+   "sec": 1.82,
+   "op": "2026-12-28",
+   "opdracht": "Huge white bear, long heavy groan and a big body falling in snow, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_bear_end-247001.mp3",
+   "seed": 247001,
+   "sec": 1.83,
+   "op": "2026-12-28",
+   "opdracht": "Huge white bear, long heavy groan and a big body falling in snow, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_bear_hurt": [
+  {
+   "f": "foe_bear_hurt-161744.mp3",
+   "seed": 161744,
+   "sec": 0.85,
+   "op": "2026-12-28",
+   "opdracht": "Huge white bear, angry pained growl, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_bear_hurt-677263.mp3",
+   "seed": 677263,
+   "sec": 0.91,
+   "op": "2026-12-28",
+   "opdracht": "Huge white bear, angry pained growl, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_bear_hurt-596179.mp3",
+   "seed": 596179,
+   "sec": 0.88,
+   "op": "2026-12-28",
+   "opdracht": "Huge white bear, angry pained growl, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_crawler_attack": [
+  {
+   "f": "foe_crawler_attack-568333.mp3",
+   "seed": 568333,
+   "sec": 1.06,
+   "op": "2026-12-28",
+   "opdracht": "Giant cave insect, fast clicking legs and a dry hiss, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_crawler_attack-325149.mp3",
+   "seed": 325149,
+   "sec": 1.02,
+   "op": "2026-12-28",
+   "opdracht": "Giant cave insect, fast clicking legs and a dry hiss, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_crawler_attack-362096.mp3",
+   "seed": 362096,
+   "sec": 1.05,
+   "op": "2026-12-28",
+   "opdracht": "Giant cave insect, fast clicking legs and a dry hiss, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_crawler_end": [
+  {
+   "f": "foe_crawler_end-001334.mp3",
+   "seed": 1334,
+   "sec": 2.46,
+   "op": "2026-12-28",
+   "opdracht": "Giant cave insect, legs scratching stone and stopping, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_crawler_end-456827.mp3",
+   "seed": 456827,
+   "sec": 2.51,
+   "op": "2026-12-28",
+   "opdracht": "Giant cave insect, legs scratching stone and stopping, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_crawler_end-347231.mp3",
+   "seed": 347231,
+   "sec": 2.5,
+   "op": "2026-12-28",
+   "opdracht": "Giant cave insect, legs scratching stone and stopping, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_crawler_hurt": [
+  {
+   "f": "foe_crawler_hurt-687183.mp3",
+   "seed": 687183,
+   "sec": 0.92,
+   "op": "2026-12-28",
+   "opdracht": "Giant cave insect, sharp insect screech, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_crawler_hurt-108705.mp3",
+   "seed": 108705,
+   "sec": 0.98,
+   "op": "2026-12-28",
+   "opdracht": "Giant cave insect, sharp insect screech, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_crawler_hurt-406211.mp3",
+   "seed": 406211,
+   "sec": 1.03,
+   "op": "2026-12-28",
+   "opdracht": "Giant cave insect, sharp insect screech, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_hollow_attack": [
+  {
+   "f": "foe_hollow_attack-835756.mp3",
+   "seed": 835756,
+   "sec": 0.92,
+   "op": "2026-12-28",
+   "opdracht": "Frozen undead human, empty breathy moan with cracking ice, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_hollow_attack-723395.mp3",
+   "seed": 723395,
+   "sec": 0.86,
+   "op": "2026-12-28",
+   "opdracht": "Frozen undead human, empty breathy moan with cracking ice, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_hollow_attack-926255.mp3",
+   "seed": 926255,
+   "sec": 0.94,
+   "op": "2026-12-28",
+   "opdracht": "Frozen undead human, empty breathy moan with cracking ice, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_hollow_end": [
+  {
+   "f": "foe_hollow_end-350424.mp3",
+   "seed": 350424,
+   "sec": 2.12,
+   "op": "2026-12-28",
+   "opdracht": "Frozen undead human, long last breath, ice crumbling to the ground, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_hollow_end-955805.mp3",
+   "seed": 955805,
+   "sec": 2.22,
+   "op": "2026-12-28",
+   "opdracht": "Frozen undead human, long last breath, ice crumbling to the ground, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_hollow_end-667406.mp3",
+   "seed": 667406,
+   "sec": 2.19,
+   "op": "2026-12-28",
+   "opdracht": "Frozen undead human, long last breath, ice crumbling to the ground, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_hollow_hurt": [
+  {
+   "f": "foe_hollow_hurt-283309.mp3",
+   "seed": 283309,
+   "sec": 1.06,
+   "op": "2026-12-28",
+   "opdracht": "Frozen undead human, hollow rasp and ice splitting, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_hollow_hurt-997419.mp3",
+   "seed": 997419,
+   "sec": 1,
+   "op": "2026-12-28",
+   "opdracht": "Frozen undead human, hollow rasp and ice splitting, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_hollow_hurt-593501.mp3",
+   "seed": 593501,
+   "sec": 1,
+   "op": "2026-12-28",
+   "opdracht": "Frozen undead human, hollow rasp and ice splitting, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_lamplighter_attack": [
+  {
+   "f": "foe_lamplighter_attack-792534.mp3",
+   "seed": 792534,
+   "sec": 1.23,
+   "op": "2026-12-28",
+   "opdracht": "Old fanatical man beside a humming black glass lamp, low angry shout without words and a pulse of the lamp, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_lamplighter_attack-899965.mp3",
+   "seed": 899965,
+   "sec": 1.3,
+   "op": "2026-12-28",
+   "opdracht": "Old fanatical man beside a humming black glass lamp, low angry shout without words and a pulse of the lamp, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_lamplighter_attack-750627.mp3",
+   "seed": 750627,
+   "sec": 1.33,
+   "op": "2026-12-28",
+   "opdracht": "Old fanatical man beside a humming black glass lamp, low angry shout without words and a pulse of the lamp, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_lamplighter_end": [
+  {
+   "f": "foe_lamplighter_end-417840.mp3",
+   "seed": 417840,
+   "sec": 1.3,
+   "op": "2026-12-28",
+   "opdracht": "Old fanatical man beside a humming black glass lamp, last breath and black glass shattering, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_lamplighter_end-535604.mp3",
+   "seed": 535604,
+   "sec": 1.27,
+   "op": "2026-12-28",
+   "opdracht": "Old fanatical man beside a humming black glass lamp, last breath and black glass shattering, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_lamplighter_end-587009.mp3",
+   "seed": 587009,
+   "sec": 0.82,
+   "op": "2026-12-28",
+   "opdracht": "Old fanatical man beside a humming black glass lamp, last breath and black glass shattering, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_lamplighter_hurt": [
+  {
+   "f": "foe_lamplighter_hurt-978407.mp3",
+   "seed": 978407,
+   "sec": 1.12,
+   "op": "2026-12-28",
+   "opdracht": "Old fanatical man beside a humming black glass lamp, pained gasp and the lamp flickering, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_lamplighter_hurt-402075.mp3",
+   "seed": 402075,
+   "sec": 1.08,
+   "op": "2026-12-28",
+   "opdracht": "Old fanatical man beside a humming black glass lamp, pained gasp and the lamp flickering, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_lamplighter_hurt-398877.mp3",
+   "seed": 398877,
+   "sec": 1.12,
+   "op": "2026-12-28",
+   "opdracht": "Old fanatical man beside a humming black glass lamp, pained gasp and the lamp flickering, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_man_attack": [
+  {
+   "f": "foe_man_attack-263891.mp3",
+   "seed": 263891,
+   "sec": 0.45,
+   "op": "2026-12-28",
+   "opdracht": "Rough adult man, short effort shout, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_man_attack-066745.mp3",
+   "seed": 66745,
+   "sec": 0.72,
+   "op": "2026-12-28",
+   "opdracht": "Rough adult man, short effort shout, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_man_attack-759699.mp3",
+   "seed": 759699,
+   "sec": 0.49,
+   "op": "2026-12-28",
+   "opdracht": "Rough adult man, short effort shout, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_man_end": [
+  {
+   "f": "foe_man_end-822362.mp3",
+   "seed": 822362,
+   "sec": 1.23,
+   "op": "2026-12-28",
+   "opdracht": "Rough adult man, breath knocked out, falling to his knees in snow, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_man_end-664336.mp3",
+   "seed": 664336,
+   "sec": 1.29,
+   "op": "2026-12-28",
+   "opdracht": "Rough adult man, breath knocked out, falling to his knees in snow, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_man_end-034777.mp3",
+   "seed": 34777,
+   "sec": 1.23,
+   "op": "2026-12-28",
+   "opdracht": "Rough adult man, breath knocked out, falling to his knees in snow, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_man_hurt": [
+  {
+   "f": "foe_man_hurt-848088.mp3",
+   "seed": 848088,
+   "sec": 0.67,
+   "op": "2026-12-28",
+   "opdracht": "Rough adult man, short grunt of pain, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_man_hurt-951024.mp3",
+   "seed": 951024,
+   "sec": 0.66,
+   "op": "2026-12-28",
+   "opdracht": "Rough adult man, short grunt of pain, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_man_hurt-689890.mp3",
+   "seed": 689890,
+   "sec": 0.68,
+   "op": "2026-12-28",
+   "opdracht": "Rough adult man, short grunt of pain, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_silence_attack": [
+  {
+   "f": "foe_silence_attack-347568.mp3",
+   "seed": 347568,
+   "sec": 0.7,
+   "op": "2026-12-28",
+   "opdracht": "Ancient spirit of cold and silence, all sound sucked away and then a deep freezing pulse, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_silence_attack-707321.mp3",
+   "seed": 707321,
+   "sec": 0.8,
+   "op": "2026-12-28",
+   "opdracht": "Ancient spirit of cold and silence, all sound sucked away and then a deep freezing pulse, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_silence_attack-928997.mp3",
+   "seed": 928997,
+   "sec": 0.77,
+   "op": "2026-12-28",
+   "opdracht": "Ancient spirit of cold and silence, all sound sucked away and then a deep freezing pulse, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_silence_end": [
+  {
+   "f": "foe_silence_end-266363.mp3",
+   "seed": 266363,
+   "sec": 1.87,
+   "op": "2026-12-28",
+   "opdracht": "Ancient spirit of cold and silence, huge ice breaking slowly, then a clean gust of wind, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_silence_end-141249.mp3",
+   "seed": 141249,
+   "sec": 1.86,
+   "op": "2026-12-28",
+   "opdracht": "Ancient spirit of cold and silence, huge ice breaking slowly, then a clean gust of wind, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_silence_end-439165.mp3",
+   "seed": 439165,
+   "sec": 1.85,
+   "op": "2026-12-28",
+   "opdracht": "Ancient spirit of cold and silence, huge ice breaking slowly, then a clean gust of wind, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_silence_hurt": [
+  {
+   "f": "foe_silence_hurt-784213.mp3",
+   "seed": 784213,
+   "sec": 0.95,
+   "op": "2026-12-28",
+   "opdracht": "Ancient spirit of cold and silence, low distorted wail like wind through ice, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_silence_hurt-542138.mp3",
+   "seed": 542138,
+   "sec": 0.95,
+   "op": "2026-12-28",
+   "opdracht": "Ancient spirit of cold and silence, low distorted wail like wind through ice, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_silence_hurt-852219.mp3",
+   "seed": 852219,
+   "sec": 0.96,
+   "op": "2026-12-28",
+   "opdracht": "Ancient spirit of cold and silence, low distorted wail like wind through ice, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_wolf_attack": [
+  {
+   "f": "foe_wolf_attack-654261.mp3",
+   "seed": 654261,
+   "sec": 1.38,
+   "op": "2026-12-28",
+   "opdracht": "Large winter wolf, aggressive snarl and lunge, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_wolf_attack-281856.mp3",
+   "seed": 281856,
+   "sec": 1.42,
+   "op": "2026-12-28",
+   "opdracht": "Large winter wolf, aggressive snarl and lunge, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_wolf_attack-385010.mp3",
+   "seed": 385010,
+   "sec": 1.36,
+   "op": "2026-12-28",
+   "opdracht": "Large winter wolf, aggressive snarl and lunge, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_wolf_end": [
+  {
+   "f": "foe_wolf_end-799228.mp3",
+   "seed": 799228,
+   "sec": 2.16,
+   "op": "2026-12-28",
+   "opdracht": "Large winter wolf, last whimper fading out, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_wolf_end-146438.mp3",
+   "seed": 146438,
+   "sec": 2.34,
+   "op": "2026-12-28",
+   "opdracht": "Large winter wolf, last whimper fading out, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_wolf_end-280685.mp3",
+   "seed": 280685,
+   "sec": 2.08,
+   "op": "2026-12-28",
+   "opdracht": "Large winter wolf, last whimper fading out, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_wolf_hurt": [
+  {
+   "f": "foe_wolf_hurt-671829.mp3",
+   "seed": 671829,
+   "sec": 0.59,
+   "op": "2026-12-28",
+   "opdracht": "Large winter wolf, short pained yelp, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_wolf_hurt-550493.mp3",
+   "seed": 550493,
+   "sec": 0.59,
+   "op": "2026-12-28",
+   "opdracht": "Large winter wolf, short pained yelp, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_wolf_hurt-830147.mp3",
+   "seed": 830147,
+   "sec": 0.63,
+   "op": "2026-12-28",
+   "opdracht": "Large winter wolf, short pained yelp, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_woman_attack": [
+  {
+   "f": "foe_woman_attack-498636.mp3",
+   "seed": 498636,
+   "sec": 0.75,
+   "op": "2026-12-28",
+   "opdracht": "Tough adult woman, short effort shout, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_woman_attack-188110.mp3",
+   "seed": 188110,
+   "sec": 0.66,
+   "op": "2026-12-28",
+   "opdracht": "Tough adult woman, short effort shout, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_woman_attack-327448.mp3",
+   "seed": 327448,
+   "sec": 0.75,
+   "op": "2026-12-28",
+   "opdracht": "Tough adult woman, short effort shout, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_woman_end": [
+  {
+   "f": "foe_woman_end-944637.mp3",
+   "seed": 944637,
+   "sec": 1.29,
+   "op": "2026-12-28",
+   "opdracht": "Tough adult woman, breath knocked out, falling to her knees in snow, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_woman_end-110762.mp3",
+   "seed": 110762,
+   "sec": 1.23,
+   "op": "2026-12-28",
+   "opdracht": "Tough adult woman, breath knocked out, falling to her knees in snow, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_woman_end-301391.mp3",
+   "seed": 301391,
+   "sec": 1.25,
+   "op": "2026-12-28",
+   "opdracht": "Tough adult woman, breath knocked out, falling to her knees in snow, close and natural",
+   "keur": ""
+  }
+ ],
+ "foe_woman_hurt": [
+  {
+   "f": "foe_woman_hurt-200288.mp3",
+   "seed": 200288,
+   "sec": 0.7,
+   "op": "2026-12-28",
+   "opdracht": "Tough adult woman, short grunt of pain, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_woman_hurt-253056.mp3",
+   "seed": 253056,
+   "sec": 0.71,
+   "op": "2026-12-28",
+   "opdracht": "Tough adult woman, short grunt of pain, close and natural",
+   "keur": ""
+  },
+  {
+   "f": "foe_woman_hurt-776944.mp3",
+   "seed": 776944,
+   "sec": 0.7,
+   "op": "2026-12-28",
+   "opdracht": "Tough adult woman, short grunt of pain, close and natural",
+   "keur": ""
+  }
+ ],
+ "heal": [
+  {
+   "f": "heal-040933.mp3",
+   "seed": 40933,
+   "sec": 1.18,
+   "op": "2026-12-28",
+   "opdracht": "Slow relieved breath, soft cloth bandage tightened, faint warm ember crackle",
+   "keur": ""
+  },
+  {
+   "f": "heal-104399.mp3",
+   "seed": 104399,
+   "sec": 1.29,
+   "op": "2026-12-28",
+   "opdracht": "Slow relieved breath, soft cloth bandage tightened, faint warm ember crackle",
+   "keur": ""
+  },
+  {
+   "f": "heal-341169.mp3",
+   "seed": 341169,
+   "sec": 0.72,
+   "op": "2026-12-28",
+   "opdracht": "Slow relieved breath, soft cloth bandage tightened, faint warm ember crackle",
+   "keur": ""
+  }
+ ],
+ "hit_armour": [
+  {
+   "f": "hit_armour-391614.mp3",
+   "seed": 391614,
+   "sec": 0.29,
+   "op": "2026-12-28",
+   "opdracht": "Weapon hitting iron and leather armour, short clang with a dull body",
+   "keur": ""
+  },
+  {
+   "f": "hit_armour-641528.mp3",
+   "seed": 641528,
+   "sec": 0.2,
+   "op": "2026-12-28",
+   "opdracht": "Weapon hitting iron and leather armour, short clang with a dull body",
+   "keur": ""
+  },
+  {
+   "f": "hit_armour-295917.mp3",
+   "seed": 295917,
+   "sec": 0.2,
+   "op": "2026-12-28",
+   "opdracht": "Weapon hitting iron and leather armour, short clang with a dull body",
+   "keur": ""
+  }
+ ],
+ "hit_body": [
+  {
+   "f": "hit_body-977097.mp3",
+   "seed": 977097,
+   "sec": 0.32,
+   "op": "2026-12-28",
+   "opdracht": "Heavy hit on a body through thick winter clothes, dull thud",
+   "keur": ""
+  },
+  {
+   "f": "hit_body-581627.mp3",
+   "seed": 581627,
+   "sec": 0.21,
+   "op": "2026-12-28",
+   "opdracht": "Heavy hit on a body through thick winter clothes, dull thud",
+   "keur": ""
+  },
+  {
+   "f": "hit_body-732559.mp3",
+   "seed": 732559,
+   "sec": 0.2,
+   "op": "2026-12-28",
+   "opdracht": "Heavy hit on a body through thick winter clothes, dull thud",
+   "keur": ""
+  }
+ ],
+ "hit_ice": [
+  {
+   "f": "hit_ice-097468.mp3",
+   "seed": 97468,
+   "sec": 0.68,
+   "op": "2026-12-28",
+   "opdracht": "Weapon hitting hard ice, sharp crack and small falling pieces",
+   "keur": ""
+  },
+  {
+   "f": "hit_ice-998126.mp3",
+   "seed": 998126,
+   "sec": 0.32,
+   "op": "2026-12-28",
+   "opdracht": "Weapon hitting hard ice, sharp crack and small falling pieces",
+   "keur": ""
+  },
+  {
+   "f": "hit_ice-848325.mp3",
+   "seed": 848325,
+   "sec": 0.32,
+   "op": "2026-12-28",
+   "opdracht": "Weapon hitting hard ice, sharp crack and small falling pieces",
+   "keur": ""
+  }
+ ],
+ "level_up": [
+  {
+   "f": "level_up-028597.mp3",
+   "seed": 28597,
+   "sec": 2.57,
+   "op": "2026-12-28",
+   "opdracht": "Deep breath of wind, a low skin drum hit and a fire flaring up, solemn",
+   "keur": ""
+  },
+  {
+   "f": "level_up-772304.mp3",
+   "seed": 772304,
+   "sec": 2.74,
+   "op": "2026-12-28",
+   "opdracht": "Deep breath of wind, a low skin drum hit and a fire flaring up, solemn",
+   "keur": ""
+  },
+  {
+   "f": "level_up-185607.mp3",
+   "seed": 185607,
+   "sec": 2.83,
+   "op": "2026-12-28",
+   "opdracht": "Deep breath of wind, a low skin drum hit and a fire flaring up, solemn",
+   "keur": ""
+  }
+ ],
+ "page": [
+  {
+   "f": "page-321649.mp3",
+   "seed": 321649,
+   "sec": 0.89,
+   "op": "2026-12-28",
+   "opdracht": "One large parchment page turned slowly in an old book, close and dry",
+   "keur": ""
+  },
+  {
+   "f": "page-283455.mp3",
+   "seed": 283455,
+   "sec": 1.12,
+   "op": "2026-12-28",
+   "opdracht": "One large parchment page turned slowly in an old book, close and dry",
+   "keur": ""
+  },
+  {
+   "f": "page-765531.mp3",
+   "seed": 765531,
+   "sec": 0.96,
+   "op": "2026-12-28",
+   "opdracht": "One large parchment page turned slowly in an old book, close and dry",
+   "keur": ""
+  }
+ ],
+ "test_bad": [
+  {
+   "f": "test_bad-060434.mp3",
+   "seed": 60434,
+   "sec": 0.43,
+   "op": "2026-12-28",
+   "opdracht": "Dull wooden knock followed by a small dry crack, disappointing",
+   "keur": ""
+  },
+  {
+   "f": "test_bad-224297.mp3",
+   "seed": 224297,
+   "sec": 0.44,
+   "op": "2026-12-28",
+   "opdracht": "Dull wooden knock followed by a small dry crack, disappointing",
+   "keur": ""
+  },
+  {
+   "f": "test_bad-412764.mp3",
+   "seed": 412764,
+   "sec": 0.47,
+   "op": "2026-12-28",
+   "opdracht": "Dull wooden knock followed by a small dry crack, disappointing",
+   "keur": ""
+  }
+ ],
+ "test_good": [
+  {
+   "f": "test_good-146348.mp3",
+   "seed": 146348,
+   "sec": 0.21,
+   "op": "2026-12-28",
+   "opdracht": "Short confident thump of a hand on a wooden table with a light leather creak, warm",
+   "keur": ""
+  },
+  {
+   "f": "test_good-835653.mp3",
+   "seed": 835653,
+   "sec": 0.33,
+   "op": "2026-12-28",
+   "opdracht": "Short confident thump of a hand on a wooden table with a light leather creak, warm",
+   "keur": ""
+  },
+  {
+   "f": "test_good-187215.mp3",
+   "seed": 187215,
+   "sec": 0.45,
+   "op": "2026-12-28",
+   "opdracht": "Short confident thump of a hand on a wooden table with a light leather creak, warm",
+   "keur": ""
+  }
+ ]
+}

@@ -18,6 +18,7 @@
     "build": "node tools/build.mjs",
     "next": "node tools/next.mjs",
     "release-notes": "node tools/release-notes.mjs",
+    "studio": "node soundwork/studio.mjs",
     "beelden": "node artwork/beelden-naar-pr.mjs",
     "beelden:proef": "node artwork/beelden-naar-pr.mjs --proef"
   },

@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node ../tools/build.mjs www --app && cap sync",
     "ios": "npm run build && cap open ios",
-    "android": "npm run build && cap open android"
+    "android": "npm run build && cap open android",
+    "studio": "node ../soundwork/studio.mjs"
   },
   "engines": {
     "node": ">=24"

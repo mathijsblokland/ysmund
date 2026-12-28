@@ -27,7 +27,7 @@ jobs:
   maak:
     if: github.event_name == 'workflow_dispatch' || (github.event.label.name == 'maak-geluid' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150   # all 62 take 15 to 40 minutes, depending on the machine you get
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,6 +43,7 @@ jobs:
             ~/.cache/huggingface
           key: stable-audio-3-${{ hashFiles('soundwork/maak.mjs') }}
       - name: Make them
+        id: maak
         env:
           IDS: ${{ inputs.ids }}
           AANTAL: ${{ inputs.aantal || '3' }}
@@ -52,11 +53,12 @@ jobs:
           [ -n "$IDS" ] || IDS=$(grep -v '^#' soundwork/bestelling.txt | tr '\n' ' ')
           set -f; node soundwork/maak.mjs $IDS --aantal "$AANTAL"
       - name: Add them
+        if: always() && steps.maak.outcome != 'skipped'
         env:
           GH_TOKEN: ${{ github.token }}
           TAK: ${{ github.head_ref }}
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -z "$TAK" ]; then TAK="geluid/run-$GITHUB_RUN_ID"; git switch -c "$TAK"; NIEUW=1; fi
-          git add soundwork/gemaakt; git commit -m "Nieuwe geluiden van Stable Audio"; git push origin "HEAD:$TAK"
+          git add soundwork/gemaakt; git diff --cached --quiet && { echo "Nothing new."; exit 0; }; git commit -m "Nieuwe geluiden van Stable Audio"; git push origin "HEAD:$TAK"
           if [ -n "$NIEUW" ]; then gh pr create --base develop --head "$TAK" --title "Nieuwe geluiden" --body "Gemaakt met Stable Audio 3." || echo "Open the pull request by hand: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/develop...$TAK"; fi

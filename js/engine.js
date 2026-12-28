@@ -5,6 +5,7 @@ let LANG = 'en';
 const L = () => window.LANG[LANG] || window.LANG.en;
 const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o && o[k] != null ? o[k] : '');
 const ui = (k, o) => fmt(L().ui[k] != null ? L().ui[k] : k, o);
+const NET = window.ONLINE_API, SYNC = window.SYNC;
 const ui_ = k => L().ui[k];   // a list of texts
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const val = (v, s) => typeof v === 'function' ? v(s) : v;
@@ -205,7 +206,7 @@ function fixup(s) {
 const versionName = () => window.VERSION + (window.VERSION_NOTE ? ' ' + window.VERSION_NOTE : '');
 const slotKey = i => 'ysmund_slot_' + i;
 function save() { if (!S) return; clink(); S.version = window.VERSION; if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; }
-  try { DEVICE.store.set(slotKey(S.slot), JSON.stringify(S)); SAVE_FAILED = false; } catch (e) { if (!SAVE_FAILED) { SAVE_FAILED = true; notice(ui('saveFailedT'), ui('saveFailed')); } } }
+  try { DEVICE.store.set(slotKey(S.slot), JSON.stringify(S)); SAVE_FAILED = false; SYNC.touch(); } catch (e) { if (!SAVE_FAILED) { SAVE_FAILED = true; notice(ui('saveFailedT'), ui('saveFailed')); } } }
 let SAVE_FAILED = false;   // the phone is full: say so once, not after every choice
 // Ask the browser not to clear the journals when it makes room (it may say no; nothing to show then).
 let KEPT_ASKED = false;
@@ -223,6 +224,38 @@ function notice(head, text) {
   const ov = $('#overlay'); if (!ov) return;
   ov.innerHTML = `<div class="dialog" role="alertdialog" aria-label="${esc(head)}">${parchment(`<span style="font-family:var(--fell);font-size:21px;line-height:1.15;color:#231A12">${esc(head)}</span><p style="margin:0;font-size:15px;line-height:1.5">${esc(text)}</p><button class="btn-dark" id="nok" style="margin-top:4px">${ui('gotIt')}</button>`, 'padding:16px')}</div>`;
   ov.classList.add('on'); $('#nok').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; };
+}
+// ---------- the online copy of your heroes (js/sync.js) ----------
+const openPlace = passed => { const i = passed ? freePassed() : [...Array(R.saveSlots).keys()].find(n => !load(n)); return i == null ? -1 : i; };
+// Heroes from before 0.1.3 get their number before anything else happens with them.
+function numberHeroes() { for (const i of allSlots()) { const s = load(i); if (s && s.v === 3 && !window.SAVEFILE.isId(s.uid)) { s.uid = window.SAVEFILE.newId(); try { DEVICE.store.set(slotKey(i), JSON.stringify(s)); } catch (e) {} } } }
+let NOTES = [];   // things to tell once the screen is free
+SYNC.use({
+  heroes: () => allSlots().map(slot => ({ slot, hero: load(slot) })).filter(x => x.hero && x.hero.v === 3 && window.SAVEFILE.isId(x.hero.uid)),
+  room: passed => openPlace(passed) >= 0,
+  put(h, slot) { const i = slot == null ? openPlace(h.passed) : slot; if (i < 0) return -1; try { DEVICE.store.set(slotKey(i), JSON.stringify(Object.assign({}, h, { slot: i }))); return i; } catch (e) { return -1; } },
+  drop(i) { if (S && S.slot === i) title(true); wipe(i); if (SCREEN === 'title') title(true); }, open: () => S ? S.slot : null, fix: h => { h = fixup(h); h.version = window.VERSION; return h; },
+  // The hero you are playing got a newer save from another phone.
+  replaced(i) { if (!S || S.slot !== i) return; if (SCREEN === 'account' && ACC) { ACC.reopen = i; return; }   // as soon as you leave that page
+    const h = load(i); NOTES.push([ui('synNewerT'), ui('synNewer', { h: h.name })]); h.passed && !h.roams ? title(true) : openJournal(i); },
+  back: name => NOTES.push([ui('synBackT', { h: name }), ui('synBack', { h: name })]),
+  show() { if (SCREEN === 'title' && !SYNC.state.busy && !$('#overlay').classList.contains('on')) title(true); else if (SCREEN === 'account' && ACC && ACC.step === 'in' && !ACC.busy) { if (!NET.user) ACC.step = 'email'; renderAccount(); } tell(); }
+});
+// Tells what happened online and asks what the player must choose, one at a time and never over another message.
+function tell() {
+  const ov = $('#overlay'); if (!ov || ov.classList.contains('on') || SYNC.state.busy) return;
+  if (NOTES.length) { notice(...NOTES.shift()); const ok = $('#nok'), f = ok.onclick; ok.onclick = () => { f(); tell(); }; return; }
+  const q = SYNC.question(); if (!q || !NET.user) return;
+  const n = q.phone.name, close = () => { ov.classList.remove('on'); ov.innerHTML = ''; }, line = (b, t) => `<span style="font-size:13px;opacity:0.8">${esc(ui('synBrief', { l: b.level, d: b.day }) + (t ? ' · ' + when(t) : ''))}</span>`;
+  const btn = (id, label, sub) => `<button class="btn-paper" id="${id}" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 14px">${esc(label)}${sub}</button>`;
+  ov.innerHTML = `<div class="dialog" role="alertdialog" aria-label="${esc(ui(q.deleted ? 'synDelT' : 'synTwoT', { h: n }))}">${parchment(`<span style="font-family:var(--fell);font-size:21px;line-height:1.15;color:#231A12">${esc(ui(q.deleted ? 'synDelT' : 'synTwoT', { h: n }))}</span><p style="margin:0;font-size:15px;line-height:1.5">${esc(ui(q.deleted ? 'synDel' : 'synTwo', { h: n }))}</p>
+    ${btn('synphone', q.deleted ? ui('synKeep', { h: n }) : ui('synPhone'), line(q.phone))}${btn('synonline', q.deleted ? ui('synDrop', { h: n }) : ui('synOnline'), q.online ? line(q.online, q.saved_at) : '')}<button class="btn-dark" id="synlater">${ui('synLater')}</button>`, 'padding:16px')}</div>`; ov.classList.add('on');
+  $('#synphone').onclick = () => { close(); SYNC.keepPhone(q); }; $('#synlater').onclick = () => { close(); SYNC.wait(q.id); tell(); };
+  $('#synonline').onclick = () => { close(); if (!q.deleted) return SYNC.keepOnline(q); askSure(ui('synDrop', { h: n }) + '?', ui('confirmDelete'), ui('yes'), ui('no'), () => SYNC.keepOnline(q)); };
+}
+const when = t => { const d = new Date(t), two = x => String(x).padStart(2, '0'), day = x => x.toDateString(); return (day(d) === day(new Date()) ? '' : `${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]} `) + `${two(d.getHours())}:${two(d.getMinutes())}`; };
+function syncLine() {
+  const s = SYNC.state, at = NET.read().at; if (s.busy) return ui('synBusy'); if (s.problem) return ui('synP_' + s.problem); return at ? ui('synOk', { t: when(at) }) : ui('synSoon');
 }
 // ---------- a hero as a file (js/savefile.js) ----------
 async function giveCopy() {
@@ -1256,8 +1289,7 @@ function renderAllNews() {
 }
 // ---------- your account (js/online.js) ----------
 // Only there when the game knows a database (data/online.js). From the first screen or from the menu, and back there.
-const NET = window.ONLINE_API;
-let ACC = null;   // { from, step: 'email' | 'code' | 'in' | 'keep', email, agree, busy, err }
+let ACC = null;   // { from, step: 'email' | 'code' | 'in' | 'keep' | 'earlier', email, agree, busy, err }
 const accRow = (id, icon, label, sub) => `<button class="menurow" id="${id}">${ico(icon, 18, '#F2C46E')}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(label)}</span>${sub ? `<span style="font-size:12px;color:#7D8C97;overflow-wrap:anywhere">${esc(sub)}</span>` : ''}</span>${ico('chev', 16, '#7D8C97')}</button>`;
 const accLine = () => NET.user ? ui('accountIn', { e: NET.email }) : ui('accountSub');
 // A question on top of the screen. The safe answer comes last, as everywhere.
@@ -1274,8 +1306,8 @@ async function accDo(work, then) {
   if (ACC === a && SCREEN === 'account') renderAccount();
 }
 function renderAccount() {
-  SCREEN = 'account'; const a = ACC, leave = () => { ACC = null; a.from === 'menu' ? renderMenu() : title(); };
-  const back = a.step === 'keep' ? () => { a.step = NET.user ? 'in' : 'email'; renderAccount(); } : leave;
+  SCREEN = 'account'; const a = ACC, leave = () => { ACC = null; if (a.from !== 'menu' || !S) return title(); if (a.reopen == null) return renderMenu(); const h = load(a.reopen); h && (!h.passed || h.roams) ? openJournal(a.reopen) : title(); };
+  const back = a.step === 'keep' || a.step === 'earlier' ? () => { a.step = NET.user ? 'in' : 'email'; renderAccount(); } : leave;
   const err = a.err ? `<p role="alert" style="margin:0;font-size:14.5px;line-height:1.45;color:#F0A592">${ui('accErr_' + a.err)}</p>` : '', para = t => `<p style="margin:0;font-size:15.5px;line-height:1.5;color:#D7DEE3">${t}</p>`, go = (label, id) => goldBtn(a.busy ? ui('accBusy') : label, id);
   const body = {
     email: () => `${NET.ended ? para(ui('accEnded')) : ''}${parchment(`<span style="font-size:15.5px;line-height:1.5">${ui('accWhy')}</span>`, 'padding:14px 16px')}
@@ -1284,12 +1316,15 @@ function renderAccount() {
       ${accRow('acckeep', 'scroll', ui('accKeep'))}${err}${go(ui('accSend'), 'accsend')}<p style="margin:0;font-size:13.5px;line-height:1.45;color:#9FB0BC">${ui('accYoung')}</p>`,
     code: () => `${para(ui('accCodeSent', { e: esc(a.email) }))}<label class="lab" for="acccode" style="color:#C9A56A">${ui('accCode')}</label><input class="field" id="acccode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="font-size:24px;letter-spacing:6px;text-align:center">
       ${err}${go(ui('accGo'), 'accenter')}<button class="btn-line" id="accagain">${ui('accAgain')}</button><button class="btn-line" id="accother">${ui('accOther')}</button>`,
-    in: () => `${para(ui('accountIn', { e: `<b>${esc(NET.email)}</b>` }))}${err}
+    in: () => `${para(ui('accountIn', { e: `<b>${esc(NET.email)}</b>` }))}${parchment(`<span role="status" style="font-size:15px;line-height:1.45">${esc(syncLine())}</span>`, 'padding:12px 16px')}${err}
+      <div style="display:flex;flex-direction:column;gap:6px">${SYNC.state.asks.length ? accRow('synask', 'dice', ui('synAsk')) : ''}${accRow('synnow', 'check', ui('synNow'))}${accRow('synearlier', 'clock', ui('synEarlier'), ui('synEarlierSub'))}</div>
+      ${SYNC.state.waiting.length ? section(ui('synWaiting'), SYNC.state.waiting.map(w => para(`<b>${esc(w.name)}</b> · ${ui('lv')} ${w.level}<br><span style="font-size:13.5px;color:#9FB0BC">${ui('synW_' + w.why)}</span>`)).join('')) : ''}
       ${section(ui('accSettings'), `<div style="display:flex;flex-direction:column;gap:6px">${accRow('acckeep', 'scroll', ui('accKeep'))}${accRow('accout', 'goback', ui('accOut'))}${accRow('accdel', 'close', ui('accDelete'))}</div>`)}`,
+    earlier: () => `${err}${!a.list ? para(ui('accBusy')) : !a.list.length ? para(ui('synNone')) : `<div style="display:flex;flex-direction:column;gap:6px">${a.list.map((b, i) => `<button class="menurow" data-earlier="${i}"><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(b.name)} · ${ui('synBrief', { l: b.level, d: b.day })}</span><span style="font-size:12px;color:#7D8C97">${when(b.created_at)} · ${ui(b.reason === 'daily' ? 'synDaily' : 'synChoice')}</span></span>${ico('chev', 16, '#7D8C97')}</button>`).join('')}</div>`}`,
     keep: () => parchment(ui_('accKeepText').map(t => `<p style="margin:0;font-size:15px;line-height:1.5">${t}</p>`).join(''), 'padding:14px 16px 16px')
   }[a.step]();
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
-    <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="accback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui(a.step === 'keep' ? 'accKeep' : 'account')}</h1></div>
+    <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="accback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui(a.step === 'keep' ? 'accKeep' : a.step === 'earlier' ? 'synEarlier' : 'account')}</h1></div>
     ${body}<button class="btn-dark" id="accdone" style="margin-top:auto">${ui('back')}</button></main>`);
   $('#accback').onclick = back; $('#accdone').onclick = back;
   const press = (id, f) => { const b = $('#' + id); if (b) { b.onclick = f; if (a.busy) b.disabled = true; } };
@@ -1297,11 +1332,16 @@ function renderAccount() {
   const mail = $('#accmail'); if (mail) { mail.oninput = () => { a.email = mail.value.trim(); }; mail.onkeydown = e => { if (e.key === 'Enter') send(); }; }
   press('accagree', () => { a.agree = !a.agree; if (a.err === 'agree') a.err = ''; renderAccount(); });
   press('accsend', send); press('accagain', send);
-  const code = $('#acccode'), enter = () => { const c = code.value; accDo(() => NET.enter(a.email, c, a.agree), () => { a.step = 'in'; }); };
+  const code = $('#acccode'), enter = () => { const c = code.value; accDo(() => NET.enter(a.email, c, a.agree), () => { a.step = 'in'; SYNC.sync(true); }); };
   if (code) code.onkeydown = e => { if (e.key === 'Enter') enter(); };
   press('accenter', enter); press('accother', () => { a.step = 'email'; a.err = ''; renderAccount(); });
   press('acckeep', () => { a.step = 'keep'; a.err = ''; renderAccount(); });
-  press('accout', () => askSure(ui('accOutT'), ui('accOutText'), ui('accYes'), ui('accNo'), () => accDo(() => NET.signOut(), () => { a.step = 'email'; a.agree = false; })));
+  press('synnow', () => SYNC.push().then(() => SYNC.sync(true))); press('synask', () => { SYNC.question(true); tell(); });
+  const list = () => accDo(async () => { a.list = await SYNC.earlier(); }, () => {});
+  press('synearlier', () => { a.step = 'earlier'; a.list = null; a.err = ''; list(); });
+  document.querySelectorAll('[data-earlier]').forEach(el => { const b = a.list[+el.dataset.earlier]; el.disabled = a.busy; el.onclick = () => askSure(ui('synGoT'), ui('synGo', { h: b.name, l: b.level, d: b.day }), ui('synGoYes'), ui('no'), () =>
+    accDo(() => SYNC.goBack(b), () => { a.step = 'in'; notice(ui('synDoneT', { d: b.day }), ui('synDone', { h: b.name })); })); });
+  press('accout', () => askSure(ui('accOutT'), ui('accOutText'), ui('accYes'), ui('accNo'), () => accDo(() => SYNC.push().then(() => NET.signOut()), () => { a.step = 'email'; a.agree = false; })));
   press('accdel', () => askSure(ui('accDeleteT'), ui('accDeleteText'), ui('accDeleteYes'), ui('no'), () => accDo(() => NET.remove(), () => { a.step = 'email'; a.email = ''; a.agree = false; notice(ui('accGoneT'), ui('accGone')); })));
 }
 // The first time you see a screen: one short card with a tip, and "More" for the full page.
@@ -3275,8 +3315,8 @@ function renderNews(list) {
     <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${goldBtn(ui('newsGo'), 'newsgo')}</div></main>`);
   $('#newsgo').onclick = () => { markNewsSeen(); title(); };
 }
-function title() {
-  SCREEN = 'title';
+function title(quiet) {
+  SCREEN = 'title'; numberHeroes();
   S = null; CH = null; VIEW = 'story'; RESUME = null;
   const newer = new Set();   // journals made by a newer version: this one cannot open them, and must not throw them away
   const slots = []; for (let i = 0; i < R.saveSlots; i++) { const s = load(i); if (s && !(s.v >= 3)) wipe(i); if (s && s.v > 3) newer.add(i); slots.push(s && s.v === 3 ? s : null); }
@@ -3305,6 +3345,7 @@ function title() {
       ${NET.on() ? `<button class="btn-line" id="titleacc" style="align-self:center;max-width:100%;background:rgba(14,19,26,0.6)">${ico('hero', 16, '#C9A56A')}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(NET.user ? accLine() : ui('account'))}</span></button>` : ''}
       <button class="btn-line" id="fromfile" style="align-self:center;background:rgba(14,19,26,0.6)">${ico('book', 16, '#C9A56A')}${ui('fromFile')}</button><input type="file" id="heroin" accept=".json,application/json" hidden>
       <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { v: versionName(), n: nFree })}</div></div></div>`;
+  if (!quiet) { SYNC.question(true); SYNC.push(); SYNC.sync(); tell(); }
   document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => openJournal(+b.dataset.load));
   const acc = $('#titleacc'); if (acc) acc.onclick = () => openAccount('title');
   $('#fromfile').onclick = () => $('#heroin').click();
@@ -3312,8 +3353,8 @@ function title() {
   document.querySelectorAll('[data-gone]').forEach(b => b.onclick = () => passedView(+b.dataset.gone));
   document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => intro(+b.dataset.new, 0));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; const ov = $('#overlay');
-    ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span><div style="display:flex;gap:8px;margin-top:6px"><button class="btn-paper" id="dn">${ui('no')}</button><button class="btn-dark" id="dy" style="flex:1">${ui('yes')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
-    $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { wipe(i); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
+    ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span>${NET.user ? `<p style="margin:0;font-size:15px;line-height:1.5">${ui('confirmDeleteOnline')}</p>` : ''}<div style="display:flex;gap:8px;margin-top:6px"><button class="btn-paper" id="dn">${ui('no')}</button><button class="btn-dark" id="dy" style="flex:1">${ui('yes')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
+    $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { const h = load(i); wipe(i); SYNC.forget(h); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
 }
 
 function openJournal(i) { askToKeep(); S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); resume(); }
@@ -3449,7 +3490,7 @@ function create(slotN) {
 keepScrollOnRedraw($('#app'));
 // keep the game across page updates
 try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({ slot: S ? S.slot : null })); } catch (e) {}
-const boot = d => { if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = fixup(s); S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); return resume(); } } title(); };
+const boot = d => { numberHeroes(); if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = fixup(s); S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); return resume(); } } title(); };
 const begin = () => { try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {}); } catch (e) { title(); } };
 if (DEVICE.native) DEVICE.ready().then(() => { PREFS = readPrefs(); begin(); }); else begin();
 // Pictures that are still missing: after the start, and as soon as there is a connection again.
@@ -3457,7 +3498,10 @@ setTimeout(fetchPics, 4000); window.addEventListener('online', () => { if (PICS 
 // The first touch lets the phone make sound. Leaving the game sets the reminder, coming back takes it away.
 document.addEventListener('pointerdown', () => { if (PREFS.sound) try { DEVICE.openSound(); } catch (e) {} }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!PREFS.remind) return; if (document.hidden) { if (S && !S.passed) DEVICE.remind({ title: ui('title'), body: ui('remindBody', { h: S.name }) }); } else DEVICE.forget(); });
-DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#sureno', '#accback', '#helpback', '#howback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
+// Leaving the game: what is new goes online at once. Coming back: did another phone play on?
+document.addEventListener('visibilitychange', () => { if (document.hidden) SYNC.push({ keepalive: true }); else SYNC.sync(); });
+window.addEventListener('online', () => { SYNC.push(); SYNC.sync(true); });
+DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#sureno', '#synlater', '#accback', '#helpback', '#howback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
 if (PREFS.vibrate) DEVICE.readyToBuzz();
 window.__ysmund = { get S() { return S; } };
 }

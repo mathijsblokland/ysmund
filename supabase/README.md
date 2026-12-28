@@ -25,6 +25,14 @@ Een speler mag alleen zijn eigen rijen lezen. Schrijven kan niet rechtstreeks, a
 
 Een save van een oudere versie overschrijft nooit een save van een nieuwere versie.
 
+## Hoe het opslaan werkt
+
+- Het spel bewaart elke stap op de telefoon. Twintig seconden later, of als je het spel verlaat, gaat de nieuwste save online.
+- Op het titelscherm en als je terugkomt in het spel kijkt het of een ander toestel verder speelde.
+- Speelde alleen het andere toestel verder, dan komt die save op deze telefoon. Speelden ze allebei verder, dan kiest de speler.
+- Is er geen leeg journal, of is de save van een nieuwere versie, dan blijft de held online wachten.
+- Bij *Earlier saves* haalt de speler een eerdere save terug, behalve van een held van wie het verhaal voorbij is.
+
 ## Eenmalig instellen
 
 **1. Supabase**

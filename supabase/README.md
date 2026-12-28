@@ -11,7 +11,7 @@ Hier staan de tabellen voor accounts en de online kopie van je helden. De telefo
 | `heroes` | Per held één rij: naam, level, dag en hoofdstuk voor de lijst, en de hele save |
 | `hero_backups` | Per held hoogstens vijf dagelijkse kopieën, en vijf saves die de speler niet koos |
 
-Spelers zonder account hebben geen rij in deze tabellen. Zeggen zij in het spel ja, dan staan er alleen cijfers per held in `private.guests`, met een willekeurig nummer en zonder naam. Zeggen ze later nee, dan verdwijnen die weer.
+Spelers zonder account hebben geen rij in deze tabellen. Van hen staan er alleen cijfers per held in `private.guests`, met een willekeurig nummer en zonder naam. Het spel vertelt dat bij de eerste held. Zetten ze het uit in het menu, dan verdwijnen die cijfers weer.
 
 ## Wat kan het spel?
 

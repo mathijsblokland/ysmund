@@ -224,6 +224,7 @@ Elke stap is een eigen PR.
 | 7b | Tabellen en beveiliging voor accounts en saves, met tests | Gebouwd; nog op Supabase zetten |
 | 7c | Inloggen met een code per mail, uitloggen en account verwijderen | Gebouwd; gaat aan zodra het adres in `data/online.js` staat |
 | 7d | Automatisch opslaan en ophalen, kiezen tussen twee saves, en eerdere saves terughalen | Gebouwd; tegelijk met 7c |
+| 7g | Het logboek: cijfers over accounts, helden en het verhaal | Gebouwd, met voorbeeldcijfers tot de database er is |
 | 7e | *Log in met Apple* in de iPhone-app | Na het Apple-account, voor de eerste winkelversie |
 | 7f | Privacyverklaring met naam en contactadres | Nodig voordat andere mensen een account maken |
 | 8 | Live updates in de app | Wacht op de keuze van een dienst |

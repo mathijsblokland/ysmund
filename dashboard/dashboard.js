@@ -1,0 +1,82 @@
+// The logbook: numbers about players and heroes, for the makers of the game (Dutch). The database gives them only to an
+// admin, and never with a name or an address (supabase/migrations/*_dashboard.sql). Without a database: made-up numbers.
+(function () {
+  const $ = q => document.querySelector(q), NET = window.ONLINE_API, LIVE = window.ONLINE_USE === 'live';
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nl = (n, d = 0) => Number(n || 0).toLocaleString('nl-NL', { maximumFractionDigits: d }), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+  const total = (l, f) => l.reduce((t, x) => t + f(x), 0), middle = l => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length ? s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 : 0; };
+  const time = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : m < 6000 ? nl(m / 60, 1) + ' uur' : nl(m / 60) + ' uur'; };
+  const date = t => new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }), ago = t => { const d = Math.floor((Date.now() - new Date(t)) / 864e5); return d < 1 ? 'vandaag' : d === 1 ? 'gisteren' : d < 30 ? d + ' dagen geleden' : date(t); };
+  const LANG = window.LANG.en, name = (set, k) => (LANG[set] && Object.prototype.hasOwnProperty.call(LANG[set], k) ? LANG[set][k].name.replace(' (Northfolk)', '') : 'Onbekend');
+  const PLACES = { ysmund: 'Ysmund', camp: 'Hvitmark', greyhold: 'Greyhold', saltmere: 'Saltmere', ruin: 'The Drowned Spire' };
+  const where = h => !h.world ? 'Hoofdstuk 1' : Object.prototype.hasOwnProperty.call(PLACES, h.place) ? PLACES[h.place] : 'Onderweg';
+  const STEPS = ['Held gemaakt', 'Hoofdstuk 1 uitgespeeld', 'Begonnen aan hoofdstuk 2', 'Hoofdstuk 2 uitgespeeld', 'Begonnen aan hoofdstuk 3', 'Hoofdstuk 3 uitgespeeld'];
+  const ERR = { offline: 'Geen verbinding. Controleer je internet en probeer het opnieuw.', wait: 'Te veel pogingen. Wacht een paar minuten.', email: 'Dit e-mailadres klopt niet.', code: 'Deze code werkt niet. Vraag een nieuwe aan.', ended: 'Log opnieuw in.', other: 'Er ging iets mis. Probeer het later opnieuw.' };
+  const view = { mine: true, since: 0 }; let DATA = null, DEMO = false;
+
+  const head = more => `<header><span class="lab">Voor de makers</span><h1>Het logboek van Ysmund</h1><div class="rule"></div>${more || ''}</header>`;
+  const card = (title, sub, body, wide) => `<section class="card ${wide ? 'wide' : ''}"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>${body}</section>`;
+  const tile = (label, value, sub) => `<div class="tile"><span class="lab">${label}</span><b>${value}</b><span>${sub}</span></div>`;
+  // Bars from the left, one colour: the length is the number. of: what 100% is.
+  function rows(list, of) { const top = of || Math.max(1, ...list.map(x => x[1])); return list.length ? `<div class="rows">${list.map(([l, n]) => `<div class="row"><span>${esc(l)}</span><span class="v">${nl(n)}${of ? `<small>${pct(n, of)}</small>` : ''}</span><i><u style="width:${n / top * 100}%"></u></i></div>`).join('')}</div>` : '<p class="sub">Nog niets te zien.</p>'; }
+  const tally = (list, f) => { const m = new Map(); for (const x of list) { const k = f(x); if (k) m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); };
+  const facts = list => `<div class="facts">${list.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+
+  function days() {
+    const by = new Map(DATA.days.map(d => [d.day, d])), end = new Date(DATA.today + 'T12:00:00'), all = Array.from({ length: 30 }, (_, i) => { const d = new Date(end); d.setDate(d.getDate() - 29 + i); const k = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); return { players: 0, accounts: 0, heroes: 0, ...by.get(k), day: k }; });
+    const top = Math.max(1, ...all.map(d => d.players)), tell = d => `<b>${date(d.day + 'T12:00:00')}</b><br>${nl(d.players)} ${d.players === 1 ? 'speler' : 'spelers'}<br>${nl(d.accounts)} ${d.accounts === 1 ? 'nieuw account' : 'nieuwe accounts'}<br>${nl(d.heroes)} ${d.heroes === 1 ? 'nieuwe held' : 'nieuwe helden'}`;
+    return `<div><div class="cols"><span class="max"><em>${nl(top)}</em></span>${all.map(d => `<div class="col" tabindex="0" data-tip="${esc(tell(d))}" aria-label="${esc(tell(d).replace(/<br>/g, ', ').replace(/<[^>]+>/g, ''))}"><u style="height:${d.players / top * 88}%"></u></div>`).join('')}</div>
+      <div class="axis"><span>${date(all[0].day + 'T12:00:00')}</span><span>${date(all[14].day + 'T12:00:00')}</span><span>vandaag</span></div></div>
+      <details><summary>Bekijk als tabel</summary><div class="scroll"><table><tr><th>Dag</th><th class="n">Spelers</th><th class="n">Nieuwe accounts</th><th class="n">Nieuwe helden</th></tr>${all.slice().reverse().map(d => `<tr><td>${date(d.day + 'T12:00:00')}</td><td class="n">${nl(d.players)}</td><td class="n">${nl(d.accounts)}</td><td class="n">${nl(d.heroes)}</td></tr>`).join('')}</table></div></details>`;
+  }
+  function show() {
+    const a = DATA.accounts, H = DATA.heroes.filter(h => (view.mine || !h.mine) && (!view.since || Date.now() - new Date(h.made) < view.since * 864e5)), n = H.length, st = k => total(H, h => h.stats[k] || 0), chip = (id, on, label) => `<button class="chip" data-set="${id}" aria-pressed="${on}">${label}</button>`;
+    const levels = []; for (let i = 1; i <= Math.max(5, ...H.map(h => h.level)); i += 3) levels.push([`Level ${i} t/m ${i + 2}`, H.filter(h => h.level >= i && h.level < i + 3).length]);
+    const times = H.filter(h => h.times), dev = !LIVE;
+    $('#page').innerHTML = head(`<p class="sub">Stand van ${new Date(DATA.at).toLocaleString('nl-NL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} · ${LIVE ? 'het echte spel' : 'de testversie'}</p>`) + (DEMO ? '<p class="note">Dit zijn verzonnen voorbeeldcijfers. De echte verschijnen zodra de database is gekoppeld.</p>' : '')
+      + `<div class="tiles">${tile('Accounts', nl(a.all), `${nl(a.week)} nieuw deze week`)}${tile('Actief', nl(a.active7), `spelers in 7 dagen, ${nl(a.active1)} in 24 uur`)}${tile('Terug na een dag', pct(a.back1, a.of1), `van ${nl(a.of1)} accounts`)}${tile('Terug na een week', pct(a.back7, a.of7), `van ${nl(a.of7)} accounts`)}${tile('Helden', nl(DATA.count), `${nl(DATA.deleted)} verwijderd`)}${tile('Speeltijd', time(total(DATA.heroes, h => h.played)), 'alle helden samen')}</div>`
+      + card('Spelers per dag', 'Hoeveel accounts er speelden, de laatste 30 dagen', days())
+      + `<div class="bar" role="group" aria-label="Welke helden tellen mee">${chip('since0', !view.since, 'Alle helden')}${chip('since30', view.since === 30, 'Gemaakt in 30 dagen')}${chip('since7', view.since === 7, 'In 7 dagen')}${chip('mine', !view.mine, 'Zonder mijn eigen helden')}</div>`
+      + `<p class="sub" style="text-align:center">Hieronder: ${nl(n)} ${n === 1 ? 'held' : 'helden'}${DATA.count > DATA.heroes.length ? ` (van de nieuwste ${nl(DATA.heroes.length)})` : ''}</p>`
+      + `<div class="grid">${card('Hoe ver komen ze?', 'Waar het zakt, haken spelers af', rows(STEPS.map((s, i) => [s, H.filter(h => h.step >= i).length]), Math.max(1, n)))}
+        ${card('Waar zijn ze nu?', 'De plek waar de helden voor het laatst waren', rows(tally(H, where)))}
+        ${card('Een held in cijfers', 'Gemiddeld per held', facts([[time(n ? total(H, h => h.played) / n : 0), 'speeltijd'], [times.length ? nl(total(times, h => h.times) / times.length, 1) : '–', 'keer gespeeld'], [nl(n ? total(H, h => h.level) / n : 0, 1), 'level'], [nl(n ? total(H, h => h.day) / n : 0), 'dagen in het verhaal'], [pct(st('passed'), st('tests')), 'van de tests gehaald'], [nl(n ? st('fights') / n : 0, 1), 'gevechten gewonnen'], [nl(n ? st('journeys') / n : 0, 1), 'reizen'], [nl(n ? st('crafted') / n : 0, 1), 'dingen gemaakt']]), true)}
+        ${card('Geld', 'In kronen', facts([[nl(total(H, h => h.earned)), 'verdiend, alle helden samen'], [nl(middle(H.map(h => h.earned))), 'verdiend door de middelste held'], [nl(middle(H.map(h => h.gold))), 'nu in de beurs van de middelste held'], [nl(Math.max(0, ...H.map(h => h.gold))), 'de volste beurs'], [nl(st('tradeProfit')), 'winst uit handel'], [nl(st('deals')), 'keer gehandeld'], [nl(st('tavernGames')), 'spellen in de herberg'], [nl(st('deaths')), 'keer neergegaan']]), true)}
+        ${card('Levels', '', rows(levels))}${card('Klassen', '', rows(tally(H, h => name('classes', h.cls))))}${card('Volken', '', rows(tally(H, h => name('races', h.race))))}${card('Achtergronden', '', rows(tally(H, h => name('backgrounds', h.bg))))}
+        ${[1, 2, 3].map(c => card(`Einde van hoofdstuk ${c}`, '', rows(tally(H, h => h['end' + c])))).join('')}${card('Hoe staat het verhaal ervoor?', '', rows([['Nog onderweg', H.filter(h => !h.ended).length], ['Verhaal voorgoed voorbij', H.filter(h => h.ended).length]]))}
+        ${card('Laatst gespeeld', 'De 25 nieuwste, zonder naam', `<div class="scroll"><table><tr><th>Held</th><th class="n">Level</th><th>Waar</th><th>Verhaal</th><th class="n">Kronen</th><th class="n">Speeltijd</th><th class="n">Keren</th><th>Laatst</th></tr>${H.slice(0, 25).map(h => `<tr><td>${esc(name('races', h.race))} ${esc(name('classes', h.cls))}${h.mine ? ' (jij)' : ''}</td><td class="n">${nl(h.level)}</td><td>${esc(where(h))}</td><td>${h.ended ? 'Voorbij' : STEPS[h.step]}</td><td class="n">${nl(h.gold)}</td><td class="n">${time(h.played)}</td><td class="n">${h.times ? nl(h.times) : '–'}</td><td>${ago(h.last)}</td></tr>`).join('')}</table></div>`, true)}</div>`
+      + `<div class="bar"><button class="chip" id="again">Ververs</button>${((window.ONLINE || {}).live || {}).url ? `<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="${dev ? '?db=live' : './'}">${dev ? 'Naar het echte spel' : 'Naar de testversie'}</a>` : ''}${DEMO ? '' : '<button class="chip" id="out">Uitloggen</button>'}</div><p class="sub" style="text-align:center">Alleen spelers met een account tellen mee. Namen en e-mailadressen komen hier nooit in beeld.</p>`;
+    document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set; if (k === 'mine') view.mine = !view.mine; else view.since = +k.slice(5); const y = scrollY; show(); scrollTo(0, y); });
+    $('#again').onclick = load; if ($('#out')) $('#out').onclick = async () => { await NET.signOut(); login(); };
+    document.querySelectorAll('[data-tip]').forEach(c => { const t = $('#tip'), on = () => { const r = c.getBoundingClientRect(); t.innerHTML = c.dataset.tip; t.style.display = 'block'; t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left + r.width / 2 - t.offsetWidth / 2)) + 'px'; t.style.top = Math.max(8, r.top - t.offsetHeight + 24) + 'px'; }, off = () => { t.style.display = 'none'; }; c.onmouseenter = on; c.onfocus = on; c.onclick = on; c.onmouseleave = off; c.onblur = off; });
+  }
+  // ---------- signing in: the same account as in the game ----------
+  function login(step = 'email', email = NET.email, err = '', busy = false) {
+    $('#page').innerHTML = head() + `<section class="card login"><div><h2>${step === 'email' ? 'Inloggen' : 'Code invullen'}</h2><p>${step === 'email' ? 'Met het account dat je ook in het spel gebruikt.' : 'We stuurden een code naar ' + esc(email) + '.'}</p></div>
+      <label for="f" class="lab">${step === 'email' ? 'E-mailadres' : 'Code'}</label><input class="field" id="f" ${step === 'email' ? `type="email" autocomplete="email" value="${esc(email)}"` : 'inputmode="numeric" autocomplete="one-time-code" maxlength="12"'}>${err ? `<p class="err" role="alert">${ERR[err] || ERR.other}</p>` : ''}
+      <button class="gold" id="go" ${busy ? 'disabled' : ''}>${busy ? 'Even geduld…' : step === 'email' ? 'Stuur een code' : 'Log in'}</button>${step === 'code' ? '<button class="chip" id="other">Ander adres</button>' : ''}</section>`;
+    const go = async () => { const v = $('#f').value.trim(); login(step, step === 'email' ? v : email, '', true); try { if (step === 'email') { await NET.sendCode(v); login('code', v); } else { await NET.enter(email, v, true); load(); } } catch (e) { login(step, step === 'email' ? v : email, e.kind || 'other'); } };
+    $('#go').onclick = go; $('#f').onkeydown = e => { if (e.key === 'Enter') go(); }; if ($('#other')) $('#other').onclick = () => login('email', email);
+  }
+  function stuck(text, more) { $('#page').innerHTML = head() + `<section class="card login"><p>${text}</p>${more || ''}<button class="gold" id="go">Probeer opnieuw</button><button class="chip" id="out">Uitloggen</button></section>`; $('#go').onclick = load; $('#out').onclick = async () => { await NET.signOut(); login(); }; }
+  async function load() {
+    if (DEMO) { DATA = demo(); return show(); } if (!NET.user) return login();
+    if (!DATA) $('#page').innerHTML = head('<p class="sub">Even tellen…</p>');
+    try { DATA = await NET.run('dashboard'); show(); } catch (e) {
+      if (e.kind === 'ended') return login('email', NET.email, 'ended');
+      if (e.message === 'not_allowed') return stuck('Je bent ingelogd, maar dit account mag het logboek nog niet zien. Voer dit één keer uit in de SQL Editor van Supabase:', `<code>insert into private.admins\nselect id from auth.users where email = '${esc(NET.email.replace(/'/g, "''"))}';</code>`);
+      stuck(ERR[e.kind] || ERR.other);
+    }
+  }
+  // Made-up numbers, always the same, to see what the page looks like.
+  function demo() {
+    let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647, pick = l => l[Math.floor(r() ** 1.4 * l.length)], now = Date.now(), H = [], keys = k => Object.keys(LANG[k]);
+    for (let i = 0; i < 64; i++) { const step = Math.min(5, Math.floor(r() * r() * 9)), hours = 0.3 + step * 2.2 + r() * 2, made = now - r() * 40 * 864e5, tests = Math.round(hours * 14), earned = Math.round(hours * 60 + r() * 200 * step);
+      H.push({ mine: i % 21 === 0, made: new Date(made), last: new Date(made + (now - made) * r() ** 0.5), race: pick(keys('races')), cls: pick(keys('classes')), bg: pick(keys('backgrounds')), level: 1 + step * 3 + Math.floor(r() * 3), day: 2 + Math.round(hours * 5), gold: Math.round(earned * r() * 0.6), earned, played: hours * 36e5, times: 1 + Math.round(hours * 1.6), world: step > 0, place: pick(['ysmund', 'greyhold', 'saltmere', 'camp', 'ruin']), ended: r() < 0.09, step,
+        end1: step > 0 ? pick(['The True Light', 'Light Without Answers', 'A Bitter Flame']) : null, end2: step > 2 ? pick(['The Light Returned', 'The Sealed Deep', 'The Blue Rush']) : null, end3: step > 4 ? pick(["The Watch's Light", 'The Dark Tower']) : null,
+        stats: { tests, passed: Math.round(tests * (0.5 + r() * 0.2)), fights: Math.round(hours * 1.5), deaths: Math.round(r() * 2), journeys: Math.round(hours * 2 * (step > 0)), deals: Math.round(step * 4 * r()), tradeProfit: Math.round(step * 60 * r()), crafted: Math.round(step * 3 * r()), tavernGames: Math.round(step * 2 * r()) } }); }
+    H.sort((a, b) => b.last - a.last); const p = x => String(x).padStart(2, '0'), day = d => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    return { at: new Date(), today: day(new Date()), count: 64, deleted: 5, heroes: H, accounts: { all: 41, week: 9, active1: 7, active7: 19, active30: 34, of1: 39, back1: 24, of7: 32, back7: 13 }, days: Array.from({ length: 30 }, (_, i) => ({ day: day(new Date(now - (29 - i) * 864e5)), players: Math.round(1 + i / 5 + r() * 4), accounts: Math.round(r() * 2.6), heroes: Math.round(r() * 3.4) })) };
+  }
+  DEMO = !NET.on() || /[?&]demo\b/.test(location.search); load();
+})();

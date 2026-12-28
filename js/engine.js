@@ -205,8 +205,13 @@ function fixup(s) {
 // '0.1.0', and in the test version also which build it is: '0.1.0 test 1a2b3c4' (tools/build.mjs).
 const versionName = () => window.VERSION + (window.VERSION_NOTE ? ' ' + window.VERSION_NOTE : '');
 const slotKey = i => 'ysmund_slot_' + i;
-function save() { if (!S) return; clink(); S.version = window.VERSION; if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; }
+function save() { if (!S) return; clink(); S.version = window.VERSION; keepCount(); if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; }
   try { DEVICE.store.set(slotKey(S.slot), JSON.stringify(S)); SAVE_FAILED = false; SYNC.touch(); } catch (e) { if (!SAVE_FAILED) { SAVE_FAILED = true; notice(ui('saveFailedT'), ui('saveFailed')); } } }
+// How often you played (a new time after half an hour) and how much you earned in all, not only what is in your purse now.
+function keepCount() {
+  const now = Date.now(), start = (S.stats || {}).goldStart; if (now - (S.lastAt || 0) > 18e5) S.times = (S.times || 0) + 1; S.lastAt = now;
+  if (S.earned == null) S.earned = Math.max(0, S.gold - (start == null ? S.gold : start)); else S.earned += Math.max(0, S.gold - S.goldSeen); S.goldSeen = S.gold;
+}
 let SAVE_FAILED = false;   // the phone is full: say so once, not after every choice
 // Ask the browser not to clear the journals when it makes room (it may say no; nothing to show then).
 let KEPT_ASKED = false;

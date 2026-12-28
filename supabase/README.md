@@ -61,11 +61,22 @@ npx supabase link --project-ref <project ref>
 npx supabase db push
 ```
 
-Kijk daarna in Supabase bij *Advisors → Security*. Daar mag geen fout staan. Een waarschuwing dat ingelogde spelers de vijf functies hierboven mogen gebruiken klopt: dat is de bedoeling.
+Kijk daarna in Supabase bij *Advisors → Security*. Daar mag geen fout staan. Een waarschuwing dat ingelogde spelers de functies hierboven mogen gebruiken klopt: dat is de bedoeling.
 
 **5. Aanzetten in het spel**
 
 Zet de *Project URL* en de *publishable key* in [data/online.js](../data/online.js), bij `test`. De testversie, de app en het spel op je eigen computer gebruiken `test`. De release op `play.ysmund.app` gebruikt `live`; dat project maken we pas vlak voor er echte spelers komen. Voor de winkelversie van de app bouw je met `--app --live`.
+
+**6. Het logboek (dashboard)**
+
+Log één keer in op het spel of op `test.ysmund.app/dashboard/`. Voer daarna dit uit in Supabase, bij *SQL Editor*, met je eigen adres:
+
+```sql
+insert into private.admins
+select id from auth.users where email = 'jouw@adres.nl';
+```
+
+Alleen accounts in die lijst zien de cijfers. De database geeft nooit namen, e-mailadressen of nummers van spelers mee.
 
 ## Sleutels
 

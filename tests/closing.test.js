@@ -12,7 +12,7 @@ function hero(o = { cls: 'rogue' }, setup) {
 const click = (g, re) => { const b = g.all('#app .choice, #app .evopt').find(x => re.test(x.textContent)); assert.ok(b, String(re) + ' in ' + g.choices()); b.click(); };
 const flip = g => g.q('#flipcard').click(), next = g => g.q('#ckgo').click(), on = g => g.q('#cont').click();
 // Everything about a hero, but for the clock and what opening a journal tidies up: an empty pile is shuffled, a list is made.
-const facts = g => { const { sessionStart, played, version, cured, pile, needShuffle, ...s } = JSON.parse(JSON.stringify(g.S)); return s; };
+const facts = g => { const { sessionStart, played, lastAt, version, cured, pile, needShuffle, ...s } = JSON.parse(JSON.stringify(g.S)); return s; };
 
 test('a test in the story waits for you, with the same card: before you turn it and after', () => {
   let g = hero().at('c2_deep'); g.nextCards('+2'); click(g, /Call Pell/); const card = g.S.tests[0].r.card, xp = g.S.xp;

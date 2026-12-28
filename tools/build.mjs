@@ -2,6 +2,7 @@
 //   node tools/build.mjs <folder>              for the web: every picture gets a version, so it is fetched only when it changed
 //   node tools/build.mjs <folder> --app        for the app: everything is inside, so no versions and no offline copy (sw.js)
 //   --host                                     adds the rules for our own web address (_headers, read by Cloudflare)
+//   --live                                     with --app: the app uses the live database (for the stores); without it the test one
 //   --develop                                  the test version: its own saves, title and app name
 // Small pictures are kept in .cache/pictures, so the next build only has to make the new ones.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,8 +13,8 @@ import { cpus } from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 const root = process.env.YSMUND_ROOT ? resolve(process.env.YSMUND_ROOT) : dirname(dirname(fileURLToPath(import.meta.url)));
-const args = process.argv.slice(2), APP = args.includes('--app'), DEV = args.includes('--develop'), HOST = args.includes('--host'), out = args.find((a) => !a.startsWith('--'));
-if (!out) { console.error('Usage: node tools/build.mjs <folder> [--app] [--host] [--develop]'); process.exit(1); }
+const args = process.argv.slice(2), APP = args.includes('--app'), DEV = args.includes('--develop'), HOST = args.includes('--host'), LIVE = APP ? args.includes('--live') : !DEV, out = args.find((a) => !a.startsWith('--'));
+if (!out) { console.error('Usage: node tools/build.mjs <folder> [--app [--live]] [--host] [--develop]'); process.exit(1); }
 const to = resolve(out), at = (...p) => join(root, ...p);
 if (to === root || root.startsWith(to + '/')) { console.error('Choose a folder of its own to build in.'); process.exit(1); }
 
@@ -48,6 +49,7 @@ if (DEV || APP) {
   let build = ''; try { build = ' ' + execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { /* not a git folder */ }
   if (existsSync(join(to, 'data/version.js'))) edit('data/version.js', (s) => s.trimEnd() + `\nwindow.VERSION_NOTE = '${APP ? 'app' : 'test'}${build}';\n`);
 }
+if (LIVE && existsSync(join(to, 'data/online.js'))) edit('data/online.js', (s) => s.trimEnd() + "\nwindow.ONLINE_USE = 'live';\n");
 if (DEV) {
   edit('js/engine.js', (s) => s.replaceAll("'ysmund_slot_'", "'ysmund_dev_slot_'"));
   edit('index.html', (s) => s.replace(/<title>(.*)<\/title>/, '<title>[develop] $1</title>'));

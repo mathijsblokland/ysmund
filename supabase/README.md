@@ -1,6 +1,6 @@
 # De database
 
-Hier staan de tabellen voor accounts en de online kopie van je helden. De telefoon bewaart altijd eerst; de database is een back-up. Het spel gebruikt hem nog niet: inloggen en automatisch opslaan komen in de volgende PR's.
+Hier staan de tabellen voor accounts en de online kopie van je helden. De telefoon bewaart altijd eerst; de database is een back-up. Zolang er in `data/online.js` geen adres staat, laat het spel niets van accounts zien.
 
 ## Wat staat erin?
 
@@ -54,6 +54,10 @@ npx supabase db push
 ```
 
 Kijk daarna in Supabase bij *Advisors → Security*. Daar mag geen fout staan. Een waarschuwing dat ingelogde spelers de vijf functies hierboven mogen gebruiken klopt: dat is de bedoeling.
+
+**5. Aanzetten in het spel**
+
+Zet de *Project URL* en de *publishable key* in [data/online.js](../data/online.js), bij `test`. De testversie, de app en het spel op je eigen computer gebruiken `test`. De release op `play.ysmund.app` gebruikt `live`; dat project maken we pas vlak voor er echte spelers komen. Voor de winkelversie van de app bouw je met `--app --live`.
 
 ## Sleutels
 

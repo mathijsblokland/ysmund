@@ -10,3 +10,5 @@ playtests/ai/
 built-play/
 built-test/
 .wrangler/
+supabase/.temp/
+supabase/.branches/

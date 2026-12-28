@@ -11,7 +11,7 @@ Hier staan de tabellen voor accounts en de online kopie van je helden. De telefo
 | `heroes` | Per held één rij: naam, level, dag en hoofdstuk voor de lijst, en de hele save |
 | `hero_backups` | Per held hoogstens vijf dagelijkse kopieën, en vijf saves die de speler niet koos |
 
-Spelers zonder account hebben geen rij in deze tabellen. Van hen staan er alleen cijfers per held in `private.guests`, met een willekeurig nummer en zonder naam. Het spel vertelt dat bij de eerste held. Zetten ze het uit in het menu, dan verdwijnen die cijfers weer.
+Spelers zonder account hebben geen rij in deze tabellen. Van hen staan er alleen cijfers per held in `private.guests`, met een willekeurig nummer en zonder naam. Het spel vertelt dat bij de eerste held. Zetten ze het uit in het menu, dan worden die cijfers losgemaakt: zonder nummer, afgerond en alleen met de week erbij, in `private.leftovers`. Hetzelfde blijft over als iemand een held of een account verwijdert.
 
 ## Wat kan het spel?
 
@@ -23,7 +23,8 @@ Een speler mag alleen zijn eigen rijen lezen. Schrijven kan niet rechtstreeks, a
 | `save_hero` | Bewaart een held. Speelde een ander toestel verder, dan komt die save terug en kiest de speler |
 | `keep_other` | Bewaart de save die de speler niet koos |
 | `delete_hero` | Wist een held en zijn kopieën. Alleen het nummer blijft, zodat een ander toestel hem niet terugzet |
-| `tally`, `tally_forget` | Cijfers over een held zonder account bewaren en weer wissen. Ook zonder in te loggen |
+| `tally`, `tally_off`, `tally_forget` | Cijfers over een held zonder account bewaren, losmaken en wissen. Ook zonder in te loggen |
+| `dashboard`, `find_hero` | De cijfers, en één held opzoeken met zijn heldcode. Alleen voor beheerders |
 | `delete_account` | Wist het account en alles wat erbij hoort |
 
 Een save van een oudere versie overschrijft nooit een save van een nieuwere versie.
@@ -89,7 +90,9 @@ insert into private.admins
 select id from auth.users where email = 'jouw@adres.nl';
 ```
 
-Alleen accounts in die lijst zien de cijfers. De database geeft nooit namen, e-mailadressen of nummers van spelers mee.
+Alleen accounts in die lijst zien de cijfers. De database geeft nooit e-mailadressen of nummers van spelers mee. Een naam zie je alleen als vijf spelers hem kozen, of als je een held opzoekt.
+
+**Een speler helpen:** vraag om de heldcode, die onderaan in het menu van het spel staat, en zoek hem op in het logboek. Van een speler met een account kun je de held downloaden en in je eigen spel openen met *Bring back a hero from a file*.
 
 ## Sleutels
 

@@ -12,11 +12,11 @@
     if (h.passed) n.passed = {}; return n;
   }
   const mine = () => NET.read().tally || {}, note = f => NET.change(m => { m.tally = m.tally || {}; f(m.tally); });
-  async function forgetAll(ids) { for (const uid of ids) { const t = (mine().of || {})[uid]; if (t) await NET.open('tally_forget', { p_id: t.id }); note(m => { delete m.of[uid]; }); } }
+  async function forgetAll(ids, how) { for (const uid of ids) { const t = (mine().of || {})[uid]; if (t) await NET.open(how, { p_id: t.id }); note(m => { delete m.of[uid]; }); } }
   async function go(opts) {
     if (!NET.on() || !game) return; const known = NET.read().heroes || {}, of = mine().of || {};
-    if (!game.yes()) return forgetAll(Object.keys(of));                       // no, or not any more: what was sent goes too
-    await forgetAll(Object.keys(of).filter(uid => (known[uid] || {}).rev));    // counts with the account now
+    if (!game.yes()) return forgetAll(Object.keys(of), 'tally_off');          // switched off: the numbers are cut loose from this phone
+    await forgetAll(Object.keys(of).filter(uid => (known[uid] || {}).rev), 'tally_forget');    // counts with the account now
     if (NET.user) return;
     for (const { hero } of game.heroes()) {
       if ((known[hero.uid] || {}).rev) continue;
@@ -27,5 +27,5 @@
   }
   // Never in the way: without a connection it waits for the next time.
   const send = opts => { clearTimeout(timer); timer = null; return (line = line.then(() => go(opts)).catch(() => {})); };
-  window.TALLY = { numbers, send, use(g) { game = g; }, touch() { if (timer == null && NET.on() && game && game.yes() && !NET.user) timer = setTimeout(() => send(), LATER); } };
+  window.TALLY = { numbers, send, id: uid => ((mine().of || {})[uid] || {}).id, use(g) { game = g; }, touch() { if (timer == null && NET.on() && game && game.yes() && !NET.user) timer = setTimeout(() => send(), LATER); } };
 })();

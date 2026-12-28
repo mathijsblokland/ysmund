@@ -3,12 +3,14 @@
 Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een plek in de winkels. Wat er al klaarstaat, zie je in hoofdstuk 8.
 
 - **Besloten** staat in het besluitenlog. Alles daarbuiten is een voorstel of een open vraag.
-- Laatst bijgewerkt: 27 december 2026. Prijzen en winkelregels veranderen; controleer ze opnieuw vlak voor een stap waarvoor je betaalt.
+- Laatst bijgewerkt: 28 december 2026. Prijzen en winkelregels veranderen; controleer ze opnieuw vlak voor een stap waarvoor je betaalt.
 
 ## 1. Besluitenlog
 
 | Datum | Besluit | Waarom |
 |---|---|---|
+| 28-12-2026 | Accounts en back-up komen bij Supabase, met de servers in de EU | Inloggen zit er kant-en-klaar in. Cloudflare is goedkoper, maar dan zijn we zelf verantwoordelijk voor het inloggen |
+| 28-12-2026 | De mail met de inlogcode gaat via Resend | Gratis tot 100 mails per dag, ook naar testers |
 | 27-12-2026 | Pushberichten komen later: na het betaalde Apple-account, maar voor de eerste winkelversie | Testen op iPhone kan alleen met dat account, en een live update kan push niet meer toevoegen |
 | 27-12-2026 | De eerste release heet 0.1.0 | Er was nog geen echte release; het nummer daarvoor was verzonnen |
 | 27-12-2026 | Het domein wordt `ysmund.app`, met `play.` voor de release en `test.` voor de testversie | Vaste adressen voordat we met testers delen, want saves horen bij een adres |
@@ -36,7 +38,8 @@ Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk
 | Mogen we de plaatjes verkopen? | De voorwaarden nalezen van alles waarmee ze gemaakt zijn (onder andere ChatGPT) | Fase 2 |
 | Wordt de repo privé, en waar staat het spel dan online? | Privé, ruim voor de verkoop (hoofdstuk 6) | Fase 2 |
 | Wie is de verkoper, en welk adres en telefoonnummer komen in de winkel? | Een postbus en een apart nummer | Fase 5 |
-| Welke dienst voor de database? | Supabase, met een project in de EU | Fase 1 (tellingen) |
+| Vanaf welke leeftijd mag je een account maken? | Vanaf 16 jaar, want daaronder moet een ouder toestemming geven. Jongere spelers bewaren hun held als bestand. Laten nakijken voor de winkelversie | Fase 3 |
+| Komt het verhaal ook in de database? | Nee: het spel moet offline werken, en verhaal en versie moeten bij elkaar passen. Wel het verhaal losmaken van de code, met een proef voor hoofdstuk 4 | Hoofdstuk 4 |
 | Welke dienst voor live updates? | Capgo of Capawesome, of zelf hosten; pas kiezen als de app er komt | Fase 5 |
 | Wat wordt de vaste naam (app-ID) van de app in de winkels? | `app.ysmund.game`, afgeleid van het domein. Na de eerste upload kan dit nooit meer veranderen | Fase 5 |
 | Is de naam Ysmund vrij? | Zoeken in beide winkels en het merkenregister | Fase 5 |
@@ -106,7 +109,8 @@ Elke fase begint pas als de vorige goed genoeg was.
 ### Fase 3. Accounts en back-up
 
 - Een account is altijd vrijwillig. Zonder account speel je gewoon door.
-- Opslaan: e-mailadres, bijnaam, saves en wat je gekocht hebt. Meer niet.
+- Inloggen met een code per e-mail, zonder wachtwoord.
+- Opslaan: e-mailadres, saves en later wat je gekocht hebt. Meer niet.
 - Je account en al je gegevens kunnen verwijderen in de app zelf. Apple eist dit.
 - Bij twee verschillende saves kiest de speler zelf welke blijft.
 
@@ -162,7 +166,7 @@ Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held
 
 1. Het spel bewaart elke stap op de telefoon.
 2. Is er internet, dan gaat de nieuwste save naar de database. Tussenstappen hoeven niet mee.
-3. Elke save heeft een volgnummer. Is er op een ander apparaat ook verder gespeeld, dan kiest de speler zelf: "level 7, dag 41" of "level 6, dag 38". De andere blijft als reserve bewaard. We voegen nooit twee saves samen.
+3. Elke held heeft een eigen nummer, op elk toestel hetzelfde. Elke save heeft een volgnummer. Is er op een ander apparaat ook verder gespeeld, dan kiest de speler zelf: "level 7, dag 41" of "level 6, dag 38". De andere blijft als reserve bewaard. We voegen nooit twee saves samen.
 4. Ruilen en kopen kan alleen online. Anders kan iemand hetzelfde item twee keer weggeven.
 
 **Saves horen bij een webadres.** Verhuist het spel of stapt iemand over op de app, dan gaan ze niet vanzelf mee. Daarom is een save als bestand de eerste stap.
@@ -216,11 +220,14 @@ Elke stap is een eigen PR.
 | 4c | Publiceren op `play.ysmund.app` en `test.ysmund.app` | Klaar, beide adressen staan online |
 | 5 | Tellingen, met toestemming en een korte privacyverklaring | Wacht op een Supabase-project |
 | 6 | Feedbackscherm na hoofdstuk 1, en testers uitnodigen | Nog niet begonnen |
-| 7 | Account en back-up in de database | Nog niet begonnen |
+| 7a | Elke held een eigen nummer | Klaar, in 0.1.3 |
+| 7b | Tabellen en beveiliging voor accounts en saves, met tests | Mee bezig |
+| 7c | Inloggen, uitloggen en account verwijderen | Wacht op het Supabase-project |
+| 7d | Automatisch opslaan en ophalen, en kiezen tussen twee saves | Na 7c |
 | 8 | Live updates in de app | Wacht op de keuze van een dienst |
 | 9 | Pushberichten | Later, na het Apple-account |
 
-**Nog van jou nodig:** de leeftijd kiezen (die bepaalt wat er met de herbergspellen gebeurt) en een Supabase-project aanmaken in de EU.
+**Nog van jou nodig:** de leeftijd kiezen (die bepaalt wat er met de herbergspellen gebeurt) een Supabase-project aanmaken in de EU, en een account bij Resend.
 
 ## Bronnen (bekeken op 24 en 27 december 2026)
 

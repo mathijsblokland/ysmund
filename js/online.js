@@ -1,0 +1,76 @@
+// Talks to the database: signing in with a code by email, and everything that needs an account. No screens here (engine.js).
+// The phone always saves first; without a connection or an account the game works the same.
+(function () {
+  const P = (window.ONLINE || {})[window.ONLINE_USE || 'test'] || {}, WAIT = 15000, PRIVACY = '2026-12';
+  const on = () => !!(/^https:\/\//.test(P.url || '') && P.key && window.fetch);
+  // What this phone remembers, per project: { user, email, session: { access, refresh, until }, ready, ended }.
+  const KEY = 'ysmund_online_' + String(P.url || '').replace(/^https:\/\//, '').replace(/\W.*$/, '');
+  const read = () => { try { return JSON.parse(window.DEVICE.store.get(KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const write = m => { try { window.DEVICE.store.set(KEY, JSON.stringify(m)); } catch (e) { /* the phone is full: the game says so itself */ } };
+  const change = f => { const m = read(); f(m); write(m); return m; };
+
+  // What can go wrong, in one word (kind): offline, wait (too many tries), email, code, ended (sign in again), update, other.
+  function trouble(kind, message) { const e = new Error(message || kind); e.kind = kind; return e; }
+  async function call(path, { method = 'POST', body, token, keepalive } = {}) {
+    if (!on()) throw trouble('other', 'no project');
+    const stop = window.AbortController ? new AbortController() : null, timer = stop && setTimeout(() => stop.abort(), WAIT);
+    let res, data = null;
+    try {
+      res = await window.fetch(P.url.replace(/\/$/, '') + path, { method, keepalive: !!keepalive, cache: 'no-store', signal: stop ? stop.signal : undefined,
+        headers: Object.assign({ apikey: P.key, 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: body ? JSON.stringify(body) : undefined });
+      const t = await res.text(); try { data = t ? JSON.parse(t) : null; } catch (e) { data = null; }
+    } catch (e) { throw trouble('offline'); } finally { clearTimeout(timer); }
+    if (res.ok) return data;
+    const e = trouble(res.status === 429 ? 'wait' : res.status >= 500 ? 'offline' : 'other', (data && (data.message || data.msg || data.error_description)) || String(res.status)); e.status = res.status; throw e;
+  }
+
+  // ---------- the session ----------
+  function keepSession(m, r) { m.session = { access: r.access_token, refresh: r.refresh_token, until: Date.now() + (r.expires_in || 3600) * 1000 }; m.ended = false; if (r.user) { m.user = r.user.id; m.email = r.user.email || m.email; } }
+  let renewing = null;
+  function renew() {
+    return renewing || (renewing = (async () => {
+      const s = read().session; if (!s) throw trouble('ended');
+      try { const r = await call('/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: s.refresh } }); change(m => keepSession(m, r)); return r.access_token; }
+      catch (e) {
+        if (e.kind !== 'other') throw e;
+        const now = read().session; if (now && now.refresh !== s.refresh) return now.access;   // another tab was first
+        change(m => { delete m.session; m.ended = true; }); throw trouble('ended');
+      }
+    })().finally(() => { renewing = null; }));
+  }
+  async function signed(path, opts = {}) {
+    const s = read().session; if (!s) throw trouble('ended');
+    const token = s.until - 60000 > Date.now() ? s.access : await renew();
+    try { return await call(path, { ...opts, token }); } catch (e) { if (e.status !== 401) throw e; return call(path, { ...opts, token: await renew() }); }
+  }
+  const run = (name, args, opts) => signed('/rest/v1/rpc/' + name, { ...opts, body: args || {} });
+
+  // ---------- signing in and out ----------
+  const okEmail = t => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) && t.length <= 254;
+  async function sendCode(email) {
+    email = String(email).trim(); if (!okEmail(email)) throw trouble('email');
+    if (!read().ready) change(m => { delete m.session; });   // a sign-in that stopped halfway, perhaps with another address
+    try { await call('/auth/v1/otp', { body: { email, create_user: true } }); } catch (e) { throw e.kind === 'other' && (e.status === 400 || e.status === 422) ? trouble('email', e.message) : e; }
+  }
+  // over16: the player said so, together with agreeing to what we keep.
+  async function enter(email, code, over16) {
+    if (!read().session) {   // the code works once: when only the last step failed, that step is done again
+      code = String(code).replace(/\s/g, ''); if (!/^\d{6,10}$/.test(code)) throw trouble('code');
+      let r; try { r = await call('/auth/v1/verify', { body: { type: 'email', email: String(email).trim(), token: code } }); } catch (e) { throw e.kind === 'other' ? trouble('code', e.message) : e; }
+      if (!r || !r.access_token) throw trouble('code');
+      const m = read(), next = { ...(r.user && m.user === r.user.id ? m : {}), ready: false }; keepSession(next, r); write(next);   // someone else: nothing of the one before
+    }
+    await run('start_account', { p_over16: over16 === true, p_privacy: PRIVACY }); change(m => { m.ready = true; });
+  }
+  async function signOut() {
+    const s = read().session; if (s) { let t = s.access; if (s.until < Date.now()) t = await renew().catch(() => null); if (t) await call('/auth/v1/logout?scope=local', { token: t }).catch(() => {}); }
+    change(m => { delete m.session; m.ready = false; m.ended = false; });
+  }
+  async function remove() { await run('delete_account'); write({}); }
+
+  window.ONLINE_API = {
+    on, sendCode, enter, signOut, remove, run, signed, trouble, read, change,
+    get email() { return read().email || ''; }, get ended() { return !!read().ended; },
+    get user() { const m = read(); return on() && m.session && m.ready ? m.user : null; }
+  };
+})();

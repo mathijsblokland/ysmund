@@ -5,6 +5,7 @@ let LANG = 'en';
 const L = () => window.LANG[LANG] || window.LANG.en;
 const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o && o[k] != null ? o[k] : '');
 const ui = (k, o) => fmt(L().ui[k] != null ? L().ui[k] : k, o);
+const ui_ = k => L().ui[k];   // a list of texts
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const val = (v, s) => typeof v === 'function' ? v(s) : v;
 const $ = q => document.querySelector(q);
@@ -1231,7 +1232,7 @@ function renderMenu() {
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="menuback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('menuW')}</h1></div>
     <button class="menurow" id="menuhow">${ico('help', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('howToPlay')}</span><span style="font-size:12px;color:#7D8C97">${ui('howSub')}</span></span>${ico('chev', 16, '#7D8C97')}</button>
     ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('prefsound', PREFS.sound, ui('prefSound'), ui('prefSoundSub'))}${DEVICE.native ? toggle('prefremind', PREFS.remind, ui('prefRemind'), ui('prefRemindSub')) : ''}${DEVICE.canKeep() ? toggle('prefpics', PREFS.pictures, ui('prefPics'), picsSub()) : ''}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
-    ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px"><button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menucopy">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('giveCopy')}</span><span style="font-size:12px;color:#7D8C97">${ui('giveCopySub')}</span></span></button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
+    ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px">${NET.on() ? accRow('menuacc', 'hero', ui('account'), accLine()) : ''}<button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menucopy">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('giveCopy')}</span><span style="font-size:12px;color:#7D8C97">${ui('giveCopySub')}</span></span></button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
     <button class="btn-gold" id="menudone">${ui('backToGame')}</button><div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionMenu', { v: versionName() })}</div></main>`);
   $('#menuhow').onclick = renderHow;
   $('#prefvib').onclick = () => { PREFS.vibrate = !PREFS.vibrate; savePrefs(); renderMenu(); feel('on'); };
@@ -1241,7 +1242,7 @@ function renderMenu() {
   $('#preftips').onclick = () => { PREFS.tips = !PREFS.tips; savePrefs(); renderMenu(); };
   $('#tipsagain').onclick = () => { PREFS.seen = {}; PREFS.tips = true; savePrefs(); renderMenu(); };
   $('#menunews').onclick = () => renderAllNews();
-  $('#menucopy').onclick = giveCopy;
+  $('#menucopy').onclick = giveCopy; const acc = $('#menuacc'); if (acc) acc.onclick = () => { save(); openAccount('menu'); };
   $('#menuquit').onclick = () => { save(); title(); };
   $('#menuback').onclick = backFromMenu; $('#menudone').onclick = backFromMenu;
 }
@@ -1252,6 +1253,56 @@ function renderAllNews() {
     ${(window.NEWS || []).map(n => parchment(`<span class="lab" style="color:#8A5A1A">${newsLabel(n)}</span><span style="font-family:var(--fell);font-size:20px;color:#2B2118">${esc(n.title)}</span>${n.items.map(t => `<span style="font-size:14.5px;line-height:1.45">${esc(t)}</span>`).join('')}`, 'padding:12px 16px 14px')).join('')}
     <button class="btn-dark" id="newsdone">${ui('backToMenu')}</button></main>`);
   $('#newsback').onclick = renderMenu; $('#newsdone').onclick = renderMenu;
+}
+// ---------- your account (js/online.js) ----------
+// Only there when the game knows a database (data/online.js). From the first screen or from the menu, and back there.
+const NET = window.ONLINE_API;
+let ACC = null;   // { from, step: 'email' | 'code' | 'in' | 'keep', email, agree, busy, err }
+const accRow = (id, icon, label, sub) => `<button class="menurow" id="${id}">${ico(icon, 18, '#F2C46E')}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(label)}</span>${sub ? `<span style="font-size:12px;color:#7D8C97;overflow-wrap:anywhere">${esc(sub)}</span>` : ''}</span>${ico('chev', 16, '#7D8C97')}</button>`;
+const accLine = () => NET.user ? ui('accountIn', { e: NET.email }) : ui('accountSub');
+// A question on top of the screen. The safe answer comes last, as everywhere.
+function askSure(head, text, yes, no, then) {
+  const ov = $('#overlay'), close = () => { ov.classList.remove('on'); ov.innerHTML = ''; };
+  ov.innerHTML = `<div class="dialog" role="alertdialog" aria-label="${esc(head)}">${parchment(`<span style="font-family:var(--fell);font-size:21px;line-height:1.15;color:#231A12">${esc(head)}</span><p style="margin:0;font-size:15px;line-height:1.5">${esc(text)}</p><div style="display:flex;gap:8px;margin-top:6px"><button class="btn-paper" id="sureyes">${esc(yes)}</button><button class="btn-dark" id="sureno" style="flex:1">${esc(no)}</button></div>`, 'padding:16px')}</div>`;
+  ov.classList.add('on'); $('#sureno').onclick = close; $('#sureyes').onclick = () => { close(); then(); };
+}
+function openAccount(from) { ACC = { from, step: NET.user ? 'in' : 'email', email: NET.email, agree: false, busy: false, err: '' }; renderAccount(); }
+// Does something online and shows how it went; the player may have left the page in the meantime.
+async function accDo(work, then) {
+  const a = ACC; if (a.busy) return; a.busy = true; a.err = ''; renderAccount();
+  try { await work(); a.busy = false; then(a); } catch (e) { a.busy = false; a.err = e.kind || 'other'; if (a.err === 'ended') a.step = 'email'; }
+  if (ACC === a && SCREEN === 'account') renderAccount();
+}
+function renderAccount() {
+  SCREEN = 'account'; const a = ACC, leave = () => { ACC = null; a.from === 'menu' ? renderMenu() : title(); };
+  const back = a.step === 'keep' ? () => { a.step = NET.user ? 'in' : 'email'; renderAccount(); } : leave;
+  const err = a.err ? `<p role="alert" style="margin:0;font-size:14.5px;line-height:1.45;color:#F0A592">${ui('accErr_' + a.err)}</p>` : '', para = t => `<p style="margin:0;font-size:15.5px;line-height:1.5;color:#D7DEE3">${t}</p>`, go = (label, id) => goldBtn(a.busy ? ui('accBusy') : label, id);
+  const body = {
+    email: () => `${NET.ended ? para(ui('accEnded')) : ''}${parchment(`<span style="font-size:15.5px;line-height:1.5">${ui('accWhy')}</span>`, 'padding:14px 16px')}
+      <label class="lab" for="accmail" style="color:#C9A56A">${ui('accEmail')}</label><input class="field" id="accmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(a.email)}">
+      <button class="menurow" id="accagree" role="switch" aria-checked="${a.agree}"><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('accAgree')}</span><span style="font-size:12px;color:#7D8C97">${ui('accAgreeSub')}</span></span><span class="toggle ${a.agree ? 'on' : ''}"><span></span></span></button>
+      ${accRow('acckeep', 'scroll', ui('accKeep'))}${err}${go(ui('accSend'), 'accsend')}<p style="margin:0;font-size:13.5px;line-height:1.45;color:#9FB0BC">${ui('accYoung')}</p>`,
+    code: () => `${para(ui('accCodeSent', { e: esc(a.email) }))}<label class="lab" for="acccode" style="color:#C9A56A">${ui('accCode')}</label><input class="field" id="acccode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="font-size:24px;letter-spacing:6px;text-align:center">
+      ${err}${go(ui('accGo'), 'accenter')}<button class="btn-line" id="accagain">${ui('accAgain')}</button><button class="btn-line" id="accother">${ui('accOther')}</button>`,
+    in: () => `${para(ui('accountIn', { e: `<b>${esc(NET.email)}</b>` }))}${err}
+      ${section(ui('accSettings'), `<div style="display:flex;flex-direction:column;gap:6px">${accRow('acckeep', 'scroll', ui('accKeep'))}${accRow('accout', 'goback', ui('accOut'))}${accRow('accdel', 'close', ui('accDelete'))}</div>`)}`,
+    keep: () => parchment(ui_('accKeepText').map(t => `<p style="margin:0;font-size:15px;line-height:1.5">${t}</p>`).join(''), 'padding:14px 16px 16px')
+  }[a.step]();
+  $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
+    <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="accback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui(a.step === 'keep' ? 'accKeep' : 'account')}</h1></div>
+    ${body}<button class="btn-dark" id="accdone" style="margin-top:auto">${ui('back')}</button></main>`);
+  $('#accback').onclick = back; $('#accdone').onclick = back;
+  const press = (id, f) => { const b = $('#' + id); if (b) { b.onclick = f; if (a.busy) b.disabled = true; } };
+  const send = () => { if (!a.agree) { a.err = 'agree'; return renderAccount(); } accDo(() => NET.sendCode(a.email), () => { a.step = 'code'; }); };
+  const mail = $('#accmail'); if (mail) { mail.oninput = () => { a.email = mail.value.trim(); }; mail.onkeydown = e => { if (e.key === 'Enter') send(); }; }
+  press('accagree', () => { a.agree = !a.agree; if (a.err === 'agree') a.err = ''; renderAccount(); });
+  press('accsend', send); press('accagain', send);
+  const code = $('#acccode'), enter = () => { const c = code.value; accDo(() => NET.enter(a.email, c, a.agree), () => { a.step = 'in'; }); };
+  if (code) code.onkeydown = e => { if (e.key === 'Enter') enter(); };
+  press('accenter', enter); press('accother', () => { a.step = 'email'; a.err = ''; renderAccount(); });
+  press('acckeep', () => { a.step = 'keep'; a.err = ''; renderAccount(); });
+  press('accout', () => askSure(ui('accOutT'), ui('accOutText'), ui('accYes'), ui('accNo'), () => accDo(() => NET.signOut(), () => { a.step = 'email'; a.agree = false; })));
+  press('accdel', () => askSure(ui('accDeleteT'), ui('accDeleteText'), ui('accDeleteYes'), ui('no'), () => accDo(() => NET.remove(), () => { a.step = 'email'; a.email = ''; a.agree = false; notice(ui('accGoneT'), ui('accGone')); })));
 }
 // The first time you see a screen: one short card with a tip, and "More" for the full page.
 function coach(key) {
@@ -3251,9 +3302,11 @@ function title() {
       ${free > -1 ? `<button class="newj" data-new="${free}">${ico('plus', 20, '#F2C46E')}${ui('beginNew')}</button>` : ''}
       ${goneList ? `<span class="lab" style="color:#8C98A1;text-align:center;margin-top:4px">${ui('talesEnded')}</span>${goneList}` : ''}
       ${newer.size ? `<p style="margin:0;text-align:center;font-size:13.5px;line-height:1.4;color:#E9D9B6">${ui('newerJournal')}</p>` : ''}
+      ${NET.on() ? `<button class="btn-line" id="titleacc" style="align-self:center;max-width:100%;background:rgba(14,19,26,0.6)">${ico('hero', 16, '#C9A56A')}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(NET.user ? accLine() : ui('account'))}</span></button>` : ''}
       <button class="btn-line" id="fromfile" style="align-self:center;background:rgba(14,19,26,0.6)">${ico('book', 16, '#C9A56A')}${ui('fromFile')}</button><input type="file" id="heroin" accept=".json,application/json" hidden>
       <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { v: versionName(), n: nFree })}</div></div></div>`;
   document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => openJournal(+b.dataset.load));
+  const acc = $('#titleacc'); if (acc) acc.onclick = () => openAccount('title');
   $('#fromfile').onclick = () => $('#heroin').click();
   $('#heroin').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (f.size > 4e6) return notice(ui('fileT_notours'), ui('file_notours')); f.text().then(bringBack, () => notice(ui('fileT_broken'), ui('file_broken'))); e.target.value = ''; };
   document.querySelectorAll('[data-gone]').forEach(b => b.onclick = () => passedView(+b.dataset.gone));
@@ -3404,7 +3457,7 @@ setTimeout(fetchPics, 4000); window.addEventListener('online', () => { if (PICS 
 // The first touch lets the phone make sound. Leaving the game sets the reminder, coming back takes it away.
 document.addEventListener('pointerdown', () => { if (PREFS.sound) try { DEVICE.openSound(); } catch (e) {} }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!PREFS.remind) return; if (document.hidden) { if (S && !S.passed) DEVICE.remind({ title: ui('title'), body: ui('remindBody', { h: S.name }) }); } else DEVICE.forget(); });
-DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#helpback', '#howback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
+DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#sureno', '#accback', '#helpback', '#howback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
 if (PREFS.vibrate) DEVICE.readyToBuzz();
 window.__ysmund = { get S() { return S; } };
 }

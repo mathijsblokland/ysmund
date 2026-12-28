@@ -24,7 +24,9 @@ function draai(cmd, args, { cwd, log = () => {} } = {}) {
   });
 }
 export async function klaarzetten(log = () => {}) {
-  if (existsSync(join(MODEL, '.venv'))) return;
+  // Klaar is klaar als Python daar echt start en uv er is; anders zet install.sh terug wat mist (het model blijft bewaard).
+  const werkt = (cmd) => draai(cmd, ['--version']).then(() => true, () => false);
+  if (existsSync(join(MODEL, '.venv')) && await werkt(join(MODEL, '.venv', 'bin', 'python')) && (process.env.YSMUND_SA3 || await werkt('uv'))) return;
   if (process.platform === 'win32') throw new Error('Op Windows werkt dit nog niet. Gebruik de knop in GitHub (zie soundwork/README.md).');
   if (!existsSync(join(CACHE, '.git'))) {
     log('Stable Audio ophalen…'); mkdirSync(CACHE, { recursive: true }); await draai('git', ['init', '-q'], { cwd: CACHE }); await draai('git', ['remote', 'add', 'origin', REPO], { cwd: CACHE });

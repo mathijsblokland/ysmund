@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..'), at = (...p) => path.join(root, 'soundwo
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ysmund-geluid-')), sa3 = path.join(tmp, 'sa3dir'), made = path.join(tmp, 'gemaakt');
 fs.mkdirSync(path.join(sa3, '.venv/bin'), { recursive: true });
 fs.writeFileSync(path.join(sa3, 'sa3'), 'echo "$*" >> "$(dirname "$0")/calls"\nwhile [ $# -gt 0 ]; do case "$1" in --out) OUT="$2";; --prompt) P="$2";; esac; shift; done\ncase "$P" in *axe*) echo kapot >&2; exit 3;; esac\necho ruw > "$OUT"\n');
-fs.writeFileSync(path.join(sa3, '.venv/bin/python'), '#!/bin/sh\necho "$*" >> "$(dirname "$0")/../../calls"\ncp "$2" "$3"\necho 0.62\n', { mode: 0o755 });
+fs.writeFileSync(path.join(sa3, '.venv/bin/python'), '#!/bin/sh\n[ "$1" = --version ] && exit 0\necho "$*" >> "$(dirname "$0")/../../calls"\ncp "$2" "$3"\necho 0.62\n', { mode: 0o755 });
 Object.assign(process.env, { YSMUND_SA3: sa3, YSMUND_GEMAAKT: made });
 const index = () => JSON.parse(fs.readFileSync(path.join(made, 'index.json'), 'utf8')), calls = () => fs.readFileSync(path.join(sa3, 'calls'), 'utf8').trim().split('\n');
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));

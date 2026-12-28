@@ -50,6 +50,7 @@ if (DEV || APP) {
   if (existsSync(join(to, 'data/version.js'))) edit('data/version.js', (s) => s.trimEnd() + `\nwindow.VERSION_NOTE = '${APP ? 'app' : 'test'}${build}';\n`);
 }
 if (LIVE && existsSync(join(to, 'data/online.js'))) edit('data/online.js', (s) => s.trimEnd() + "\nwindow.ONLINE_USE = 'live';\n");
+if (DEV && existsSync(at('dashboard'))) cpSync(at('dashboard'), join(to, 'dashboard'), { recursive: true });   // the numbers for the makers: test.ysmund.app/dashboard/
 if (DEV) {
   edit('js/engine.js', (s) => s.replaceAll("'ysmund_slot_'", "'ysmund_dev_slot_'"));
   edit('index.html', (s) => s.replace(/<title>(.*)<\/title>/, '<title>[develop] $1</title>'));

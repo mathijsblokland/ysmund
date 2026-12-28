@@ -68,7 +68,7 @@ Doe dit op je eigen computer, in de map van het spel. De *project ref* is het st
 ```bash
 npx supabase login
 npx supabase link --project-ref <project ref>
-npx supabase db push
+npx supabase db push --remote
 ```
 
 Kijk daarna in Supabase bij *Advisors → Security*. Daar mag geen fout staan. Een waarschuwing dat ingelogde spelers de functies hierboven mogen gebruiken klopt: dat is de bedoeling.

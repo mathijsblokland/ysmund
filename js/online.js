@@ -9,7 +9,7 @@
   const write = m => { try { window.DEVICE.store.set(KEY, JSON.stringify(m)); } catch (e) { /* the phone is full: the game says so itself */ } };
   const change = f => { const m = read(); f(m); write(m); return m; };
 
-  // What can go wrong, in one word (kind): offline, wait (too many tries), email, code, ended (sign in again), update, other.
+  // What can go wrong, in one word (kind): offline, wait (too many tries, or the database has a problem of its own), email, code, ended (sign in again), update, other.
   function trouble(kind, message) { const e = new Error(message || kind); e.kind = kind; return e; }
   async function call(path, { method = 'POST', body, token, keepalive } = {}) {
     if (!on()) throw trouble('other', 'no project');
@@ -21,7 +21,7 @@
       const t = await res.text(); try { data = t ? JSON.parse(t) : null; } catch (e) { data = null; }
     } catch (e) { throw trouble('offline'); } finally { clearTimeout(timer); }
     if (res.ok) return data;
-    const e = trouble(res.status === 429 ? 'wait' : res.status >= 500 ? 'offline' : 'other', (data && (data.message || data.msg || data.error_description)) || String(res.status)); e.status = res.status; throw e;
+    const e = trouble(res.status === 429 || res.status >= 500 ? 'wait' : 'other', (data && (data.message || data.msg || data.error_description)) || String(res.status)); e.status = res.status; throw e;
   }
 
   // ---------- the session ----------
@@ -43,22 +43,25 @@
     const token = s.until - 60000 > Date.now() ? s.access : await renew();
     try { return await call(path, { ...opts, token }); } catch (e) { if (e.status !== 401) throw e; return call(path, { ...opts, token: await renew() }); }
   }
+  // For everyone, also without an account.
+  const open = (name, args, opts) => call('/rest/v1/rpc/' + name, { ...opts, body: args || {} });
   const run = (name, args, opts) => signed('/rest/v1/rpc/' + name, { ...opts, body: args || {} });
 
   // ---------- signing in and out ----------
   const okEmail = t => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) && t.length <= 254;
+  const ours = e => e.status >= 500 ? trouble('other', e.message) : e;   // while signing in: say that it is our problem, not too many tries
   async function sendCode(email) {
     email = String(email).trim(); if (!okEmail(email)) throw trouble('email');
     if (!read().ready) change(m => { delete m.session; });   // a sign-in that stopped halfway, perhaps with another address
-    try { await call('/auth/v1/otp', { body: { email, create_user: true } }); } catch (e) { throw e.kind === 'other' && (e.status === 400 || e.status === 422) ? trouble('email', e.message) : e; }
+    try { await call('/auth/v1/otp', { body: { email, create_user: true } }); } catch (e) { throw e.kind === 'other' && (e.status === 400 || e.status === 422) ? trouble('email', e.message) : ours(e); }
   }
   // over16: the player said so, together with agreeing to what we keep.
   async function enter(email, code, over16) {
     if (!read().session) {   // the code works once: when only the last step failed, that step is done again
       code = String(code).replace(/\s/g, ''); if (!/^\d{6,10}$/.test(code)) throw trouble('code');
-      let r; try { r = await call('/auth/v1/verify', { body: { type: 'email', email: String(email).trim(), token: code } }); } catch (e) { throw e.kind === 'other' ? trouble('code', e.message) : e; }
+      let r; try { r = await call('/auth/v1/verify', { body: { type: 'email', email: String(email).trim(), token: code } }); } catch (e) { throw e.kind === 'other' ? trouble('code', e.message) : ours(e); }
       if (!r || !r.access_token) throw trouble('code');
-      const m = read(), next = { ...(r.user && m.user === r.user.id ? m : {}), ready: false }; keepSession(next, r); write(next);   // someone else: nothing of the one before
+      const m = read(), next = { ...(r.user && m.user === r.user.id ? m : { tally: m.tally }), ready: false }; keepSession(next, r); write(next);   // someone else: nothing of the one before
     }
     await run('start_account', { p_over16: over16 === true, p_privacy: PRIVACY }); change(m => { m.ready = true; });
   }
@@ -69,7 +72,7 @@
   async function remove() { await run('delete_account'); write({}); }
 
   window.ONLINE_API = {
-    on, sendCode, enter, signOut, remove, run, signed, trouble, read, change,
+    on, sendCode, enter, signOut, remove, run, open, signed, trouble, read, change,
     get email() { return read().email || ''; }, get ended() { return !!read().ended; },
     get user() { const m = read(); return on() && m.session && m.ready ? m.user : null; }
   };

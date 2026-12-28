@@ -11,6 +11,8 @@ Hier staan de tabellen voor accounts en de online kopie van je helden. De telefo
 | `heroes` | Per held één rij: naam, level, dag en hoofdstuk voor de lijst, en de hele save |
 | `hero_backups` | Per held hoogstens vijf dagelijkse kopieën, en vijf saves die de speler niet koos |
 
+Spelers zonder account hebben geen rij in deze tabellen. Zeggen zij in het spel ja, dan staan er alleen cijfers per held in `private.guests`, met een willekeurig nummer en zonder naam. Zeggen ze later nee, dan verdwijnen die weer.
+
 ## Wat kan het spel?
 
 Een speler mag alleen zijn eigen rijen lezen. Schrijven kan niet rechtstreeks, alleen met deze functies:
@@ -21,6 +23,7 @@ Een speler mag alleen zijn eigen rijen lezen. Schrijven kan niet rechtstreeks, a
 | `save_hero` | Bewaart een held. Speelde een ander toestel verder, dan komt die save terug en kiest de speler |
 | `keep_other` | Bewaart de save die de speler niet koos |
 | `delete_hero` | Wist een held en zijn kopieën. Alleen het nummer blijft, zodat een ander toestel hem niet terugzet |
+| `tally`, `tally_forget` | Cijfers over een held zonder account bewaren en weer wissen. Ook zonder in te loggen |
 | `delete_account` | Wist het account en alles wat erbij hoort |
 
 Een save van een oudere versie overschrijft nooit een save van een nieuwere versie.

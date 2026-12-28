@@ -5,7 +5,7 @@ let LANG = 'en';
 const L = () => window.LANG[LANG] || window.LANG.en;
 const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o && o[k] != null ? o[k] : '');
 const ui = (k, o) => fmt(L().ui[k] != null ? L().ui[k] : k, o);
-const NET = window.ONLINE_API, SYNC = window.SYNC;
+const NET = window.ONLINE_API, SYNC = window.SYNC, TALLY = window.TALLY;
 const ui_ = k => L().ui[k];   // a list of texts
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const val = (v, s) => typeof v === 'function' ? v(s) : v;
@@ -206,7 +206,7 @@ function fixup(s) {
 const versionName = () => window.VERSION + (window.VERSION_NOTE ? ' ' + window.VERSION_NOTE : '');
 const slotKey = i => 'ysmund_slot_' + i;
 function save() { if (!S) return; clink(); S.version = window.VERSION; keepCount(); if (S.sessionStart) { const now = Date.now(); S.played = (S.played || 0) + Math.min(now - S.sessionStart, 600000); S.sessionStart = now; }
-  try { DEVICE.store.set(slotKey(S.slot), JSON.stringify(S)); SAVE_FAILED = false; SYNC.touch(); } catch (e) { if (!SAVE_FAILED) { SAVE_FAILED = true; notice(ui('saveFailedT'), ui('saveFailed')); } } }
+  try { DEVICE.store.set(slotKey(S.slot), JSON.stringify(S)); SAVE_FAILED = false; SYNC.touch(); TALLY.touch(); } catch (e) { if (!SAVE_FAILED) { SAVE_FAILED = true; notice(ui('saveFailedT'), ui('saveFailed')); } } }
 // How often you played (a new time after half an hour) and how much you earned in all, not only what is in your purse now.
 function keepCount() {
   const now = Date.now(), start = (S.stats || {}).goldStart; if (now - (S.lastAt || 0) > 18e5) S.times = (S.times || 0) + 1; S.lastAt = now;
@@ -234,6 +234,14 @@ function notice(head, text) {
 const openPlace = passed => { const i = passed ? freePassed() : [...Array(R.saveSlots).keys()].find(n => !load(n)); return i == null ? -1 : i; };
 // Heroes from before 0.1.3 get their number before anything else happens with them.
 function numberHeroes() { for (const i of allSlots()) { const s = load(i); if (s && s.v === 3 && !window.SAVEFILE.isId(s.uid)) { s.uid = window.SAVEFILE.newId(); try { DEVICE.store.set(slotKey(i), JSON.stringify(s)); } catch (e) {} } } }
+TALLY.use({ yes: () => PREFS.numbers === true, heroes: () => allSlots().map(slot => ({ slot, hero: load(slot) })).filter(x => x.hero && x.hero.v === 3 && window.SAVEFILE.isId(x.hero.uid)) });
+// May we count your heroes? Asked once, when there is a hero; both answers are fine. Not in a browser that a test steers.
+function askNumbers() {
+  if (PREFS.numbers != null || !NET.on() || navigator.webdriver || NET.user || !allSlots().some(i => load(i))) return false;
+  const answer = yes => { PREFS.numbers = yes; savePrefs(); const ov = $('#overlay'); ov.classList.remove('on'); ov.innerHTML = ''; TALLY.send(); tell(); };
+  $('#overlay').innerHTML = `<div class="dialog" role="alertdialog" aria-label="${esc(ui('numT'))}">${parchment(`<span style="font-family:var(--fell);font-size:21px;line-height:1.15;color:#231A12">${ui('numT')}</span><p style="margin:0;font-size:15px;line-height:1.5">${ui('numText')}</p><p style="margin:0;font-size:13.5px;line-height:1.45">${ui('numMore')}</p><button class="btn-paper" id="numyes">${ui('numYes')}</button><button class="btn-paper" id="numno">${ui('numNo')}</button>`, 'padding:16px')}</div>`;
+  $('#overlay').classList.add('on'); $('#numyes').onclick = () => answer(true); $('#numno').onclick = () => answer(false); return true;
+}
 let NOTES = [];   // things to tell once the screen is free
 SYNC.use({
   heroes: () => allSlots().map(slot => ({ slot, hero: load(slot) })).filter(x => x.hero && x.hero.v === 3 && window.SAVEFILE.isId(x.hero.uid)),
@@ -250,6 +258,7 @@ SYNC.use({
 function tell() {
   const ov = $('#overlay'); if (!ov || ov.classList.contains('on') || SYNC.state.busy) return;
   if (NOTES.length) { notice(...NOTES.shift()); const ok = $('#nok'), f = ok.onclick; ok.onclick = () => { f(); tell(); }; return; }
+  if (askNumbers()) return;
   const q = SYNC.question(); if (!q || !NET.user) return;
   const n = q.phone.name, close = () => { ov.classList.remove('on'); ov.innerHTML = ''; }, line = (b, t) => `<span style="font-size:13px;opacity:0.8">${esc(ui('synBrief', { l: b.level, d: b.day }) + (t ? ' · ' + when(t) : ''))}</span>`;
   const btn = (id, label, sub) => `<button class="btn-paper" id="${id}" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 14px">${esc(label)}${sub}</button>`;
@@ -1269,7 +1278,7 @@ function renderMenu() {
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="menuback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('menuW')}</h1></div>
     <button class="menurow" id="menuhow">${ico('help', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('howToPlay')}</span><span style="font-size:12px;color:#7D8C97">${ui('howSub')}</span></span>${ico('chev', 16, '#7D8C97')}</button>
-    ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('prefsound', PREFS.sound, ui('prefSound'), ui('prefSoundSub'))}${DEVICE.native ? toggle('prefremind', PREFS.remind, ui('prefRemind'), ui('prefRemindSub')) : ''}${DEVICE.canKeep() ? toggle('prefpics', PREFS.pictures, ui('prefPics'), picsSub()) : ''}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
+    ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('prefsound', PREFS.sound, ui('prefSound'), ui('prefSoundSub'))}${DEVICE.native ? toggle('prefremind', PREFS.remind, ui('prefRemind'), ui('prefRemindSub')) : ''}${DEVICE.canKeep() ? toggle('prefpics', PREFS.pictures, ui('prefPics'), picsSub()) : ''}${NET.on() && !NET.user ? toggle('prefnum', PREFS.numbers === true, ui('prefNum'), ui('prefNumSub')) : ''}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
     ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px">${NET.on() ? accRow('menuacc', 'hero', ui('account'), accLine()) : ''}<button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button><button class="menurow" id="menucopy">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('giveCopy')}</span><span style="font-size:12px;color:#7D8C97">${ui('giveCopySub')}</span></span></button><button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
     <button class="btn-gold" id="menudone">${ui('backToGame')}</button><div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionMenu', { v: versionName() })}</div></main>`);
   $('#menuhow').onclick = renderHow;
@@ -1277,6 +1286,7 @@ function renderMenu() {
   $('#prefsound').onclick = () => { PREFS.sound = !PREFS.sound; savePrefs(); renderMenu(); hear('pass'); };
   const rem = $('#prefremind'); if (rem) rem.onclick = async () => { if (!PREFS.remind && !await DEVICE.askReminder()) return notice(ui('noRemindT'), ui('noRemind')); PREFS.remind = !PREFS.remind; if (!PREFS.remind) DEVICE.forget(); savePrefs(); if (SCREEN === 'menu') renderMenu(); };
   const pics = $('#prefpics'); if (pics) pics.onclick = () => { PREFS.pictures = !PREFS.pictures; PICS = null; savePrefs(); if (PREFS.pictures) { askToKeep(); fetchPics(); } else DEVICE.dropPictures().catch(() => {}); renderMenu(); };
+  const num = $('#prefnum'); if (num) num.onclick = () => { PREFS.numbers = PREFS.numbers !== true; savePrefs(); TALLY.send(); renderMenu(); };
   $('#preftips').onclick = () => { PREFS.tips = !PREFS.tips; savePrefs(); renderMenu(); };
   $('#tipsagain').onclick = () => { PREFS.seen = {}; PREFS.tips = true; savePrefs(); renderMenu(); };
   $('#menunews').onclick = () => renderAllNews();
@@ -1337,7 +1347,7 @@ function renderAccount() {
   const mail = $('#accmail'); if (mail) { mail.oninput = () => { a.email = mail.value.trim(); }; mail.onkeydown = e => { if (e.key === 'Enter') send(); }; }
   press('accagree', () => { a.agree = !a.agree; if (a.err === 'agree') a.err = ''; renderAccount(); });
   press('accsend', send); press('accagain', send);
-  const code = $('#acccode'), enter = () => { const c = code.value; accDo(() => NET.enter(a.email, c, a.agree), () => { a.step = 'in'; SYNC.sync(true); }); };
+  const code = $('#acccode'), enter = () => { const c = code.value; accDo(() => NET.enter(a.email, c, a.agree), () => { a.step = 'in'; SYNC.sync(true).then(() => TALLY.send()); }); };
   if (code) code.onkeydown = e => { if (e.key === 'Enter') enter(); };
   press('accenter', enter); press('accother', () => { a.step = 'email'; a.err = ''; renderAccount(); });
   press('acckeep', () => { a.step = 'keep'; a.err = ''; renderAccount(); });
@@ -3350,7 +3360,7 @@ function title(quiet) {
       ${NET.on() ? `<button class="btn-line" id="titleacc" style="align-self:center;max-width:100%;background:rgba(14,19,26,0.6)">${ico('hero', 16, '#C9A56A')}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(NET.user ? accLine() : ui('account'))}</span></button>` : ''}
       <button class="btn-line" id="fromfile" style="align-self:center;background:rgba(14,19,26,0.6)">${ico('book', 16, '#C9A56A')}${ui('fromFile')}</button><input type="file" id="heroin" accept=".json,application/json" hidden>
       <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { v: versionName(), n: nFree })}</div></div></div>`;
-  if (!quiet) { SYNC.question(true); SYNC.push(); SYNC.sync(); tell(); }
+  if (!quiet) { SYNC.question(true); SYNC.push(); SYNC.sync(); TALLY.send(); tell(); }
   document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => openJournal(+b.dataset.load));
   const acc = $('#titleacc'); if (acc) acc.onclick = () => openAccount('title');
   $('#fromfile').onclick = () => $('#heroin').click();
@@ -3486,7 +3496,7 @@ function create(slotN) {
     const rn = $('#rname'); if (rn) rn.onclick = () => { const p = NAME_POOL[st.race]; st.name = p[Math.floor(Math.random() * p.length)]; st.nameErr = ''; paint(); };
     const g = $('#go'); if (g) g.onclick = () => {
       if (!validName(st.name)) { st.nameErr = !st.name.trim() ? ui('needName') : badName(st.name) ? ui('nameBad') : ui('nameShort'); paint(); $('#nm').focus(); return; }
-      S = newHero(slotN, st.name.trim(), st.race, st.bg, st.cls, st.extra); S.stats = { tests: 0, passed: 0, goldStart: S.gold }; S.sessionStart = Date.now(); go(chapter().start);
+      S = newHero(slotN, st.name.trim(), st.race, st.bg, st.cls, st.extra); S.stats = { tests: 0, passed: 0, goldStart: S.gold }; S.sessionStart = Date.now(); go(chapter().start); if (!$('#overlay').classList.contains('on')) askNumbers();
     };
   };
   paint();
@@ -3504,9 +3514,9 @@ setTimeout(fetchPics, 4000); window.addEventListener('online', () => { if (PICS 
 document.addEventListener('pointerdown', () => { if (PREFS.sound) try { DEVICE.openSound(); } catch (e) {} }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!PREFS.remind) return; if (document.hidden) { if (S && !S.passed) DEVICE.remind({ title: ui('title'), body: ui('remindBody', { h: S.name }) }); } else DEVICE.forget(); });
 // Leaving the game: what is new goes online at once. Coming back: did another phone play on?
-document.addEventListener('visibilitychange', () => { if (document.hidden) SYNC.push({ keepalive: true }); else SYNC.sync(); });
-window.addEventListener('online', () => { SYNC.push(); SYNC.sync(true); });
-DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#sureno', '#synlater', '#accback', '#helpback', '#howback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { SYNC.push({ keepalive: true }); TALLY.send({ keepalive: true }); } else SYNC.sync(); });
+window.addEventListener('online', () => { SYNC.push(); SYNC.sync(true); TALLY.send(); });
+DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#sureno', '#synlater', '#numno', '#accback', '#helpback', '#howback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
 if (PREFS.vibrate) DEVICE.readyToBuzz();
 window.__ysmund = { get S() { return S; } };
 }

@@ -1,9 +1,9 @@
 // Test helper: loads the real game (index.html with all scripts) in a fake browser.
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '..');
+const root = process.env.GAME_ROOT || path.join(__dirname, '..');   // GAME_ROOT: another copy of the game (tests/story-tools.js)
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' + fs.readFileSync(path.join(root, src), 'utf8') + '</script>');
+html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' + fs.readFileSync(path.join(root, src), 'utf8') + `\n//# sourceURL=${src}\n</script>`);
 html = html.replace(/<link[^>]+fonts[^>]*>/g, '');
 const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
 

@@ -10,7 +10,9 @@ Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, re
 |---|---|
 | `id` | De naam van het verhaal: kleine letters en streepjes |
 | `quest` | De taak in het dagboek: `id`, `title`, `type`, `where`, `glyph`, `colour`, `text`, `steps`, `choices`, `reward` |
-| `addTo` | Keuzes in een scène die al bestaat, zoals `w_ysmund`. Ze komen vóór de uitgang |
+| `addTo` | Keuzes in een scène die al bestaat, zoals `w_ysmund`. Ze komen vóór de uitgang. Met `{ text: [...], choices: [...] }` komt er ook een regel onder de tekst van die scène: iets in de stad dat anders blijft |
+| `names` | Stukjes tekst die vaak terugkomen: `names: { seeker: { if: '...', text: 'Runa', else: 'Doran' } }`. In de tekst schrijf je dan `{seeker}` |
+| `fights` | Eigen gevechten: `fights: { st_porters: { enemies: ['lampwarden'], win: { go: 'st_letter', effect: { ... } }, lose: { ... } } }` |
 | `scenes` | De scènes: `title`, `art`, `text`, `choices`, en soms `enter` (een effect bij binnenkomst), `when` en `redirect` |
 
 ## Een keuze
@@ -55,6 +57,8 @@ Zonder `once`, `repeat` of `cooldown` onthoudt het spel een keuze met tekst of e
 | `number of [flag.a, flag.b, flag.c] >= 2` | er genoeg waar zijn |
 | `chapter 4 exists` · `always` · `never` | |
 
+Achter `>=` en `<` kan ook iets anders van de held staan: `flag.wed_salt > flag.wed_snow`. Wat er nog niet is, telt als 0.
+
 Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 
 ## Effecten
@@ -64,11 +68,11 @@ Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 | `gold: 10` · `gold: -5` | kronen, nooit onder 0 |
 | `health: -4` · `health: 3` · `health: 'full'` | gezondheid; je gaat er nooit dood van |
 | `xp: 5` | ervaring als deel van het effect. De speler merkt geen verschil met `xp` bij de keuze zelf; gebruik dat laatste, tenzij een effect alleen soms gebeurt |
-| `flag: 'a'` · `flag: ['a', 'b']` · `flag: { end: 'up', a: false, n: { add: 1 } }` | aan, een waarde, uit, tellen |
+| `flag: 'a'` · `flag: ['a', 'b']` · `flag: { end: 'up', a: false, n: { add: 1 }, wed_day: { inDays: 2 } }` | aan, een waarde, uit, tellen, een dag onthouden |
 | `quest: { q_coffin: 'active' }` | een taak begint of is klaar (`'done'`) |
 | `item: 'firepot'` · `item: { firepot: 2, rope: -1 }` · `material: { salt: 1 }` · `rep: { watch: 1 }` | erbij of eraf |
-| `recipe: 'fish_stew'` · `card: 'blessing'` · `condition: 'wounded'` · `cure: 'wounded'` · `known: 'ruin'` · `join: 'rurik'` | |
-| `time: 'next morning'` · `time: 'sleep'` · `time: 1` · `rest: true` | tijd en rust |
+| `recipe: 'fish_stew'` · `card: 'blessing'` · `condition: 'wounded'` · `condition: { well_fed: 3 }` (dagen) · `cure: 'wounded'` · `known: 'ruin'` · `join: 'rurik'` | |
+| `time: 'next morning'` · `time: 'sleep'` · `time: 'night'` · `time: 1` · `rest: true` | tijd en rust |
 | `do: 'naam'` | de nooduitgang: code met een naam in `js/story-code.js` |
 
-Een getal kan ook `{ if: '...', is: 30, else: 20 }` zijn. Een lijst van effecten gebeurt op volgorde, en `{ if: '...', gold: 5, else: { gold: 1 } }` gebeurt alleen soms.
+Een getal kan ook `{ if: '...', is: 30, else: 20 }` zijn. Een lijst van effecten gebeurt op volgorde, en `{ if: '...', gold: 5, else: { gold: 1 } }` gebeurt alleen soms. Van `{ first: [ { if: '...', gold: 5 }, { gold: 1 } ] }` gebeurt alleen het eerste dat past.

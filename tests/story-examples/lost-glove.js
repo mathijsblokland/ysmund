@@ -1,5 +1,5 @@
 // THE LOST GLOVE
-// Not in the game: a small story for the tests, that uses every word of the language (docs/story-language.md).
+// Not in the game: a small story for the tests, that uses the words of the language (docs/story-language.md); warm-scarf.js has the rest.
 
 STORY({
   id: 'lost-glove',

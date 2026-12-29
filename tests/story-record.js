@@ -50,9 +50,9 @@ function stage() {
   // A hero from a list can be one that cannot exist. What goes wrong then is an answer too, not something to print.
   g.d.defaultView.addEventListener('error', e => { errors.push(e.message); e.preventDefault(); });
   const put = json => { for (const k of Object.keys(S)) delete S[k]; w.Object.assign(S, w.JSON.parse(json)); };
-  // Two ways to say the same count as one: a flag that is off or was never on, and an empty purse.
+  // Two ways to say the same count as one: a flag that is off, 0 or was never on, and an empty purse.
   const fields = () => { const o = {}; for (const k of Object.keys(S)) { const v = S[k]; if (NOT_STORY.has(k)) continue;
-    if (v && typeof v === 'object' && !Array.isArray(v) && !w.Array.isArray(v)) for (const x of Object.keys(v)) { if (k !== 'flags' || v[x] !== false) o[k + '.' + x] = w.JSON.stringify(v[x]); } else o[k] = w.JSON.stringify(k === 'gold' && v < 0 ? 0 : v); } return o; };
+    if (v && typeof v === 'object' && !Array.isArray(v) && !w.Array.isArray(v)) for (const x of Object.keys(v)) { if (k !== 'flags' || (v[x] !== false && v[x] !== 0)) o[k + '.' + x] = w.JSON.stringify(v[x]); } else o[k] = w.JSON.stringify(k === 'gold' && v < 0 ? 0 : v); } return o; };
   return { g, w, S, put, fields, errors };
 }
 // Asks and does everything in one part of the story. view(S): what the story gets to see (the maker of the recording listens in).
@@ -73,10 +73,14 @@ function play(st, part, json, view = S => S) {
   };
   const walk = (x, at, key) => {
     if (typeof x === 'function') return walk(call(x, DOES.has(key), at), at, key + '()');
-    if (typeof x === 'string') return out.push([at, tidy(x)]);
+    if (typeof x === 'string') return x && out.push([at, tidy(x)]);   // an empty text is the same as no text
     if (x === null || x === undefined || x === false || typeof x !== 'object') { if (x || x === 0) out.push([at, x]); return; }
     if (typeof x.nodeType === 'number') return;
-    for (const k of Object.keys(x)) { if (k === 'id' && !Array.isArray(x)) continue; walk(x[k], at ? at + '.' + k : k, Array.isArray(x) ? key : k); }
+    // A choice that this hero cannot see or cannot press: what it would do does not matter. Only for choices that are pressed
+    // by somebody else in the recording, so nothing is lost.
+    const m = part.scene && part.pressed && /^choices\.(\d+)$/.exec(at); let keys = Object.keys(x);
+    if (m && part.pressed.has(+m[1])) { const no = k => typeof x[k] === 'function' && call(x[k], false, at + '.' + k) !== true; if (no('show')) return; if (no('need')) keys = keys.filter(k => ['t', 'show', 'need', 'needTxt', 'badge', 'starts', 'day', 'once'].includes(k)); }
+    for (const k of keys) { if (k === 'id' && !Array.isArray(x)) continue; walk(x[k], at ? at + '.' + k : k, Array.isArray(x) ? key : k); }
   };
   walk(part.value, '', '');
   return out.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);   // in which order a file says things does not matter
@@ -105,7 +109,7 @@ function toClick(st, part, vary, bases, byHand = []) {
   const n = (part.value.choices || []).length, found = [], left = new Set([...Array(n).keys()]); let tries = 0;
   const can = (c, i) => { try { const S = st.S; return left.has(i) && (!c.show || c.show(S)) && (!c.need || c.need(S)) && !(c.once && S.flags[c.once]) && !(c.day && S.time && S.time.phase === 3); } catch (e) { return false; } };
   if (n) for (const h of [...byHand, ...heroes(part.key, vary, bases)]) {
-    if (!left.size || tries > 40) break;
+    if (!left.size || tries > 150) break;
     const json = heroJson(bases, h); st.put(json); const now = part.value.choices.map((c, i) => can(c, i) ? i : -1).filter(i => i > -1); if (!now.length) continue; tries++;
     const out = click(st, part, json, now), done = now.filter(i => out.some(([at, d]) => at.startsWith(`press ${i} `) && !d.error));
     if (done.length) { done.forEach(i => left.delete(i)); found.push(Object.assign({}, h, { press: done, code: codeOf(click(st, part, json, done)) })); }
@@ -121,9 +125,12 @@ const setIn = (s, p, v) => {
   const k = p.split('.'), last = k.pop(); let o = s; for (const x of k) o = o[x] = o[x] && typeof o[x] === 'object' ? o[x] : {};
   if (v === null) delete o[last]; else o[last] = copy(v);
 };
+// Two things that never happen: a hero without any flags at all, and a flag that counts (1, 2, 3) and is only "yes".
+const possible = vary => Object.fromEntries(Object.entries(vary).filter(([p]) => p !== 'flags').map(([p, l]) => [p, l.some(v => typeof v === 'number') ? l.filter(v => v !== true) : l]).filter(([, l]) => l.length));
 // Always the same list: every kind of hero, every value once, and mixes. Then the heroes who can press a choice, each time
 // with one thing about them different: that is where a condition turns from yes to no.
-function* heroes(key, vary, bases, clicks = []) {
+function* heroes(key, all, bases, clicks = []) {
+  const vary = possible(all);
   const paths = Object.keys(vary), rnd = seeded(number(key)), any = a => a[Math.floor(rnd() * a.length)];
   for (let b = 0; b < bases.length; b++) yield { base: b, set: {} };
   for (const p of paths) for (const v of vary[p]) for (let b = 0; b < bases.length; b++) if (b === 0 || paths.length < 25) yield { base: b, set: { [p]: v } };
@@ -132,4 +139,6 @@ function* heroes(key, vary, bases, clicks = []) {
 }
 const heroJson = (bases, h) => { const s = copy(bases[h.base]); for (const p in h.set) setIn(s, p, h.set[p]); return JSON.stringify(s); };
 
-module.exports = { NOT_STORY, FILE, root, parts, stage, play, click, toClick, codeOf, heroes, heroJson, copy, seeded, tidy };
+// Which choices of a scene somebody in the recording presses.
+const pressedBy = clicks => new Set((clicks || []).flatMap(c => c.press));
+module.exports = { pressedBy, NOT_STORY, FILE, root, parts, stage, play, click, toClick, codeOf, heroes, heroJson, copy, seeded, tidy };

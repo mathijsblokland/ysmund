@@ -2,9 +2,10 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { game } = require('./game'), { check, show } = require('../tools/storycheck/check'), { world, storyFiles } = require('../tools/storycheck/world');
 const NAME = 'data/story/lost-glove.js', SOURCE = fs.readFileSync(path.join(__dirname, 'story-examples', 'lost-glove.js'), 'utf8'), copy = o => JSON.parse(JSON.stringify(o));
+const SCARF = fs.readFileSync(path.join(__dirname, 'story-examples', 'warm-scarf.js'), 'utf8');
 // A hero in the open world, in a game that has the example story in it.
 function hero(setup) {
-  const g = game(); g.w.eval(SOURCE); g.start({ name: 'Wren', cls: 'fighter', bg: 'hunter' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  const g = game(); g.w.eval(SOURCE); g.w.eval(SCARF); g.start({ name: 'Wren', cls: 'fighter', bg: 'hunter' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
   Object.assign(g.S, { place: 'ysmund', gold: 20, pendingCity: false, visited: { ysmund: 1 } }); g.S.time = { day: 3, phase: 1 }; if (setup) setup(g.S); g.at('w_ysmund'); return g;
 }
 const L = game().w.STORY_LANGUAGE;
@@ -12,7 +13,7 @@ const L = game().w.STORY_LANGUAGE;
 test('conditions', () => {
   const g = hero(S => { Object.assign(S.flags, { a: true, end: 'up', n: 2, light: 'The True Light', later: 5 }); S.quests = { q_x: 'active', q_y: 'done' }; S.items = { firepot: 2 }; S.perks.push('velvet_purse'); S.rep.watch = 2; S.stats.journeys = 4; S.crew = [{ id: 'rurik', role: 'guard' }, { id: 'h1', role: 'cook', away: { back: 9 } }]; });
   const yes = ['flag.a', 'not flag.b', 'flag.a and not flag.b', 'flag.b or flag.a', 'flag.b and flag.a or flag.a', 'not (flag.a and flag.b)', 'flag.end is up', 'flag.end is not gone', 'flag.n is 2', 'flag.b is 0', 'flag.n >= 2', 'flag.light is "The True Light"',
-    'quest.q_x is active', 'quest.q_y is done', 'quest.q_x is started', 'quest.q_z is not started', 'quest.q_y is not active', 'item.firepot', 'item.firepot >= 2', 'not item.smokebomb', 'learned.velvet_purse', 'rep.watch >= 1', 'gold >= 20', 'gold < 21', 'journeys >= 3', 'day is 3', 'day < flag.later', 'not day >= flag.b',
+    'quest.q_x is active', 'quest.q_y is done', 'quest.q_x is started', 'quest.q_z is not started', 'quest.q_y is not active', 'item.firepot', 'item.firepot >= 2', 'not item.smokebomb', 'learned.velvet_purse', 'rep.watch >= 1', 'gold >= 20', 'gold < 21', 'journeys >= 3', 'day is 3', 'day < flag.later', 'day >= flag.b', 'flag.n > flag.b',
     'midday', 'not night', 'time >= midday', 'time < evening', 'class is fighter', 'background is hunter', 'place is ysmund', 'rurik in crew', 'cook in crew', 'not cook is here', 'guard is here', 'crew is here', 'number of [flag.a, flag.b, item.firepot] >= 2', 'number of [flag.a, flag.b] is 1', 'chapter 3 exists', 'always', 'not never'];
   for (const t of yes) { assert.equal(L.condition(t)(g.S), true, t); assert.equal(L.condition(`not (${t})`)(g.S), false, t); }
 });
@@ -50,6 +51,16 @@ test('a story file can be played: from the town, through the test, to the end of
   const poor = hero(S => { S.quests = { q_glove: 'active' }; Object.assign(S.flags, { glove_found: true, glove_torn: true }); S.gold = 3; }); poor.at('sx_glove'); const b = poor.all('#app .choice').find(x => /Mend it/.test(x.textContent)); assert.ok(b.disabled); assert.match(b.textContent, /Needs 10 crowns/);
 });
 
+test('names of your own, a fight, a line in the town, days and "the first that fits"', () => {
+  const g = hero(S => { S.items = { miners_pie: 1 }; S.hp = 5; }), page = () => g.q('#app').textContent;
+  assert.doesNotMatch(page(), /scarf hangs/); g.pick('Give a stranger a scarf'); assert.match(page(), /belongs to a stranger/); assert.equal(g.w.CHAPTERS.world.scenes.sx_scarf.art(g.S), 'scene_harbour');
+  g.pick('Share your pie'); assert.ok(!g.S.items.miners_pie); assert.equal(g.S.time.phase, 3); assert.equal(g.S.hp, g.w.H.maxhp(g.S)); assert.ok(g.S.conditions.well_fed); assert.equal(g.S.flags.scarf_day, 5);
+  g.at('sx_scarf'); assert.match(page(), /belongs to Old Berit/); assert.equal(g.w.CHAPTERS.world.scenes.sx_scarf.art(g.S), 'scene_ysmund_square'); assert.match(page(), /On day 5/); assert.ok(!g.has('Share your'));
+  g.S.time = { day: 5, phase: 1 }; g.at('sx_scarf'); g.pick('Come back later'); assert.match(page(), /A scarf hangs over the well/);
+  const e = g.w.CHAPTERS.world.encounters.sx_moths; assert.equal(e.win, 'w_ysmund'); e.winFx(g.S); assert.equal(g.S.flags.scarf_safe, true); assert.deepEqual(g.errors, []);
+  const both = hero(S => { S.items = { fish_stew: 1, miners_pie: 1 }; }); both.at('sx_scarf'); both.pick('Share your stew'); assert.ok(!both.S.items.fish_stew); assert.equal(both.S.items.miners_pie, 1, 'only the first that fits');
+});
+
 // ---------- the check ----------
 const W = world(), run = src => check({ [NAME]: src }, W), change = (a, b) => { assert.ok(SOURCE.includes(a), a); return SOURCE.replace(a, () => b); };
 test('the check: the example is right, and so is every story in the game', () => { const r = run(SOURCE); assert.equal(show(r.errors), ''); assert.equal(r.stories, 1); const all = check(storyFiles(), W); assert.equal(show(all.errors), '', 'npm run verhaalcontrole'); });
@@ -80,6 +91,13 @@ test('the check: every mistake gives the file, the line, the scene and the choic
     const line = SOURCE.slice(0, SOURCE.indexOf(a)).split('\n').length; assert.ok(Math.abs(hit.line - line) <= 6, `${b}: line ${hit.line}, not ${line}`); }
   const comma = run(change("title: 'Dig it out',", "title: 'Dig it out'")); assert.equal(comma.errors.length, 1); assert.match(comma.errors[0].text, /niet te lezen.*komma/); assert.ok(comma.errors[0].line > 40);
   assert.match(run('const x = 1;').errors[0].text, /geen STORY/); assert.match(run("STORY({ id: 'lost-glove', scenes: { a: S } });").errors[0].text, /"S" is hier niet bekend/);
+});
+
+test('the check: names, fights and lines in a town', () => {
+  const file = 'data/story/warm-scarf.js', run2 = src => check({ [file]: src }, W); assert.equal(show(run2(SCARF).errors), '');
+  for (const [a, b, text] of [["to {owner}.", "to {onwer}.", /onwer/], ["fight: 'sx_moths'", "fight: 'sx_moth'", /Bedoelde je "sx_moths"/], ["['frost_wolf']", "['frost_wolff']", /De vijand "frost_wolff" bestaat niet\. Bedoelde je "frost_wolf"/], ["else: 'scene_harbour'", "else: 'scene_harbuor'", /Het beeld "scene_harbuor" bestaat niet/],
+    ["{ fish_stew: -1 }", "{ fish_stw: -1 }", /Het voorwerp "fish_stw" bestaat niet/], ["text: 'stew' }", "txet: 'stew' }", /"txet" kan niet in een stukje van "dish"/], ["win: { go: 'w_ysmund'", "win: { go: 'w_ysmnud'", /De scène "w_ysmnud" bestaat niet/], ["{ well_fed: 3 }", "{ wel_fed: 3 }", /wel_fed/]]) {
+    assert.ok(SCARF.includes(a), a); const r = run2(SCARF.replace(a, () => b)); assert.ok(r.errors.some(e => text.test(e.text)), `${b}\n${show(r.errors) || 'no error at all'}`); }
 });
 
 test('the check: loose ends are a hint, not a mistake', () => {

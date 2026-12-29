@@ -28,6 +28,11 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/caravan.js`: carts, crew roles, wages and moods, named crew with their life mottos, and people for hire at the inns.
 - `data/expeditions.js`: search parties: the sites your crew can search, how hard they are, what they find and how long a site needs to grow back.
 - `data/chapter2.js`: chapter 2, The Hollow Below: the scenes under Greyhold, its fights, its quest and its endings.
+- `supabase/`: the database for accounts and the online copy of heroes, with a guide to set it up.
+- `data/online.js`, `js/online.js`: which database the game uses (none while the address is empty), and signing in.
+- `js/tally.js`: numbers about heroes of players without an account, after the game told them so, with a switch in the menu.
+- `dashboard/`: numbers for the makers of the game (accounts, heroes, how far they get), at test.ysmund.app/dashboard/. Example numbers while there is no database.
+- `js/sync.js`: keeps the heroes on the phone and the ones online the same, and asks when two phones both played on.
 - `manifest.webmanifest`, `sw.js`, `icons/`: the game as an app on your phone. Open the game in Safari or Chrome and choose "Add to Home Screen".
 - `data/images.js`: real images go here. Until an image is added, the game shows its description in a placeholder.
 

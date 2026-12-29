@@ -3,12 +3,17 @@
 Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een plek in de winkels. Wat er al klaarstaat, zie je in hoofdstuk 8.
 
 - **Besloten** staat in het besluitenlog. Alles daarbuiten is een voorstel of een open vraag.
-- Laatst bijgewerkt: 27 december 2026. Prijzen en winkelregels veranderen; controleer ze opnieuw vlak voor een stap waarvoor je betaalt.
+- Laatst bijgewerkt: 28 december 2026. Prijzen en winkelregels veranderen; controleer ze opnieuw vlak voor een stap waarvoor je betaalt.
 
 ## 1. Besluitenlog
 
 | Datum | Besluit | Waarom |
 |---|---|---|
+| 29-12-2026 | Zonder account 1 held, met account 3. Het maximum geldt per account; extra plekken kunnen later te koop zijn | Een reden om in te loggen, en geen pay to win. Heldenplekken verkopen kan alleen als de grens niet te omzeilen is |
+| 29-12-2026 | Na verwijderen blijven alleen anonieme, afgeronde cijfers over. Namen van helden zien we alleen vanaf vijf spelers | Juist een weggegooide held vertelt waar het spel niet leuk was. Laten nakijken voor de winkelversie |
+| 28-12-2026 | Cijfers zonder account staan standaard aan, met een duidelijke melding en een uitknop | Met een vraag vooraf missen we te veel spelers. Laten nakijken voor de winkelversie, ook voor kinderen |
+| 28-12-2026 | Accounts en back-up komen bij Supabase, met de servers in de EU | Inloggen zit er kant-en-klaar in. Cloudflare is goedkoper, maar dan zijn we zelf verantwoordelijk voor het inloggen |
+| 28-12-2026 | De mail met de inlogcode gaat via Cloudflare | Het domein staat er al. Gratis naar eigen, bevestigde adressen; naar andere mensen $5 per maand, met 3.000 mails erbij |
 | 27-12-2026 | Pushberichten komen later: na het betaalde Apple-account, maar voor de eerste winkelversie | Testen op iPhone kan alleen met dat account, en een live update kan push niet meer toevoegen |
 | 27-12-2026 | De eerste release heet 0.1.0 | Er was nog geen echte release; het nummer daarvoor was verzonnen |
 | 27-12-2026 | Het domein wordt `ysmund.app`, met `play.` voor de release en `test.` voor de testversie | Vaste adressen voordat we met testers delen, want saves horen bij een adres |
@@ -36,7 +41,8 @@ Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk
 | Mogen we de plaatjes verkopen? | De voorwaarden nalezen van alles waarmee ze gemaakt zijn (onder andere ChatGPT) | Fase 2 |
 | Wordt de repo privé, en waar staat het spel dan online? | Privé, ruim voor de verkoop (hoofdstuk 6) | Fase 2 |
 | Wie is de verkoper, en welk adres en telefoonnummer komen in de winkel? | Een postbus en een apart nummer | Fase 5 |
-| Welke dienst voor de database? | Supabase, met een project in de EU | Fase 1 (tellingen) |
+| Vanaf welke leeftijd mag je een account maken? | Vanaf 16 jaar, want daaronder moet een ouder toestemming geven. Jongere spelers spelen zonder account; hun helden staan alleen op hun telefoon. Laten nakijken voor de winkelversie | Fase 3 |
+| Komt het verhaal ook in de database? | Nee: het spel moet offline werken, en verhaal en versie moeten bij elkaar passen. Wel het verhaal losmaken van de code, met een proef voor hoofdstuk 4 | Hoofdstuk 4 |
 | Welke dienst voor live updates? | Capgo of Capawesome, of zelf hosten; pas kiezen als de app er komt | Fase 5 |
 | Wat wordt de vaste naam (app-ID) van de app in de winkels? | `app.ysmund.game`, afgeleid van het domein. Na de eerste upload kan dit nooit meer veranderen | Fase 5 |
 | Is de naam Ysmund vrij? | Zoeken in beide winkels en het merkenregister | Fase 5 |
@@ -69,6 +75,7 @@ Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk
 | Google Play | $25, eenmalig | Fase 5 |
 | Apple | $99 per jaar | Fase 5 |
 | Supabase (accounts en database) | Gratis, of $25 per maand | Fase 3 |
+| Cloudflare (inlogcodes mailen naar andere mensen) | $5 per maand | Fase 3 |
 
 De gratis versie van Supabase kan 50.000 spelers per maand aan, maar gaat na een week zonder gebruik op pauze. Voor een spel dat verkocht wordt is de betaalde versie dus nodig.
 
@@ -106,7 +113,8 @@ Elke fase begint pas als de vorige goed genoeg was.
 ### Fase 3. Accounts en back-up
 
 - Een account is altijd vrijwillig. Zonder account speel je gewoon door.
-- Opslaan: e-mailadres, bijnaam, saves en wat je gekocht hebt. Meer niet.
+- Inloggen met een code per e-mail, zonder wachtwoord.
+- Opslaan: e-mailadres, saves en later wat je gekocht hebt. Meer niet.
 - Je account en al je gegevens kunnen verwijderen in de app zelf. Apple eist dit.
 - Bij twee verschillende saves kiest de speler zelf welke blijft.
 
@@ -142,7 +150,7 @@ Pas als er genoeg leuke items te maken zijn. De server moet dan bijhouden wie wa
 | Einde hoofdstuk 1, 2 en 3 | Hoeveel spelen door? |
 | Terug na 1 dag en na 7 dagen | Is het leuk genoeg om terug te komen? |
 
-Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held sturen we ook niet mee, want daar vullen mensen hun eigen naam in. Voor "terug na 7 dagen" onthoudt de telefoon zelf de startdatum en stuurt alleen "dag 7", zodat we geen spelers hoeven te volgen. We vragen vooraf toestemming, en nee zeggen verandert niets aan het spel.
+Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held sturen we ook niet mee, want daar vullen mensen hun eigen naam in. Voor "terug na 7 dagen" onthoudt de telefoon zelf de startdatum en stuurt alleen "dag 7", zodat we geen spelers hoeven te volgen. Het spel vertelt het bij de eerste held, en je zet het uit in het menu. Dan blijven alleen afgeronde cijfers over die niemand aan een speler kan koppelen. Dat geldt ook als iemand een held of een account verwijdert.
 
 ### Hoe het in elkaar zit
 
@@ -162,7 +170,7 @@ Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held
 
 1. Het spel bewaart elke stap op de telefoon.
 2. Is er internet, dan gaat de nieuwste save naar de database. Tussenstappen hoeven niet mee.
-3. Elke save heeft een volgnummer. Is er op een ander apparaat ook verder gespeeld, dan kiest de speler zelf: "level 7, dag 41" of "level 6, dag 38". De andere blijft als reserve bewaard. We voegen nooit twee saves samen.
+3. Elke held heeft een eigen nummer, op elk toestel hetzelfde. Elke save heeft een volgnummer. Is er op een ander apparaat ook verder gespeeld, dan kiest de speler zelf: "level 7, dag 41" of "level 6, dag 38". De andere blijft als reserve bewaard. We voegen nooit twee saves samen.
 4. Ruilen en kopen kan alleen online. Anders kan iemand hetzelfde item twee keer weggeven.
 
 **Saves horen bij een webadres.** Verhuist het spel of stapt iemand over op de app, dan gaan ze niet vanzelf mee. Daarom is een save als bestand de eerste stap.
@@ -214,13 +222,21 @@ Elke stap is een eigen PR.
 | 4 | De app-schil voor iPhone en Android | Klaar: draait op een echte iPhone, met trillen, geluid en meldingen |
 | 4b | Releases met een versienummer, en een test dat oude saves blijven werken | Klaar, in 0.1.0 |
 | 4c | Publiceren op `play.ysmund.app` en `test.ysmund.app` | Klaar, beide adressen staan online |
-| 5 | Tellingen, met toestemming en een korte privacyverklaring | Wacht op een Supabase-project |
+| 5 | Tellingen, met een melding, een uitknop en een korte privacyverklaring | Gebouwd (7g en 7h); de privacyverklaring nog niet |
 | 6 | Feedbackscherm na hoofdstuk 1, en testers uitnodigen | Nog niet begonnen |
-| 7 | Account en back-up in de database | Nog niet begonnen |
+| 7a | Elke held een eigen nummer | Klaar, in 0.1.3 |
+| 7b | Tabellen en beveiliging voor accounts en saves, met tests | Gebouwd; nog op Supabase zetten |
+| 7c | Inloggen met een code per mail, uitloggen en account verwijderen | Gebouwd; gaat aan zodra het adres in `data/online.js` staat |
+| 7d | Automatisch opslaan en ophalen, kiezen tussen twee saves, en eerdere saves terughalen | Gebouwd; tegelijk met 7c |
+| 7g | Het logboek: cijfers over accounts, helden en het verhaal | Gebouwd, met voorbeeldcijfers tot de database er is |
+| 7h | Cijfers over helden zonder account, met een melding en een uitknop | Gebouwd; de nieuwe tabel nog naar Supabase sturen |
+| 7i | Anonieme cijfers bewaren, heldcode om te helpen, en populaire namen | Gebouwd; de wijziging nog naar Supabase sturen |
+| 7e | *Log in met Apple* in de iPhone-app | Na het Apple-account, voor de eerste winkelversie |
+| 7f | Privacyverklaring met naam en contactadres | Nodig voordat andere mensen een account maken |
 | 8 | Live updates in de app | Wacht op de keuze van een dienst |
 | 9 | Pushberichten | Later, na het Apple-account |
 
-**Nog van jou nodig:** de leeftijd kiezen (die bepaalt wat er met de herbergspellen gebeurt) en een Supabase-project aanmaken in de EU.
+**Nog van jou nodig:** de leeftijd kiezen (die bepaalt wat er met de herbergspellen gebeurt), en het betaalde plan van Cloudflare zodra andere mensen een account mogen maken.
 
 ## Bronnen (bekeken op 24 en 27 december 2026)
 

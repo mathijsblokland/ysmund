@@ -1,0 +1,2 @@
+# Only what the Supabase CLI needs to find this folder (supabase link, supabase db push).
+project_id = "ysmund"

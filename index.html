@@ -396,12 +396,14 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .pillopt{min-height:36px;padding:0 12px;border-radius:999px;font-family:var(--sc);font-weight:800;font-size:12px;letter-spacing:0.05em}
 #nm::placeholder{color:#5B6E7C}
 /* overlay */
+.field{width:100%;min-height:48px;padding:0 12px;border-radius:10px;border:1px solid #C99A4A;background:#0E131A;color:#F3EBDA;font-family:var(--body);font-size:18px}
 #overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,12,0.7);z-index:50;padding:20px}
 #overlay.on{display:flex}
 .dialog{width:100%;max-width:340px}
 @media (prefers-reduced-motion:reduce){.flipper{transition:none}}
 </style></head><body><div id="app"><p style="padding:20px">Loading…</p></div><div id="overlay"></div><div id="turn" role="status"><i aria-hidden="true"></i><span>Turn your phone upright to play.</span></div>
 <script src="data/version.js"></script>
+<script src="data/online.js"></script>
 <script src="data/rules.js"></script>
 <script src="data/lang-en.js"></script>
 <script src="data/images.js"></script>
@@ -432,6 +434,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 <script src="js/mapart.js"></script>
 <script src="js/device.js"></script>
 <script src="js/savefile.js"></script>
+<script src="js/online.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/tally.js"></script>
 <script src="js/gestures.js"></script>
 <script src="js/engine.js"></script>
 <script>/* the game as an app: works offline after the first visit */ try { if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}</script>

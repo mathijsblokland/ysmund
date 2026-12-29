@@ -57,3 +57,17 @@ test('when the phone is full the game says so once', () => {
   g.q('#hMenu').click(); g.q('#menuquit').click(); assert.match(g.q('#overlay').textContent, /not being saved/);
   P.setItem = set;
 });
+
+test('every hero has a number of its own, that stays with the hero', async () => {
+  const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/, F = game().w.SAVEFILE;
+  assert.equal(new Set(Array.from({ length: 500 }, F.newId)).size, 500); for (let i = 0; i < 50; i++) assert.match(F.newId(), ID);
+  const a = plain(game().start({ name: 'Een' }).S), b = plain(game().start({ name: 'Een' }).S); assert.match(a.uid, ID); assert.notEqual(a.uid, b.uid);
+  // An old hero gets one on opening, and keeps it.
+  const old = plain(a); delete old.uid; const g = game({ 0: old }); g.q('[data-load="0"]').click(); g.settle(); const id = g.S.uid; assert.match(id, ID);
+  g.q('#hMenu').click(); g.q('#menuquit').click(); assert.equal(store(g, 0).uid, id); g.q('[data-load="0"]').click(); g.settle(); assert.equal(g.S.uid, id);
+  // The same hero on another phone; a second hero on the phone where the first still lives.
+  const other = game(); await choose(other, F.pack(a)); assert.equal(store(other, 0).uid, a.uid);
+  await choose(other, F.pack(a)); assert.match(store(other, 1).uid, ID); assert.notEqual(store(other, 1).uid, a.uid); assert.equal(store(other, 0).uid, a.uid);
+  // A number that is not one is not taken over.
+  await choose(other, F.pack({ ...a, uid: 'x' })); assert.match(store(other, 2).uid, ID);
+});

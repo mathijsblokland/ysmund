@@ -163,35 +163,39 @@
   }
 
   // ---------- from a story to what the engine knows ----------
-  const where = x => { if (typeof x === 'string') return x; const f = pick(x, 'go', y => { if (typeof y !== 'string') throw wrong('go', JSON.stringify(y)); return () => y; }); return S => f(S); };
+  // Where each piece came from, for the story map: a function of the engine -> { kind, x, price }, a choice, scene or task -> its story.
+  const told = new WeakMap(), tell = (f, kind, x, price) => { if (typeof f === 'function') told.set(f, { kind, x, price }); return f; };
+  const where = x => tell(way(x), 'go', x), way = x => { if (typeof x === 'string') return x; const f = pick(x, 'go', y => { if (typeof y !== 'string') throw wrong('go', JSON.stringify(y)); return () => y; }); return S => f(S); };
   const SAME = ['id', 'once', 'repeat', 'starts', 'badge', 'day', 'stay', 'crew', 'cooldown', 'limit', 'cost', 'time', 'fight', 'xp', 'main', 'event', 'noReach'];
+  const yes = text => { const f = condition(text); return S => f(S); };   // a function of its own: the same words can stand in two places
   function result(x, price, pay) {
-    const o = {}; if (x.text != null) o.txt = words(x.text, price);
-    if (x.effect || pay) { const f = x.effect ? effect(x.effect) : null; o.fx = S => { if (pay) S.gold -= price(S); if (f) f(S); }; }
+    const o = {}; if (x.text != null) o.txt = tell(words(x.text, price), 'text', x.text, x.price);
+    if (x.effect || pay) { const f = x.effect ? effect(x.effect) : null; o.fx = tell(S => { if (pay) S.gold -= price(S); if (f) f(S); }, 'effect', x.effect, pay ? x.price : null); }
     if (x.xp) o.xp = x.xp; if (x.go != null) o.go = where(x.go); if (x.fight) o.fight = x.fight; return o;
   }
   function choice(x) {
-    const price = x.price == null ? null : amount(x.price), c = { t: words(x.title, price) };
+    const price = x.price == null ? null : amount(x.price), c = { t: tell(words(x.title, price), 'text', x.title, x.price) };
     for (const k of SAME) if (x[k] != null) c[k] = x[k];
-    if (x.show) c.show = condition(x.show);
-    const need = x.need ? condition(x.need) : null; if (need || price) c.need = S => (!need || need(S)) && (!price || S.gold >= price(S));
-    if (x.needText != null) c.needTxt = words(x.needText, price); else if (price && !need) c.needTxt = S => `Needs ${price(S)} crowns`;
+    told.set(c, x); if (x.show) c.show = tell(yes(x.show), 'condition', x.show);
+    const need = x.need ? condition(x.need) : null; if (need || price) c.need = tell(S => (!need || need(S)) && (!price || S.gold >= price(S)), 'condition', x.need, x.price);
+    if (x.needText != null) c.needTxt = tell(words(x.needText, price), 'text', x.needText, x.price); else if (price && !need) c.needTxt = tell(S => `Needs ${price(S)} crowns`, 'text', 'Needs {price} crowns', x.price);
     if (x.again) c.again = x.again;
     if (x.check) {
-      c.check = [x.check.skill, x.check.level]; if (x.check.bonus != null) c.bonus = amount(x.check.bonus, 'add');
+      c.check = [x.check.skill, x.check.level]; if (x.check.bonus != null) c.bonus = tell(amount(x.check.bonus, 'add'), 'bonus', x.check.bonus);
       // The price is paid before the test, whatever comes out of it.
-      if (price || x.effect) c.fx = result({ effect: x.effect }, price, !!price).fx;
-      c.ok = result(x.success || {}, price); c.fail = result(x.failure || {}, price);
+      if (price || x.effect) c.fx = result({ effect: x.effect, price: x.price }, price, !!price).fx;
+      c.ok = result(Object.assign({ price: x.price }, x.success), price); c.fail = result(Object.assign({ price: x.price }, x.failure), price);
     } else Object.assign(c, result(x, price, !!price));
     return c;
   }
   function scene(x) {
-    const s = { art: x.art, title: x.title, text: page(x.text), choices: (x.choices || []).map(choice) };
-    if (x.enter) s.enter = effect(x.enter); if (x.when) s.req = condition(x.when); if (x.redirect) s.redirect = where(x.redirect); return s;
+    const enter = x.enter ? effect(x.enter) : null;
+    const s = { art: x.art, title: x.title, text: tell(page(x.text), 'page', x.text), choices: (x.choices || []).map(choice) };
+    told.set(s, x); if (x.enter) s.enter = tell(S => enter(S), 'effect', x.enter); if (x.when) s.req = tell(yes(x.when), 'condition', x.when); if (x.redirect) s.redirect = where(x.redirect); return s;
   }
   function quest(x) {
-    const q = { title: x.title, type: x.type, where: x.where, glyph: x.glyph, colour: x.colour, text: words(x.text) };
-    q.steps = (x.steps || []).map(s => [words(s.text), condition(s.done)]); q.choices = (x.choices || []).map(c => [condition(c.if), words(c.text), words(c.note)]); if (x.reward) q.reward = words(x.reward); return q;
+    const q = { title: x.title, type: x.type, where: x.where, glyph: x.glyph, colour: x.colour, text: tell(words(x.text), 'text', x.text) }; told.set(q, x);
+    q.steps = (x.steps || []).map(s => [tell(words(s.text), 'text', s.text), tell(yes(s.done), 'condition', s.done)]); q.choices = (x.choices || []).map(c => [tell(yes(c.if), 'condition', c.if), tell(words(c.text), 'text', c.text), tell(words(c.note), 'text', c.note)]); if (x.reward) q.reward = tell(words(x.reward), 'text', x.reward); return q;
   }
 
   const stories = [];
@@ -203,5 +207,5 @@
     for (const id in def.addTo || {}) { const s = C.scenes[id]; if (!s) throw wrong('scene', id); s.choices.splice(s.choices.length - 1, 0, ...def.addTo[id].map(choice)); }
   };
   window.STORIES = stories;
-  window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, isOne, TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), WORD: Object.keys(WORD), EFFECT: Object.keys(EFFECT), SAME };
+  window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, isOne, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), WORD: Object.keys(WORD), EFFECT: Object.keys(EFFECT), SAME };
 })();

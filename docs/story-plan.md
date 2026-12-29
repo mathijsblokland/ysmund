@@ -9,7 +9,10 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [x] PR 2: verhaalkaart
 - [x] PR 3: vaste namen voor keuzes (saves gaan mee)
 - [x] PR 4: de taal voor verhalen en `npm run verhaalcontrole`
-- [ ] PR 5: proef met The Wrong Coffin, daarna beslissen we of we zo doorgaan
+- [x] PR 5: proef met The Wrong Coffin, daarna beslissen we of we zo doorgaan
+
+**Over in de nieuwe vorm:** 5 van de 219 scènes, 0 nooduitgangen.
+
 - [ ] PR 6: de andere kleine verhalen
 - [ ] PR 7: gebeurtenissen van hoofdstuk 1
 - [ ] PR 8: hoofdstuk 1
@@ -58,11 +61,13 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 | Wat | Commando |
 |---|---|
 | Wat is er anders dan in een oudere versie? | `npm run story-diff -- v0.1.2` (één scène: `-- v0.1.2 c2_heart`) |
+| Lange, willekeurige potjes in de oude en de nieuwe versie naast elkaar (± 5 minuten) | `npm run story-side -- origin/develop` |
 | Verhaal bewust veranderd: nieuwe opname maken (± 4 minuten) | `npm run story-record` |
 | Welke stukken bereikt de opname niet? | `npm run story-gaps` |
 
 - **Ombouwen:** maak géén nieuwe opname. Faalt de test, dan zit de fout in het omgebouwde verhaal.
 - **Wat hetzelfde telt:** een vlag die uit staat en een vlag die er nooit was, minder dan 0 kronen en 0 kronen, en de volgorde waarin een bestand dingen noemt.
+- **Na het ombouwen van een verhaal:** draai ook `story-side`. Die speelt honderd potjes met hetzelfde toeval in beide versies en vergelijkt elk scherm.
 - **Verhaal of balans bewust veranderd:** kijk eerst met `story-diff` of alleen dát anders is, maak dan een nieuwe opname en zet hem in dezelfde PR.
 - **Conflict in `story-record.json`:** voeg eerst de code samen en maak dan een nieuwe opname. Kies niet met de hand regels.
 

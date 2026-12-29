@@ -132,4 +132,4 @@ function* heroes(key, vary, bases, clicks = []) {
 }
 const heroJson = (bases, h) => { const s = copy(bases[h.base]); for (const p in h.set) setIn(s, p, h.set[p]); return JSON.stringify(s); };
 
-module.exports = { FILE, root, parts, stage, play, click, toClick, codeOf, heroes, heroJson, copy, seeded, tidy };
+module.exports = { NOT_STORY, FILE, root, parts, stage, play, click, toClick, codeOf, heroes, heroJson, copy, seeded, tidy };

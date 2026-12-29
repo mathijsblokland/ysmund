@@ -1,6 +1,6 @@
 # Een verhaal schrijven
 
-Eén verhaal is één bestand in `data/story/`, met alleen tekst en korte regels. Het bestand heet net als de `id`. Een compleet voorbeeld met bijna alle woorden staat in [`tests/story-examples/lost-glove.js`](../tests/story-examples/lost-glove.js).
+Eén verhaal is één bestand in `data/story/`, met alleen tekst en korte regels. Het bestand heet net als de `id`, en staat in `index.html` onder de andere verhalen. Een compleet voorbeeld met bijna alle woorden staat in [`tests/story-examples/lost-glove.js`](../tests/story-examples/lost-glove.js).
 
 Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, regel, scène en keuze.
 
@@ -35,7 +35,7 @@ Zonder `once`, `repeat` of `cooldown` onthoudt het spel een keuze met tekst of e
 
 - `**vet**` en `*schuin*`. Geen `<` of `>`. Nieuwe regels in het bestand tellen niet.
 - In een scène is `text` een lijst: elk stuk is een alinea. Een lijst in de lijst wordt samen één alinea.
-- `{ if: 'flag.coffin_open', text: '...', else: '...' }` staat er alleen soms.
+- `{ if: 'flag.coffin_open', text: '...', else: '...' }` staat er alleen soms. In een scène kunnen `text` en `else` ook een lijst met alinea's zijn.
 - `{ first: [ { if: '...', text: '...' }, '...' ] }` neemt het eerste stuk dat past. Een gewone lijst neemt **alles** wat past.
 - `{name}` is de naam van de held, `{crew.scout}` de naam van je scout, `{flag.stake}` wat er in een vlag staat.
 
@@ -63,7 +63,7 @@ Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 |---|---|
 | `gold: 10` · `gold: -5` | kronen, nooit onder 0 |
 | `health: -4` · `health: 3` · `health: 'full'` | gezondheid; je gaat er nooit dood van |
-| `xp: 5` | ervaring die niet apart op het scherm komt |
+| `xp: 5` | ervaring als deel van het effect. De speler merkt geen verschil met `xp` bij de keuze zelf; gebruik dat laatste, tenzij een effect alleen soms gebeurt |
 | `flag: 'a'` · `flag: ['a', 'b']` · `flag: { end: 'up', a: false, n: { add: 1 } }` | aan, een waarde, uit, tellen |
 | `quest: { q_coffin: 'active' }` | een taak begint of is klaar (`'done'`) |
 | `item: 'firepot'` · `item: { firepot: 2, rope: -1 }` · `material: { salt: 1 }` · `rep: { watch: 1 }` | erbij of eraf |

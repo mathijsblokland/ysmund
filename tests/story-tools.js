@@ -1,5 +1,5 @@
 // Makes the recording of the story, and compares two versions. See tests/story-record.js.
-//   node tests/story-tools.js record | gaps | diff <tag or commit> [part of a scene name] | dump <file> [name]
+//   node tests/story-tools.js record | gaps | side <tag or commit> [games] | diff <tag or commit> [part of a scene name] | dump <file> [name]
 const fs = require('fs'), os = require('os'), path = require('path');
 const { execFileSync } = require('child_process');
 const R = require('./story-record');
@@ -32,7 +32,12 @@ function bases() {
 }
 
 // ---------- what a scene looks at, and which values are worth trying ----------
-const source = () => { let t = ''; for (const f of fs.readdirSync(path.join(R.root, 'data')).filter(f => f.endsWith('.js'))) t += fs.readFileSync(path.join(R.root, 'data', f), 'utf8') + '\n'; return t + fs.readFileSync(path.join(R.root, 'js', 'engine.js'), 'utf8'); };
+const source = () => { let t = ''; for (const f of fs.readdirSync(path.join(R.root, 'data')).filter(f => f.endsWith('.js'))) t += fs.readFileSync(path.join(R.root, 'data', f), 'utf8') + '\n'; 
+  // The files in data/story say the same in words: turn 'flag.x is up', { x: 'up' } and 'flag.x >= 2' into what the lists below look for.
+  const dir = path.join(R.root, 'data', 'story'); if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) { const s = fs.readFileSync(path.join(dir, f), 'utf8');
+    for (const m of s.matchAll(/\b(?:flag|quest)\.(\w+) is (?:not )?(?:"([^"]+)"|([a-z]\w*))/g)) if (m[3] !== 'not' && m[3] !== 'started') t += `S.${m[1]} === '${m[2] || m[3]}'\n`;
+    for (const m of s.matchAll(/\b(\w+): '(\w+)'/g)) t += `S.${m[1]} = '${m[2]}'\n`; for (const m of s.matchAll(/\b(?:[a-z]+\.)?(\w+) (>=|<=|>|<) (\d+)/g)) t += `S.${m[1]} ${m[2]} ${m[3]}\n`; for (const m of s.matchAll(/(\w+): \{ add:/g)) t += `S.flags.${m[1]} || 0\n`; }
+  return t + fs.readFileSync(path.join(R.root, 'js', 'engine.js'), 'utf8'); };
 function wordsFor(src) {   // S.flags.x === 'open' and S.flags.x = 'open' both tell that 'open' is a value of x
   const m = {}; for (const x of src.matchAll(/\.(\w+)\s*(?:===|!==|=)\s*(?:'([^'\n]*)'|"([^"\n]*)")/g)) (m[x[1]] = m[x[1]] || new Set()).add(x[2] === undefined ? x[3] : x[2]);
   for (const x of src.matchAll(/finish\('\w+', '(\w+)', '(\w+)'/g)) (m[x[1]] = m[x[1]] || new Set()).add(x[2]);   // how a small story ended
@@ -165,6 +170,43 @@ function diff(ref, name) {
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 
-if (cmd === 'record' || cmd === 'gaps') record(); else if (cmd === 'dump') dump(a1, a2); else if (cmd === 'diff') diff(a1, a2);
+// The same long games in two versions: random players with the same luck must see the same screens and end with the same hero.
+// `games` plays them in one version (GAME_ROOT) and writes a line per click; `side` compares.
+const STARTS = [
+  ['chapter 1', g => g], ['the open world', g => world(g, S => { S.gold = 300; })],
+  ['the small stories', g => world(g, S => { Object.assign(S, { gold: 300, level: 8, baseHp: 60, hp: 60 }); S.stats.journeys = 9; Object.assign(S.flags, { ch2_done: true, outcome2: 'The Light Returned', doran_up: true, ch3_done: true, outcome3: "The Watch's Light" }); Object.assign(S.quests, { q_hollow: 'done', q_crown: 'done', q_mine: 'done' }); S.rep.rimeborn = 3; })],
+  ['chapter 2', g => world(g, S => { Object.assign(S, { gold: 300, level: 6, baseHp: 200, hp: 200, place: 'greyhold' }); }, 'w_gh_mine')],
+  ['chapter 3', g => world(g, S => { Object.assign(S, { gold: 300, level: 9, baseHp: 200, hp: 200, place: 'saltmere' }); Object.assign(S.flags, { ch2_done: true, outcome2: 'The Sealed Deep' }); S.quests.q_hollow = 'done'; }, 'w_saltmere')]
+];
+function world(g, more, scene) { g.at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); const S = g.S; S.visited = { ysmund: 1, camp: 1, greyhold: 1, saltmere: 1, ruin: 1 }; S.pendingCity = false; more(S); return scene ? g.at(scene) : g; }
+const HUBS = { ysmund: 'w_ysmund', camp: 'w_camp', greyhold: 'w_greyhold', saltmere: 'w_saltmere' };
+function games(file, n) {
+  const out = [], picked = {};
+  for (let k = 0; k < n; k++) for (const [name, begin] of STARTS) {
+    const luck = R.seeded(k * 97 + name.length), mine = R.seeded(k * 31 + name.length), g = newGame(); g.w.Math.random = luck; g.start({ race: ['human', 'felari', 'drakkin', 'frogfolk', 'rimeborn'][k % 5], cls: ['rogue', 'mage', 'ranger', 'fighter', 'alchemist'][k % 5], name: 'Wren' }); begin(g);
+    const any = l => l[Math.floor(mine() * l.length)], log = []; out.push([`${name}, game ${k + 1}`, log]);
+    for (let i = 0; i < 160 && g.S && !g.S.passed; i++) {
+      const S = g.S; S.hp = Math.max(S.hp, 20);
+      // Now and then to another town and another hour: that is where stories go on.
+      if (S.world && !S.fight && i % 12 === 11) { S.place = any(Object.keys(HUBS)); S.time = { day: S.time.day + 1, phase: Math.floor(mine() * 4) }; S.pendingCity = false; S.cityIn = 0; g.at(HUBS[S.place]); }
+      let b = g.all('#app [data-c], #app [data-f]').filter(x => !x.disabled); if (!b.length) { const s = g.q('[data-nav=story]'); if (s) s.click(); b = g.all('#app [data-c], #app [data-f]').filter(x => !x.disabled); if (!b.length) break; }
+      const fresh = b.filter(x => !picked[k + S.scene + x.textContent]), x = any(fresh.length ? fresh : b), t = x.textContent.replace(/\s+/g, ' ').trim(); picked[k + S.scene + x.textContent] = 1; const from = S.scene; x.click(); g.settle();
+      const o = {}; for (const f of Object.keys(g.S).sort()) if (!R.NOT_STORY.has(f) && f !== 'stats') o[f] = f === 'gold' ? Math.max(0, g.S[f]) : g.S[f]; log.push([`${from}: ${t}`, R.codeOf(o), g.q('#app').textContent.replace(/\s+/g, '')]);
+    }
+  }
+  fs.writeFileSync(file, JSON.stringify(out));
+}
+function side(ref, n = 12) {
+  if (!ref) throw new Error('Which version? For example: npm run story-side -- origin/develop');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ysmund-')), old = path.join(tmp, 'game'), run = (dir, file) => execFileSync(process.execPath, [__filename, 'games', file, String(n)], { env: Object.assign({}, process.env, { GAME_ROOT: dir }), stdio: 'inherit' });
+  try {
+    fs.mkdirSync(old); execFileSync('sh', ['-c', 'git archive "$1" index.html js data | tar -x -C "$2"', 'sh', ref, old], { cwd: R.root }); run(old, path.join(tmp, 'a')); run(R.root, path.join(tmp, 'b'));
+    const A = JSON.parse(fs.readFileSync(path.join(tmp, 'a'))), B = JSON.parse(fs.readFileSync(path.join(tmp, 'b'))); let bad = 0, clicks = 0; const scenes = new Set();
+    A.forEach(([name, a], i) => { const b = B[i][1]; for (let k = 0; k < Math.max(a.length, b.length); k++) { clicks++; if (a[k]) scenes.add(a[k][0].split(':')[0]); if (JSON.stringify(a[k]) === JSON.stringify(b[k])) continue; bad++; const x = a[k] || ['nothing'], y = b[k] || ['nothing']; console.log(`\n${name}, click ${k + 1}\n  was: ${x[0]}\n  now: ${y[0]}${x[0] === y[0] ? x[1] === y[1] ? `\n  the screen differs:\n  was: ${String(x[2]).slice(0, 500)}\n  now: ${String(y[2]).slice(0, 500)}` : '\n  something else changed on the hero' : ''}`); break; } });
+    console.log(`\n${A.length} games, ${clicks} clicks, ${scenes.size} scenes: ${bad ? `${bad} games go another way than in ${ref}` : `every screen and every hero is the same as in ${ref}`}.`); if (bad) process.exitCode = 1;
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+if (cmd === 'games') games(a1, +a2); else if (cmd === 'side') side(a1, a2 ? +a2 : undefined); else if (cmd === 'record' || cmd === 'gaps') record(); else if (cmd === 'dump') dump(a1, a2); else if (cmd === 'diff') diff(a1, a2);
 else console.log('node tests/story-tools.js record | gaps | diff <tag or commit> [part of a scene name]');
-process.exit(0);
+process.exit(process.exitCode || 0);

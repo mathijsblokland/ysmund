@@ -7,11 +7,12 @@ const vm = require('vm');
 const TEXT = 'text', PART = 'text or pieces';
 // What may stand where. '!' = must be there.
 const SHAPE = {
-  story: { id: 'name!', title: TEXT, chapter: 'any', quest: 'quest', names: 'names', addTo: 'addTo', scenes: 'scenes', fights: 'fights' },
-  quest: { id: 'any!', title: TEXT + '!', type: TEXT + '!', where: TEXT, glyph: TEXT, colour: TEXT, text: PART + '!', steps: 'steps!', choices: 'notes', reward: PART },
-  scene: { deck: 'deck', starts: 'yes', title: TEXT + '!', art: 'art!', text: 'page!', when: 'condition', enter: 'effect', redirect: 'go', choices: 'choices!' },
-  choice: { id: 'name!', title: PART + '!', show: 'condition', need: 'condition', needText: PART, once: 'flagName', repeat: 'yes', starts: 'questName', badge: 'badge', day: 'yes', stay: 'yes', crew: 'role', cooldown: 'number', limit: 'number', cost: 'number', time: 'number', price: 'amount', check: 'check', success: 'result', failure: 'result', text: PART, effect: 'effect', xp: 'number', go: 'go', fight: 'fight', again: TEXT, main: 'yes', event: 'any', noReach: 'yes' },
-  addition: { text: 'page', choices: 'choices' }, fight: { enemies: 'enemies!', win: 'end', lose: 'end' }, end: { go: 'go', effect: 'effect' },
+  story: { id: 'name!', title: TEXT, chapter: 'any', quest: 'quest', names: 'names', shared: 'shared', addTo: 'addTo', scenes: 'scenes', fights: 'fights', main: 'main', clues: 'clues', echoes: 'echoes' },
+  quest: { id: 'any!', later: 'condition', title: TEXT + '!', type: TEXT + '!', where: TEXT, glyph: TEXT, colour: TEXT, text: PART + '!', steps: 'steps!', choices: 'notes', reward: PART },
+  scene: { event: 'deck', end: 'yes', fatal: 'yes', passed: 'any', next: 'any', deck: 'deck', starts: 'yes', title: TEXT + '!', art: 'art!', text: 'page!', when: 'condition', enter: 'effect', redirect: 'go', choices: 'choices!' },
+  choice: { id: 'name!', title: PART + '!', show: 'condition', need: 'condition', needText: PART, once: 'flagName', repeat: 'yes', starts: 'questName', badge: 'badge', day: 'yes', stay: 'yes', crew: 'role', cooldown: 'number', limit: 'number', cost: 'number', time: 'number', price: 'amount', bet: 'amount', check: 'check', success: 'result', failure: 'result', text: PART, effect: 'effect', xp: 'number', go: 'go', fight: 'fight', again: TEXT, main: 'yes', event: 'any', noReach: 'yes' },
+  addition: { text: 'page', choices: 'choices', enter: 'effect', at: 'side', before: 'any' }, echo: { if: 'condition!', text: PART + '!' }, help: { if: 'condition!', damage: 'number!', text: PART + '!' },
+  fight: { enemies: 'enemies!', win: 'end', lose: 'end', boss: 'yes', help: 'help' }, end: { go: 'go', effect: 'effect' },
   check: { skill: 'skill!', level: 'number!', bonus: 'bonus' },
   result: { text: PART, effect: 'effect', xp: 'number', go: 'go', fight: 'fight' },
   step: { text: PART + '!', done: 'condition!' }, note: { if: 'condition!', text: PART + '!', note: PART + '!' }
@@ -46,6 +47,9 @@ function check(files, world) {
   const fights = new Map(), scenes = new Map(), quests = new Set(world.quests), set = new Map(), used = new Map(), leads = new Set(world.leads || []), sceneAt = {};
   for (const s of stories) for (const id of Object.keys(s.def.fights || {})) { if (fights.has(id) || world.fights.has(id)) errors.push({ file: s.file, line: 1, at: id, text: `Er is al een gevecht met de naam "${id}".` }); fights.set(id, s.file); }
   for (const s of stories) { for (const id of Object.keys(s.def.scenes || {})) { if (scenes.has(id)) s.twice = [...(s.twice || []), [id, scenes.get(id)]]; else scenes.set(id, s.file); } if (s.def.quest && s.def.quest.id) quests.add(s.def.quest.id); }
+  // Every choice in a scene, also what other stories add to it.
+  const flatChoices = (def, l) => (Array.isArray(l) ? l : []).flatMap(c => c && c.use ? (def.shared || {})[c.use] || [] : [c]);
+  const idsIn = id => new Set(stories.flatMap(({ def }) => [...flatChoices(def, ((def.scenes || {})[id] || {}).choices), ...[].concat((def.addTo || {})[id] || []).flatMap(x => flatChoices(def, x && x.choices ? x.choices : [x]))]).map(c => c && c.id).concat([...world.ids].filter(x => x.startsWith(id + '#')).map(x => x.slice(id.length + 1))));
   const isScene = id => scenes.has(id) || world.scenes.has(id);
   const mark = (map, k, at) => { if (!map.has(k)) map.set(k, at); };
 
@@ -84,7 +88,10 @@ function check(files, world) {
       any: () => {}, [TEXT]: (v, k) => { if (typeof v !== 'string') return say(`"${k}" moet gewone tekst zijn.`, k); attempt(k, v, () => L.line(v)); },
       [PART]: (v, k, o) => { inside(v, 'text', k); attempt(k, v, () => L.words(v, o.price != null || o.paid ? () => 0 : null)); },
       page: v => { inside(v, 'text', 'text'); attempt('text', v, () => L.page(v)); if (Array.isArray(v) && !v.length) say('De scène heeft geen tekst.', 'text'); },
-      deck: v => { if (!world.decks.has(v)) say(`De stapel "${v}" bestaat niet.${near(v, world.decks)}`, v); leads.add(at); },
+      deck: v => { if (!world.decks.has(v)) say(`De stapel "${v}" bestaat niet.${near(v, world.decks)}`, v); leads.add(at); }, side: v => { if (!['first', 'last'].includes(v)) say(`Bij "at" kan 'first' of 'last'.`, 'at:'); },
+      main: v => { at = 'hoofdtaak'; from = Math.max(0, src.indexOf('main:')); shape(Object.assign({ id: 'main' }, v), 'quest', 'main', {}); }, clues: v => { if (list(v, 'clues')) for (const k of v) mark(used, k, { file, at: 'clues', line: lineFor(k) }); },
+      echoes: v => { at = 'echoes'; if (list(v, 'echoes')) v.forEach(x => shape(x, 'echo', 'echoes', {})); }, help: v => { if (list(v, 'help')) v.forEach(x => shape(x, 'help', 'help', {})); },
+      shared: v => { for (const k of Object.keys(v)) { from = Math.max(0, src.indexOf(k, src.indexOf('shared:'))); at = `shared ${k}`; choices(v[k], k, `shared ${k}`); if (!src.includes(`use: '${k}'`)) say(`Niemand gebruikt de keuzes "${k}".`, k, hints); } },
       name: (v, k) => { if (!OLD_ID.has(v) && (typeof v !== 'string' || !/^[a-z]+(-[a-z]+){0,5}$/.test(v))) say(`De id "${v}" kan niet: gebruik kleine letters en streepjes, zoals 'ask-rurik'.`, String(v)); },
       condition: (v, k) => condition(v, k), number: (v, k) => { if (typeof v !== 'number' || v < 0 || !Number.isInteger(v)) say(`Bij "${k}" hoort een heel getal, geen ${JSON.stringify(v)}.`, k); },
       yes: (v, k) => { if (v !== true) say(`Bij "${k}" kan alleen true. Niet nodig? Laat de regel dan weg.`, k); },
@@ -95,7 +102,8 @@ function check(files, world) {
       go: (v, k) => { attempt(k, v, () => L.where(v)); inside(v, 'go', k, id => { if (typeof id !== 'string' || id === '\u0000code') return; if (/^@/.test(id)) { if (!world.pages.has(id)) say(`"${id}" bestaat niet. Wel: ${[...world.pages].join(', ')}.`, id); return; } if (!isScene(id)) say(`De scène "${id}" bestaat niet.${near(id, [...scenes.keys(), ...world.scenes])}`, id); else leads.add(id); }); },
       effect: v => effect(v), result: (v, k, o) => shape(v, 'result', k, { paid: o.price != null }), check: (v, k) => shape(v, 'check', k, {}),
       quest: v => { at = 'taak'; from = Math.max(0, src.indexOf('quest:')); shape(v, 'quest', 'quest', {}); }, steps: v => { if (!Array.isArray(v) || !v.length) return say('Een taak heeft minstens één stap.', 'steps'); v.forEach(x => shape(x, 'step', 'steps', {})); }, notes: v => list(v, 'choices') && v.forEach(x => shape(x, 'note', 'choices', {})),
-      addTo: v => { for (const id of Object.keys(v)) { from = Math.max(0, src.indexOf(id + ':', src.indexOf('addTo'))); at = `addTo ${id}`; if (!world.scenes.has(id)) say(scenes.has(id) ? `"${id}" is een scène van een nieuw verhaal: zet de keuze daar zelf in.` : `De scène "${id}" bestaat niet.${near(id, world.scenes)}`, id); if (!Array.isArray(v[id])) { shape(v[id], 'addition', `addTo ${id}`, {}); if (!v[id] || !v[id].choices) continue; } choices(Array.isArray(v[id]) ? v[id] : v[id].choices, id, `addTo ${id}`); } },
+      addTo: v => { for (const id of Object.keys(v)) { from = Math.max(0, src.indexOf(id + ':', src.indexOf('addTo'))); at = `addTo ${id}`; if ((def.scenes || {})[id]) say(`"${id}" is een scène van dit verhaal: zet de keuze daar zelf in.`, id); else if (!isScene(id)) say(`De scène "${id}" bestaat niet.${near(id, [...world.scenes, ...scenes.keys()])}`, id);
+        for (const x of Array.isArray(v[id]) && !v[id].some(y => y && y.choices) ? [{ choices: v[id] }] : [].concat(v[id])) { shape(x, 'addition', `addTo ${id}`, {}); if (x && x.before && !idsIn(id).has(x.before)) say(`In ${id} staat geen keuze met de id "${x.before}".${near(x.before, idsIn(id))}`, x.before); if (x && x.choices) choices(x.choices, id, `addTo ${id}`); } } },
       names: v => { for (const k of Object.keys(v)) { at = 'names'; checks[PART](v[k], k, {}); } },
       fights: v => { for (const k of Object.keys(v)) { from = Math.max(0, src.search(new RegExp(`\\b${k}\\s*:`))); at = `gevecht ${k}`; shape(v[k], 'fight', k, {}); } }, end: (v, k) => shape(v, 'end', k, {}),
       enemies: v => { if (list(v, 'enemies')) for (const x of v) if (!world.enemies.has(x)) say(`De vijand "${x}" bestaat niet.${near(x, world.enemies)}`, x); },
@@ -104,20 +112,22 @@ function check(files, world) {
     const list = (v, k) => { if (!Array.isArray(v)) { say(`Bij "${k}" hoort een lijst: [ ... ].`, k); return false; } return true; };
     const shape = (x, kind, key, o) => {
       if (x === '\u0000code') return say(`"${key}" mag geen code zijn.`, key); if (!x || typeof x !== 'object' || Array.isArray(x)) return say(`Bij "${key}" hoort { ... }.`, key);
-      const S = SHAPE[kind], self = Object.assign({}, o, { price: x.price });
-      for (const k of Object.keys(S)) if (S[k].endsWith('!') && x[k] == null) say(`"${k}" mist.`, '');
+      if (kind === 'choice' && x.use) { if (!(def.shared || {})[x.use]) say(`Er staat geen "${x.use}" in shared.${near(x.use, Object.keys(def.shared || {}))}`, x.use); return; }
+      if (kind === 'choice' && x.shop) { if (!world.shops.has(x.shop)) say(`De winkel "${x.shop}" bestaat niet.${near(x.shop, world.shops)}`, x.shop); return; }
+      const S = SHAPE[kind], self = Object.assign({}, o, { price: x.price ?? x.bet });
+      for (const k of Object.keys(S)) if (S[k].endsWith('!') && x[k] == null && !(kind === 'scene' && (x.redirect && ['text', 'choices'].includes(k) || x.end && k === 'choices'))) say(`"${k}" mist.`, '');
       for (const k of Object.keys(x)) { if (!S[k]) { say(`"${k}" ken ik hier niet.${near(k, Object.keys(S)) || ` Wel: ${Object.keys(S).join(', ')}.`}`, k + ':'); continue; } if (x[k] === '\u0000code') { say(`"${k}" mag geen code zijn.`, k + ':'); continue; } if (x[k] == null) continue; checks[S[k].replace('!', '')](x[k], k, self); }
     };
     const choices = (l, id, base) => {
       if (!list(l, 'choices')) return; const seen = new Set(), start = from; let cursor = from; if (!l.length) say('Deze scène heeft geen keuzes, dus je komt er niet meer uit.', 'choices');
-      l.forEach((c, i) => { at = `${base}, keuze ${c && c.id ? `"${c.id}"` : i + 1}`; const here = c && c.id ? src.indexOf(`'${c.id}'`, cursor) : c && typeof c.title === 'string' ? src.indexOf(c.title, cursor) : -1; from = here > -1 ? here : cursor; cursor = from + 1; shape(c, 'choice', 'choices', {}); if (!c || typeof c !== 'object') return;
+      l.forEach((c, i) => { at = `${base}, keuze ${c && c.id ? `"${c.id}"` : i + 1}`; const here = c && c.id ? src.indexOf(`'${c.id}'`, cursor) : c && typeof c.title === 'string' ? src.indexOf(c.title, cursor) : -1; from = here > -1 ? here : cursor; cursor = from + 1; shape(c, 'choice', 'choices', {}); if (!c || typeof c !== 'object' || c.use || c.shop) return;
         if (c.id && seen.has(c.id)) say(`De id "${c.id}" staat twee keer in deze scène.`, c.id); seen.add(c.id); if (c.id && world.ids.has(`${id}#${c.id}`)) say(`De scène ${id} heeft al een keuze met de id "${c.id}".`, c.id);
         if (c.check) { for (const k of ['success', 'failure']) if (!c[k]) say(`Bij een test hoort ook "${k}".`, 'check'); for (const k of ['text', 'go', 'fight', 'xp']) if (c[k] != null) say(`"${k}" hoort bij een test in "success" en "failure".`, k + ':'); } else for (const k of ['success', 'failure']) if (c[k]) say(`"${k}" kan alleen bij een keuze met een "check".`, k);
         for (const [k, r] of c.check ? [['success', c.success], ['failure', c.failure]] : [['de keuze', c]]) if (r && r.go == null && !r.fight) say(`Waar kom je na ${k === 'de keuze' ? k : `"${k}"`}? "go" of "fight" mist.`, k);
         if (c.check && typeof c.check.level === 'number' && (c.check.level < 1 || c.check.level > 6)) say(`Level ${c.check.level} kan niet: het loopt van 1 tot 6.`, 'level');
         if (c.need && c.needText == null) say('Zeg met "needText" waarom de keuze op slot zit.', 'need'); if (c.limit && !c.cooldown) say('"limit" heeft alleen zin met "cooldown".', 'limit'); });
       from = start; at = base;
-      if (l.length && !base.startsWith('addTo') && !l.some(c => stays(c) && l.some(d => stays(d) && d.show === `not ${c.show}`)) && l.every(c => c && (c.show || c.need || c.once || c.price != null || c.day || c.crew || (!c.repeat && (c.text || c.check) && [c, c.success, c.failure].some(r => r && r.go === id))))) say('Elke keuze hier kan verdwijnen of op slot zitten. Zorg voor een uitgang die er altijd is.', 'choices', hints);
+      if (l.length && !/^(addTo|shared)/.test(base) && !l.some(c => stays(c) && l.some(d => stays(d) && [`not ${c.show}`, `not (${c.show})`].includes(d.show))) && l.every(c => c && (c.show || c.need || c.once || c.price != null || c.day || c.crew || (!c.repeat && (c.text || c.check) && [c, c.success, c.failure].some(r => r && r.go === id))))) say('Elke keuze hier kan verdwijnen of op slot zitten. Zorg voor een uitgang die er altijd is.', 'choices', hints);
     };
     const effect = v => { attempt('effect', v, () => L.effect(v)); (function go(x) { if (Array.isArray(x)) return x.forEach(go); if (!x || typeof x !== 'object') return; if (x.first) return go(x.first); if (x.if) condition(x.if, 'if'); if (x.else) go(x.else);
       const names = y => typeof y === 'string' ? [y] : Array.isArray(y) ? y.filter(z => typeof z === 'string') : y && typeof y === 'object' ? Object.keys(y) : [];

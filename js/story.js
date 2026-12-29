@@ -13,22 +13,29 @@
   // What the hero has or is. Behind the dot stands a name.
   const NAMED = {
     flag: (S, k) => S.flags[k], quest: (S, k) => (S.quests || {})[k], item: (S, k) => S.items[k], material: (S, k) => (S.mats || {})[k], recipe: (S, k) => (S.recipes || {})[k],
-    learned: (S, k) => S.perks.includes(k), skill: (S, k) => S.skills[k], rep: (S, k) => S.rep[k], condition: (S, k) => S.conditions[k], known: (S, k) => (S.known || {})[k]
+    learned: (S, k) => S.perks.includes(k), skill: (S, k) => S.skills[k], rep: (S, k) => S.rep[k], condition: (S, k) => S.conditions[k], known: (S, k) => (S.known || {})[k],
+    // How often this choice was taken in its current week. Only in the scene where that choice stands.
+    tries: (S, k, here) => window.H.tries(S, here, k)
   };
   const NUMBER = {
     gold: S => S.gold, health: S => S.hp, max_health: S => window.H.maxhp(S), level: S => S.level, act: S => S.act, nights: S => S.nights, day: S => S.time ? S.time.day : (S.day || 1), journeys: S => (S.stats || {}).journeys,
-    blessings: S => window.H.blessings(S), time: S => S.time ? S.time.phase : 0
+    blessings: S => window.H.blessings(S), time: S => S.time ? S.time.phase : 0,
+    nights_left: S => window.CHAPTERS[1].maxNights - S.nights, open_tasks: S => openTasks(S).length
   };
-  const WORD = { class: S => S.cls, race: S => S.race, background: S => S.bg, place: S => S.place };
+  // Tasks that are over when you leave this chapter. A task with later: '...' can still be finished later, if that is true.
+  const openTasks = S => { const Q = (S.world ? window.CHAPTERS.world : window.CHAPTERS[1]).quests || {}; return Object.keys(Q).filter(id => (S.quests || {})[id] === 'active' && !((told.get(Q[id]) || {}).later && condition(told.get(Q[id]).later)(S))).map(id => Q[id].title); };
+  const WORD = { class: S => S.cls, race: S => S.race, background: S => S.bg, place: S => S.place, scene: S => S.scene };
   const crewed = (S, who, home) => (S.crew || []).some(m => (m.id === who || m.role === who) && !(home && m.away));
   const number = v => +v || 0;
   const COMPARE = { '>': (a, b) => a > b, '<': (a, b) => a < b, '>=': (a, b) => a >= b, '<=': (a, b) => a <= b };
 
+  // The chapter and the scene that are being built.
+  let CHAPTER = null, HERE = '', ART = '';
   const read = {};
   // Gives a function of the hero. names: every name the condition uses, for the check ({ kind, name, value }).
   function condition(text) {
     if (typeof text !== 'string' || !text.trim()) throw wrong('no-condition', String(text));
-    return read[text] || (read[text] = parse(text));
+    const key = text.includes('tries.') ? HERE + ' ' + text : text; return read[key] || (read[key] = parse(text));
   }
   function parse(text) {
     const tokens = [], names = []; let i = 0;
@@ -39,7 +46,7 @@
     // One name: what kind it is and how to get it from the hero.
     const term = t => {
       const dot = t.indexOf('.'), kind = dot > 0 ? t.slice(0, dot) : t, name = dot > 0 ? t.slice(dot + 1) : '';
-      if (dot > 0) { if (!NAMED[kind]) throw wrong('word', t); if (!/^\w+$/.test(name)) throw wrong('word', t); const f = NAMED[kind], x = { kind, name, get: S => f(S, name) }; names.push(x); return x; }
+      if (dot > 0) { if (!NAMED[kind]) throw wrong('word', t); if (!/^\w+$/.test(name)) throw wrong('word', t); const f = NAMED[kind], here = HERE, x = { kind, name, get: S => f(S, name, here) }; names.push(x); return x; }
       if (NUMBER[t]) return { kind: 'number', name: t, get: NUMBER[t] };
       if (WORD[t]) { const x = { kind: t, name: '', get: WORD[t] }; names.push(x); return x; }
       return null;
@@ -103,10 +110,11 @@
   // A story can give names of its own to pieces of text that come back often: names: { seeker: { if: '...', text: 'Runa', else: 'Doran' } }.
   let NAMES = {};
   const within = (names, f) => { const was = NAMES; NAMES = names || {}; try { return f(); } finally { NAMES = was; } };
-  const SLOT = { price: () => null, name: S => window.H.esc(S.name) };
+  const SLOT = { price: () => null, name: S => window.H.esc(S.name), open_tasks: S => openTasks(S).join(', ') };
   function slot(t) {
     if (Object.prototype.hasOwnProperty.call(NAMES, t)) { const x = NAMES[t]; return within({}, () => line(x)); }
     if (SLOT[t]) return t === 'price' ? (S, price) => String(price(S)) : SLOT[t];
+    if (NUMBER[t]) return S => String(NUMBER[t](S));
     if (/^crew\.\w+$/.test(t)) return S => window.H.crewName(S, t.slice(5));
     if (/^flag\.\w+$/.test(t)) return S => window.H.esc(String(S.flags[t.slice(5)] ?? ''));
     throw wrong('slot', `{${t}}`);
@@ -138,6 +146,7 @@
   const list = x => Array.isArray(x) ? x : [x];
   const counted = (x, f) => { const l = typeof x === 'string' || Array.isArray(x) ? list(x).map(k => [k, () => 1]) : Object.keys(x).map(k => [k, amount(x[k])]); return S => l.forEach(([k, n]) => f(S, k, n(S))); };
   const each = (x, f) => S => list(x).forEach(k => f(S, k));
+  const count = (k, x) => { if (typeof x === 'number') return S => { S[k] = x; }; if (!x || typeof x.add !== 'number') throw wrong('effect-value', k); return S => { S[k] = (S[k] || 0) + x.add; }; };
   const EFFECT = {
     gold: x => { const n = amount(x); return S => { S.gold = Math.max(0, S.gold + n(S)); }; },
     // Losing health never kills outside a fight; 'full' heals everything.
@@ -159,6 +168,8 @@
     condition: x => typeof x === 'object' && !Array.isArray(x) ? counted(x, (S, k, n) => window.H.addTimed(S, k, n)) : each(x, (S, k) => window.H.addCondition(S, k)), cure: x => each(x, (S, k) => { delete S.conditions[k]; }),
     known: x => each(x, (S, k) => { S.known = S.known || {}; S.known[k] = 1; }), join: x => each(x, (S, k) => window.H.joinNamed(S, k)),
     time: x => { if (x === 'next morning') return S => window.H.untilMorning(S); if (x === 'sleep') return S => window.H.sleep(S); if (typeof x === 'number') return S => window.H.passTime(S, x); if (TIMES.includes(x)) return S => { S.time.phase = TIMES.indexOf(x); }; throw wrong('time', String(x)); },
+    // Chapter 1 counts days and nights: act: 2 · nights: 0 · day: { add: 1 }. cityEvent: true = something can happen when you come back in town.
+    act: x => count('act', x), nights: x => count('nights', x), day: x => count('day', x), cityEvent: x => { if (typeof x !== 'boolean') throw wrong('effect-value', 'cityEvent'); return S => { S.pendingCity = x; }; },
     rest: x => { if (x !== true) throw wrong('effect-value', 'rest'); return S => window.H.rest(S); },
     // The way out for what has no words: a function with a name in js/story-code.js.
     do: x => { const l = list(x).map(k => { const f = (window.STORY_CODE || {})[k]; if (!f) throw wrong('do', k); return f; }); return S => l.forEach(f => f(S)); }
@@ -176,7 +187,8 @@
   // ---------- from a story to what the engine knows ----------
   // Where each piece came from, for the story map: a function of the engine -> { kind, x, price }, a choice, scene or task -> its story.
   const told = new WeakMap(), tell = (f, kind, x, price) => { if (typeof f === 'function') told.set(f, { kind, x, price }); return f; };
-  const where = x => tell(way(x), 'go', x), way = x => { if (typeof x === 'string') return x; const f = pick(x, 'go', y => { if (typeof y !== 'string') throw wrong('go', JSON.stringify(y)); return () => y; }); return S => f(S); };
+  // go: 'a_scene' · '@here' stays · '@town' is the middle of the town where you are · '@after' is where you were going.
+  const where = x => tell(way(x), 'go', x), way = x => { if (x === '@here') return HERE; const C = CHAPTER, to = y => y === '@town' ? S => C.hub(S) : () => y; if (typeof x === 'string') return x === '@town' ? S => C.hub(S) : x; const f = pick(x, 'go', y => { if (typeof y !== 'string') throw wrong('go', JSON.stringify(y)); return to(y); }); return S => f(S); };
   const SAME = ['id', 'once', 'repeat', 'starts', 'badge', 'day', 'stay', 'crew', 'cooldown', 'limit', 'cost', 'time', 'fight', 'xp', 'main', 'event', 'noReach'];
   const yes = text => { const f = condition(text); return S => f(S); };   // a function of its own: the same words can stand in two places
   function result(x, price, pay) {
@@ -184,25 +196,35 @@
     if (x.effect || pay) { const f = x.effect ? effect(x.effect) : null; o.fx = tell(S => { if (pay) S.gold -= price(S); if (f) f(S); }, 'effect', x.effect, pay ? x.price : null); }
     if (x.xp) o.xp = x.xp; if (x.go != null) o.go = where(x.go); if (x.fight) o.fight = x.fight; return o;
   }
+  // bet: 10 · you need it, you win it when the test works and lose it when it does not. {flag.stake} is the amount afterwards.
+  function wager(x) {
+    const bet = amount(x.bet), one = (r, won) => { const o = result(r || {}), f = o.fx; o.fx = tell(S => { S.flags.stake = bet(S); S.gold += won ? S.flags.stake : -S.flags.stake; if (f) f(S); }, 'effect', Object.assign({ flag: { stake: x.bet }, bet: won ? '+' : '−' }, (r || {}).effect)); return o; };
+    return { ok: one(x.success, true), fail: one(x.failure, false) };
+  }
   function choice(x) {
-    const price = x.price == null ? null : amount(x.price), c = { t: tell(words(x.title, price), 'text', x.title, x.price) };
+    if (x.shop) { if (!(window.SHOPS || {})[x.shop]) throw wrong('shop', x.shop); const c = window.openShop(CHAPTER, x.shop, HERE, ART); told.set(c, x); return c; }
+    const price = x.price != null ? amount(x.price) : x.bet != null ? amount(x.bet) : null, pay = x.price != null, cost = pay ? x.price : x.bet, c = { t: tell(words(x.title, price), 'text', x.title, cost) };
     for (const k of SAME) if (x[k] != null) c[k] = x[k];
     told.set(c, x); if (x.show) c.show = tell(yes(x.show), 'condition', x.show);
-    const need = x.need ? condition(x.need) : null; if (need || price) c.need = tell(S => (!need || need(S)) && (!price || S.gold >= price(S)), 'condition', x.need, x.price);
-    if (x.needText != null) c.needTxt = tell(words(x.needText, price), 'text', x.needText, x.price); else if (price && !need) c.needTxt = tell(S => `Needs ${price(S)} crowns`, 'text', 'Needs {price} crowns', x.price);
+    const need = x.need ? condition(x.need) : null; if (need || price) c.need = tell(S => (!need || need(S)) && (!price || S.gold >= price(S)), 'condition', x.need, cost);
+    if (x.needText != null) c.needTxt = tell(words(x.needText, price), 'text', x.needText, cost); else if (price && !need) c.needTxt = tell(S => `Needs ${price(S)} crowns`, 'text', 'Needs {price} crowns', cost);
     if (x.again) c.again = x.again;
     if (x.check) {
       c.check = [x.check.skill, x.check.level]; if (x.check.bonus != null) c.bonus = tell(amount(x.check.bonus, 'add'), 'bonus', x.check.bonus);
       // The price is paid before the test, whatever comes out of it.
+      if (x.bet != null) return Object.assign(c, wager(x));
       if (price || x.effect) c.fx = result({ effect: x.effect, price: x.price }, price, !!price).fx;
       c.ok = result(Object.assign({ price: x.price }, x.success), price); c.fail = result(Object.assign({ price: x.price }, x.failure), price);
     } else Object.assign(c, result(x, price, !!price));
     return c;
   }
-  function scene(x) {
-    const enter = x.enter ? effect(x.enter) : null;
-    const s = { art: typeof x.art === 'string' ? x.art : (f => S => f(S))(pick(x.art, 'art', y => () => y)), title: x.title, text: tell(page(x.text), 'page', x.text), choices: (x.choices || []).map(choice) };
-    told.set(s, x); if (x.enter) s.enter = tell(S => enter(S), 'effect', x.enter); if (x.when) s.req = tell(yes(x.when), 'condition', x.when); if (x.redirect) s.redirect = where(x.redirect); if (x.starts) s.starts = true; return s;
+  function scene(x, choices = x.choices) {
+    const enter = x.enter ? effect(x.enter) : null; ART = x.art;
+    const s = { art: typeof x.art === 'string' ? x.art : (f => S => f(S))(pick(x.art, 'art', y => () => y)), title: x.title, text: tell(page(x.text || []), 'page', x.text || []), choices: (choices || []).map(choice) };
+    told.set(s, x); if (x.enter) s.enter = tell(S => enter(S), 'effect', x.enter); if (x.when) s.req = tell(yes(x.when), 'condition', x.when); if (x.redirect) s.redirect = where(x.redirect);
+    // event: 'city' · when a new day has begun, something can happen before you see this scene
+    if (x.event) { const id = HERE, next = s.redirect; s.redirect = tell(S => { if (S.pendingCity) { S.pendingCity = false; const e = window.H.drawEvent(S, x.event, id); if (e) return e; } return typeof next === 'function' ? next(S) : next; }, 'go', x.redirect); }
+    for (const k of ['end', 'passed', 'next', 'fatal']) if (x[k]) s[k] = x[k]; if (x.starts) s.starts = true; return s;
   }
   function quest(x) {
     const q = { title: x.title, type: x.type, where: x.where, glyph: x.glyph, colour: x.colour, text: tell(words(x.text), 'text', x.text) }; told.set(q, x);
@@ -212,21 +234,34 @@
   // Fights of the story itself: fights: { st_porters: { enemies: ['lampwarden'], win: { go: 'st_letter', effect: { ... } }, lose: { ... } } }
   // go: '@after' is the place where you were going before an event stopped you.
   const after = (go, C) => { if (go !== '@after') return where(go); const f = S => S.after || C.hub(S); return tell(f, 'go', go); };
-  function fight(x, C) { const e = { enemies: x.enemies }; for (const [k, fx] of [['win', 'winFx'], ['lose', 'loseFx']]) if (x[k]) { if (x[k].go != null) e[k] = after(x[k].go, C); if (x[k].effect) { const f = effect(x[k].effect); e[fx] = tell(S => f(S), 'effect', x[k].effect); } } return e; }
+  function fight(x, C) { const e = { enemies: x.enemies }; for (const [k, fx] of [['win', 'winFx'], ['lose', 'loseFx']]) if (x[k]) { if (x[k].go != null) e[k] = after(x[k].go, C); if (x[k].effect) { const f = effect(x[k].effect); e[fx] = tell(S => f(S), 'effect', x[k].effect); } }
+    // help: friends who hurt the enemy before the fight begins
+    if (x.boss) e.boss = true; if (x.help) { const l = x.help.map(h => [condition(h.if), h.damage, words(h.text)]); e.start = S => { const on = l.filter(([c]) => c(S)); return { dmg: on.reduce((n, h) => n + h[1], 0), log: on.map(h => h[2]) }; }; }
+    return e; }
 
   const stories = [];
+  // { use: 'free-lies' } stands for the choices with that name in shared: the same ones in more than one scene.
+  const open = (l, def) => (l || []).flatMap(c => { if (!c.use) return [c]; const s = (def.shared || {})[c.use]; if (!s) throw wrong('use', c.use); return s; });
+  const additions = x => !Array.isArray(x) ? [x] : x.some(y => y.choices) ? x : [{ choices: x }];
   window.STORY = def => within(def.names, () => {
-    const C = window.CHAPTERS[def.chapter || 'world']; stories.push(def);
+    const C = CHAPTER = window.CHAPTERS[def.chapter || 'world'], at = (id, f) => { HERE = id; try { return f(); } finally { HERE = ''; } }; stories.push(def);
     if (def.quest) { C.quests = C.quests || {}; C.quests[def.quest.id] = quest(def.quest); }
-    for (const id in def.scenes || {}) C.scenes[id] = scene(def.scenes[id]);
-    // Extra choices in scenes of others: before the way out, which always stands last.
-    // { text, choices } also adds a line to the text of that scene: something in the town that stays different.
-    for (const id in def.addTo || {}) { const s = C.scenes[id], x = def.addTo[id]; if (!s) throw wrong('scene', id); s.choices.splice(s.choices.length - 1, 0, ...(Array.isArray(x) ? x : x.choices || []).map(choice));
-      if (x.text) { const was = s.text, more = page(x.text); s.text = tell(S => (typeof was === 'function' ? was(S) : was) + more(S), 'more', x.text, was); } }
+    // The chapter itself: its own page in the journal, the clues, and what is told at the end.
+    if (def.main) C.main = quest(def.main); if (def.clues) C.clues = [...(C.clues || []), ...def.clues];
+    if (def.echoes) C.echoes = [...(C.echoes || []), ...def.echoes.map(e => ({ when: tell(yes(e.if), 'condition', e.if), text: words(e.text) }))];
+    for (const id in def.scenes || {}) C.scenes[id] = at(id, () => scene(def.scenes[id], open(def.scenes[id].choices, def)));
+    // Extra choices in scenes of others: before the way out, which always stands last. Or at: 'first', at: 'last', before: 'the-id-of-a-choice'.
+    // { text, choices, enter } also adds a line to the text of that scene (something in the town that stays different), or an effect.
+    // More than one place in the same scene: a list of those.
+    for (const id in def.addTo || {}) for (const x of additions(def.addTo[id])) at(id, () => { const s = C.scenes[id]; if (!s) throw wrong('scene', id);
+      const place = x.before ? s.choices.findIndex(c => c.id === x.before) : x.at === 'first' ? 0 : x.at === 'last' ? s.choices.length : s.choices.length - 1; if (place < 0) throw wrong('before', x.before);
+      s.choices.splice(place, 0, ...open(x.choices, def).map(choice));
+      if (x.text) { const was = s.text, more = page(x.text); s.text = tell(S => (typeof was === 'function' ? was(S) : was) + more(S), 'more', x.text, was); }
+      if (x.enter) { const was = s.enter, more = effect(x.enter); s.enter = tell(S => { if (was) was(S); more(S); }, 'also', x.enter, was); } });
     for (const id in def.fights || {}) { C.encounters = C.encounters || {}; C.encounters[id] = fight(def.fights[id], C); }
     // Events: a scene with deck: 'road' is drawn when you travel. The open world shuffles its decks again (decks), chapter 1 deals each event once (deal).
     for (const id in def.scenes || {}) { const d = def.scenes[id].deck; if (d) { const D = C.decks || (C.deal = C.deal || {}); (D[d] = D[d] || []).push(id); } }
   });
   window.STORIES = stories;
-  window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, fight, within, isOne, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), WORD: Object.keys(WORD), EFFECT: Object.keys(EFFECT), SAME };
+  window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, fight, within, isOne, additions, open, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), WORD: Object.keys(WORD), EFFECT: Object.keys(EFFECT), SAME };
 })();

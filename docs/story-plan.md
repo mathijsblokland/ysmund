@@ -4,6 +4,8 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 
 **Verhaalstop:** tot en met PR 12 komen er geen nieuwe verhalen bij. We mergen tot die tijd ook geen andere pull requests (afgesproken op 29 december 2026). Tijdens het ombouwen veranderen we geen teksten en geen balans; ideeën gaan op een lijst, een echte fout krijgt een eigen PR.
 
+**Eerst `develop`:** er gaat niets naar `main` tot alles over is (afgesproken op 29 december 2026).
+
 ## Stand
 - [x] PR 1: opname van het hele verhaal
 - [x] PR 2: verhaalkaart
@@ -12,10 +14,10 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [x] PR 5: proef met The Wrong Coffin; besloten op 29 december 2026: we gaan zo door
 - [x] PR 6: de andere kleine verhalen
 - [x] PR 7: gebeurtenissen van hoofdstuk 1
+- [x] PR 8: hoofdstuk 1
 
-**Over in de nieuwe vorm:** 62 van de 219 scènes, 0 nooduitgangen.
+**Over in de nieuwe vorm:** 118 van de 219 scènes, 3 nooduitgangen (`js/story-code.js`).
 
-- [ ] PR 8: hoofdstuk 1
 - [ ] PR 9: open wereld
 - [ ] PR 10: hoofdstuk 2
 - [ ] PR 11: hoofdstuk 3
@@ -58,7 +60,7 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 | `recipe_fish_stew`, `recipe_smoked_whale`, `ruin_known` | Restjes: het recept en de kaart worden al op een andere manier onthouden |
 
 ## De opname
-`tests/story-record.json` onthoudt wat elke scène, keuze, quest en elk gevecht doet, voor ruim 83.000 verschillende helden, en wat er op het scherm gebeurt als je op een keuze drukt. `npm test` speelt de opname af.
+`tests/story-record.json` onthoudt wat elke scène, keuze, quest en elk gevecht doet, voor ruim 85.000 verschillende helden, en wat er op het scherm gebeurt als je op een keuze drukt. `npm test` speelt de opname af.
 
 | Wat | Commando |
 |---|---|
@@ -69,12 +71,12 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 
 - **Ombouwen:** maak géén nieuwe opname. Faalt de test, dan zit de fout in het omgebouwde verhaal.
 - **Wat hetzelfde telt:** een vlag die uit staat en een vlag die er nooit was, minder dan 0 kronen en 0 kronen, en de volgorde waarin een bestand dingen noemt.
-- **Wat hij overslaat:** helden die niet kunnen bestaan (een teller die "ja" is in plaats van 1, 2 of 3, of meer gezondheid dan het maximum), sinds welke dag je iets hebt dat niet erger wordt, en een lege tekst, want die is hetzelfde als geen tekst.
+- **Wat hij overslaat:** helden die niet kunnen bestaan (een teller die "ja" is in plaats van 1, 2 of 3, of meer gezondheid dan het maximum), sinds welke dag je iets hebt dat niet erger wordt, waarom een keuze op slot zit als hij open is, en een lege tekst, want die is hetzelfde als geen tekst.
 - **Na het ombouwen van een verhaal:** draai ook `story-side`. Die speelt honderd potjes met hetzelfde toeval in beide versies en vergelijkt elk scherm.
 - **Verhaal of balans bewust veranderd:** kijk eerst met `story-diff` of alleen dát anders is, maak dan een nieuwe opname en zet hem in dezelfde PR.
 - **Conflict in `story-record.json`:** voeg eerst de code samen en maak dan een nieuwe opname. Kies niet met de hand regels.
 
 ## Wat de opname niet ziet
 - **Oude saves**: die hebben hun eigen test (`tests/saves/`).
-- **Dode keuzes** die geen speler nog kan zien, omdat een winkel ze verving (`chapter1.js`, `chapter1-more.js`) of omdat een later hoofdstuk nu wel bestaat (`chapter2.js`, `chapter3.js`). Die ruimen we op in PR 12.
+- **Dode keuzes** die geen speler nog kan zien omdat een later hoofdstuk nu wel bestaat (`chapter2.js`, `chapter3.js`). Die ruimen we op in PR 12.
 - **Kroegspellen, vrede sluiten, zoektochten en winkels** maar voor een deel: dat zijn regels van het spel, ze blijven code en hebben hun eigen tests.

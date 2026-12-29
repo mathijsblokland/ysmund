@@ -10,15 +10,14 @@
 //   buys     true: the keeper buys what you carry: made things (prices in data/crafting.js, sell), and
 //            anything a shop sells, for part of its price (gear you bought, too). Not keepsakes.
 //   place    whose prices and wishes count when you sell (the open world uses where you are)
-//   replaces choices in the host scene that the shop takes over (they bought one item at a time)
 (function () {
   window.SHOPS = {
     greta1: { chapter: 1, host: 'kettle', open: 'Buy and sell at the bar', place: 'ysmund',
       title: 'At the Bar', hello: 'Greta wipes the bar in front of you. "Buying or selling? I have no time for both."',
-      stock: { healing_draught: 8 }, buys: true, replaces: /^Buy a healing draught/ },
+      stock: { healing_draught: 8 }, buys: true },
     jorik: { chapter: 1, host: 'store_a1', open: "Look at Jorik's shelves", leave: 'Back to the store',
       title: "Jorik's Shelves", hello: 'Jorik spreads his hands over the counter. "All honest goods. Mostly honest. Look, look."',
-      stock: { healing_draught: 8, smokebomb: 10, firepot: 12 }, buys: false, replaces: /^Buy a (healing draught|smokebomb|firepot)/ },
+      stock: { healing_draught: 8, smokebomb: 10, firepot: 12 }, buys: false },
     greta: { chapter: 'world', host: 'w_ys_kettle', open: 'Buy and sell at the bar',
       title: 'At the Bar', hello: 'Greta leans on the bar. "Something for the road? And if you made anything worth eating, I will take it off your hands."',
       stock: { healing_draught: 9 }, buys: true },
@@ -43,15 +42,16 @@
       stock: { sea_boots: 14, lucky_charm: 15, sword: 15, dagger: 8, leather_armour: 12 }, buys: true }
   };
 
+  // The scene of one shop, and the choice that opens it. A story file calls this for { shop: 'greta1' } (js/story.js).
+  window.openShop = (C, id, host, art) => {
+    const sh = window.SHOPS[id], shopId = host + '_shop';
+    C.scenes[shopId] = { art, title: sh.title, shop: id, text: () => `<p>${sh.hello}</p>`,
+      choices: [{ t: sh.leave || 'Leave the bar', go: host }] };
+    return { t: sh.open, badge: '@shop', repeat: true, go: shopId };
+  };
+  // Scenes that are still code.
   for (const id in window.SHOPS) {
-    const sh = window.SHOPS[id], C = window.CHAPTERS[sh.chapter]; if (!C) continue;
-    const host = C.scenes[sh.host]; if (!host) continue;
-    const shopId = sh.host + '_shop';
-    C.scenes[shopId] = { art: host.art, title: sh.title, shop: id, text: () => `<p>${sh.hello}</p>`,
-      choices: [{ t: sh.leave || 'Leave the bar', go: sh.host }] };
-    let at = host.choices.findIndex(c => sh.replaces && typeof c.t === 'string' && sh.replaces.test(c.t));
-    if (sh.replaces) host.choices = host.choices.filter(c => !(typeof c.t === 'string' && sh.replaces.test(c.t)));
-    if (at < 0) at = host.choices.length - 1;           // before the way out
-    host.choices.splice(at, 0, { t: sh.open, badge: '@shop', repeat: true, go: shopId });
+    const sh = window.SHOPS[id], C = window.CHAPTERS[sh.chapter], host = C && C.scenes[sh.host]; if (!host) continue;
+    host.choices.splice(host.choices.length - 1, 0, window.openShop(C, id, sh.host, host.art));   // before the way out
   }
 })();

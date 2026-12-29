@@ -6,7 +6,7 @@ const root = path.join(__dirname, '..', '..');
 function collect() {
   const { game } = require('../../tests/game');
   const w = game().w, R = reader(w), files = {};
-  for (const f of fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.js'))) files['data/' + f] = fs.readFileSync(path.join(root, 'data', f), 'utf8');
+  for (const f of fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.js') && f !== 'choice-names.js')) files['data/' + f] = fs.readFileSync(path.join(root, 'data', f), 'utf8');
   const engine = {}; for (const f of fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js'))) engine['js/' + f] = fs.readFileSync(path.join(root, 'js', f), 'utf8');
   const lineOf = (t, i) => t.slice(0, i).split('\n').length, tidy = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
@@ -59,7 +59,7 @@ function collect() {
       if (s.req) o.req = ask('condition', s.req, { scene: id });
       for (const k of ['shop', 'end', 'fatal', 'order', 'dark']) if (s[k]) o[k] = true;
       if (s.next) o.next = goOf(s.next, { scene: id }); if (s.starts) o.starts = s.starts;
-      (s.choices || []).forEach((c, i) => { const at = { scene: id, choice: i }, p = placeOf(c, here), x = { text: text(c.t, at) || [''] };
+      (s.choices || []).forEach((c, i) => { const at = { scene: id, choice: i }, p = placeOf(c, here), x = { text: text(c.t, at) || [''] }; if (c.id) x.id = c.id;
         const from = groupAt(p.file, p.line); if (from !== g && !/^(rules|world|ch1-\d)$/.test(from)) x.from = from;
         if (c.show) x.show = ask('condition', c.show, at); if (c.need) x.need = ask('condition', c.need, at); if (c.needTxt) x.needText = text(c.needTxt, at);
         const check = c.check; if (check) x.check = { skill: check[0], level: check[1] }; if (c.bonus) x.bonus = ask('amount', c.bonus, at);

@@ -32,7 +32,7 @@ function bases() {
 }
 
 // ---------- what a scene looks at, and which values are worth trying ----------
-const source = () => { let t = ''; for (const f of fs.readdirSync(path.join(R.root, 'data'))) t += fs.readFileSync(path.join(R.root, 'data', f), 'utf8') + '\n'; return t + fs.readFileSync(path.join(R.root, 'js', 'engine.js'), 'utf8'); };
+const source = () => { let t = ''; for (const f of fs.readdirSync(path.join(R.root, 'data')).filter(f => f.endsWith('.js'))) t += fs.readFileSync(path.join(R.root, 'data', f), 'utf8') + '\n'; return t + fs.readFileSync(path.join(R.root, 'js', 'engine.js'), 'utf8'); };
 function wordsFor(src) {   // S.flags.x === 'open' and S.flags.x = 'open' both tell that 'open' is a value of x
   const m = {}; for (const x of src.matchAll(/\.(\w+)\s*(?:===|!==|=)\s*(?:'([^'\n]*)'|"([^"\n]*)")/g)) (m[x[1]] = m[x[1]] || new Set()).add(x[2] === undefined ? x[3] : x[2]);
   for (const x of src.matchAll(/finish\('\w+', '(\w+)', '(\w+)'/g)) (m[x[1]] = m[x[1]] || new Set()).add(x[2]);   // how a small story ended

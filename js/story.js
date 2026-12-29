@@ -1,0 +1,207 @@
+// The language of the story files (data/story/*.js). A story file is only data: texts, choices, and short rules in words.
+//
+//   STORY({ id: 'wrong-coffin', quest: { ... }, addTo: { w_ysmund: [ ... ] }, scenes: { st_brask: { ... } } });
+//
+// This file turns that into the scenes and choices the engine knows. All words: docs/story-language.md.
+// `npm run verhaalcontrole` reads the story files with the same code and tells what is wrong, in plain words.
+(function () {
+  const TIMES = ['morning', 'midday', 'evening', 'night'];
+  // A mistake in a story: a code for the check, and the word it is about.
+  const wrong = (code, word, more) => Object.assign(new Error(`${code}: ${word}`), { code, word, more });
+
+  // ---------- conditions: 'flag.coffin_open and not quest.q_coffin is done' ----------
+  // What the hero has or is. Behind the dot stands a name.
+  const NAMED = {
+    flag: (S, k) => S.flags[k], quest: (S, k) => (S.quests || {})[k], item: (S, k) => S.items[k], material: (S, k) => (S.mats || {})[k], recipe: (S, k) => (S.recipes || {})[k],
+    learned: (S, k) => S.perks.includes(k), skill: (S, k) => S.skills[k], rep: (S, k) => S.rep[k], condition: (S, k) => S.conditions[k], known: (S, k) => (S.known || {})[k]
+  };
+  const NUMBER = {
+    gold: S => S.gold, health: S => S.hp, max_health: S => window.H.maxhp(S), level: S => S.level, act: S => S.act, nights: S => S.nights, day: S => S.time ? S.time.day : (S.day || 1), journeys: S => (S.stats || {}).journeys,
+    blessings: S => window.H.blessings(S), time: S => S.time ? S.time.phase : 0
+  };
+  const WORD = { class: S => S.cls, race: S => S.race, background: S => S.bg, place: S => S.place };
+  const crewed = (S, who, home) => (S.crew || []).some(m => (m.id === who || m.role === who) && !(home && m.away));
+  const number = v => +v || 0;
+  const COMPARE = { '>': (a, b) => a > b, '<': (a, b) => a < b, '>=': (a, b) => a >= b, '<=': (a, b) => a <= b };
+
+  const read = {};
+  // Gives a function of the hero. names: every name the condition uses, for the check ({ kind, name, value }).
+  function condition(text) {
+    if (typeof text !== 'string' || !text.trim()) throw wrong('no-condition', String(text));
+    return read[text] || (read[text] = parse(text));
+  }
+  function parse(text) {
+    const tokens = [], names = []; let i = 0;
+    for (let at = 0; at < text.length;) { const m = /^\s*("[^"]*"|>=|<=|[()[\],<>]|[A-Za-z0-9_][\w.-]*|-\d+)\s*/.exec(text.slice(at)); if (!m) throw wrong('sign', text.slice(at).trim().split(/\s/)[0], text); tokens.push(m[1]); at += m[0].length; }
+    const next = () => tokens[i], end = () => i >= tokens.length, take = () => { if (end()) throw wrong('unfinished', text); return tokens[i++]; };
+    const expect = t => { if (tokens[i] !== t) throw wrong('expected', t, end() ? '' : tokens[i]); i++; };
+    const KEY = new Set(['and', 'or', 'not', 'is', 'in', 'of']);
+    // One name: what kind it is and how to get it from the hero.
+    const term = t => {
+      const dot = t.indexOf('.'), kind = dot > 0 ? t.slice(0, dot) : t, name = dot > 0 ? t.slice(dot + 1) : '';
+      if (dot > 0) { if (!NAMED[kind]) throw wrong('word', t); if (!/^\w+$/.test(name)) throw wrong('word', t); const f = NAMED[kind], x = { kind, name, get: S => f(S, name) }; names.push(x); return x; }
+      if (NUMBER[t]) return { kind: 'number', name: t, get: NUMBER[t] };
+      if (WORD[t]) { const x = { kind: t, name: '', get: WORD[t] }; names.push(x); return x; }
+      return null;
+    };
+    const or = () => { const l = [and()]; while (next() === 'or') { i++; l.push(and()); } return l.length === 1 ? l[0] : S => l.some(f => f(S)); };
+    const and = () => { const l = [not()]; while (next() === 'and') { i++; l.push(not()); } return l.length === 1 ? l[0] : S => l.every(f => f(S)); };
+    const not = () => { if (next() === 'not') { i++; const f = not(); return S => !f(S); } return atom(); };
+    // Behind >= and < stands a number, a part of the day, or something else the hero has.
+    const compare = (get, op, isTime) => { const t = take(); let b; if (/^-?\d+$/.test(t)) b = () => +t; else if (isTime && TIMES.includes(t)) b = () => TIMES.indexOf(t); else { const x = term(t); if (!x || WORD[x.kind]) throw wrong('number', t); b = x.get; } return S => { const v = b(S); return v != null && COMPARE[op](number(get(S)), number(v)); }; };   // 'day >= flag.wed_day' is not true as long as there is no wedding day
+    const atom = () => {
+      const t = take();
+      if (t === '(') { const f = or(); expect(')'); return f; }
+      if (t === 'always') return () => true; if (t === 'never') return () => false;
+      if (t === 'number' && next() === 'of') { i++; expect('['); const l = [or()]; while (next() === ',') { i++; l.push(or()); } expect(']'); const get = S => l.filter(f => f(S)).length, op = take();
+        if (op === 'is') { const n = take(); if (!/^\d+$/.test(n)) throw wrong('number', n); return S => get(S) === +n; } if (!COMPARE[op]) throw wrong('compare', 'number of [ ... ]'); return compare(get, op); }
+      if (t === 'chapter' && /^\d+$/.test(next() || '')) { const n = +take(); expect('exists'); return () => window.H.written(n); }
+      if (KEY.has(t) || !/^\w/.test(t)) throw wrong('place', t, text);
+      if (TIMES.includes(t)) return S => !!S.world && !!S.time && S.time.phase === TIMES.indexOf(t);
+      if (next() === 'in' && tokens[i + 1] === 'crew') { i += 2; names.push({ kind: 'crew', name: t }); return S => crewed(S, t, false); }
+      if (next() === 'is' && tokens[i + 1] === 'here') { i += 2; names.push({ kind: 'crew', name: t }); return t === 'crew' ? S => (S.crew || []).some(m => !m.away) : S => crewed(S, t, true); }
+      const x = term(t); if (!x) throw wrong('word', t);
+      if (COMPARE[next()]) { if (['quest', 'learned'].includes(x.kind) || WORD[x.kind]) throw wrong('no-number', t); return compare(x.get, take(), t === 'time'); }
+      if (next() === 'is') {
+        i++; const no = next() === 'not' ? (i++, true) : false; let v = take(), f; if (KEY.has(v) || /^[()[\],<>]/.test(v)) throw wrong('unfinished', text); const quoted = v[0] === '"'; if (quoted) v = v.slice(1, -1); x.value = v;
+        if (x.kind === 'quest' && v === 'started') f = S => !!x.get(S);
+        else if (!quoted && /^-?\d+$/.test(v)) f = S => x.get(S) !== true && number(x.get(S)) === +v;
+        else if (x.kind === 'number') throw wrong('number', v);
+        else f = S => x.get(S) === v;
+        return no ? S => !f(S) : f;
+      }
+      if (x.kind === 'quest') throw wrong('quest-is', t); if (x.kind === 'number' || WORD[x.kind]) throw wrong('compare', t);
+      if (['item', 'material'].includes(x.kind)) return S => number(x.get(S)) > 0;
+      return S => !!x.get(S);
+    };
+    const f = or(); if (!end()) throw wrong('left-over', tokens.slice(i).join(' '), text);
+    const out = S => f(S); out.names = names; return out;
+  }
+
+  // ---------- one of these: { if, <word>, else } and { first: [ ... ] } ----------
+  // word: how the value is called ('text', 'is', 'go'). Gives a function that picks the value, or null.
+  const isOne = x => x && typeof x === 'object' && !Array.isArray(x) && ('if' in x || 'first' in x);
+  function pick(x, word, leaf) {
+    if (x && typeof x === 'object' && !Array.isArray(x)) {
+      if ('first' in x) { if (!Array.isArray(x.first)) throw wrong('list', 'first'); const l = x.first.map(y => isOne(y) ? [y.if == null ? null : condition(y.if), pick(y[word], word, leaf), y.else == null ? null : pick(y.else, word, leaf)] : [null, pick(y && typeof y === 'object' && !Array.isArray(y) && word in y ? y[word] : y, word, leaf), null]);
+        return S => { for (const [c, v, e] of l) { if (!c || c(S)) return v(S); if (e) return e(S); } return null; }; }
+      if ('if' in x) { const c = condition(x.if), v = pick(word in x ? x[word] : null, word, leaf), e = x.else == null ? () => null : pick(x.else, word, leaf); return S => c(S) ? v(S) : e(S); }
+      if (word in x) return pick(x[word], word, leaf);
+    }
+    if (x == null) return () => null;
+    return leaf(x);
+  }
+
+  // ---------- numbers: 10, { if: 'learned.velvet_purse', is: 6, else: 10 }, or a list that is added up ----------
+  function amount(x, word = 'is') {
+    if (Array.isArray(x)) { const l = x.map(y => amount(y, word)); return S => l.reduce((n, f) => n + f(S), 0); }
+    const f = pick(x, word, v => { if (typeof v !== 'number') throw wrong('number', JSON.stringify(v)); return () => v; }); return S => f(S) || 0;
+  }
+
+  // ---------- texts ----------
+  // {price}, {name}, {crew.scout} and {flag.stake} are filled in. **bold** and *italic*. Line breaks in the file do not count.
+  const SLOT = { price: () => null, name: S => window.H.esc(S.name) };
+  function slot(t) {
+    if (SLOT[t]) return t === 'price' ? (S, price) => String(price(S)) : SLOT[t];
+    if (/^crew\.\w+$/.test(t)) return S => window.H.crewName(S, t.slice(5));
+    if (/^flag\.\w+$/.test(t)) return S => window.H.esc(String(S.flags[t.slice(5)] ?? ''));
+    throw wrong('slot', `{${t}}`);
+  }
+  const marks = t => { const s = t.replace(/\s+/g, ' ').trim().replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>'); if (s.includes('*')) throw wrong('stars', t.trim().slice(0, 60)); return s; };
+  function sentence(t, price) {
+    if (typeof t !== 'string') throw wrong('text', JSON.stringify(t)); if (/[<>]/.test(t)) throw wrong('html', t.trim().slice(0, 60));
+    const s = marks(t), bits = s.split(/\{([^{}]*)\}/); if (bits.length === 1) return () => s;
+    const l = bits.map((b, i) => i % 2 ? slot(b) : null); if (bits.includes('price') && !price) throw wrong('slot', '{price}');
+    return S => bits.map((b, i) => l[i] ? l[i](S, price) : b).join('');
+  }
+  const still = x => typeof x === 'string' && !x.includes('{');
+  // One paragraph: a sentence, a piece with a condition, or a list of those (everything that fits, behind each other).
+  function line(x, price) {
+    if (Array.isArray(x)) { const l = x.map(y => line(y, price)); return S => l.map(f => f(S)).filter(Boolean).join(' '); }
+    const f = pick(x, 'text', t => Array.isArray(t) ? line(t, price) : sentence(t, price)); return S => f(S) || '';
+  }
+  // The text of a scene: a list of paragraphs. A piece with a condition can bring more than one ({ if, text: ['...', '...'] }).
+  function page(x) {
+    const paragraphs = y => { const f = pick(y, 'text', t => { const l = (Array.isArray(t) ? t : [t]).map(p => line(p)); return S => l.map(g => g(S)); }); return S => f(S) || []; };
+    const l = (Array.isArray(x) ? x : [x]).map(y => Array.isArray(y) ? (f => S => [f(S)])(line(y)) : paragraphs(y));
+    return S => l.flatMap(f => f(S)).filter(Boolean).map(p => `<p>${p}</p>`).join('');
+  }
+  // A text that never changes stays a plain string: the engine looks at the first word of 'Leave' and 'Back'.
+  const words = (x, price) => { const f = line(x, price); return still(x) ? f(null) : f; };
+
+  // ---------- effects: { gold: 10, flag: 'coffin_told', quest: { q_coffin: 'done' } } ----------
+  // A list does everything in order. { if: '...', gold: 5, else: { gold: 1 } } only happens sometimes.
+  const list = x => Array.isArray(x) ? x : [x];
+  const counted = (x, f) => { const l = typeof x === 'string' || Array.isArray(x) ? list(x).map(k => [k, () => 1]) : Object.keys(x).map(k => [k, amount(x[k])]); return S => l.forEach(([k, n]) => f(S, k, n(S))); };
+  const each = (x, f) => S => list(x).forEach(k => f(S, k));
+  const EFFECT = {
+    gold: x => { const n = amount(x); return S => { S.gold = Math.max(0, S.gold + n(S)); }; },
+    // Losing health never kills outside a fight; 'full' heals everything.
+    health: x => { if (x === 'full') return S => { S.hp = window.H.maxhp(S); }; const n = amount(x); return S => { const d = n(S); S.hp = d < 0 ? Math.max(1, S.hp + d) : Math.min(window.H.maxhp(S), S.hp + d); }; },
+    xp: x => { const n = amount(x); return S => window.H.addXp(S, n(S)); },
+    // 'a' · ['a', 'b'] · { a: 'up' } · { a: false } takes it away · { a: { add: 1 } } counts
+    flag: x => { if (typeof x === 'string' || Array.isArray(x)) return each(x, (S, k) => { S.flags[k] = true; });
+      const l = Object.keys(x).map(k => { const v = x[k]; if (v === false) return S => { delete S.flags[k]; }; if (v && typeof v === 'object' && 'add' in v) { const n = amount(v.add); return S => { S.flags[k] = (S.flags[k] || 0) + n(S); }; } if (v && typeof v === 'object') { const f = pick(v, 'is', y => () => y); return S => { const y = f(S); if (y != null) S.flags[k] = y; }; } return S => { S.flags[k] = v; }; }); return S => l.forEach(f => f(S)); },
+    quest: x => { const l = Object.keys(x); l.forEach(k => { if (!/^[a-z_]+$/.test(x[k])) throw wrong('quest-state', String(x[k])); }); return S => l.forEach(k => window.H.quest(S, k, x[k])); },
+    item: x => counted(x, (S, k, n) => n < 0 ? window.H.take(S, k, -n) : n && window.H.give(S, k, n)),
+    material: x => counted(x, (S, k, n) => window.H.giveMat(S, k, n)),
+    rep: x => { if (typeof x !== 'object') throw wrong('effect-value', 'rep'); return counted(x, (S, k, n) => { S.rep[k] = (S.rep[k] || 0) + n; }); },
+    recipe: x => each(x, (S, k) => window.H.learn(S, k)), card: x => each(x, (S, k) => window.H.addCard(S, k)),
+    condition: x => each(x, (S, k) => window.H.addCondition(S, k)), cure: x => each(x, (S, k) => { delete S.conditions[k]; }),
+    known: x => each(x, (S, k) => { S.known = S.known || {}; S.known[k] = 1; }), join: x => each(x, (S, k) => window.H.joinNamed(S, k)),
+    time: x => { if (x === 'next morning') return S => window.H.untilMorning(S); if (x === 'sleep') return S => window.H.sleep(S); if (typeof x === 'number') return S => window.H.passTime(S, x); throw wrong('time', String(x)); },
+    rest: x => { if (x !== true) throw wrong('effect-value', 'rest'); return S => window.H.rest(S); },
+    // The way out for what has no words: a function with a name in js/story-code.js.
+    do: x => { const l = list(x).map(k => { const f = (window.STORY_CODE || {})[k]; if (!f) throw wrong('do', k); return f; }); return S => l.forEach(f => f(S)); }
+  };
+  function effect(x) {
+    if (Array.isArray(x)) { const l = x.map(effect); return S => l.forEach(f => f(S)); }
+    if (!x || typeof x !== 'object') throw wrong('effect-value', JSON.stringify(x));
+    const c = 'if' in x ? condition(x.if) : null, no = x.else ? effect(x.else) : null, l = [];
+    for (const k of Object.keys(x)) { if (k === 'if' || k === 'else') continue; if (!EFFECT[k]) throw wrong('effect', k); l.push(EFFECT[k](x[k])); }
+    return S => { if (!c || c(S)) l.forEach(f => f(S)); else if (no) no(S); };
+  }
+
+  // ---------- from a story to what the engine knows ----------
+  const where = x => { if (typeof x === 'string') return x; const f = pick(x, 'go', y => { if (typeof y !== 'string') throw wrong('go', JSON.stringify(y)); return () => y; }); return S => f(S); };
+  const SAME = ['id', 'once', 'repeat', 'starts', 'badge', 'day', 'stay', 'crew', 'cooldown', 'limit', 'cost', 'time', 'fight', 'xp', 'main', 'event', 'noReach'];
+  function result(x, price, pay) {
+    const o = {}; if (x.text != null) o.txt = words(x.text, price);
+    if (x.effect || pay) { const f = x.effect ? effect(x.effect) : null; o.fx = S => { if (pay) S.gold -= price(S); if (f) f(S); }; }
+    if (x.xp) o.xp = x.xp; if (x.go != null) o.go = where(x.go); if (x.fight) o.fight = x.fight; return o;
+  }
+  function choice(x) {
+    const price = x.price == null ? null : amount(x.price), c = { t: words(x.title, price) };
+    for (const k of SAME) if (x[k] != null) c[k] = x[k];
+    if (x.show) c.show = condition(x.show);
+    const need = x.need ? condition(x.need) : null; if (need || price) c.need = S => (!need || need(S)) && (!price || S.gold >= price(S));
+    if (x.needText != null) c.needTxt = words(x.needText, price); else if (price && !need) c.needTxt = S => `Needs ${price(S)} crowns`;
+    if (x.again) c.again = x.again;
+    if (x.check) {
+      c.check = [x.check.skill, x.check.level]; if (x.check.bonus != null) c.bonus = amount(x.check.bonus, 'add');
+      // The price is paid before the test, whatever comes out of it.
+      if (price || x.effect) c.fx = result({ effect: x.effect }, price, !!price).fx;
+      c.ok = result(x.success || {}, price); c.fail = result(x.failure || {}, price);
+    } else Object.assign(c, result(x, price, !!price));
+    return c;
+  }
+  function scene(x) {
+    const s = { art: x.art, title: x.title, text: page(x.text), choices: (x.choices || []).map(choice) };
+    if (x.enter) s.enter = effect(x.enter); if (x.when) s.req = condition(x.when); if (x.redirect) s.redirect = where(x.redirect); return s;
+  }
+  function quest(x) {
+    const q = { title: x.title, type: x.type, where: x.where, glyph: x.glyph, colour: x.colour, text: words(x.text) };
+    q.steps = (x.steps || []).map(s => [words(s.text), condition(s.done)]); q.choices = (x.choices || []).map(c => [condition(c.if), words(c.text), words(c.note)]); if (x.reward) q.reward = words(x.reward); return q;
+  }
+
+  const stories = [];
+  window.STORY = def => {
+    const C = window.CHAPTERS[def.chapter || 'world']; stories.push(def);
+    if (def.quest) { C.quests = C.quests || {}; C.quests[def.quest.id] = quest(def.quest); }
+    for (const id in def.scenes || {}) C.scenes[id] = scene(def.scenes[id]);
+    // Extra choices in scenes of others: before the way out, which always stands last.
+    for (const id in def.addTo || {}) { const s = C.scenes[id]; if (!s) throw wrong('scene', id); s.choices.splice(s.choices.length - 1, 0, ...def.addTo[id].map(choice)); }
+  };
+  window.STORIES = stories;
+  window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, isOne, TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), WORD: Object.keys(WORD), EFFECT: Object.keys(EFFECT), SAME };
+})();

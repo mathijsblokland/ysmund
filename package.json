@@ -6,6 +6,7 @@
     "check": "for f in js/*.js data/*.js; do node --check $f || exit 1; done",
     "test": "node --test tests/*.test.js",
     "playtest": "node tests/playtest.js",
+    "verhaalcontrole": "node tools/storycheck/index.js",
     "verhaalkaart": "node tools/storymap/index.js",
     "story-record": "node tests/story-tools.js record",
     "story-diff": "node tests/story-tools.js diff",

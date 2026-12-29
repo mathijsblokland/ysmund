@@ -44,30 +44,12 @@ test('the map gives everything away: on github.io, but never on ysmund.app or in
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'tools', 'build.mjs'), 'utf8'), /storymap|verhaalkaart/);
 });
 
-// Is it true what the map says? Read every condition back and compare it with the game, for the heroes of the recording.
-const TIME = ['morning', 'midday', 'evening', 'night'];
-function truth(text, S) {
-  const tokens = text.match(/\(|\)|[^\s()]+/g); let i = 0;
-  const get = p => { const [a, ...r] = p.split('.'), b = r.join('.'); const from = { flag: S.flags, quest: S.quests, item: S.items, material: S.mats, rep: S.rep, skill: S.skills, recipe: S.recipes }[a]; if (from || ['flag', 'quest', 'item', 'material', 'rep', 'skill', 'recipe'].includes(a)) { let v = from; for (const k of r) v = v == null ? undefined : v[k]; return v; }
-    if (a === 'learned') return S.perks.includes(b); if (p === 'class') return S.cls; if (p === 'race') return S.race; if (p === 'background') return S.bg; if (p === 'gold') return S.gold; if (p === 'act') return S.act; if (p === 'day' && S.time) return S.time.day; if (p === 'journeys') return (S.stats || {}).journeys; if (p === 'place') return S.place; if (p === 'health') return S.hp; if (p === 'nights') return S.nights; if (p === 'always') return true; if (p === 'never') return false; if (TIME.includes(p)) return !!S.world && !!S.time && S.time.phase === TIME.indexOf(p); throw new Error('?' + p); };
-  const atom = () => { if (tokens[i] === '(') { i++; const v = or(); if (tokens[i++] !== ')') throw new Error('?)'); return v; }
-    let name = tokens[i++], v;
-    if (name === 'number' && tokens[i] === 'of' && tokens[i + 1][0] === '[') { i++; let l = ''; do l += tokens[i] + ' '; while (!tokens[i++].endsWith(']')); v = l.trim().slice(1, -1).split(', ').filter(x => truth(x, S)).length; }
-    else if (tokens[i] === 'in' && tokens[i + 1] === 'crew') { i += 2; return (S.crew || []).some(m => (m.id === name || m.role === name) && !m.away); }
-    else v = get(name); const next = tokens[i];
-    if (next === 'is') { i++; if (tokens[i] === 'started') { i++; return v != null && v !== ''; } if (tokens[i] === 'not') { i += 2; return v == null || v === ''; } const words = []; while (i < tokens.length && !['and', 'or', ')'].includes(tokens[i])) words.push(tokens[i++]); return /^\d+$/.test(words[0]) ? v !== true && +(v || 0) === +words[0] : String(v) === words.join(' '); }
-    if (['>', '<', '>=', '<='].includes(next)) { const op = next, n = tokens[i + 1]; if (!/^-?\d+$/.test(n) || !(i + 2 >= tokens.length || ['and', 'or', ')'].includes(tokens[i + 2]))) throw new Error('?' + n); i += 2; const x = +(v || 0); return op === '>' ? x > +n : op === '<' ? x < +n : op === '>=' ? x >= +n : x <= +n; }
-    if (next && !['and', 'or', ')'].includes(next)) throw new Error('?' + next); return !!v; };
-  const not = () => { if (tokens[i] === 'not') { i++; return !not(); } return atom(); };
-  const and = () => { let v = not(); while (tokens[i] === 'and') { i++; const x = not(); v = v && x; } return v; };
-  const or = () => { let v = and(); while (tokens[i] === 'or') { i++; const x = and(); v = v || x; } return v; };
-  const v = or(); if (i < tokens.length) throw new Error('?' + tokens[i]); return v;
-}
+// Is it true what the map says? The language of the story files (js/story.js) reads every condition back, for the heroes of the recording.
 test('what the map says about a condition is true', () => {
-  const R = require('./story-record'), rec = JSON.parse(fs.readFileSync(R.FILE, 'utf8')), st = R.stage(), wrong = []; let checked = 0, all = 0;
+  const R = require('./story-record'), rec = JSON.parse(fs.readFileSync(R.FILE, 'utf8')), st = R.stage(), truth = st.w.STORY_LANGUAGE.condition, wrong = []; let checked = 0, all = 0;
   for (const part of R.parts(st.w)) { if (!part.scene) continue; const r = rec.parts[part.key], bases = rec.bases[part.chapter], s = D.scenes[part.chapter !== '1' && st.w.CHAPTERS['1'].scenes[part.scene] ? `${part.scene}@${part.chapter}` : part.scene], list = [];
     if (part.value.req) list.push([part.value.req, s.req]); part.value.choices && part.value.choices.forEach((c, i) => { if (c.show) list.push([c.show, s.choices[i].show, i]); if (c.need) list.push([c.need, s.choices[i].need, i]); });
-    all += list.length; const ok = list.filter(([, t]) => { try { truth(t, st.S); return true; } catch (e) { return false; } }); checked += ok.length; if (!ok.length) continue;
-    let n = 0; for (const h of R.heroes(part.key, r.vary, bases, r.clicks)) { if (n++ > 400) break; st.put(R.heroJson(bases, h)); for (const [f, t, i] of ok) { let real; try { real = !!f(st.S); } catch (e) { continue; } if (truth(t, st.S) !== real && !wrong.some(x => x.startsWith(`${part.key} choice ${i}:`))) wrong.push(`${part.key} choice ${i}: "${t}" is ${!real}, the game says ${real} with ${JSON.stringify(h.set).slice(0, 160)}`); } } }
+    all += list.length; const ok = list.filter(([, t]) => { try { truth(t)(st.S); return true; } catch (e) { return false; } }); checked += ok.length; if (!ok.length) continue;
+    let n = 0; for (const h of R.heroes(part.key, r.vary, bases, r.clicks)) { if (n++ > 400) break; st.put(R.heroJson(bases, h)); for (const [f, t, i] of ok) { let real; try { real = !!f(st.S); } catch (e) { continue; } if (truth(t)(st.S) !== real && !wrong.some(x => x.startsWith(`${part.key} choice ${i}:`))) wrong.push(`${part.key} choice ${i}: "${t}" is ${!real}, the game says ${real} with ${JSON.stringify(h.set).slice(0, 160)}`); } } }
   assert.deepEqual(wrong, []); assert.ok(checked / all > 0.7, `only ${checked} of ${all} conditions can be checked`);
 });

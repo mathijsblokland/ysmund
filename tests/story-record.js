@@ -23,6 +23,8 @@ const copy = o => JSON.parse(JSON.stringify(o));
 
 // These do something to the hero; everything else only answers.
 const DOES = new Set(['fx', 'enter', 'open', 'winFx', 'loseFx', 'start', 'init']);
+// These answer yes or no; what they give back for yes does not matter.
+const YES_NO = new Set(['show', 'need', 'req']);
 // How the game remembers a choice, and when you played: not part of the story, and free to change.
 const NOT_STORY = new Set(['v', 'memV', 'mem', 'memOld', 'tried', 'lessons', 'cool', 'pendingCool', 'lastTry', 'via', 'step', 'uid', 'version', 'sessionStart', 'lastAt', 'times', 'played', 'slot', 'interChanges', 'goldSeen', 'earned', 'lastCheck', 'blessFull']);
 const tidy = s => s.replace(/\s+/g, ' ').replace(/> </g, '><').replace(/ (?=<\/p>)/g, '').replace(/(<p[^>]*>) /g, '$1').trim();
@@ -48,8 +50,9 @@ function stage() {
   // A hero from a list can be one that cannot exist. What goes wrong then is an answer too, not something to print.
   g.d.defaultView.addEventListener('error', e => { errors.push(e.message); e.preventDefault(); });
   const put = json => { for (const k of Object.keys(S)) delete S[k]; w.Object.assign(S, w.JSON.parse(json)); };
+  // Two ways to say the same count as one: a flag that is off or was never on, and an empty purse.
   const fields = () => { const o = {}; for (const k of Object.keys(S)) { const v = S[k]; if (NOT_STORY.has(k)) continue;
-    if (v && typeof v === 'object' && !Array.isArray(v) && !w.Array.isArray(v)) for (const x of Object.keys(v)) o[k + '.' + x] = w.JSON.stringify(v[x]); else o[k] = w.JSON.stringify(v); } return o; };
+    if (v && typeof v === 'object' && !Array.isArray(v) && !w.Array.isArray(v)) for (const x of Object.keys(v)) { if (k !== 'flags' || v[x] !== false) o[k + '.' + x] = w.JSON.stringify(v[x]); } else o[k] = w.JSON.stringify(k === 'gold' && v < 0 ? 0 : v); } return o; };
   return { g, w, S, put, fields, errors };
 }
 // Asks and does everything in one part of the story. view(S): what the story gets to see (the maker of the recording listens in).
@@ -60,6 +63,7 @@ function play(st, part, json, view = S => S) {
     if (dirty) { put(json); dirty = false; }
     w.Math.random = seeded(7); let r;
     try { r = f(view(S)); } catch (e) { r = '(not possible)'; }
+    if ((YES_NO.has(at.split('.').pop()) || /^(steps\.\d+\.1|choices\.\d+\.0)$/.test(at)) && r !== '(not possible)') return !!r;
     if (does) {
       dirty = true; const now = fields(), d = {};
       for (const k of new Set([...Object.keys(before), ...Object.keys(now)])) if (before[k] !== now[k]) d[k] = now[k] === undefined ? null : now[k];
@@ -75,7 +79,7 @@ function play(st, part, json, view = S => S) {
     for (const k of Object.keys(x)) { if (k === 'id' && !Array.isArray(x)) continue; walk(x[k], at ? at + '.' + k : k, Array.isArray(x) ? key : k); }
   };
   walk(part.value, '', '');
-  return out;
+  return out.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);   // in which order a file says things does not matter
 }
 // The same through the real screen: open the scene and press choices, with a good card and with a bad one.
 function click(st, part, json, which) {
@@ -108,7 +112,8 @@ function toClick(st, part, vary, bases, byHand = []) {
   }
   return { clicks: found, left: [...left] };
 }
-const codeOf = out => short(JSON.stringify(out));
+const inOrder = (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v;
+const codeOf = out => short(JSON.stringify(out, inOrder));
 
 // ---------- the heroes for one part ----------
 const setIn = (s, p, v) => {

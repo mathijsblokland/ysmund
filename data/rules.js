@@ -8,7 +8,7 @@ window.RULES = {
   xpToNext: L => 12 + 8 * L,          // xp needed to go from level L to L+1
   tiers: { 1: { level: 1, cost: 1 }, 2: { level: 4, cost: 1 }, 3: { level: 8, cost: 2 }, 4: { level: 15, cost: 3 } },
   respecPrice: 5,                     // crowns per level, to choose your class skills again (the pool under Saltmere Abbey)
-  saveSlots: 3,
+  saveSlots: 3, guestSlots: 1,   // heroes at a time, with and without an account
   cityEventsPerStay: 2,               // no more city events than this while you stay in one town
 
   deck: ['0', '0', '0', '0', '0', '0', '+1', '+1', '+1', '+1', '+1', '-1', '-1', '-1', '-1', '-1', '-2', '+2', 'miss', 'x2'],

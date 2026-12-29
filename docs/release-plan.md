@@ -9,6 +9,7 @@ Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een pl
 
 | Datum | Besluit | Waarom |
 |---|---|---|
+| 29-12-2026 | Zonder account 1 held, met account 3. Het maximum geldt per account; extra plekken kunnen later te koop zijn | Een reden om in te loggen, en geen pay to win. Heldenplekken verkopen kan alleen als de grens niet te omzeilen is |
 | 29-12-2026 | Na verwijderen blijven alleen anonieme, afgeronde cijfers over. Namen van helden zien we alleen vanaf vijf spelers | Juist een weggegooide held vertelt waar het spel niet leuk was. Laten nakijken voor de winkelversie |
 | 28-12-2026 | Cijfers zonder account staan standaard aan, met een duidelijke melding en een uitknop | Met een vraag vooraf missen we te veel spelers. Laten nakijken voor de winkelversie, ook voor kinderen |
 | 28-12-2026 | Accounts en back-up komen bij Supabase, met de servers in de EU | Inloggen zit er kant-en-klaar in. Cloudflare is goedkoper, maar dan zijn we zelf verantwoordelijk voor het inloggen |

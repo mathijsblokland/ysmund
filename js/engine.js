@@ -220,7 +220,8 @@ function load(i) { try { const t = DEVICE.store.get(slotKey(i)); return t ? JSON
 // Heroes whose story has ended stay on the home screen (S.passed: how, why, title, chapter). They move out of your three
 // journals to a place of their own, so a new hero always has room.
 const PASSED_FROM = 100, PASSED_MAX = 12;
-const allSlots = () => [...Array(R.saveSlots).keys(), ...Array.from({ length: PASSED_MAX }, (_, n) => PASSED_FROM + n)];
+const JOURNALS = 20;   // the most a phone can hold; how many you may have is in places()
+const allSlots = () => [...Array(JOURNALS).keys(), ...Array.from({ length: PASSED_MAX }, (_, n) => PASSED_FROM + n)];
 function freePassed() { for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) if (!load(i)) return i; return -1; }
 function layToRest(s) { if (s.slot >= PASSED_FROM) return s.slot; const i = freePassed(); if (i < 0) return s.slot; const old = s.slot; s.slot = i;
   try { DEVICE.store.set(slotKey(i), JSON.stringify(s)); wipe(old); } catch (e) { s.slot = old; } return s.slot; }
@@ -231,7 +232,12 @@ function notice(head, text) {
   ov.classList.add('on'); $('#nok').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; };
 }
 // ---------- the online copy of your heroes (js/sync.js) ----------
-const openPlace = passed => { const i = passed ? freePassed() : [...Array(R.saveSlots).keys()].find(n => !load(n)); return i == null ? -1 : i; };
+// How many heroes you can play: one without an account, three with one, and more when the account has more. A game that
+// knows no accounts gives three. Heroes you already have always stay playable.
+const places = () => !NET.on() ? R.saveSlots : NET.user ? NET.read().places || R.saveSlots : R.guestSlots;
+const heroesHere = () => { let n = 0; for (let i = 0; i < JOURNALS; i++) { const s = load(i); if (s && !s.passed) n++; } return n; };
+const placesFree = () => Math.max(0, places() - heroesHere() - (NET.user ? NET.read().elsewhere || 0 : 0));
+const openPlace = passed => { if (passed) return freePassed(); if (heroesHere() >= places()) return -1; const i = [...Array(JOURNALS).keys()].find(n => !load(n)); return i == null ? -1 : i; };
 // Heroes from before 0.1.3 get their number before anything else happens with them.
 function numberHeroes() { for (const i of allSlots()) { const s = load(i); if (s && s.v === 3 && !window.SAVEFILE.isId(s.uid)) { s.uid = window.SAVEFILE.newId(); try { DEVICE.store.set(slotKey(i), JSON.stringify(s)); } catch (e) {} } } }
 TALLY.use({ yes: () => PREFS.numbers === true, heroes: () => allSlots().map(slot => ({ slot, hero: load(slot) })).filter(x => x.hero && x.hero.v === 3 && window.SAVEFILE.isId(x.hero.uid)) });
@@ -262,6 +268,7 @@ SYNC.use({
   // The hero you are playing got a newer save from another phone.
   replaced(i) { if (!S || S.slot !== i) return; if (SCREEN === 'account' && ACC) { ACC.reopen = i; return; }   // as soon as you leave that page
     const h = load(i); NOTES.push([ui('synNewerT'), ui('synNewer', { h: h.name })]); h.passed && !h.roams ? title(true) : openJournal(i); },
+  rests: name => NOTES.push([ui('restsT', { h: name }), ui('rests', { h: name, n: places() })]),
   back: name => NOTES.push([ui('synBackT', { h: name }), ui('synBack', { h: name })]),
   show() { if (SCREEN === 'title' && !SYNC.state.busy && !$('#overlay').classList.contains('on')) title(true); else if (SCREEN === 'account' && ACC && ACC.step === 'in' && !ACC.busy) { if (!NET.user) ACC.step = 'email'; renderAccount(); } tell(); }
 });
@@ -294,7 +301,7 @@ async function giveCopy() {
 // Puts the hero from a file in an empty journal. Never replaces a hero you already have.
 function bringBack(text) {
   const r = window.SAVEFILE.read(text); let h = r.hero, err = r.error;
-  const i = h && h.passed ? freePassed() : [...Array(R.saveSlots).keys()].find(n => !load(n));
+  const i = h && !h.passed && !placesFree() ? undefined : [openPlace(h && h.passed)].find(n => n >= 0);
   if (h && (i == null || i < 0)) return notice(ui('noRoomT'), ui('noRoom'));
   // Is this hero still on the phone? Then the one from the file goes its own way, with a number of its own.
   if (h && h.uid && allSlots().some(n => (load(n) || {}).uid === h.uid)) delete h.uid;
@@ -3351,7 +3358,7 @@ function title(quiet) {
   SCREEN = 'title'; numberHeroes();
   S = null; CH = null; VIEW = 'story'; RESUME = null;
   const newer = new Set();   // journals made by a newer version: this one cannot open them, and must not throw them away
-  const slots = []; for (let i = 0; i < R.saveSlots; i++) { const s = load(i); if (s && !(s.v >= 3)) wipe(i); if (s && s.v > 3) newer.add(i); slots.push(s && s.v === 3 ? s : null); }
+  const slots = []; for (let i = 0; i < JOURNALS; i++) { const s = load(i); if (s && !(s.v >= 3)) wipe(i); if (s && s.v > 3) newer.add(i); slots.push(s && s.v === 3 ? s : null); }
   const news = unseenNews(slots.some(Boolean));
   if (news.length) return renderNews(news);
   markNewsSeen();
@@ -3362,7 +3369,7 @@ function title(quiet) {
     if (s.passed && layToRest(s) !== i) slots[i] = null; });
   const gone = []; for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) { const s = load(i); if (s && s.v === 3) gone.push(s); }
   slots.forEach((s, i) => { if (s && s.passed) { gone.push(s); } });
-  const isFree = (s, i) => !s && !newer.has(i), free = slots.findIndex(isFree), nFree = slots.filter(isFree).length;
+  const isFree = (s, i) => !s && !newer.has(i), nFree = placesFree(), free = nFree ? slots.findIndex(isFree) : -1;
   const ph = n => faceSlot(n.race, 52, 9, n.name.split(' ')[0], true);
   const hours = s => { const m = Math.round((s.played || 0) / 60000); return m < 60 ? ui('minPlayed', { n: m }) : ui('hPlayed', { n: Math.round(m / 60) }); };
   const list = slots.map((s, i) => s && !s.passed ? `<div style="position:relative"><button class="jslot ${i === slots.findIndex(x => x) ? 'first' : ''}" data-load="${i}">${ph(s)}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#F3EBDA">${esc(s.name)}</span><span class="lab" style="font-size:10px;color:#C9A56A">${ui('lv')} ${s.level} · ${esc(L().classes[s.cls].name)} · ${esc(L().races[s.race].name.replace(' (Northfolk)', ''))}</span><span style="font-size:13.5px;color:#9FB0BC">${ui('chapterShort', { n: roman(s.chapter) })} · ${esc(window.CHAPTERS[s.chapter].place)}</span></span><span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="lab" style="font-size:10px;color:#7D8C97">${hours(s)}</span>${ico('chev', 18, i === slots.findIndex(x => x) ? '#C99A4A' : '#5B6E7C')}</span></button><button class="jdel" data-del="${i}" aria-label="${ui('delete')} ${esc(s.name)}">✕</button></div>` : '').join('');
@@ -3371,7 +3378,7 @@ function title(quiet) {
     <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 22%,rgba(224,160,64,0.16) 0%,rgba(20,26,34,0) 45%),linear-gradient(180deg,rgba(14,19,26,0.2) 0%,rgba(14,19,26,0.1) 40%,rgba(14,19,26,0.92) 70%);pointer-events:none"></div>
     <div style="position:absolute;left:0;right:0;top:150px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center"><span class="lab" style="color:#FFE2A6;text-shadow:0 1px 6px rgba(0,0,0,0.9)">${ui('taleOf')}</span><h1 class="h1" style="font-size:76px;line-height:0.9;color:#F3EBDA;text-shadow:0 4px 24px rgba(0,0,0,0.6),0 0 40px rgba(224,160,64,0.25)">${ui('title')}</h1>${divider(200, '#C99A4A')}<div style="font-family:var(--fell);font-style:italic;font-size:24px;color:#E9D9B6">${ui('subtitle')}</div></div>
     <div class="journals">${list ? `<span class="lab" style="color:#C9A56A;text-align:center">${ui('chooseJournal')}</span>${list}` : ''}
-      ${free > -1 ? `<button class="newj" data-new="${free}">${ico('plus', 20, '#F2C46E')}${ui('beginNew')}</button>` : ''}
+      ${free > -1 ? `<button class="newj" data-new="${free}">${ico('plus', 20, '#F2C46E')}${ui('beginNew')}</button>` : NET.on() && !NET.user ? `<button class="newj" id="moreplaces" style="font-size:17px">${ico('hero', 18, '#F2C46E')}${ui('morePlaces')}</button>` : ''}
       ${goneList ? `<span class="lab" style="color:#8C98A1;text-align:center;margin-top:4px">${ui('talesEnded')}</span>${goneList}` : ''}
       ${newer.size ? `<p style="margin:0;text-align:center;font-size:13.5px;line-height:1.4;color:#E9D9B6">${ui('newerJournal')}</p>` : ''}
       ${NET.on() ? `<button class="btn-line" id="titleacc" style="align-self:center;max-width:100%;background:rgba(14,19,26,0.6)">${ico('hero', 16, '#C9A56A')}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(NET.user ? accLine() : ui('account'))}</span></button>` : ''}
@@ -3379,6 +3386,7 @@ function title(quiet) {
       <div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionLine', { v: versionName(), n: nFree })}</div></div></div>`;
   if (!quiet) { SYNC.question(true); SYNC.push(); SYNC.sync(); TALLY.send(); tell(); NET.checkAdmin().then(yes => { if (yes && SCREEN === 'title' && !$('#overlay').classList.contains('on')) title(true); }); }
   document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => openJournal(+b.dataset.load));
+  if ($('#moreplaces')) $('#moreplaces').onclick = () => openAccount('title');
   const acc = $('#titleacc'); if (acc) acc.onclick = () => openAccount('title');
   if (canFile()) $('#fromfile').onclick = () => $('#heroin').click();
   if (canFile()) $('#heroin').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (f.size > 4e6) return notice(ui('fileT_notours'), ui('file_notours')); f.text().then(bringBack, () => notice(ui('fileT_broken'), ui('file_broken'))); e.target.value = ''; };

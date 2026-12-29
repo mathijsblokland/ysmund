@@ -96,12 +96,15 @@
       const o = await fetchOne(id); if (!o || !o.save) return;
       if (b && !mine) take(id, o, b.sum); else await settle(id, { ...o, saved_at: r.saved_at });
     });
+    // An account has places for its heroes (supabase: my_places). Who has none rests: safe online, not on a phone.
+    let rest = new Set(); try { const p = await NET.run('my_places'); rest = new Set(p.resting); NET.change(m => { m.places = p.places; }); } catch (e) { if (e.kind !== 'other') throw e; }   // a database that is behind knows no places
+    for (const l of game.heroes()) if (rest.has(l.hero.uid) && safe(l) && game.open() !== l.slot) { state.waiting.push({ id: l.hero.uid, name: l.hero.name, level: l.hero.level, why: 'rest' }); game.drop(l.slot); note(l.hero.uid, null); game.rests(l.hero.name); }
     // Heroes that are only online: the one you played last comes first. Taken off this phone (away)? Then only when asked.
     await each([...online.values()].filter(r => !r.deleted_at && !aside.has(r.id)).sort((a, b) => String(b.saved_at).localeCompare(String(a.saved_at))), async r => {
-      const wait = why => state.waiting.push({ id: r.id, name: r.name, level: r.level, why }); if ((NET.read().away || {})[r.id]) return wait('away'); if (older(r.game_version)) return wait('update');
+      const wait = why => state.waiting.push({ id: r.id, name: r.name, level: r.level, why, living: !r.passed }); if (rest.has(r.id)) return wait('rest'); if ((NET.read().away || {})[r.id]) return wait('away'); if (older(r.game_version)) return wait('update');
       if (!game.room(r.passed)) return wait('room'); const o = await fetchOne(r.id); if (o && o.save && !take(r.id, o, '')) wait('other');
     });
-    NET.change(m => { m.at = Date.now(); });
+    NET.change(m => { m.at = Date.now(); m.elsewhere = state.waiting.filter(w => w.living).length; });   // these keep their place, wherever they are
   }
   // One thing at a time, in order. What goes wrong ends up in state.problem; the phone has everything, so nothing is lost.
   function queue(f) {
@@ -128,7 +131,7 @@
     // Signs out and takes the heroes of this account off the phone. What is not online yet stays here, for when this player is back.
     async leave() {
       await line.catch(() => {}); const all = game.heroes(), go = all.filter(safe); for (const l of all) if (!safe(l) && !book(l.hero.uid)) note(l.hero.uid, { rev: 0 });
-      await NET.signOut(); for (const l of go) { game.drop(l.slot); note(l.hero.uid, null); } state.asks = []; state.waiting = []; state.problem = ''; later.clear(); NET.change(m => { delete m.away; });
+      await NET.signOut(); for (const l of go) { game.drop(l.slot); note(l.hero.uid, null); } state.asks = []; state.waiting = []; state.problem = ''; later.clear(); NET.change(m => { delete m.away; delete m.places; delete m.elsewhere; });
     },
     // Takes one hero off this phone and keeps it online. False when the newest progress could not go online: then it stays.
     async takeOff(id) {

@@ -12,7 +12,7 @@
   const where = h => !h.world ? 'Hoofdstuk 1' : Object.prototype.hasOwnProperty.call(PLACES, h.place) ? PLACES[h.place] : 'Onderweg';
   const STEPS = ['Held gemaakt', 'Hoofdstuk 1 uitgespeeld', 'Begonnen aan hoofdstuk 2', 'Hoofdstuk 2 uitgespeeld', 'Begonnen aan hoofdstuk 3', 'Hoofdstuk 3 uitgespeeld'];
   const ERR = { offline: 'Geen verbinding. Controleer je internet en probeer het opnieuw.', wait: 'Te veel pogingen. Wacht een paar minuten.', email: 'Dit e-mailadres klopt niet.', code: 'Deze code werkt niet. Vraag een nieuwe aan.', ended: 'Log opnieuw in.', other: 'Er ging iets mis. Probeer het later opnieuw.' };
-  const SCHEMA = 6;   // what this page needs from the database (public.dashboard)
+  const SCHEMA = 7;   // what this page needs from the database (public.dashboard)
   const view = { mine: true, since: 0, who: '' }; let DATA = null, DEMO = false, FIND = { code: '', err: '', list: null };
 
   const head = more => `<header><span class="lab">Voor de makers</span><h1>Het logboek van Ysmund</h1><div class="rule"></div>${more || ''}</header>`;

@@ -22,6 +22,7 @@ Een speler mag alleen zijn eigen rijen lezen. Schrijven kan niet rechtstreeks, a
 | `start_account` | Maakt het account compleet, met 16+ en de privacyverklaring |
 | `save_hero` | Bewaart een held. Speelde een ander toestel verder, dan komt die save terug en kiest de speler |
 | `keep_other` | Bewaart de save die de speler niet koos |
+| `my_places` | Zegt hoeveel plekken het account heeft, en geeft een vrije plek aan een rustende held |
 | `delete_hero` | Wist een held en zijn kopieën. Alleen het nummer blijft, zodat een ander toestel hem niet terugzet |
 | `tally`, `tally_off`, `tally_left`, `tally_forget` | Cijfers over een held zonder account bewaren, losmaken (uitgezet of held verwijderd) en wissen. Ook zonder in te loggen |
 | `is_admin` | Zegt of je een beheerder bent. Alleen dan toont het spel de knoppen om een held als bestand te bewaren en terug te halen |
@@ -37,6 +38,8 @@ Een save van een oudere versie overschrijft nooit een save van een nieuwere vers
 - Uitloggen zet alle helden eerst online en haalt ze daarna van de telefoon. Inloggen haalt ze weer op. Lukt het online zetten niet, dan blijft die held op de telefoon, apart gehouden voor zijn eigen account.
 - Helden die je zonder account maakte, gaan mee naar het account waarmee je inlogt.
 - Speelde alleen het andere toestel verder, dan komt die save op deze telefoon. Speelden ze allebei verder, dan kiest de speler.
+- Zonder account heb je 1 heldenplek, met account 3. Het maximum geldt voor het hele account, dus ook voor helden die je van een toestel haalde. Een held van wie het verhaal voorbij is telt niet mee.
+- Past een held er niet bij, dan rust hij online tot er een plek vrij is. Er gaat niets verloren.
 - Met het kruisje op het titelscherm haal je een held alleen van dit toestel. Hij blijft online staan, tot je hem bij *Your account* terughaalt.
 - Is er geen leeg journal, of is de save van een nieuwere versie, dan blijft de held online wachten.
 - Bij *Earlier saves* haalt de speler een eerdere save terug, behalve van een held van wie het verhaal voorbij is.
@@ -109,6 +112,17 @@ Open het menu in de testversie. Onderaan staat na *Test:* waar de held blijft:
 | `guest · other: ...` | De database weigert het. Meestal is `npx supabase db push --remote` nog nodig |
 | `guest · offline` | Geen verbinding |
 | `signed out: ...` | De held staat al bij een account en telt niet dubbel |
+
+## Iemand extra heldenplekken geven
+
+Kan nu met de hand, bijvoorbeeld voor testers. Later doet de aankoop in de winkel dit.
+
+```sql
+update public.profiles set extra_places = 2
+where user_id = (select id from auth.users where email = 'iemand@adres.nl');
+```
+
+Bij de volgende keer dat het spel online kijkt, zijn de plekken er.
 
 ## Sleutels
 

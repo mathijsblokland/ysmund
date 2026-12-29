@@ -81,7 +81,7 @@ function check(files, world) {
       condition: (v, k) => condition(v, k), number: (v, k) => { if (typeof v !== 'number' || v < 0 || !Number.isInteger(v)) say(`Bij "${k}" hoort een heel getal, geen ${JSON.stringify(v)}.`, k); },
       yes: (v, k) => { if (v !== true) say(`Bij "${k}" kan alleen true. Niet nodig? Laat de regel dan weg.`, k); },
       amount: (v, k) => { inside(v, 'is', k); attempt(k, v, () => L.amount(v)); }, bonus: (v, k) => { inside(v, 'add', k); attempt(k, v, () => L.amount(v, 'add')); },
-      flagName: (v, k) => { if (typeof v !== 'string' || !/^\w+$/.test(v)) return say(`Bij "${k}" hoort de naam van een vlag.`, k); mark(set, v, { file, at }); mark(used, v, { file, at }); },
+      flagName: (v, k) => { if (typeof v !== 'string' || !/^\w+$/.test(v)) return say(`Bij "${k}" hoort de naam van een vlag.`, k); mark(set, v, { file, at, line: lineFor(v) }); mark(used, v, { file, at, line: lineFor(v) }); },
       questName: v => known('quest', v), role: v => known('crew', v), skill: v => known('skill', v), art: v => { if (!world.art.has(v)) say(`Het beeld "${v}" bestaat niet, en er is ook geen beschrijving van.${near(v, world.art)}`, v); },
       badge: v => { if (!world.badges.has(v) && !/^images\//.test(v)) say(`De badge "${v}" bestaat niet.${near(v, world.badges)}`, v); }, fight: v => { if (!world.fights.has(v)) say(`Het gevecht "${v}" bestaat niet.${near(v, world.fights)}`, v); },
       go: (v, k) => { attempt(k, v, () => L.where(v)); inside(v, 'go', k, id => { if (typeof id !== 'string' || id === '\u0000code') return; if (/^@/.test(id)) { if (!world.pages.has(id)) say(`"${id}" bestaat niet. Wel: ${[...world.pages].join(', ')}.`, id); return; } if (!isScene(id)) say(`De scène "${id}" bestaat niet.${near(id, [...scenes.keys(), ...world.scenes])}`, id); else leads.add(id); }); },
@@ -110,7 +110,7 @@ function check(files, world) {
     };
     const effect = v => { attempt('effect', v, () => L.effect(v)); (function go(x) { if (Array.isArray(x)) return x.forEach(go); if (!x || typeof x !== 'object') return; if (x.if) condition(x.if, 'if'); if (x.else) go(x.else);
       const names = y => typeof y === 'string' ? [y] : Array.isArray(y) ? y.filter(z => typeof z === 'string') : y && typeof y === 'object' ? Object.keys(y) : [];
-      for (const k of names(x.flag)) mark(set, k, { file, at }); for (const k of names(x.quest)) { known('quest', k); if (x.quest[k] === 'done') s.done = true; } for (const [w, kind] of [['item', 'item'], ['material', 'material'], ['rep', 'rep'], ['recipe', 'recipe'], ['card', 'card'], ['condition', 'condition'], ['cure', 'condition'], ['known', 'known'], ['join', 'crew']]) for (const k of names(x[w])) known(kind, k);
+      for (const k of names(x.flag)) mark(set, k, { file, at, line: lineFor(k) }); for (const k of names(x.quest)) { known('quest', k); if (x.quest[k] === 'done') s.done = true; } for (const [w, kind] of [['item', 'item'], ['material', 'material'], ['rep', 'rep'], ['recipe', 'recipe'], ['card', 'card'], ['condition', 'condition'], ['cure', 'condition'], ['known', 'known'], ['join', 'crew']]) for (const k of names(x[w])) known(kind, k);
       for (const w of ['gold', 'health', 'xp', 'item', 'material', 'rep']) inside(typeof x[w] === 'object' && ['gold', 'health', 'xp'].includes(w) ? x[w] : x[w] && typeof x[w] === 'object' && !Array.isArray(x[w]) ? Object.values(x[w]) : null, 'is', w);
       if (x.flag && typeof x.flag === 'object' && !Array.isArray(x.flag)) for (const y of Object.values(x.flag)) if (y && typeof y === 'object' && !('add' in y)) inside(y, 'is', 'flag'); })(v); };
 
@@ -122,7 +122,7 @@ function check(files, world) {
 
   // ---------- between the stories ----------
   for (const [k, x] of used) if (!set.has(k) && !world.set.has(k)) errors.push({ file: x.file, line: x.line || 1, at: x.at, text: `De vlag "${k}" wordt nergens gezet.${near(k, [...set.keys(), ...world.set])}` });
-  for (const [k, x] of set) if (!used.has(k) && !world.flags.has(k)) hints.push({ file: x.file, line: 1, at: x.at, text: `De vlag "${k}" wordt onthouden, maar niets kijkt ernaar.` });
+  for (const [k, x] of set) if (!used.has(k) && !world.flags.has(k)) hints.push({ file: x.file, line: x.line, at: x.at, text: `De vlag "${k}" wordt onthouden, maar niets kijkt ernaar.` });
   for (const [id, file] of scenes) if (!leads.has(id)) hints.push({ file, line: lineOf(files[file], Math.max(0, files[file].search(new RegExp(`\\b${id}\\s*:`)))), at: id, text: 'Geen enkele keuze leidt naar deze scène.' });
   const order = (a, b) => a.file.localeCompare(b.file) || a.line - b.line; return { errors: errors.sort(order), hints: hints.sort(order), stories: stories.length };
 }

@@ -1,10 +1,9 @@
 // More small stories, made like those in stories.js: a few scenes, one real decision, and something that stays
-// different. Each one is a kind of situation the game did not have yet:
+// different. (The Wrong Coffin already has a file of its own: data/story/wrong-coffin.js.) Each one is a kind of situation the game did not have yet:
 //
 //   q_double   The Second Shadow       a stranger plays you on a stage       Saltmere, after two journeys
 //   q_verdict  The Stranger's Verdict  you are the judge                     Hvitmark, once the clans know you
 //   q_quiet    The Quietest Night      a loud town must make no sound        Greyhold, after Three Knocks or chapter 2
-//   q_coffin   The Wrong Coffin        a man attends his own funeral         from Saltmere to Ysmund
 //   q_wedding  Salt and Snow           you run a wedding with two customs    Ysmund, when the Rimeborn trust you
 (function () {
   const C = window.CHAPTERS.world; if (!C) return;
@@ -150,58 +149,6 @@
     steps: [['Silence three of the four noises', S => jobs(S) >= 3], ['Bring it down, or wait', S => done(S, 'q_quiet')]],
     choices: [[S => S.flags.quiet_end === 'held', 'Waited for the frost', 'Nothing was lost'], [S => S.flags.quiet_end === 'powder', 'Brought the snow down', 'Eleven empty houses'], [S => S.flags.quiet_end === 'fell', 'Waited too long', 'Dug out by your boots']],
     reward: 'Crowns · a town that sleeps' };
-
-  // ================ THE WRONG COFFIN (Captain Brask) ================
-  // Osvald Brask, a rich and unpleasant shipowner, is not dead. He has paid for his own funeral in Ysmund, where he was
-  // born, because he wants to hear what people say. Nobody is planning to come.
-  sc.st_undertaker = { art: 'scene_saltmere', title: 'The Wrong Coffin',
-    text: () => '<p>A Felari in very clean black gloves is standing next to your cart, measuring it with her eyes. "<b>Mirren</b>," she says. "Funerals. You go to Ysmund, I believe? I have a gentleman who has to be there."</p><p>The gentleman is in an oak box with brass handles. <i>Captain Osvald Brask</i>, says the lid. "He passed away on Tuesday," says Mirren. "He was very <i>organised</i> about it. He even chose the pillow."</p>',
-    choices: [
-      { id: 'take-coffin', t: 'Take the coffin to Ysmund (20 crowns)', starts: 'q_coffin', txt: '"Half now, half when he is under," says Mirren. "Keep him flat, and keep him out of the rain." She hesitates. "And if he seems <i>restless</i>, that is only the road." <b>+10 crowns. New task: bring the coffin to Ysmund.</b>', fx: S => { S.gold += 10; H.quest(S, 'q_coffin', 'active'); }, xp: 2, go: 'w_saltmere' },
-      { t: 'You do not carry the dead', repeat: true, go: 'w_saltmere' }
-    ] };
-  sc.st_brask = { art: 'scene_coffin_cart', title: 'A Restless Gentleman',
-    text: S => S.flags.coffin_open ? '<p>Brask has moved the lid just far enough to see you with one eye. "Well?" he hisses. "Who is coming? Is it many?" There are crumbs in his moustache.</p>'
-      : '<p>You stop in the square of Ysmund, and in the silence you hear it. A long, wet, comfortable sound. The coffin is snoring.</p><p>You lift the lid. A man of seventy with a red nose lies on a very good pillow, with half a cheese in his arms. He opens one eye. "Are we there?" he says. "Do not stand there with your mouth open. I have <i>paid</i> for this funeral, and I mean to attend it."</p>',
-    choices: [
-      { id: 'ask-why', t: 'Ask him why, in the name of the Hearth', show: S => !S.flags.coffin_open, txt: '"I was ill in the autumn," says <b>Brask</b>. "Three weeks. Do you know who came to see me? The man who wanted the bed." He looks at the cheese. "I own nine ships. I was born in that street there. I want to know who comes. That is all. Tonight, at dusk, by the harbour wall. Go and see who is coming." <b>Ask round in Ysmund, then go to the funeral in the evening.</b>', fx: S => { S.flags.coffin_open = true; }, xp: 3, go: 'st_brask' },
-      { t: S => S.flags.coffin_honest ? 'Tell him the truth: one man' : S.flags.coffin_paid ? 'Tell him the truth: three men, and you paid them' : 'Tell him the truth: nobody', id: 'tell-truth', show: S => S.flags.coffin_open && S.flags.coffin_asked && !S.flags.coffin_told, txt: S => `"${S.flags.coffin_honest ? 'One' : S.flags.coffin_paid ? 'Paid' : 'Nobody'}," Brask repeats. You tell him about the good evenings${S.flags.coffin_rurik ? ', and the boots. He listens to all of it. "I remember the boots," he says after a long time. "They were good boots. I thought: it is a waste."' : '. He listens to all of it. "Thirty years," he says after a long time. "I thought that they did not like the <i>table</i>."'} He pulls the lid shut himself, very softly.`, fx: S => { S.flags.coffin_told = true; }, xp: 3, go: 'st_brask' },
-      { id: 'tell-half-the-town', t: 'Tell him that half the town is coming', show: S => S.flags.coffin_open && S.flags.coffin_asked && !S.flags.coffin_told, check: ['deceit', 2], ok: { txt: '"Half the town!" whispers Brask. He is so happy that it is hard to look at. He combs his moustache with his fingers and lies down very straight, like a boy who is waiting for his birthday.', fx: S => { S.flags.coffin_told = true; S.flags.coffin_lied = true; }, xp: 2, go: 'st_brask' }, fail: { txt: '"I have bought fish from better liars than you," says Brask. He does not sound angry. He offers you some of the cheese.', fx: S => { S.flags.coffin_told = true; }, xp: 1, go: 'st_brask' } },
-      { t: 'Put the lid back on', repeat: true, go: 'w_ysmund' }
-    ] };
-  sc.st_mourners = { art: 'scene_ysmund_square', title: 'Who Comes?',
-    text: S => `<p>You go from door to door. <i>Brask? Dead? Oh.</i> People are polite about it. They have roofs to mend, and nets, and a pot on the fire.</p>${S.flags.coffin_asked ? '' : '<p>Greta puts it best. "Every night for thirty years he sat at that table there," she says, "and he never once said good evening. I would come. But I would only stand there and be glad about the table."</p>'}`,
-    choices: [
-      { id: 'ask-rurik', t: 'Ask Rurik, who sailed for him', once: 'coffin_rurik', check: ['persuasion', 3], bonus: S => S.flags.rurik_friend || done(S, 'q_compass') ? 1 : 0,
-        ok: { txt: '"BRASK?" Rurik stops mending. "A man drowned on my watch, and Brask took the price of his boots off the widow\'s money. The <i>boots!</i>" You wait. He pulls the net tight. "I will come," he says at last. "Somebody should say it to him. Even if he cannot hear it."', fx: S => { S.flags.coffin_asked = true; S.flags.coffin_honest = true; }, xp: 3, go: 'st_mourners' },
-        fail: { txt: 'Rurik tells you about a drowned man, and about the price of his boots, which Brask took off the widow\'s money. "So no," he says. He says it quietly, and you did not know that he could.', fx: S => { S.flags.coffin_asked = true; }, xp: 1, go: 'st_mourners' } },
-      { t: S => `Pay three fishermen to cry (${S.perks.includes('velvet_purse') ? 6 : 10} crowns)`, id: 'pay-mourners', once: 'coffin_pay', need: S => S.gold >= (S.perks.includes('velvet_purse') ? 6 : 10), needTxt: 'Not enough crowns', txt: '"Loud, or with dignity?" asks the oldest. You say: with dignity. They look disappointed. They ask what he was like. "Generous," you hear yourself say.', fx: S => { S.gold -= S.perks.includes('velvet_purse') ? 6 : 10; S.flags.coffin_asked = true; S.flags.coffin_paid = true; }, xp: 1, go: 'st_mourners' },
-      { t: 'That will have to do', repeat: true, fx: S => { S.flags.coffin_asked = true; }, go: 'w_ysmund' }
-    ] };
-  sc.st_funeral = { art: 'scene_funeral', title: 'Captain Osvald Brask',
-    text: S => `<p>Dusk, and a thin snow. The priest of the Hearth has a cold. The coffin stands next to the hole, and you know that there is an ear against the inside of it.</p>
-      <p>${S.flags.coffin_honest ? 'Rurik takes off his cap. "You were a hard man, and you were a <i>small</i> one," he tells the lid. "His name was Anders. They were his father\'s boots." And then, more quietly: "You did pay on time. Always. I will say that." ' : ''}${S.flags.coffin_paid ? 'Three fishermen weep beautifully. "So generous," sobs the oldest. Inside the coffin, somebody snorts. ' : ''}${!S.flags.coffin_honest && !S.flags.coffin_paid ? 'There is you, and there is the priest, and there is a gull. The gull leaves first.' : ''}</p>
-      <p>The priest looks at you. The ropes are ready.</p>`,
-    choices: [
-      { id: 'say-a-few-words', t: 'Say a few words yourself', once: 'coffin_words', check: ['persuasion', 3], ok: { txt: '"I did not know him for long," you say. "He snored. He shared his cheese. He wanted to know if anybody would come." You look at the box. "I think it is a thing that everybody wants to know. I think that you have to ask it a bit earlier." The lid is very quiet.', fx: S => { S.flags.coffin_said = true; }, xp: 3, go: 'st_funeral' }, fail: { txt: '"He was," you begin, "a man." You think about how to go on. "With a moustache." The priest pats your arm.', xp: 1, go: 'st_funeral' } },
-      { id: 'knock-on-lid', t: 'Knock on the lid: "It is time to get up"', txt: S => `For a moment nothing happens. Then the lid slides off, and Captain Brask sits up in the snow with a cheese in his arms. The priest screams. The gull comes back. ${S.flags.coffin_honest ? '"Anders," says Brask to Rurik. He is crying, and it does not look as if he is used to it. "Where does she live? The widow. Show me. <i>Now</i>, man, before I think about it."' : 'He looks at the empty street, all of it, for a long time. "Good evening," he says to the priest. His voice cracks. He says it again, to you. He is practising.'}`, fx: finish('q_coffin', 'coffin_end', 'up', 10, S => { S.gold += 10 + (S.flags.coffin_honest ? 20 : 10); }), go: 'st_coffin_after' },
-      { id: 'bury-the-box', t: 'Bury the box, and dig him up tonight', txt: 'They let him down. You come back in the dark with a spade. He climbs out by himself and stands there with earth in his moustache, looking at his own name on the stone. "Nine ships," he says. "Let them fight about it." He asks which road goes south, and what you think a man could be called, if he had not been anybody yet.', fx: finish('q_coffin', 'coffin_end', 'gone', 9, S => { S.gold += 25; H.untilMorning(S); }), go: 'st_coffin_after' }
-    ] };
-  sc.st_coffin_after = { art: 'scene_ysmund_square', title: 'Under, or Not',
-    text: S => S.flags.coffin_end === 'gone' ? '<p>There is a grave by the harbour wall with a very good pillow in it. Months later, a peddler tells you about a cook on a salt boat, a terrible one, with a red nose. He says good evening to everybody, all day long. <b>+25 crowns.</b></p>'
-      : S.flags.coffin_honest ? '<p>Nobody knows what was said in the widow\'s kitchen. But in the morning there is a new pair of boots on her step, and a man of seventy is chopping her wood, badly. <b>+30 crowns.</b></p>' : '<p>That night he sits at his old table in the Frozen Kettle. The door opens and closes, and every time, a red-nosed man half gets up and says good evening. Greta gives him soup. She says it is because of the shock. <b>+20 crowns.</b></p>',
-    choices: [{ t: 'Back to the square', go: 'w_ysmund' }] };
-  add('w_saltmere', [{ t: 'Somebody is measuring your cart', starts: 'q_coffin', badge: '@talk', day: true, show: S => trips(S) >= 3 && !q(S, 'q_coffin'), repeat: true, go: 'st_undertaker' }]);
-  add('w_ysmund', [
-    { t: S => S.flags.coffin_open ? 'Lift the lid of the coffin' : 'Your coffin is snoring', show: S => active(S, 'q_coffin'), repeat: true, go: 'st_brask' },
-    { t: 'Ask who is coming to the funeral', show: S => active(S, 'q_coffin') && S.flags.coffin_open, repeat: true, go: 'st_mourners' },
-    { t: 'Go to the funeral of Captain Brask', show: S => active(S, 'q_coffin') && S.flags.coffin_asked, need: S => S.time.phase >= 2, needTxt: 'In the evening', repeat: true, go: 'st_funeral' }
-  ]);
-  C.quests.q_coffin = { title: 'The Wrong Coffin', type: 'Side quest', glyph: 'B', colour: '#7D8C97', where: 'From Saltmere to Ysmund',
-    text: S => done(S, 'q_coffin') ? (S.flags.coffin_end === 'up' ? 'Captain Brask got up at his own funeral. He says good evening now.' : 'Captain Brask is buried by the harbour wall. The cook on the salt boat has a red nose.') : S.flags.coffin_open ? 'Captain Brask is not dead. He wants to know who comes to his funeral.' : 'A coffin has to go from Saltmere to Ysmund. Keep it flat, and out of the rain.',
-    steps: [['Bring the coffin to Ysmund', f('coffin_open')], ['Find out who is coming', f('coffin_asked')], ['Go to the funeral, in the evening', S => done(S, 'q_coffin')]],
-    choices: [[f('coffin_honest'), 'Asked Rurik to come', 'He said it to his face'], [f('coffin_paid'), 'Paid three men to cry', 'With dignity'], [S => S.flags.coffin_end === 'up', 'Told Brask to get up', 'Good evening'], [S => S.flags.coffin_end === 'gone', 'Let Brask stay dead', 'Nobody yet']],
-    reward: '20 crowns, or a little more' };
 
   // ================ SALT AND SNOW (Nils and Ivri) ================
   // Everybody is in favour of this wedding. But a fisherman's wedding and a Rimeborn wedding are two different things, and

@@ -4,12 +4,13 @@ const fs = require('fs'), path = require('path');
 const DIR = path.join(__dirname, '..', 'supabase', 'migrations');
 const KEY = 'sb_publishable_test', URL_ = 'https://fake.supabase.co';
 
-async function supabase() {
+// until: only the migrations before this name, like a database that is behind.
+async function supabase({ until: stop } = {}) {
   const { PGlite } = await import('@electric-sql/pglite'), db = new PGlite();
   await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users (id uuid primary key default gen_random_uuid(), email text unique);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth, public to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;`);
-  for (const f of fs.readdirSync(DIR).sort()) await db.exec(fs.readFileSync(path.join(DIR, f), 'utf8'));
+  for (const f of fs.readdirSync(DIR).sort()) if (!stop || f < stop) await db.exec(fs.readFileSync(path.join(DIR, f), 'utf8'));
   const s = { db, down: false, mails: [], calls: [], access: new Map(), refresh: new Map(), n: 0, close: () => db.close() };
   const as = (who, sql, args) => db.transaction(async t => { await t.query(`select set_config('request.jwt.claim.sub', $1, true)`, [who || '']); await t.exec(`set local role ${who ? 'authenticated' : 'anon'}`); return (await t.query(sql, args)).rows; });
   s.session = user => { const a = 'access' + ++s.n, r = 'refresh' + s.n; s.access.set(a, user.id); s.refresh.set(r, user); return { access_token: a, refresh_token: r, expires_in: 3600, user }; };
@@ -33,7 +34,7 @@ async function supabase() {
       const table = u.pathname.match(/^\/rest\/v1\/(\w+)$/);
       if (table) { const w = [], args = []; for (const [k, v] of u.searchParams) if (/^eq\./.test(v)) { args.push(v.slice(3)); w.push(`${k} = $${args.length}`); }
         const ord = (u.searchParams.get('order') || '').replace('.', ' '); return say(200, await as(who, `select ${u.searchParams.get('select')} from public.${table[1]} ${w.length ? 'where ' + w.join(' and ') : ''} ${ord ? 'order by ' + ord : ''}`, args)); }
-    } catch (e) { return say(e.code === '28000' || e.code === '42501' ? 403 : 400, { code: e.code, message: e.message }); }
+    } catch (e) { if (e.code === '42883') return say(404, { message: 'Could not find the function' }); return say(e.code === '28000' || e.code === '42501' ? 403 : 400, { code: e.code, message: e.message }); }
     return say(404, { message: 'not found' });
   };
   // Lets a game of the tests (tests/game.js) use this Supabase.

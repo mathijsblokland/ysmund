@@ -5,7 +5,7 @@
 // of the saves that were on their way since then (an answer may get lost when the game closes).
 (function () {
   const NET = window.ONLINE_API, LATER = 20000, REST = 15000, COLS = 'id,rev,name,race,cls,level,day,chapter,passed,game_version,save_v,saved_at,deleted_at';
-  let game = null, timer = null, last = 0, line = Promise.resolve(), full = null;
+  let game = null, timer = null, last = 0, line = Promise.resolve(), full = null, again = null;
   const later = new Set();   // questions the player wants to answer later
   const state = { busy: false, problem: '', waiting: [], asks: [] };
 
@@ -95,7 +95,8 @@
     line = job.catch(() => { state.busy = false; }); return line;
   }
   const push = opts => { clearTimeout(timer); timer = null; return NET.user ? queue(() => pushNow(opts)) : line; };
-  const sync = now => { if (!NET.user || full || (!now && Date.now() - last < REST)) return full || line; last = Date.now(); return (full = queue(fullNow).then(() => { full = null; })); };
+  const sync = now => { if (now && full && NET.user) return (again = again || full.then(() => { again = null; return sync(true); }));   // asked for while one is under way: look once more after it
+    if (!NET.user || full || (!now && Date.now() - last < REST)) return full || line; last = Date.now(); return (full = queue(fullNow).then(() => { full = null; })); };
 
   window.SYNC = {
     state, sum, push, sync, use(g) { game = g; },

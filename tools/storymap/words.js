@@ -15,7 +15,7 @@ module.exports = L => {
   let own = {};
   const sentence = (t, price) => t.replace(/\s+/g, ' ').trim().replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').split(/\{([^{}]*)\}/).flatMap((b, i) => i % 2 === 0 ? (b ? [b] : []) : b === 'price' ? pick(price, 'is', n => [String(n)]) : b in own ? pick(own[b], 'text', n => sentence(n)) : [{ slot: b.startsWith('crew.') ? 'name of your ' + b.slice(5) : b }]);
   const line = (x, price) => Array.isArray(x) ? x.flatMap((y, i) => [...(i ? [' '] : []), ...line(y, price)]) : pick(x, 'text', t => Array.isArray(t) ? line(t, price) : sentence(t, price));
-  const page = x => (Array.isArray(x) ? x : [x]).flatMap(y => Array.isArray(y) ? ['<p>', ...line(y), '</p>'] : pick(y, 'text', t => (Array.isArray(t) ? t : [t]).flatMap(p => ['<p>', ...line(p), '</p>'])));
+  const page = x => (Array.isArray(x) ? x : [x]).flatMap(y => y && y.list ? y.list.flatMap(p => ['<p>', '• ', ...line(p), '</p>']) : Array.isArray(y) ? ['<p>', ...line(y), '</p>'] : pick(y, 'text', t => (Array.isArray(t) ? t : [t]).flatMap(p => ['<p>', ...line(p), '</p>'])));
   const go = x => pick(x, 'go', id => [id]);
   const sign = (name, x) => typeof x === 'number' ? `${name} ${x < 0 ? '−' : '+'}${Math.abs(x)}` : `${name} + (${number(x)})`;
   const names = x => typeof x === 'string' ? [[x, 1]] : Array.isArray(x) ? x.map(k => [k, 1]) : Object.entries(x);
@@ -24,6 +24,7 @@ module.exports = L => {
     flag: x => names(x).map(([k, v]) => { heard.sets.add(k); return isOne(v) && 'inDays' in v ? `flag.${k} = day + ${v.inDays}` : isOne(v) && 'add' in v ? sign('flag.' + k, v.add) : v === false ? `flag.${k} off` : v === 1 || v === true ? 'flag.' + k : `flag.${k} = ${isOne(v) ? number(v) : v}`; }),
     quest: x => Object.entries(x).map(([k, v]) => `quest.${k} → ${v}`), item: x => names(x).map(([k, v]) => sign('item.' + k, v)), material: x => names(x).map(([k, v]) => sign('material.' + k, v)), rep: x => names(x).map(([k, v]) => sign('rep.' + k, v)),
     recipe: x => names(x).map(([k]) => `recipe.${k} learned`), deck: x => Object.entries(x).flatMap(([d, l]) => [].concat(l).map(id => `event back in the ${d} deck: ${id}`)), card: x => names(x).map(([k]) => `card in the deck: ${k}`), condition: x => names(x).map(([k, v]) => `condition: ${k}${isOne(x) ? `, ${v} days` : ''}`), cure: x => names(x).map(([k]) => `cured: ${k}`), known: x => names(x).map(([k]) => `known.${k}`), join: x => names(x).map(([k]) => `${k} joins the crew`),
+    cart: x => [x === 'repaired' ? 'cart repaired' : x === 'damaged' ? 'cart damaged' : `new cart: ${x}`], loseCargo: x => [`cargo −${number(x)}`], strain: x => names(x).map(([k]) => `strain.${k} +1`),
     bet: x => [`gold ${x}flag.stake`], act: x => [`act = ${x}`], nights: x => [isOne(x) ? sign('nights', x.add) : `nights = ${x}`], day: x => [isOne(x) ? sign('day', x.add) : `day = ${x}`], cityEvent: x => [x ? 'a city event can come' : 'no city event'],
     time: x => [x === 'next morning' ? 'until morning' : x === 'sleep' ? 'sleep' : typeof x === 'string' ? `time = ${x}` : `time +${x}`], rest: () => ['rest'], do: x => names(x).map(([k]) => `do: ${k}`)
   };

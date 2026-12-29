@@ -15,10 +15,10 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [x] PR 6: de andere kleine verhalen
 - [x] PR 7: gebeurtenissen van hoofdstuk 1
 - [x] PR 8: hoofdstuk 1
+- [x] PR 9: open wereld
 
-**Over in de nieuwe vorm:** 118 van de 219 scènes, 3 nooduitgangen (`js/story-code.js`).
+**Over in de nieuwe vorm:** 174 van de 218 scènes, 4 nooduitgangen (`js/story-code.js`).
 
-- [ ] PR 9: open wereld
 - [ ] PR 10: hoofdstuk 2
 - [ ] PR 11: hoofdstuk 3
 - [ ] PR 12: opruimen
@@ -60,7 +60,7 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 | `recipe_fish_stew`, `recipe_smoked_whale`, `ruin_known` | Restjes: het recept en de kaart worden al op een andere manier onthouden |
 
 ## De opname
-`tests/story-record.json` onthoudt wat elke scène, keuze, quest en elk gevecht doet, voor ruim 85.000 verschillende helden, en wat er op het scherm gebeurt als je op een keuze drukt. `npm test` speelt de opname af.
+`tests/story-record.json` onthoudt wat elke scène, keuze, quest en elk gevecht doet, voor ruim 83.000 verschillende helden, en wat er op het scherm gebeurt als je op een keuze drukt. `npm test` speelt de opname af.
 
 | Wat | Commando |
 |---|---|
@@ -75,6 +75,9 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 - **Na het ombouwen van een verhaal:** draai ook `story-side`. Die speelt honderd potjes met hetzelfde toeval in beide versies en vergelijkt elk scherm.
 - **Verhaal of balans bewust veranderd:** kijk eerst met `story-diff` of alleen dát anders is, maak dan een nieuwe opname en zet hem in dezelfde PR.
 - **Conflict in `story-record.json`:** voeg eerst de code samen en maak dan een nieuwe opname. Kies niet met de hand regels.
+
+## Wat code blijft
+In `data/world.js` staan nog vier scènes die meer regel zijn dan verhaal: onderweg zijn, wakker worden na een nederlaag, en de twee scènes van de Still Pool (opnieuw skills kiezen). Een vijfde, de nieuwe mijngang in Greyhold, gaat mee met hoofdstuk 2 (PR 10).
 
 ## Wat de opname niet ziet
 - **Oude saves**: die hebben hun eigen test (`tests/saves/`).

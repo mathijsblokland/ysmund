@@ -28,7 +28,7 @@ const YES_NO = new Set(['show', 'need', 'req']);
 // How the game remembers a choice, and when you played: not part of the story, and free to change.
 const NOT_STORY = new Set(['v', 'memV', 'mem', 'memOld', 'tried', 'lessons', 'cool', 'pendingCool', 'lastTry', 'via', 'step', 'uid', 'version', 'sessionStart', 'lastAt', 'times', 'played', 'slot', 'interChanges', 'goldSeen', 'earned', 'lastCheck', 'blessFull']);
 // Not a difference: a class that has no looks, and 'undefined' where a hero that cannot exist misses something.
-const tidy = s => s.replace(/\bundefined\b/g, '').replace(/<p class="(small|warn)">/g, '<p>').replace(/\s+/g, ' ').replace(/> </g, '><').replace(/ (?=<\/p>)/g, '').replace(/(<p[^>]*>) /g, '$1').trim();
+const tidy = s => s.replace(/\bundefined\b/g, '').replace(/<(p|ul) class="(small|warn|note|ch2note|howto)">/g, '<$1>').replace(/\s+/g, ' ').replace(/> </g, '><').replace(/ (?=<\/p>)/g, '').replace(/(<p[^>]*>) /g, '$1').trim();
 
 // ---------- the parts of the story ----------
 // { chapter, key, value } for each scene, quest, fight and what else a chapter has.
@@ -50,7 +50,9 @@ function stage() {
   const g = game().start({ race: 'human', cls: 'fighter' }), w = g.w, S = g.S, errors = [];
   // A hero from a list can be one that cannot exist. What goes wrong then is an answer too, not something to print.
   g.d.defaultView.addEventListener('error', e => { errors.push(e.message); e.preventDefault(); });
-  const put = json => { for (const k of Object.keys(S)) delete S[k]; w.Object.assign(S, w.JSON.parse(json)); try { S.hp = Math.min(S.hp, w.H.maxhp(S)); } catch (e) { /* a hero that cannot exist */ } };   // never more health than the most you can have
+  const put = json => { for (const k of Object.keys(S)) delete S[k]; w.Object.assign(S, w.JSON.parse(json)); try { S.hp = Math.min(S.hp, w.H.maxhp(S)); } catch (e) { /* a hero that cannot exist */ }
+    // The game itself does this before anything happens: the cart and the crew are in order, and an event knows where you were going.
+    S.after = S.after || (S.world ? 'w_ysmund' : 'square'); if (S.world || S.crew || S.cart) try { w.H.seatFree(S); } catch (e) { /* a hero that cannot exist */ } };   // never more health than the most you can have
   // Two ways to say the same count as one: a flag that is off, 0 or was never on, and an empty purse.
   const fields = () => { const o = {}; for (const k of Object.keys(S)) { const v = S[k]; if (NOT_STORY.has(k)) continue;
     if (v && typeof v === 'object' && !Array.isArray(v) && !w.Array.isArray(v)) for (const x of Object.keys(v)) { if (k === 'condFrom' && !w.RULES.condTicks[x]) continue;   // since when: only for what gets worse every day

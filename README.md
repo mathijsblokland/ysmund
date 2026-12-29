@@ -18,10 +18,10 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/lang-en.js`: all English text. To add another language, copy this file.
 - `data/intro-en.js`: the story intro shown before you create your hero.
 - `data/chapter1.js`: how chapter 1 works (nights, the middle of the town, dealing the events). Its story is in `data/story`.
-- `data/world.js`: the Rimewild, the open world after chapter 1: places, roads, day and night, place quests and events.
+- `data/world.js`: how the Rimewild works, the open world after chapter 1: the map, day and night, gathering, hiring and search parties. Its towns, tasks and events are in `data/story`.
 - `data/peace.js`: the puzzle that opens a market that shut you out, new every time, with one right order
 - `data/tavern.js`: games at the inns, played with the Fate Deck: the drinking contest (Ysmund), Goblin's Eye (Greyhold), Dragon's Dice (Saltmere) and arm wrestling (Hvitmark).
-- `data/story/*.js`: the stories in their new form, one file each, without code (docs/story-language.md). `js/story.js` turns them into scenes. All of chapter 1 (`dark-beacon.js`, `ysmund-*.js` and its five side quests) and all the small stories are here; the open world and chapters 2 and 3 follow (docs/story-plan.md).
+- `data/story/*.js`: the stories in their new form, one file each, without code (docs/story-language.md). `js/story.js` turns them into scenes. All of chapter 1 (`dark-beacon.js`, `ysmund-*.js` and its five side quests) the open world (`town-*.js`, `rimewild-*-events.js` and its tasks) and all the small stories are here; chapters 2 and 3 follow (docs/story-plan.md).
 - `data/mapterrain.js` and `js/mapart.js`: the map of the Rimewild, drawn by code instead of one big picture: coast, land, ice, names, little drawings and fog. Change the land in `data/mapterrain.js`; each place gets a round picture (`place_<id>`, a full square: the game cuts the circle and draws the rim) above its pin. Never scale the map at rest: Safari blurs a scaled layer, so everything gets its real size (`--s`).
 - `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.
 - `data/crafting.js`: gathering, cooking and crafting: materials, where you find them, stations, recipes and how you learn them.

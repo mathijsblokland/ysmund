@@ -8,7 +8,7 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [x] PR 1: opname van het hele verhaal
 - [x] PR 2: verhaalkaart
 - [x] PR 3: vaste namen voor keuzes (saves gaan mee)
-- [ ] PR 4: de taal voor verhalen en `npm run verhaalcontrole`
+- [x] PR 4: de taal voor verhalen en `npm run verhaalcontrole`
 - [ ] PR 5: proef met The Wrong Coffin, daarna beslissen we of we zo doorgaan
 - [ ] PR 6: de andere kleine verhalen
 - [ ] PR 7: gebeurtenissen van hoofdstuk 1
@@ -18,6 +18,11 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [ ] PR 11: hoofdstuk 3
 - [ ] PR 12: opruimen
 - [ ] PR 13: handleiding, `npm run nieuw-verhaal` en één nieuw verhaal
+
+## De taal en de controle
+Hoe je een verhaal schrijft, staat in [story-language.md](story-language.md). `js/story.js` maakt van een verhaalbestand scènes en keuzes voor het spel. `npm run verhaalcontrole` leest alle bestanden in `data/story/` en zegt per fout in welk bestand, welke regel, welke scène en welke keuze hij zit. `npm test` doet hetzelfde.
+
+Wat geen woorden heeft, krijgt een naam in `js/story-code.js` (`do: 'naam'`). Zijn dat er na de ombouw meer dan 40, dan is de taal te klein.
 
 ## Vaste namen voor keuzes
 Het spel onthoudt een keuze op zijn naam (`id: 'ask-rurik'`), niet meer op zijn Engelse zin. Een tekst verbeteren of een keuze ertussen zetten kan dus zonder dat een held een keuze opnieuw krijgt.
@@ -57,6 +62,7 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 | Welke stukken bereikt de opname niet? | `npm run story-gaps` |
 
 - **Ombouwen:** maak géén nieuwe opname. Faalt de test, dan zit de fout in het omgebouwde verhaal.
+- **Wat hetzelfde telt:** een vlag die uit staat en een vlag die er nooit was, minder dan 0 kronen en 0 kronen, en de volgorde waarin een bestand dingen noemt.
 - **Verhaal of balans bewust veranderd:** kijk eerst met `story-diff` of alleen dát anders is, maak dan een nieuwe opname en zet hem in dezelfde PR.
 - **Conflict in `story-record.json`:** voeg eerst de code samen en maak dan een nieuwe opname. Kies niet met de hand regels.
 

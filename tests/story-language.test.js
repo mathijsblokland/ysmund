@@ -1,0 +1,88 @@
+// The language of the story files (js/story.js) and the check that reads them (npm run verhaalcontrole).
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
+const { game } = require('./game'), { check, show } = require('../tools/storycheck/check'), { world, storyFiles } = require('../tools/storycheck/world');
+const NAME = 'data/story/lost-glove.js', SOURCE = fs.readFileSync(path.join(__dirname, 'story-examples', 'lost-glove.js'), 'utf8'), copy = o => JSON.parse(JSON.stringify(o));
+// A hero in the open world, in a game that has the example story in it.
+function hero(setup) {
+  const g = game(); g.w.eval(SOURCE); g.start({ name: 'Wren', cls: 'fighter', bg: 'hunter' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  Object.assign(g.S, { place: 'ysmund', gold: 20, pendingCity: false, visited: { ysmund: 1 } }); g.S.time = { day: 3, phase: 1 }; if (setup) setup(g.S); g.at('w_ysmund'); return g;
+}
+const L = game().w.STORY_LANGUAGE;
+
+test('conditions', () => {
+  const g = hero(S => { Object.assign(S.flags, { a: true, end: 'up', n: 2, light: 'The True Light', later: 5 }); S.quests = { q_x: 'active', q_y: 'done' }; S.items = { firepot: 2 }; S.perks.push('velvet_purse'); S.rep.watch = 2; S.stats.journeys = 4; S.crew = [{ id: 'rurik', role: 'guard' }, { id: 'h1', role: 'cook', away: { back: 9 } }]; });
+  const yes = ['flag.a', 'not flag.b', 'flag.a and not flag.b', 'flag.b or flag.a', 'flag.b and flag.a or flag.a', 'not (flag.a and flag.b)', 'flag.end is up', 'flag.end is not gone', 'flag.n is 2', 'flag.b is 0', 'flag.n >= 2', 'flag.light is "The True Light"',
+    'quest.q_x is active', 'quest.q_y is done', 'quest.q_x is started', 'quest.q_z is not started', 'quest.q_y is not active', 'item.firepot', 'item.firepot >= 2', 'not item.smokebomb', 'learned.velvet_purse', 'rep.watch >= 1', 'gold >= 20', 'gold < 21', 'journeys >= 3', 'day is 3', 'day < flag.later', 'not day >= flag.b',
+    'midday', 'not night', 'time >= midday', 'time < evening', 'class is fighter', 'background is hunter', 'place is ysmund', 'rurik in crew', 'cook in crew', 'not cook is here', 'guard is here', 'crew is here', 'number of [flag.a, flag.b, item.firepot] >= 2', 'number of [flag.a, flag.b] is 1', 'chapter 3 exists', 'always', 'not never'];
+  for (const t of yes) { assert.equal(L.condition(t)(g.S), true, t); assert.equal(L.condition(`not (${t})`)(g.S), false, t); }
+});
+
+test('a condition that is wrong is refused, never guessed', () => {
+  for (const [t, code] of [['flag.a && flag.b', 'sign'], ['flag.a || flag.b', 'sign'], ['!flag.a', 'sign'], ["flag.a is 'up'", 'sign'], ['flag.a = up', 'sign'], ['flag.a and', 'unfinished'], ['flag.a is', 'unfinished'], ['', 'no-condition'], ['(flag.a', 'expected'], ['flag.a flag.b', 'left-over'], ['flag.end is The True Light', 'left-over'], ['glod >= 5', 'word'], ['flags.a', 'word'], ['coffin_open', 'word'], ['quest.q_x', 'quest-is'], ['gold', 'compare'], ['class', 'compare'], ['gold is many', 'number'], ['quest.q_x >= 2', 'no-number'], ['and flag.a', 'place'], ['number of [flag.a] >=', 'unfinished']])
+    assert.throws(() => L.condition(t), e => e.code === code || assert.fail(`${t}: ${e.code}`), t);
+});
+
+test('texts: marks, paragraphs, pieces and what is filled in', () => {
+  const g = hero(), page = x => L.page(x)(g.S), S = g.S; S.flags.a = true; S.name = 'Wren <b>';
+  assert.equal(page(['One **two** *three*\n     four.', { if: 'flag.a', text: 'Yes.' }, { if: 'flag.b', text: 'No.' }]), '<p>One <b>two</b> <i>three</i> four.</p><p>Yes.</p>');
+  assert.equal(page([[{ if: 'flag.b', text: 'No.', else: 'Else.' }, 'And more.']]), '<p>Else. And more.</p>'); assert.equal(page([{ if: 'flag.a', text: ['One.', 'Two.'] }]), '<p>One.</p><p>Two.</p>');
+  const f = x => L.line(x)(S); assert.equal(f({ first: [{ if: 'flag.b', text: 'b' }, { if: 'flag.a', text: 'a' }, 'rest'] }), 'a'); assert.equal(f({ first: [{ if: 'flag.b', text: 'b' }, 'rest'] }), 'rest');
+  assert.doesNotMatch(f('{name}'), /<b>/, 'the name of a hero is never code'); assert.equal(L.words('Leave'), 'Leave', 'a text that never changes stays a string');
+  for (const [t, code] of [['a *b', 'stars'], ['a <b>b</b>', 'html'], ['{nmae}', 'slot'], ['{price}', 'slot'], [5, 'text']]) assert.throws(() => L.line(t), e => e.code === code, String(t));
+});
+
+test('numbers and effects', () => {
+  const g = hero(), S = g.S, does = x => { const T = g.w.JSON.parse(JSON.stringify(S)); L.effect.call(null, x); g.w.STORY_LANGUAGE.effect(x)(T); return T; }; Object.assign(S.flags, { a: true, n: 2 }); S.hp = 5;
+  assert.equal(L.amount([{ if: 'flag.a', is: 2 }, { if: 'flag.b', is: 9 }, 1])(S), 3);
+  assert.equal(does({ gold: 5 }).gold, 25); assert.equal(does({ gold: -50 }).gold, 0, 'never below zero'); assert.equal(does({ gold: { if: 'flag.a', is: 30, else: 20 } }).gold, 50);
+  assert.equal(does({ health: -9 }).hp, 1, 'losing health never kills'); assert.equal(does({ health: 'full' }).hp, g.w.H.maxhp(S));
+  const T = does({ flag: { a: false, end: 'up', n: { add: 1 }, m: { add: 1 } } }).flags; assert.deepEqual([T.a, T.end, T.n, T.m], [undefined, 'up', 3, 1]); assert.equal(does({ flag: ['x', 'y'] }).flags.y, true);
+  assert.equal(does({ item: { firepot: 2 } }).items.firepot, (S.items.firepot || 0) + 2); assert.equal(does({ rep: { watch: -1 } }).rep.watch, S.rep.watch - 1);
+  assert.equal(does([{ gold: 1 }, { if: 'flag.b', gold: 10, else: { gold: 2 } }]).gold, 23); assert.equal(does({ time: 'next morning' }).time.day, 4);
+  for (const [x, code] of [[{ glod: 5 }, 'effect'], [{ gold: '5' }, 'number'], [{ do: 'nothing-like-it' }, 'do'], [{ time: 'later' }, 'time'], [5, 'effect-value']]) assert.throws(() => g.w.STORY_LANGUAGE.effect(x), e => e.code === code);
+});
+
+test('a story file can be played: from the town, through the test, to the end of the task', () => {
+  const g = hero(); assert.ok(g.has('Something red lies in the snow')); const last = g.choices(); g.pick('Something red'); assert.match(last[last.length - 1], /road|travel/i, 'the way out still stands last');
+  assert.equal(g.S.quests.q_glove, 'active'); assert.match(g.q('#app').textContent, /frozen stiff\. You look round/); assert.ok(!g.has('Mend it'));
+  g.nextCards('miss'); g.pick('Dig it out'); assert.equal(g.S.flags.glove_torn, true); assert.ok(g.has('Mend it (10 crowns)')); const gold = g.S.gold; g.S.rep.watch = 0; g.at('sx_glove'); g.pick('Mend it'); assert.equal(g.S.gold, gold - 10 + 1); assert.equal(g.S.flags.glove_care, 1);
+  g.pick('Give it back'); assert.equal(g.S.quests.q_glove, 'done'); assert.equal(g.S.scene, 'w_ys_kettle'); assert.equal(g.S.mem['sx_glove#give-it-back'], 1); assert.deepEqual(g.errors, []);
+  const poor = hero(S => { S.quests = { q_glove: 'active' }; Object.assign(S.flags, { glove_found: true, glove_torn: true }); S.gold = 3; }); poor.at('sx_glove'); const b = poor.all('#app .choice').find(x => /Mend it/.test(x.textContent)); assert.ok(b.disabled); assert.match(b.textContent, /Needs 10 crowns/);
+});
+
+// ---------- the check ----------
+const W = world(), run = src => check({ [NAME]: src }, W), change = (a, b) => { assert.ok(SOURCE.includes(a), a); return SOURCE.replace(a, () => b); };
+test('the check: the example is right, and so is every story in the game', () => { const r = run(SOURCE); assert.equal(show(r.errors), ''); assert.equal(r.stories, 1); const all = check(storyFiles(), W); assert.equal(show(all.errors), '', 'npm run verhaalcontrole'); });
+
+test('the check: every mistake gives the file, the line, the scene and the choice, in plain words', () => {
+  const cases = [
+    ["show: 'not flag.glove_found',", "show: 'not flag.glove_fuond',", 'keuze "dig-it-out"', /De vlag "glove_fuond" wordt nergens gezet\. Bedoelde je "glove_found"/],
+    ["show: 'flag.glove_torn',", "show: 'flag.glove_torn && night',", 'keuze "buy-thread"', /Schrijf "and"/],
+    ["show: 'flag.glove_torn',", "show: 'glove_torn',", 'keuze "buy-thread"', /Een vlag schrijf je als flag\.glove_torn/],
+    ["go: 'sx_glove' },", "go: 'sx_glvoe' },", 'keuze "dig-it-out"', /De scène "sx_glvoe" bestaat niet\. Bedoelde je "sx_glove"/],
+    ["art: 'scene_ysmund_square'", "art: 'scene_ysmund_sqare'", 'sx_glove', /Het beeld "scene_ysmund_sqare" bestaat niet.*Bedoelde je "scene_ysmund_square"/],
+    ["skill: 'survival'", "skill: 'survivel'", 'keuze "dig-it-out"', /De ability "survivel" bestaat niet\. Bedoelde je "survival"/],
+    ["{ id: 'sell-it',\n", '{\n', 'keuze 4', /"id" mist/],
+    ["id: 'sell-it'", "id: 'give-it-back'", 'keuze "give-it-back"', /staat twee keer/],
+    ["title: 'Leave it'", "titel: 'Leave it'", 'keuze "leave"', /"titel" ken ik hier niet\. Bedoelde je "title"/],
+    ["text: 'Two crowns for one glove.'", "text: S => 'Two crowns'", 'keuze "sell-it"', /"text" mag geen code zijn/],
+    ["'Two crowns for one glove.'", "'Two *crowns for one glove.'", 'keuze "sell-it"', /De sterretjes kloppen niet/],
+    ["effect: { gold: 2,", "effect: { glod: 2,", 'keuze "sell-it"', /Het effect "glod" ken ik niet.*Bedoelde je "gold"/],
+    ["item: 'fish_stew'", "item: 'fish_stw'", 'keuze "give-it-back"', /Het voorwerp "fish_stw" bestaat niet\. Bedoelde je "fish_stew"/],
+    ["failure: { text: 'You tear a finger.', effect: { flag: ['glove_found', 'glove_torn'], health: -3 }, xp: 1, go: 'sx_glove' } },", "failure: { text: 'You tear a finger.', effect: { flag: 'glove_torn' }, xp: 1 } },", 'keuze "dig-it-out"', /Waar kom je na "failure"/],
+    ["quest: { q_glove: 'done' }, item", "quest: { q_golve: 'done' }, item", 'keuze "give-it-back"', /De taak "q_golve" bestaat niet\. Bedoelde je "q_glove"/],
+    ["w_ysmund: [", "w_ysmnud: [", 'addTo w_ysmnud', /De scène "w_ysmnud" bestaat niet\. Bedoelde je "w_ysmund"/],
+    ["done: 'quest.q_glove is done'", "done: 'quest.q_glove'", 'taak', /is active/],
+    ["level: 2,", "level: 9,", 'keuze "dig-it-out"', /van 1 tot 6/],
+    ["id: 'lost-glove'", "id: 'found-glove'", '', /moet found-glove\.js heten/]
+  ];
+  for (const [a, b, at, text] of cases) { const src = change(a, b), r = run(src), hit = r.errors.find(e => text.test(e.text)); assert.ok(hit, `${b}\n${show(r.errors) || 'no error at all'}`); assert.equal(hit.file, NAME); assert.ok(hit.at.endsWith(at), `${b}: ${hit.at}`);
+    const line = SOURCE.slice(0, SOURCE.indexOf(a)).split('\n').length; assert.ok(Math.abs(hit.line - line) <= 6, `${b}: line ${hit.line}, not ${line}`); }
+  const comma = run(change("title: 'Dig it out',", "title: 'Dig it out'")); assert.equal(comma.errors.length, 1); assert.match(comma.errors[0].text, /niet te lezen.*komma/); assert.ok(comma.errors[0].line > 40);
+  assert.match(run('const x = 1;').errors[0].text, /geen STORY/); assert.match(run("STORY({ id: 'lost-glove', scenes: { a: S } });").errors[0].text, /"S" is hier niet bekend/);
+});
+
+test('the check: loose ends are a hint, not a mistake', () => {
+  const r = run(change("effect: { gold: 2, flag: { glove_end: 'sold' }", "effect: { gold: 2, flag: { glove_end: 'sold', glove_shame: true }")); assert.equal(r.errors.length, 0); assert.match(show(r.hints), /"glove_shame" wordt onthouden, maar niets kijkt ernaar/);
+  assert.match(show(run(change("go: 'sx_glove' }\n    ]", "go: 'w_ys_kettle' }\n    ]").replace(/go: 'sx_glove'/g, "go: 'w_ysmund'")).hints), /Geen enkele keuze leidt naar deze scène/);
+});

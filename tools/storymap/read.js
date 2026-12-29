@@ -155,10 +155,10 @@ function reader(win) {
   const listCall = (n, env) => {
     const c = n.callee; if (c.type !== 'MemberExpression' || c.computed) return null; const how = c.property.name, f = n.arguments[0];
     if (how === 'includes') { const p = place(c.object, env), v = plain(f, env); if (p && v !== NOT) { read(p); return T(p[0] === 'perks' ? 'learned.' + v : `${say(p)} has ${v}`); }
-      const l = plain(c.object, env), q = read(place(f, env)); if (l !== NOT && q) return T(`${say(q)} is ${l.join(' or ')}`, l.length > 1 ? 1 : 4); }
+      const l = plain(c.object, env), q = read(place(f, env)); if (l !== NOT && q) return T(l.map(x => `${say(q)} is ${quoted(x)}`).join(' or '), l.length > 1 ? 1 : 4); }
     if (how === 'find' && f && /Function/.test(f.type)) { const l = plain(c.object, env); if (Array.isArray(l)) return l.map(x => { const F = result(f.body, add(env, f.params[0].name, { val: x })); return F ? cond(F.node, F.env) : odd(f, env); }).reduce((a, b) => both(a, b, 'or'), T('never')); }
     if (['some', 'every'].includes(how) && f && /Function/.test(f.type)) { const l = plain(c.object, env); if (Array.isArray(l)) { const r = l.map(x => { const F = result(f.body, add(env, f.params[0].name, { val: x })); return F ? cond(F.node, F.env) : odd(f, env); }); return r.reduce((a, b) => both(a, b, how === 'some' ? 'or' : 'and'), T(how === 'some' ? 'never' : 'always')); } 
-      const who = code(f.body).match(/^m\.(id|role) === (\w+|'\w+') && !m\.away$/); if (how === 'some' && who && place(c.object, env)?.[0] === 'crew') { const v = who[2][0] === "'" ? who[2].slice(1, -1) : plain({ type: 'Identifier', name: who[2] }, env); if (v !== NOT) return T(`${v} in crew`); }
+      const who = code(f.body).match(/^m\.(id|role) === (\w+|'\w+') && !m\.away$/); if (how === 'some' && who && place(c.object, env)?.[0] === 'crew') { const v = who[2][0] === "'" ? who[2].slice(1, -1) : plain({ type: 'Identifier', name: who[2] }, env); if (v !== NOT) return T(`${v} is here`); }
       const p = place(c.object, env); if (p) { const F = f.params[0] && result(f.body, add(env, f.params[0].name, { member: say(p) })); return T(`${how === 'some' ? 'someone' : 'everyone'} in ${say(p)}: ${F ? code(f.body, true) : '…'}`); } }
     return null;
   };
@@ -183,7 +183,7 @@ function reader(win) {
     if (/^(typeof window|window)/.test(code(n))) return code(n);
     raw++; return '‹' + src(n, env).slice(0, 120) + '›';
   }) || '…';
-  const group = t => / if /.test(t) ? `(${t})` : t;
+  const group = t => / if /.test(t) ? `(${t})` : t, quoted = v => typeof v === 'string' && !/^[\w-]+$/.test(v) ? `"${v}"` : String(v);   // "The True Light"
   const compare = (n, env) => {
     if (n.left.type === 'LogicalExpression' && n.left.operator === '||' && plain(n.left.right, env) !== NOT && plain(n.left.right, env) !== plain(n.right, env) && place(n.left.left, env)) return compare(Object.assign({}, n, { left: n.left.left }), env);
     const eq = n.operator === '===' || n.operator === '==', ne = n.operator === '!==' || n.operator === '!=';
@@ -193,7 +193,7 @@ function reader(win) {
     else if (p && p[0] === 'items' && n.operator === '>' && v === 0) return T('item.' + p[1]);
     else if (p && p[0] === 'items' && n.operator === '>=' && v === 1) return T('item.' + p[1]);
     else if ((eq || ne) && v == null) { const c = p ? T(p[0] === 'quests' ? `quest.${p[1]} is started` : say(p)) : cond(n.left, env); return eq ? not(c) : c; }
-    else if (eq || ne) r = T(`${group(amount(n.left, env))} is ${group(amount(n.right, env))}`);
+    else if (eq || ne) r = T(`${group(amount(n.left, env))} is ${v !== NOT ? quoted(v) : group(amount(n.right, env))}`);
     else { const l = group(amount(n.left, env)), q = group(amount(n.right, env)); if (l === 'number of crew' && ((n.operator === '>' && q === '0') || (n.operator === '>=' && q === '1'))) return T('crew'); return T(`${l} ${n.operator} ${q}`); }
     return ne ? not(r) : r;
   };
@@ -274,8 +274,8 @@ function reader(win) {
       case 'ConditionalExpression': { const c = cond(n.test, env), a = parts(n.consequent, env), b = parts(n.alternate, env); if (c.t === 'always') return a; if (c.t === 'never') return b; return a.length || b.length ? [a.length ? Object.assign({ if: c.t, then: a }, b.length ? { else: b } : {}) : { if: not(c).t, then: b }] : []; }
       case 'LogicalExpression': if (n.operator === '&&') { const c = cond(n.left, env); return [{ if: c.t, then: parts(n.right, env) }]; } if (!place(n, env)) { const a = parts(n.left, env); let x = a.length === 1 && a[0].if ? a[0] : null; if (x) { while (x.else && x.else.length === 1 && x.else[0].if) x = x.else[0]; if (!x.else) x.else = parts(n.right, env); } return a; } break;
       case 'Identifier': { const x = env(n.name); if (x && x.node) return parts(x.node, x.env); break; }
-      case 'MemberExpression': if (n.computed) { const o = n.object, q = n.property, at = read(place(q, env) || (q.type === 'LogicalExpression' && place(q.left, env))), p = at || o.type === 'ObjectExpression', name = at ? say(at) : o.type === 'ObjectExpression' ? amount(n.property, env) : ''; if (p && o.type === 'ObjectExpression') return ladder(o.properties.map(q => ({ if: `${name} is ${q.key.name || q.key.value}`, then: parts(/Function/.test(q.value.type) ? (result(q.value.body, env) || {}).node : q.value, env) })));
-          const l = plain(o, env); if (p && l !== NOT && l) return Object.keys(l).filter(k => typeof l[k] === 'string').slice(0, 12).map(k => ({ if: `${name} is ${k}`, then: [l[k]] })).reduceRight((rest, x) => [rest.length ? Object.assign(x, { else: rest }) : x], []); } break;
+      case 'MemberExpression': if (n.computed) { const o = n.object, q = n.property, at = read(place(q, env) || (q.type === 'LogicalExpression' && place(q.left, env))), p = at || o.type === 'ObjectExpression', name = at ? say(at) : o.type === 'ObjectExpression' ? amount(n.property, env) : ''; if (p && o.type === 'ObjectExpression') return ladder(o.properties.map(q => ({ if: `${name} is ${quoted(q.key.name || q.key.value)}`, then: parts(/Function/.test(q.value.type) ? (result(q.value.body, env) || {}).node : q.value, env) })));
+          const l = plain(o, env); if (p && l !== NOT && l) return Object.keys(l).filter(k => typeof l[k] === 'string').slice(0, 12).map(k => ({ if: `${name} is ${quoted(k)}`, then: [l[k]] })).reduceRight((rest, x) => [rest.length ? Object.assign(x, { else: rest }) : x], []); } break;
       case 'ArrayExpression': return n.elements.flatMap(x => parts(x, env));
       case 'CallExpression': { const m = n.callee; if (m.type === 'MemberExpression' && !m.computed && ['join', 'filter'].includes(m.property.name)) { let a = m.object; while (a.type === 'CallExpression' && a.callee.type === 'MemberExpression' && a.callee.property.name === 'filter') a = a.callee.object; if (a.type === 'ArrayExpression') return parts(a, env); }
         const c = inline(n, env); if (c) return parts(c.node, c.env); const e = engine(n, env); if (e) { if (e === 'crewName') return [{ slot: 'name of your ' + args(n, env)[1] }]; if (e === 'esc') return parts(n.arguments[0], env); return [{ slot: words(e) + (args(n, env).filter(x => x !== 'S').length ? ' ' + args(n, env).filter(x => x !== 'S').join(', ') : '') }]; } break; }

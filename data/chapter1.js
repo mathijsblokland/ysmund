@@ -17,7 +17,7 @@ window.CHAPTERS = window.CHAPTERS || {};
     S.flags.jorik_jailed = true; S.flags.jorik_gate = !!S.flags.watch_closed; S.flags.watch_closed = false; S.rep.watch++;
     if (!S.flags.raid_done) { S.flags.raid_done = true; S.flags.hedda_peace = true; S.rep.rimeborn += 2; }
   };
-  const handOver = () => ({ t: 'Take Jorik to Commander Hedda', show: jorikFree, fx: jail, xp: 3, go: 'watch',
+  const handOver = () => ({ id: 'take-jorik-to-hedda', t: 'Take Jorik to Commander Hedda', show: jorikFree, fx: jail, xp: 3, go: 'watch',
     txt: S => `You march Jorik up to the Watchtower by the collar.${S.flags.jorik_gate ? ' The guards cross their spears, see who you have brought, and uncross them.' : ''} In front of Hedda's map he says it all again: the stone, the sack, the ship south. ` + ({
       before: '"I was going to burn their tents," Hedda says at last. She turns to her sergeant. "Lock him up. And tell the others to put their swords away." <b>The attack on the Rimeborn camp is called off.</b>',
       war: 'Hedda looks past him, to the north. "Then we burned the wrong camp," she says. Nobody in the room says anything. "Lock him up. And leave me alone."',
@@ -49,13 +49,13 @@ window.CHAPTERS = window.CHAPTERS || {};
     intro: { art: 'scene_arrival', title: 'The Late Gull',
       text: S => `<p>The ship groans through the pack ice. Behind you lies the south, warm and far away. Ahead lies <b>Ysmund</b>, the last harbour on the Frostsea.</p><p>High on the cliff stands the <b>Beacon</b>, the light that keeps the <i>Pale Silence</i> at sea. Tonight it flickers, weak as a candle in a draught. Far out on the water, a white mist waits.</p><p>The bosun spits over the rail. "Lantern Night in a few days. They'll light every lamp in town for it." He squints at the cliff. "Hope that one holds till then."</p>`,
       choices: [
-        { t: 'Help the crew break the frozen anchor free', check: ['arms', 2], bonus: S => S.bg === 'sailor' ? 1 : 0,
+        { id: 'help-with-anchor', t: 'Help the crew break the frozen anchor free', check: ['arms', 2], bonus: S => S.bg === 'sailor' ? 1 : 0,
           ok: { txt: 'Three hard blows and the ice cracks. The bosun claps your shoulder hard enough to bruise. "Tell the Watch Rurik sent you!"', fx: S => { S.rep.watch++; S.flags.rurik = true; }, xp: 2, go: 'town' },
           fail: { txt: 'Your boots slip and you crack your shoulder on the rail. The sailors are kind enough to laugh only a little.', fx: S => { S.hp -= 2; }, go: 'town' } },
-        { t: 'Chat with the hooded passenger', check: ['persuasion', 2],
+        { id: 'chat-with-passenger', t: 'Chat with the hooded passenger', check: ['persuasion', 2],
           ok: { txt: 'Her name is Lies, and she laughs at your joke. As you dock, she presses a <b>black shell</b> into your hand. "Show that at the door of the Sunken Quay."', fx: S => { H.give(S, 'black_shell'); S.rep.quay++; }, xp: 2, go: 'town' },
           fail: { txt: 'She pulls her hood lower and moves away.', go: 'town' } },
-        { t: 'Study the strange patterns in the ice', check: ['arcana', 2], bonus: S => S.race === 'rimeborn' ? 1 : 0,
+        { id: 'study-ice-patterns', t: 'Study the strange patterns in the ice', check: ['arcana', 2], bonus: S => S.race === 'rimeborn' ? 1 : 0,
           ok: { txt: 'The patterns are runes, shaped by a cold that thinks. The Silence is not weather. <b>It is looking for something.</b>', fx: S => { S.flags.stilte_kennis = true; }, xp: 2, go: 'town' },
           fail: { txt: 'You stare too long. A sharp headache settles behind your eyes.', fx: S => { S.hp -= 1; }, go: 'town' } }
       ] },
@@ -87,14 +87,14 @@ window.CHAPTERS = window.CHAPTERS || {};
         `<p>A woman with a tight grey braid looks up from a map. <b>Commander Hedda Holm.</b>${S.flags.rurik ? ' "Rurik says you can work. Good."' : ''}${S.race === 'rimeborn' ? ' Her eyes linger on your pointed ears, and the frost on your cheekbones, a moment too long.' : ''}</p>${S.flags.raid_done ? (S.flags.jorik_jailed ? `<p>"Flint is in the cells," she says. ${S.flags.war ? 'She does not say anything about the camp.' : '"And the Rimeborn are in their tents, where they belong."'} "Now find me that stone."</p>` : S.flags.war ? '<p>"The camp is gone," she says. "And we still have no stone."</p>' : S.flags.hedda_peace ? '<p>"No attack," she says. "But somebody took that stone, and I want to know who."</p>' : '<p>"Empty tents," she says. "They are gone, and we still have no stone."</p>') : '<p>"The Rimeborn stole the <b>Sparkstone</b>, the heart of the Beacon. They left a claw mark in the ice. In three nights, when the moon is full, we take their camp."</p>'}`,
       choices: [
         handOver(),
-        { t: 'Join the attack', show: S => !S.flags.watch_closed && !S.flags.hedda_ally && !S.flags.raid_done, txt: 'She hands you a grey Watch cloak. "Full moon. The gate. Don\'t be late."', fx: S => { S.flags.hedda_ally = true; S.rep.watch += 2; }, xp: 1, go: 'watch' },
-        { t: 'Ask to see the claw mark', once: 'w_proof', show: S => !S.flags.watch_closed && !S.flags.confession, check: ['lore', 3], bonus: S => S.cls === 'ranger' || S.bg === 'hunter' ? 1 : 0,
+        { id: 'join-attack', t: 'Join the attack', show: S => !S.flags.watch_closed && !S.flags.hedda_ally && !S.flags.raid_done, txt: 'She hands you a grey Watch cloak. "Full moon. The gate. Don\'t be late."', fx: S => { S.flags.hedda_ally = true; S.rep.watch += 2; }, xp: 1, go: 'watch' },
+        { id: 'ask-claw-mark', t: 'Ask to see the claw mark', once: 'w_proof', show: S => !S.flags.watch_closed && !S.flags.confession, check: ['lore', 3], bonus: S => S.cls === 'ranger' || S.bg === 'hunter' ? 1 : 0,
           ok: { txt: 'She shows you a plaster cast. The claw mark is too even, too clean. <b>Someone stamped it into the ice with iron.</b>', fx: S => { S.flags.fake_claw = true; }, xp: 2, go: 'watch' },
           fail: { txt: '"I have no time for scholars." Hedda is already back at her map.', fx: S => { S.rep.watch--; }, go: 'watch' } },
-        { t: 'Read the frost around the claw mark', once: 'w_rune', show: S => !S.flags.watch_closed && !S.flags.confession && (S.cls === 'mage' || S.perks.includes('rune_sight')), check: ['arcana', 3],
+        { id: 'read-the-frost', t: 'Read the frost around the claw mark', once: 'w_rune', show: S => !S.flags.watch_closed && !S.flags.confession && (S.cls === 'mage' || S.perks.includes('rune_sight')), check: ['arcana', 3],
           ok: { txt: 'No Rimeborn rune-song clings to the ice. Only iron, and the sour smell of spilled wine. <b>The claw mark is fake.</b>', fx: S => { S.flags.fake_claw = true; }, xp: 2, go: 'watch' },
           fail: { txt: 'The frost tells you nothing you can understand.', go: 'watch' } },
-        { t: 'Pose as an inspector of the Crown', once: 'w_lie', show: S => !S.flags.watch_closed && !S.flags.confession, check: ['deceit', 4], bonus: S => (S.flags.rurik ? 1 : 0) + (S.bg === 'noble' ? 1 : 0),
+        { id: 'pose-as-inspector', t: 'Pose as an inspector of the Crown', once: 'w_lie', show: S => !S.flags.watch_closed && !S.flags.confession, check: ['deceit', 4], bonus: S => (S.flags.rurik ? 1 : 0) + (S.bg === 'noble' ? 1 : 0),
           ok: { txt: 'Hedda sighs and slides the supply ledger across. Three nights ago, quartermaster <b>Jorik Flint</b> signed for "oil for the Beacon". The Beacon does not burn oil.', fx: S => { S.flags.suspect_jorik = true; }, xp: 3, go: 'watch' },
           fail: { txt: 'Hedda laughs once. "An inspector? Here? Out."', fx: S => { S.rep.watch -= 2; S.flags.watch_closed = true; }, go: 'square' } },
         { t: 'Back to the square', go: 'square' }
@@ -103,16 +103,16 @@ window.CHAPTERS = window.CHAPTERS || {};
     kettle: { art: 'scene_frozen_kettle', title: 'The Frozen Kettle',
       text: () => '<p>It smells of wet wool and spiced ale. <b>Greta</b>, the innkeeper, polishes a mug that has been clean for an hour. "Mud on my floor, snow in my soup, and now you. Sit."</p>',
       choices: [
-        { t: 'Listen to the gossip', once: 'k_gossip', txt: 'An old fisherman leans close. "Jorik Flint, the quartermaster, is suddenly buying rounds. And nobody\'s seen a Rimeborn in the harbour for weeks."', fx: S => { S.flags.suspect_jorik = true; }, xp: 1, go: 'kettle' },
-        { t: "Bless Greta's hearth flame", once: 'k_bless', show: S => S.bg === 'acolyte', txt: 'You speak the old Hearth words over the fire. Greta pretends not to care, then gives you soup for free. A <b>Blessing</b> card joins your deck.', fx: S => { H.addCard(S, 'blessing'); }, xp: 1, go: 'kettle' },
-        { t: "Brew a draught on Greta's stove", once: 'k_brew', show: S => S.cls === 'alchemist' || S.skills.craft >= 2, check: ['craft', 3],
+        { id: 'listen-to-gossip', t: 'Listen to the gossip', once: 'k_gossip', txt: 'An old fisherman leans close. "Jorik Flint, the quartermaster, is suddenly buying rounds. And nobody\'s seen a Rimeborn in the harbour for weeks."', fx: S => { S.flags.suspect_jorik = true; }, xp: 1, go: 'kettle' },
+        { id: 'bless-hearth', t: "Bless Greta's hearth flame", once: 'k_bless', show: S => S.bg === 'acolyte', txt: 'You speak the old Hearth words over the fire. Greta pretends not to care, then gives you soup for free. A <b>Blessing</b> card joins your deck.', fx: S => { H.addCard(S, 'blessing'); }, xp: 1, go: 'kettle' },
+        { id: 'brew-draught', t: "Brew a draught on Greta's stove", once: 'k_brew', show: S => S.cls === 'alchemist' || S.skills.craft >= 2, check: ['craft', 3],
           ok: { txt: 'Bog herbs, snowberries and a splash of Greta\'s worst ale. It works. <b>+1 Healing Draught.</b>', fx: S => { H.give(S, 'healing_draught'); }, go: 'kettle' },
           fail: { txt: 'The pot boils over. Greta has opinions about this, loudly.', go: 'kettle' } },
         // Three tries a week; the stake doubles every try (10, 20, 40). Then the smith has had enough.
         { id: 'armwrestle', t: S => `Arm-wrestle the smith (${armStake(S)} crowns)`, cooldown: 7, limit: 3, need: S => S.gold >= armStake(S), needTxt: S => `Needs ${armStake(S)} crowns`, check: ['arms', 3], bonus: S => S.race === 'drakkin' ? 1 : 0,
           ok: { txt: S => `His arm slams onto the table. The inn roars. <b>+${S.flags.stake} crowns.</b>${H.tries(S, 'kettle', 'armwrestle') < 3 ? ' "Again," he growls. "Double."' : ' He rubs his arm. "Next week."'}`, fx: S => { S.flags.stake = armStake(S); S.gold += S.flags.stake; }, go: 'kettle' },
           fail: { txt: S => `The smith grins and sweeps up your coins. <b>−${S.flags.stake} crowns.</b>${H.tries(S, 'kettle', 'armwrestle') < 3 ? ' "Double or nothing?"' : ' "Come back next week, if your arm still works."'}`, fx: S => { S.flags.stake = armStake(S); S.gold -= S.flags.stake; }, go: 'kettle' } },
-        { t: 'Play knucklebones with a smuggler and bluff', once: 'k_bones', check: ['deceit', 3],
+        { id: 'play-knucklebones', t: 'Play knucklebones with a smuggler and bluff', once: 'k_bones', check: ['deceit', 3],
           ok: { txt: S => has(S, 'black_shell') ? 'You bluff him bare. <b>+15 crowns.</b>' : 'He cannot pay, so he gives you a <b>black shell</b>. "That gets you into the Quay."', fx: S => { if (has(S, 'black_shell')) S.gold += 15; else H.give(S, 'black_shell'); }, go: 'kettle' },
           fail: { txt: 'He sees straight through you. <b>−5 crowns.</b>', fx: S => { S.gold = Math.max(0, S.gold - 5); }, go: 'kettle' } },
         { t: 'Rent a bed and rest (5 crowns)', repeat: true, cost: 1, need: S => S.gold >= 5, needTxt: 'Needs 5 crowns', txt: S => 'You sleep deeply and dream of warm light. You are fully rested' + (S.flags.slept_blessed ? ', and a <b>Blessing</b> card joins your deck.' : '.'), fx: S => { S.flags.slept_blessed = !H.blessings(S); S.gold -= 5; H.rest(S); if (S.flags.slept_blessed) H.addCard(S, 'blessing'); }, go: 'kettle' },
@@ -139,11 +139,11 @@ window.CHAPTERS = window.CHAPTERS || {};
       choices: [
         { t: 'Go inside', show: S => S.flags.quay_entry && S.flags.quay_entry !== 'sneak', go: S => S.act === 1 ? 'mira_a1' : 'mira' },
         { t: 'Slip in through the melt-hole again', show: S => S.flags.quay_entry === 'sneak', go: S => S.act === 1 ? 'mira_a1' : 'mira' },
-        { t: 'Show the black shell', again: 'Go inside', show: S => !S.flags.quay_entry, need: S => has(S, 'black_shell'), needTxt: 'Needs a black shell', txt: 'The doorman grunts and steps aside.', fx: S => { S.flags.quay_entry = 'shell'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' },
-        { t: 'Swap sea stories with the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell') && S.bg === 'sailor', txt: 'Turns out he sailed the Late Gull too, years ago. After two stories and a rude song, he waves you in.', fx: S => { S.flags.quay_entry = 'talk'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' },
-        { t: 'Charm the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), check: ['persuasion', 3], ok: { txt: 'He laughs despite himself and lets you through.', fx: S => { S.flags.quay_entry = 'charm'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: '"Nice try." He cracks his knuckles.', fight: 'doorman' } },
-        { t: 'Intimidate the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), check: ['intimidation', 3], bonus: S => S.race === 'drakkin' ? 1 : 0, ok: { txt: 'He swallows and suddenly finds his boots very interesting.', fx: S => { S.flags.quay_entry = 'fear'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: 'He does not care for that at all.', fight: 'doorman' } },
-        { t: 'Sneak in round the back', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), check: ['stealth', 3], ok: { txt: 'You slip in through a melt-hole. Inside, you hear Mira say she wears "the blue stone" at her throat.', fx: S => { S.flags.mira_overheard = true; S.flags.quay_entry = 'sneak'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: 'You knock over an empty barrel. It booms through the whole quay.', fight: 'doorman' } },
+        { id: 'show-shell', t: 'Show the black shell', again: 'Go inside', show: S => !S.flags.quay_entry, need: S => has(S, 'black_shell'), needTxt: 'Needs a black shell', txt: 'The doorman grunts and steps aside.', fx: S => { S.flags.quay_entry = 'shell'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' },
+        { id: 'swap-stories', t: 'Swap sea stories with the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell') && S.bg === 'sailor', txt: 'Turns out he sailed the Late Gull too, years ago. After two stories and a rude song, he waves you in.', fx: S => { S.flags.quay_entry = 'talk'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' },
+        { id: 'charm-doorman', t: 'Charm the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), check: ['persuasion', 3], ok: { txt: 'He laughs despite himself and lets you through.', fx: S => { S.flags.quay_entry = 'charm'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: '"Nice try." He cracks his knuckles.', fight: 'doorman' } },
+        { id: 'intimidate-doorman', t: 'Intimidate the doorman', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), check: ['intimidation', 3], bonus: S => S.race === 'drakkin' ? 1 : 0, ok: { txt: 'He swallows and suddenly finds his boots very interesting.', fx: S => { S.flags.quay_entry = 'fear'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: 'He does not care for that at all.', fight: 'doorman' } },
+        { id: 'sneak-in', t: 'Sneak in round the back', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), check: ['stealth', 3], ok: { txt: 'You slip in through a melt-hole. Inside, you hear Mira say she wears "the blue stone" at her throat.', fx: S => { S.flags.mira_overheard = true; S.flags.quay_entry = 'sneak'; }, go: S => S.act === 1 ? 'mira_a1' : 'mira' }, fail: { txt: 'You knock over an empty barrel. It booms through the whole quay.', fight: 'doorman' } },
         { t: 'Fight your way in', show: S => !S.flags.quay_entry && !has(S, 'black_shell'), fight: 'doorman' },
         { t: 'Leave', go: hub }
       ] },
@@ -151,16 +151,16 @@ window.CHAPTERS = window.CHAPTERS || {};
     mira: { art: 'scene_sunken_quay', title: 'Mira Saltfinger',
       text: S => `<p>Mira sits on a throne of barrels, smiling like a knife. A small pouch at her throat <b>glows blue</b>.</p><p>"A new face. What are you after, love?"</p>${S.flags.mira_no ? '<p><i>She has already turned down your offer.</i></p>' : ''}`,
       choices: [
-        { t: 'Ask about the glowing stone', once: 'm_ask', txt: '"Bought it from a man in Watch boots with a wine nose. Called himself <b>J.</b> Didn\'t know what it was. Now I do. And now, love, it is <i>expensive</i>."', fx: S => { S.flags.mira_told = true; S.flags.suspect_jorik = true; }, xp: 1, go: 'mira' },
-        { t: S => `Buy the stone (${S.perks.includes('velvet_purse') || S.bg === 'merchant' ? 50 : 60} crowns)`, need: S => S.gold >= (S.perks.includes('velvet_purse') || S.bg === 'merchant' ? 50 : 60), needTxt: 'Not enough crowns',
+        { id: 'ask-glowing-stone', t: 'Ask about the glowing stone', once: 'm_ask', txt: '"Bought it from a man in Watch boots with a wine nose. Called himself <b>J.</b> Didn\'t know what it was. Now I do. And now, love, it is <i>expensive</i>."', fx: S => { S.flags.mira_told = true; S.flags.suspect_jorik = true; }, xp: 1, go: 'mira' },
+        { id: 'buy-stone', t: S => `Buy the stone (${S.perks.includes('velvet_purse') || S.bg === 'merchant' ? 50 : 60} crowns)`, need: S => S.gold >= (S.perks.includes('velvet_purse') || S.bg === 'merchant' ? 50 : 60), needTxt: 'Not enough crowns',
           txt: 'She counts the coins twice and tosses you the pouch. <b>You have the Sparkstone.</b>', fx: S => { S.gold -= (S.perks.includes('velvet_purse') || S.bg === 'merchant' ? 50 : 60); H.give(S, 'sparkstone'); S.flags.quay_done = true; S.rep.quay++; }, xp: 2, go: 'square' },
-        { t: 'Persuade her: without the Beacon, her trade freezes too', show: S => !S.flags.mira_no, check: ['persuasion', 4], bonus: S => (S.flags.stilte_kennis ? 1 : 0) + (S.race === 'felari' ? 1 : 0),
+        { id: 'persuade', t: 'Persuade her: without the Beacon, her trade freezes too', show: S => !S.flags.mira_no, check: ['persuasion', 4], bonus: S => (S.flags.stilte_kennis ? 1 : 0) + (S.race === 'felari' ? 1 : 0),
           ok: { txt: 'She looks at the fog beyond the window for a long time. "...Take it. But you owe me." <b>You have the Sparkstone.</b>', fx: S => { H.give(S, 'sparkstone'); S.flags.quay_done = true; S.rep.quay += 2; }, xp: 3, go: 'square' },
           fail: { txt: '"Lovely story. No."', fx: S => { S.flags.mira_no = true; }, go: 'mira' } },
-        { t: 'Lie: "The Watch raids this place within the hour"', check: ['deceit', 4],
+        { id: 'lie-about-raid', t: 'Lie: "The Watch raids this place within the hour"', check: ['deceit', 4],
           ok: { txt: 'Panic! Barrels roll and smugglers scatter. In the chaos you snatch the pouch. <b>You have the Sparkstone.</b>', fx: S => { H.give(S, 'sparkstone'); S.flags.quay_done = true; S.rep.quay -= 2; }, xp: 3, go: 'square' },
           fail: { txt: '"Liar." She nods to her crew.', fight: 'crew' } },
-        { t: 'Lift the pouch from her neck', check: ['stealth', 4], bonus: S => (S.flags.mira_overheard || S.flags.lies_friend ? 1 : 0) + (S.perks.includes('light_fingers') ? 1 : 0),
+        { id: 'steal-pouch', t: 'Lift the pouch from her neck', check: ['stealth', 4], bonus: S => (S.flags.mira_overheard || S.flags.lies_friend ? 1 : 0) + (S.perks.includes('light_fingers') ? 1 : 0),
           ok: { txt: 'A pat on the shoulder, a joke, and the pouch is gone. Only outside do you hear her swear. <b>You have the Sparkstone.</b>', fx: S => { H.give(S, 'sparkstone'); S.flags.quay_done = true; S.rep.quay -= 3; }, xp: 3, go: 'square' },
           fail: { txt: 'Her hand clamps around your wrist. "Wrong."', fight: 'crew' } },
         { t: 'Take it by force', fight: 'crew' },
@@ -172,11 +172,11 @@ window.CHAPTERS = window.CHAPTERS || {};
       redirect: S => S.flags.wolves_cleared ? (S.act === 1 ? 'shrine_a1' : 'shrine') : null,
       text: () => '<p>Between frozen pines hangs a silence that is too silent. Eyes gleam between the trunks: <b>frost wolves</b>, three of them, thin with hunger.</p>',
       choices: [
-        { t: 'Circle round them, downwind', check: ['stealth', 3], bonus: S => S.perks.includes('tracker') ? 1 : 0, ok: { txt: 'You keep the wind in your face. They never catch your scent. <i>The wolves are still out there.</i>', go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'A branch snaps. They charge!', fight: 'wolves' } },
-        { t: 'Calm them with a warming rune', stay: true, need: S => S.skills.arcana >= 1, needTxt: 'Needs Arcana 1', check: ['arcana', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'A glow of warmth. The wolves lie down and let you pass.', xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'The rune sputters. That only makes them angrier.', fight: 'wolves' } },
-        { t: 'Soothe them like a hunter would', stay: true, need: S => S.skills.survival >= 2, needTxt: 'Needs Survival 2', check: ['survival', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'You toss them dried fish and keep your eyes low. They take the gift and melt into the trees.', xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'They want more than fish.', fight: 'wolves' } },
-        { t: 'Drive them off with a burning branch', stay: true, check: ['intimidation', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'They flinch back and vanish among the trees.', go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'They are too hungry to be afraid.', fight: 'wolves' } },
-        { t: 'Slip into the stream and swim beneath the ice', show: S => S.race === 'frogfolk', txt: 'The water is cold enough to stop a heart. Not yours. You surface beyond the wolves, grinning.', xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' },
+        { id: 'circle-round', t: 'Circle round them, downwind', check: ['stealth', 3], bonus: S => S.perks.includes('tracker') ? 1 : 0, ok: { txt: 'You keep the wind in your face. They never catch your scent. <i>The wolves are still out there.</i>', go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'A branch snaps. They charge!', fight: 'wolves' } },
+        { id: 'calm-with-rune', t: 'Calm them with a warming rune', stay: true, need: S => S.skills.arcana >= 1, needTxt: 'Needs Arcana 1', check: ['arcana', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'A glow of warmth. The wolves lie down and let you pass.', xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'The rune sputters. That only makes them angrier.', fight: 'wolves' } },
+        { id: 'soothe-wolves', t: 'Soothe them like a hunter would', stay: true, need: S => S.skills.survival >= 2, needTxt: 'Needs Survival 2', check: ['survival', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'You toss them dried fish and keep your eyes low. They take the gift and melt into the trees.', xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'They want more than fish.', fight: 'wolves' } },
+        { id: 'drive-off-with-fire', t: 'Drive them off with a burning branch', stay: true, check: ['intimidation', 3], ok: { fx: S => { S.flags.wolves_cleared = true; }, txt: 'They flinch back and vanish among the trees.', go: S => S.act === 1 ? 'shrine_a1' : 'shrine' }, fail: { txt: 'They are too hungry to be afraid.', fight: 'wolves' } },
+        { id: 'swim-under-ice', t: 'Slip into the stream and swim beneath the ice', show: S => S.race === 'frogfolk', txt: 'The water is cold enough to stop a heart. Not yours. You surface beyond the wolves, grinning.', xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' },
         { t: 'Draw your weapon', stay: true, fight: 'wolves' }
       ] },
 
@@ -184,20 +184,20 @@ window.CHAPTERS = window.CHAPTERS || {};
       enter: S => { S.flags.shrine_done = true; S.flags.camp_known = true; },
       text: () => '<p>In a cave of blue ice burns a single candle. <b>Seer Ottelien</b> looks older than the ice itself.</p><p>"You seek light. I can see it on you."</p>',
       choices: [
-        { t: 'Ask about the Pale Silence', once: 's_silence', txt: '"The Silence is hunger without a body. The Beacon is a promise: while there is light, she stays at sea. The Rimeborn fear her too. They were the first to lose someone to her." She pauses. "<i>She.</i> Yes. I said she."', fx: S => { S.flags.stilte_kennis = true; }, xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' },
-        { t: 'Ask her to teach you the Sparkrune', once: 's_rune', need: S => S.skills.arcana >= 2, needTxt: 'Needs Arcana 2', check: ['arcana', 4], bonus: S => (S.flags.stilte_kennis ? 1 : 0) + (S.bg === 'acolyte' ? 1 : 0),
+        { id: 'ask-pale-silence', t: 'Ask about the Pale Silence', once: 's_silence', txt: '"The Silence is hunger without a body. The Beacon is a promise: while there is light, she stays at sea. The Rimeborn fear her too. They were the first to lose someone to her." She pauses. "<i>She.</i> Yes. I said she."', fx: S => { S.flags.stilte_kennis = true; }, xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' },
+        { id: 'learn-sparkrune', t: 'Ask her to teach you the Sparkrune', once: 's_rune', need: S => S.skills.arcana >= 2, needTxt: 'Needs Arcana 2', check: ['arcana', 4], bonus: S => (S.flags.stilte_kennis ? 1 : 0) + (S.bg === 'acolyte' ? 1 : 0),
           ok: { txt: 'She draws a rune on your palm. It burns, and keeps burning. <b>You know the Sparkrune.</b> With it you could light the Beacon, even without the stone.', fx: S => { S.flags.sparkrune_learned = true; }, xp: 4, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' },
           fail: { txt: 'The rune gutters out, leaving a burn. "Not yet," she says softly.', fx: S => { S.hp -= 2; }, xp: 1, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' } },
-        { t: 'Ask for a token of peace for the Rimeborn', once: 's_feather', txt: 'She gives you a <b>feather of ice</b> that does not melt. "Show them this before they raise their spears."', fx: S => { H.give(S, 'ice_feather'); }, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' },
+        { id: 'ask-peace-token', t: 'Ask for a token of peace for the Rimeborn', once: 's_feather', txt: 'She gives you a <b>feather of ice</b> that does not melt. "Show them this before they raise their spears."', fx: S => { H.give(S, 'ice_feather'); }, go: S => S.act === 1 ? 'shrine_a1' : 'shrine' },
         { t: 'Return to Ysmund', go: 'square' }
       ] },
 
     camp: { art: 'scene_hvitmark', title: 'Hvitmark',
       text: S => `<p>Beneath the northern lights stand tents of whalebone and hide. The <b>Rimeborn</b> stand among them, tall and still, with skin like blue ice and long, pointed ears. Frost glitters along their cheekbones. They reach for their spears when they see you.</p>${S.race === 'rimeborn' ? '<p>Then one of them sees your face, and lowers her spear a little.</p>' : ''}`,
       choices: [
-        { t: 'Greet them in the old tongue of the clans', show: S => S.race === 'rimeborn' || S.perks.includes('song_of_clans'), txt: 'The words come from somewhere deep in you. The spears drop. An old woman steps forward.', go: 'camp_peace' },
-        { t: 'Show the ice feather', need: S => has(S, 'ice_feather'), needTxt: 'Needs a token of peace', txt: 'The spears lower. An old woman steps forward.', go: 'camp_peace' },
-        { t: 'Speak with open hands', check: ['persuasion', 4], bonus: S => S.flags.stilte_kennis ? 1 : 0, ok: { txt: 'Your words are slow and honest. The spears lower.', go: 'camp_peace' }, fail: { txt: 'A spear whistles past your ear. Too late for talking.', fight: 'spears' } },
+        { id: 'greet-in-old-tongue', t: 'Greet them in the old tongue of the clans', show: S => S.race === 'rimeborn' || S.perks.includes('song_of_clans'), txt: 'The words come from somewhere deep in you. The spears drop. An old woman steps forward.', go: 'camp_peace' },
+        { id: 'show-feather', t: 'Show the ice feather', need: S => has(S, 'ice_feather'), needTxt: 'Needs a token of peace', txt: 'The spears lower. An old woman steps forward.', go: 'camp_peace' },
+        { id: 'speak-openly', t: 'Speak with open hands', check: ['persuasion', 4], bonus: S => S.flags.stilte_kennis ? 1 : 0, ok: { txt: 'Your words are slow and honest. The spears lower.', go: 'camp_peace' }, fail: { txt: 'A spear whistles past your ear. Too late for talking.', fight: 'spears' } },
         { t: 'Attack', fight: 'spears' },
         { t: 'Withdraw', go: 'square' }
       ] },
@@ -211,14 +211,14 @@ window.CHAPTERS = window.CHAPTERS || {};
       text: S => `<p>At first light the Watch marches across the snow. Hedda raises her sword towards the camp in the distance.</p>${S.flags.rime_ally ? '<p class="warn">You know these people. They are innocent.</p>' : ''}`,
       choices: [
         { t: 'Charge with the Watch', show: f('hedda_ally'), fight: 'raid' },
-        { t: 'Push Jorik forward and make him say it again', show: jorikFree, txt: 'You dragged Jorik all the way through the snow for this. He says it in front of everyone: the stone, the sack, the ship south. The Watch stands very still. Hedda lowers her sword. "Take him back to the tower," she says. "And the rest of you, go home." <b>The attack is called off.</b>', fx: jail, xp: 3, go: 'square' },
-        { t: 'Halt the attack and show your proof', show: S => !S.flags.confession, need: S => S.flags.fake_claw || S.flags.witness || S.flags.mira_told, needTxt: 'Needs proof the Rimeborn are innocent', check: ['persuasion', 3], bonus: S => (S.flags.fake_claw ? 1 : 0) + (S.perks.includes('old_blood') ? 1 : 0),
+        { id: 'push-jorik-forward', t: 'Push Jorik forward and make him say it again', show: jorikFree, txt: 'You dragged Jorik all the way through the snow for this. He says it in front of everyone: the stone, the sack, the ship south. The Watch stands very still. Hedda lowers her sword. "Take him back to the tower," she says. "And the rest of you, go home." <b>The attack is called off.</b>', fx: jail, xp: 3, go: 'square' },
+        { id: 'halt-attack', t: 'Halt the attack and show your proof', show: S => !S.flags.confession, need: S => S.flags.fake_claw || S.flags.witness || S.flags.mira_told, needTxt: 'Needs proof the Rimeborn are innocent', check: ['persuasion', 3], bonus: S => (S.flags.fake_claw ? 1 : 0) + (S.perks.includes('old_blood') ? 1 : 0),
           ok: { txt: 'Hedda reads, swears, and lowers her sword. "Back to the tower. All of you." The attack is called off.', fx: S => { S.flags.raid_done = true; S.flags.hedda_peace = true; S.rep.watch++; S.rep.rimeborn += 2; }, xp: 3, go: 'square' },
           fail: { txt: '"Later!" Hedda shoves you aside. There is no turning back now.', fight: 'raid' } },
-        { t: 'Lie that the camp is already empty', check: ['deceit', 4],
+        { id: 'lie-camp-empty', t: 'Lie that the camp is already empty', check: ['deceit', 4],
           ok: { txt: '"Empty? They ran?" Hedda swears and turns her troops around. The Rimeborn are safe, for now.', fx: S => { S.flags.raid_done = true; S.flags.camp_spared = true; S.rep.watch--; }, xp: 2, go: 'square' },
           fail: { txt: 'A scout shouts that there is smoke from the tents. Hedda gives you a filthy look and charges.', fx: S => { S.rep.watch -= 2; }, fight: 'raid' } },
-        { t: 'Stay behind (the attack goes on)', txt: 'You watch the Watch disappear into the snow.', fx: S => { S.flags.raid_done = true; if (S.flags.rime_ally) S.flags.fled = true; else S.flags.war = true; S.rep.rimeborn -= 2; }, go: 'square' }
+        { id: 'stay-behind', t: 'Stay behind (the attack goes on)', txt: 'You watch the Watch disappear into the snow.', fx: S => { S.flags.raid_done = true; if (S.flags.rime_ally) S.flags.fled = true; else S.flags.war = true; S.rep.rimeborn -= 2; }, go: 'square' }
       ] },
     raid_after: { art: 'scene_battle', title: 'Smoke over the Snow', text: () => '<p>The camp burns. The Watch cheers. But when the smoke clears, there is no Sparkstone anywhere.</p><p>Hedda stares at the empty tents for a long time, and says nothing.</p>', choices: [{ t: 'Return to Ysmund', go: 'square' }] },
     raid_without: { art: 'scene_battle', title: 'Horns in the Night',
@@ -229,14 +229,14 @@ window.CHAPTERS = window.CHAPTERS || {};
     store: { art: 'scene_quartermaster', title: "The Quartermaster's Store",
       text: () => '<p><b>Jorik Flint</b> is counting barrels in a cold storeroom. His nose is red with wine. His boots carry the crest of the Watch. When he sees you, he freezes.</p>',
       choices: [
-        { t: 'Confront him with what you know', check: ['intimidation', 3], bonus: S => ['fake_claw', 'mira_told', 'witness', 'jorik_ticket'].filter(k => S.flags[k]).length,
+        { id: 'confront-jorik', t: 'Confront him with what you know', check: ['intimidation', 3], bonus: S => ['fake_claw', 'mira_told', 'witness', 'jorik_ticket'].filter(k => S.flags[k]).length,
           ok: { txt: S => `He crumples. "They promised me a ship south! I only wanted out of this cold!" ${has(S, 'sparkstone') ? '' : '"Mira Saltfinger has the stone, in the Sunken Quay."'} <b>Jorik has confessed.</b>`, fx: S => { S.flags.confession = true; S.flags.jorik_done = true; }, xp: 3, go: 'square' },
           fail: { txt: 'He pulls a knife. "Nobody needs to know!"', fight: 'jorik' } },
-        { t: "Pick Jorik's pocket", once: 'st_pick', show: S => S.bg === 'thief' || S.perks.includes('light_fingers'), check: ['stealth', 3],
+        { id: 'pick-pocket', t: "Pick Jorik's pocket", once: 'st_pick', show: S => S.bg === 'thief' || S.perks.includes('light_fingers'), check: ['stealth', 3],
           ok: { txt: 'A crumpled receipt, signed with a little salt-crusted fingerprint: <i>"One blue stone. Paid in full. M."</i> That is Mira\'s mark.', fx: S => { S.flags.mira_told = true; }, xp: 2, go: 'store' },
           fail: { txt: 'He slaps your hand away. "Oi!"', go: 'store' } },
         { t: 'Look for the cellar beneath the store', show: S => !S.flags.cellar_done, go: 'cellar1' },
-        { t: 'Pretend you want to help him escape', check: ['deceit', 3],
+        { id: 'pretend-to-help', t: 'Pretend you want to help him escape', check: ['deceit', 3],
           ok: { txt: '"Really? A ship?" Relieved, he tells you everything: the fake claw, the sale to Mira, the promised ship. "It wasn\'t stealing," he adds. "It was... early inheritance." <b>Jorik has confessed.</b>', fx: S => { S.flags.confession = true; S.flags.jorik_done = true; S.flags.fake_claw = true; S.flags.mira_told = true; }, xp: 3, go: 'square' },
           fail: { txt: 'He narrows his eyes and reaches for his belt.', fight: 'jorik' } },
         { t: 'Leave', go: 'square' }
@@ -260,7 +260,7 @@ window.CHAPTERS = window.CHAPTERS || {};
       text: () => '<p>On the cliff stands the Beacon: a tower of black stone with an empty bowl at the top. The old stones still hold a little warmth, and you take a breath of it. A white mist is climbing the cliff. A face is forming in it. <b>The Pale Silence has seen you.</b></p>',
       choices: [
         { t: 'Set the Sparkstone back in the bowl', need: S => has(S, 'sparkstone'), needTxt: 'Needs the Sparkstone', txt: 'You climb. The Silence does not want the light to return. It attacks!', fight: 'silence' },
-        { t: 'Light the Beacon with the Sparkrune', need: f('sparkrune_learned'), needTxt: 'Needs the Sparkrune', check: ['arcana', 5], bonus: S => (has(S, 'sparkstone') ? 2 : 0) + (has(S, 'spark_shard') ? 1 : 0) + (S.flags.ilvi_seer ? 1 : 0),
+        { id: 'light-with-sparkrune', t: 'Light the Beacon with the Sparkrune', need: f('sparkrune_learned'), needTxt: 'Needs the Sparkrune', check: ['arcana', 5], bonus: S => (has(S, 'sparkstone') ? 2 : 0) + (has(S, 'spark_shard') ? 1 : 0) + (S.flags.ilvi_seer ? 1 : 0),
           ok: { txt: 'You slam your burning hand against the bowl. A pillar of light bursts upwards. The Silence shrieks and recoils...', xp: 3, go: 'finale' },
           fail: { txt: 'The light flickers and dies. It costs you dearly. The Silence seizes its chance!', fx: S => { S.hp -= 4; }, fight: 'silence' } },
         { t: 'Keep the Sparkstone for yourself', repeat: true, need: S => has(S, 'sparkstone') && S.skills.arcana >= 3, needTxt: 'Needs the Sparkstone and Arcana 3', go: 'beacon_keep' }

@@ -188,10 +188,10 @@ function fixup(s) {
   if (s.flags && Object.keys(s.visited || {}).length > 1) s.flags.map_seen = true;
   // Skills that cure something do so once, when learned. Saves from before a cure existed get it now, once.
   s.cured = s.cured || [];
-  // Saves from before choices were remembered by text: move 'scene#3' to 'scene#<text of choice 3>'.
-  if (!s.memV) { const all = {}; for (const k in window.CHAPTERS) Object.assign(all, window.CHAPTERS[k].scenes || {});
-    const m = {}; for (const k in s.mem || {}) { const x = k.match(/^(.*)#(\d+)$/), c = x && all[x[1]] && (all[x[1]].choices || [])[+x[2]];
-      m[c ? memKey(x[1], c, +x[2]) : k] = s.mem[k]; } s.mem = m; s.memV = 2; }
+  // Saves from before every choice had a name of its own (data/choice-names.js). A choice used to be remembered by its
+  // place in the scene, and later by its text. What the save said is kept in s.memOld for a few versions.
+  if (s.memV !== 3) nameChoices(s);
+  s.v = SAVE_V;
   // Talents from before the tree of choices: back to points, once, to spend again.
 // New events also reach a world that is already being played: once, on top of the decks it has.
   if (s.world && s.decks && s.evV !== 1) { s.evV = 1; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_strongbox'], ['city_greyhold', 'wv_ct_strongbox'], ['city_saltmere', 'wv_ct_strongbox'], ['road', 'wv_rd_sledge']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
@@ -199,6 +199,19 @@ function fixup(s) {
   if (s.perks.includes('adaptable') && s.adapted !== 2) { s.talentPts = (s.talentPts || 0) + 1; s.adapted = 2; }   // it used to give back only what it cost
   s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
   return reconcile(s);
+}
+
+// Saves of version 3 and 4 are ours; a higher number comes from a newer game.
+const SAVE_V = window.SAVEFILE.SAVE_V, ours = s => !!s && s.v >= 3 && s.v <= SAVE_V;
+function nameChoices(s) {
+  const old = window.OLD_CHOICES, name = k => { const i = String(k).indexOf('#'), n = i > 0 && (old[k.slice(0, i)] || {})[k.slice(i + 1)]; return n ? k.slice(0, i + 1) + n : k; };
+  const all = o => { const m = {}; for (const k in o) m[name(k)] = o[k]; return m; };
+  if (Object.keys(s.mem || {}).length) s.memOld = s.mem;
+  s.mem = all(s.mem || {}); if (s.tried) s.tried = all(s.tried);
+  if (s.lastTry) s.lastTry = name(s.lastTry);
+  // A test or an outcome that was still on the screen.
+  for (const at of [s.step && s.step.at, ...(s.tests || []).map(t => t && t.p && t.p.at)]) if (at && at.key) at.key = name(at.key);
+  s.memV = 3;
 }
 
 // ---------- saving ----------
@@ -239,8 +252,8 @@ const heroesHere = () => { let n = 0; for (let i = 0; i < JOURNALS; i++) { const
 const placesFree = () => Math.max(0, places() - heroesHere() - (NET.user ? NET.read().elsewhere || 0 : 0));
 const openPlace = passed => { if (passed) return freePassed(); if (heroesHere() >= places()) return -1; const i = [...Array(JOURNALS).keys()].find(n => !load(n)); return i == null ? -1 : i; };
 // Heroes from before 0.1.3 get their number before anything else happens with them.
-function numberHeroes() { for (const i of allSlots()) { const s = load(i); if (s && s.v === 3 && !window.SAVEFILE.isId(s.uid)) { s.uid = window.SAVEFILE.newId(); try { DEVICE.store.set(slotKey(i), JSON.stringify(s)); } catch (e) {} } } }
-TALLY.use({ yes: () => PREFS.numbers === true, heroes: () => allSlots().map(slot => ({ slot, hero: load(slot) })).filter(x => x.hero && x.hero.v === 3 && window.SAVEFILE.isId(x.hero.uid)) });
+function numberHeroes() { for (const i of allSlots()) { const s = load(i); if (ours(s) && !window.SAVEFILE.isId(s.uid)) { s.uid = window.SAVEFILE.newId(); try { DEVICE.store.set(slotKey(i), JSON.stringify(s)); } catch (e) {} } } }
+TALLY.use({ yes: () => PREFS.numbers === true, heroes: () => allSlots().map(slot => ({ slot, hero: load(slot) })).filter(x => ours(x.hero) && window.SAVEFILE.isId(x.hero.uid)) });
 // We count your heroes: told once, when there is a hero, and nothing is sent before that. The switch in the menu turns it
 // off for good (PREFS.numbers false; whoever once said no stays off). Not in a browser that a test steers.
 // A short code for one hero, for when a player asks for help: the start of its number online, or of its number for the counting.
@@ -261,7 +274,7 @@ function tellNumbers() {
 }
 let NOTES = [];   // things to tell once the screen is free
 SYNC.use({
-  heroes: () => allSlots().map(slot => ({ slot, hero: load(slot) })).filter(x => x.hero && x.hero.v === 3 && window.SAVEFILE.isId(x.hero.uid)),
+  heroes: () => allSlots().map(slot => ({ slot, hero: load(slot) })).filter(x => ours(x.hero) && window.SAVEFILE.isId(x.hero.uid)),
   room: passed => openPlace(passed) >= 0,
   put(h, slot) { const i = slot == null ? openPlace(h.passed) : slot; if (i < 0) return -1; try { DEVICE.store.set(slotKey(i), JSON.stringify(Object.assign({}, h, { slot: i }))); return i; } catch (e) { return -1; } },
   drop(i) { if (S && S.slot === i) title(true); wipe(i); if (SCREEN === 'title') title(true); }, open: () => S ? S.slot : null, fix: h => { h = fixup(h); h.version = window.VERSION; return h; },
@@ -490,7 +503,7 @@ function newHero(slot, name, race, bg, cls, extra) {
   const add = o => { for (const k in o) sk[k] += o[k]; };
   add(R.classes[cls].skills); add(R.races[race].skills); add(R.backgrounds[bg].skills); add(extra);
   const hp = R.classes[cls].hp + (R.races[race].hp || 0);
-  const s = { v: 3, memV: 2, treeV: 2, evV: 1, uid: window.SAVEFILE.newId(), slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
+  const s = { v: SAVE_V, memV: 3, treeV: 2, evV: 1, uid: window.SAVEFILE.newId(), slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
     xp: 0, level: 1, abilityPts: 0, talentPts: 1 + (R.races[race].treePoints || 0), pendingLevel: 0,
     perks: [R.backgrounds[bg].perk], items: {}, gear: Object.assign({}, R.classes[cls].gear), conditions: {}, flags: {},
     rep: { watch: 0, quay: 0, rimeborn: 0 }, nights: 0, pile: [], extra: [], needShuffle: false, fight: null, inter: null };
@@ -546,9 +559,9 @@ function resume() {
 // 2. Choices that are different ways to reach the same place (charm, threaten, sneak, fight...) are approaches.
 //    Once you got there, the approaches disappear and a plain way back takes their place.
 //    Give a choice again: 'Go inside' to set the text of that way back.
-// What the story remembers about a choice is keyed by its text, so adding a choice to a scene later
-// does not make the game mix up which choices you already made. (Choices with changing text use their place.)
-const memKey = (scene, c, i) => scene + '#' + (typeof c.t === 'string' ? c.t : i);
+// What the story remembers about a choice is keyed by its name (id: 'ask-rurik'), so you can change its text or add
+// a choice before it. A name never changes: saves know it. Every choice that is remembered has one (tests/choice-names.test.js).
+const memKey = (scene, c, i) => scene + '#' + (c.id || (typeof c.t === 'string' ? c.t : i));
 function successDest(c) {
   const d = c.check ? val(c.ok && c.ok.go, S) : c.fight ? val(chapter().encounters[c.fight].win, S) : val(c.go, S);
   return d && d !== '@after' ? d : null;
@@ -589,7 +602,7 @@ const meets = c => (!c.need || c.need(S)) && !(c.day && isNight()) && !cooling(c
 // The days count from the first try. Keeps gold farms out (arm-wrestling, dice). A choice with an id is
 // counted by its id, so its text can change (a rising stake).
 const nowDay = () => S.time ? S.time.day : (S.day || 1);
-const coolKey = c => c.id ? S.scene + '#' + c.id : memKey(S.scene, c, c._i);
+const coolKey = c => memKey(S.scene, c, c._i);
 function coolState(key) {
   const v = (S.cool || {})[key]; if (v == null) return { n: 0, until: 0 };
   const st = typeof v === 'number' ? { n: 99, until: v } : v;     // older saves stored only the day
@@ -3358,7 +3371,7 @@ function title(quiet) {
   SCREEN = 'title'; numberHeroes();
   S = null; CH = null; VIEW = 'story'; RESUME = null;
   const newer = new Set();   // journals made by a newer version: this one cannot open them, and must not throw them away
-  const slots = []; for (let i = 0; i < JOURNALS; i++) { const s = load(i); if (s && !(s.v >= 3)) wipe(i); if (s && s.v > 3) newer.add(i); slots.push(s && s.v === 3 ? s : null); }
+  const slots = []; for (let i = 0; i < JOURNALS; i++) { const s = load(i); if (s && !(s.v >= 3)) wipe(i); if (s && s.v > SAVE_V) newer.add(i); slots.push(ours(s) ? s : null); }
   const news = unseenNews(slots.some(Boolean));
   if (news.length) return renderNews(news);
   markNewsSeen();
@@ -3367,7 +3380,7 @@ function title(quiet) {
     const c = !s.passed && window.CHAPTERS[s.world ? 'world' : s.chapter], sc = c && c.scenes[s.scene];
     if (sc && sc.end && !val(sc.next, s)) s.passed = Object.assign({ title: String(sc.title).replace(/^Ending: /, ''), chapter: sc.chapterNo || s.chapter, day: s.world ? s.time.day : (s.day || 1) }, sc.passed);
     if (s.passed && layToRest(s) !== i) slots[i] = null; });
-  const gone = []; for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) { const s = load(i); if (s && s.v === 3) gone.push(s); }
+  const gone = []; for (let i = PASSED_FROM; i < PASSED_FROM + PASSED_MAX; i++) { const s = load(i); if (ours(s)) gone.push(s); }
   slots.forEach((s, i) => { if (s && s.passed) { gone.push(s); } });
   const isFree = (s, i) => !s && !newer.has(i), nFree = placesFree(), free = nFree ? slots.findIndex(isFree) : -1;
   const ph = n => faceSlot(n.race, 52, 9, n.name.split(' ')[0], true);
@@ -3531,7 +3544,7 @@ function create(slotN) {
 keepScrollOnRedraw($('#app'));
 // keep the game across page updates
 try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({ slot: S ? S.slot : null })); } catch (e) {}
-const boot = d => { numberHeroes(); if (d && d.slot != null) { const s = load(d.slot); if (s && s.v === 3) { S = fixup(s); S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); return resume(); } } title(); };
+const boot = d => { numberHeroes(); if (d && d.slot != null) { const s = load(d.slot); if (ours(s)) { S = fixup(s); S.sessionStart = Date.now(); CH = chapter(); if (!S.pile || !S.pile.length) reshuffle(S); return resume(); } } title(); };
 const begin = () => { try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {}); } catch (e) { title(); } };
 if (DEVICE.native) DEVICE.ready().then(() => { PREFS = readPrefs(); begin(); }); else begin();
 // Pictures that are still missing: after the start, and as soon as there is a connection again.

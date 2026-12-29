@@ -24,7 +24,7 @@ const copy = o => JSON.parse(JSON.stringify(o));
 // These do something to the hero; everything else only answers.
 const DOES = new Set(['fx', 'enter', 'open', 'winFx', 'loseFx', 'start', 'init']);
 // How the game remembers a choice, and when you played: not part of the story, and free to change.
-const NOT_STORY = new Set(['v', 'memV', 'mem', 'tried', 'lessons', 'cool', 'pendingCool', 'lastTry', 'via', 'step', 'uid', 'version', 'sessionStart', 'lastAt', 'times', 'played', 'slot', 'interChanges', 'goldSeen', 'earned', 'lastCheck', 'blessFull']);
+const NOT_STORY = new Set(['v', 'memV', 'mem', 'memOld', 'tried', 'lessons', 'cool', 'pendingCool', 'lastTry', 'via', 'step', 'uid', 'version', 'sessionStart', 'lastAt', 'times', 'played', 'slot', 'interChanges', 'goldSeen', 'earned', 'lastCheck', 'blessFull']);
 const tidy = s => s.replace(/\s+/g, ' ').replace(/> </g, '><').replace(/ (?=<\/p>)/g, '').replace(/(<p[^>]*>) /g, '$1').trim();
 
 // ---------- the parts of the story ----------

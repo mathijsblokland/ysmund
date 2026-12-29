@@ -7,7 +7,7 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 ## Stand
 - [x] PR 1: opname van het hele verhaal
 - [x] PR 2: verhaalkaart
-- [ ] PR 3: vaste namen voor keuzes (saves gaan mee)
+- [x] PR 3: vaste namen voor keuzes (saves gaan mee)
 - [ ] PR 4: de taal voor verhalen en `npm run verhaalcontrole`
 - [ ] PR 5: proef met The Wrong Coffin, daarna beslissen we of we zo doorgaan
 - [ ] PR 6: de andere kleine verhalen
@@ -18,6 +18,14 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [ ] PR 11: hoofdstuk 3
 - [ ] PR 12: opruimen
 - [ ] PR 13: handleiding, `npm run nieuw-verhaal` en één nieuw verhaal
+
+## Vaste namen voor keuzes
+Het spel onthoudt een keuze op zijn naam (`id: 'ask-rurik'`), niet meer op zijn Engelse zin. Een tekst verbeteren of een keuze ertussen zetten kan dus zonder dat een held een keuze opnieuw krijgt.
+
+- Een naam is kort, in het Engels, met streepjes, en maar één keer gebruikt in een scène.
+- Verander een naam nooit meer: opgeslagen helden kennen hem.
+- Oude helden gaan over zodra je ze opent (`nameChoices` in `js/engine.js`, met de lijst in `data/choice-names.js`). Die lijst verandert niet meer. Wat er eerst stond, blijft nog een paar versies bewaard in `memOld`.
+- De save heeft nu versie 4. Een ouder spel laat zo'n held staan en zegt dat er een update nodig is.
 
 ## De verhaalkaart
 `npm run verhaalkaart` maakt `verhaalkaart.html` en opent die in je browser. Je ziet per verhaal een tekening van hoe het loopt, en van elke scène de tekst, de keuzes, de tests, de voorwaarden en de effecten. Je kunt zoeken op een naam, taak, vlag of zin.

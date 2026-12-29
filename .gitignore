@@ -12,3 +12,4 @@ built-test/
 .wrangler/
 supabase/.temp/
 supabase/.branches/
+*.ysb

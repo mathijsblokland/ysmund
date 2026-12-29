@@ -65,7 +65,7 @@ The version is in `data/version.js`. In `develop` it is always the *next* releas
 Making a release:
 1. Is everything in `develop` tested? Open a pull request from `develop` into `main`, called "Release 0.1.0". `npm run release-notes` prints the text for it.
 2. Merge it. `.github/workflows/release.yml` makes the tag `v0.1.0` and a page under Releases, and GitHub Pages puts it online.
-3. Run `npm run next -- 0.2.0` and commit that to `develop`. It keeps a few heroes from the release in `tests/saves/`, so the tests can prove that later versions still open them.
+3. Run `npm run next -- 0.1.5` (while we are in development, every update raises only the last number) and commit that to `develop`. It keeps a few heroes from the release in `tests/saves/`, so the tests can prove that later versions still open them.
 
 Something wrong with a release? Under Actions, run **Cloudflare** (on `main`) and **GitHub Pages** by hand and give the older tag (`v0.1.0`). It stays online until the next push, so repair `develop` and make a new release.
 

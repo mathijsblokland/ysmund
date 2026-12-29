@@ -27,6 +27,10 @@ Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een pl
 | 24-12-2026 | Betalen per seizoen (een aantal hoofdstukken), niet €4,99 voor het hele spel | Past bij een verhaal, en elk nieuw seizoen is iets nieuws om te verkopen |
 | 24-12-2026 | Een seizoen kost €1,99 of €2,99 (keuze volgt, zie open vragen) | Voelt goed voor de speler |
 | 24-12-2026 | Nooit pay to win | Zie de regel in hoofdstuk 3 |
+| 29-12-2026 | Elke update is voorlopig een kleine release: alleen het laatste cijfer gaat omhoog | We zijn nog in ontwikkeling |
+| 29-12-2026 | Cloudflare Turnstile controleert of een mens om een inlogcode vraagt | We mailen nu naar iedereen, en een robot kan daar misbruik van maken |
+| 29-12-2026 | Elke nacht een versleutelde backup bij Cloudflare R2, 30 dagen bewaard, en een knop om terug te zetten | Het gratis plan van Supabase maakt geen backups |
+| 29-12-2026 | Geen tweede database (Cloudflare D1) | Alles staat al in Supabase |
 
 Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk 2.
 
@@ -187,7 +191,7 @@ Geen naam, geen e-mail, geen locatie en geen advertentie-ID. De naam van de held
 - Apple staat dit toe zolang de app hetzelfde soort app blijft.
 - Een update gaat eerst naar een testgroep en daarna pas naar iedereen.
 - Alleen gewijzigde plaatjes downloaden, niet alles opnieuw.
-- **Versies:** 0.1.1 is een reparatie, 0.2.0 nieuwe verhalen of functies, 1.0.0 de eerste release in de winkels. Hoe je een release maakt, staat in de README.
+- **Versies:** zolang we in ontwikkeling zijn, krijgt elke update alleen een hoger laatste cijfer (0.1.3, 0.1.4). 1.0.0 is de eerste release in de winkels. Hoe je een release maakt, staat in de README.
 - **Saves:** een nieuwe versie leest oude saves altijd. Een oude versie mag een nieuwere save nooit weggooien.
 - De plugin hiervoor moet in de app zitten **voor** de eerste release in de winkel.
 

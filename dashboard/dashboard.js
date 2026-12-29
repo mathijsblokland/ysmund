@@ -11,7 +11,7 @@
   const PLACES = { ysmund: 'Ysmund', camp: 'Hvitmark', greyhold: 'Greyhold', saltmere: 'Saltmere', ruin: 'The Drowned Spire' };
   const where = h => !h.world ? 'Hoofdstuk 1' : Object.prototype.hasOwnProperty.call(PLACES, h.place) ? PLACES[h.place] : 'Onderweg';
   const STEPS = ['Held gemaakt', 'Hoofdstuk 1 uitgespeeld', 'Begonnen aan hoofdstuk 2', 'Hoofdstuk 2 uitgespeeld', 'Begonnen aan hoofdstuk 3', 'Hoofdstuk 3 uitgespeeld'];
-  const ERR = { offline: 'Geen verbinding. Controleer je internet en probeer het opnieuw.', wait: 'Te veel pogingen. Wacht een paar minuten.', email: 'Dit e-mailadres klopt niet.', code: 'Deze code werkt niet. Vraag een nieuwe aan.', ended: 'Log opnieuw in.', other: 'Er ging iets mis. Probeer het later opnieuw.' };
+  const ERR = { offline: 'Geen verbinding. Controleer je internet en probeer het opnieuw.', wait: 'Te veel pogingen. Wacht een paar minuten.', email: 'Dit e-mailadres klopt niet.', code: 'Deze code werkt niet. Vraag een nieuwe aan.', human: 'We konden niet nagaan of je een mens bent. Zet je adblocker uit voor deze pagina en probeer het opnieuw.', ended: 'Log opnieuw in.', other: 'Er ging iets mis. Probeer het later opnieuw.' };
   const SCHEMA = 7;   // what this page needs from the database (public.dashboard)
   const view = { mine: true, since: 0, who: '' }; let DATA = null, DEMO = false, FIND = { code: '', err: '', list: null };
 
@@ -72,7 +72,7 @@
     $('#page').innerHTML = head() + `<section class="card login"><div><h2>${step === 'email' ? 'Inloggen' : 'Code invullen'}</h2><p>${step === 'email' ? 'Met het account dat je ook in het spel gebruikt.' : 'We stuurden een code naar ' + esc(email) + '.'}</p></div>
       <label for="f" class="lab">${step === 'email' ? 'E-mailadres' : 'Code'}</label><input class="field" id="f" ${step === 'email' ? `type="email" autocomplete="email" value="${esc(email)}"` : 'inputmode="numeric" autocomplete="one-time-code" maxlength="12"'}>${err ? `<p class="err" role="alert">${ERR[err] || ERR.other}</p>` : ''}
       <button class="gold" id="go" ${busy ? 'disabled' : ''}>${busy ? 'Even geduld…' : step === 'email' ? 'Stuur een code' : 'Log in'}</button>${step === 'code' ? '<button class="chip" id="other">Ander adres</button>' : ''}</section>`;
-    const go = async () => { const v = $('#f').value.trim(); login(step, step === 'email' ? v : email, '', true); try { if (step === 'email') { await NET.sendCode(v); login('code', v); } else { await NET.enter(email, v, true); load(); } } catch (e) { login(step, step === 'email' ? v : email, e.kind || 'other'); } };
+    const go = async () => { const v = $('#f').value.trim(); login(step, step === 'email' ? v : email, '', true); try { if (step === 'email') { await NET.sendCode(v, { title: 'Een moment. Ben je een mens?', stop: 'Annuleren' }); login('code', v); } else { await NET.enter(email, v, true); load(); } } catch (e) { login(step, step === 'email' ? v : email, e.kind === 'stopped' ? '' : e.kind || 'other'); } };
     $('#go').onclick = go; $('#f').onkeydown = e => { if (e.key === 'Enter') go(); }; if ($('#other')) $('#other').onclick = () => login('email', email);
   }
   function stuck(text, more) { $('#page').innerHTML = head() + `<section class="card login"><p>${text}</p>${more || ''}<button class="gold" id="go">Probeer opnieuw</button><button class="chip" id="out">Uitloggen</button></section>`; $('#go').onclick = load; $('#out').onclick = async () => { await NET.signOut(); login(); }; }

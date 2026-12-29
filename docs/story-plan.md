@@ -2,11 +2,11 @@
 
 Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verhaallijnen en effecten makkelijk te zien zijn en nieuwe verhalen makkelijk toe te voegen. Het hele plan met voorbeelden: https://claude.ai/artifact/MUpKYhrytmRhkJTFY4Ghgp
 
-**Verhaalstop:** tot en met PR 12 komen er geen nieuwe verhalen bij. Tijdens het ombouwen veranderen we geen teksten en geen balans; ideeën gaan op een lijst, een echte fout krijgt een eigen PR.
+**Verhaalstop:** tot en met PR 12 komen er geen nieuwe verhalen bij. We mergen tot die tijd ook geen andere pull requests (afgesproken op 29 december 2026). Tijdens het ombouwen veranderen we geen teksten en geen balans; ideeën gaan op een lijst, een echte fout krijgt een eigen PR.
 
 ## Stand
 - [x] PR 1: opname van het hele verhaal
-- [ ] PR 2: verhaalkaart
+- [x] PR 2: verhaalkaart
 - [ ] PR 3: vaste namen voor keuzes (saves gaan mee)
 - [ ] PR 4: de taal voor verhalen en `npm run verhaalcontrole`
 - [ ] PR 5: proef met The Wrong Coffin, daarna beslissen we of we zo doorgaan
@@ -18,6 +18,25 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [ ] PR 11: hoofdstuk 3
 - [ ] PR 12: opruimen
 - [ ] PR 13: handleiding, `npm run nieuw-verhaal` en één nieuw verhaal
+
+## De verhaalkaart
+`npm run verhaalkaart` maakt `verhaalkaart.html` en opent die in je browser. Je ziet per verhaal een tekening van hoe het loopt, en van elke scène de tekst, de keuzes, de tests, de voorwaarden en de effecten. Je kunt zoeken op een naam, taak, vlag of zin.
+
+- De kaart leest de verhalen zoals ze nu in de code staan en vertelt ze in de woorden van de nieuwe vorm: `flag.coffin_open and gold >= 10`. Wat (nog) niet in woorden kan, staat er als code, tussen ‹ ›.
+- Hij verklapt alles. Git slaat hem over en hij gaat niet mee in het spel. Zet hem niet online.
+- De tests vergelijken de voorwaarden op de kaart met wat het spel echt doet.
+
+### Losse eindjes, gevonden op 29 december 2026
+Nog niets aan veranderd: dat doen we na de ombouw.
+
+| Vlag | Wat er aan de hand is |
+|---|---|
+| `coffin_lied`, `coffin_said` | Brask voorliegen, of iets zeggen bij de kist, komt nergens terug |
+| `double_paid` | Betalen voor de tweede schaduw wordt onthouden, maar niet gebruikt |
+| `heard_knocking` | De mijnwerkers over het kloppen horen maakt later niets uit |
+| `pell_lost` | Pell verliezen in een gevecht wordt onthouden, maar niemand heeft het erover |
+| `recipe_fish_stew`, `recipe_smoked_whale`, `ruin_known` | Restjes: het recept en de kaart worden al op een andere manier onthouden |
+| `calm_wolves_road` | Een gebeurtenis onderweg kijkt ernaar, maar geen keuze zet hem |
 
 ## De opname
 `tests/story-record.json` onthoudt wat elke scène, keuze, quest en elk gevecht doet, voor ruim 86.000 verschillende helden, en wat er op het scherm gebeurt als je op een keuze drukt. `npm test` speelt de opname af.

@@ -2,6 +2,7 @@
 #   main    → https://mathijsblokland.github.io/ysmund/          (release)
 #   develop → https://mathijsblokland.github.io/ysmund/develop/  (test version)
 #   artwork → https://mathijsblokland.github.io/ysmund/artwork/  (library from develop)
+#   story   → https://mathijsblokland.github.io/ysmund/verhaalkaart/  (story map from develop; only here, never on ysmund.app)
 # Runs on every push to main or develop, and can be started by hand under Actions.
 name: GitHub Pages
 
@@ -69,6 +70,9 @@ jobs:
           done
           # Publish the library separately. Reuse the assets already in _site/develop.
           node develop/artwork/sync.mjs --publish _site/artwork
+          # The story map gives everything away: only here, not on ysmund.app. A problem with it must not stop the game.
+          mkdir -p _site/verhaalkaart
+          (cd develop && node tools/storymap/index.js ../_site/verhaalkaart/index.html) || { rm -rf _site/verhaalkaart; echo "::warning::The story map could not be made."; }
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -75,6 +75,7 @@ Something wrong with a release? Under Actions, run **Cloudflare** (on `main`) an
 Both are on GitHub Pages, built by `.github/workflows/pages.yml`:
 - Release (`main`): https://mathijsblokland.github.io/ysmund/
 - Test (`develop`): https://mathijsblokland.github.io/ysmund/develop/
+- Story map (`develop`, gives the whole story away; not on ysmund.app): https://mathijsblokland.github.io/ysmund/verhaalkaart/
 
 The game is ready to move to `play.ysmund.app` and `test.ysmund.app` on Cloudflare: see [hosting/README.md](hosting/README.md) (in Dutch).
 

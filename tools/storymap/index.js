@@ -1,7 +1,8 @@
 // The story map: one page with every scene, choice, test, effect and condition of the game.
 //   npm run verhaalkaart              makes verhaalkaart.html and opens it in your browser
 //   npm run verhaalkaart -- <file>    puts it somewhere else and does not open it
-// It gives everything away, so it stays on your own computer: git ignores it and the build of the game does not take it along.
+// It gives everything away. It is on your own computer and on github.io/ysmund/verhaalkaart (.github/workflows/pages.yml),
+// never on ysmund.app: git ignores the file and the build of the game does not take it along.
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const { collect } = require('./collect');
 const data = collect(), file = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, '..', '..', 'verhaalkaart.html');

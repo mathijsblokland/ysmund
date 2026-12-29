@@ -23,7 +23,8 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 `npm run verhaalkaart` maakt `verhaalkaart.html` en opent die in je browser. Je ziet per verhaal een tekening van hoe het loopt, en van elke scène de tekst, de keuzes, de tests, de voorwaarden en de effecten. Je kunt zoeken op een naam, taak, vlag of zin.
 
 - De kaart leest de verhalen zoals ze nu in de code staan en vertelt ze in de woorden van de nieuwe vorm: `flag.coffin_open and gold >= 10`. Wat (nog) niet in woorden kan, staat er als code, tussen ‹ ›.
-- Hij verklapt alles. Git slaat hem over en hij gaat niet mee in het spel. Zet hem niet online.
+- Hij staat ook op https://mathijsblokland.github.io/ysmund/verhaalkaart/, elke keer opnieuw gemaakt van `develop`. Je hebt er dus geen computer voor nodig.
+- Hij verklapt alles. Daarom staat hij alleen daar en op je eigen computer, nooit op ysmund.app. Hij gaat niet mee in het spel, nergens staat een link en zoekmachines wordt gevraagd hem over te slaan. Wie het adres kent, kan hem wel openen.
 - De tests vergelijken de voorwaarden op de kaart met wat het spel echt doet.
 
 ### Losse eindjes, gevonden op 29 december 2026

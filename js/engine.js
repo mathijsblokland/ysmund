@@ -273,7 +273,7 @@ function tell() {
   if (NET.ended && !NET.read().told) { NET.change(m => { m.told = true; }); return notice(ui('endedT'), ui('endedText')); }
   if (tellNumbers()) return;
   const q = SYNC.question(); if (!q || !NET.user) return;
-  const n = q.phone.name, close = () => { ov.classList.remove('on'); ov.innerHTML = ''; }, line = (b, t) => `<span style="font-size:13px;opacity:0.8">${esc(ui('synBrief', { l: b.level, d: b.day }) + (t ? ' · ' + when(t) : ''))}</span>`;
+  const n = q.phone.name, close = () => { ov.classList.remove('on'); ov.innerHTML = ''; }, line = (b, t) => `<span style="font-family:var(--body);font-weight:400;letter-spacing:0;text-transform:none;font-size:14px;line-height:1.35;opacity:0.85">${esc(ui('synBrief', { l: b.level, d: b.day }) + (t ? ' · ' + when(t) : ''))}</span>`;
   const btn = (id, label, sub) => `<button class="btn-paper" id="${id}" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 14px">${esc(label)}${sub}</button>`;
   ov.innerHTML = `<div class="dialog" role="alertdialog" aria-label="${esc(ui(q.deleted ? 'synDelT' : 'synTwoT', { h: n }))}">${parchment(`<span style="font-family:var(--fell);font-size:21px;line-height:1.15;color:#231A12">${esc(ui(q.deleted ? 'synDelT' : 'synTwoT', { h: n }))}</span><p style="margin:0;font-size:15px;line-height:1.5">${esc(ui(q.deleted ? 'synDel' : 'synTwo', { h: n }))}</p>
     ${btn('synphone', q.deleted ? ui('synKeep', { h: n }) : ui('synPhone'), line(q.phone))}${btn('synonline', q.deleted ? ui('synDrop', { h: n }) : ui('synOnline'), q.online ? line(q.online, q.saved_at) : '')}<button class="btn-dark" id="synlater">${ui('synLater')}</button>`, 'padding:16px')}</div>`; ov.classList.add('on');
@@ -1348,7 +1348,7 @@ function renderAccount() {
       ${err}${go(ui('accGo'), 'accenter')}<button class="btn-line" id="accagain">${ui('accAgain')}</button><button class="btn-line" id="accother">${ui('accOther')}</button>`,
     in: () => `${para(ui('accountIn', { e: `<b>${esc(NET.email)}</b>` }))}${parchment(`<span role="status" style="font-size:15px;line-height:1.45">${esc(syncLine())}</span>`, 'padding:12px 16px')}${err}
       <div style="display:flex;flex-direction:column;gap:6px">${SYNC.state.asks.length ? accRow('synask', 'dice', ui('synAsk')) : ''}${accRow('synnow', 'check', ui('synNow'))}${accRow('synearlier', 'clock', ui('synEarlier'), ui('synEarlierSub'))}</div>
-      ${SYNC.state.waiting.length ? section(ui('synWaiting'), SYNC.state.waiting.map(w => para(`<b>${esc(w.name)}</b> · ${ui('lv')} ${w.level}<br><span style="font-size:13.5px;color:#9FB0BC">${ui('synW_' + w.why)}</span>`)).join('')) : ''}
+      ${SYNC.state.waiting.length ? section(ui('synWaiting'), `<div style="display:flex;flex-direction:column;gap:6px">${SYNC.state.waiting.map((w, i) => accRow('bring' + i, 'hero', `${w.name} · ${ui('lv')} ${w.level}`, ui('synW_' + w.why))).join('')}</div>`) : ''}
       ${section(ui('accSettings'), `<div style="display:flex;flex-direction:column;gap:6px">${accRow('acckeep', 'scroll', ui('accKeep'))}${accRow('accout', 'goback', ui('accOut'))}${accRow('accdel', 'close', ui('accDelete'))}</div>`)}`,
     earlier: () => `${err}${!a.list ? para(ui('accBusy')) : !a.list.length ? para(ui('synNone')) : `<div style="display:flex;flex-direction:column;gap:6px">${a.list.map((b, i) => `<button class="menurow" data-earlier="${i}"><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(b.name)} · ${ui('synBrief', { l: b.level, d: b.day })}</span><span style="font-size:12px;color:#7D8C97">${when(b.created_at)} · ${ui(b.reason === 'daily' ? 'synDaily' : 'synChoice')}</span></span>${ico('chev', 16, '#7D8C97')}</button>`).join('')}</div>`}`,
     keep: () => parchment(ui_('accKeepText').map(t => `<p style="margin:0;font-size:15px;line-height:1.5">${t}</p>`).join(''), 'padding:14px 16px 16px')
@@ -1366,6 +1366,7 @@ function renderAccount() {
   if (code) code.onkeydown = e => { if (e.key === 'Enter') enter(); };
   press('accenter', enter); press('accother', () => { a.step = 'email'; a.err = ''; renderAccount(); });
   press('acckeep', () => { a.step = 'keep'; a.err = ''; renderAccount(); });
+  if (a.step === 'in') SYNC.state.waiting.forEach((w, i) => press('bring' + i, () => { let ok = false; accDo(async () => { ok = await SYNC.bring(w.id); }, () => { if (!ok) notice(ui('bringNoT', { h: w.name }), ui(SYNC.state.problem === 'offline' ? 'accErr_offline' : w.why === 'away' ? 'synW_room' : 'synW_' + w.why) + '.'.repeat(SYNC.state.problem === 'offline' ? 0 : 1)); }); }));
   press('synnow', () => SYNC.push().then(() => SYNC.sync(true))); press('synask', () => { SYNC.question(true); tell(); });
   const list = () => accDo(async () => { a.list = await SYNC.earlier(); }, () => {});
   press('synearlier', () => { a.step = 'earlier'; a.list = null; a.err = ''; list(); });
@@ -3384,8 +3385,9 @@ function title(quiet) {
   document.querySelectorAll('[data-gone]').forEach(b => b.onclick = () => passedView(+b.dataset.gone));
   document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => intro(+b.dataset.new, 0));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; const ov = $('#overlay');
-    ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span>${NET.user ? `<p style="margin:0;font-size:15px;line-height:1.5">${ui('confirmDeleteOnline')}</p>` : ''}<div style="display:flex;gap:8px;margin-top:6px"><button class="btn-paper" id="dn">${ui('no')}</button><button class="btn-dark" id="dy" style="flex:1">${ui('yes')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
-    $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { const h = load(i); wipe(i); SYNC.forget(h); TALLY.lost(h); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
+    ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span>${NET.user ? `<p style="margin:0;font-size:15px;line-height:1.5">${ui('confirmDeleteOnline')}</p><button class="btn-paper" id="doff" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 14px">${ui('takeOff')}<span style="font-family:var(--body);font-weight:400;letter-spacing:0;text-transform:none;font-size:14px;line-height:1.35;opacity:0.85">${ui('takeOffSub')}</span></button>` : ''}<div style="display:flex;gap:8px;margin-top:6px"><button class="btn-paper" id="dy">${ui('yes')}</button><button class="btn-dark" id="dn" style="flex:1">${ui('no')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
+    $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; };
+    if ($('#doff')) $('#doff').onclick = async () => { const h = load(i); $('#doff').disabled = true; const ok = await SYNC.takeOff(h.uid); ov.classList.remove('on'); ov.innerHTML = ''; if (SCREEN === 'title') title(true); if (!ok) notice(ui('takeOffNoT'), ui('takeOffNo', { h: h.name })); }; $('#dy').onclick = () => { const h = load(i); wipe(i); SYNC.forget(h); TALLY.lost(h); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
 }
 
 function openJournal(i) { askToKeep(); S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); resume(); }

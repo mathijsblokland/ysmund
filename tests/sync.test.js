@@ -141,3 +141,15 @@ test('signed out by itself: the game says so once, because new progress no longe
 test('a hero deleted while the game is still looking online goes at once, not only the next time', async () => {
   const m = mail(), a = await phone(m, { 0: world('Meteen') }), uid = store(a, 0).uid; const busy = a.sync(); a.q('[data-del="0"]').click(); a.q('#dy').click(); await busy; await a.sync(); assert.equal((await online(uid)).save, null);
 });
+
+test('take a hero off this phone: it stays online, makes room for the next one and comes back when you ask', async () => {
+  const m = mail(), four = [world('Anna'), world('Bram'), world('Cees')], a = await phone(m, { 0: four[0], 1: four[1], 2: four[2] }), b = await phone(m, { 0: world('Daan') }); await a.sync(); assert.ok(!names(a).includes('Daan')); const at = names(a).indexOf('Anna'), uid = store(a, at).uid;
+  const off = async (g, i) => { g.q(`[data-del="${i}"]`).click(); assert.deepEqual([...g.q('#overlay').querySelectorAll('button')].map(x => x.id), ['doff', 'dy', 'dn']); g.q('#doff').click(); await until(() => !g.q('#doff')); await g.sync(); };
+  await off(a, at); assert.ok((await online(uid)).save); assert.deepEqual(names(a).sort(), ['Bram', 'Cees', 'Daan'], 'the one that waited takes the place'); await a.sync(); assert.ok(!names(a).includes('Anna'), 'does not come back by itself');
+  a.q('#titleacc').click(); const row = () => a.all('[id^="bring"]').find(x => /Anna/.test(x.textContent)); assert.match(row().textContent, /Bring back/); row().click(); await until(() => /stays online for now/.test(over(a))); assert.match(over(a), /empty journal/); a.q('#nok').click(); a.q('#accback').click();
+  await off(a, names(a).indexOf('Bram')); await until(() => names(a).includes('Anna'), 'Anna, who was asked for, to take the place'); assert.ok(!names(a).includes('Bram')); assert.equal(over(a), ''); assert.deepEqual(a.errors, []); assert.ok(names(b).includes('Daan'));
+});
+
+test('taking a hero off without a connection: nothing disappears', async () => {
+  const m = mail(), a = await phone(m, { 0: world('Blijft') }); s.down = true; open(a); play(a, 71); a.q('[data-del="0"]').click(); a.q('#doff').click(); await until(() => /Not online yet/.test(over(a))); s.down = false; assert.equal(store(a, 0).gold, 71); const g = game({ 0: world('Gast') }); g.q('[data-del="0"]').click(); assert.equal(g.q('#doff'), null, 'only with an account');
+});

@@ -96,8 +96,9 @@
       const o = await fetchOne(id); if (!o || !o.save) return;
       if (b && !mine) take(id, o, b.sum); else await settle(id, { ...o, saved_at: r.saved_at });
     });
-    await each([...online.values()].filter(r => !r.deleted_at && !aside.has(r.id)), async r => {
-      const wait = why => state.waiting.push({ id: r.id, name: r.name, level: r.level, why }); if (older(r.game_version)) return wait('update');
+    // Heroes that are only online: the one you played last comes first. Taken off this phone (away)? Then only when asked.
+    await each([...online.values()].filter(r => !r.deleted_at && !aside.has(r.id)).sort((a, b) => String(b.saved_at).localeCompare(String(a.saved_at))), async r => {
+      const wait = why => state.waiting.push({ id: r.id, name: r.name, level: r.level, why }); if ((NET.read().away || {})[r.id]) return wait('away'); if (older(r.game_version)) return wait('update');
       if (!game.room(r.passed)) return wait('room'); const o = await fetchOne(r.id); if (o && o.save && !take(r.id, o, '')) wait('other');
     });
     NET.change(m => { m.at = Date.now(); });
@@ -127,8 +128,16 @@
     // Signs out and takes the heroes of this account off the phone. What is not online yet stays here, for when this player is back.
     async leave() {
       await line.catch(() => {}); const all = game.heroes(), go = all.filter(safe); for (const l of all) if (!safe(l) && !book(l.hero.uid)) note(l.hero.uid, { rev: 0 });
-      await NET.signOut(); for (const l of go) { game.drop(l.slot); note(l.hero.uid, null); } state.asks = []; state.waiting = []; state.problem = ''; later.clear();
+      await NET.signOut(); for (const l of go) { game.drop(l.slot); note(l.hero.uid, null); } state.asks = []; state.waiting = []; state.problem = ''; later.clear(); NET.change(m => { delete m.away; });
     },
+    // Takes one hero off this phone and keeps it online. False when the newest progress could not go online: then it stays.
+    async takeOff(id) {
+      await push(); let ok = false;
+      await queue(async () => { const l = here(id); if (!l || !safe(l)) return; NET.change(m => { m.away = { ...m.away, [id]: 1 }; }); game.drop(l.slot); note(id, null); ok = true; });
+      if (ok) await sync(true); return ok;
+    },
+    // Brings it back. False when there is no empty journal, or no connection.
+    async bring(id) { NET.change(m => { if (m.away) delete m.away[id]; }); await sync(true); return !!here(id); },
     // The first question that is waiting for an answer. again: also the ones that had to wait.
     question(again) { if (again) later.clear(); return state.asks.find(q => !later.has(q.id)); },
     wait(id) { later.add(id); },

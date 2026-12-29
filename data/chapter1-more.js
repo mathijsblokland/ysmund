@@ -46,8 +46,7 @@
     S.wolvesV = 1;
     const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     S.decks = {
-      city: sh(['ev_drunk_guard', 'ev_snowball', 'ev_pickpocket', 'ev_peddler', 'ev_bell', 'ev_frozen_well', 'ev_hearth_priest', 'ev_brawl', 'ev_oskar', 'ev_fishwife', 'ev_lantern_maker', 'ev_storm', 'ev_hollowed_edge', 'ev_whispers']),
-      road: sh(['ev_tracks', 'ev_snared_hunter', 'ev_cold_snap', 'ev_shadowing_wolves', 'ev_roadside_shrine', 'ev_lost_merchant', 'ev_cracking_ice', 'ev_aurora', 'ev_hollowed_road', 'ev_raven'])
+      city: sh(C.deal.city.slice()), road: sh(C.deal.road.slice())   // the events in data/story/ysmund-events.js
     };
   };
 
@@ -55,13 +54,8 @@
     reavers: { enemies: ['road_reaver', 'road_reaver'], win: 'sled_camp_won', winFx: S => { H.give(S, 'cloudberry_cask'); S.gold += 12; } },
     wreck_hold: { enemies: ['hollowed'], win: 'wreck_cabin' },
     tunnel: { enemies: ['drowned_thug', 'drowned_thug'], win: 'cellar_end', winFx: S => { S.rep.quay -= 1; } },
-    wolf_hunt: { enemies: ['frost_wolf', 'frost_wolf', 'frost_wolf'], win: hub, winFx: S => { S.flags.fought_wolves = true; S.flags.wolves_cleared = true; } },
-    hollowed_one: { enemies: ['hollowed'], win: '@after' },
-    road_wolves: { enemies: ['frost_wolf', 'frost_wolf'], win: '@after' }
+    wolf_hunt: { enemies: ['frost_wolf', 'frost_wolf', 'frost_wolf'], win: hub, winFx: S => { S.flags.fought_wolves = true; S.flags.wolves_cleared = true; } }
   });
-  // encounters that return to where the event came from
-  C.encounters.hollowed_one.win = S => S.after || hub(S);
-  C.encounters.road_wolves.win = S => S.after || hub(S);
 
   const add = {
     // ---------------- ACT I: ARRIVAL ----------------

@@ -49,10 +49,11 @@ function stage() {
   const g = game().start({ race: 'human', cls: 'fighter' }), w = g.w, S = g.S, errors = [];
   // A hero from a list can be one that cannot exist. What goes wrong then is an answer too, not something to print.
   g.d.defaultView.addEventListener('error', e => { errors.push(e.message); e.preventDefault(); });
-  const put = json => { for (const k of Object.keys(S)) delete S[k]; w.Object.assign(S, w.JSON.parse(json)); };
+  const put = json => { for (const k of Object.keys(S)) delete S[k]; w.Object.assign(S, w.JSON.parse(json)); try { S.hp = Math.min(S.hp, w.H.maxhp(S)); } catch (e) { /* a hero that cannot exist */ } };   // never more health than the most you can have
   // Two ways to say the same count as one: a flag that is off, 0 or was never on, and an empty purse.
   const fields = () => { const o = {}; for (const k of Object.keys(S)) { const v = S[k]; if (NOT_STORY.has(k)) continue;
-    if (v && typeof v === 'object' && !Array.isArray(v) && !w.Array.isArray(v)) for (const x of Object.keys(v)) { if (k !== 'flags' || (v[x] !== false && v[x] !== 0)) o[k + '.' + x] = w.JSON.stringify(v[x]); } else o[k] = w.JSON.stringify(k === 'gold' && v < 0 ? 0 : v); } return o; };
+    if (v && typeof v === 'object' && !Array.isArray(v) && !w.Array.isArray(v)) for (const x of Object.keys(v)) { if (k === 'condFrom' && !w.RULES.condTicks[x]) continue;   // since when: only for what gets worse every day
+      if (k !== 'flags' || (v[x] !== false && v[x] !== 0)) o[k + '.' + x] = w.JSON.stringify(v[x]); } else o[k] = w.JSON.stringify(k === 'gold' && v < 0 ? 0 : v); } return o; };
   return { g, w, S, put, fields, errors };
 }
 // Asks and does everything in one part of the story. view(S): what the story gets to see (the maker of the recording listens in).

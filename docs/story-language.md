@@ -14,6 +14,16 @@ Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, re
 | `names` | Stukjes tekst die vaak terugkomen: `names: { seeker: { if: '...', text: 'Runa', else: 'Doran' } }`. In de tekst schrijf je dan `{seeker}` |
 | `fights` | Eigen gevechten: `fights: { st_porters: { enemies: ['lampwarden'], win: { go: 'st_letter', effect: { ... } }, lose: { ... } } }` |
 | `scenes` | De scènes: `title`, `art`, `text`, `choices`, en soms `enter` (een effect bij binnenkomst), `when` en `redirect` |
+| `chapter` | Alleen voor hoofdstuk 1: `chapter: 1`. Zonder dit speelt het verhaal in de open wereld |
+| `title` | De naam op de verhaalkaart, als er geen taak is |
+
+## Een gebeurtenis
+
+Een gebeurtenis is een scène met `deck`: de stapel waar het spel hem uit trekt. `deck: 'road'` komt onderweg, `deck: 'city'` in de stad (in de open wereld heeft elke stad een eigen stapel, zoals `city_ysmund`).
+
+- `when` zegt wanneer hij kan komen, `starts: true` dat hij een taak begint.
+- `go: '@after'` brengt je naar waar je heen ging. Dat kan ook na een gevecht: `win: { go: '@after' }`.
+- In hoofdstuk 1 komt elke gebeurtenis één keer. In de open wereld wordt een lege stapel opnieuw geschud.
 
 ## Een keuze
 
@@ -66,12 +76,14 @@ Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 | Voorbeeld | Wat het doet |
 |---|---|
 | `gold: 10` · `gold: -5` | kronen, nooit onder 0 |
-| `health: -4` · `health: 3` · `health: 'full'` | gezondheid; je gaat er nooit dood van |
+| `health: -4` · `health: 3` · `health: 'full'` | gezondheid; je gaat er nooit van neer |
+| `damage: 2` | schade waar je wel van neer kunt gaan |
 | `xp: 5` | ervaring als deel van het effect. De speler merkt geen verschil met `xp` bij de keuze zelf; gebruik dat laatste, tenzij een effect alleen soms gebeurt |
 | `flag: 'a'` · `flag: ['a', 'b']` · `flag: { end: 'up', a: false, n: { add: 1 }, wed_day: { inDays: 2 } }` | aan, een waarde, uit, tellen, een dag onthouden |
 | `quest: { q_coffin: 'active' }` | een taak begint of is klaar (`'done'`) |
 | `item: 'firepot'` · `item: { firepot: 2, rope: -1 }` · `material: { salt: 1 }` · `rep: { watch: 1 }` | erbij of eraf |
 | `recipe: 'fish_stew'` · `card: 'blessing'` · `condition: 'wounded'` · `condition: { well_fed: 3 }` (dagen) · `cure: 'wounded'` · `known: 'ruin'` · `join: 'rurik'` | |
+| `deck: { city: 'ev_oskar' }` | de gebeurtenis gaat terug in de stapel, zodat hij nog eens kan komen |
 | `time: 'next morning'` · `time: 'sleep'` · `time: 'night'` · `time: 1` · `rest: true` | tijd en rust |
 | `do: 'naam'` | de nooduitgang: code met een naam in `js/story-code.js` |
 

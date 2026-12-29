@@ -58,9 +58,26 @@
   const brief = h => ({ name: h.name, level: h.level, day: h.time ? h.time.day : h.day || 1, chapter: h.chapter });
   const changed = l => { const b = book(l.hero.uid); return !b || !b.sum || b.sum !== sum(l.hero); };
 
+  // ---------- heroes belong to an account ----------
+  // Signing out takes the heroes off this phone, once they are online for certain. What cannot go online now stays, and is
+  // put aside (KEPT) as soon as someone else signs in here, until its own player is back.
+  const KEPT = who => 'ysmund_kept_' + who, kept = who => { try { return JSON.parse(window.DEVICE.store.get(KEPT(who)) || '[]') || []; } catch (e) { return []; } };
+  const keep = (who, list) => { if (list.length) window.DEVICE.store.set(KEPT(who), JSON.stringify(list)); else window.DEVICE.store.remove(KEPT(who)); };
+  const safe = l => !changed(l) && (book(l.hero.uid) || {}).rev > 0 && !state.asks.some(q => q.id === l.hero.uid);
+  // m: what the phone remembered of the player before. Every hero of that account leaves the journals.
+  function handOver(m) {
+    const theirs = game.heroes().filter(l => (m.heroes || {})[l.hero.uid]); if (!theirs.length) return;
+    keep(m.user, kept(m.user).concat(theirs.filter(l => !safe(l)).map(l => ({ hero: bare(l.hero), book: m.heroes[l.hero.uid] }))));   // first put aside, then take away
+    for (const l of theirs) game.drop(l.slot);
+  }
+  function comeBack() {
+    const who = NET.user, list = kept(who); if (!list.length) return;
+    keep(who, list.filter(k => { if (here(k.hero.uid)) return false; if (game.put(k.hero, null) < 0) { state.waiting.push({ id: k.hero.uid, name: k.hero.name, level: k.hero.level, why: 'room' }); return true; } note(k.hero.uid, k.book); return false; }));
+  }
+
   async function pushNow(opts) { await each(game.heroes().filter(l => changed(l) && !state.asks.some(q => q.id === l.hero.uid)), l => send(l, null, opts)); }
   async function fullNow() {
-    const list = await NET.signed('/rest/v1/heroes?select=' + COLS, { method: 'GET' }), online = new Map(list.map(r => [r.id, r])); state.problem = ''; state.waiting = []; state.asks = state.asks.filter(q => here(q.id));
+    const list = await NET.signed('/rest/v1/heroes?select=' + COLS, { method: 'GET' }), online = new Map(list.map(r => [r.id, r])); state.problem = ''; state.waiting = []; state.asks = state.asks.filter(q => here(q.id)); comeBack(); const aside = new Set(kept(NET.user).map(k => k.hero.uid));
     // Deleted on this phone. Did another phone play on after that? Then the hero comes back.
     await each(Object.entries(NET.read().gone || {}), async ([id, rev]) => {
       const r = online.get(id); if (r && !r.deleted_at && r.rev === rev && !here(id)) { const a = await NET.run('delete_hero', { p_id: id, p_rev: rev }); if (a.status === 'deleted') online.delete(id); else game.back(r.name); }
@@ -79,7 +96,7 @@
       const o = await fetchOne(id); if (!o || !o.save) return;
       if (b && !mine) take(id, o, b.sum); else await settle(id, { ...o, saved_at: r.saved_at });
     });
-    await each([...online.values()].filter(r => !r.deleted_at), async r => {
+    await each([...online.values()].filter(r => !r.deleted_at && !aside.has(r.id)), async r => {
       const wait = why => state.waiting.push({ id: r.id, name: r.name, level: r.level, why }); if (older(r.game_version)) return wait('update');
       if (!game.room(r.passed)) return wait('room'); const o = await fetchOne(r.id); if (o && o.save && !take(r.id, o, '')) wait('other');
     });
@@ -104,6 +121,14 @@
     touch() { if (NET.user && timer == null) timer = setTimeout(() => push(), LATER); },
     // The player deleted a hero here.
     forget(h) { const b = h && book(h.uid); if (!h || !h.uid) return; answered(h.uid); if (b) NET.change(m => { delete m.heroes[h.uid]; if (b.rev) m.gone = { ...m.gone, [h.uid]: b.rev }; }); if (NET.user) sync(true); },
+    handOver, dropKept(who) { if (who) keep(who, []); },
+    // Before signing out: brings everything online and answers with the names of heroes that are not safe there yet.
+    async ready() { await sync(true); return game.heroes().filter(l => !safe(l)).map(l => l.hero.name); },
+    // Signs out and takes the heroes of this account off the phone. What is not online yet stays here, for when this player is back.
+    async leave() {
+      await line.catch(() => {}); const all = game.heroes(), go = all.filter(safe); for (const l of all) if (!safe(l) && !book(l.hero.uid)) note(l.hero.uid, { rev: 0 });
+      await NET.signOut(); for (const l of go) { game.drop(l.slot); note(l.hero.uid, null); } state.asks = []; state.waiting = []; state.problem = ''; later.clear();
+    },
     // The first question that is waiting for an answer. again: also the ones that had to wait.
     question(again) { if (again) later.clear(); return state.asks.find(q => !later.has(q.id)); },
     wait(id) { later.add(id); },

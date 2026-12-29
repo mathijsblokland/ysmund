@@ -22,7 +22,7 @@
     if (NET.user) return;
     let wrong = null;
     for (const { hero } of game.heroes()) try {
-      if ((known[hero.uid] || {}).rev) continue;
+      if (known[hero.uid]) continue;   // belongs to an account
       const n = numbers(hero), now = JSON.stringify(n), t = (mine().of || {})[hero.uid] || { id: window.SAVEFILE.newId() }; if (t.last === now) continue;
       note(m => { m.of = m.of || {}; m.of[hero.uid] = t; });                   // first remember the number, or it could never be taken back
       const day = new Date().toDateString(), first = mine().day !== day; await NET.open('tally', { p_id: t.id, p_hero: n, p_first: first }, opts); note(m => { m.day = day; m.of[hero.uid] = { id: t.id, last: now }; });

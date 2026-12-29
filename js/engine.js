@@ -244,7 +244,7 @@ function heroCode() {
 // Only in the test version: where the numbers and saves of this hero go, and what went wrong.
 function storeLine() {
   if (!S || !NET.on() || window.ONLINE_USE === 'live') return ''; const known = ((NET.read().heroes || {})[S.uid] || {}).rev;
-  const t = NET.user ? 'account · ' + (SYNC.state.problem || (known ? 'online' : 'not sent yet')) : known ? 'signed out: this hero belongs to an account and does not count as a guest' : PREFS.numbers !== true ? 'guest · counting is off' : 'guest · ' + (TALLY.trouble || (TALLY.id(S.uid) ? 'sent' : 'not sent yet'));
+  const t = NET.user ? 'account · ' + (SYNC.state.problem || (known ? 'online' : 'not sent yet')) : (NET.read().heroes || {})[S.uid] ? 'signed out: this hero belongs to an account and does not count as a guest' : PREFS.numbers !== true ? 'guest · counting is off' : 'guest · ' + (TALLY.trouble || (TALLY.id(S.uid) ? 'sent' : 'not sent yet'));
   return `<div id="storeline" style="text-align:center;font-size:12px;line-height:1.4;color:#7D8C97;overflow-wrap:anywhere">Test: ${esc(t)}</div>`;
 }
 function tellNumbers() {
@@ -1371,7 +1371,8 @@ function renderAccount() {
   press('synearlier', () => { a.step = 'earlier'; a.list = null; a.err = ''; list(); });
   document.querySelectorAll('[data-earlier]').forEach(el => { const b = a.list[+el.dataset.earlier]; el.disabled = a.busy; el.onclick = () => askSure(ui('synGoT'), ui('synGo', { h: b.name, l: b.level, d: b.day }), ui('synGoYes'), ui('no'), () =>
     accDo(() => SYNC.goBack(b), () => { a.step = 'in'; notice(ui('synDoneT', { d: b.day }), ui('synDone', { h: b.name })); })); });
-  press('accout', () => askSure(ui('accOutT'), ui('accOutText'), ui('accYes'), ui('accNo'), () => accDo(() => SYNC.push().then(() => NET.signOut()), () => { a.step = 'email'; a.agree = false; })));
+  press('accout', () => askSure(ui('accOutT'), ui('accOutText'), ui('accYes'), ui('accNo'), () => { let left = []; const out = () => { a.step = 'email'; a.agree = false; };
+    accDo(async () => { left = await SYNC.ready(); if (!left.length) await SYNC.leave(); }, () => { if (!left.length) return out(); askSure(ui('accStillT'), ui('accStill', { h: left.join(', ') }), ui('accStillYes'), ui('accNo'), () => accDo(() => SYNC.leave(), out)); }); }));
   press('accdel', () => askSure(ui('accDeleteT'), ui('accDeleteText'), ui('accDeleteYes'), ui('no'), () => accDo(() => NET.remove(), () => { a.step = 'email'; a.email = ''; a.agree = false; notice(ui('accGoneT'), ui('accGone')); })));
 }
 // The first time you see a screen: one short card with a tip, and "More" for the full page.

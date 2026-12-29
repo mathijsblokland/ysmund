@@ -83,7 +83,7 @@ window.LANG.en = {
     accYoung: 'Younger than 16? You can play the whole game without an account. Your heroes then stay on this phone only.',
     accCode: 'The code from the email', accCodeSent: 'We sent a code to {e}. It can take a minute; look in your spam folder too.', accGo: 'Sign in', accAgain: 'Send a new code', accOther: 'Use another address', accBusy: 'One moment…',
     accKeep: 'What we keep', accOut: 'Sign out', accDelete: 'Delete my account', accSettings: 'Account',
-    accOutT: 'Sign out?', accOutText: 'Your heroes stay on this phone and online. Sign in again whenever you like.',
+    accOutT: 'Sign out?', accOutText: 'Your heroes are saved online first and then leave this phone. Sign in again, here or on another phone, and they are back.', accStillT: 'Not everything is online yet', accStill: 'New progress of {h} could not go online. Check your connection and try again. Sign out now, and it stays on this phone until you sign in here again.', accStillYes: 'Sign out anyway',
     accDeleteT: 'Delete your account for good?', accDeleteText: 'Your email address and all heroes and earlier saves online are deleted at once. This cannot be undone. We keep only numbers that nobody can trace back to you. The heroes on this phone stay here.', accDeleteYes: 'Delete it all',
     accGoneT: 'Your account is gone', accGone: 'Your address, heroes and saves online are deleted. Your heroes are still on this phone.', accEnded: 'You were signed out. Sign in again to keep your heroes safe online.', accYes: 'Sign out', accNo: 'Stay',
     // the online copy of your heroes (js/sync.js)

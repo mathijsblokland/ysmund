@@ -34,6 +34,8 @@ Een save van een oudere versie overschrijft nooit een save van een nieuwere vers
 
 - Het spel bewaart elke stap op de telefoon. Twintig seconden later, of als je het spel verlaat, gaat de nieuwste save online.
 - Op het titelscherm en als je terugkomt in het spel kijkt het of een ander toestel verder speelde.
+- Uitloggen zet alle helden eerst online en haalt ze daarna van de telefoon. Inloggen haalt ze weer op. Lukt het online zetten niet, dan blijft die held op de telefoon, apart gehouden voor zijn eigen account.
+- Helden die je zonder account maakte, gaan mee naar het account waarmee je inlogt.
 - Speelde alleen het andere toestel verder, dan komt die save op deze telefoon. Speelden ze allebei verder, dan kiest de speler.
 - Is er geen leeg journal, of is de save van een nieuwere versie, dan blijft de held online wachten.
 - Bij *Earlier saves* haalt de speler een eerdere save terug, behalve van een held van wie het verhaal voorbij is.

@@ -10,12 +10,27 @@ Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, re
 |---|---|
 | `id` | De naam van het verhaal: kleine letters en streepjes |
 | `quest` | De taak in het dagboek: `id`, `title`, `type`, `where`, `glyph`, `colour`, `text`, `steps`, `choices`, `reward` |
-| `addTo` | Keuzes in een scène die al bestaat, zoals `w_ysmund`. Ze komen vóór de uitgang. Met `{ text: [...], choices: [...] }` komt er ook een regel onder de tekst van die scène: iets in de stad dat anders blijft |
+| `addTo` | Keuzes in een scène die al bestaat, zoals `w_ysmund`. Ze komen vóór de uitgang. Met `{ text: [...], choices: [...] }` komt er ook een regel onder de tekst van die scène: iets in de stad dat anders blijft. `enter` voegt een effect toe. Een andere plek kan ook: `at: 'first'`, `at: 'last'` of `before: 'id-van-een-keuze'`. Meer plekken in dezelfde scène? Dan een lijst: `[ { at: 'first', choices: [...] }, { choices: [...] } ]` |
 | `names` | Stukjes tekst die vaak terugkomen: `names: { seeker: { if: '...', text: 'Runa', else: 'Doran' } }`. In de tekst schrijf je dan `{seeker}` |
-| `fights` | Eigen gevechten: `fights: { st_porters: { enemies: ['lampwarden'], win: { go: 'st_letter', effect: { ... } }, lose: { ... } } }` |
+| `fights` | Eigen gevechten: `fights: { st_porters: { enemies: ['lampwarden'], win: { go: 'st_letter', effect: { ... } }, lose: { ... } } }`. Een baas krijgt `boss: true`, en vrienden helpen met `help: [ { if: '...', damage: 3, text: '...' } ]` |
 | `scenes` | De scènes: `title`, `art`, `text`, `choices`, en soms `enter` (een effect bij binnenkomst), `when` en `redirect` |
+| `shared` | Keuzes die in meer scènes staan: `shared: { 'free-lies': [ ... ] }`. In een scène schrijf je dan `{ use: 'free-lies' }`. Met `go: '@here'` blijf je waar je bent |
+| `main`, `clues`, `echoes` | Alleen voor het hoofdverhaal van een hoofdstuk: de hoofdtaak in het dagboek, de vlaggen die een aanwijzing zijn, en de zinnen aan het einde |
 | `chapter` | Alleen voor hoofdstuk 1: `chapter: 1`. Zonder dit speelt het verhaal in de open wereld |
 | `title` | De naam op de verhaalkaart, als er geen taak is |
+
+## Waar je heen gaat
+
+`go` is de naam van een scène, of een van deze:
+
+| | |
+|---|---|
+| `'@here'` | blijven waar je bent |
+| `'@town'` | het midden van de stad waar je bent |
+| `'@after'` | waar je heen ging, voordat een gebeurtenis je ophield |
+| `'@map'`, `'@market'`, `'@craft'` | de kaart, de markt, de werkbank |
+
+Een scène kan ook zelf doorsturen met `redirect`: `redirect: { if: 'flag.wolves_cleared', go: 'shrine' }`. Dan zijn `text` en `choices` niet nodig als er altijd iets past. Met `event: 'city'` kan er bij binnenkomst eerst een gebeurtenis zijn, als er een nieuwe dag is begonnen. Een laatste scène krijgt `end: true`, met `next: 'world'` of `passed: { how: '...', why: '...' }`.
 
 ## Een gebeurtenis
 
@@ -36,6 +51,8 @@ Een gebeurtenis is een scène met `deck`: de stapel waar het spel hem uit trekt.
 | `price` | Kost kronen. `{price}` in de tekst wordt het bedrag, en te weinig geld zet de keuze op slot |
 | `text`, `effect`, `xp`, `go` | Wat je leest, wat er verandert, de ervaring en waar je heen gaat |
 | `check`, `success`, `failure` | Een test: `check: { skill: 'persuasion', level: 3, bonus: { if: '...', add: 1 } }`. Tekst, effect, xp en go staan dan in `success` en `failure` |
+| `bet` | Een weddenschap bij een test: je hebt het bedrag nodig, wint het als de test lukt en verliest het anders. `{price}` is het bedrag vooraf, `{flag.stake}` achteraf |
+| `shop` | `{ id: 'buy-and-sell', shop: 'greta1' }` opent een winkel uit `data/shops.js` |
 | `once` | Eén keer; de naam is een vlag die aangaat |
 | `repeat: true` | Mag altijd opnieuw |
 | `starts` | Deze keuze begint een taak (het gouden teken) |
@@ -49,6 +66,7 @@ Zonder `once`, `repeat` of `cooldown` onthoudt het spel een keuze met tekst of e
 - In een scène is `text` een lijst: elk stuk is een alinea. Een lijst in de lijst wordt samen één alinea.
 - `{ if: 'flag.coffin_open', text: '...', else: '...' }` staat er alleen soms. In een scène kunnen `text` en `else` ook een lijst met alinea's zijn.
 - `{ first: [ { if: '...', text: '...' }, '...' ] }` neemt het eerste stuk dat past. Een gewone lijst neemt **alles** wat past.
+- `{open_tasks}` zijn de taken die nog niet klaar zijn, met een komma ertussen. Een taak met `later: '...'` telt niet mee als dat waar is: die kan later nog. Elk getal van de held kan ook: `{nights_left}`, `{gold}`.
 - `{name}` is de naam van de held, `{crew.scout}` de naam van je scout, `{flag.stake}` wat er in een vlag staat.
 
 ## Voorwaarden
@@ -60,8 +78,9 @@ Zonder `once`, `repeat` of `cooldown` onthoudt het spel een keuze met tekst of e
 | `quest.q_coffin is active` (of `done`, `started`, `not started`) | het zo met de taak staat |
 | `item.firepot` · `item.firepot >= 2` · `material.salt` · `recipe.fish_stew` | je dat hebt of kent |
 | `learned.velvet_purse` · `skill.lore >= 3` · `rep.watch >= 1` · `condition.wounded` · `known.ruin` | |
-| `gold >= 10` · ook `health`, `max_health`, `level`, `act`, `nights`, `day`, `journeys`, `blessings` | met `>=`, `<=`, `>`, `<` of `is` |
-| `class is mage` · `race is felari` · `background is hunter` · `place is ysmund` | |
+| `gold >= 10` · ook `health`, `max_health`, `level`, `act`, `nights`, `day`, `journeys`, `blessings`, `nights_left`, `open_tasks` | met `>=`, `<=`, `>`, `<` of `is` |
+| `class is mage` · `race is felari` · `background is hunter` · `place is ysmund` · `scene is chapter_end` | |
+| `tries.armwrestle < 3` | hoe vaak je die keuze deze week al deed (alleen in de scène waar hij staat) |
 | `morning` · `midday` · `evening` · `night` · `time >= evening` | het nu dat deel van de dag is, of later |
 | `rurik in crew` · `guard is here` · `crew is here` | iemand bij je crew hoort, of er nu echt bij is |
 | `number of [flag.a, flag.b, flag.c] >= 2` | er genoeg waar zijn |
@@ -85,6 +104,7 @@ Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 | `recipe: 'fish_stew'` · `card: 'blessing'` · `condition: 'wounded'` · `condition: { well_fed: 3 }` (dagen) · `cure: 'wounded'` · `known: 'ruin'` · `join: 'rurik'` | |
 | `deck: { city: 'ev_oskar' }` | de gebeurtenis gaat terug in de stapel, zodat hij nog eens kan komen |
 | `time: 'next morning'` · `time: 'sleep'` · `time: 'night'` · `time: 1` · `rest: true` | tijd en rust |
+| `act: 2` · `nights: 0` · `nights: { add: 1 }` · `day: { add: 1 }` · `cityEvent: true` | de tijd in hoofdstuk 1; bij `cityEvent` kan er iets gebeuren als je weer in de stad komt |
 | `do: 'naam'` | de nooduitgang: code met een naam in `js/story-code.js` |
 
 Een getal kan ook `{ if: '...', is: 30, else: 20 }` zijn. Een lijst van effecten gebeurt op volgorde, en `{ if: '...', gold: 5, else: { gold: 1 } }` gebeurt alleen soms. Van `{ first: [ { if: '...', gold: 5 }, { gold: 1 } ] }` gebeurt alleen het eerste dat past.

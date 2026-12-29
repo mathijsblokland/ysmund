@@ -27,7 +27,8 @@ const DOES = new Set(['fx', 'enter', 'open', 'winFx', 'loseFx', 'start', 'init']
 const YES_NO = new Set(['show', 'need', 'req']);
 // How the game remembers a choice, and when you played: not part of the story, and free to change.
 const NOT_STORY = new Set(['v', 'memV', 'mem', 'memOld', 'tried', 'lessons', 'cool', 'pendingCool', 'lastTry', 'via', 'step', 'uid', 'version', 'sessionStart', 'lastAt', 'times', 'played', 'slot', 'interChanges', 'goldSeen', 'earned', 'lastCheck', 'blessFull']);
-const tidy = s => s.replace(/\s+/g, ' ').replace(/> </g, '><').replace(/ (?=<\/p>)/g, '').replace(/(<p[^>]*>) /g, '$1').trim();
+// Not a difference: a class that has no looks, and 'undefined' where a hero that cannot exist misses something.
+const tidy = s => s.replace(/\bundefined\b/g, '').replace(/<p class="(small|warn)">/g, '<p>').replace(/\s+/g, ' ').replace(/> </g, '><').replace(/ (?=<\/p>)/g, '').replace(/(<p[^>]*>) /g, '$1').trim();
 
 // ---------- the parts of the story ----------
 // { chapter, key, value } for each scene, quest, fight and what else a chapter has.
@@ -70,6 +71,7 @@ function play(st, part, json, view = S => S) {
       for (const k of new Set([...Object.keys(before), ...Object.keys(now)])) if (before[k] !== now[k]) d[k] = now[k] === undefined ? null : now[k];
       return r === '(not possible)' ? r : at.endsWith('start') ? [d, r] : d;
     }
+    if (at === 'redirect') dirty = true;   // may draw an event
     return r;
   };
   const walk = (x, at, key) => {
@@ -81,6 +83,7 @@ function play(st, part, json, view = S => S) {
     // by somebody else in the recording, so nothing is lost.
     const m = part.scene && part.pressed && /^choices\.(\d+)$/.exec(at); let keys = Object.keys(x);
     if (m && part.pressed.has(+m[1])) { const no = k => typeof x[k] === 'function' && call(x[k], false, at + '.' + k) !== true; if (no('show')) return; if (no('need')) keys = keys.filter(k => ['t', 'show', 'need', 'needTxt', 'badge', 'starts', 'day', 'once'].includes(k)); }
+    if (at && 'needTxt' in x && typeof x.need === 'function' && call(x.need, false, at + '.need') === true) keys = keys.filter(k => k !== 'needTxt');   // why it is closed: only when it is
     for (const k of keys) { if (k === 'id' && !Array.isArray(x)) continue; walk(x[k], at ? at + '.' + k : k, Array.isArray(x) ? key : k); }
   };
   walk(part.value, '', '');

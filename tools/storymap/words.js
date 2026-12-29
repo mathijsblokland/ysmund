@@ -24,6 +24,7 @@ module.exports = L => {
     flag: x => names(x).map(([k, v]) => { heard.sets.add(k); return isOne(v) && 'inDays' in v ? `flag.${k} = day + ${v.inDays}` : isOne(v) && 'add' in v ? sign('flag.' + k, v.add) : v === false ? `flag.${k} off` : v === 1 || v === true ? 'flag.' + k : `flag.${k} = ${isOne(v) ? number(v) : v}`; }),
     quest: x => Object.entries(x).map(([k, v]) => `quest.${k} → ${v}`), item: x => names(x).map(([k, v]) => sign('item.' + k, v)), material: x => names(x).map(([k, v]) => sign('material.' + k, v)), rep: x => names(x).map(([k, v]) => sign('rep.' + k, v)),
     recipe: x => names(x).map(([k]) => `recipe.${k} learned`), deck: x => Object.entries(x).flatMap(([d, l]) => [].concat(l).map(id => `event back in the ${d} deck: ${id}`)), card: x => names(x).map(([k]) => `card in the deck: ${k}`), condition: x => names(x).map(([k, v]) => `condition: ${k}${isOne(x) ? `, ${v} days` : ''}`), cure: x => names(x).map(([k]) => `cured: ${k}`), known: x => names(x).map(([k]) => `known.${k}`), join: x => names(x).map(([k]) => `${k} joins the crew`),
+    bet: x => [`gold ${x}flag.stake`], act: x => [`act = ${x}`], nights: x => [isOne(x) ? sign('nights', x.add) : `nights = ${x}`], day: x => [isOne(x) ? sign('day', x.add) : `day = ${x}`], cityEvent: x => [x ? 'a city event can come' : 'no city event'],
     time: x => [x === 'next morning' ? 'until morning' : x === 'sleep' ? 'sleep' : typeof x === 'string' ? `time = ${x}` : `time +${x}`], rest: () => ['rest'], do: x => names(x).map(([k]) => `do: ${k}`)
   };
   const effect = x => { if (x == null) return []; if (x.first) return x.first.reduceRight((rest, y) => y.if ? [Object.assign({ if: cond(y.if), then: effect(Object.assign({}, y, { if: undefined })) }, rest.length ? { else: rest } : {})] : effect(y), []); if (Array.isArray(x)) return x.flatMap(effect); const l = Object.keys(x).filter(k => k !== 'if' && k !== 'else').flatMap(k => DO[k](x[k])); if (!x.if) return l; const no = effect(x.else); return [Object.assign({ if: cond(x.if), then: l }, no.length ? { else: no } : {})]; };
@@ -33,7 +34,7 @@ module.exports = L => {
     heard.reads = new Set(); heard.sets = new Set(); const { kind, x, price } = t; let value;
     if (kind === 'condition') value = [x && (price != null ? or(cond(x)) : cond(x)), price != null && `gold >= ${cost(price)}`].filter(Boolean).join(' and ');
     else if (kind === 'effect') value = [...(price != null ? [typeof price === 'number' ? `gold −${price}` : `gold − ${cost(price)}`] : []), ...effect(x)];
-    else value = { text: () => line(x, price), page: () => page(x), go: () => go(x), bonus: () => number(x, 'add'), more: () => [...more(price), ...page(x)] }[kind]();
+    else value = { text: () => line(x, price), page: () => page(x), go: () => go(x), bonus: () => number(x, 'add'), more: () => [...more(price), ...page(x)], also: () => [...more(price), ...effect(x)] }[kind]();
     return { value, raw: 0, reads: [...heard.reads], sets: [...heard.sets] };
   };
 };

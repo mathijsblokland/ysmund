@@ -241,6 +241,12 @@ TALLY.use({ yes: () => PREFS.numbers === true, heroes: () => allSlots().map(slot
 function heroCode() {
   if (!S || !NET.on()) return ''; const id = ((NET.read().heroes || {})[S.uid] || {}).rev ? S.uid : TALLY.id(S.uid); return id ? (id.slice(0, 4) + '-' + id.slice(4, 8)).toUpperCase() : '';
 }
+// Only in the test version: where the numbers and saves of this hero go, and what went wrong.
+function storeLine() {
+  if (!S || !NET.on() || window.ONLINE_USE === 'live') return ''; const known = ((NET.read().heroes || {})[S.uid] || {}).rev;
+  const t = NET.user ? 'account · ' + (SYNC.state.problem || (known ? 'online' : 'not sent yet')) : known ? 'signed out: this hero belongs to an account and does not count as a guest' : PREFS.numbers !== true ? 'guest · counting is off' : 'guest · ' + (TALLY.trouble || (TALLY.id(S.uid) ? 'sent' : 'not sent yet'));
+  return `<div id="storeline" style="text-align:center;font-size:12px;line-height:1.4;color:#7D8C97;overflow-wrap:anywhere">Test: ${esc(t)}</div>`;
+}
 function tellNumbers() {
   if (PREFS.numbers != null || !NET.on() || navigator.webdriver || NET.user || !allSlots().some(i => load(i))) return false;
   const seen = () => { PREFS.numbers = true; savePrefs(); const ov = $('#overlay'); ov.classList.remove('on'); ov.innerHTML = ''; TALLY.send(); tell(); };
@@ -263,6 +269,8 @@ SYNC.use({
 function tell() {
   const ov = $('#overlay'); if (!ov || ov.classList.contains('on') || SYNC.state.busy) return;
   if (NOTES.length) { notice(...NOTES.shift()); const ok = $('#nok'), f = ok.onclick; ok.onclick = () => { f(); tell(); }; return; }
+  // Signed out by itself (too long ago, or on purpose from elsewhere): heroes are no longer kept online, so say it, once.
+  if (NET.ended && !NET.read().told) { NET.change(m => { m.told = true; }); return notice(ui('endedT'), ui('endedText')); }
   if (tellNumbers()) return;
   const q = SYNC.question(); if (!q || !NET.user) return;
   const n = q.phone.name, close = () => { ov.classList.remove('on'); ov.innerHTML = ''; }, line = (b, t) => `<span style="font-size:13px;opacity:0.8">${esc(ui('synBrief', { l: b.level, d: b.day }) + (t ? ' · ' + when(t) : ''))}</span>`;
@@ -1287,7 +1295,7 @@ function renderMenu() {
     <button class="menurow" id="menuhow">${ico('help', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('howToPlay')}</span><span style="font-size:12px;color:#7D8C97">${ui('howSub')}</span></span>${ico('chev', 16, '#7D8C97')}</button>
     ${section(ui('settingsW'), `<div style="display:flex;flex-direction:column;gap:6px">${toggle('prefvib', PREFS.vibrate, ui('prefVibrate'), ui('prefVibrateSub'))}${toggle('prefsound', PREFS.sound, ui('prefSound'), ui('prefSoundSub'))}${DEVICE.native ? toggle('prefremind', PREFS.remind, ui('prefRemind'), ui('prefRemindSub')) : ''}${DEVICE.canKeep() ? toggle('prefpics', PREFS.pictures, ui('prefPics'), picsSub()) : ''}${NET.on() && !NET.user ? toggle('prefnum', PREFS.numbers === true, ui('prefNum'), ui('prefNumSub')) : ''}${toggle('preftips', PREFS.tips, ui('prefTips'), ui('prefTipsSub'))}<button class="menurow" id="tipsagain">${ico('star', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('tipsAgain')}</span></button></div>`)}
     ${section(ui('moreW'), `<div style="display:flex;flex-direction:column;gap:6px">${NET.on() ? accRow('menuacc', 'hero', ui('account'), accLine()) : ''}<button class="menurow" id="menunews">${ico('scroll', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('whatsNew')}</span>${ico('chev', 16, '#7D8C97')}</button>${canFile() ? `<button class="menurow" id="menucopy">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('giveCopy')}</span><span style="font-size:12px;color:#7D8C97">${ui('giveCopySub')}</span></span></button>` : ''}<button class="menurow" id="menuquit">${ico('book', 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${ui('saveQuit')}</span></button></div>`)}
-    <button class="btn-gold" id="menudone">${ui('backToGame')}</button><div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionMenu', { v: versionName() })}</div>${heroCode() ? `<div id="herocode" style="text-align:center;font-size:13px;line-height:1.4;color:#9FB0BC">${ui('heroCode', { c: `<b style="color:#D7DEE3;user-select:all;-webkit-user-select:all">${heroCode()}</b>` })}</div>` : ''}</main>`);
+    <button class="btn-gold" id="menudone">${ui('backToGame')}</button><div style="text-align:center;font-family:var(--sc);font-weight:700;font-size:11px;color:#7D8C97">${ui('versionMenu', { v: versionName() })}</div>${heroCode() ? `<div id="herocode" style="text-align:center;font-size:13px;line-height:1.4;color:#9FB0BC">${ui('heroCode', { c: `<b style="color:#D7DEE3;user-select:all;-webkit-user-select:all">${heroCode()}</b>` })}</div>` : ''}${storeLine()}</main>`);
   $('#menuhow').onclick = renderHow;
   $('#prefvib').onclick = () => { PREFS.vibrate = !PREFS.vibrate; savePrefs(); renderMenu(); feel('on'); };
   $('#prefsound').onclick = () => { PREFS.sound = !PREFS.sound; savePrefs(); renderMenu(); hear('pass'); };
@@ -3376,7 +3384,7 @@ function title(quiet) {
   document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => intro(+b.dataset.new, 0));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; const ov = $('#overlay');
     ov.innerHTML = `<div class="dialog">${parchment(`<span style="font-family:var(--fell);font-size:20px;color:#231A12">${ui('confirmDelete')}</span>${NET.user ? `<p style="margin:0;font-size:15px;line-height:1.5">${ui('confirmDeleteOnline')}</p>` : ''}<div style="display:flex;gap:8px;margin-top:6px"><button class="btn-paper" id="dn">${ui('no')}</button><button class="btn-dark" id="dy" style="flex:1">${ui('yes')}</button></div>`, 'padding:16px')}</div>`; ov.classList.add('on');
-    $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { const h = load(i); wipe(i); SYNC.forget(h); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
+    $('#dn').onclick = () => { ov.classList.remove('on'); ov.innerHTML = ''; }; $('#dy').onclick = () => { const h = load(i); wipe(i); SYNC.forget(h); TALLY.lost(h); ov.classList.remove('on'); ov.innerHTML = ''; title(); }; });
 }
 
 function openJournal(i) { askToKeep(); S = fixup(load(i)); S.slot = i; S.sessionStart = Date.now(); if (!S.pile || !S.pile.length) reshuffle(S); resume(); }

@@ -54,3 +54,19 @@ test('the menu shows a hero code once the hero is known online, with and without
   const A = g.w.ONLINE_API; await A.sendCode('code@example.com'); await A.enter('code@example.com', s.mails.at(-1).code, true); await g.w.SYNC.sync(true); assert.equal(code().replace('-', '').toLowerCase(), g.S.uid.slice(0, 8));
   const no = game({ 0: old('fighter-world') }); open(no); no.q('#hMenu').click(); assert.equal(no.q('#herocode'), null); assert.deepEqual(g.errors, []);
 });
+
+test('a guest who deletes a hero still tells how far it came, also when offline at first', async () => {
+  await clear(); const g = ask(old('fighter-world')); g.q('#numok').click(); await g.w.TALLY.send(); s.down = true; g.q('[data-del="0"]').click(); g.q('#dy').click(); await g.w.TALLY.send(); s.down = false; assert.equal((await rows()).length, 1); await g.w.TALLY.send();
+  assert.equal((await rows()).length, 0); const l = (await s.db.query('select why, guest, numbers from private.leftovers')).rows; assert.deepEqual(l.map(x => [x.why, x.guest, x.numbers.cls]), [['hero', true, 'fighter']]); assert.deepEqual(g.errors, []);
+});
+
+test('one strange hero does not keep the others from being counted', async () => {
+  await clear(); const g = game({ 0: old('fighter-world', { place: 'x'.repeat(5000) }), 1: old('mage-world') }, s.opts); g.q('#numok').click(); await g.w.TALLY.send(); assert.deepEqual((await rows()).map(r => r.numbers.cls), ['mage']); assert.match(g.w.TALLY.trouble, /bad_numbers/);
+});
+
+test('the test version says in the menu where a hero goes, and what is wrong', async () => {
+  const behind = await supabase({ until: '20261228230000' }), line = g => { open(g); g.q('#hMenu').click(); const t = g.q('#storeline').textContent; g.q('#menuquit').click(); return t; };
+  const g = game({ 0: old('fighter-world') }, behind.opts); g.q('#numok').click(); await g.w.TALLY.send(); assert.match(line(g), /guest · other: Could not find the function/); open(g); g.q('#hMenu').click(); assert.equal(g.q('#herocode'), null, 'no code for what never arrived'); await behind.close();
+  const ok = ask(old('fighter-world')); ok.q('#numok').click(); await ok.w.TALLY.send(); assert.match(line(ok), /guest · sent/); const off = game({ 0: old('fighter-world') }, { ...s.opts, store: { ysmund_prefs: '{"tips":false,"numbers":false}' } }); assert.match(line(off), /counting is off/);
+  const A = ok.w.ONLINE_API; await A.sendCode('lijn@example.com'); await A.enter('lijn@example.com', s.mails.at(-1).code, true); await ok.w.SYNC.sync(true); assert.match(line(ok), /account · online/); await A.signOut(); assert.match(line(ok), /signed out/);
+});

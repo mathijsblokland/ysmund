@@ -103,3 +103,11 @@ test('sign out and in again: nothing is asked; someone else starts clean', async
 test('the sum of a hero does not depend on the order of things or the journal', () => {
   const { sum } = game().w.SYNC, h = world('Som'), r = Object.fromEntries(Object.entries(h).reverse()); assert.equal(sum(h), sum({ ...r, slot: 2, sessionStart: 5 })); assert.notEqual(sum(h), sum({ ...h, gold: h.gold + 1 }));
 });
+
+test('signed out by itself: the game says so once, because new progress no longer goes online', async () => {
+  const m = mail(), a = await phone(m, { 0: world('Eruit') }); s.expire(); s.refresh.clear(); open(a); play(a, 44); await a.push(); assert.match(over(a), /You were signed out/); assert.equal(store(a, 0).gold, 44); a.q('#nok').click(); open(a); play(a, 45); await a.push(); assert.equal(over(a), '');
+});
+
+test('a hero deleted while the game is still looking online goes at once, not only the next time', async () => {
+  const m = mail(), a = await phone(m, { 0: world('Meteen') }), uid = store(a, 0).uid; const busy = a.sync(); a.q('[data-del="0"]').click(); a.q('#dy').click(); await busy; await a.sync(); assert.equal((await online(uid)).save, null);
+});

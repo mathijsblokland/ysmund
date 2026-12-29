@@ -64,3 +64,11 @@ test('a hero code finds that one hero, for an admin only', async () => {
   const seek = async v => { p.q('#code').value = v; p.q('#seek').click(); await until(() => !p.q('#seek').disabled); return p.q('#find').textContent; };
   assert.match(await seek('12'), /8 tekens/); assert.match(await seek('0000-0000'), /Geen held gevonden/); assert.match(await seek((code.slice(0, 4) + '-' + code.slice(4)).toUpperCase()), /Hulpvraag/); assert.ok(p.q('[data-get]')); assert.deepEqual(p.errors, []);
 });
+
+test('the page says when the database is behind, and the makers do not count their own deleted heroes', async () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase/migrations', fs.readdirSync(path.join(root, 'supabase/migrations')).filter(f => /'schema', \d+/.test(read('supabase/migrations/' + f))).at(-1)), 'utf8'); assert.equal(sql.match(/'schema', (\d+)/)[1], read('dashboard/dashboard.js').match(/const SCHEMA = (\d+)/)[1]);
+  const behind = await supabase({ until: '20261229020000' }), was = s; s = behind; const h = old('fighter-world'), A = await player('oud@example.com', [h]); await s.db.query('insert into private.admins select id from auth.users');
+  const p = page(s.opts); p.q('#f').value = 'oud@example.com'; p.q('#go').click(); await until(() => p.q('#other')); p.q('#f').value = s.mails.at(-1).code; p.q('#go').click(); await until(() => p.q('#seek')); assert.match(p.text(), /database loopt achter/); await behind.close(); s = was;
+  const maker = await player('eigen@example.com', [{ ...h, uid: game().w.SAVEFILE.newId() }]), id = (await s.db.query("select h.id from public.heroes h join auth.users u on u.id = h.user_id where u.email = 'eigen@example.com'")).rows[0].id; await s.db.query("insert into private.admins select id from auth.users where email = 'eigen@example.com'");
+  const n = async () => (await s.db.query('select count(*)::int n from private.leftovers')).rows[0].n, before = await n(); await maker.run('delete_hero', { p_id: id, p_rev: 1 }); assert.equal(await n(), before);
+});

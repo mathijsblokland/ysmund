@@ -25,7 +25,7 @@
   }
 
   // ---------- the session ----------
-  function keepSession(m, r) { m.session = { access: r.access_token, refresh: r.refresh_token, until: Date.now() + (r.expires_in || 3600) * 1000 }; m.ended = false; if (r.user) { m.user = r.user.id; m.email = r.user.email || m.email; } }
+  function keepSession(m, r) { m.session = { access: r.access_token, refresh: r.refresh_token, until: Date.now() + (r.expires_in || 3600) * 1000 }; m.ended = false; delete m.told; if (r.user) { m.user = r.user.id; m.email = r.user.email || m.email; } }
   let renewing = null;
   function renew() {
     return renewing || (renewing = (async () => {

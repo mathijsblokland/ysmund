@@ -23,7 +23,7 @@ Een speler mag alleen zijn eigen rijen lezen. Schrijven kan niet rechtstreeks, a
 | `save_hero` | Bewaart een held. Speelde een ander toestel verder, dan komt die save terug en kiest de speler |
 | `keep_other` | Bewaart de save die de speler niet koos |
 | `delete_hero` | Wist een held en zijn kopieën. Alleen het nummer blijft, zodat een ander toestel hem niet terugzet |
-| `tally`, `tally_off`, `tally_forget` | Cijfers over een held zonder account bewaren, losmaken en wissen. Ook zonder in te loggen |
+| `tally`, `tally_off`, `tally_left`, `tally_forget` | Cijfers over een held zonder account bewaren, losmaken (uitgezet of held verwijderd) en wissen. Ook zonder in te loggen |
 | `is_admin` | Zegt of je een beheerder bent. Alleen dan toont het spel de knoppen om een held als bestand te bewaren en terug te halen |
 | `dashboard`, `find_hero` | De cijfers, en één held opzoeken met zijn heldcode. Alleen voor beheerders |
 | `delete_account` | Wist het account en alles wat erbij hoort |
@@ -94,6 +94,18 @@ select id from auth.users where email = 'jouw@adres.nl';
 Alleen accounts in die lijst zien de cijfers. De database geeft nooit e-mailadressen of nummers van spelers mee. Een naam zie je alleen als vijf spelers hem kozen, of als je een held opzoekt.
 
 **Een speler helpen:** vraag om de heldcode, die onderaan in het menu van het spel staat, en zoek hem op in het logboek. Van een speler met een account kun je de held downloaden en in je eigen spel openen met *Bring back a hero from a file*. Die knop zien alleen beheerders.
+
+## Zie je een speler zonder account niet in het logboek?
+
+Open het menu in de testversie. Onderaan staat na *Test:* waar de held blijft:
+
+| Tekst | Betekenis |
+|---|---|
+| `guest · sent` | Verstuurd. Klik in het logboek op *Ververs* |
+| `guest · counting is off` | *Count my heroes* staat uit, of de melding is nog niet gezien |
+| `guest · other: ...` | De database weigert het. Meestal is `npx supabase db push --remote` nog nodig |
+| `guest · offline` | Geen verbinding |
+| `signed out: ...` | De held staat al bij een account en telt niet dubbel |
 
 ## Sleutels
 

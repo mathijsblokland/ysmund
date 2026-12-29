@@ -204,7 +204,7 @@ function reader(win) {
   const n1 = a => a === undefined || a === 'undefined' ? '1' : a;
   const DO = {
     quest: a => `quest.${a[1]} → ${a[2]}`, give: a => `item.${a[1]} +${n1(a[2])}`, take: a => `item.${a[1]} −${n1(a[2])}`, giveMat: a => `material.${a[1]} +${n1(a[2])}`, addXp: a => `xp +${a[1]}`, learn: a => `recipe.${a[1]} learned`,
-    addCard: a => `card in the deck: ${a[1]}`, addCondition: a => `condition: ${a[1]}`, rest: () => 'rest', sleep: () => 'sleep', deckAdd: a => `card in the deck: ${a[1]}`
+    addCard: a => `card in the deck: ${a[1]}`, addCondition: a => `condition: ${a[1]}`, rest: () => 'rest', sleep: () => 'sleep', deckAdd: a => `event back in the ${a[1]} deck: ${a[2]}`
   };
   const IGNORE = p => p && p.length && (p[0] === 'chronicle' || (p.length === 1 && ['flags', 'quests', 'stats', 'tavern', 'cool', 'sore'].includes(p[0])));
   const doList = (list, env) => {
@@ -248,11 +248,12 @@ function reader(win) {
     if (IGNORE(p)) return [];
     if (p[0] === 'flags') heard.sets.add(p[1]);
     const name = say(p); if (n.type === 'UpdateExpression') return [`${name} ${n.operator === '++' ? '+1' : '−1'}`];
+    if (name === 'health' && n.operator === '-=') return [`damage ${amount(n.right, env)}`];   // can knock you down; Math.max(1, ...) cannot
     if (n.operator === '+=' || n.operator === '-=') return [sign(name, n.operator[0], amount(n.right, env))];
     let r = n.right; while (r.type === 'CallExpression' && r.callee.type === 'MemberExpression' && r.callee.object.name === 'Math' && ['max', 'min'].includes(r.callee.property.name)) { const inner = r.arguments.find(a => { const x = a.type === 'BinaryExpression' ? place(a.left, env) : null; return x && x.join() === p.join(); }); if (!inner) break; r = inner; }
     if (r.type === 'BinaryExpression' && '+-'.includes(r.operator)) { const x = place(r.left, env); if (x && x.join() === p.join()) return [sign(name, r.operator, amount(r.right, env))]; }
     const v = plain(r, env);
-    if (v === true) return [name]; if (v === false || v === null || v === undefined) return [`${name} off`];
+    if (v === true) return [p[0] === 'conditions' ? 'condition: ' + p[1] : name]; if (v === false || v === null || v === undefined) return [`${name} off`];
     if (v !== NOT) return [`${name} = ${typeof v === 'object' ? JSON.stringify(v).slice(0, 100) : v}`];
     if (r.type === 'LogicalExpression' && place(r, env)) return [];
     if (r.type === 'UnaryExpression' && r.operator === '!') { const c = cond(r, env); return [`${name} if ${c.t}`]; }

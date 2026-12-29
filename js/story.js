@@ -142,6 +142,8 @@
     gold: x => { const n = amount(x); return S => { S.gold = Math.max(0, S.gold + n(S)); }; },
     // Losing health never kills outside a fight; 'full' heals everything.
     health: x => { if (x === 'full') return S => { S.hp = window.H.maxhp(S); }; const n = amount(x); return S => { const d = n(S); S.hp = d < 0 ? Math.max(1, S.hp + d) : Math.min(window.H.maxhp(S), S.hp + d); }; },
+    // Damage can knock you down: at 0 health you wake up somewhere else.
+    damage: x => { const n = amount(x); return S => { S.hp -= n(S); }; },
     xp: x => { const n = amount(x); return S => window.H.addXp(S, n(S)); },
     // 'a' · ['a', 'b'] · { a: 'up' } · { a: false } takes it away · { a: { add: 1 } } counts · { a: { inDays: 2 } } remembers a day
     flag: x => { if (typeof x === 'string' || Array.isArray(x)) return each(x, (S, k) => { S.flags[k] = true; });
@@ -151,6 +153,8 @@
     material: x => counted(x, (S, k, n) => window.H.giveMat(S, k, n)),
     rep: x => { if (typeof x !== 'object') throw wrong('effect-value', 'rep'); return counted(x, (S, k, n) => { S.rep[k] = (S.rep[k] || 0) + n; }); },
     recipe: x => each(x, (S, k) => window.H.learn(S, k)), card: x => each(x, (S, k) => window.H.addCard(S, k)),
+    // { city: 'ev_oskar' } an event goes back between the others, so you can meet it again
+    deck: x => { if (!x || typeof x !== 'object' || Array.isArray(x)) throw wrong('effect-value', 'deck'); return S => Object.keys(x).forEach(k => list(x[k]).forEach(id => window.H.deckAdd(S, k, id))); },
     // 'wounded' · { well_fed: 3 } for so many days
     condition: x => typeof x === 'object' && !Array.isArray(x) ? counted(x, (S, k, n) => window.H.addTimed(S, k, n)) : each(x, (S, k) => window.H.addCondition(S, k)), cure: x => each(x, (S, k) => { delete S.conditions[k]; }),
     known: x => each(x, (S, k) => { S.known = S.known || {}; S.known[k] = 1; }), join: x => each(x, (S, k) => window.H.joinNamed(S, k)),
@@ -198,7 +202,7 @@
   function scene(x) {
     const enter = x.enter ? effect(x.enter) : null;
     const s = { art: typeof x.art === 'string' ? x.art : (f => S => f(S))(pick(x.art, 'art', y => () => y)), title: x.title, text: tell(page(x.text), 'page', x.text), choices: (x.choices || []).map(choice) };
-    told.set(s, x); if (x.enter) s.enter = tell(S => enter(S), 'effect', x.enter); if (x.when) s.req = tell(yes(x.when), 'condition', x.when); if (x.redirect) s.redirect = where(x.redirect); return s;
+    told.set(s, x); if (x.enter) s.enter = tell(S => enter(S), 'effect', x.enter); if (x.when) s.req = tell(yes(x.when), 'condition', x.when); if (x.redirect) s.redirect = where(x.redirect); if (x.starts) s.starts = true; return s;
   }
   function quest(x) {
     const q = { title: x.title, type: x.type, where: x.where, glyph: x.glyph, colour: x.colour, text: tell(words(x.text), 'text', x.text) }; told.set(q, x);
@@ -206,7 +210,9 @@
   }
 
   // Fights of the story itself: fights: { st_porters: { enemies: ['lampwarden'], win: { go: 'st_letter', effect: { ... } }, lose: { ... } } }
-  function fight(x) { const e = { enemies: x.enemies }; for (const [k, fx] of [['win', 'winFx'], ['lose', 'loseFx']]) if (x[k]) { if (x[k].go != null) e[k] = where(x[k].go); if (x[k].effect) { const f = effect(x[k].effect); e[fx] = tell(S => f(S), 'effect', x[k].effect); } } return e; }
+  // go: '@after' is the place where you were going before an event stopped you.
+  const after = (go, C) => { if (go !== '@after') return where(go); const f = S => S.after || C.hub(S); return tell(f, 'go', go); };
+  function fight(x, C) { const e = { enemies: x.enemies }; for (const [k, fx] of [['win', 'winFx'], ['lose', 'loseFx']]) if (x[k]) { if (x[k].go != null) e[k] = after(x[k].go, C); if (x[k].effect) { const f = effect(x[k].effect); e[fx] = tell(S => f(S), 'effect', x[k].effect); } } return e; }
 
   const stories = [];
   window.STORY = def => within(def.names, () => {
@@ -217,7 +223,9 @@
     // { text, choices } also adds a line to the text of that scene: something in the town that stays different.
     for (const id in def.addTo || {}) { const s = C.scenes[id], x = def.addTo[id]; if (!s) throw wrong('scene', id); s.choices.splice(s.choices.length - 1, 0, ...(Array.isArray(x) ? x : x.choices || []).map(choice));
       if (x.text) { const was = s.text, more = page(x.text); s.text = tell(S => (typeof was === 'function' ? was(S) : was) + more(S), 'more', x.text, was); } }
-    for (const id in def.fights || {}) { C.encounters = C.encounters || {}; C.encounters[id] = fight(def.fights[id]); }
+    for (const id in def.fights || {}) { C.encounters = C.encounters || {}; C.encounters[id] = fight(def.fights[id], C); }
+    // Events: a scene with deck: 'road' is drawn when you travel. The open world shuffles its decks again (decks), chapter 1 deals each event once (deal).
+    for (const id in def.scenes || {}) { const d = def.scenes[id].deck; if (d) { const D = C.decks || (C.deal = C.deal || {}); (D[d] = D[d] || []).push(id); } }
   });
   window.STORIES = stories;
   window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, fight, within, isOne, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), WORD: Object.keys(WORD), EFFECT: Object.keys(EFFECT), SAME };

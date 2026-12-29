@@ -12,7 +12,7 @@ function world() {
   const flags = new Set(), set = new Set(); for (const m of src.matchAll(/flags\.(\w+)/g)) flags.add(m[1]); for (const m of src.matchAll(/flags\.(\w+)\s*(?:=(?!=)|\+=|-=|\+\+|--)/g)) set.add(m[1]);
   for (const m of src.matchAll(/(?:once: |finish\('\w+', |\bf\()'(\w+)'/g)) { flags.add(m[1]); set.add(m[1]); } for (const m of src.matchAll(/Object\.assign\(S\.flags, \{([^}]*)\}/g)) for (const n of m[1].matchAll(/(\w+):/g)) set.add(n[1]);
   for (const id of own) if (new RegExp(`go: '${id}'|win: '${id}'`).test(src)) leads.add(id);
-  return { language: w.STORY_LANGUAGE, scenes, quests, fights, ids, leads, flags, set, questStates: new Set(), code: keys(w.STORY_CODE), enemies: keys(R.enemies),
+  return { language: w.STORY_LANGUAGE, scenes, quests, fights, ids, leads, flags, set, questStates: new Set(), code: keys(w.STORY_CODE), enemies: keys(R.enemies), decks: new Set(Object.values(w.CHAPTERS).flatMap(C => [...Object.keys(C.decks || {}), ...Object.keys(C.deal || {})])),
     items: keys(R.items), materials: keys(w.CRAFT.mats), recipes: keys(w.CRAFT.recipes), learned: keys(R.perks), skills: new Set(R.skills), factions: new Set(R.factions), conditions: keys(L.conditions), cards: keys(L.cards), places: keys(w.WORLD.places),
     crew: new Set([...Object.keys(w.CARAVAN.named), ...Object.keys(w.CARAVAN.roles)]), classes: keys(R.classes), races: keys(R.races), backgrounds: keys(R.backgrounds), art: new Set([...Object.keys(w.IMAGES), ...Object.keys(w.PICTURE_TEXT)]),
     badges: new Set([...src.matchAll(/'(@[a-z]+)'/g)].map(m => m[1]).filter(b => b !== '@after')), pages: new Set(['@map', '@craft', '@market', '@after']) };

@@ -61,6 +61,15 @@ test('names of your own, a fight, a line in the town, days and "the first that f
   const both = hero(S => { S.items = { fish_stew: 1, miners_pie: 1 }; }); both.at('sx_scarf'); both.pick('Share your stew'); assert.ok(!both.S.items.fish_stew); assert.equal(both.S.items.miners_pie, 1, 'only the first that fits');
 });
 
+test('an event: drawn from its deck, only when it fits, and then on to where you were going', () => {
+  const g = hero(), C = g.w.CHAPTERS.world, H = g.w.H, S = g.S, ev = C.scenes.ev_moths; assert.ok(C.decks.road.includes('ev_moths')); assert.equal(ev.starts, true); assert.equal(ev.req(S), false);
+  S.decks.road = ['ev_moths']; assert.equal(H.drawEvent(S, 'road', 'w_ysmund'), null); S.flags.scarf_red = true; assert.equal(H.drawEvent(S, 'road', 'w_ys_kettle'), 'ev_moths'); assert.deepEqual([...S.decks.road], []);
+  g.at('ev_moths'); S.after = 'w_ys_kettle'; S.hp = 9; g.pick('Wave them off'); assert.equal(S.hp, 7); assert.equal(S.scene, 'w_ys_kettle'); assert.deepEqual([...S.decks.road], ['ev_moths'], 'it can come again');
+  assert.equal(C.encounters.sx_road_moths.win(S), 'w_ys_kettle'); S.after = null; assert.equal(C.encounters.sx_road_moths.win(S), 'w_ysmund');
+  g.at('ev_moths'); S.hp = 1; g.pick('Wave them off'); assert.equal(S.scene, 'ko', 'damage can knock you down');
+  const one = game().start(), c1 = one.w.CHAPTERS[1]; assert.equal(c1.deal.city.length, 14); assert.equal(c1.deal.road.length, 10); assert.deepEqual([...one.S.decks.road].sort(), [...c1.deal.road].sort()); assert.equal(c1.decks, undefined, 'chapter 1 deals each event once');
+});
+
 // ---------- the check ----------
 const W = world(), run = src => check({ [NAME]: src }, W), change = (a, b) => { assert.ok(SOURCE.includes(a), a); return SOURCE.replace(a, () => b); };
 test('the check: the example is right, and so is every story in the game', () => { const r = run(SOURCE); assert.equal(show(r.errors), ''); assert.equal(r.stories, 1); const all = check(storyFiles(), W); assert.equal(show(all.errors), '', 'npm run verhaalcontrole'); });
@@ -96,7 +105,8 @@ test('the check: every mistake gives the file, the line, the scene and the choic
 test('the check: names, fights and lines in a town', () => {
   const file = 'data/story/warm-scarf.js', run2 = src => check({ [file]: src }, W); assert.equal(show(run2(SCARF).errors), '');
   for (const [a, b, text] of [["to {owner}.", "to {onwer}.", /onwer/], ["fight: 'sx_moths'", "fight: 'sx_moth'", /Bedoelde je "sx_moths"/], ["['frost_wolf']", "['frost_wolff']", /De vijand "frost_wolff" bestaat niet\. Bedoelde je "frost_wolf"/], ["else: 'scene_harbour'", "else: 'scene_harbuor'", /Het beeld "scene_harbuor" bestaat niet/],
-    ["{ fish_stew: -1 }", "{ fish_stw: -1 }", /Het voorwerp "fish_stw" bestaat niet/], ["text: 'stew' }", "txet: 'stew' }", /"txet" kan niet in een stukje van "dish"/], ["win: { go: 'w_ysmund'", "win: { go: 'w_ysmnud'", /De scène "w_ysmnud" bestaat niet/], ["{ well_fed: 3 }", "{ wel_fed: 3 }", /wel_fed/]]) {
+    ["{ fish_stew: -1 }", "{ fish_stw: -1 }", /Het voorwerp "fish_stw" bestaat niet/], ["text: 'stew' }", "txet: 'stew' }", /"txet" kan niet in een stukje van "dish"/], ["win: { go: 'w_ysmund'", "win: { go: 'w_ysmnud'", /De scène "w_ysmnud" bestaat niet/], ["{ well_fed: 3 }", "{ wel_fed: 3 }", /wel_fed/],
+    ["deck: 'road',", "deck: 'raod',", /De stapel "raod" bestaat niet\. Bedoelde je "road"/], ["{ road: 'ev_moths' }", "{ road: 'ev_mots' }", /De scène "ev_mots" bestaat niet/]]) {
     assert.ok(SCARF.includes(a), a); const r = run2(SCARF.replace(a, () => b)); assert.ok(r.errors.some(e => text.test(e.text)), `${b}\n${show(r.errors) || 'no error at all'}`); }
 });
 

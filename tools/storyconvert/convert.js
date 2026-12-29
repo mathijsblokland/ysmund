@@ -50,6 +50,7 @@ function one(t) {
   if ((m = /^quest\.(\w+) → (\w+)$/.exec(t))) return ['quest', m[1], m[2]]; if ((m = /^(item|material|rep)\.(\w+) ([+−])(\d+)$/.exec(t))) return [m[1], m[2], n(m[3], +m[4])]; if ((m = /^(gold|xp|health) ([+−])(\d+)$/.exec(t))) return [m[1], null, n(m[2], +m[3])]; if ((m = /^(gold|xp|health) \+ (\(.*\))$/.exec(t))) return [m[1], null, number(m[2], 'is')];
   if ((m = /^(rep|flag)\.(\w+) \+ \((-?\d+)\)$/.exec(t))) return [m[1], m[2], m[1] === 'flag' ? { add: +m[3] } : +m[3]]; if ((m = /^flag\.(\w+) = day \+ (\d+)$/.exec(t))) return ['flag', m[1], { inDays: +m[2] }]; if ((m = /^time = (\d)$/.exec(t))) return ['time', null, ['morning', 'midday', 'evening', 'night'][m[1]]]; if (t === 'add timed: S, well_fed, 3') return ['condition', 'well_fed', 3];
   if ((m = /^add timed: (\w+), (\d+)$/.exec(t))) return ['condition', m[1], +m[2]];
+  if ((m = /^damage (\d+)$/.exec(t))) return ['damage', null, +m[1]]; if ((m = /^event back in the (\w+) deck: (\w+)$/.exec(t))) return ['deck', m[1], m[2]];
   if ((m = /^(card in the deck|condition): (\w+)$/.exec(t))) return [m[1] === 'condition' ? 'condition' : 'card', m[2], true]; if ((m = /^recipe\.(\w+) learned$/.exec(t))) return ['recipe', m[1], true]; if (t === 'until morning') return ['time', null, 'next morning']; if (t === 'health = max_health') return ['health', null, 'full'];
   return ['TODO', null, todo('effect ' + t)];
 }

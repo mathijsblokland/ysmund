@@ -19,10 +19,9 @@ function collect() {
   // ---------- the stories: which piece of which file ----------
   const groups = [], group = (id, title, part, intro) => groups.find(g => g.id === id) || (groups.push({ id, title, part, intro: intro || '', scenes: [], quests: [], hooks: [] }), groups[groups.length - 1]);
   const sections = {};      // file -> [[from line, group id]]
-  group('ch1-1', 'Deel 1: aankomst', 'Hoofdstuk 1'); group('ch1-2', 'Deel 2: drie nachten', 'Hoofdstuk 1'); group('ch1-3', 'Deel 3: daarna', 'Hoofdstuk 1'); group('ch1-events', 'Gebeurtenissen van hoofdstuk 1', 'Hoofdstuk 1');
+  group('ch1-1', 'Deel 1: aankomst', 'Hoofdstuk 1'); group('ch1-2', 'Deel 2: drie nachten', 'Hoofdstuk 1'); group('ch1-3', 'Deel 3: daarna', 'Hoofdstuk 1'); const PART = { 1: 'Hoofdstuk 1' };
   sections['data/chapter1.js'] = [[1, 'ch1-1'], [2, 'ch1-2']];
   sections['data/chapter1-more.js'] = files['data/chapter1-more.js'].split('\n').flatMap((l, i) => /ACT III/.test(l) ? [[i + 1, 'ch1-3']] : /Lantern Night: the turn/.test(l) ? [[i + 1, 'ch1-2']] : i === 0 ? [[1, 'ch1-1']] : []);
-  sections['data/chapter1-events.js'] = [[1, 'ch1-events']];
   const heads = (file, re, make) => { const list = sections[file] = [], lines = files[file].split('\n'); lines.forEach((l, i) => { const m = l.match(re); if (!m) return; const intro = []; for (let j = i + 1; /^\s*\/\/ /.test(lines[j]); j++) intro.push(lines[j].replace(/^\s*\/\/ /, '')); const id = make(m, intro.join(' ')); if (id) list.push([i + 1, id]); }); };
   const nice = s => s.toLowerCase().replace(/(^|\s|-)(\w)/g, (_, a, b) => a + b.toUpperCase());
   heads('data/world.js', /^\s*\/\/ -{6,} ([A-Z ]+) -{6,}/, m => m[1] === 'EVENTS' ? group('world-events', 'Gebeurtenissen onderweg en in de stad', 'Open wereld').id : group('world-' + tidy(m[1]), m[1] === 'HVITMARK CAMP' ? 'Hvitmark Camp' : nice(m[1]), 'Open wereld').id);
@@ -33,7 +32,7 @@ function collect() {
   { const at = files['data/chapter3.js'].split('\n').findIndex(l => /-{6,} new events/.test(l)); if (at > -1) sections['data/chapter3.js'].push([at + 1, 'world-events']); }
 
   for (const file in story) { const { def, src } = story[file], head = src.split('\n').filter((l, i, a) => l.startsWith('//') && a.slice(0, i).every(x => x.startsWith('//'))).map(l => l.slice(3));
-    story[file].group = group('st-' + tidy(def.quest ? def.quest.title : def.id), def.quest ? def.quest.title : def.id, 'Kleine verhalen', head.slice(1).join(' ')).id; }
+    story[file].group = group('st-' + tidy(def.quest ? def.quest.title : def.title || def.id), def.quest ? def.quest.title : def.title || def.id, PART[def.chapter] || 'Kleine verhalen', head.slice(1).join(' ')).id; }
   group('rules', 'Winkels, spelletjes en dreigingen', 'Spelregels', 'Deze scènes horen bij de regels van het spel en blijven code.');
   const groupAt = (file, line) => { if (story[file]) return story[file].group; let g = 'rules'; for (const [l, id] of sections[file] || []) if (l <= line) g = id; return g; };
 
@@ -95,8 +94,7 @@ function collect() {
   const missing = [];
   const out = (o, from, scene) => { if (!o) return; for (const g of o.go) if (g.to) { if (!allScenes[g.to] && !/^@/.test(g.to)) missing.push({ scene, choice: from.choice, to: g.to }); lead(g.to, from); } if (o.fight && fights[o.fight]) for (const how of ['win', 'lose']) for (const g of fights[o.fight][how]) if (g.to) lead(g.to, Object.assign({ fight: o.fight, how }, from)); };
   for (const id in scenes) { const s = scenes[id]; s.choices.forEach((c, i) => { const from = { scene: id, choice: i }; out(c.out, from, id); out(c.ok, from, id); out(c.fail, from, id); }); for (const g of [...(s.redirect || []), ...(s.next || [])]) if (g.to) lead(g.to, { scene: id }); }
-  for (const ch in w.CHAPTERS) { const D = w.CHAPTERS[ch].decks || {}; for (const d in D) if (Array.isArray(D[d])) D[d].forEach(id => lead(id, { deck: d })); }
-  for (const [d, re] of [['city', /city: sh\(\[([^\]]+)/], ['road', /road: sh\(\[([^\]]+)/]]) { const m = files['data/chapter1-more.js'].match(re); if (m) for (const x of m[1].matchAll(/'(\w+)'/g)) lead(x[1], { deck: d }); }
+  for (const ch in w.CHAPTERS) { const D = w.CHAPTERS[ch].decks || w.CHAPTERS[ch].deal || {}; for (const d in D) if (Array.isArray(D[d])) D[d].forEach(id => lead(id, { deck: d })); }
   const everything = Object.assign({}, files, engine);   // not the story files: what they say about a flag is known already
   const places = (word, list = everything) => { const hits = []; for (const f in list) list[f].split('\n').forEach((l, i) => { if (new RegExp(`(^|[^\\w])${word}(?!\\w)`).test(l.replace(/\s\/\/ .*$/, '').replace(/^\s*\/\/.*/, ''))) hits.push({ file: f, line: i + 1, text: l }); }); return hits; };
 

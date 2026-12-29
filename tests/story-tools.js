@@ -191,7 +191,7 @@ function games(file, n) {
       if (S.world && !S.fight && i % 12 === 11) { S.place = any(Object.keys(HUBS)); S.time = { day: S.time.day + 1, phase: Math.floor(mine() * 4) }; S.pendingCity = false; S.cityIn = 0; g.at(HUBS[S.place]); }
       let b = g.all('#app [data-c], #app [data-f]').filter(x => !x.disabled); if (!b.length) { const s = g.q('[data-nav=story]'); if (s) s.click(); b = g.all('#app [data-c], #app [data-f]').filter(x => !x.disabled); if (!b.length) break; }
       const fresh = b.filter(x => !picked[k + S.scene + x.textContent]), x = any(fresh.length ? fresh : b), t = x.textContent.replace(/\s+/g, ' ').trim(); picked[k + S.scene + x.textContent] = 1; const from = S.scene; x.click(); g.settle();
-      const o = {}; for (const f of Object.keys(g.S).sort()) if (!R.NOT_STORY.has(f) && f !== 'stats') o[f] = f === 'gold' ? Math.max(0, g.S[f]) : f === 'flags' ? Object.fromEntries(Object.entries(g.S[f]).filter(([, v]) => v !== false && v !== 0)) : g.S[f]; log.push([`${from}: ${t}`, R.codeOf(o), g.q('#app').textContent.replace(/\s+/g, '')]);
+      const o = {}; for (const f of Object.keys(g.S).sort()) if (!R.NOT_STORY.has(f) && f !== 'stats') o[f] = f === 'gold' ? Math.max(0, g.S[f]) : f === 'flags' ? Object.fromEntries(Object.entries(g.S[f]).filter(([, v]) => v !== false && v !== 0)) : f === 'condFrom' ? Object.fromEntries(Object.entries(g.S[f]).filter(([c]) => g.w.RULES.condTicks[c])) : g.S[f]; log.push([`${from}: ${t}`, R.codeOf(o), g.q('#app').textContent.replace(/\s+/g, '')]);
     }
   }
   fs.writeFileSync(file, JSON.stringify(out));

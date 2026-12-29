@@ -17,10 +17,23 @@ STORY({
   },
 
   fights: {
-    sx_moths: { enemies: ['frost_wolf'], win: { go: 'w_ysmund', effect: { flag: 'scarf_safe' } }, lose: { go: 'w_ysmund' } }
+    sx_moths: { enemies: ['frost_wolf'], win: { go: 'w_ysmund', effect: { flag: 'scarf_safe' } }, lose: { go: 'w_ysmund' } },
+    sx_road_moths: { enemies: ['frost_wolf'], win: { go: '@after' } }
   },
 
   scenes: {
+    ev_moths: {
+      title: 'Road Event: Moths',
+      art: 'scene_icewood',
+      deck: 'road', starts: true,
+      when: 'flag.scarf_red',
+      text: 'Moths, in the snow.',
+      choices: [
+        { id: 'wave-them-off', title: 'Wave them off', effect: { damage: 2, deck: { road: 'ev_moths' } }, go: '@after' },
+        { id: 'fight-moths', title: 'Fight them', fight: 'sx_road_moths' }
+      ]
+    },
+
     sx_scarf: {
       title: 'A Warm Scarf',
       art: { if: 'flag.scarf_red', art: 'scene_ysmund_square', else: 'scene_harbour' },

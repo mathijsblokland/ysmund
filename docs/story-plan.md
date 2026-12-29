@@ -1,0 +1,38 @@
+# Verhalen los van de code
+
+Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verhaallijnen en effecten makkelijk te zien zijn en nieuwe verhalen makkelijk toe te voegen. Het hele plan met voorbeelden: https://claude.ai/artifact/MUpKYhrytmRhkJTFY4Ghgp
+
+**Verhaalstop:** tot en met PR 12 komen er geen nieuwe verhalen bij. Tijdens het ombouwen veranderen we geen teksten en geen balans; ideeën gaan op een lijst, een echte fout krijgt een eigen PR.
+
+## Stand
+- [x] PR 1: opname van het hele verhaal
+- [ ] PR 2: verhaalkaart
+- [ ] PR 3: vaste namen voor keuzes (saves gaan mee)
+- [ ] PR 4: de taal voor verhalen en `npm run verhaalcontrole`
+- [ ] PR 5: proef met The Wrong Coffin, daarna beslissen we of we zo doorgaan
+- [ ] PR 6: de andere kleine verhalen
+- [ ] PR 7: gebeurtenissen van hoofdstuk 1
+- [ ] PR 8: hoofdstuk 1
+- [ ] PR 9: open wereld
+- [ ] PR 10: hoofdstuk 2
+- [ ] PR 11: hoofdstuk 3
+- [ ] PR 12: opruimen
+- [ ] PR 13: handleiding, `npm run nieuw-verhaal` en één nieuw verhaal
+
+## De opname
+`tests/story-record.json` onthoudt wat elke scène, keuze, quest en elk gevecht doet, voor ruim 86.000 verschillende helden, en wat er op het scherm gebeurt als je op een keuze drukt. `npm test` speelt de opname af.
+
+| Wat | Commando |
+|---|---|
+| Wat is er anders dan in een oudere versie? | `npm run story-diff -- v0.1.2` (één scène: `-- v0.1.2 c2_heart`) |
+| Verhaal bewust veranderd: nieuwe opname maken (± 4 minuten) | `npm run story-record` |
+| Welke stukken bereikt de opname niet? | `npm run story-gaps` |
+
+- **Ombouwen:** maak géén nieuwe opname. Faalt de test, dan zit de fout in het omgebouwde verhaal.
+- **Verhaal of balans bewust veranderd:** kijk eerst met `story-diff` of alleen dát anders is, maak dan een nieuwe opname en zet hem in dezelfde PR.
+- **Conflict in `story-record.json`:** voeg eerst de code samen en maak dan een nieuwe opname. Kies niet met de hand regels.
+
+## Wat de opname niet ziet
+- **Oude saves**: die hebben hun eigen test (`tests/saves/`).
+- **Dode keuzes** die geen speler nog kan zien, omdat een winkel ze verving (`chapter1.js`, `chapter1-more.js`) of omdat een later hoofdstuk nu wel bestaat (`chapter2.js`, `chapter3.js`). Die ruimen we op in PR 12.
+- **Kroegspellen, vrede sluiten, zoektochten en winkels** maar voor een deel: dat zijn regels van het spel, ze blijven code en hebben hun eigen tests.

@@ -12,6 +12,15 @@ html = html.replace(/<link[^>]+fonts[^>]*>/g, '');
 const RUNS = +process.argv[2] || 40;
 const errors = [], endings = {}, careful = {}, steps = [], world = { runs: 0, places: {}, days: [], profit: [], profitC: [], deals: 0, jobs: 0, crafts: 0, crew: 0, searches: 0 };
 const WORLD_STEPS = 400;
+// The last runs start at the door of chapter 2 and of chapter 3, with a hero who is strong enough, and follow the main story
+// to its end. The other runs almost never get that far. This is about the story, not about the balance: these heroes have
+// far more health than a real one, because they start without the gear and the talents of the way there.
+const LATER = Math.max(3, Math.ceil(RUNS / 4)), LATER_STEPS = 1500, later = { 2: { ends: {}, stuck: 0 }, 3: { ends: {}, stuck: 0 } };
+const been = { ysmund: 1, camp: 1, greyhold: 1, saltmere: 1, ruin: 1 };
+const DOOR = {
+  2: S => { Object.assign(S, { place: 'greyhold', scene: 'w_gh_mine', visited: been, level: 6, baseHp: 250, hp: 250 }); },
+  3: S => { Object.assign(S, { place: 'saltmere', scene: 'w_saltmere', visited: been, level: 9, baseHp: 250, hp: 250 }); Object.assign(S.flags, { outcome2: 'The Sealed Deep', ch2_done: true }); S.quests.q_hollow = 'done'; }
+};
 // Things that must always hold in the open world. Returns what is wrong, or ''.
 const seen = new Set();
 function broken(w) {
@@ -28,20 +37,33 @@ function broken(w) {
   return '';
 }   // clicks spent in the open world after chapter 1
 // Half of the runs start in the open world right away (few random runs reach the end of chapter 1).
-for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
-  const worldRun = run >= RUNS;
+const FREE = RUNS + Math.ceil(RUNS / 2);
+for (let run = 0; run < FREE + 2 * LATER; run++) {
+  const worldRun = run >= RUNS, chapter = run < FREE ? 0 : run < FREE + LATER ? 2 : 3;
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/' });
   const w = dom.window; w.scrollTo = () => {}; w.setTimeout = f => f();
   w.console.error = (...a) => errors.push(a.join(' '));
   w.addEventListener('error', e => errors.push(String((e.error && e.error.stack) || e.message)));
   const d = w.document, q = s => d.querySelector(s), all = s => [...d.querySelectorAll(s)], rnd = a => a[Math.floor(Math.random() * a.length)];
-  const smart = run % 2 === 0;
+  const smart = !!chapter || run % 2 === 0;
   // A careful fighter: heal when low, else the action with the best odds ("4 vs 3"), never run.
   const fightPick = bs => {
     const S = w.__ysmund.S, info = bs.map(b => { const t = b.textContent.replace(/\s+/g, ' '), m = t.match(/(\d+) vs (\d+)/); return { b, t, edge: m ? +m[1] - +m[2] : null }; });
     const low = S.hp < w.H.maxhp(S) * 0.4;
     return (low && info.find(x => /Draught|Stew|Chowder|Salve|Mending|heal/i.test(x.t))) ||
       info.filter(x => x.edge != null && !/Run for it|Brace/.test(x.t)).sort((a, b) => b.edge - a.edge)[0] || rnd(info);
+  };
+  // In a run of chapter 2 or 3: the choice that leads into the story, else the way to where the story goes on.
+  const count = {}, leads = S => ['c3_manifest', 'c3_jorik', 'c3_wenna', 'c3_signal', 'c3_ledger'].filter(k => S.flags[k]).length;
+  const goal = S => chapter === 2 ? 'greyhold' : leads(S) >= 2 ? 'ysmund' : '';
+  const guide = bs => {
+    const S = w.__ysmund.S, seen = w.visibleChoices(w.CHAPTERS.world.scenes[S.scene] || {}), all = bs.map(b => ({ b, c: seen[+b.dataset.c] || {}, t: b.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) }));
+    for (const x of all) { x.go = typeof x.c.go === 'string' ? x.c.go : ''; x.n = count[S.scene + x.t] || 0; }
+    const off = /^w_(hire|crew|exped|dice|eye|drink|arm|peace|pool|work|cart|cook)|_(market|shop)/, story = 'c' + chapter + '_', least = xs => { const n = Math.min(...xs.map(x => x.n)); return rnd(xs.filter(x => x.n === n)); };
+    const start = all.filter(x => x.b.classList.contains('start') && x.n < 9), into = all.filter(x => x.go.startsWith(story) && x.n < 3), quiet = all.filter(x => !off.test(x.go) && !/Trade at|Buy|Sell|craft|Cook/i.test(x.t));
+    const road = goal(S) && goal(S) !== S.place && all.find(x => /the road/i.test(x.t));
+    const pick = start.length ? rnd(start) : into.length ? least(into) : road || least(quiet.length ? quiet : all);
+    count[S.scene + pick.t] = pick.n + 1; pick.b.click();
   };
   // A careful trader at a market: sell the cart, then buy one good this place makes.
   const trade = () => {
@@ -67,9 +89,18 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
     let n = 0, inWorld = 0; const tried = new Set(), traded = new Set();
     while (n++ < 3000) {
       if (q('#toworld')) { if (!worldRun) { const e = smart ? careful : endings; e['Into the Rimewild'] = (e['Into the Rimewild'] || 0) + 1; steps.push(n); } q('#toworld').click(); world.runs++; inWorld = 1; continue; }
-      if (inWorld && inWorld++ > WORLD_STEPS) { const S = w.__ysmund.S; Object.keys(S.visited || {}).forEach(p => world.places[p] = (world.places[p] || 0) + 1); world.days.push(S.time.day); (smart ? world.profitC : world.profit).push((S.stats || {}).tradeProfit || 0); world.crew += (S.crew || []).length; world.searches += (S.stats || {}).searches || 0; break; }
+      if (inWorld === 1 && chapter && w.__ysmund.S.world) {
+        for (let k = 0; k < 9 && (q('#cont') || q('#lvok') || q('#repgo')); k++) (q('#cont') || q('#lvok') || q('#repgo')).click();
+        const S = w.__ysmund.S; DOOR[chapter](S); for (const k in S.skills) S.skills[k] = Math.max(S.skills[k], 4); S.pendingCity = false; S.gold = 300;
+        inWorld++; q('[data-nav=hero]').click(); q('[data-nav=story]').click(); continue;
+      }
+      if (chapter && inWorld) {
+        const S = w.__ysmund.S, end = S.flags['outcome' + chapter];
+        if (end) { later[chapter].ends[end] = (later[chapter].ends[end] || 0) + 1; break; }
+        if (inWorld++ > LATER_STEPS) { later[chapter].stuck++; (later.where = later.where || []).push(`${chapter}: ${S.scene} ${S.place} day ${S.time.day}`); break; }
+      } else if (inWorld && inWorld++ > WORLD_STEPS) { const S = w.__ysmund.S; Object.keys(S.visited || {}).forEach(p => world.places[p] = (world.places[p] || 0) + 1); world.days.push(S.time.day); (smart ? world.profitC : world.profit).push((S.stats || {}).tradeProfit || 0); world.crew += (S.crew || []).length; world.searches += (S.stats || {}).searches || 0; break; }
       if (q('.mapsheet')) { // on the map: pick a place and go
-        if (smart || Math.random() < 0.7) { const S = w.__ysmund.S, ps = all('[data-sel^="place:"]').filter(b => !smart || b.dataset.sel !== 'place:' + S.place); if (ps.length) rnd(ps).click(); }
+        if (smart || Math.random() < 0.7) { const S = w.__ysmund.S, ps = all('[data-sel^="place:"]').filter(b => !smart || b.dataset.sel !== 'place:' + S.place); const to = chapter && ps.find(b => b.dataset.sel === 'place:' + goal(S)); if (to) to.click(); else if (ps.length) rnd(ps).click(); }
         const go = q('#mapgo'); if (go) go.click(); else q('[data-nav=story]').click(); continue;
       }
       if (q('#crleave')) { // cooking and crafting: pick a station or recipe, try things, then leave
@@ -82,6 +113,7 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
       }
       if (q('#bkback')) { q('#bkback').click(); continue; }
       if (q('#mktleave')) { // at a market: browse, buy or sell, take or deliver a job, then leave
+        if (chapter) { q('#mktleave').click(); continue; }
         if (smart) { trade(); continue; }
         const r = Math.random();
         if (r < 0.15) rnd(all('[data-mtab]')).click();
@@ -113,6 +145,7 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
       if (!bs.length) { errors.push('No choices at: ' + (q('h1') || {}).textContent); break; }
       const fb = smart && all('#app [data-f]');
       if (fb && fb.length) fightPick(fb).b.click();
+      else if (chapter && inWorld && q('#app [data-c]')) guide(bs);
       else if (smart) { // try what you have not tried yet; the chapter start first
         const lab = b => b.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);
         const fresh = bs.filter(b => !tried.has(lab(b)));
@@ -128,6 +161,7 @@ for (let run = 0; run < RUNS + Math.ceil(RUNS / 2); run++) {
   } catch (e) { errors.push(e.stack); }
 }
 steps.sort((a, b) => a - b);
+if (process.env.WHERE) console.log(later.where);
 console.log(`Runs: ${RUNS}`);
 console.log('Endings (random):', endings);
 console.log('Endings (careful):', careful);
@@ -135,6 +169,7 @@ console.log('Median clicks per playthrough:', steps[steps.length >> 1]);
 world.days.sort((a, b) => a - b);
 console.log(`Open world: ${world.runs} runs, places visited:`, world.places, 'median days:', world.days[world.days.length >> 1]);
 world.profit.sort((a, b) => a - b); world.profitC.sort((a, b) => a - b);
+for (const c of [2, 3]) console.log(`Chapter ${c} from its door (${LATER} runs):`, later[c].ends, later[c].stuck ? `${later[c].stuck} did not reach the end` : '');
 console.log(`Crafting: ${world.crafts} attempts`);
 console.log(`Caravan: ${world.crew} crew at the end, ${world.searches} search parties back`);
 console.log(`Trade: ${world.deals} deals, ${world.jobs} deliveries, median trading profit per run: random ${world.profit[world.profit.length >> 1] || 0}, careful ${world.profitC[world.profitC.length >> 1] || 0} crowns (best ${world.profitC[world.profitC.length - 1] || 0})`);
@@ -143,6 +178,7 @@ console.log(`Trade: ${world.deals} deals, ${world.jobs} deliveries, median tradi
 const warnings = [];
 if (world.profitC.length >= 5 && !(world.profitC[world.profitC.length >> 1] > 0)) warnings.push('Careful traders made no money: median profit ' + world.profitC[world.profitC.length >> 1]);
 if (RUNS >= 20 && !careful['Into the Rimewild']) warnings.push('No careful run got through chapter 1');
+for (const c of [2, 3]) if (!Object.keys(later[c].ends).length) warnings.push(`No run reached the end of chapter ${c}`);
 if (warnings.length) console.log('WARNINGS:\n' + warnings.join('\n'));
 const unique = [...new Set(errors)];
 console.log(unique.length ? 'ERRORS:\n' + unique.slice(0, 15).join('\n') : 'No errors');

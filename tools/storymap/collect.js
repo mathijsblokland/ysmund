@@ -21,17 +21,16 @@ function collect() {
   const sections = {};      // file -> [[from line, group id]]
   const heads = (file, re, make) => { const list = sections[file] = [], lines = files[file].split('\n'); lines.forEach((l, i) => { const m = l.match(re); if (!m) return; const intro = []; for (let j = i + 1; /^\s*\/\/ /.test(lines[j]); j++) intro.push(lines[j].replace(/^\s*\/\/ /, '')); const id = make(m, intro.join(' ')); if (id) list.push([i + 1, id]); }); };
   const nice = s => s.toLowerCase().replace(/(^|\s|-)(\w)/g, (_, a, b) => a + b.toUpperCase());
-  const PART = { 1: 'Hoofdstuk 1' }, storyGroups = one => { for (const file in story) { if (!!PART[story[file].def.chapter] !== one) continue; const { def, src } = story[file], head = src.split('\n').filter((l, i, a) => l.startsWith('//') && a.slice(0, i).every(x => x.startsWith('//'))).map(l => l.slice(3));
-    story[file].group = group('st-' + tidy(def.quest ? def.quest.title : def.title || def.id), def.quest ? def.quest.title : def.title || def.id, PART[def.chapter] || 'Kleine verhalen', head.slice(1).join(' ')).id; } };
-  storyGroups(true);
-  heads('data/world.js', /^\s*\/\/ -{6,} ([A-Z ]+) -{6,}/, m => m[1] === 'EVENTS' ? group('world-events', 'Gebeurtenissen onderweg en in de stad', 'Open wereld').id : group('world-' + tidy(m[1]), m[1] === 'HVITMARK CAMP' ? 'Hvitmark Camp' : nice(m[1]), 'Open wereld').id);
-  group('world', 'Overal in de open wereld', 'Open wereld'); sections['data/world.js'].unshift([1, 'world']);
-  { const at = files['data/world.js'].split('\n').findIndex(l => /^\s*(sc|C|scenes)\.w_pool = /.test(l)); if (at > -1) sections['data/world.js'].push([at + 1, 'world']); }
+  // The towns and the events of the open world have no task of their own.
+  const PART = { 1: 'Hoofdstuk 1' }, partOf = def => PART[def.chapter] || (/^(town-|rimewild-)/.test(def.id) || ['first-fire', 'lost-hunters', 'three-knocks', 'living-off-the-land', 'compass-for-rurik', 'letter-for-the-keeper'].includes(def.id) ? 'Open wereld' : 'Kleine verhalen'), storyGroups = one => { for (const file in story) { if (partOf(story[file].def) !== one) continue; const { def, src } = story[file], head = src.split('\n').filter((l, i, a) => l.startsWith('//') && a.slice(0, i).every(x => x.startsWith('//'))).map(l => l.slice(3));
+    story[file].group = group('st-' + tidy(def.title || (def.quest ? def.quest.title : def.id)), def.title || (def.quest ? def.quest.title : def.id), partOf(def), head.slice(1).join(' ')).id; } };
+  storyGroups('Hoofdstuk 1'); storyGroups('Open wereld');
+  group('world-events', 'Gebeurtenissen van hoofdstuk 3', 'Open wereld'); group('world', 'Regels van de open wereld', 'Open wereld'); sections['data/world.js'] = [[1, 'world']];
   sections['data/chapter2.js'] = [[1, group('ch2', 'The Hollow Below', 'Hoofdstuk 2').id]];
   group('ch3', "The Crown's Bargain", 'Hoofdstuk 3'); sections['data/chapter3.js'] = [[1, 'ch3']];
   { const at = files['data/chapter3.js'].split('\n').findIndex(l => /-{6,} new events/.test(l)); if (at > -1) sections['data/chapter3.js'].push([at + 1, 'world-events']); }
 
-  storyGroups(false);
+  storyGroups('Kleine verhalen');
   group('rules', 'Winkels, spelletjes en dreigingen', 'Spelregels', 'Deze scènes horen bij de regels van het spel en blijven code.');
   const groupAt = (file, line) => { if (story[file]) return story[file].group; let g = 'rules'; for (const [l, id] of sections[file] || []) if (l <= line) g = id; return g; };
 
@@ -68,7 +67,7 @@ function collect() {
       for (const k of ['shop', 'end', 'fatal', 'order', 'dark']) if (s[k]) o[k] = true;
       if (s.next) o.next = goOf(s.next, { scene: id }); if (s.starts) o.starts = s.starts;
       (s.choices || []).forEach((c, i) => { const at = { scene: id, choice: i }, p = placeOf(c, here), x = { text: text(c.t, at) || [''] }; if (c.id) x.id = c.id;
-        const from = groupAt(p.file, p.line); if (from !== g && !/^(rules|world|st-ysmundafter|st-placesinysmund|st-arrivalinysmund|st-thedarkbeacon)$/.test(from)) x.from = from;
+        const from = groupAt(p.file, p.line); if (from !== g && !/^(rules|world|st-ysmund|st-hvitmarkcamp|st-greyhold|st-saltmere|st-ysmundafter|st-placesinysmund|st-arrivalinysmund|st-thedarkbeacon)$/.test(from)) x.from = from;
         if (c.show) x.show = ask('condition', c.show, at); if (c.need) x.need = ask('condition', c.need, at); if (c.needTxt) x.needText = text(c.needTxt, at);
         const check = c.check; if (check) x.check = { skill: check[0], level: check[1] }; if (c.bonus) x.bonus = ask('amount', c.bonus, at);
         for (const k of ['once', 'starts', 'crew', 'cooldown', 'limit', 'cost', 'time', 'repeat', 'day', 'stay', 'badge', 'main']) if (c[k]) x[k] = c[k];
@@ -104,7 +103,7 @@ function collect() {
   // ---------- to the groups ----------
   for (const id in scenes) group(scenes[id].group).scenes.push(id);
   for (const id in scenes) scenes[id].choices.forEach((c, i) => { if (c.from) group(c.from).hooks.push({ scene: id, choice: i }); });
-  for (const k in quests) { const q = quests[k], n = {}; { const own = groups.find(g => /^st-/.test(g.id) && tidy(g.title) === tidy(q.title)); if (own) q.group = own.id; else if (q.id === 'q_hollow') q.group = 'ch2'; else if (q.id === 'q_crown') q.group = 'ch3'; else { for (const id in scenes) if ((scenes[id].ch === '1') === (q.ch === '1')) scenes[id].choices.forEach(c => { if (JSON.stringify(c).includes(`"starts":"${q.id}"`) || JSON.stringify(c).includes(`quest.${q.id} →`)) n[scenes[id].group] = (n[scenes[id].group] || 0) + 1; }); q.group = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || (q.ch === '1' ? 'st-thedarkbeacon' : 'world'); } } group(q.group).quests.push(k); }
+  for (const k in quests) { const q = quests[k], n = {}; { const own = Object.values(story).find(({ def }) => def.quest && def.quest.id === q.id && String(def.chapter || 'world') === q.ch); if (own) q.group = own.group; else if (q.id === 'q_hollow') q.group = 'ch2'; else if (q.id === 'q_crown') q.group = 'ch3'; else { for (const id in scenes) if ((scenes[id].ch === '1') === (q.ch === '1')) scenes[id].choices.forEach(c => { if (JSON.stringify(c).includes(`"starts":"${q.id}"`) || JSON.stringify(c).includes(`quest.${q.id} →`)) n[scenes[id].group] = (n[scenes[id].group] || 0) + 1; }); q.group = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || (q.ch === '1' ? 'st-thedarkbeacon' : 'world'); } } group(q.group).quests.push(k); }
   // The order of the file is the order in which the story was written. How far a scene is from the start of its story: for the drawing.
   for (const g of groups) { const own = new Set(g.scenes);
     const order = { 'data/chapter1-more.js': 1, 'data/chapter1.js': 0 }; g.scenes.sort((a, b) => { const x = scenes[a], y = scenes[b]; return x.file === y.file ? x.line - y.line : (order[x.file] ?? 2) - (order[y.file] ?? 2) || x.file.localeCompare(y.file); });

@@ -66,6 +66,11 @@ test("Rurik takes his brother's compass if you still carry it", () => {
   assert.equal(g.S.rep.quay, quay + 1);
 });
 
+test('items: what a story file asks for is needed too, in every chapter', () => {
+  const need = (g, k) => g.w.eval(`itemNeed('${k}')`), g = game().start(); for (const k of ['black_shell', 'ice_feather', 'cloudberry_cask', 'brass_compass']) assert.equal(need(g, k), 'quest', k);
+  const w = inWorld(); assert.equal(need(w, 'brass_compass'), 'quest'); assert.equal(need(w, 'ice_feather'), null);
+});
+
 test('items: throw away what nobody needs; story items and items a quest asks for stay', () => {
   const g = inWorld();
   Object.assign(g.S.items, { black_shell: 1, keepers_lantern: 1, brass_compass: 1 });

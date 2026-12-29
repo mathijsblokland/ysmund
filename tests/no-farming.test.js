@@ -8,29 +8,31 @@ const { game } = require('./game');
 // A new one must be added here on purpose; the test below fails otherwise.
 const ALLOWED = {
   'kettle|armwrestle': 'three tries a week, the stake doubles each try (10, 20, 40)',
-  'kettle|Buy a healing draught (8 crowns)': 'costs gold',
-  'store_a1|Buy a healing draught (8 crowns)': 'costs gold',
-  'store_a1|Buy a smokebomb (10 crowns)': 'costs gold',
-  'store_a1|Buy a firepot (12 crowns)': 'costs gold',
-  'w_sm_market|Haggle for a healing draught (6 crowns)': 'costs gold',
+  'w_sm_market|haggle-for-draught': 'costs gold',
   'w_ys_harbour|gather_ysmund': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
   'w_camp_fire|gather_camp': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
   'w_gh_mine|gather_greyhold': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
   'w_sm_flats|gather_saltmere': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
-  'w_spire_in|Pick the lock of the rusted chest': 'once: the chest stays open (spire_chest)',
-  'w_ys_kettle|Ask about the old ruin on the sea stack': 'gone once it worked',
-  'w_sm_abbey|Study the star-charts': 'gone once it worked',
-  'w_spire_in|Force open the rusted chest under the stairs': 'gone once it worked',
+  'w_spire_in|pick-the-lock': 'once: the chest stays open (spire_chest)',
+  'w_ys_kettle|ask-about-ruin': 'gone once it worked',
+  'w_sm_abbey|study-the-charts': 'gone once it worked',
+  'w_spire_in|force-the-chest': 'gone once it worked',
   'w_spire_in|guardchest': 'gone once it worked',
-  "w_ys_harbour|Give Rurik his brother's compass": 'takes the compass'
+  'w_ys_harbour|give-compass': 'takes the compass'
 };
 
+// Does an effect give something? In a story file it stands in words, elsewhere in code.
+const gives = fx => { const said = fx && g0.w.STORY_LANGUAGE.told(fx); if (!said) return /gold\s*\+=|H\.give\(|addXp|giveMat|H\.gather/.test(String(fx || ''));
+  const up = v => typeof v === 'number' ? v > 0 : typeof v === 'string' ? !/^[−-]/.test(v) : v && typeof v === 'object' ? Object.values(v).some(up) : false;
+  const look = x => Array.isArray(x) ? x.some(look) : !!x && typeof x === 'object' && (Object.keys(x).some(k => ['gold', 'xp', 'item', 'material', 'bet'].includes(k) && up(k === 'gold' && typeof x[k] === 'object' ? [x[k].is, x[k].else] : x[k])) || look(x.else) || look(x.first)); return look(said.x); };
+let g0;
+
 test('every repeatable choice that gives gold, items, materials or experience is known and limited', () => {
-  const g = game(); const C = g.w.CHAPTERS, found = [];
+  const g = g0 = game(); const C = g.w.CHAPTERS, found = [];
   for (const ch in C) for (const id in C[ch].scenes) (C[ch].scenes[id].choices || []).forEach(c => {
     if (!c.repeat && !c.cooldown) return;
     const parts = [c, c.ok, c.fail].filter(Boolean);
-    if (parts.some(o => /gold\s*\+=|H\.give\(|addXp|giveMat|H\.gather/.test(String(o.fx || '')) || o.xp)) found.push(`${id}|${c.id || (typeof c.t === 'string' ? c.t : '?')}`);
+    if (parts.some(o => gives(o.fx) || o.xp)) found.push(`${id}|${c.id || (typeof c.t === 'string' ? c.t : '?')}`);
   });
   const unknown = found.filter(k => !ALLOWED[k]);
   assert.deepEqual(unknown, [], 'add these to ALLOWED with a reason, or limit them');

@@ -16,6 +16,7 @@ Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, re
 | `scenes` | De scènes: `title`, `art`, `text`, `choices`, en soms `enter` (een effect bij binnenkomst), `when` en `redirect` |
 | `shared` | Keuzes die in meer scènes staan: `shared: { 'free-lies': [ ... ] }`. In een scène schrijf je dan `{ use: 'free-lies' }`. Met `go: '@here'` blijf je waar je bent |
 | `main`, `clues`, `echoes` | Alleen voor het hoofdverhaal van een hoofdstuk: de hoofdtaak in het dagboek, de vlaggen die een aanwijzing zijn, en de zinnen aan het einde |
+| `quest.finish` | Een taak die vanzelf klaar is als alle stappen klaar zijn: `finish: { effect: { gold: 10 }, text: 'Quest done...' }` |
 | `chapter` | Alleen voor hoofdstuk 1: `chapter: 1`. Zonder dit speelt het verhaal in de open wereld |
 | `title` | De naam op de verhaalkaart, als er geen taak is |
 
@@ -31,6 +32,8 @@ Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, re
 | `'@map'`, `'@market'`, `'@craft'` | de kaart, de markt, de werkbank |
 
 Een scène kan ook zelf doorsturen met `redirect`: `redirect: { if: 'flag.wolves_cleared', go: 'shrine' }`. Dan zijn `text` en `choices` niet nodig als er altijd iets past. Met `event: 'city'` kan er bij binnenkomst eerst een gebeurtenis zijn, als er een nieuwe dag is begonnen. Een laatste scène krijgt `end: true`, met `next: 'world'` of `passed: { how: '...', why: '...' }`.
+
+Het midden van een stad krijgt `town: 'camp'`: dan weet het spel dat je er bent geweest en kan er later iets op straat gebeuren. `art: '@town'` is het beeld van de stad waar je bent.
 
 ## Een gebeurtenis
 
@@ -53,6 +56,8 @@ Een gebeurtenis is een scène met `deck`: de stapel waar het spel hem uit trekt.
 | `check`, `success`, `failure` | Een test: `check: { skill: 'persuasion', level: 3, bonus: { if: '...', add: 1 } }`. Tekst, effect, xp en go staan dan in `success` en `failure` |
 | `bet` | Een weddenschap bij een test: je hebt het bedrag nodig, wint het als de test lukt en verliest het anders. `{price}` is het bedrag vooraf, `{flag.stake}` achteraf |
 | `shop` | `{ id: 'buy-and-sell', shop: 'greta1' }` opent een winkel uit `data/shops.js` |
+| `service` | `{ id: 'look-for-people', service: 'hire' }`: een keuze die de spelregels maken: `hire`, `search` (zoektocht) of `pool` |
+| `gather` | Materialen zoeken: `{ id: 'gather_ysmund', title, gather: { place: 'ysmund', skill: 'survival' }, found, nothing, closed, bonus }`. De regels (drie keer per week) doet het spel |
 | `once` | Eén keer; de naam is een vlag die aangaat |
 | `repeat: true` | Mag altijd opnieuw |
 | `starts` | Deze keuze begint een taak (het gouden teken) |
@@ -66,6 +71,8 @@ Zonder `once`, `repeat` of `cooldown` onthoudt het spel een keuze met tekst of e
 - In een scène is `text` een lijst: elk stuk is een alinea. Een lijst in de lijst wordt samen één alinea.
 - `{ if: 'flag.coffin_open', text: '...', else: '...' }` staat er alleen soms. In een scène kunnen `text` en `else` ook een lijst met alinea's zijn.
 - `{ first: [ { if: '...', text: '...' }, '...' ] }` neemt het eerste stuk dat past. Een gewone lijst neemt **alles** wat past.
+- `{ list: ['...', '...'] }` in een scène zijn punten onder elkaar.
+- `{bed_time}` is tot wanneer je slaapt, `{still_unwell}` wat je daarna nog mankeert, `{found}` wat je net vond.
 - `{open_tasks}` zijn de taken die nog niet klaar zijn, met een komma ertussen. Een taak met `later: '...'` telt niet mee als dat waar is: die kan later nog. Elk getal van de held kan ook: `{nights_left}`, `{gold}`.
 - `{name}` is de naam van de held, `{crew.scout}` de naam van je scout, `{flag.stake}` wat er in een vlag staat.
 
@@ -80,6 +87,10 @@ Zonder `once`, `repeat` of `cooldown` onthoudt het spel een keuze met tekst of e
 | `learned.velvet_purse` · `skill.lore >= 3` · `rep.watch >= 1` · `condition.wounded` · `known.ruin` | |
 | `gold >= 10` · ook `health`, `max_health`, `level`, `act`, `nights`, `day`, `journeys`, `blessings`, `nights_left`, `open_tasks` | met `>=`, `<=`, `>`, `<` of `is` |
 | `class is mage` · `race is felari` · `background is hunter` · `place is ysmund` · `scene is chapter_end` | |
+| `visited.camp` · `market.camp` | je er geweest bent · ze daar nog met je handelen |
+| `cart is handcart` · `cart_damaged` · `cart_loaded` · `cart_covered` · `seat_free` | het zo met je kar staat |
+| `rurik can join` · `rurik fell` | hij nog mee kan · hij onderweg is gesneuveld |
+| `strain.spire >= 3` | je zo vaak iets zwaars probeerde; rust maakt het weer 0 |
 | `tries.armwrestle < 3` | hoe vaak je die keuze deze week al deed (alleen in de scène waar hij staat) |
 | `morning` · `midday` · `evening` · `night` · `time >= evening` | het nu dat deel van de dag is, of later |
 | `rurik in crew` · `guard is here` · `crew is here` | iemand bij je crew hoort, of er nu echt bij is |
@@ -104,6 +115,8 @@ Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 | `recipe: 'fish_stew'` · `card: 'blessing'` · `condition: 'wounded'` · `condition: { well_fed: 3 }` (dagen) · `cure: 'wounded'` · `known: 'ruin'` · `join: 'rurik'` | |
 | `deck: { city: 'ev_oskar' }` | de gebeurtenis gaat terug in de stapel, zodat hij nog eens kan komen |
 | `time: 'next morning'` · `time: 'sleep'` · `time: 'night'` · `time: 1` · `rest: true` | tijd en rust |
+| `cart: 'repaired'` · `cart: 'damaged'` · `cart: 'mule_cart'` · `loseCargo: 1` | je kar; `{flag.lost_cargo}` is wat er van de kar viel |
+| `strain: 'spire'` | je wordt er moe van, tot je rust |
 | `act: 2` · `nights: 0` · `nights: { add: 1 }` · `day: { add: 1 }` · `cityEvent: true` | de tijd in hoofdstuk 1; bij `cityEvent` kan er iets gebeuren als je weer in de stad komt |
 | `do: 'naam'` | de nooduitgang: code met een naam in `js/story-code.js` |
 

@@ -1818,7 +1818,9 @@ let DROPPING = null;
 function itemNeed(k) {
   if ((R.items[k] || {}).keep) return 'keep';
   if ((R.items[k] || {}).kind !== 'key') return null;
-  const re = new RegExp("['\"]" + k + "['\"]"), C = chapter(), uses = f => typeof f === 'function' && re.test(f.toString());
+  // A story file says it in words (item.brass_compass); what is still code, in code ('brass_compass').
+  const code = new RegExp("['\"]" + k + "['\"]"), words = new RegExp(`\\bitem\\.${k}\\b`), C = chapter(), said = f => window.STORY_LANGUAGE.told(f);
+  const uses = f => typeof f === 'function' && (said(f) ? words.test(JSON.stringify(said(f).x) || '') : code.test(f.toString()));
   for (const id in C.scenes) for (const c of C.scenes[id].choices || []) if ([c.show, c.need, c.bonus].some(uses) && !(c.once && S.flags[c.once])) return 'quest';
   for (const id in C.quests || {}) if ((C.quests[id].steps || []).some(st => uses(st[1])) && (S.quests || {})[id] === 'active') return 'quest';
   return null;
@@ -2791,7 +2793,7 @@ function openMarket() { mktTab = 'buy'; BASKET = {}; DEAL = ''; SEL = null; mark
 // in your Pack. Recipes are learned in the story (bought, taught, tasted, found), by taking an item apart, or
 // by experimenting at a station.
 const CR = () => window.CRAFT;
-// The craft quest (data/world.js, q_craft) finishes by itself when all its steps are done.
+// The craft quest (data/story/living-off-the-land.js, q_craft) finishes by itself when all its steps are done.
 function craftQuestCheck(S_) {
   const q = ((window.CHAPTERS.world || {}).quests || {}).q_craft;
   if (!q || (S_.quests || {}).q_craft !== 'active' || !q.steps.every(st => st[1](S_))) return '';

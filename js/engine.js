@@ -1183,7 +1183,7 @@ function openAccount(from) { ACC = { from, step: NET.user ? 'in' : 'email', emai
 // Does something online and shows how it went; the player may have left the page in the meantime.
 async function accDo(work, then) {
   const a = ACC; if (a.busy) return; a.busy = true; a.err = ''; renderAccount();
-  try { await work(); a.busy = false; then(a); } catch (e) { a.busy = false; a.err = e.kind || 'other'; if (a.err === 'ended') a.step = 'email'; }
+  try { await work(); a.busy = false; then(a); } catch (e) { a.busy = false; a.err = e.kind === 'stopped' ? '' : e.kind || 'other'; if (a.err === 'ended') a.step = 'email'; }
   if (ACC === a && SCREEN === 'account') renderAccount();
 }
 function renderAccount() {
@@ -1209,7 +1209,7 @@ function renderAccount() {
     ${body}<button class="btn-dark" id="accdone" style="margin-top:auto">${ui('back')}</button></main>`);
   $('#accback').onclick = back; $('#accdone').onclick = back;
   const press = (id, f) => { const b = $('#' + id); if (b) { b.onclick = f; if (a.busy) b.disabled = true; } };
-  const send = () => { if (!a.agree) { a.err = 'agree'; return renderAccount(); } accDo(() => NET.sendCode(a.email), () => { a.step = 'code'; }); };
+  const send = () => { if (!a.agree) { a.err = 'agree'; return renderAccount(); } accDo(() => NET.sendCode(a.email, { title: ui('accHuman'), stop: ui('accHumanStop') }), () => { a.step = 'code'; }); };
   const mail = $('#accmail'); if (mail) { mail.oninput = () => { a.email = mail.value.trim(); }; mail.onkeydown = e => { if (e.key === 'Enter') send(); }; }
   press('accagree', () => { a.agree = !a.agree; if (a.err === 'agree') a.err = ''; renderAccount(); });
   press('accsend', send); press('accagain', send);

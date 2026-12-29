@@ -36,7 +36,10 @@ test('the page draws every story, and every link on it works', () => {
   assert.deepEqual(errors, []);
 });
 
-test('the map gives everything away, so it never goes along with the game', () => {
+test('the map gives everything away: on github.io, but never on ysmund.app or in the game', () => {
+  const flow = f => fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', f), 'utf8');
+  assert.match(flow('pages.yml'), /storymap/); assert.doesNotMatch(flow('cloudflare.yml'), /storymap|verhaalkaart/); assert.doesNotMatch(flow('app.yml'), /storymap|verhaalkaart/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'tools', 'storymap', 'page.html'), 'utf8'), /name="robots" content="noindex"/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8'), /^verhaalkaart\.html$/m);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'tools', 'build.mjs'), 'utf8'), /storymap|verhaalkaart/);
 });

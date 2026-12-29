@@ -1,4 +1,4 @@
-// The small stories (data/stories.js): each one can be finished, in every way, and leaves something behind.
+// The small stories (data/story): each one can be finished, in every way, and leaves something behind.
 // Run: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');

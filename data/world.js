@@ -254,7 +254,8 @@
     w_gh_mine: { art: 'scene_greyhold_mine', title: 'The Mine',
       text: () => '<p>Foreman Brann, a Drakkin with soot in his scales, blocks the entrance to the old shaft with his arms crossed.</p>',
       choices: [
-        gatherAt('greyhold', 'w_gh_mine', 'Dig through the spoil heaps', 'arms', 'The miners throw away more than you would think.', 'Mostly you find rock. Grey rock.', 'Your back has had enough of the spoil heaps'),
+        // Pell tells you where to dig, if he kept the voice (Supper's Cold).
+        Object.assign(gatherAt('greyhold', 'w_gh_mine', 'Dig through the spoil heaps', 'arms', 'The miners throw away more than you would think.', 'Mostly you find rock. Grey rock.', 'Your back has had enough of the spoil heaps'), { bonus: S => S.flags.supper_end === 'kept' ? 1 : 0 }),
         { id: 'ask-knocking', t: 'Ask Brann about the knocking', starts: 'q_mine', show: S => !q(S, 'q_mine'), txt: '"So you heard." He sighs. "Three knocks, every night, from a shaft that caved in forty years ago. My men won\'t go down. Will you?" <b>New task.</b> "Only at night. That\'s when it knocks."', fx: S => { H.quest(S, 'q_mine', 'active'); }, xp: 1, go: 'w_gh_mine' },
         { t: 'Go down the old shaft', show: S => active(S, 'q_mine') && !S.flags.mine_done, need: S => night(S), needTxt: 'Only at night', go: 'w_gh_deep' },
         { t: 'Wait at the mine until nightfall', show: S => active(S, 'q_mine') && !night(S), repeat: true, txt: 'You sit on an ore cart and watch the shifts change. When it is dark, Brann hands you a lantern.', fx: S => { S.time.phase = 3; }, go: 'w_gh_mine' },

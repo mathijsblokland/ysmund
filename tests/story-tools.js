@@ -126,7 +126,7 @@ function record() {
     const sorted = {}; for (const p of Object.keys(vary).sort()) sorted[p] = vary[p];
     const made = rec.parts[part.key] = { vary: sorted };
     if (part.scene) { const { clicks, left } = R.toClick(st, part, sorted, base, BY_HAND[part.key]); if (clicks.length) made.clicks = clicks; shots += clicks.reduce((a, c) => a + c.press.length, 0); for (const i of left) closed.push(`${part.key} · choice ${i}  ${JSON.stringify(R.tidy(String(typeof part.value.choices[i].t === 'function' ? part.value.choices[i].t : part.value.choices[i].t || '')))}`.slice(0, 160)); }
-    let codes = ''; for (const h of R.heroes(part.key, sorted, base, made.clicks)) { codes += R.codeOf(R.play(st, part, R.heroJson(base, h))); n++; } made.codes = codes;
+    part.pressed = R.pressedBy(made.clicks); let codes = ''; for (const h of R.heroes(part.key, sorted, base, made.clicks)) { codes += R.codeOf(R.play(st, part, R.heroJson(base, h))); n++; } made.codes = codes;
   }
   // What was never reached: pieces of the story files that no hero got to.
   const cover = ask('Profiler.takePreciseCoverage').result.filter(r => /^data\//.test(r.url)), gaps = {};
@@ -145,7 +145,7 @@ function record() {
 function dump(file, name) {
   const st = R.stage(), rec = JSON.parse(fs.readFileSync(R.FILE, 'utf8')), out = {};
   for (const part of R.parts(st.w)) { const r = rec.parts[part.key], base = rec.bases[part.chapter]; if (!r || (name && !part.key.includes(name))) continue;
-    out[part.key] = []; for (const h of R.heroes(part.key, r.vary, base, r.clicks)) out[part.key].push([h, R.play(st, part, R.heroJson(base, h))]);
+    part.pressed = R.pressedBy(r.clicks); out[part.key] = []; for (const h of R.heroes(part.key, r.vary, base, r.clicks)) out[part.key].push([h, R.play(st, part, R.heroJson(base, h))]);
     for (const h of r.clicks || []) out[part.key].push([{ base: h.base, set: h.set, screen: true }, R.click(st, part, R.heroJson(base, h), h.press)]); }
   fs.writeFileSync(file, JSON.stringify(out));
 }
@@ -191,7 +191,7 @@ function games(file, n) {
       if (S.world && !S.fight && i % 12 === 11) { S.place = any(Object.keys(HUBS)); S.time = { day: S.time.day + 1, phase: Math.floor(mine() * 4) }; S.pendingCity = false; S.cityIn = 0; g.at(HUBS[S.place]); }
       let b = g.all('#app [data-c], #app [data-f]').filter(x => !x.disabled); if (!b.length) { const s = g.q('[data-nav=story]'); if (s) s.click(); b = g.all('#app [data-c], #app [data-f]').filter(x => !x.disabled); if (!b.length) break; }
       const fresh = b.filter(x => !picked[k + S.scene + x.textContent]), x = any(fresh.length ? fresh : b), t = x.textContent.replace(/\s+/g, ' ').trim(); picked[k + S.scene + x.textContent] = 1; const from = S.scene; x.click(); g.settle();
-      const o = {}; for (const f of Object.keys(g.S).sort()) if (!R.NOT_STORY.has(f) && f !== 'stats') o[f] = f === 'gold' ? Math.max(0, g.S[f]) : g.S[f]; log.push([`${from}: ${t}`, R.codeOf(o), g.q('#app').textContent.replace(/\s+/g, '')]);
+      const o = {}; for (const f of Object.keys(g.S).sort()) if (!R.NOT_STORY.has(f) && f !== 'stats') o[f] = f === 'gold' ? Math.max(0, g.S[f]) : f === 'flags' ? Object.fromEntries(Object.entries(g.S[f]).filter(([, v]) => v !== false && v !== 0)) : g.S[f]; log.push([`${from}: ${t}`, R.codeOf(o), g.q('#app').textContent.replace(/\s+/g, '')]);
     }
   }
   fs.writeFileSync(file, JSON.stringify(out));

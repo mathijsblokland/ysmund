@@ -1,4 +1,4 @@
-// Five more small stories (data/stories2.js): every ending can be reached, and none retells what the game already had.
+// Five more small stories (data/story): every ending can be reached, and none retells what the game already had.
 // Run: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');

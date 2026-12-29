@@ -9,11 +9,11 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [x] PR 2: verhaalkaart
 - [x] PR 3: vaste namen voor keuzes (saves gaan mee)
 - [x] PR 4: de taal voor verhalen en `npm run verhaalcontrole`
-- [x] PR 5: proef met The Wrong Coffin, daarna beslissen we of we zo doorgaan
+- [x] PR 5: proef met The Wrong Coffin; besloten op 29 december 2026: we gaan zo door
+- [x] PR 6: de andere kleine verhalen
 
-**Over in de nieuwe vorm:** 5 van de 219 scènes, 0 nooduitgangen.
+**Over in de nieuwe vorm:** 38 van de 219 scènes, 0 nooduitgangen.
 
-- [ ] PR 6: de andere kleine verhalen
 - [ ] PR 7: gebeurtenissen van hoofdstuk 1
 - [ ] PR 8: hoofdstuk 1
 - [ ] PR 9: open wereld
@@ -26,6 +26,9 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 Hoe je een verhaal schrijft, staat in [story-language.md](story-language.md). `js/story.js` maakt van een verhaalbestand scènes en keuzes voor het spel. `npm run verhaalcontrole` leest alle bestanden in `data/story/` en zegt per fout in welk bestand, welke regel, welke scène en welke keuze hij zit. `npm test` doet hetzelfde.
 
 Wat geen woorden heeft, krijgt een naam in `js/story-code.js` (`do: 'naam'`). Zijn dat er na de ombouw meer dan 40, dan is de taal te klein.
+
+### Ombouwen met hulp
+`node tools/storyconvert/convert.js st-theemptychair empty-chair` maakt van een groep op de verhaalkaart een eerste versie van een verhaalbestand. Wat hij niet in woorden kan zetten, meldt hij als TODO. Daarna lees je het na en maak je het met de hand af. Dit gereedschap gaat weg in PR 12.
 
 ## Vaste namen voor keuzes
 Het spel onthoudt een keuze op zijn naam (`id: 'ask-rurik'`), niet meer op zijn Engelse zin. Een tekst verbeteren of een keuze ertussen zetten kan dus zonder dat een held een keuze opnieuw krijgt.
@@ -56,7 +59,7 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 | `calm_wolves_road` | Een gebeurtenis onderweg kijkt ernaar, maar geen keuze zet hem |
 
 ## De opname
-`tests/story-record.json` onthoudt wat elke scène, keuze, quest en elk gevecht doet, voor ruim 86.000 verschillende helden, en wat er op het scherm gebeurt als je op een keuze drukt. `npm test` speelt de opname af.
+`tests/story-record.json` onthoudt wat elke scène, keuze, quest en elk gevecht doet, voor ruim 82.000 verschillende helden, en wat er op het scherm gebeurt als je op een keuze drukt. `npm test` speelt de opname af.
 
 | Wat | Commando |
 |---|---|
@@ -67,6 +70,7 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 
 - **Ombouwen:** maak géén nieuwe opname. Faalt de test, dan zit de fout in het omgebouwde verhaal.
 - **Wat hetzelfde telt:** een vlag die uit staat en een vlag die er nooit was, minder dan 0 kronen en 0 kronen, en de volgorde waarin een bestand dingen noemt.
+- **Wat hij overslaat:** helden die niet kunnen bestaan (een teller die "ja" is in plaats van 1, 2 of 3) en een lege tekst, want die is hetzelfde als geen tekst.
 - **Na het ombouwen van een verhaal:** draai ook `story-side`. Die speelt honderd potjes met hetzelfde toeval in beide versies en vergelijkt elk scherm.
 - **Verhaal of balans bewust veranderd:** kijk eerst met `story-diff` of alleen dát anders is, maak dan een nieuwe opname en zet hem in dezelfde PR.
 - **Conflict in `story-record.json`:** voeg eerst de code samen en maak dan een nieuwe opname. Kies niet met de hand regels.

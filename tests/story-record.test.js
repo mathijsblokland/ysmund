@@ -12,6 +12,7 @@ test('the recording has every scene, quest and fight', () => {
 
 const failed = (part, list) => {
   const { vary, codes, clicks } = rec.parts[part.key], bases = rec.bases[part.chapter]; let n = 0;
+  part.pressed = R.pressedBy(clicks);
   for (const h of R.heroes(part.key, vary, bases, clicks)) { if (R.codeOf(R.play(st, part, R.heroJson(bases, h))) !== codes.slice(n * 8, ++n * 8)) { list.push(`${part.key}: something else happens for hero ${h.base + 1} with ${JSON.stringify(h.set).slice(0, 300)}`); return; } }
   if (codes.length !== n * 8) list.push(`${part.key}: the recording has ${codes.length / 8} heroes, the game ${n}`);
 };

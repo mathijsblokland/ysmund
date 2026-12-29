@@ -9,6 +9,9 @@ function collect() {
   for (const f of fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.js') && f !== 'choice-names.js')) files['data/' + f] = fs.readFileSync(path.join(root, 'data', f), 'utf8');
   // The stories in files of their own (data/story): what they say is read from the file, not from code.
   const L = w.STORY_LANGUAGE, say = require('./words')(L), story = {}, storyAt = (file, word, from = 0) => { const s = story[file].src, i = s.indexOf(word, from); return { file, line: lineOf(s, Math.max(0, i)) }; };
+  // The names a story gives to its own pieces of text: only for the texts of that story.
+  const inside = (x, y) => x === y || (x && typeof x === 'object' && Object.values(x).some(z => inside(z, y)));
+  const namesOf = t => { if (!w.STORIES.some(d => d.names)) return null; const d = w.STORIES.find(s => s.names && inside(s, t.x)); return d && d.names; };
   for (const def of w.STORIES) { const file = `data/story/${def.id}.js`; story[file] = { def, src: fs.readFileSync(path.join(root, file), 'utf8') }; }
   const engine = {}; for (const f of fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js'))) engine['js/' + f] = fs.readFileSync(path.join(root, 'js', f), 'utf8');
   const lineOf = (t, i) => t.slice(0, i).split('\n').length, tidy = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -28,7 +31,7 @@ function collect() {
   sections['data/chapter2.js'] = [[1, group('ch2', 'The Hollow Below', 'Hoofdstuk 2').id]];
   group('ch3', "The Crown's Bargain", 'Hoofdstuk 3'); sections['data/chapter3.js'] = [[1, 'ch3']];
   { const at = files['data/chapter3.js'].split('\n').findIndex(l => /-{6,} new events/.test(l)); if (at > -1) sections['data/chapter3.js'].push([at + 1, 'world-events']); }
-  for (const f of ['data/stories.js', 'data/stories2.js']) heads(f, /^\s*\/\/ ={6,} (.+?) \((.+)\) ={6,}/, (m, intro) => group('st-' + tidy(m[1]), nice(m[1]).replace(/\bOf\b/g, 'of').replace(/\bAnd\b/g, 'and'), 'Kleine verhalen', `${m[2]}. ${intro}`).id);
+
   for (const file in story) { const { def, src } = story[file], head = src.split('\n').filter((l, i, a) => l.startsWith('//') && a.slice(0, i).every(x => x.startsWith('//'))).map(l => l.slice(3));
     story[file].group = group('st-' + tidy(def.quest ? def.quest.title : def.id), def.quest ? def.quest.title : def.id, 'Kleine verhalen', head.slice(1).join(' ')).id; }
   group('rules', 'Winkels, spelletjes en dreigingen', 'Spelregels', 'Deze scènes horen bij de regels van het spel en blijven code.');
@@ -37,7 +40,7 @@ function collect() {
   // ---------- one scene ----------
   const scenes = {}, flags = {}, stats = { functions: 0, words: 0, code: 0 };
   const flag = (kind, name, at) => { const f = flags[name] = flags[name] || { set: [], read: [] }; const s = JSON.stringify(at); if (!f[kind].some(x => JSON.stringify(x) === s)) f[kind].push(at); };
-  const ask = (kind, f, at) => { if (typeof f !== 'function') return f; const t = L.told(f), r = t ? say(t) : R[kind](f); stats.functions++; if (r.raw || r.value === null) stats.code++; else stats.words++; r.reads.forEach(x => flag('read', x, at)); r.sets.forEach(x => flag('set', x, at)); return r.value; };
+  const ask = (kind, f, at) => { if (typeof f !== 'function') return f; const t = L.told(f), r = t ? say(t, was => text(was, at) || [], namesOf(t)) : R[kind](f); stats.functions++; if (r.raw || r.value === null) stats.code++; else stats.words++; r.reads.forEach(x => flag('read', x, at)); r.sets.forEach(x => flag('set', x, at)); return r.value; };
   const text = (f, at) => { const v = ask('text', f, at); return v == null || v === '' ? null : Array.isArray(v) ? v : [String(v)]; };
   const effect = (f, at) => f ? ask('effect', f, at) || [] : [];
   const allScenes = {}, keyOf = (ch, id) => ch !== '1' && w.CHAPTERS['1'].scenes[id] ? `${id}@${ch}` : id; let now = '1';   // two scenes can share a name (ko)
@@ -48,7 +51,7 @@ function collect() {
   const literal = f => typeof f === 'function' ? [...String(f).matchAll(/'(\w+)'/g)].map(m => m[1]).filter(x => allScenes[x]) : [];
   const esc = s => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
   // Where a choice stands in the files. Its functions know; else look for its text.
-  const placeOf = (c, near) => { const mine = L.told(c); if (mine) for (const f in story) { const { def, src } = story[f]; for (const [part, l] of [...Object.entries(def.scenes || {}).map(([k, s]) => [k, s.choices || []]), ...Object.entries(def.addTo || {})]) if (l.includes(mine)) return storyAt(f, `'${mine.id}'`, src.search(new RegExp(`\\b${part}\\s*:`))); } for (const k of ['show', 'need', 'fx', 'txt', 'go', 'bonus', 't']) if (typeof c[k] === 'function') { const a = R.where(c[k]); const hit = typeof c.t === 'string' && find(c.t, a.file); if (hit) return hit; }
+  const placeOf = (c, near) => { const mine = L.told(c); if (mine) for (const f in story) { const { def, src } = story[f]; for (const [part, l] of [...Object.entries(def.scenes || {}).map(([k, s]) => [k, s.choices || []]), ...Object.entries(def.addTo || {})]) if ((Array.isArray(l) ? l : l.choices || []).includes(mine)) return storyAt(f, `'${mine.id}'`, src.search(new RegExp(`\\b${part}\\s*:`))); } for (const k of ['show', 'need', 'fx', 'txt', 'go', 'bonus', 't']) if (typeof c[k] === 'function') { const a = R.where(c[k]); const hit = typeof c.t === 'string' ? find(c.t, a.file) : a; if (hit) return hit; }
     if (typeof c.t !== 'string') return near; const own = find(c.t, near.file, near.line); if (own) return own; for (const f in files) { const h = find(c.t, f); if (h) return h; } return near; };
   const find = (t, file, after = 0) => { const s = files[file]; if (!s) return null; const lines = s.split('\n'); let first = 0; for (let i = 0; i < lines.length; i++) if (lines[i].includes(`t: '${esc(t)}'`) || lines[i].includes(`t: "${t.replace(/"/g, '\\"')}"`) || lines[i].includes(`'${esc(t)}'`)) { if (i + 1 >= after) return { file, line: i + 1 }; first = first || i + 1; } return first ? { file, line: first } : null; };
   const outcome = (o, at) => { if (!o) return null; const r = { text: text(o.txt, at), effects: effect(o.fx, at), go: goOf(o.go, at) }; if (o.xp) r.effects.push(`xp +${o.xp}`); if (o.fight) r.fight = o.fight; return r; };

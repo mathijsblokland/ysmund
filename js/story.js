@@ -48,7 +48,7 @@
     const and = () => { const l = [not()]; while (next() === 'and') { i++; l.push(not()); } return l.length === 1 ? l[0] : S => l.every(f => f(S)); };
     const not = () => { if (next() === 'not') { i++; const f = not(); return S => !f(S); } return atom(); };
     // Behind >= and < stands a number, a part of the day, or something else the hero has.
-    const compare = (get, op, isTime) => { const t = take(); let b; if (/^-?\d+$/.test(t)) b = () => +t; else if (isTime && TIMES.includes(t)) b = () => TIMES.indexOf(t); else { const x = term(t); if (!x || WORD[x.kind]) throw wrong('number', t); b = x.get; } return S => { const v = b(S); return v != null && COMPARE[op](number(get(S)), number(v)); }; };   // 'day >= flag.wed_day' is not true as long as there is no wedding day
+    const compare = (get, op, isTime) => { const t = take(); let b; if (/^-?\d+$/.test(t)) b = () => +t; else if (isTime && TIMES.includes(t)) b = () => TIMES.indexOf(t); else { const x = term(t); if (!x || WORD[x.kind]) throw wrong('number', t); b = x.get; } return S => COMPARE[op](number(get(S)), number(b(S))); };   // what is not there yet counts as 0
     const atom = () => {
       const t = take();
       if (t === '(') { const f = or(); expect(')'); return f; }
@@ -100,8 +100,12 @@
 
   // ---------- texts ----------
   // {price}, {name}, {crew.scout} and {flag.stake} are filled in. **bold** and *italic*. Line breaks in the file do not count.
+  // A story can give names of its own to pieces of text that come back often: names: { seeker: { if: '...', text: 'Runa', else: 'Doran' } }.
+  let NAMES = {};
+  const within = (names, f) => { const was = NAMES; NAMES = names || {}; try { return f(); } finally { NAMES = was; } };
   const SLOT = { price: () => null, name: S => window.H.esc(S.name) };
   function slot(t) {
+    if (Object.prototype.hasOwnProperty.call(NAMES, t)) { const x = NAMES[t]; return within({}, () => line(x)); }
     if (SLOT[t]) return t === 'price' ? (S, price) => String(price(S)) : SLOT[t];
     if (/^crew\.\w+$/.test(t)) return S => window.H.crewName(S, t.slice(5));
     if (/^flag\.\w+$/.test(t)) return S => window.H.esc(String(S.flags[t.slice(5)] ?? ''));
@@ -139,17 +143,18 @@
     // Losing health never kills outside a fight; 'full' heals everything.
     health: x => { if (x === 'full') return S => { S.hp = window.H.maxhp(S); }; const n = amount(x); return S => { const d = n(S); S.hp = d < 0 ? Math.max(1, S.hp + d) : Math.min(window.H.maxhp(S), S.hp + d); }; },
     xp: x => { const n = amount(x); return S => window.H.addXp(S, n(S)); },
-    // 'a' · ['a', 'b'] · { a: 'up' } · { a: false } takes it away · { a: { add: 1 } } counts
+    // 'a' · ['a', 'b'] · { a: 'up' } · { a: false } takes it away · { a: { add: 1 } } counts · { a: { inDays: 2 } } remembers a day
     flag: x => { if (typeof x === 'string' || Array.isArray(x)) return each(x, (S, k) => { S.flags[k] = true; });
-      const l = Object.keys(x).map(k => { const v = x[k]; if (v === false) return S => { delete S.flags[k]; }; if (v && typeof v === 'object' && 'add' in v) { const n = amount(v.add); return S => { S.flags[k] = (S.flags[k] || 0) + n(S); }; } if (v && typeof v === 'object') { const f = pick(v, 'is', y => () => y); return S => { const y = f(S); if (y != null) S.flags[k] = y; }; } return S => { S.flags[k] = v; }; }); return S => l.forEach(f => f(S)); },
+      const l = Object.keys(x).map(k => { const v = x[k]; if (v === false) return S => { delete S.flags[k]; }; if (v && typeof v === 'object' && 'inDays' in v) return S => { S.flags[k] = S.time.day + v.inDays; }; if (v && typeof v === 'object' && 'add' in v) { const n = amount(v.add); return S => { S.flags[k] = (S.flags[k] || 0) + n(S); }; } if (v && typeof v === 'object') { const f = pick(v, 'is', y => () => y); return S => { const y = f(S); if (y != null) S.flags[k] = y; }; } return S => { S.flags[k] = v; }; }); return S => l.forEach(f => f(S)); },
     quest: x => { const l = Object.keys(x); l.forEach(k => { if (!/^[a-z_]+$/.test(x[k])) throw wrong('quest-state', String(x[k])); }); return S => l.forEach(k => window.H.quest(S, k, x[k])); },
     item: x => counted(x, (S, k, n) => n < 0 ? window.H.take(S, k, -n) : n && window.H.give(S, k, n)),
     material: x => counted(x, (S, k, n) => window.H.giveMat(S, k, n)),
     rep: x => { if (typeof x !== 'object') throw wrong('effect-value', 'rep'); return counted(x, (S, k, n) => { S.rep[k] = (S.rep[k] || 0) + n; }); },
     recipe: x => each(x, (S, k) => window.H.learn(S, k)), card: x => each(x, (S, k) => window.H.addCard(S, k)),
-    condition: x => each(x, (S, k) => window.H.addCondition(S, k)), cure: x => each(x, (S, k) => { delete S.conditions[k]; }),
+    // 'wounded' · { well_fed: 3 } for so many days
+    condition: x => typeof x === 'object' && !Array.isArray(x) ? counted(x, (S, k, n) => window.H.addTimed(S, k, n)) : each(x, (S, k) => window.H.addCondition(S, k)), cure: x => each(x, (S, k) => { delete S.conditions[k]; }),
     known: x => each(x, (S, k) => { S.known = S.known || {}; S.known[k] = 1; }), join: x => each(x, (S, k) => window.H.joinNamed(S, k)),
-    time: x => { if (x === 'next morning') return S => window.H.untilMorning(S); if (x === 'sleep') return S => window.H.sleep(S); if (typeof x === 'number') return S => window.H.passTime(S, x); throw wrong('time', String(x)); },
+    time: x => { if (x === 'next morning') return S => window.H.untilMorning(S); if (x === 'sleep') return S => window.H.sleep(S); if (typeof x === 'number') return S => window.H.passTime(S, x); if (TIMES.includes(x)) return S => { S.time.phase = TIMES.indexOf(x); }; throw wrong('time', String(x)); },
     rest: x => { if (x !== true) throw wrong('effect-value', 'rest'); return S => window.H.rest(S); },
     // The way out for what has no words: a function with a name in js/story-code.js.
     do: x => { const l = list(x).map(k => { const f = (window.STORY_CODE || {})[k]; if (!f) throw wrong('do', k); return f; }); return S => l.forEach(f => f(S)); }
@@ -157,7 +162,9 @@
   function effect(x) {
     if (Array.isArray(x)) { const l = x.map(effect); return S => l.forEach(f => f(S)); }
     if (!x || typeof x !== 'object') throw wrong('effect-value', JSON.stringify(x));
-    const c = 'if' in x ? condition(x.if) : null, no = x.else ? effect(x.else) : null, l = [];
+    // Only the first that fits.
+    if ('first' in x) { if (!Array.isArray(x.first)) throw wrong('list', 'first'); const l = x.first.map(y => [y.if ? condition(y.if) : null, effect(Object.assign({}, y, { if: undefined }))]); return S => { const hit = l.find(([c]) => !c || c(S)); if (hit) hit[1](S); }; }
+    const c = x.if !== undefined ? condition(x.if) : null, no = x.else ? effect(x.else) : null, l = [];
     for (const k of Object.keys(x)) { if (k === 'if' || k === 'else') continue; if (!EFFECT[k]) throw wrong('effect', k); l.push(EFFECT[k](x[k])); }
     return S => { if (!c || c(S)) l.forEach(f => f(S)); else if (no) no(S); };
   }
@@ -190,7 +197,7 @@
   }
   function scene(x) {
     const enter = x.enter ? effect(x.enter) : null;
-    const s = { art: x.art, title: x.title, text: tell(page(x.text), 'page', x.text), choices: (x.choices || []).map(choice) };
+    const s = { art: typeof x.art === 'string' ? x.art : (f => S => f(S))(pick(x.art, 'art', y => () => y)), title: x.title, text: tell(page(x.text), 'page', x.text), choices: (x.choices || []).map(choice) };
     told.set(s, x); if (x.enter) s.enter = tell(S => enter(S), 'effect', x.enter); if (x.when) s.req = tell(yes(x.when), 'condition', x.when); if (x.redirect) s.redirect = where(x.redirect); return s;
   }
   function quest(x) {
@@ -198,14 +205,20 @@
     q.steps = (x.steps || []).map(s => [tell(words(s.text), 'text', s.text), tell(yes(s.done), 'condition', s.done)]); q.choices = (x.choices || []).map(c => [tell(yes(c.if), 'condition', c.if), tell(words(c.text), 'text', c.text), tell(words(c.note), 'text', c.note)]); if (x.reward) q.reward = tell(words(x.reward), 'text', x.reward); return q;
   }
 
+  // Fights of the story itself: fights: { st_porters: { enemies: ['lampwarden'], win: { go: 'st_letter', effect: { ... } }, lose: { ... } } }
+  function fight(x) { const e = { enemies: x.enemies }; for (const [k, fx] of [['win', 'winFx'], ['lose', 'loseFx']]) if (x[k]) { if (x[k].go != null) e[k] = where(x[k].go); if (x[k].effect) { const f = effect(x[k].effect); e[fx] = tell(S => f(S), 'effect', x[k].effect); } } return e; }
+
   const stories = [];
-  window.STORY = def => {
+  window.STORY = def => within(def.names, () => {
     const C = window.CHAPTERS[def.chapter || 'world']; stories.push(def);
     if (def.quest) { C.quests = C.quests || {}; C.quests[def.quest.id] = quest(def.quest); }
     for (const id in def.scenes || {}) C.scenes[id] = scene(def.scenes[id]);
     // Extra choices in scenes of others: before the way out, which always stands last.
-    for (const id in def.addTo || {}) { const s = C.scenes[id]; if (!s) throw wrong('scene', id); s.choices.splice(s.choices.length - 1, 0, ...def.addTo[id].map(choice)); }
-  };
+    // { text, choices } also adds a line to the text of that scene: something in the town that stays different.
+    for (const id in def.addTo || {}) { const s = C.scenes[id], x = def.addTo[id]; if (!s) throw wrong('scene', id); s.choices.splice(s.choices.length - 1, 0, ...(Array.isArray(x) ? x : x.choices || []).map(choice));
+      if (x.text) { const was = s.text, more = page(x.text); s.text = tell(S => (typeof was === 'function' ? was(S) : was) + more(S), 'more', x.text, was); } }
+    for (const id in def.fights || {}) { C.encounters = C.encounters || {}; C.encounters[id] = fight(def.fights[id]); }
+  });
   window.STORIES = stories;
-  window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, isOne, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), WORD: Object.keys(WORD), EFFECT: Object.keys(EFFECT), SAME };
+  window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, fight, within, isOne, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), WORD: Object.keys(WORD), EFFECT: Object.keys(EFFECT), SAME };
 })();

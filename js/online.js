@@ -61,7 +61,8 @@
       code = String(code).replace(/\s/g, ''); if (!/^\d{6,10}$/.test(code)) throw trouble('code');
       let r; try { r = await call('/auth/v1/verify', { body: { type: 'email', email: String(email).trim(), token: code } }); } catch (e) { throw e.kind === 'other' ? trouble('code', e.message) : ours(e); }
       if (!r || !r.access_token) throw trouble('code');
-      const m = read(), next = { ...(r.user && m.user === r.user.id ? m : { tally: m.tally }), ready: false }; keepSession(next, r); write(next);   // someone else: nothing of the one before
+      const m = read(); if (r.user && m.user && m.user !== r.user.id) window.SYNC.handOver(m);   // heroes of the one before stay with that account
+      const next = { ...(r.user && m.user === r.user.id ? m : { tally: m.tally }), ready: false }; keepSession(next, r); write(next);   // someone else: nothing of the one before
     }
     await run('start_account', { p_over16: over16 === true, p_privacy: PRIVACY }); change(m => { m.ready = true; });
   }
@@ -75,7 +76,7 @@
     const s = read().session; if (s) { let t = s.access; if (s.until < Date.now()) t = await renew().catch(() => null); if (t) await call('/auth/v1/logout?scope=local', { token: t }).catch(() => {}); }
     change(m => { delete m.session; delete m.admin; m.ready = false; m.ended = false; }); asked = null;
   }
-  async function remove() { await run('delete_account'); write({}); asked = null; }
+  async function remove() { const who = read().user; await run('delete_account'); write({}); asked = null; window.SYNC.dropKept(who); }
 
   window.ONLINE_API = {
     on, sendCode, enter, signOut, remove, run, open, checkAdmin, signed, trouble, read, change,

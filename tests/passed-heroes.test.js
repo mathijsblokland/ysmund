@@ -46,7 +46,7 @@ test('a journal from before, left on such an ending, moves over too; the living 
 
 test('deleting: No keeps the hero and can be read, Yes removes them', () => {
   const g = game().start({ name: 'Brenna' }).at('end_silence'); g.q('#restart').click();
-  g.q('[data-del]').click(); assert.ok(g.q('#dn').classList.contains('btn-paper'), 'dark text on parchment');
+  g.q('[data-del]').click(); assert.ok(g.q('#dy').classList.contains('btn-paper') && g.q('#dn').classList.contains('btn-dark'), 'both can be read on parchment'); assert.equal([...g.q('#overlay').querySelectorAll('button')].at(-1).id, 'dn', 'the safe answer comes last');
   g.q('#dn').click(); assert.ok(!g.q('#overlay').classList.contains('on')); assert.ok(g.q('[data-gone]'));
   g.q('[data-del]').click(); g.q('#dy').click(); assert.equal(g.q('[data-gone]'), null); assert.deepEqual(slots(g), []);
 });

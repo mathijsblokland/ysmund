@@ -77,7 +77,7 @@ test('deleting without a connection, while another phone played on: the hero com
 });
 
 test('no empty journal, or made by a newer game: it waits online and nothing on the phone changes', async () => {
-  const m = mail(), four = await phone(m, { 0: world('Anna'), 1: world('Bram') }), g = await phone(m, { 0: world('Cees'), 1: world('Daan') }); assert.equal(names(g).filter(Boolean).length, 3); assert.equal(g.state.waiting.length, 1); g.q('#titleacc').click(); assert.match(g.q('#app').textContent, /Needs an empty journal/);
+  const m = mail(), four = await phone(m, { 0: world('Anna'), 1: world('Bram') }), g = await phone(m, { 0: world('Cees'), 1: world('Daan') }); assert.equal(names(g).filter(Boolean).length, 3); assert.equal(g.state.waiting.length, 1); g.q('#titleacc').click(); assert.match(g.q('#app').textContent, /Rests until a place is free/);
   await four.sync(); const uid = store(four, 0).uid; await s.db.query(`update public.heroes set rev = rev + 1, game_version = '9.0.0' where id = $1`, [uid]); const was = plain(store(four, 0)); await four.sync(); assert.deepEqual(plain(store(four, 0)), was); assert.equal(four.state.problem, 'update');
   open(four); play(four, 1); await four.push(); assert.equal((await online(uid)).game_version, '9.0.0', 'never saved over');
 });
@@ -95,9 +95,39 @@ test('from the menu: a newer story waits until you leave the page of your accoun
   const m = mail(), a = await phone(m, { 0: world('Menu') }), b = await phone(m); open(a); a.q('#hMenu').click(); a.q('#menuacc').click(); await a.push(); await b.sync(); open(b); play(b, 55); await b.push(); a.q('#synnow').click(); await a.push(); await a.sync(); assert.ok(a.q('#synnow')); a.q('#accback').click(); assert.equal(a.S.gold, 55); assert.deepEqual(a.errors, []);
 });
 
-test('sign out and in again: nothing is asked; someone else starts clean', async () => {
-  const m = mail(), a = await phone(m, { 0: world('Uit') }), uid = store(a, 0).uid; await a.w.ONLINE_API.signOut(); open(a); play(a, 8); await a.push(); assert.equal((await online(uid)).rev, 1); await a.w.ONLINE_API.sendCode(m); await a.w.ONLINE_API.enter(m, s.mails.at(-1).code, true); await a.sync(); assert.equal(over(a), ''); assert.equal((await online(uid)).save.gold, 8);
-  await a.w.ONLINE_API.signOut(); const o = mail(); await a.w.ONLINE_API.sendCode(o); await a.w.ONLINE_API.enter(o, s.mails.at(-1).code, true); await a.sync(); assert.equal(over(a), ''); assert.equal((await s.db.query('select count(*)::int n from public.heroes where id = $1', [uid])).rows[0].n, 2);
+// Signs out the way a player does; answers with the text of a question that comes after it, or ''.
+async function signOut(g, sure = true) {
+  if (!g.q('#accout')) g.q('#titleacc').click(); g.q('#accout').click(); g.q('#sureyes').click(); await until(() => !g.w.ONLINE_API.user || /Not everything/.test(over(g)));
+  const t = over(g); if (t) { g.q(sure ? '#sureyes' : '#sureno').click(); if (sure) await until(() => !g.w.ONLINE_API.user); } await new Promise(r => setTimeout(r, 20)); if (g.q('#accback')) g.q('#accback').click(); return t;
+}
+const signIn = async (g, m) => { const A = g.w.ONLINE_API; await A.sendCode(m); await A.enter(m, s.mails.at(-1).code, true); await g.sync(); };
+const owner = async uid => (await s.db.query('select u.email from public.heroes h join auth.users u on u.id = h.user_id where h.id = $1 and h.save is not null', [uid])).rows.map(r => r.email);
+
+test('signing out brings the heroes online and takes them off the phone; signing in brings them back', async () => {
+  const m = mail(), dead = { ...world('Rust'), passed: { title: 'The End', chapter: 1, day: 3 } }, a = await phone(m, { 0: world('Uit'), 100: { ...dead, slot: 100 } }), uid = store(a, 0).uid; open(a); play(a, 8); assert.equal(await signOut(a), ''); assert.deepEqual(names(a), [null, null, null]); assert.equal(store(a, 100), null); assert.equal((await online(uid)).save.gold, 8);
+  await signIn(a, m); assert.equal(store(a, 0).name, 'Uit'); assert.equal(store(a, 0).gold, 8); assert.equal(store(a, 100).name, 'Rust'); assert.equal(over(a), ''); assert.deepEqual(a.errors, []);
+});
+
+test('someone else on the same phone never gets the heroes of the one before; heroes without an account come along', async () => {
+  const m = mail(), o = mail(), a = await phone(m, { 0: world('Vaneen') }), uid = store(a, 0).uid; await signOut(a); a.start({ name: 'Gast' }); a.q('#hMenu').click(); a.q('#menuquit').click(); const guest = store(a, 0).uid;
+  await signIn(a, o); assert.deepEqual(names(a).filter(Boolean), ['Gast']); assert.deepEqual(await owner(uid), [m]); assert.deepEqual(await owner(guest), [o]);
+  await signOut(a); await signIn(a, m); assert.deepEqual(names(a).filter(Boolean), ['Vaneen']); assert.deepEqual(await owner(guest), [o]); assert.deepEqual(a.errors, []);
+});
+
+test('what is not online yet does not disappear: you are asked, and it waits for its own player', async () => {
+  const m = mail(), o = mail(), a = await phone(m, { 0: world('Veilig'), 1: world('Onderweg') }), i = names(a).indexOf('Onderweg'), uid = store(a, i).uid; s.down = true; open(a, i); play(a, 66); assert.match(await signOut(a, false), /New progress of Onderweg/); assert.ok(a.w.ONLINE_API.user, 'stay'); assert.equal(names(a).filter(Boolean).length, 2);
+  assert.match(await signOut(a), /Onderweg/); s.down = false; assert.deepEqual(names(a).filter(Boolean), ['Onderweg'], 'the one that is safe online has left');
+  await signIn(a, o); assert.deepEqual(names(a), [null, null, null]); assert.deepEqual(await owner(uid), [m]); assert.ok(!/Onderweg/.test(a.q('#app').textContent));
+  await signOut(a); await signIn(a, m); assert.deepEqual(names(a).filter(Boolean).sort(), ['Onderweg', 'Veilig']); await a.sync(); assert.equal((await online(uid)).save.gold, 66); assert.equal(over(a), ''); assert.ok(!Object.keys(a.w.localStorage).some(k => /kept/.test(k))); assert.deepEqual(a.errors, []);
+});
+
+test('signed out by itself, then someone else signs in: the heroes stay with their own account', async () => {
+  const m = mail(), o = mail(), a = await phone(m, { 0: world('Verlopen') }), uid = store(a, 0).uid; s.expire(); s.refresh.clear(); open(a); play(a, 12); await a.push(); assert.match(over(a), /You were signed out/); a.q('#nok').click(); assert.deepEqual(names(a).filter(Boolean), ['Verlopen'], 'you can play on');
+  await signIn(a, o); assert.deepEqual(names(a), [null, null, null]); assert.deepEqual(await owner(uid), [m]); await signOut(a); await signIn(a, m); assert.equal(store(a, 0).gold, 12); assert.equal((await online(uid)).save.gold, 12);
+});
+
+test('signing out from the menu while you play brings you to the first screen', async () => {
+  const m = mail(), a = await phone(m, { 0: world('Midden') }); open(a); a.q('#hMenu').click(); a.q('#menuacc').click(); assert.equal(await signOut(a), ''); assert.ok(a.q('[data-new]')); assert.equal(a.S, null); assert.deepEqual(names(a), [null, null, null]); assert.deepEqual(a.errors, []);
 });
 
 test('the sum of a hero does not depend on the order of things or the journal', () => {
@@ -110,4 +140,42 @@ test('signed out by itself: the game says so once, because new progress no longe
 
 test('a hero deleted while the game is still looking online goes at once, not only the next time', async () => {
   const m = mail(), a = await phone(m, { 0: world('Meteen') }), uid = store(a, 0).uid; const busy = a.sync(); a.q('[data-del="0"]').click(); a.q('#dy').click(); await busy; await a.sync(); assert.equal((await online(uid)).save, null);
+});
+
+const takeOff = async (g, name) => { const i = names(g).indexOf(name); g.q(`[data-del="${i}"]`).click(); assert.deepEqual([...g.q('#overlay').querySelectorAll('button')].map(x => x.id), ['doff', 'dy', 'dn']); g.q('#doff').click(); await until(() => !g.q('#doff')); await g.sync(); };
+const erase = async (g, name) => { g.q(`[data-del="${names(g).indexOf(name)}"]`).click(); g.q('#dy').click(); await g.sync(); await g.sync(); };
+const here = g => names(g).filter(Boolean).sort(), quiet = g => { while (over(g)) g.q('#nok').click(); };
+const waitingRow = (g, name) => { if (!g.q('#accout')) g.q('#titleacc').click(); return g.all('[id^="bring"]').find(x => x.textContent.includes(name)); };
+
+test('take a hero off this phone: it stays online, keeps its place and comes back when you ask', async () => {
+  const m = mail(), a = await phone(m, { 0: world('Anna'), 1: world('Bram'), 2: world('Cees') }), uid = store(a, 0).uid; assert.equal(a.q('[data-new]'), null, 'three is the most');
+  await takeOff(a, 'Anna'); assert.ok((await online(uid)).save); assert.deepEqual(here(a), ['Bram', 'Cees']); assert.equal(a.q('[data-new]'), null, 'taking a hero off gives no extra place'); await a.sync(); assert.deepEqual(here(a), ['Bram', 'Cees'], 'does not come back by itself');
+  const row = waitingRow(a, 'Anna'); assert.match(row.textContent, /Bring back/); row.click(); await until(() => names(a).includes('Anna')); await a.sync(); a.q('#accback').click(); assert.deepEqual(here(a), ['Anna', 'Bram', 'Cees']); assert.deepEqual(a.errors, []);
+});
+
+test('one hero without an account, three with one; who had more keeps them', async () => {
+  const g = game({}, { ...s.opts, store: { ysmund_prefs: '{"tips":false,"numbers":false}' } }); g.start({ name: 'Enige' }); g.q('#hMenu').click(); g.q('#menuquit').click(); assert.equal(g.q('[data-new]'), null); assert.match(g.q('#moreplaces').textContent, /Three heroes/); g.q('#moreplaces').click(); assert.ok(g.q('#accmail')); assert.match(g.q('#app').textContent, /three heroes instead of one/);
+  g.q('#accback').click(); g.sync = () => g.w.SYNC.sync(true); const m = mail(); await signIn(g, m); await g.sync(); assert.ok(g.q('[data-new]')); assert.equal(g.q('#moreplaces'), null); assert.match(g.q('#app').textContent, /2 empty/);
+  const old = game({ 0: world('Eerste'), 1: world('Tweede') }, { ...s.opts, store: { ysmund_prefs: '{"tips":false,"numbers":false}' } }); assert.equal(old.all('[data-load]').length, 2); old.q('[data-load="1"]').click(); old.settle(); assert.equal(old.S.name, 'Tweede'); assert.ok(game().q('[data-new]'));
+});
+
+test('a fourth hero rests: nothing is lost, it cannot be played, and goes on when a place comes free', async () => {
+  const m = mail(), a = await phone(m, { 0: world('Anna'), 1: world('Bram'), 2: world('Cees') }); await signOut(a); a.start({ name: 'Gast' }); a.q('#hMenu').click(); a.q('#menuquit').click(); const guest = store(a, 0).uid;
+  await signIn(a, m); assert.match(over(a), /Gast is resting/); quiet(a); assert.deepEqual(here(a), ['Anna', 'Bram', 'Cees']); assert.ok((await online(guest)).save); assert.equal((await online(guest)).resting, true); waitingRow(a, 'Gast').click(); await until(() => /stays online for now/.test(over(a))); assert.match(over(a), /Rests until/); a.q('#nok').click(); a.q('#accback').click(); assert.deepEqual(here(a), ['Anna', 'Bram', 'Cees']);
+  const b = await phone(m); assert.deepEqual(here(b), ['Anna', 'Bram', 'Cees'], 'on every phone the same'); await erase(a, 'Bram'); assert.deepEqual(here(a), ['Anna', 'Cees', 'Gast']); assert.equal((await online(guest)).resting, false); assert.deepEqual(a.errors, []);
+});
+
+test('two phones make a hero at the same time: the one too many rests, but not while you play it', async () => {
+  const m = mail(), a = await phone(m, { 0: world('Anna'), 1: world('Bram') }), b = await phone(m); s.down = true; a.start({ name: 'Links' }); play(a, 5); b.start({ name: 'Rechts' }); play(b, 6); await a.push(); await b.push(); s.down = false; await a.sync(); open(b, names(b).indexOf('Rechts')); await b.sync(); assert.equal(b.S.name, 'Rechts'); play(b, 7); await b.sync(); quiet(b);
+  assert.deepEqual(here(b), ['Anna', 'Bram', 'Links']); const r = (await s.db.query("select save->>'gold' g, resting from public.heroes where name = 'Rechts'")).rows[0]; assert.deepEqual([r.g, r.resting], ['7', true], 'what was played is kept');
+});
+
+test('a story that ended gives its place back; extra places give more; nobody can give them to themselves', async () => {
+  const m = mail(), a = await phone(m, { 0: world('Anna'), 1: world('Bram'), 2: world('Cees'), 100: { ...world('Klaar'), slot: 100, passed: { title: 'The End', chapter: 1, day: 3 } } }); assert.equal(over(a), ''); assert.equal(store(a, 100).name, 'Klaar'); assert.equal(a.state.waiting.length, 0);
+  await assert.rejects(s.db.transaction(async t => { await t.query(`select set_config('request.jwt.claim.sub', $1, true)`, [a.w.ONLINE_API.user]); await t.exec('set local role authenticated'); await t.query('update public.profiles set extra_places = 9'); }), /permission denied/); await s.db.query('update public.profiles set extra_places = 2 where user_id = (select id from auth.users where email = $1)', [m]);
+  await a.sync(); assert.ok(a.q('[data-new]')); for (const n of ['Vier', 'Vijf']) { a.start({ name: n }); play(a, 3); await a.sync(); } assert.equal(a.q('[data-new]'), null); assert.equal(a.all('[data-load]').length, 5); const b = await phone(m); assert.equal(b.all('[data-load]').length, 5); assert.deepEqual([...a.errors, ...b.errors], []);
+});
+
+test('taking a hero off without a connection: nothing disappears', async () => {
+  const m = mail(), a = await phone(m, { 0: world('Blijft') }); s.down = true; open(a); play(a, 71); a.q('[data-del="0"]').click(); a.q('#doff').click(); await until(() => /Not online yet/.test(over(a))); s.down = false; assert.equal(store(a, 0).gold, 71); const g = game({ 0: world('Gast') }); g.q('[data-del="0"]').click(); assert.equal(g.q('#doff'), null, 'only with an account');
 });

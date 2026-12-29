@@ -61,4 +61,11 @@ Geluid zit in de game zelf en heeft geen plugin nodig. Alles loopt via `js/devic
 - [ ] Het app-ID nog een keer bevestigen: `app.ysmund.game`, van het domein `ysmund.app`; na de eerste upload kan het nooit meer veranderen. Het staat in `capacitor.config.json`, het Xcode-project, `android/app/build.gradle` en `strings.xml`.
 - [ ] Een dienst voor live updates kiezen en de plugin inbouwen. Dat kan niet meer met een live update zelf.
 - [ ] Het icoon opnieuw maken uit het origineel van 1024 pixels: `node pictures.mjs pad/naar/app_icon.png`. Nu is het vergroot uit 512.
+- [ ] De live database aanmaken, invullen in `data/online.js`, en bouwen met `--app --live`. Nu gebruikt de app de testdatabase.
+- [ ] Privacyverklaring op de website, met een link in het spel (*What we keep*) en in beide winkels.
+- [ ] iPhone: vooraf toestemming vragen voor *Count my heroes*. Apple vraagt dat ook voor anonieme gegevens (richtlijn 5.1.1). Op het web is het nu een melding.
+- [ ] `PrivacyInfo.xcprivacy` en de privacylabels van Apple, en *Data safety* van Google: e-mailadres, spelgegevens en gebruikers-ID.
+- [ ] Een testaccount voor de keuring, met een vaste code. De keurders kunnen de mail met de inlogcode niet lezen.
+- [ ] Google: een webpagina waar je zonder de app je account kunt laten verwijderen.
+- [ ] Android: de app een keer bouwen en op een echte telefoon inloggen, synchroniseren en offline spelen. Op de iPhone ook.
 - [ ] De rest staat in `docs/release-plan.md`.

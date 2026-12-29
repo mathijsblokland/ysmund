@@ -60,3 +60,13 @@ test('no secret key in the game, and nothing of the account in the offline copy'
   const root = path.join(__dirname, '..'), all = ['data/online.js', 'js/online.js'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('');
   assert.doesNotMatch(all.replace('sb_secret_...', ''), /sb_secret_|service_role|eyJ[\w-]{20}/); assert.match(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), /if \(url\.origin !== location\.origin\) return;/);
 });
+
+test('heroes as files: only for the makers, once the game knows who you are', async () => {
+  const hero = JSON.parse(JSON.stringify(game().start({ name: 'Bestand' }).S)), g = game({ 0: hero }, { ...s.opts, store: { ysmund_prefs: '{"tips":false,"numbers":false}' } }), A = g.w.ONLINE_API;
+  const menu = () => { g.q('[data-load="0"]').click(); g.settle(); g.q('#hMenu').click(); const r = !!g.q('#menucopy'); g.q('#menuquit').click(); return r; };
+  assert.equal(g.q('#fromfile'), null); assert.equal(menu(), false); await signIn(g, 'gewoon@example.com'); g.q('#accdone').click(); await A.checkAdmin(); await new Promise(r => setTimeout(r, 40)); assert.equal(g.q('#fromfile'), null); assert.equal(menu(), false); await assert.rejects(A.open('is_admin'), /permission denied/); await A.signOut();
+  await s.db.query(`insert into auth.users (email) values ('maker@example.com') on conflict do nothing`); await s.db.query(`insert into private.admins select id from auth.users where email = 'maker@example.com'`);
+  g.q('#titleacc').click(); g.q('#accback').click(); await signIn(g, 'maker@example.com'); g.q('#accdone').click(); await until(() => g.q('#fromfile')); assert.equal(menu(), true); s.down = true; assert.ok(A.admin, 'also without a connection'); s.down = false;
+  await A.signOut(); g.q('#titleacc').click(); g.q('#accback').click(); assert.equal(g.q('#fromfile'), null); assert.equal(menu(), false); assert.deepEqual(g.errors, []);
+  assert.ok(game().q('#fromfile'), 'without accounts it is the only copy');
+});

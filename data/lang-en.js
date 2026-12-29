@@ -80,7 +80,7 @@ window.LANG.en = {
     account: 'Your account', accountSub: 'Your heroes safe online', accountIn: 'Signed in as {e}',
     accWhy: 'With an account your heroes are kept online too. Lose your phone or play on another one, and you go on where you were. It is free, and you never need one to play.',
     accEmail: 'Your email address', accAgree: 'I am 16 or older', accAgreeSub: 'And I agree with what the game keeps about me', accSend: 'Send me a code',
-    accYoung: 'Younger than 16? You can play the whole game without an account. “Keep a copy of this hero” in the menu keeps your hero safe.',
+    accYoung: 'Younger than 16? You can play the whole game without an account. Your heroes then stay on this phone only.',
     accCode: 'The code from the email', accCodeSent: 'We sent a code to {e}. It can take a minute; look in your spam folder too.', accGo: 'Sign in', accAgain: 'Send a new code', accOther: 'Use another address', accBusy: 'One moment…',
     accKeep: 'What we keep', accOut: 'Sign out', accDelete: 'Delete my account', accSettings: 'Account',
     accOutT: 'Sign out?', accOutText: 'Your heroes stay on this phone and online. Sign in again whenever you like.',

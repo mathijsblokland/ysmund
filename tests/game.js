@@ -27,6 +27,7 @@ function game(saves, opts = {}) {
   const d = w.document, q = s => d.querySelector(s), all = s => [...d.querySelectorAll(s)];
   const g = {
     w, d, q, all, errors,
+    run: code => new vm.Script(code).runInContext(inPage),   // code in the page itself: reaches the engine's own variables (let CR_MSG)
     get S() { return w.__ysmund.S; },
     // Start a new hero. Options: race, cls, bg
     start(o = {}) {

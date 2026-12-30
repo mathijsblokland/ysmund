@@ -15,6 +15,7 @@
     "story-diff": "node tests/story-tools.js diff",
     "story-side": "node tests/story-tools.js side",
     "story-gaps": "node tests/story-tools.js gaps",
+    "craft-record": "node tests/craft-record.js record",
     "fightsim": "node tests/fightsim.js",
     "levelpace": "node tests/levelpace.js",
     "build": "node tools/build.mjs",

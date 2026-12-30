@@ -24,14 +24,50 @@ function observe(w = window) {
     choice: e.matches('.choice,.evopt,[data-f]'),
     label: clean(e.getAttribute('aria-label') || e.textContent || e.id || e.className).slice(0, 140),
   }));
+  const main =
+    d.querySelector('[data-qopen="main"]') ||
+    taps.find((e) => e.matches('[data-qopen]') && /Main quest/i.test(e.textContent));
+  const card = main?.matches('[aria-expanded="true"]') ? main.nextElementSibling : null;
+  const objective = card?.querySelector(
+    ':scope > div:first-of-type > div > span:last-child:not([style*="line-through"])',
+  );
+  const clock = d
+    .querySelector('#hMenu')
+    ?.parentElement?.nextElementSibling?.textContent?.match(/(\d+) nights/i);
+  const visible = {
+    hero: !!d.querySelector('.abil'),
+    raise: taps.findIndex((e) => e.matches('button[data-act="raise"]')),
+    offers: taps.map((e) => {
+      if (!e.matches('button[data-d="1"]')) return null;
+      const row = e.closest('.mrow');
+      if (!row) return null;
+      const price = Number(row.querySelector('.mprice')?.textContent?.trim());
+      const line = row.textContent;
+      const buyer = line.match(/Fetches (\d+) in (.+?)(?:\d+ in stock|In stock|Sold out|$)/i);
+      const paid = line.match(/You paid (\d+)/i);
+      return {
+        price,
+        margin: paid ? price - Number(paid[1]) : buyer ? Number(buyer[1]) - price : null,
+        route: buyer?.[1] ? line.slice(line.indexOf('Fetches'), line.indexOf('Fetches') + 65) : '',
+      };
+    }),
+
+    openMain: main?.matches('[aria-expanded="false"]') ? taps.indexOf(main) : -1,
+    journal: !!d.querySelector('[data-qopen], [data-qtab]'),
+    objective: objective?.textContent,
+    nights: clock ? Number(clock[1]) : null,
+    recipes: taps.flatMap((e, i) => (e.matches('[data-rc]:not(.on),[data-st]:not(.on)') ? [i] : [])),
+  };
   const place = S?.scene || 'intro';
   return {
+    visible,
     telemetry: {
       map: {
         points: Object.entries(w.WORLD?.places || {}).map(([id, { name, x, y }]) => ({ id, name, x, y })),
         roads: (w.WORLD?.routes || []).map(({ a, b }) => [a, b]),
       },
       cls: S?.cls,
+      chapters: S?.chapters?.map((c) => c.n),
       scene: S?.scene,
       passed: S?.passed?.title,
       outcome: S?.flags?.outcome,
@@ -148,6 +184,8 @@ async function open(o) {
         delete s.telemetry;
         delete s.completed;
         for (const a of s.actions) a.kind = classify(a);
+        // Preserve the original replay hash. These hints come exclusively from rendered controls.
+        Object.defineProperty(s, 'visible', { enumerable: false });
         return s;
       },
       async click(i) {

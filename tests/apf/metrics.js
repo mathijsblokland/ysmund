@@ -23,7 +23,9 @@ const policy = fingerprint([
   'tests/apf/journey.js',
   'tests/apf/night-worker.js',
   'tests/apf/nightly.js',
-  ...['research', 'metrics', 'driver', 'player', 'learning'].map((x) => 'tests/apf/' + x + '.js'),
+  ...['outcomes', 'planner', 'research', 'metrics', 'driver', 'player', 'learning'].map(
+    (x) => 'tests/apf/' + x + '.js',
+  ),
 ]);
 const diff = (a, b) =>
   Object.fromEntries(
@@ -183,7 +185,7 @@ function tracker(run, first) {
       b.gold >= prior.gold
     ) {
       prior.count++;
-      if (prior.count === 3)
+      if (prior.count === 3 && !b.fight)
         run.notes.push({
           step,
           type: 'farm',

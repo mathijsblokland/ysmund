@@ -251,7 +251,8 @@ function insights() {
       ]),
     );
     const stable = runs.filter(
-      (r) => !['evolve', 'train'].includes(r.mode) && !['fout', 'onderbroken'].includes(r.stop),
+      (r) =>
+        !['evolve', 'train', 'klasseproef'].includes(r.mode) && !['fout', 'onderbroken'].includes(r.stop),
     );
     if (groups(stable, (r) => [r.experiment, r.build, r.policy, r.mode].join()).length > 1)
       compare(

@@ -32,6 +32,8 @@ function classify({ id, label, nav, choice }) {
   return choice ? 'story' : 'other';
 }
 function player(persona, rng, config = {}) {
+  const assess = require('./planner').planner(persona, config);
+  let observation;
   let plan = 'buy',
     marketTurns = 0,
     stuck = 0,
@@ -57,8 +59,7 @@ function player(persona, rng, config = {}) {
     strategist: /^(Rimeborn|Acolyte|Mage|Raise Arcana)/,
     hasty: /^(Human|Sailor|Fighter|Raise Arms)/,
   }[persona];
-  let selected = false,
-    raised = false;
+  let selected = false;
 
   const p = profiles[persona],
     counts = new Map(),
@@ -95,6 +96,7 @@ function player(persona, rng, config = {}) {
                 : Object.keys(p)[0];
       const diversion = config.explore && rng() < 0.1 ? Math.floor(rng() * s.actions.length) : -1;
       const combat = s.actions.some((x) => /vs \d+ · \d+ damage/.test(x.label));
+      observation = assess(s, { weak, combat, creating, peak });
       const ranked = s.actions
         .map((a, i) => {
           const key = [s.place, a.id === 'cnext' ? s.body.slice(0, 90) : a.id, a.label].join('|'),
@@ -114,15 +116,22 @@ function player(persona, rng, config = {}) {
             if (a.id === 'cnext') score += selected ? 150 : -150;
             if (!selected && !a.id && affinity?.test(a.label) && rng() < 0.65) score += 16;
           }
-          if (has('rname') && !raised && /^Raise /.test(a.label))
-            score += 70 + (affinity?.test(a.label) ? 18 : 0);
+          if (has('rname') && /^Raise /.test(a.label)) score += 70 + (affinity?.test(a.label) ? 18 : 0);
           if (a.id === 'toworld') score += 200;
           if (!s.world) {
             if (!creating && (a.kind === 'trade' || a.kind === 'craft')) score -= p[a.kind] || 0;
             if (/Set out for Greyhold|Begin the journey/i.test(a.label)) score += 35;
           }
           score += rng() * p.noise - Math.min(visits, 5) * 4 - 30 * (failures.get(key) || 0);
-          const state = [s.place, weak ? 'low' : 'ok', goal, a.id, a.label.replace(/\d+/g, '#')].join('|');
+          const state = [
+            s.place,
+            observation.intent.phase,
+            observation.intent.nights <= 2 && observation.intent.nights != null ? 'urgent' : 'normal',
+            weak ? 'low' : 'ok',
+            goal,
+            a.id,
+            a.label.replace(/\d+/g, '#'),
+          ].join('|');
           const q = config.q?.[state];
           const learned = q ? Math.max(-12, Math.min(12, q.value * Math.min(1, q.n / 4))) : 0;
           score += learned + (creating ? 0 : config.weights?.[a.kind] || 0) + (diversion === i ? 45 : 0);
@@ -178,14 +187,31 @@ function player(persona, rng, config = {}) {
             const repeats = recent.filter((x) => x === key).length;
             if (repeats >= 3) score -= repeats * 28;
           }
+          const reasoning = observation.rate(a, i, visits);
+          if (q?.losses) {
+            score -= Math.min(16, q.losses * 5);
+            reasoning.why.push('eerdere nederlaag');
+          }
+          score += reasoning.value;
           if (avoid?.has(a.label)) score -= 250;
-          return { i, key, state, learned, score, visits, goal };
+          return {
+            i,
+            key,
+            state,
+            learned,
+            score,
+            visits,
+            goal,
+            intent: observation.intent,
+            reasons: reasoning.why,
+          };
         })
         .sort((a, b) => b.score - a.score);
       return {
         ...ranked[0],
         alternatives: ranked.map((x) => ({
           index: x.i,
+          reasons: x.reasons,
           label: s.actions[x.i].label,
           kind: s.actions[x.i].kind,
           score: +x.score.toFixed(2),
@@ -195,9 +221,10 @@ function player(persona, rng, config = {}) {
       };
     },
     remember(key, unchanged, a, s, entry) {
+      if (a) observation?.record(a);
       if (a?.id === 'cnext') selected = false;
       else if (s?.actions?.some((x) => x.id === 'cnext') && a && !a.id) selected = true;
-      if (/^Raise /.test(a?.label || '')) raised = true;
+
       stuck = entry && s.place === entry.place && entry.gold === s.gold && entry.hp === s.hp ? stuck + 1 : 0;
       if (merchant && entry) {
         if (a.id === 'mktok' && s.gold < entry.gold) {

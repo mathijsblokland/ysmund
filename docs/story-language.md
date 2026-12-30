@@ -2,6 +2,8 @@
 
 Eén verhaal is één bestand in `data/story/`, met alleen tekst en korte regels. Het bestand heet net als de `id`, en staat in `index.html` onder de andere verhalen. Een compleet voorbeeld met bijna alle woorden staat in [`tests/story-examples/lost-glove.js`](../tests/story-examples/lost-glove.js).
 
+Voor het eerst? Begin bij [nieuw-verhaal.md](nieuw-verhaal.md). `npm run nieuw-verhaal -- "The Frozen Bell"` maakt een bestand met uitleg erin.
+
 Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, regel, scène en keuze.
 
 ## De delen

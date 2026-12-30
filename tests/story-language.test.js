@@ -54,6 +54,10 @@ test('a story file can be played: from the town, through the test, to the end of
   const poor = hero(S => { S.quests = { q_glove: 'active' }; Object.assign(S.flags, { glove_found: true, glove_torn: true }); S.gold = 3; }); poor.at('sx_glove'); const b = poor.all('#app .choice').find(x => /Mend it/.test(x.textContent)); assert.ok(b.disabled); assert.match(b.textContent, /Needs 10 crowns/);
 });
 
+test('materials come and go: { salt: 2 } and { salt: -1 }', () => {
+  const g = hero(), f = x => g.w.STORY_LANGUAGE.effect(x)(g.S); f({ material: { salt: 2 } }); f({ material: { salt: -1 } }); assert.equal(g.w.H.mat(g.S, 'salt'), 1); f({ material: { salt: -5 } }); assert.equal(g.w.H.mat(g.S, 'salt'), 0, 'never below nothing');
+});
+
 test('names of your own, a fight, a line in the town, days and "the first that fits"', () => {
   const g = hero(S => { S.items = { miners_pie: 1 }; S.hp = 5; }), page = () => g.q('#app').textContent;
   assert.doesNotMatch(page(), /scarf hangs/); g.pick('Give a stranger a scarf'); assert.match(page(), /belongs to a stranger/); assert.equal(g.w.CHAPTERS.world.scenes.sx_scarf.art(g.S), 'scene_harbour');

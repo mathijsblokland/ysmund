@@ -180,7 +180,7 @@
       const l = Object.keys(x).map(k => { const v = x[k]; if (v === false) return S => { delete S.flags[k]; }; if (v && typeof v === 'object' && 'sameAs' in v) return S => { S.flags[k] = S.flags[v.sameAs]; }; if (v && typeof v === 'object' && 'inDays' in v) return S => { S.flags[k] = S.time.day + v.inDays; }; if (v && typeof v === 'object' && 'add' in v) { const n = amount(v.add); return S => { S.flags[k] = (S.flags[k] || 0) + n(S); }; } if (v && typeof v === 'object') { const f = pick(v, 'is', y => () => y); return S => { const y = f(S); if (y != null) S.flags[k] = y; }; } return S => { S.flags[k] = v; }; }); return S => l.forEach(f => f(S)); },
     quest: x => { const l = Object.keys(x); l.forEach(k => { if (!/^[a-z_]+$/.test(x[k])) throw wrong('quest-state', String(x[k])); }); return S => l.forEach(k => window.H.quest(S, k, x[k])); },
     item: x => counted(x, (S, k, n) => n < 0 ? window.H.take(S, k, -n) : n && window.H.give(S, k, n)),
-    material: x => counted(x, (S, k, n) => window.H.giveMat(S, k, n)),
+    material: x => counted(x, (S, k, n) => n < 0 ? window.H.takeMat(S, k, -n) : window.H.giveMat(S, k, n)),
     rep: x => { if (typeof x !== 'object') throw wrong('effect-value', 'rep'); return counted(x, (S, k, n) => { S.rep[k] = (S.rep[k] || 0) + n; }); },
     recipe: x => each(x, (S, k) => window.H.learn(S, k)), card: x => each(x, (S, k) => window.H.addCard(S, k)),
     // { city: 'ev_oskar' } an event goes back between the others, so you can meet it again

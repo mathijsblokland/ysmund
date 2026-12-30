@@ -1,0 +1,42 @@
+# Een nieuw verhaal toevoegen
+
+Een nieuw verhaal is één nieuw bestand. Aan de motor hoeft niets te veranderen.
+
+## In zes stappen
+
+1. **Begin:** `npm run nieuw-verhaal -- "The Frozen Bell"`. Dat maakt `data/story/frozen-bell.js` met een heel klein verhaal erin dat al werkt, en zet het in `index.html`.
+2. **Schrijf.** Vervang de zinnen door die van jou. In het bestand staat bij elk deel wat het doet. Alle woorden staan in [story-language.md](story-language.md).
+3. **Controleer:** `npm run verhaalcontrole`. Bij een fout zie je het bestand, de regel, de scène en de keuze.
+4. **Kijk:** `npm run verhaalkaart`. Je ziet een tekening van je verhaal, met elke weg erdoorheen.
+5. **Speel het**, op telefoonformaat, met een held die hoofdstuk 1 af heeft. Neem elke weg een keer.
+6. **Maak er een PR van:** zie hieronder wat erin hoort.
+
+## Voor je begint
+
+- Vertel geen soort situatie die het spel al heeft. Op de verhaalkaart staat van elk verhaal in twee zinnen waar het over gaat.
+- De tekst is Brits Engels, in korte zinnen. Een scène past op een telefoon: twee of drie alinea's.
+- Geef elke keuze een gevolg dat je later terugziet, al is het één zin in een stad.
+- Laat geen enkel einde fout zijn. Een test die mislukt is ook een verhaal.
+
+## Vaste afspraken
+
+| Wat | Hoe |
+|---|---|
+| Namen | Scènes beginnen met `st_`, taken met `q_`. Alle vlaggen van één verhaal beginnen met hetzelfde woord: `auk_day`, `auk_name`, `auk_end` |
+| `id` van een keuze | Kort, met streepjes, en daarna nooit meer veranderen: helden onthouden hem |
+| Begin van een taak | Zet `starts: 'q_...'` bij de keuze: dan krijgt hij het gouden teken |
+| Uitgang | In elke scène is er altijd een keuze om weg te gaan, als laatste |
+| Ervaring | Een klein verhaal geeft samen 8 tot 34 ervaring |
+| Beeld | Gebruik een beeld dat er al is, of zet een nieuw beeld op de lijst in `artwork/` |
+
+## Wat er in de PR hoort
+
+- Het verhaal en de regel in `index.html`.
+- Een regel in `data/news.js` (What's new).
+- Een nieuwe opname: kijk eerst met `npm run story-diff -- develop` of alleen jouw verhaal anders is, en draai dan `npm run story-record` (± 4 minuten).
+- Een test die elk einde een keer speelt. Voorbeeld: `tests/somebodys-egg.test.js`.
+- `npm run check`, `npm run verhaalcontrole`, `npm test` en `npm run playtest` zonder fouten.
+
+## Een voorbeeld
+
+`data/story/somebodys-egg.js` is het eerste verhaal dat meteen in deze vorm is geschreven. Het gebruikt een teller van dagen, een naam die de speler kiest, een keuze die in vier steden staat (`shared`), een test met een bonus en drie eindes.

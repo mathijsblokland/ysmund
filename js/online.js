@@ -3,7 +3,7 @@
 (function () {
   const P = (window.ONLINE || {})[window.ONLINE_USE || 'test'] || {}, WAIT = 15000, PRIVACY = '2026-12-29';
   const on = () => !!(/^https:\/\//.test(P.url || '') && P.key && window.fetch);
-  // What this phone remembers, per project: { user, email, apple (this account also opens with Apple), session: { access, refresh, until }, ready, ended }.
+  // What this phone remembers, per project: { user, email, apple (this account also opens with Apple), appleKey (to tell Apple when the account is deleted), session: { access, refresh, until }, ready, ended }.
   const KEY = 'ysmund_online_' + String(P.url || '').replace(/^https:\/\//, '').replace(/\W.*$/, '');
   const read = () => { try { return JSON.parse(window.DEVICE.store.get(KEY) || '{}') || {}; } catch (e) { return {}; } };
   const write = m => { try { window.DEVICE.store.set(KEY, JSON.stringify(m)); } catch (e) { /* the phone is full: the game says so itself */ } };
@@ -80,10 +80,15 @@
     const nonce = [...window.crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join('');
     try { return { nonce, ...await window.DEVICE.apple(nonce) }; } catch (e) { throw trouble(e && e.code === 'stopped' ? 'stopped' : 'apple', e && e.message); }
   }
+  // For when the account is deleted one day (remove). Nobody waits for it: without it everything works too.
+  async function keepApple(code) {
+    const who = read().user; if (!code) return;
+    try { const r = await signed('/functions/v1/apple-revoke', { body: { code } }); if (r && r.token) change(m => { if (m.user === who && m.session) m.appleKey = r.token; }); } catch (e) { /* then the player reads how to do it by hand */ }
+  }
   async function enterApple(over16) {
     if (!read().session) {
       const a = await askApple(); let r; try { r = await call('/auth/v1/token?grant_type=id_token', { body: { provider: 'apple', id_token: a.token, nonce: a.nonce } }); } catch (e) { throw e.kind === 'other' ? trouble('apple', e.message) : ours(e); }
-      if (!r || !r.access_token) throw trouble('apple'); welcome(r);
+      if (!r || !r.access_token) throw trouble('apple'); welcome(r); keepApple(a.code);
     }
     await begin(over16);
   }
@@ -95,16 +100,14 @@
   }
   async function signOut() {
     const s = read().session; if (s) { let t = s.access; if (s.until < Date.now()) t = await renew().catch(() => null); if (t) await call('/auth/v1/logout?scope=local', { token: t }).catch(() => {}); }
-    change(m => { delete m.session; delete m.admin; m.ready = false; m.ended = false; }); asked = null;
+    change(m => { delete m.session; delete m.admin; delete m.appleKey; m.ready = false; m.ended = false; }); asked = null;
   }
-  // An account that opens with Apple: Apple hears that it is gone (supabase/functions/apple-revoke), and asks the player once more for that.
-  // Whatever Apple answers, the account goes. Gives back true when Ysmund may still stand in the player's Apple settings.
+  // An account that opens with Apple: Apple hears that it is gone (supabase/functions/apple-revoke), with the token that this
+  // phone got while signing in. Without one, or when Apple does not answer, the account goes all the same.
+  // Gives back true when Ysmund may still stand in the player's Apple settings.
   async function remove() {
-    const who = read().user; let left = !!read().apple;
-    if (left && window.DEVICE.canApple) {
-      let a = null; try { a = await askApple(); } catch (e) { if (e.kind === 'stopped') throw e; }   // stopped: then nothing is deleted
-      if (a && a.code) try { await signed('/functions/v1/apple-revoke', { body: { code: a.code } }); left = false; } catch (e) { if (e.kind === 'offline' || e.kind === 'ended') throw e; }
-    }
+    const m = read(), who = m.user; let left = !!m.apple;
+    if (left && m.appleKey) try { await signed('/functions/v1/apple-revoke', { body: { token: m.appleKey } }); left = false; } catch (e) { if (e.kind === 'offline' || e.kind === 'ended') throw e; }
     await run('delete_account'); write({}); asked = null; window.SYNC.dropKept(who); return left;
   }
 

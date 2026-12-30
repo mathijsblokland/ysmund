@@ -18,9 +18,10 @@ In Xcode:
 1. Klik links op **App**, dan **Signing & Capabilities**, en kies bij **Team** je eigen naam.
 2. Sluit je iPhone aan en kies hem bovenin.
 3. Zet op je iPhone de ontwikkelaarsmodus aan: Instellingen > Privacy en beveiliging > Ontwikkelaarsmodus. De optie verschijnt pas als hij met Xcode verbonden is geweest.
+   Kies het team van het **betaalde** Apple-account (`apple@ysmund.app`), niet *Personal Team*: inloggen met Apple werkt alleen daarmee. Staat het er niet bij, voeg het account dan toe onder *Xcode → Settings → Accounts*. Je iPhone zelf hoeft niet met dat account ingelogd te zijn.
 4. Druk op de afspeelknop. De eerste keer vraagt je iPhone om de ontwikkelaar te vertrouwen: Instellingen > Algemeen > VPN en apparaatbeheer.
 
-Met een gratis Apple ID werkt de app zeven dagen. Daarna druk je opnieuw op de afspeelknop. Je saves blijven staan.
+Een app die met een ander team is gemaakt, wil iOS soms niet vervangen. Verwijder hem dan eerst. **Log vooraf in**, want met de app verdwijnen ook de saves die niet online staan.
 
 Zegt Xcode dat `app.ysmund.game` niet beschikbaar is, kies dan bij **Bundle Identifier** tijdelijk een andere naam.
 
@@ -52,6 +53,7 @@ Het versienummer van de app is dat van het spel; `npm run next` past beide aan.
 | Trillen | Haptics |
 | Een herinnering na drie dagen, als de speler dat wil | Local Notifications |
 | Een held delen als bestand | Filesystem, Share |
+| Inloggen met Apple, alleen op de iPhone | Eigen plugin in `CapacitorView.swift` |
 | De terugknop van Android | App |
 
 Geluid zit in de game zelf en heeft geen plugin nodig. Alles loopt via `js/device.js`.

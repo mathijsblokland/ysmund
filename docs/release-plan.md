@@ -31,6 +31,8 @@ Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een pl
 | 29-12-2026 | Cloudflare Turnstile controleert of een mens om een inlogcode vraagt | We mailen nu naar iedereen, en een robot kan daar misbruik van maken |
 | 29-12-2026 | Elke nacht een versleutelde backup bij Cloudflare R2, 30 dagen bewaard, en een knop om terug te zetten | Het gratis plan van Supabase maakt geen backups |
 | 29-12-2026 | Geen tweede database (Cloudflare D1) | Alles staat al in Supabase |
+| 30-12-2026 | Het Apple-account voor de winkel is `apple@ysmund.app`, los van het privé-account | Zo blijft het spel gescheiden en is het later over te dragen |
+| 30-12-2026 | Inloggen met Apple komt alleen in de iPhone-app; web en Android houden e-mail | Op het web vraagt Apple elk half jaar een nieuwe sleutel. Vergeet je die, dan kan niemand meer inloggen |
 
 Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk 2.
 
@@ -235,7 +237,7 @@ Elke stap is een eigen PR.
 | 7g | Het logboek: cijfers over accounts, helden en het verhaal | Gebouwd, met voorbeeldcijfers tot de database er is |
 | 7h | Cijfers over helden zonder account, met een melding en een uitknop | Gebouwd; de nieuwe tabel nog naar Supabase sturen |
 | 7i | Anonieme cijfers bewaren, heldcode om te helpen, en populaire namen | Gebouwd; de wijziging nog naar Supabase sturen |
-| 7e | *Log in met Apple* in de iPhone-app | Na het Apple-account, voor de eerste winkelversie |
+| 7e | *Log in met Apple* in de iPhone-app | Gebouwd; nog te doen: testen op een iPhone, en een eigen e-mailadres kunnen toevoegen |
 | 7f | Privacyverklaring met naam en contactadres | Nodig voordat andere mensen een account maken |
 | 8 | Live updates in de app | Wacht op de keuze van een dienst |
 | 9 | Pushberichten | Later, na het Apple-account |

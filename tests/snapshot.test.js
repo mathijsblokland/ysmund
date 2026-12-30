@@ -187,3 +187,21 @@ test('a crash preserves the worktree until its last manifest disappears', async 
   await ok(sweep());
   assert.ok(!fs.existsSync(snapshot));
 });
+
+test('Game fingerprint covers nested story and craft scripts independently of the policy', (t) => {
+  const { root, cwd } = fixture(t);
+  const measure = () => JSON.parse(execFileSync(process.execPath, ['-e',
+    "const {build,policy}=require('./tests/apf/metrics');console.log(JSON.stringify({build,policy}))",
+  ], cwd));
+  const baseline = measure();
+  for (const script of ['data/story/chapter-1/dark-beacon.js', 'data/crafts/cooking.js']) {
+    const file = path.join(root, script);
+    const original = fs.readFileSync(file);
+    fs.appendFileSync(file, '\n// changed content\n');
+    const changed = measure();
+    assert.notEqual(changed.build, baseline.build, script);
+    assert.equal(changed.policy, baseline.policy);
+    fs.writeFileSync(file, original);
+  }
+  assert.deepEqual(measure(), baseline);
+});

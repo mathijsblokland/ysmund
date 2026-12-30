@@ -11,7 +11,9 @@ const build = fingerprint([
   'index.html',
   ...['data', 'js'].flatMap((dir) =>
     fs
-      .readdirSync(path.join(root, dir))
+      .readdirSync(path.join(root, dir), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.relative(path.join(root, dir), path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
       .filter((x) => x.endsWith('.js'))
       .sort()
       .map((x) => dir + '/' + x),

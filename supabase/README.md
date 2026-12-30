@@ -121,14 +121,14 @@ Nodig: het betaalde Apple-account, en het lidmaatschap moet actief zijn.
 *Bij Apple*, op [developer.apple.com/account](https://developer.apple.com/account):
 
 1. Schrijf je **Team ID** op (*Membership details*).
-2. Ga naar *Certificates, Identifiers & Profiles → Identifiers*. Staat `app.ysmund.game` er nog niet, kies dan *+ → App IDs → App*, met *Explicit* en `app.ysmund.game`.
+2. Ga naar *Certificates, Identifiers & Profiles → Identifiers*. Staat `app.ysmund.beacon` er nog niet, kies dan *+ → App IDs → App*, met *Explicit* en `app.ysmund.beacon`.
 3. Zet bij die App ID **Sign in with Apple** aan en sla op.
-4. Ga naar *Keys → +*. Naam: `Ysmund Sign in with Apple`. Vink *Sign in with Apple* aan, kies bij *Configure* `app.ysmund.game` en sla op.
+4. Ga naar *Keys → +*. Naam: `Ysmund Sign in with Apple`. Vink *Sign in with Apple* aan, kies bij *Configure* `app.ysmund.beacon` en sla op.
 5. Schrijf de **Key ID** op en download het `.p8`-bestand. Dat kan maar **één keer**. Bewaar het in je wachtwoordkluis, nooit in de repo of in een chat.
 
 *In Supabase*, in `ysmund-test`:
 
-6. *Authentication → Sign In / Providers → Apple*: zet aan, en vul bij **Client IDs** `app.ysmund.game` in. De *Secret Key* blijft leeg: die is alleen voor inloggen op het web.
+6. *Authentication → Sign In / Providers → Apple*: zet aan, en vul bij **Client IDs** `app.ysmund.beacon` in. De *Secret Key* blijft leeg: die is alleen voor inloggen op het web.
 7. *Edge Functions → Secrets*: voeg toe `APPLE_TEAM_ID`, `APPLE_KEY_ID` en `APPLE_PRIVATE_KEY`. In de laatste plak je de hele tekst van het `.p8`-bestand.
 8. Zet op je Mac de functie erop: `npx supabase functions deploy apple-revoke`. Die laat Apple weten dat iemand zijn account verwijderde.
 

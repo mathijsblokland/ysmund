@@ -23,7 +23,9 @@ In Xcode:
 
 Een app die met een ander team is gemaakt, wil iOS soms niet vervangen. Verwijder hem dan eerst. **Log vooraf in**, want met de app verdwijnen ook de saves die niet online staan.
 
-Zegt Xcode dat `app.ysmund.game` niet beschikbaar is, kies dan bij **Bundle Identifier** tijdelijk een andere naam.
+Kies altijd **eerst** het betaalde team en bouw dan pas. Bouw je een keer met *Personal Team*, dan legt Xcode de naam daar vast en kan het betaalde team hem niet meer gebruiken. Zo is `app.ysmund.game` verloren gegaan; daarom heet de app nu `app.ysmund.beacon`.
+
+Staat de oude app (`app.ysmund.game`) nog op je iPhone? Log daar in, zodat je helden online staan. Verwijder hem pas als je ze in de nieuwe app ziet.
 
 ### Simulator en meldingen in Xcode
 
@@ -60,7 +62,7 @@ Geluid zit in de game zelf en heeft geen plugin nodig. Alles loopt via `js/devic
 
 ## Voor de eerste release in een winkel
 
-- [ ] Het app-ID nog een keer bevestigen: `app.ysmund.game`, van het domein `ysmund.app`; na de eerste upload kan het nooit meer veranderen. Het staat in `capacitor.config.json`, het Xcode-project, `android/app/build.gradle` en `strings.xml`.
+- [ ] Het app-ID nog een keer bevestigen: `app.ysmund.beacon`, van het domein `ysmund.app`; na de eerste upload kan het nooit meer veranderen. Het staat in `capacitor.config.json`, het Xcode-project, `android/app/build.gradle` en `strings.xml`.
 - [ ] Een dienst voor live updates kiezen en de plugin inbouwen. Dat kan niet meer met een live update zelf.
 - [ ] Het icoon opnieuw maken uit het origineel van 1024 pixels: `node pictures.mjs pad/naar/app_icon.png`. Nu is het vergroot uit 512.
 - [ ] De live database aanmaken, invullen in `data/online.js`, en bouwen met `--app --live`. Nu gebruikt de app de testdatabase.

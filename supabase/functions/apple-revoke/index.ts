@@ -8,7 +8,7 @@ Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') return new Response('{}', { headers });
   try {
     const { code } = await request.json(); if (typeof code !== 'string' || !code || code.length > 2000) return new Response('{"error":"code"}', { status: 400, headers });
-    await revoke(code, { team: env('APPLE_TEAM_ID'), key: env('APPLE_KEY_ID'), secret: env('APPLE_PRIVATE_KEY'), app: env('APPLE_APP_ID') || 'app.ysmund.game' });
+    await revoke(code, { team: env('APPLE_TEAM_ID'), key: env('APPLE_KEY_ID'), secret: env('APPLE_PRIVATE_KEY'), app: env('APPLE_APP_ID') || 'app.ysmund.beacon' });
     return new Response('{"revoked":true}', { headers });
   } catch (e) {
     console.error(String((e as Error).message));   // what Apple said; never the code or the key

@@ -39,9 +39,9 @@ test('deleting the account: Apple hears it, stopping deletes nothing, and a prob
 
 test('the server signs its request the way Apple wants it, and stops when Apple says no', async () => {
   const A = await import(pathToFileURL(path.join(__dirname, '..', 'supabase', 'functions', 'apple-revoke', 'apple.js'))), { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
-  const pem = privateKey.export({ type: 'pkcs8', format: 'pem' }), keys = { team: 'TEAM123456', key: 'KEY1234567', secret: pem, app: 'app.ysmund.game' }, read = x => JSON.parse(Buffer.from(x, 'base64url'));
-  for (const secret of [pem, pem.replace(/\n/g, '\\n'), pem.replace(/\n/g, ' ')]) { const [h, b, sig] = (await A.clientSecret({ ...keys, secret }, 1.8e12)).split('.'); assert.deepEqual(read(h), { alg: 'ES256', kid: 'KEY1234567' }); assert.deepEqual(read(b), { iss: 'TEAM123456', iat: 1.8e9, exp: 1.8e9 + 300, aud: 'https://appleid.apple.com', sub: 'app.ysmund.game' }); assert.ok(crypto.verify('sha256', Buffer.from(h + '.' + b), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url'))); }
+  const pem = privateKey.export({ type: 'pkcs8', format: 'pem' }), keys = { team: 'TEAM123456', key: 'KEY1234567', secret: pem, app: 'app.ysmund.beacon' }, read = x => JSON.parse(Buffer.from(x, 'base64url'));
+  for (const secret of [pem, pem.replace(/\n/g, '\\n'), pem.replace(/\n/g, ' ')]) { const [h, b, sig] = (await A.clientSecret({ ...keys, secret }, 1.8e12)).split('.'); assert.deepEqual(read(h), { alg: 'ES256', kid: 'KEY1234567' }); assert.deepEqual(read(b), { iss: 'TEAM123456', iat: 1.8e9, exp: 1.8e9 + 300, aud: 'https://appleid.apple.com', sub: 'app.ysmund.beacon' }); assert.ok(crypto.verify('sha256', Buffer.from(h + '.' + b), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url'))); }
   const seen = [], send = async (u, o) => { const b = new URLSearchParams(o.body); seen.push([u.split('/').pop(), b.get('code') || b.get('token'), b.get('client_id')]); return { ok: true, json: async () => ({ refresh_token: 'R1' }) }; };
-  await A.revoke('C1', keys, send); assert.deepEqual(seen, [['token', 'C1', 'app.ysmund.game'], ['revoke', 'R1', 'app.ysmund.game']]);
+  await A.revoke('C1', keys, send); assert.deepEqual(seen, [['token', 'C1', 'app.ysmund.beacon'], ['revoke', 'R1', 'app.ysmund.beacon']]);
   await assert.rejects(A.revoke('C1', keys, async () => ({ ok: false, status: 400, json: async () => ({ error: 'invalid_grant' }) })), /apple token 400 invalid_grant/);
 });

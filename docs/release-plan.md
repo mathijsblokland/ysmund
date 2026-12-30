@@ -33,6 +33,7 @@ Hier leggen we vast hoe Ysmund een app wordt, met accounts, betalingen en een pl
 | 29-12-2026 | Geen tweede database (Cloudflare D1) | Alles staat al in Supabase |
 | 30-12-2026 | Het Apple-account voor de winkel is `apple@ysmund.app`, los van het privé-account | Zo blijft het spel gescheiden en is het later over te dragen |
 | 30-12-2026 | Inloggen met Apple komt alleen in de iPhone-app; web en Android houden e-mail | Op het web vraagt Apple elk half jaar een nieuwe sleutel. Vergeet je die, dan kan niemand meer inloggen |
+| 30-12-2026 | Het app-ID wordt `app.ysmund.beacon` | `app.ysmund.game` zit vast aan het gratis team van Xcode, en er stond nog niets in de winkels |
 
 Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk 2.
 
@@ -50,7 +51,7 @@ Nieuw besluit? Zet het bovenaan in deze tabel en haal de vraag weg uit hoofdstuk
 | Vanaf welke leeftijd mag je een account maken? | Vanaf 16 jaar, want daaronder moet een ouder toestemming geven. Jongere spelers spelen zonder account; hun helden staan alleen op hun telefoon. Laten nakijken voor de winkelversie | Fase 3 |
 | Komt het verhaal ook in de database? | Nee: het spel moet offline werken, en verhaal en versie moeten bij elkaar passen. Wel het verhaal losmaken van de code, met een proef voor hoofdstuk 4 | Hoofdstuk 4 |
 | Welke dienst voor live updates? | Capgo of Capawesome, of zelf hosten; pas kiezen als de app er komt | Fase 5 |
-| Wat wordt de vaste naam (app-ID) van de app in de winkels? | `app.ysmund.game`, afgeleid van het domein. Na de eerste upload kan dit nooit meer veranderen | Fase 5 |
+| Wat wordt de vaste naam (app-ID) van de app in de winkels? | `app.ysmund.beacon`, afgeleid van het domein. Na de eerste upload kan dit nooit meer veranderen | Fase 5 |
 | Is de naam Ysmund vrij? | Zoeken in beide winkels en het merkenregister | Fase 5 |
 
 ## 3. Wat we verkopen

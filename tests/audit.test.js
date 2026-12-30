@@ -113,3 +113,18 @@ test('replays cover XP and gold even when profitable trades dominate', () => {
   const rows = ['gold', 'gold', 'xp'].map((k) => ({ notes: [{ type: 'farm', [k]: 5 }] }));
   assert.ok(targeted(rows, 2).includes(rows[2]));
 });
+
+test('automatic regression comparison matches the benchmark and separates limits from stalls', () => {
+  const { compatible, compare } = require('./apf/health');
+  const a = { start: 'new', steps: 1500, seed: 63000, audit: true };
+  assert.ok(compatible(a, { ...a, build: 'updated' }));
+  for (const change of [{ seed: 817321 }, { start: 'world' }, { steps: 750 }, { audit: false }])
+    assert.equal(compatible(a, { ...a, ...change }), false);
+  const old = { ...a, stop: 'einde', journey: { end: {} }, audit: {} };
+  const limit = { ...old, stop: 'limiet', journey: {} };
+  const result = compare([old], [limit]);
+  assert.equal(result.limitH1.avg, 1);
+  assert.equal(result.stalled.avg, 0);
+  assert.equal(compare([old], [{ ...limit, audit: { stall: {} } }]).stalled.avg, 1);
+  assert.equal(compare([old], [{ ...limit, audit: undefined }]).stalled, undefined);
+});

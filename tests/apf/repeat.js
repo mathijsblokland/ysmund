@@ -35,7 +35,7 @@ async function repeat(r, n, count = 5) {
   const digest = (state) =>
     hash(
       JSON.stringify(state, (key, value) =>
-        ['played', 'sessionStart', 'savedAt', 'saved'].includes(key) ? undefined : value,
+        ['played', 'sessionStart', 'savedAt', 'saved', 'uid', 'lastAt'].includes(key) ? undefined : value,
       ),
     );
   try {

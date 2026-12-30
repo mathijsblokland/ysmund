@@ -30,8 +30,8 @@ test('beelden keeps the playtest checkout intact during conversion, push and fai
   file('artwork/promptboek.html','book');
   file('artwork/sources.mjs',`
     import {writeFileSync} from 'node:fs';
-    export const isEvent=()=>false;
-    export const loadSources=()=>({rows:[{f:'test.png',ratio:'1:1',kind:'Test',nr:1}],
+    export const isEvent=()=>false, isFull=()=>false;
+    export const loadSources=()=>({rows:[{f:'test.png',ratio:'1:1',kind:'Test',nr:1,rev:[]}],
       save(){writeFileSync(new URL('./list',import.meta.url),'updated');return ['artwork/list']}});
   `);
   file('artwork/sync.mjs',`

@@ -80,8 +80,9 @@ async function play(input = {}, replay, config = {}) {
     let units = 0;
     async function checkpoint(step, screen) {
       const state = await driver.checkpoint();
+      // Leave out what is about the session, not the game: times, and the hero's own id.
       const stable = JSON.stringify(state, (key, value) =>
-        ['played', 'sessionStart', 'savedAt', 'saved'].includes(key) ? undefined : value,
+        ['played', 'sessionStart', 'savedAt', 'saved', 'uid', 'lastAt'].includes(key) ? undefined : value,
       );
       const digest = hash(stable);
       const expected = replay?.checkpoints?.find((x) => x.step === step);

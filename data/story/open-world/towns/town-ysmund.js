@@ -281,23 +281,9 @@ STORY({
           effect: { cart: 'repaired' },
           go: 'w_ys_wright' },
 
-        { id: 'buy-mule-cart',
-          title: 'Buy a mule cart ({price} crowns)',
-          show: 'cart is handcart',
-          price: 40,
-          text: `Hallvard spits on his hand before he shakes yours. A stubborn grey mule comes with
-                 it. **Mule Cart: 10 crates, 2 seats for crew.** Your goods move over.`,
-          effect: { cart: 'mule_cart' },
-          go: 'w_ys_wright' },
-
-        { id: 'buy-covered-wagon',
-          title: 'Buy a covered wagon ({price} crowns)',
-          show: 'cart is handcart or cart is mule_cart',
-          price: 120,
-          text: `A real wagon, with oiled canvas and two mules who hate each other. **Covered
-                 Wagon: 14 crates, 3 seats for crew, and the weather cannot spoil your load.**`,
-          effect: { cart: 'covered_wagon' },
-          go: 'w_ys_wright' },
+        { id: 'look-at-carts',
+          title: 'Look at his carts and workshops',
+          go: '@wright' },
 
         { id: 'ask-how-trade-works',
           title: 'Ask him how trade works up here',

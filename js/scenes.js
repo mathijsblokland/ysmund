@@ -4,7 +4,7 @@
 //
 // E is what the engine lends: E.S is the hero being played, E.CH takes the chapter that is on the page.
 (window.PARTS = window.PARTS || {}).scenes = function (E) {
-  const H = window.H, { R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, startFight, openView, openMarket, openCraft, showCheck, storyDc, choiceBonus, crewWith } = E;
+  const H = window.H, { R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, startFight, openView, openMarket, openCraft, openStables, showCheck, storyDc, choiceBonus, crewWith } = E;
 
   function chapter() { const S = E.S; return S && S.world ? window.CHAPTERS.world : window.CHAPTERS[S.chapter]; }
   // Is there a chapter with this number? The chapters in the open world say so themselves (part: 3 in a story file).
@@ -190,6 +190,7 @@
     if (dest === '@map') { save(); return openView('map'); }
     if (dest === '@market') return openMarket();
     if (dest === '@craft') return openCraft();
+    if (dest === '@wright') return openStables();
     if (o.event) { const ev = drawEvent(o.event, dest); if (ev) dest = ev; }
     go(dest);
   }

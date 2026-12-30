@@ -260,7 +260,7 @@
   H.trade = { market, unitPrice, dealTotal, buy: buyGoods, sell: sellGoods, cartUsed, offerAt, takeOrder, deliver: deliverOrder, remember, evOf, ensure: () => ensureTrade(E.S) };
 
   // ---------- market screen ----------
-  let mktTab = 'buy', BASKET = {}, DEAL = '', SUPSIDE = 'buy';
+  let mktTab = 'buy', BASKET = {}, DEAL = '';   // BASKET: crates by good, loose materials as 'm:<mat>'
   // What a loose material fetches at a market (crafting.js: matSale).
   const matSalePrice = m => { const MS = CR().matSale; let v = MS.rare[m] || 0; if (!v) for (const p in CR().supplies) v = Math.max(v, CR().supplies[p][m] || 0); return Math.max(1, Math.floor((v || MS.other) * MS.share * (1 + (passive(E.S, 'matSale') || 0)))); };
   function goodPic(g, size) { const src = (window.IMAGES || {})[T().goods[g].img]; return src ? `<img src="${esc(src)}" alt="" style="width:86%;height:86%;object-fit:contain">` : ico(T().goods[g].icon, size || 22, '#EDE3CC'); }
@@ -273,14 +273,19 @@
     const m = market(place), c = ensureTrade(S); remember(place);
     const side = mktTab === 'sell' ? 'sell' : 'buy', used = cartUsed();
     const goods = mktTab === 'buy' ? Object.keys(M.makes) : mktTab === 'sell' ? Object.keys(c.goods) : [];
-    const basketN = Object.values(BASKET).reduce((a, b) => a + b, 0);
+    // One market, two holds (Karavaan v2): crates go on your cargo, loose materials in your supplies.
+    const isMat = k => k.startsWith('m:');
+    const basketN = Object.values(BASKET).reduce((a, b) => a + b, 0), crateN = Object.keys(BASKET).filter(k => !isMat(k)).reduce((a, k) => a + BASKET[k], 0);
     const SUP = (window.CRAFT && S.flags.craft_open && CR().supplies[place]) || {};
-    const total = mktTab === 'supplies' ? Object.keys(BASKET).reduce((t, m) => t + (SUPSIDE === 'sell' ? matSalePrice(m) : SUP[m]) * BASKET[m], 0) : Object.keys(BASKET).reduce((t, g) => t + dealTotal(place, g, side, BASKET[g]), 0);
+    const total = Object.keys(BASKET).reduce((t, k) => t + (isMat(k) ? (side === 'sell' ? matSalePrice(k.slice(2)) : SUP[k.slice(2)]) * BASKET[k] : dealTotal(place, k, side, BASKET[k])), 0);
+    // The supplies as they would be after this basket: stacks used now and after.
+    const stacksOf = mats => Object.values(mats).reduce((a, n) => a + Math.ceil(n / CR().bag.stack), 0);
+    const after = () => { const T_ = JSON.parse(JSON.stringify({ mats: S.mats || {}, condUntil: {}, recipes: {}, world: S.world, cart: S.cart })); for (const k in BASKET) if (isMat(k)) { if (side === 'buy') giveMat(T_, k.slice(2), BASKET[k]); else T_.mats[k.slice(2)] -= BASKET[k]; } return T_; };
     const coinI = (size, col) => ico('coin', size, col || '#8A5A1A');
     const fac = M.faction, rep = repOf(place);
     const row = g => {
       const q = BASKET[g] || 0, price = unitPrice(place, g, side, q), allowed = side === 'sell' || goodAllowed(place, g);
-      const free = capNow() - used - basketN;
+      const free = capNow() - used - crateN;
       const canMore = side === 'buy' ? allowed && q < (m.stock[g] || 0) && free > 0 && S.gold >= total + price : q < (c.goods[g] || 0);
       let line, col = '#6A5440', arrow = '';
       if (!allowed) { line = ui('friendsOnly'); col = '#8E3524'; }
@@ -304,29 +309,19 @@
       const wanters = Object.keys(T().markets).filter(p => T().markets[p].wants.includes(g)).map(p => W().places[p].name);
       tip = tipCard(`${tipLab(ui('goodsW'))}${tipName(esc(gname(g)))}${tipText(esc(gdesc(g)))}${tipText(`${ui('madeIn')}: ${esc(makers.join(', ') || '—')}<br>${ui('wantedIn')}: ${esc(wanters.join(', ') || '—')}`)}`, gname(g)); }
     let body;
-    const supRow = m => { const q = BASKET[m] || 0, room = (() => { const T_ = JSON.parse(JSON.stringify({ mats: S.mats || {}, condUntil: {}, recipes: {} })); for (const k in BASKET) giveMat(T_, k, BASKET[k]); return giveMat(T_, m, 1); })();
+    const supRow = m => { const q = BASKET['m:' + m] || 0, room = giveMat(after(), m, 1);
       const canMore = room && S.gold >= total + SUP[m];
       return `<div class="mrow"><button type="button" class="mgood" data-info="mat:${m}" aria-label="${esc(mname(m))}" style="border-color:#A9894E">${matPic(m, 22)}</button>
-        <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:#6A5440">${esc(ui('inBag', { n: H.mat(S, m) }))}</span></span>
+        <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:#6A5440">${esc(ui('inSupplies', { n: H.mat(S, m) }))}</span></span>
         <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${SUP[m]}</span>
-          <span class="mstep"><button data-mq="${m}" data-d="-1" aria-label="${ui('less')} ${esc(mname(m))}" ${q ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" data-mq="${m}" data-d="1" aria-label="${ui('more')} ${esc(mname(m))}" ${canMore ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span></span></div>`; };
+          <span class="mstep"><button data-mq="m:${m}" data-d="-1" aria-label="${ui('less')} ${esc(mname(m))}" ${q ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" data-mq="m:${m}" data-d="1" aria-label="${ui('more')} ${esc(mname(m))}" ${canMore ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span></span></div>`; };
     // Selling loose materials: everything in your bag, at half what it is worth (matSalePrice).
-    const sellRow = m => { const q = BASKET[m] || 0, have = H.mat(S, m);
+    const sellRow = m => { const q = BASKET['m:' + m] || 0, have = H.mat(S, m);
       return `<div class="mrow"><button type="button" class="mgood" data-info="mat:${m}" aria-label="${esc(mname(m))}" style="border-color:#A9894E">${matPic(m, 22)}</button>
-        <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:#6A5440">${esc(ui('inBag', { n: have }))}</span></span>
+        <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:#6A5440">${esc(ui('inSupplies', { n: have }))}</span></span>
         <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${matSalePrice(m)}</span>
-          <span class="mstep"><button data-mq="${m}" data-d="-1" aria-label="${ui('less')} ${esc(mname(m))}" ${q ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" data-mq="${m}" data-d="1" aria-label="${ui('more')} ${esc(mname(m))}" ${q < have ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span></span></div>`; };
-    if (mktTab === 'supplies' && SUPSIDE === 'sell') {
-      const ms = Object.keys(CR().mats).filter(m => H.mat(S, m) > 0);
-      body = `${parchment(`<div style="position:relative;display:flex;flex-direction:column"><div class="supside" style="display:flex;gap:6px;padding-top:10px"><button data-supside="buy" class="btn-dark" style="flex:1;min-height:34px">${ui('buy')}</button><button data-supside="sell" class="btn-gold" style="flex:1;min-height:34px">${ui('sell')}</button></div><span style="padding-top:10px;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${ui('suppliesSellHelp')}</span>${ms.map(sellRow).join('') || `<p class="mempty" style="color:#5A4632">${ui('bagEmpty')}</p>`}
-          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px"><span class="lab" style="font-size:11px;color:#8A5A1A">${ui('totalPieces', { n: basketN })}</span><span style="display:flex;align-items:center;gap:4px;font-family:var(--fell);font-size:22px;color:#231A12">${coinI(18)}${total}</span></div></div>`, 'padding:4px 14px 12px')}
-        <button class="btn-gold" id="mktok" ${basketN ? '' : 'disabled style="opacity:0.55"'}>${ico('coin', 18, '#1B1208')}${basketN ? ui('sellFor', { n: total }) : ui('pickToSell')}</button>`;
-    } else if (mktTab === 'supplies') {
-      const ms = Object.keys(SUP);
-      body = `${parchment(`<div style="position:relative;display:flex;flex-direction:column"><div class="supside" style="display:flex;gap:6px;padding-top:10px"><button data-supside="buy" class="btn-gold" style="flex:1;min-height:34px">${ui('buy')}</button><button data-supside="sell" class="btn-dark" style="flex:1;min-height:34px">${ui('sell')}</button></div><span style="padding-top:10px;font-size:13.5px;line-height:1.4;color:#5A4632;font-style:italic">${ui('suppliesHelp')}</span>${ms.map(supRow).join('')}
-          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px"><span class="lab" style="font-size:11px;color:#8A5A1A">${ui('totalPieces', { n: basketN })}</span><span style="display:flex;align-items:center;gap:4px;font-family:var(--fell);font-size:22px;color:#231A12">${coinI(18)}${total}</span></div></div>`, 'padding:4px 14px 12px')}
-        <button class="btn-gold" id="mktok" ${basketN && total <= S.gold ? '' : 'disabled style="opacity:0.55"'}>${ico('coin', 18, '#1B1208')}${basketN ? ui('buyFor', { n: total }) : ui('pickToBuy')}</button>`;
-    } else if (mktTab === 'orders') {
+          <span class="mstep"><button data-mq="m:${m}" data-d="-1" aria-label="${ui('less')} ${esc(mname(m))}" ${q ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" data-mq="m:${m}" data-d="1" aria-label="${ui('more')} ${esc(mname(m))}" ${q < have ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span></span></div>`; };
+    if (mktTab === 'orders') {
       const o = offerAt(place), mine = c.orders;
       const offerCard = o && !o.taken ? parchment(`<div style="position:relative;display:flex;flex-direction:column;gap:6px">${tipLab(ui('jobOffer'))}
           <span style="font-family:var(--fell);font-size:19px;line-height:1.15;color:#231A12">${esc(ui('carryX', { n: o.qty, g: gname(o.good), p: W().places[o.to].name }))}</span>
@@ -341,32 +336,38 @@
       // Many crates of one good: every crate moves the price (trade.js: step). Say so, once it starts to bite.
       const many = Object.keys(BASKET).some(g => BASKET[g] >= 4);
       const mix = many ? `<p class="mempty" style="color:#5A4632;font-style:italic">${esc(ui(side === 'buy' ? 'mixBuy' : 'mixSell', { n: Math.round(T().step * 100) }))}</p>` : '';
-      body = `<div style="position:relative">${parchment(`<div style="position:relative;display:flex;flex-direction:column">${goods.map(row).join('')}${empty}${mix}
-          ${goods.length ? `<div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px"><span class="lab" style="font-size:11px;color:#8A5A1A">${ui(basketN === 1 ? 'totalOne' : 'totalN', { n: basketN })}</span><span style="display:flex;align-items:center;gap:4px;font-family:var(--fell);font-size:22px;color:#231A12">${coinI(18)}${total}</span></div>` : ''}</div>`, 'padding:4px 14px 12px')}${tip}</div>
-        ${goods.length ? `<button class="btn-gold" id="mktok" ${basketN && (side === 'sell' || total <= S.gold) ? '' : 'disabled style="opacity:0.55"'}>${ico('coin', 18, '#1B1208')}${basketN ? ui(side === 'buy' ? 'buyFor' : 'sellFor', { n: total }) : ui(side === 'buy' ? 'pickToBuy' : 'pickToSell')}</button>` : ''}`;
+      const loose = side === 'buy' ? Object.keys(SUP) : (S.flags.craft_open ? Object.keys(CR().mats).filter(m => H.mat(S, m) > 0) : []);
+      const head = (t, sub) => `<div style="display:flex;align-items:baseline;gap:8px;padding-top:12px"><span class="lab" style="font-size:11px;color:#8A5A1A">${t}</span><span style="font-size:12px;color:#6A5440">${sub}</span></div>`;
+      const pieces = basketN - crateN, totalLab = [crateN ? ui(crateN === 1 ? 'totalOne' : 'totalN', { n: crateN }).replace(/^[^·]*· /, '') : '', pieces ? ui('looseN', { n: pieces }) : ''].filter(Boolean).join(' + ') || ui('totalN', { n: 0 }).replace(/^[^·]*· /, '');
+      const any = goods.length || loose.length;
+      body = `<div style="position:relative">${parchment(`<div style="position:relative;display:flex;flex-direction:column">${loose.length ? head(ui('byCrate'), ui(side === 'buy' ? 'goesCargo' : 'fromCargo')) : ''}${goods.map(row).join('')}${empty}${mix}
+          ${loose.length ? `${head(ui('looseW'), ui(side === 'buy' ? 'goesSupplies' : 'fromSupplies'))}${side === 'sell' ? `<span style="padding-top:4px;font-size:12.5px;line-height:1.35;color:#6A5440;font-style:italic">${ui('looseSellHelp')}</span>` : ''}${loose.map(side === 'buy' ? supRow : sellRow).join('')}` : ''}
+          ${any ? `<div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(ui('totalW') + ' · ' + totalLab)}</span><span style="display:flex;align-items:center;gap:4px;font-family:var(--fell);font-size:22px;color:#231A12">${coinI(18)}${total}</span></div>` : ''}</div>`, 'padding:4px 14px 12px')}${tip}</div>
+        ${any ? `<button class="btn-gold" id="mktok" ${basketN && (side === 'sell' || total <= S.gold) ? '' : 'disabled style="opacity:0.55"'}>${ico('coin', 18, '#1B1208')}${basketN ? ui(side === 'buy' ? 'buyFor' : 'sellFor', { n: total }) : ui(side === 'buy' ? 'pickToBuy' : 'pickToSell')}</button>` : ''}`;
     }
     const ev = evOf(place);
     const standing = modsOf(place).filter(x => x.text).map(x => `<div class="mnews">${ico('flag', 18, '#A9D6D2')}<span style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:10px;color:#A9D6D2">${ui('marketStanding')}</span><span style="font-size:14px;line-height:1.35;color:#E7ECEF">${esc(x.text)}</span></span></div>`).join('');
     const news = standing + (ev ? `<div class="mnews">${ico('flag', 18, '#F2C46E')}<span style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:10px;color:#F2C46E">${ui('marketNews')}</span><span style="font-size:14px;line-height:1.35;color:#E7ECEF">${esc(ev.text)}</span></span></div>` : '');
-    const pend = side === 'buy' && mktTab === 'buy' ? basketN : 0;
+    const pend = side === 'buy' && mktTab === 'buy' ? crateN : 0;
+    const stNow = stacksOf(S.mats || {}), stAfter = mktTab === 'orders' ? stNow : stacksOf(after().mats), stCap = H.supplyCap(S), stPend = Math.max(0, stAfter - stNow);
     $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:10px">${coach('market')}
         <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(W().places[place].name)}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${esc(M.name)}</h1></div>
           ${fac ? darkChip(`${ui('repShort', { f: L().ui.factions[fac].replace(/^The /, ''), r: repLabel(rep) })}`, '#B9C6CF', 'rgba(14,19,26,0.6)', '#3A4856', 'talk', 11) : ''}</div>
         ${fac && T().rivals[fac] && metFactions().includes(T().rivals[fac]) ? `<span style="margin-top:-4px;font-size:13px;line-height:1.35;color:#9FB0BC;font-style:italic">${esc(ui('rivalNote', { f: L().ui.factions[T().rivals[fac]] }))}</span>` : ''}
         ${DEAL ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(DEAL)}</span></div>` : ''}${news}
-        ${tabs([['buy', ui('buy')], ['sell', ui('sell'), Object.keys(c.goods).length || null], ['orders', ui('orders'), c.orders.length || null], ...(Object.keys(SUP).length ? [['supplies', ui('supplies')]] : [])], mktTab, 'mtab')}
+        ${tabs([['buy', ui('buy')], ['sell', ui('sell'), Object.keys(c.goods).length || null], ['orders', ui('orders'), c.orders.length || null]], mktTab, 'mtab')}
         <div style="display:flex;align-items:center;gap:8px">${ico('cart', 16, '#A9D6D2')}<span class="lab" style="font-size:11px;color:#A9D6D2">${ui('cargoN', { a: used, p: pend ? ' + ' + pend : '', b: capNow(), k: ui('cart_' + c.kind) + (c.cond === 'damaged' ? ' (' + ui('damaged').toLowerCase() + ')' : '') })}</span><span style="flex-grow:1;height:8px;border-radius:4px;background:#26313B;overflow:hidden;display:flex"><span style="width:${used / capNow() * 100}%;background:#5E9A9B"></span><span style="width:${pend / capNow() * 100}%;background:repeating-linear-gradient(45deg,#E0A040 0 3px,#B8752A 3px 6px)"></span></span></div>
+        ${S.flags.craft_open ? `<div style="display:flex;align-items:center;gap:8px">${ico('pack', 16, '#E0C48A')}<span class="lab" style="font-size:11px;color:#E0C48A">${ui('suppliesBar', { a: Math.min(stNow, stAfter), p: stPend ? ' + ' + stPend : '', b: stCap })}</span><span style="flex-grow:1;height:8px;border-radius:4px;background:#26313B;overflow:hidden;display:flex"><span style="width:${Math.min(stNow, stAfter) / stCap * 100}%;background:#A9894E"></span><span style="width:${stPend / stCap * 100}%;background:repeating-linear-gradient(45deg,#E0A040 0 3px,#B8752A 3px 6px)"></span></span></div>` : ''}
         ${body}
         <button class="btn-dark" id="mktleave" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui('leaveMarket')}</button></main>${nav()}`, 'radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%)');
     document.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { mktTab = b.dataset.mtab; BASKET = {}; E.SEL = null; DEAL = ''; marketView(); });
-    document.querySelectorAll('[data-supside]').forEach(b => b.onclick = () => { SUPSIDE = b.dataset.supside; BASKET = {}; DEAL = ''; marketView(); });
     document.querySelectorAll('[data-mq]').forEach(b => b.onclick = () => { const g = b.dataset.mq; BASKET[g] = Math.max(0, (BASKET[g] || 0) + Number(b.dataset.d)); if (!BASKET[g]) delete BASKET[g]; DEAL = ''; marketView(); });
     const ok = $('#mktok'); if (ok) ok.onclick = () => {
       let n = 0, sum = 0; const names = []; REPNOTE = [];
-      if (mktTab === 'supplies' && SUPSIDE === 'sell') { for (const m in BASKET) { const q = Math.min(BASKET[m], H.mat(S, m)); if (q) { takeMat(S, m, q); const t = matSalePrice(m) * q; S.gold += t; n += q; sum += t; names.push(`${q} ${mname(m)}`); } }
-        BASKET = {}; DEAL = n ? ui('soldDeal', { g: names.join(', '), n: sum }) : ''; save(); return marketView(); }
-      if (mktTab === 'supplies') { for (const m in BASKET) { const got = giveMat(S, m, BASKET[m]); if (got) { S.gold -= SUP[m] * got; n += got; sum += SUP[m] * got; names.push(`${got} ${mname(m)}`); } }
-        BASKET = {}; DEAL = n ? ui('boughtDeal', { g: names.join(', '), n: sum }) : ''; save(); return marketView(); }
+      for (const k in BASKET) { if (!isMat(k)) continue; const m = k.slice(2);
+        if (side === 'sell') { const q = Math.min(BASKET[k], H.mat(S, m)); if (q) { takeMat(S, m, q); const t = matSalePrice(m) * q; S.gold += t; n += q; sum += t; names.push(`${q} ${mname(m)}`); } }
+        else { const got = giveMat(S, m, BASKET[k]); if (got) { S.gold -= SUP[m] * got; n += got; sum += SUP[m] * got; names.push(`${got} ${mname(m)}`); } }
+        delete BASKET[k]; }
       for (const g in BASKET) { const q = BASKET[g], t = side === 'buy' ? buyGoods(place, g, q) : sellGoods(place, g, q); if (t) { n += q; sum += t; names.push(`${q} ${gname(g)}`); } }
       BASKET = {}; DEAL = n ? ui(side === 'buy' ? 'boughtDeal' : 'soldDeal', { g: names.join(', '), n: sum }) + (REPNOTE.length ? ' ' + repNoteText() + '.' : '') : '';
       save(); levelGate(marketView);

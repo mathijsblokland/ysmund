@@ -74,13 +74,14 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li><b>Dens and camps</b> show on the map once you know the place. They fight harder than the road, and pay for it.</li>
 <li>The main quest in your journal always points to the next chapter.</li></ul>` },
     { id: 'trade', icon: 'cart', title: 'Trade and the caravan',
-      body: `<p>Every town has a <b>market</b>. Goods go on your <b>cart</b>, not in your Pack.</p>
+      body: `<p>Every town has a <b>market</b>. Your <b>cart</b> has two holds: <b>cargo</b> for crates of trade goods, and <b>supplies</b> for loose materials. Both are in the Caravan tab, not in your Pack.</p>
 <ul><li>A town sells what it makes cheaply and pays well for what it wants. Buy where a good is made, sell where it is wanted.</li>
 <li>Every crate of the same good costs a little more to buy and fetches a little less to sell. A mixed load pays better.</li>
 <li>Prices settle back over a few days. The map remembers what you saw at each market.</li>
 <li><b>Orders</b> ask you to deliver something somewhere, for crowns and reputation.</li>
-<li>The <b>Supplies</b> tab sells loose materials for cooking and crafting, and buys them back for half.</li>
-<li>A bigger cart (Caravan tab) carries more crates and more crew.</li></ul>` },
+<li>Under Buy, <b>Loose</b> materials for cooking and crafting go in your supplies. Under Sell, the market buys them back for half.</li>
+<li>Some crates open into 10 loose ones (salt, wine, spices, iron ore, whale oil), and 10 loose ones pack into a crate. Tap a crate or a stack in the Caravan tab.</li>
+<li>Hallvard the wainwright in Ysmund sells bigger carts: more crates, more stacks of supplies, more crew. From a mule cart on, he can also build a <b>workshop</b> on the back: a forge, an alchemist's chest or a workbench. It takes crate room, and lets you craft on the road. Cooking you can always do at your cart.</li></ul>` },
     { id: 'crew', icon: 'party', title: 'Crew',
       body: `<p>Crew travel with you on your cart. Each has a <b>role</b>, a wage per day and a mood.</p>
 <ul><li><b>Guard</b>: fewer road events, and strikes first in a fight. <b>Scout</b>: fewer road events, and the night is no worse. <b>Trader</b>: 10% better prices. <b>Gatherer</b>: one more find on the road and when you gather. <b>Cook</b>: the crew eat well, and helps you cook.</li>
@@ -97,7 +98,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>Making something is a test with that craft's ability. A very good card (×2, or 3 above the difficulty) makes one extra. If it fails, the materials are lost, but your next try gets +1 (up to +3).</li>
 <li>The more you make, the better you get: each craft has its own level, and some recipes need a higher one.</li>
 <li><b>Your class's own craft</b> is tested with your class's ability: Fighter, Smithing with Arms; Mage, Runecraft with Arcana; Ranger, Leatherwork with Survival; Alchemist, Alchemy with Craft; Rogue, a few recipes with Stealth. Everyone can do every craft, but each class also makes <b>two pieces of gear</b> that no other class can. The Recipe Book shows them.</li>
-<li>Materials come from gathering, the road, the Supplies tab and search parties. You gather at the harbour in Ysmund, the hunters' fire at Hvitmark, the mine in Greyhold and the salt flats at Saltmere: half a day, three tries a week at each place, and a failed try finds nothing.</li></ul>` },
+<li>Materials come from gathering, the road, the market and search parties. In the open world they are the supplies on your cart. You gather at the harbour in Ysmund, the hunters' fire at Hvitmark, the mine in Greyhold and the salt flats at Saltmere: half a day, three tries a week at each place, and a failed try finds nothing.</li></ul>` },
     { id: 'search', icon: 'compass', title: 'Search parties',
       body: `<p>From some towns you can send crew to search a ruin, a wreck or a deep mine. They are gone for a few days.</p>
 <ul><li>Pick crew with the right roles and ability for the site; a good search brings materials, crowns and sometimes something unique.</li>
@@ -131,7 +132,7 @@ ${window.ONLINE_API.on() ? '<li>With <b>an account</b>, in the menu, your heroes
   tips: {
     fight: { title: 'Your first fight', text: 'Lowest initiative goes first. Pick an action; with more enemies, tap the one you attack. Your basic attack works every turn.', topic: 'fights' },
     market: { title: 'The market', text: 'Buy what this town makes, sell it where it is wanted. Goods go on your cart. A mixed load pays better than one kind.', topic: 'trade' },
-    caravan: { title: 'Your caravan', text: 'Crew cost wages every day and eat one raw food a day on the road. Keep some cod or kelp in your bag.', topic: 'crew' },
+    caravan: { title: 'Your caravan', text: 'Crew cost wages every day and eat one raw food a day on the road. Keep some cod or kelp in your supplies.', topic: 'crew' },
     craft: { title: 'Cook and craft', text: 'Tap a recipe to see its card, then cook it. Or open Experiment: put materials in the pot and see what comes of it.', topic: 'craft' },
     gear: { title: 'The Gear page', text: 'What you wear, your combat numbers and your attacks. Tap anything to see where it comes from.', topic: 'gear' },
     deck: { title: 'Your Fate Deck', text: 'Every test draws a card from this deck and adds it to your ability. Skills can make it better.', topic: 'tests' },

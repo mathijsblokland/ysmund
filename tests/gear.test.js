@@ -53,9 +53,9 @@ test('a runed staff adds to Arcana attacks; a crowd of three ordinary enemies is
 
 test('loose materials can be sold back at a market, for half what they are worth', () => {
   const g = inWorld({ cls: 'fighter' }, 0); g.w.H.giveMat(g.S, 'cod', 3); g.w.H.giveMat(g.S, 'pearl', 1);
-  g.pick('Trade at the harbour market'); g.q('[data-mtab=supplies]').click(); g.q('[data-supside=sell]').click();
+  g.pick('Trade at the harbour market'); g.q('[data-mtab=sell]').click();
   assert.match(text(g), /half of what they are worth/);
-  g.q('.mplus[data-mq="cod"]').click(); g.q('.mplus[data-mq="cod"]').click(); g.q('.mplus[data-mq="pearl"]').click();
+  g.q('.mplus[data-mq="m:cod"]').click(); g.q('.mplus[data-mq="m:cod"]').click(); g.q('.mplus[data-mq="m:pearl"]').click();
   g.q('#mktok').click();
   assert.equal(g.w.H.mat(g.S, 'cod'), 1); assert.equal(g.w.H.mat(g.S, 'pearl'), 0); assert.equal(g.S.gold, 1 + 1 + 6);
 });

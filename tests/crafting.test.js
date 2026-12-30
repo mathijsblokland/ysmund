@@ -17,14 +17,16 @@ const openCraft = g => { g.pick('Cook and craft'); return g; };
 const main = g => g.q('main').textContent.replace(/\s+/g, ' ');
 const app = g => g.q('#app').textContent.replace(/\s+/g, ' ');   // with the recipe card that slides up
 
-test('the Materials tab in Hero is its own bag, empty at first', () => {
+test('in the open world your materials are the supplies on your cart, empty at first', () => {
   const g = inWorld({ cls: 'fighter' });
-  g.q('[data-nav=hero]').click(); g.q('[data-htab=mats]').click();
-  assert.match(main(g), /Bag · 0 \/ 12/);
+  g.q('[data-nav=hero]').click();
+  assert.equal(g.q('[data-htab=mats]'), null, 'no separate Materials tab: it is part of Caravan');
+  g.q('[data-htab=caravan]').click();
+  assert.match(main(g), /Supplies · 0\/12/);
   assert.match(main(g), /Gather in towns/);
   H(g).giveMat(g.S, 'cod', 12);
-  g.q('[data-htab=mats]').click();
-  assert.match(main(g), /Bag · 2 \/ 12/, 'stacks of 10');
+  g.q('[data-htab=caravan]').click();
+  assert.match(main(g), /Supplies · 2\/12/, 'stacks of 10');
   assert.equal(g.all('.pgrid .pcell:not(.empty)').length, 2);
 });
 
@@ -52,10 +54,13 @@ test('travelling finds materials along the road', () => {
   assert.equal(Object.values(g.S.mats).reduce((a, b) => a + b, 0), 2);
 });
 
-test('the market sells loose supplies that go in the bag', () => {
+test('the market sells loose supplies under Buy, and they go in your supplies', () => {
   const g = inWorld({ cls: 'fighter' });
-  g.pick('Trade at the harbour market'); g.q('[data-mtab=supplies]').click();
-  g.q('[data-mq="cod"][data-d="1"]').click(); g.q('[data-mq="cod"][data-d="1"]').click(); g.q('[data-mq="salt"][data-d="1"]').click();
+  g.pick('Trade at the harbour market');
+  assert.equal(g.q('[data-mtab=supplies]'), null, 'no separate Supplies tab');
+  assert.match(main(g), /By the crate ?goes on your cargo/); assert.match(main(g), /Loose ?goes in your supplies/);
+  g.q('[data-mq="m:cod"][data-d="1"]').click(); g.q('[data-mq="m:cod"][data-d="1"]').click(); g.q('[data-mq="m:salt"][data-d="1"]').click();
+  assert.match(main(g), /Supplies · 0 \+ 2 \/ 12 stacks/);
   const gold = g.S.gold; g.q('#mktok').click();
   assert.deepEqual({ ...g.S.mats }, { cod: 2, salt: 1 });
   assert.equal(g.S.gold, gold - 6);
@@ -190,7 +195,7 @@ test('crafting opens with a short quest from the first "Cook and craft"', () => 
   const g = inWorld({ cls: 'fighter', closed: true });
   g.pick('Go to the harbour'); assert.equal(g.has('Fish off the harbour wall'), false, 'no gathering yet'); g.pick('Back to the square');
   g.pick('Trade at the harbour market');
-  assert.equal(g.q('[data-mtab=supplies]'), null, 'no supplies yet'); g.q('#mktleave').click();
+  assert.equal(g.q('[data-mq^="m:"]'), null, 'no loose supplies yet'); g.q('#mktleave').click();
   const c = g.all('#app .choice').find(b => b.textContent.includes('Cook and craft'));
   assert.ok(c.querySelector('.actbadge'), 'it has the craft badge');
   g.pick('Cook and craft');
@@ -267,12 +272,12 @@ test('craft levels: experience from making things, +1 from level 3, an extra pie
 
 test('the recipe book from your bag: Go to the campfire where you can cook, and no button where you cannot', () => {
   const g = inWorld({ cls: 'fighter' }); H(g).learn(g.S, 'fish_stew'); H(g).learn(g.S, 'rune_of_light'); g.S.mats = { cod: 2, salt: 1 };
-  g.q('[data-nav=hero]').click(); g.q('[data-htab=mats]').click(); g.q('#openbook').click();
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); g.q('#openbook').click();
   g.q('[data-bk=cooking]').click(); g.q('[data-br=fish_stew]').click();
   assert.equal(g.q('#crmake'), null, 'not at the fire: no Cook it');
   g.q('#crgoto').click();
   assert.ok(g.q('#crleave'), 'Go to the campfire opens Cook & Craft'); assert.equal(g.q('[data-st=campfire]').getAttribute('aria-pressed'), 'true');
-  g.q('#crleave').click(); g.q('[data-nav=hero]').click(); g.q('[data-htab=mats]').click(); g.q('#openbook').click();
+  g.q('#crleave').click(); g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); g.q('#openbook').click();
   g.q('[data-bk=runecraft]').click(); g.q('[data-br=rune_of_light]').click();
   assert.equal(g.q('#crgoto'), null); assert.match(g.q('.csheet').textContent, /Make it at: The Drowned Spire, Saltmere/);
 });

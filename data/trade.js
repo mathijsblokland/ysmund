@@ -5,18 +5,19 @@
 (function () {
   window.TRADE = {
     // base: a fair price in crowns. icon: from js/icons.js, shown until the picture img exists (artwork/).
+    // opens: the loose material a crate holds, ten of it (caravan.js: crate). Open it into your supplies, or pack ten into one.
     goods: {
-      whale_oil: { base: 10, icon: 'lantern', img: 'mat_whale_oil' },
+      whale_oil: { base: 10, icon: 'lantern', img: 'mat_whale_oil', opens: 'whale_oil' },
       salted_fish: { base: 6, icon: 'fish', img: 'mat_salted_fish' },
       furs: { base: 14, icon: 'hood', img: 'mat_furs' },
       frost_crystals: { base: 24, icon: 'diamondgem', img: 'mat_frost_crystal' },
       whalebone: { base: 9, icon: 'amulet', img: 'mat_whalebone' },
-      iron_ore: { base: 7, icon: 'gem', img: 'mat_iron_ore' },
+      iron_ore: { base: 7, icon: 'gem', img: 'mat_iron_ore', opens: 'iron_ore' },
       tools: { base: 16, icon: 'hammer', img: 'mat_tools' },
-      wine: { base: 12, icon: 'flask', img: 'mat_wine' },
-      spices: { base: 20, icon: 'leaf', img: 'mat_spices' },
+      wine: { base: 12, icon: 'flask', img: 'mat_wine', opens: 'wine' },
+      spices: { base: 20, icon: 'leaf', img: 'mat_spices', opens: 'spices' },
       cloth: { base: 11, icon: 'scroll', img: 'mat_cloth' },
-      salt: { base: 5, icon: 'drop', img: 'mat_salt' }
+      salt: { base: 5, icon: 'drop', img: 'mat_salt', opens: 'salt' }
     },
 
     // makes: goods you can buy here, with the stock the market keeps. wants: goods that sell well here.

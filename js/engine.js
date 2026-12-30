@@ -492,7 +492,7 @@ function learn(S, id) { const c = canLearn(S, id); if (!c.ok) return false; S.ta
 // ---------- helpers for story files ----------
 const H = window.H = {
   esc, maxhp,
-  give(S, item, n = 1) { S.items[item] = (S.items[item] || 0) + n; const r = window.CRAFT && CR().dismantle[item]; if (r) hearOf(S, r, 'apart', item); },   // a thing you could take apart: a rumour of its recipe
+  give(S, item, n = 1) { S.items[item] = (S.items[item] || 0) + n; const r = window.CRAFT && CR().dismantle[item], bp = (R.items[item] || {}).blueprint; if (r) hearOf(S, r, 'apart', item); if (bp) hearOf(S, bp, 'blueprint', item); },   // a thing you could take apart: a rumour of its recipe
   take(S, item, n = 1) { S.items[item] = Math.max(0, (S.items[item] || 0) - n); if (!S.items[item]) delete S.items[item]; },
   addCard, addXp, blessings,
   addCondition(S, c) { if (immuneTo(S, c)) return; if (!S.conditions[c]) { S.condFrom = S.condFrom || {}; S.condFrom[c] = nowDayOf(S); } S.conditions[c] = true; reconcile(S); },
@@ -644,6 +644,7 @@ const AFTER_TEST = {
   move: (p, ok, r, dc) => landed(p.a, p.free, ok, r, dc),
   craft: (p, ok, r) => cooked(p.r, p.lv, ok, r),
   apart: (p, ok) => tookApart(p.k, ok),
+  read: (p, ok) => readDone(p.k, ok),
   repair: (p, ok) => repaired(ok)
 };
 function testDone(t) {
@@ -1241,6 +1242,7 @@ function heroView() {
   const act = $('#tipact'); if (act) act.onclick = () => itemAction(act.dataset.act);
   const dr = $('#tipdrop'); if (dr) dr.onclick = () => itemAction('drop');
   const ap = $('#tipapart'); if (ap) ap.onclick = () => takeApart(SEL.slice(5));
+  const rd = $('#tipread'); if (rd) rd.onclick = () => readBlueprint(SEL.slice(5));
   bindCaravan();
   const ob = $('#openbook'); if (ob) ob.onclick = () => { CR_FROM = 'hero'; BOOK_OPEN = null; openView('recipes'); };
   bindSel(heroView); bindChrome();
@@ -1346,11 +1348,32 @@ function gearTab() {
 let PACKMSG = '';
 // You mended the cart yourself: the materials and a part of the day are spent, whether it worked or not.
 function repaired(ok) { const n = CV().repair.self; for (const m in n) takeMat(S, m, n[m]); if (S.world) passTime(S, 1); if (ok) H.repairCart(S); PACKMSG = ui(ok ? 'repaired' : 'repairFailed'); save(); heroView(); }
+// What a thing comes apart into (craften v3, crafting.js: scrap): a weapon or armour from the list, or about half of
+// what its recipe needs.
+function scrapOf(k) {
+  const G = (CR().scrap || {}).gear || {}; if (G[k]) return Object.assign({}, G[k]);
+  const r = Object.keys(CR().recipes).find(x => CR().recipes[x].makes === k); if (!r) return {};
+  const out = {}, needs = CR().recipes[r].needs; Object.keys(needs).forEach((m, i) => { const n = Math.floor(needs[m] / 2) || (i === 0 ? 1 : 0); if (n) out[m] = n; });
+  return out;
+}
+const canScrap = k => !itemNeed(k) && (Object.keys(scrapOf(k)).length > 0 || (CR().dismantle[k] && !knows(S, CR().dismantle[k])));
 function takeApart(k) {
-  showCheck({ k: 'craft', dc: 3, bonus: 0, label: iname(k), what: 'apart', p: { k } });
+  showCheck({ k: 'craft', dc: (CR().scrap || {}).dc || 3, bonus: 0, label: iname(k), what: 'apart', p: { k } });
 }
 function tookApart(k, ok) {
-  const r = CR().dismantle[k]; H.take(S, k); if (ok && r) learnRecipe(S, r); PACKMSG = ok && r ? ui('learnedApart', { r: recipeName(r) }) : ui('brokeIt', { i: iname(k) }); SEL = null; save(); heroView();
+  const r = CR().dismantle[k], all = scrapOf(k), got = {};
+  for (const m in all) { const n = ok ? all[m] : Math.floor(all[m] / 2); if (n) { const g = giveMat(S, m, n); if (g) got[m] = g; } }
+  H.take(S, k); if (ok && r) learnRecipe(S, r);
+  const mats = listMats(Object.entries(got));
+  PACKMSG = (ok && r ? ui('learnedApart', { r: recipeName(r) }) : ok ? ui('tookApartOk', { i: iname(k) }) : ui('brokeIt', { i: iname(k) })) + (mats ? ' ' + ui('apartGot', { m: mats }) : '');
+  SEL = null; save(); heroView();
+}
+// A blueprint: a Lore test to understand it. It stays in your Pack until you do.
+function readBlueprint(k) { const B = CR().blueprint; showCheck({ k: B.skill, dc: B.dc, bonus: 0, label: iname(k), what: 'read', p: { k } }); }
+function readDone(k, ok) {
+  const r = (R.items[k] || {}).blueprint;
+  if (ok && r) { learnRecipe(S, r); H.take(S, k); PACKMSG = ui('readBlueprint', { r: recipeName(r) }); } else PACKMSG = ui('readFailed');
+  SEL = null; save(); heroView();
 }
 function packTab() {
   const inv = Object.keys(S.items).filter(k => S.items[k] > 0);
@@ -1368,7 +1391,9 @@ function packTab() {
     const need = itemNeed(k), drop = `<button class="btn-dark" id="tipdrop" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${DROPPING === k ? ui('dropSure') : ui('drop')}</button>`;
     const needLine = it.kind === 'key' ? `<span style="display:flex;align-items:center;gap:6px;font-size:13px;color:${need ? '#2E6566' : '#6A5440'}">${ico(need ? 'lock' : 'check', 14, need ? '#2E6566' : '#6A5440')}${ui(need === 'keep' ? 'needKeep' : need ? 'needQuest' : 'needNone')}</span>` : '';
     const usable = it.kind === 'use' && (it.heal || it.cond || it.cures) && !it.dmg && !it.escape, pointless = it.heal && !it.cond && !it.cures && S.hp >= maxhp(S);
-    const apart = CR().dismantle[k] && !knows(S, CR().dismantle[k]) ? `<button class="btn-dark" id="tipapart" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${ui('takeApart')}</button>` : '';
+    const parts = listMats(Object.entries(scrapOf(k))), bp = it.blueprint && !knows(S, it.blueprint);
+    const apart = (canScrap(k) ? `<button class="btn-dark" id="tipapart" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${esc(parts ? ui('takeApartFor', { m: parts }) : ui('takeApart'))}</button>` : '')
+      + (bp ? `<button class="btn-dark" id="tipread">${ico('book', 14, '#F2C46E')} ${ui('readIt')}</button>` : '');
     const btn = (usable ? `<button class="btn-dark" id="tipact" data-act="use" ${pointless ? 'disabled style="opacity:0.5"' : ''}>${ui(it.food ? 'eat' : 'drink')}</button>` : '') + apart + (usable ? '' : it.kind === 'gear' && S.gear[it.slot] !== k ? `<button class="btn-dark" id="tipact" data-act="equip">${ui('equip')}</button>` : '');
     tip = tipCard(`${tipLab(`${itemKind(k)}${S.items[k] > 1 ? ' · ×' + S.items[k] : ''}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}${needLine}<div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${btn + (need ? '' : drop)}</div>`, iname(k)); }
   const filters = [['all', ui('all')], ['gear', ui('fGear')], ['use', ui('fUse')], ['keep', ui('fKeep')]];
@@ -2512,6 +2537,9 @@ function returnParties() {
     if (res !== 'failed') {
       st.n += 1; if (st.n >= X.finds) st.until = today(S) + X.regrow;
       if (!st.unique) { st.unique = true; extra = FIND[site.unique] ? FIND[site.unique](party) : ''; }
+      // A great search can turn up a blueprint of a recipe you do not know yet (craften v3).
+      const bps = Object.keys(CR().recipes).map(r => CR().recipes[r].blueprint).filter(b => b && !knows(S, R.items[b].blueprint) && !S.items[b]);
+      if (res === 'great' && bps.length) { const b = pickOne(bps); H.give(S, b); extra += (extra ? ' ' : '') + esc(ui('partyBlueprint', { i: iname(b) })); }
     }
     if (res !== 'failed') party.forEach(m => { m.prog.sites = m.prog.sites || {}; m.prog.sites[id] = 1; m.prog.goodSearches = (m.prog.goodSearches || 0) + 1; });
     party.forEach(m => { delete m.away; m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + (res === 'failed' ? X.mood.failed : X.mood.back))); m.prog.searches = (m.prog.searches || 0) + 1; });

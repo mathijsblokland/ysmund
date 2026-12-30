@@ -2,6 +2,12 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'take-apart-2', version: '0.1.4', date: '2026-12-30', title: 'Take it apart',
+    items: [
+      'Any weapon or armour in your Pack can now be taken apart, and most things you can make too. You see what you would get first: a sword gives an iron bar and cured leather.',
+      'A good Craft test gives back everything, a bad one half. Some things still teach you their recipe when you take them apart.',
+      'Blueprints: a great search can bring back the notes of a recipe you do not know. Read them in your Pack with a Lore test. A blueprint you carry is also a rumour in your Recipe Book.'
+    ] },
   { v: 'craft-levels-25', version: '0.1.4', date: '2026-12-30', title: 'Craft levels up to 25',
     items: [
       'Every craft now goes up to level 25. Each level takes a little longer than the one before.',

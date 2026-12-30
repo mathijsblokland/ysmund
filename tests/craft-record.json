@@ -4439,6 +4439,7 @@
     "saltmere"
    ],
    "recipe": {
+    "blueprint": "bp_frostward_charm",
     "craft": "runecraft",
     "dc": 4,
     "how": "The Vael carved it. Something in the Drowned Spire may still show how.",
@@ -4450,7 +4451,8 @@
     },
     "unlock": [
      "story",
-     "experiment"
+     "experiment",
+     "blueprint"
     ]
    },
    "takeApart": [],
@@ -4920,6 +4922,7 @@
     "ysmund"
    ],
    "recipe": {
+    "blueprint": "bp_oilskin_coat",
     "craft": "leatherwork",
     "dc": 3,
     "how": "The old wreckers of Skerry Point wore them on the flats. Someone in Saltmere still remembers.",
@@ -4933,7 +4936,8 @@
     "unlock": [
      "story",
      "experiment",
-     "level"
+     "level",
+     "blueprint"
     ]
    },
    "takeApart": [],
@@ -5147,6 +5151,7 @@
     "ysmund"
    ],
    "recipe": {
+    "blueprint": "bp_silver_blade",
     "craft": "smithing",
     "dc": 4,
     "how": "The smith in Greyhold forges them for those the Guild trusts. Silver bites the hollowed.",
@@ -5160,7 +5165,8 @@
     "unlock": [
      "story",
      "experiment",
-     "level"
+     "level",
+     "blueprint"
     ],
     "where": "greyhold"
    },
@@ -5510,6 +5516,10 @@
    "slots": 12,
    "stack": 10
   },
+  "blueprint": {
+   "dc": 2,
+   "skill": "lore"
+  },
   "crafts": {
    "alchemy": {
     "skill": "craft"
@@ -5731,6 +5741,99 @@
     "pine_resin",
     "frostcap"
    ]
+  },
+  "scrap": {
+   "dc": 3,
+   "gear": {
+    "archers_bracer": {
+     "cured_leather": 1
+    },
+    "ash_wand": {
+     "pine_resin": 1
+    },
+    "axe": {
+     "iron_bar": 2
+    },
+    "bow": {
+     "hide": 1,
+     "pine_resin": 1
+    },
+    "brass_goggles": {
+     "glass_vial": 1
+    },
+    "chain_mail": {
+     "cured_leather": 1,
+     "iron_bar": 2
+    },
+    "dagger": {
+     "iron_bar": 1
+    },
+    "dark_hood": {
+     "cured_leather": 1
+    },
+    "fur_hat": {
+     "hide": 1
+    },
+    "iron_helm": {
+     "iron_bar": 1
+    },
+    "leather_armour": {
+     "cured_leather": 2
+    },
+    "longbow": {
+     "hide": 1,
+     "pine_resin": 2
+    },
+    "round_shield": {
+     "iron_bar": 1,
+     "pine_resin": 1
+    },
+    "rune_band": {
+     "silver_blank": 1
+    },
+    "runed_staff": {
+     "pine_resin": 1,
+     "rune_chalk": 1
+    },
+    "scale_mail": {
+     "cured_leather": 1,
+     "iron_bar": 3
+    },
+    "sea_boots": {
+     "cured_leather": 1
+    },
+    "soft_boots": {
+     "cured_leather": 1
+    },
+    "spear": {
+     "iron_bar": 1,
+     "pine_resin": 1
+    },
+    "staff": {
+     "pine_resin": 1
+    },
+    "steel_sword": {
+     "cured_leather": 1,
+     "iron_bar": 2
+    },
+    "stiletto": {
+     "iron_bar": 1
+    },
+    "studded_leather": {
+     "cured_leather": 2,
+     "iron_bar": 1
+    },
+    "sword": {
+     "cured_leather": 1,
+     "iron_bar": 1
+    },
+    "war_axe": {
+     "iron_bar": 3
+    },
+    "work_gloves": {
+     "cured_leather": 1
+    }
+   }
   },
   "sell": {
    "drop": 0.12,

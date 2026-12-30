@@ -44,7 +44,7 @@ RECIPES({
       level: 3,
       needs: { iron_bar: 2, silver_blank: 1 },
       test: 4,
-      unlock: ['story', 'experiment', 'level'],
+      unlock: ['story', 'experiment', 'level', 'blueprint'],
       makes: 1,
       item: {
         name: 'Silver Blade',

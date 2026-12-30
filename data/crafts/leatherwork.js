@@ -74,7 +74,7 @@ RECIPES({
       level: 2,
       needs: { cured_leather: 2, whale_oil: 1 },
       test: 3,
-      unlock: ['story', 'experiment', 'level'],
+      unlock: ['story', 'experiment', 'level', 'blueprint'],
       makes: 1,
       item: {
         name: 'Oilskin Coat',

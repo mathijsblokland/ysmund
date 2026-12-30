@@ -9,7 +9,7 @@ RECIPES({
     frostward_charm: {
       needs: { frost_crystal: 1, silver_blank: 1 },
       test: 4,
-      unlock: ['story', 'experiment'],
+      unlock: ['story', 'experiment', 'blueprint'],
       makes: 1,
       item: {
         name: 'Frostward Charm',

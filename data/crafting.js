@@ -68,6 +68,25 @@
     dismantle: {},
     harnessBonus: 2,
 
+    // Taking things apart, version 2 (craften v3, step 5). Any weapon or armour comes apart into materials, and a thing
+    // a recipe makes gives back about half of what went in. A good test gives it all (and the recipe, where one is
+    // learned by taking it apart: takeApart); a bad one half. The thing is gone either way.
+    scrap: {
+      dc: 3,
+      gear: {
+        sword: { iron_bar: 1, cured_leather: 1 }, axe: { iron_bar: 2 }, spear: { iron_bar: 1, pine_resin: 1 }, dagger: { iron_bar: 1 },
+        steel_sword: { iron_bar: 2, cured_leather: 1 }, war_axe: { iron_bar: 3 }, stiletto: { iron_bar: 1 },
+        bow: { pine_resin: 1, hide: 1 }, longbow: { pine_resin: 2, hide: 1 }, staff: { pine_resin: 1 }, runed_staff: { pine_resin: 1, rune_chalk: 1 }, ash_wand: { pine_resin: 1 },
+        leather_armour: { cured_leather: 2 }, studded_leather: { cured_leather: 2, iron_bar: 1 }, chain_mail: { iron_bar: 2, cured_leather: 1 }, scale_mail: { iron_bar: 3, cured_leather: 1 },
+        round_shield: { iron_bar: 1, pine_resin: 1 }, iron_helm: { iron_bar: 1 }, fur_hat: { hide: 1 }, dark_hood: { cured_leather: 1 },
+        work_gloves: { cured_leather: 1 }, archers_bracer: { cured_leather: 1 }, sea_boots: { cured_leather: 1 }, soft_boots: { cured_leather: 1 },
+        rune_band: { silver_blank: 1 }, brass_goggles: { glass_vial: 1 }
+      }
+    },
+    // Blueprints: a recipe with unlock 'blueprint' has a sheet of notes (item bp_<recipe>) you can find. Reading it is a
+    // Lore test; the sheet stays until you understand it. Search parties find them on a great search.
+    blueprint: { skill: 'lore', dc: 2 },
+
     // Craft levels 1 to 25 (craften v3): every thing you make well gives craft experience in that craft, 2 the first
     // time, 1 after that. Level n+1 comes n+2 experience after level n. +1 on the test from level 3, +2 from 6, +3 from
     // 12, +4 from 20; from level 4 a chance of one extra piece. Recipes need a level (recipes: level), and at a new

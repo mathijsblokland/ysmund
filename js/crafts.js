@@ -72,6 +72,9 @@
     (r.known || []).forEach(who => { (C.start[who] = C.start[who] || []).push(id); });
     if (r.takeApart) C.dismantle[r.takeApart] = id;
     if (r.rogue) C.home.rogue.recipes.push(id);
+    // A blueprint you can find: a sheet of notes (bp_<recipe>) in your Pack.
+    if ((r.unlock || []).includes('blueprint')) { const bp = 'bp_' + id, what = r.item ? r.item.name : id.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+      R.items[bp] = { kind: 'key', blueprint: id }; L.items[bp] = ['Blueprint: ' + what, 'A sheet of notes and a drawing. Read it to learn how it is made (a Lore test).']; out.blueprint = bp; }
   }
 
   function addMaterial(C, L, id, m) {

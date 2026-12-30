@@ -195,3 +195,29 @@ test('made materials: everyone knows them, and an iron bar goes into iron spikes
   g.q('#crlist').click(); g.make('iron_spikes'); g.nextCards('x2'); g.q('#crgo').click(); g.settle();
   assert.ok(g.S.items.iron_spikes >= 1); assert.equal(H(g).mat(g.S, 'iron_bar'), 1);
 });
+
+// Craften v3, step 5: taking things apart, version 2, and blueprints.
+test('any weapon comes apart into materials: all of them on a good test, half on a bad one', () => {
+  const g = inWorld({ cls: 'fighter' }); g.S.mats = {}; g.S.skills.craft = 2;
+  g.S.items.sword = 1; g.S.items.chain_mail = 1;
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:sword"]').click();
+  assert.match(g.q('#tipapart').textContent, /Take apart: 1 Iron bar, 1 Cured leather/);
+  g.nextCards('+2'); g.q('#tipapart').click(); g.settle();
+  assert.equal(g.S.items.sword, undefined); assert.deepEqual({ ...g.S.mats }, { iron_bar: 1, cured_leather: 1 });
+  assert.match(g.q('main').textContent, /You keep 1 Iron bar, 1 Cured leather/);
+  g.S.mats = {}; g.q('[data-sel="pack:chain_mail"]').click(); g.nextCards('miss'); g.q('#tipapart').click(); g.settle();
+  assert.deepEqual({ ...g.S.mats }, { iron_bar: 1 }, 'half of 2 iron bars and 1 leather, rounded down');
+});
+
+test('a blueprint gives a rumour, and reading it (Lore) teaches the recipe', () => {
+  const g = inWorld({ cls: 'fighter' }); g.S.skills.lore = 1;
+  H(g).give(g.S, 'bp_silver_blade');
+  assert.ok(H(g).heard(g.S, 'silver_blade').blueprint, 'holding it is a rumour');
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:bp_silver_blade"]').click();
+  assert.equal(g.q('#tipapart'), null, 'a blueprint is not taken apart');
+  g.nextCards('miss'); g.q('#tipread').click(); g.settle();
+  assert.equal(H(g).knows(g.S, 'silver_blade'), false); assert.equal(g.S.items.bp_silver_blade, 1, 'you keep it and try again');
+  g.q('[data-sel="pack:bp_silver_blade"]').click(); g.nextCards('+2'); g.q('#tipread').click(); g.settle();
+  assert.equal(H(g).knows(g.S, 'silver_blade'), true); assert.equal(g.S.items.bp_silver_blade, undefined);
+  assert.match(g.q('main').textContent, /You can now make the Silver Blade/);
+});

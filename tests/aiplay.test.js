@@ -1,21 +1,36 @@
-// The AI playtest harness itself, with a fake player (random taps), so it works without an API key.
-const test = require('node:test'), assert = require('node:assert');
-const os = require('os'), path = require('path'), fs = require('fs');
-
-test('the AI playtest harness plays the real game and writes a report', async () => {
-  const ai = require('./aiplay');
-  Object.assign(ai.opts, { fake: true, steps: 40, start: 'new', persona: 'newcomer', out: fs.mkdtempSync(path.join(os.tmpdir(), 'aiplay-')) });
-  const run = await ai.play();
-  assert.ok(run.log.length >= 20, 'it got past the first screens');
-  assert.deepEqual(run.notes.filter(n => n.type === 'bug'), [], 'no errors on the way');
-  const { file, md } = await ai.report(run);
-  assert.ok(fs.existsSync(file)); assert.match(md, /# AI-playtest · The newcomer/); assert.match(md, /## Verloop/);
+const test = require('node:test'),
+  assert = require('node:assert/strict');
+const { play, options } = require('./aiplay');
+const { summary, report } = require('./apf/report');
+const { player, random } = require('./apf/player');
+test('new hero makes choices and recorded actions reproduce the game', async () => {
+  const r = await play({ steps: 32, seed: 123 });
+  assert.ok(r.end.level);
+  assert.deepEqual(r.notes, []);
+  assert.equal(r.log.length, 32);
+  const replay = await play(r.options, r);
+  assert.deepEqual(replay.end, r.end);
+  r.log[2].after = 'changed';
+  await assert.rejects(play(r.options, r), /stap 3/);
 });
-
-test('it can start in the Rimewild, and sees the map and the choices as text', async () => {
-  const ai = require('./aiplay');
-  Object.assign(ai.opts, { fake: true, steps: 30, start: 'world', persona: 'explorer', out: fs.mkdtempSync(path.join(os.tmpdir(), 'aiplay-')) });
-  const run = await ai.play();
-  assert.ok(run.S.world, 'in the Rimewild');
-  assert.deepEqual(run.notes.filter(n => n.type === 'bug'), []);
+test('merchant reaches the market and exports observations for chat', async () => {
+  const r = await play({ persona: 'merchant', start: 'world', seed: 123, steps: 24 });
+  assert.ok(r.end.world);
+  assert.ok(r.log.some((x) => x.kind === 'quantity'));
+  assert.equal(summary(r).steps, 24);
+  assert.match(report(r), /Analyseer deze Ysmund/);
+  assert.deepEqual(r.notes, []);
+});
+test('health can override preference, options are bounded', () => {
+  const p = player('merchant', random(9));
+  const actions = ['trade', 'heal'].map((kind) => ({ kind, label: kind }));
+  assert.equal(p.choose({ actions, hp: 14 }).i, 0);
+  assert.equal(p.choose({ actions, hp: 3 }).i, 1);
+  for (const o of [
+    { runs: 0 },
+    { steps: Infinity },
+    { engine: 'anthropic' },
+    { browser: true, start: 'world' },
+  ])
+    assert.throws(() => options(o));
 });

@@ -17,7 +17,7 @@ const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
 // opts.online, opts.fetch: a database for accounts (tests/fake-supabase.js). Without them the game has none, whatever data/online.js says.
 function game(saves, opts = {}) {
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/',
-    beforeParse(win) { if (opts.fetch) win.fetch = opts.fetch; if (!opts.tips) win.localStorage.setItem('ysmund_prefs', JSON.stringify({ tips: false })); for (const k in opts.store || {}) win.localStorage.setItem(k, opts.store[k]); if (opts.news !== null) win.localStorage.setItem('ysmund_news', opts.news || '__seen__'); for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
+    beforeParse(win) { if (opts.random) win.Math.random = opts.random; if (opts.fetch) win.fetch = opts.fetch; if (!opts.tips) win.localStorage.setItem('ysmund_prefs', JSON.stringify({ tips: false })); for (const k in opts.store || {}) win.localStorage.setItem(k, opts.store[k]); if (opts.news !== null) win.localStorage.setItem('ysmund_news', opts.news || '__seen__'); for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
   const inPage = dom.getInternalVMContext();
   for (const x of scripts) { x.run.runInContext(inPage); if (x.src === 'data/online.js') dom.window.ONLINE = JSON.parse(JSON.stringify(opts.online || {})); }
   const w = dom.window; w.scrollTo = () => {}; w.setTimeout = opts.fetch ? () => 0 : f => f();

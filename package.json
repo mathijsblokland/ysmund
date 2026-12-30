@@ -25,7 +25,8 @@
     "release-notes": "node tools/release-notes.mjs",
     "beelden": "node artwork/beelden-naar-pr.mjs",
     "beelden:proef": "node artwork/beelden-naar-pr.mjs --proef",
-    "aiplay": "node tests/aiplay.js"
+    "aiplay": "node tests/aiplay.js",
+    "dashboard": "node tests/apf/dashboard.js"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

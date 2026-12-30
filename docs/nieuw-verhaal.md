@@ -40,6 +40,7 @@ In welke stad een zijverhaal begint, staat in het bestand bij `where`. Veel verh
 | Begin van een taak | Zet `starts: 'q_...'` bij de keuze: dan krijgt hij het gouden teken |
 | Uitgang | In elke scène is er altijd een keuze om weg te gaan, als laatste |
 | Ervaring | Een klein verhaal geeft samen 8 tot 34 ervaring |
+| Wat je krijgt | Schrijf het vet in de tekst (`**+4 crowns.**`), in de keuze zelf of in de scène erna. `npm test` controleert of het klopt met het effect |
 | Beeld | Gebruik een beeld dat er al is, of zet een nieuw beeld op de lijst in `artwork/` |
 
 ## Wat er in de PR hoort

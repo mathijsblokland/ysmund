@@ -293,7 +293,7 @@ STORY({
           need: 'gold >= 5', needText: 'Needs 5 crowns',
           check: { skill: 'lore', level: 3 },
           success: {
-            text: `You noticed the big one favours his left leg. The small one wins. **+10
+            text: `You noticed the big one favours his left leg. The small one wins. **+5
                    crowns.**`,
             effect: { gold: 5 },
             go: '@after'

@@ -42,7 +42,7 @@ STORY({
           need: 'gold >= 8', needText: 'Needs 8 crowns',
           text: `You win it. It rings beautifully, and nobody will tell you which ship it came
                  from. A collector on the quay buys it from you at once. **+4 crowns, in the end.**`,
-          effect: { gold: -4 },
+          effect: { gold: 4 },
           go: '@after' },
 
         { id: 'walk-on',

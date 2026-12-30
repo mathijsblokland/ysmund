@@ -202,6 +202,7 @@ async function main(args) {
       deadline,
       workers: o.workers,
       completed: 0,
+      sessionCompleted: 0,
       running: [],
       errors: [],
       started: Date.now(),
@@ -268,6 +269,7 @@ async function main(args) {
         fs.renameSync(stage, target);
         if (result.trained) lane.previous = task.id;
         collect(result);
+        status.sessionCompleted++;
         console.log(status.completed, task.id, result.stop, result.steps, 'stappen', result.peakMB + ' MB');
       } catch (e) {
         lane.blocked = true;

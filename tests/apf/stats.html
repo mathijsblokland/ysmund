@@ -165,7 +165,10 @@
     <h1>Statistieken</h1>
     <button id="download">Download analyse (.json)</button>
   </header>
+  <div id="live" style="margin: 15px 0; overflow-wrap: anywhere"></div>
   <form id="filters">
+    <label>Experiment<select id="experiment"></select></label
+    ><label>Generatie bij start<select id="generation"></select></label>
     <label>Gameversie<select id="build"></select></label
     ><label>Spelerversie<select id="policy"></select></label
     ><label>Leermodus<select id="mode"></select></label> <label>Speler<select id="persona"></select></label
@@ -225,6 +228,7 @@
     <p id="count"></p>
     <div id="findings"></div>
   </section>
+  <script src="/live.js"></script>
   <script src="/insights.js"></script>
   <script src="/stats.js"></script>
 </html>

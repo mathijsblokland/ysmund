@@ -1,6 +1,6 @@
 # Local playtesting
 
-Use the repository root on feat/ai-playtest. Run `npm ci` once, then `npm run dashboard` at http://127.0.0.1:4178. Use /agents for profiles and /stats for analysis, triage and JSON export. Refresh after a batch. All analysis stays local. Use one writer per profile. No game save or game rule is edited.
+Use the repository root on feat/ai-playtest. Run `npm ci` once, then `npm run dashboard` at http://127.0.0.1:4178. Use /agents for profiles and /stats for analysis, triage and JSON export. Visible pages poll every five seconds. All analysis stays local. Use one writer per profile. No game save or game rule is edited.
 
 ## Reproducible cohort
 
@@ -48,7 +48,7 @@ Use --start new (default) for a continuous adventure, --start chapter1 to stop a
 
 Each round uses eight personalities, including Farmer and Exploiter. Per personality the defaults are 8 training runs, 2 generations of 8 runs and 20 held-out triples (baseline, veteran, champion). That is 672 sessions per round. Rounds continue until the deadline or the round cap. Use `--rounds 1` for one round. The default seed is 42000. Use the same seed and step budget across builds for regression comparisons. Use a different seed range to replicate findings. Each personality runs sequentially against its own immutable prior profile. Training, evolutionary evaluation and held-out comparisons use separate ranges.
 
-Start `npm run dashboard` in the same worktree and visit http://127.0.0.1:4178/health. Refresh for updates. Check failed sessions separately. The learning curve shows training performance. Only compare evaluation results on matched seeds and inspect progress, repetition and profit alongside score. Automatic regression compares matched fixed-player observations from the previous night with the same step budget. A changed player version can confound results. Coverage counts registered identifiers and only observed interactions. Some content can be mutually exclusive or unreachable.
+Start `npm run dashboard` in the same worktree and visit http://127.0.0.1:4178/health. Updates appear automatically. Check failed sessions separately. The learning curve shows training performance. Only compare evaluation results on matched seeds and inspect progress, repetition and profit alongside score. Automatic regression compares matched fixed-player observations from the previous night with the same step budget. A changed player version can confound results. Coverage counts registered identifiers and only observed interactions. Some content can be mutually exclusive or unreachable.
 
 Use the JSON analysis for chat. The full tar.gz archive includes profiles and recorded traces. Export after completion for a consistent snapshot. Replay starts from the original start and verifies screen hashes and sampled save-state digests, excluding wall-clock fields. Checkpoints are inspection data, not resumable UI snapshots. Restore the original code separately when replaying an older build. New ordinary runs also store utility alternatives and checkpoints. Raw nightly traces can be checked with `node tests/aiplay.js --replay path/to/trace.json.gz`.
 
@@ -82,3 +82,19 @@ node tests/aiplay.js --persona strategist --steps 600 --seed 92002 --fate 12
 # Replace TRACE.json with a baseline trace from playtests/ai. Check log[4].alternatives first.
 node tests/aiplay.js --replay TRACE.json --fork 5 --index 1
 ```
+
+## APF-43 through APF-52 · Shared dashboard
+
+Finish active experiments before updating the checkout. Restart the dashboard after pulling.
+The log and stats read completed ordinary and nightly runs in this worktree, including older
+traces. No import is needed. The first statistics load decompresses historical traces. Subsequent
+updates request only missing sessions. The experiment/task key disambiguates nightly sessions.
+Use the experiment, persona, generation at start and mode filters. The stats issue registry links
+to the corresponding log, replay and trace. Compare A/B uses matched world and Fate seeds
+and excludes training, evolution and failed runs. Select all experiments to compare between them.
+
+Live status shows the latest batch and active workers. New workers publish a temporary snapshot
+at most once per second. Old batches have no intermediate HP or position. The rate counts
+completed tasks since the most recent start. Remaining time measures the scheduling deadline,
+not the time to finish in-flight work. The agents page keeps each experiment separate from
+standalone profiles. Generation counts reflect completed sets of eight successful evolution runs.

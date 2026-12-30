@@ -163,6 +163,7 @@
 
   <nav><a href="/">← Speellogboek</a><a href="/stats">Statistieken en fouten</a></nav>
   <h1>Spelers en training</h1>
+  <div id="live" style="margin: 15px 0; overflow-wrap: anywhere"></div>
   <p>
     Elke speler leert lokaal per gameversie, spelerversie, startpunt, staplimiet en weergave. Een nieuwe
     combinatie begint zonder kennis.
@@ -186,6 +187,19 @@
     <label>Herstel een gearchiveerd profiel uit JSON<input type="file" id="import" accept=".json" /></label>
     <p role="alert" id="message"></p>
   </section>
+  <section>
+    <h2>Training per experiment</h2>
+    <label
+      >Experiment
+      <select id="experiment"></select
+    ></label>
+    <p>
+      Scores per fase, van oud naar nieuw. Vergelijk in Game Health op dezelfde seeds om leereffect te meten.
+    </p>
+    <div id="lanes" style="overflow: auto"></div>
+  </section>
+  <h2>Losse profielen</h2>
   <div id="agents"></div>
+  <script src="/live.js"></script>
   <script src="/agents.js"></script>
 </html>

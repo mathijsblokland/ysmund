@@ -275,6 +275,11 @@ STORY({
           show: 'flag.suspect_jorik and not flag.jorik_done',
           go: 'store' },
 
+        { id: 'to-new-store',
+          title: `Go to the Quartermaster's Store`,
+          show: 'flag.jorik_jailed',
+          go: 'store_watch' },
+
         { id: 'climb-to-beacon',
           title: 'Climb to the Beacon',
           need: 'item.sparkstone or flag.sparkrune_learned',
@@ -397,6 +402,22 @@ STORY({
         { id: 'back-to-square',
           title: 'Back to the square',
           go: 'square' }
+      ]
+    },
+
+    // After Jorik: the same store, a new keeper (data/shops.js, bodil). Act 2 once he is jailed, and act 3 always.
+    store_watch: {
+      title: `The Quartermaster's Store`,
+      art: 'scene_store_bodil',   // artwork 305: scene_quartermaster shows Jorik himself
+      text: [
+        `The barrels stand in the same neat rows, but somebody has scrubbed the counter. Behind it sits
+         **Corporal Bodil**, a broad woman with ink on her fingers and the crest of the Watch on her sleeve.`,
+        `"Hedda gave me Jorik's keys," she says. "And his ledger. Do you know how many bottles of wine
+         one quartermaster can drink? I do now."`
+      ],
+      choices: [
+        { id: 'buy', shop: 'bodil' },
+        { id: 'back-to-town', title: 'Back into town', go: { if: 'act is 2', go: 'square', else: 'aftermath' } }
       ]
     },
 
@@ -586,12 +607,13 @@ STORY({
     cellar_end: {
       title: `Jorik's Bag`,
       art: 'scene_cellar',
-      enter: { flag: ['cellar_done', 'jorik_ticket', 'suspect_jorik'], gold: 15 },
+      enter: { flag: ['cellar_done', 'jorik_ticket', 'suspect_jorik'], gold: 15,
+               item: { soft_boots: 1, good_wine: 1, ship_ticket: 1 } },
       text: [
         `At the end of the tunnel, hidden behind a crate, you find a travel bag: spare boots, a
          bottle of good wine, 15 crowns and a ticket for passage on the first ship to **Saltmere**,
          in the name of J. Flint.`,
-        'That should loosen his tongue.'
+        '**+15 crowns, Soft Boots, a Bottle of Good Wine and a Ticket to Saltmere.** The ticket alone should loosen his tongue.'
       ],
       choices: [ { id: 'back-to-square', title: 'Back to the square', xp: 2, go: 'square' } ]
     },

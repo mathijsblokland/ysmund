@@ -168,7 +168,7 @@
     // value: a fair price. Towns that like a thing pay more (likes). Every piece you sell in a town
     // lowers what it pays there by `drop`; it recovers by `recover` each day.
     sell: {
-      value: { fish_stew: 5, smoked_whale: 7, mulled_wine: 7, miners_pie: 8, healing_draught: 9, antidote: 9, firepot: 11, smokebomb: 9,
+      value: { fish_stew: 5, smoked_whale: 7, mulled_wine: 7, good_wine: 8, ship_ticket: 12, miners_pie: 8, healing_draught: 9, antidote: 9, firepot: 11, smokebomb: 9,
         frost_salve: 9, lockpicks: 9, iron_spikes: 11, hunters_snare: 7, frostward_charm: 30, rune_of_light: 26, fur_cloak: 30, silver_blade: 42, tide_amulet: 36,
         spiced_chowder: 6, signal_flare: 8, oilskin_coat: 24, clear_lens: 32, resin_bandage: 5,
         spiked_shield: 32, oathblade: 60, ember_rune: 32, frostglass_staff: 60, knife_harness: 30, night_cloak: 55, fletched_quiver: 28, storm_bow: 58, vial_launcher: 34, quicksilver_coat: 55 },

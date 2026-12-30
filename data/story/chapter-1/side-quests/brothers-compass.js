@@ -139,7 +139,7 @@ STORY({
       title: 'The Frozen Deck',
       art: 'scene_wreck',
       text: `The deck is a slope of ice and rope. A hatch leads down into the hold. Another door,
-             swollen shut, leads aft to the captain's cabin. From the hold comes a sound, very
+             swollen shut, leads to the captain's cabin at the back of the ship. From the hold comes a sound, very
              faint, like someone humming without breath.`,
       choices: [
         { id: 'search-deck',
@@ -161,7 +161,7 @@ STORY({
           check: { skill: 'arms', level: 4 },
           success: { text: 'The door gives with a crack like a gunshot.', go: 'wreck_cabin' },
           failure: {
-            text: 'The door will not move. The only way aft is through the hold.',
+            text: 'The door will not move. The only way to the cabin is through the hold.',
             go: 'wreck2'
           } },
 

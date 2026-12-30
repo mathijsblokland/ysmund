@@ -315,6 +315,7 @@ window.FACES = {
   race_drakkin: { x: 50.4, y: -2, size: 31 },
 };
 window.PICTURE_TEXT = {
+  scene_store_bodil: 'Watercolour scene: a scrubbed storeroom counter in a cold harbour town, a broad Watch corporal with inky fingers behind a ledger',
   scene_corvane_house: 'Watercolour scene: a high room in a Saltmere merchant house, full of southern light through tall windows',
   scene_drying_sheds: 'Watercolour scene: the inside of a long wooden fish-drying shed behind a harbour, in half-dark',
   scene_skerry_night: 'Watercolour scene: a moonless night at sea',

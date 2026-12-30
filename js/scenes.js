@@ -106,7 +106,7 @@
     Object.keys(a.items).forEach(k => { if ((S.items[k] || 0) < a.items[k]) out.push(['bad', `${ui('lost')}: ${iname(k)}`, 'item:' + k]); });
     (chapter().clues || []).forEach(k => { if (S.flags[k] && !a.flags[k]) out.push(['clue', `${ui('newClue')}: ${L().clues[k] || k}`]); });
     Object.keys(S.quests || {}).forEach(k => { if (S.quests[k] !== a.quests[k]) out.push(['clue', `${S.quests[k] === 'done' ? ui('questDone') : ui('questNew')}: ${(chapter().quests[k] || {}).title || k}`]); });
-    Object.keys(S.conditions).forEach(k => { if (!a.conds[k]) out.push([k === 'inspired' ? 'good' : 'bad', (L().conditions[k] || [k])[0]]); });
+    Object.keys(S.conditions).forEach(k => { if (!a.conds[k]) out.push([(R.conditions[k] || {}).good ? 'good' : 'bad', (L().conditions[k] || [k])[0]]); });
     const nb = (S.extra || []).length - a.extra.length; if (nb > 0) { const c = S.extra[S.extra.length - 1]; out.push([c === 'blessing' ? 'good' : 'bad', `+ ${L().cards[c]} ${ui('card')}`]); }
     return out;
   }

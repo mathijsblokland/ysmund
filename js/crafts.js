@@ -80,6 +80,7 @@
   window.CRAFT_FILES = {
     crafts, materials, RECIPE, MATERIAL,
     build(C, R, L) {
+      C.mats = C.mats || {};   // everything about materials stands in data/crafts/materials.js
       for (const def of materials) for (const [id, m] of Object.entries(def)) addMaterial(C, L, id, m);
       for (const def of crafts) {
         only(def.craft || 'a craft file', def, ['craft', 'recipes']);

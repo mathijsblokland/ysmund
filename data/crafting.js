@@ -1,59 +1,31 @@
 // Gathering, cooking and crafting (phase B3). See "Verzamelen, craften en koken" in the World Bible.
 // Materials go in their own bag (not the Pack). Recipes are learned: bought, taught, tasted, taken apart,
 // found or discovered by experimenting. What you make is an item in your Pack.
-// Names and descriptions of materials are in the language file (mats); of made things in items.
+// Materials, with their names and where you find them, stand in data/crafts/materials.js; names of made things in the
+// language file (items), until their craft has a file of its own (data/crafts/, docs/craft-plan.md).
 (function () {
   window.CRAFT = {
     bag: { slots: 12, stack: 10 },
 
     // icon from js/icons.js until a picture (img, see artwork/) exists.
-    mats: {
-      cod: { icon: 'fish', img: 'mat_cod' },
-      kelp: { icon: 'leaf', img: 'mat_kelp' },
-      salt: { icon: 'drop', img: 'mat_salt' },
-      pearl: { icon: 'gem', img: 'mat_pearl', rare: true },
-      hide: { icon: 'hood', img: 'mat_hide' },
-      whale_fat: { icon: 'lantern', img: 'mat_whale_fat' },
-      snowberries: { icon: 'heart', img: 'mat_snowberries' },
-      frost_crystal: { icon: 'diamondgem', img: 'mat_frost_crystal', rare: true },
-      pine_resin: { icon: 'drop', img: 'mat_pine_resin' },
-      frostcap: { icon: 'leaf', img: 'mat_frostcap' },
-      iron_ore: { icon: 'gem', img: 'mat_iron_ore' },
-      coal: { icon: 'diamondgem', img: 'mat_coal' },
-      silver: { icon: 'amulet', img: 'mat_silver', rare: true },
-      bog_herb: { icon: 'leaf', img: 'mat_bog_herb' },
-      whale_oil: { icon: 'lantern', img: 'mat_whale_oil' },
-      wine: { icon: 'flask', img: 'mat_wine' },
-      spices: { icon: 'leaf', img: 'mat_spices' },
-      sea_glass: { icon: 'gem', img: 'mat_sea_glass', rare: true }
-    },
 
     // Gathering on purpose in a place: one choice per place (gather, in data/story/open-world/towns) uses these.
     // test: the skill; common: what you usually find; rare: what a fine result adds.
+    // What you find there stands with each material (data/crafts/materials.js, gather).
     gather: {
-      ysmund: { skill: 'survival', common: ['cod', 'cod', 'kelp', 'salt'], rare: ['pearl'] },
-      camp: { skill: 'survival', common: ['hide', 'whale_fat', 'snowberries', 'snowberries'], rare: ['frost_crystal'] },
-      greyhold: { skill: 'arms', common: ['iron_ore', 'iron_ore', 'coal', 'coal'], rare: ['silver'] },
-      saltmere: { skill: 'survival', common: ['salt', 'salt', 'bog_herb', 'kelp'], rare: ['pearl', 'sea_glass'] }
+      ysmund: { skill: 'survival', common: [], rare: [] },
+      camp: { skill: 'survival', common: [], rare: [] },
+      greyhold: { skill: 'arms', common: [], rare: [] },
+      saltmere: { skill: 'survival', common: [], rare: [] }
     },
-    // Found along the road while travelling. Survival decides how much.
-    roads: {
-      snow: ['snowberries', 'hide', 'frostcap', 'pine_resin'],
-      pass: ['coal', 'pine_resin', 'frostcap', 'iron_ore'],
-      coast: ['kelp', 'salt', 'cod', 'bog_herb', 'sea_glass'],
-      ruin: ['kelp', 'salt']
-    },
-    // Loose supplies sold at markets (per piece), next to the crates.
-    supplies: {
-      ysmund: { salt: 2, whale_oil: 3, cod: 2 },
-      camp: { hide: 4, whale_fat: 3 },
-      greyhold: { iron_ore: 3, coal: 2 },
-      saltmere: { wine: 4, spices: 5, bog_herb: 3, salt: 1 }
-    },
+    // Found along the road while travelling (Survival decides how much), and sold loose at markets next to the
+    // crates: both stand with each material (data/crafts/materials.js, road and market).
+    roads: {},
+    supplies: {},
 
     // Selling loose materials back at any market that sells supplies: half of what they are worth (`value`:
     // the highest supplies price on the coast, or `rare` for the rare ones, or `other` for the rest).
-    matSale: { share: 0.5, other: 2, rare: { pearl: 12, silver: 12, frost_crystal: 14, sea_glass: 10 } },
+    matSale: { share: 0.5, other: 2, rare: {} },   // rare: each rare material's sellsFor (data/crafts/materials.js)
 
     // Where you can work. campfire: everywhere. Alchemists carry their tools: alchemy everywhere.
     stations: {

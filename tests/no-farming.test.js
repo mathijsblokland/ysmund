@@ -75,7 +75,7 @@ test('practice gives no test experience: repeatable tests and making a known rec
   const x2 = g.S.xp; g.nextCards('+2').pick('Fish off the harbour wall');
   assert.equal(g.S.xp, x2, 'no experience for gathering'); g.at('w_ysmund');
   g.w.H.learn(g.S, 'fish_stew'); g.w.H.giveMat(g.S, 'cod', 4); g.w.H.giveMat(g.S, 'salt', 2);
-  g.pick('Cook and craft');
+  g.pick('Cook and craft'); g.make('fish_stew');
   const x3 = g.S.xp; g.nextCards('+2'); g.q('#crgo').click(); g.settle();
   assert.equal(g.S.xp, x3 + 3, 'the first fish stew: test (2) and making it (1)');
   g.nextCards('+2'); g.q('#crgo').click(); g.settle();

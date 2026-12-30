@@ -23,18 +23,19 @@ test('every recipe of a craft has its own set of ingredients, so experimenting c
 test('a crate of salted fish goes on your cart, and sells at a market', () => {
   const g = inWorld();
   H(g).learn(g.S, 'salted_crate'); H(g).giveMat(g.S, 'cod', 3); H(g).giveMat(g.S, 'salt', 2); H(g).giveMat(g.S, 'kelp', 1);
-  g.pick('Cook and craft'); g.q('[data-rc=salted_crate]').click(); g.nextCards('+1'); g.q('#crgo').click(); g.settle();
+  g.pick('Cook and craft'); g.make('salted_crate'); g.nextCards('+1'); g.q('#crgo').click(); g.settle();
   assert.equal(g.S.cart.goods.salted_fish, 2);
   assert.match(main(g), /You pack 2 crates of Salted fish/);
   assert.ok(g.S.cart.cost.salted_fish > 0, 'it is worth what it would have cost to buy');
-  g.q('#crbook').click(); assert.match(main(g), /A crate of Salted fish ×2\s*3 Cod · 2 Salt · 1 Kelp\s*Salted fish for your cart/); assert.doesNotMatch(main(g), /fxd_/);
+  g.q('#crbook').click(); assert.match(main(g), /A crate of Salted fish ×2\s*3 Cod · 2 Salt · 1 Kelp/);
+  g.q('[data-br=salted_crate]').click(); assert.match(g.q('.csheet').textContent, /Salted fish for your cart/); assert.doesNotMatch(g.q('#app').textContent, /fxd_/);
 });
 
 test('no crate when the cart is full', () => {
   const g = inWorld();
   g.S.cart.goods = { whale_oil: 5 };   // one place left, and you would pack two
   H(g).learn(g.S, 'salted_crate'); H(g).giveMat(g.S, 'cod', 3); H(g).giveMat(g.S, 'salt', 2); H(g).giveMat(g.S, 'kelp', 1);
-  g.pick('Cook and craft'); g.q('[data-rc=salted_crate]').click(); g.q('#crgo').click(); g.settle();
+  g.pick('Cook and craft'); g.make('salted_crate'); g.q('#crgo').click(); g.settle();
   assert.match(main(g), /no room on your cart/); assert.equal(g.S.mats.cod, 3);
 });
 
@@ -139,9 +140,9 @@ test('the cart harness and the hunter\'s snare can both be found by experimentin
   const g = inWorld(); g.S.place = 'ysmund'; g.at('w_ysmund');
   H(g).giveMat(g.S, 'hide', 3); H(g).giveMat(g.S, 'pine_resin', 1); H(g).giveMat(g.S, 'whale_fat', 1);
   g.pick('Cook and craft'); g.q('[data-st=workbench]').click();
-  g.q('[data-rc=exp]').click(); g.q('[data-xm=hide]').click(); g.q('[data-xm=pine_resin]').click(); g.q('#crgo').click();
+  g.tryMats('hide', 'pine_resin');
   assert.ok(H(g).knows(g.S, 'hunters_snare'));
-  g.q('[data-rc=exp]').click(); g.q('[data-xm=hide]').click(); g.q('[data-xm=whale_fat]').click(); g.q('#crgo').click();
+  g.tryMats('hide', 'whale_fat');
   assert.ok(H(g).knows(g.S, 'cart_harness'));
 });
 

@@ -14,7 +14,7 @@ test('every recipe can really be made on the screen, somewhere in the Rimewild, 
   for (const r in C.recipes) {
     const R = C.recipes[r], st = Object.keys(C.stations).find(s => C.stations[s].craft === R.craft), place = Object.keys(C.placeStations).find(p => C.placeStations[p].includes(st)); assert.ok(place, `${r} has a workplace`);
     Object.assign(S, { cls: R.cls || 'fighter', place, craftBonus: 3, mats: Object.assign({}, R.needs), pendingLevel: 0 }); S.time.phase = 0; S.recipes[r] = 1; S.craftXp = Object.fromEntries(Object.keys(C.crafts).map(c => [c, 30])); S.cart.goods = {};
-    const had = S.items[R.makes] || 0; g.at(w.WORLD.places[place].hub); w.eval('openCraft()'); g.q(`[data-st="${st}"]`).click(); g.q(`[data-rc="${r}"]`).click(); g.nextCards('+2'); g.q('#crgo').click(); g.q('#flipcard').click(); g.q('#ckgo').click(); S.pendingLevel = 0;
+    const had = S.items[R.makes] || 0; g.at(w.WORLD.places[place].hub); w.eval('openCraft()'); g.q(`[data-st="${st}"]`).click(); g.make(r); g.nextCards('+2'); g.q('#crgo').click(); g.q('#flipcard').click(); g.q('#ckgo').click(); S.pendingLevel = 0;
     const got = R.makes ? S.items[R.makes] - had : R.crate ? S.cart.goods[R.crate] : S.cart.harness ? 1 : 0; assert.ok(got >= R.n, `${r}: ${got}`); for (const m in R.needs) assert.equal(S.mats[m], undefined, `${r} used its ${m}`);
   }
 });

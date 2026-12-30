@@ -38,6 +38,7 @@ function draw() {
     s.stop || 'Actief · ' + s.running.join(', '),
     ...s.errors,
   ].join(' · ');
+  drawJourney(rows, m);
   el('bundle').href = '/night/' + m.id + '/bundle';
   el('cards').replaceChildren();
   for (const [title, value] of [
@@ -160,7 +161,17 @@ function draw() {
   el('sessions').replaceChildren();
   for (const r of [...rows].reverse())
     el('sessions').add(
-      new Option([r.task, r.mode, 'seed ' + r.seed, r.stop, r.issues + ' meldingen'].join(' · '), r.task),
+      new Option(
+        [
+          r.task,
+          r.mode,
+          r.journey?.outcome || r.start,
+          'seed ' + r.seed,
+          r.stop,
+          r.issues + ' meldingen',
+        ].join(' · '),
+        r.task,
+      ),
     );
   if (rows.some((r) => r.task === prev)) el('sessions').value = prev;
   el('decision').hidden = true;
@@ -177,7 +188,7 @@ async function inspect(step) {
   el('replayResult').textContent = '';
   el('step').max = el('slider').max = run.log.length;
   el('origin').textContent = JSON.stringify(
-    { options: run.options, profile: run.training, provenance: run.provenance },
+    { options: run.options, journey: run.journey, profile: run.training, provenance: run.provenance },
     null,
     2,
   );
@@ -306,4 +317,62 @@ function drawCurves(rows) {
     );
   }
   el('curve').append(chart);
+}
+function drawJourney(rows, m) {
+  const measured = rows.filter((r) => r.journey && !r.journey.sandbox);
+  const groups = new Map(),
+    endings = new Map();
+  for (const r of measured) {
+    const name = r.persona + ' · ' + r.mode;
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(r);
+    const key = r.journey.end ? r.journey.outcome || 'Onbekend einde' : 'Geen einde · ' + r.stop;
+    endings.set(key, (endings.get(key) || 0) + 1);
+  }
+  el('journeyInfo').textContent =
+    ({ new: 'Hele avontuur', chapter1: 'Alleen H1', world: 'Sandbox · geen H1-meting' }[m.start] ||
+      'Historische sessies') +
+    ' · ' +
+    measured.length +
+    ' gemeten. Gemiddelden gelden alleen voor spelers die de betreffende stap bereikten.';
+  const avg = (values) => (values.length ? fmt(values.reduce((a, b) => a + b, 0) / values.length) : '–');
+  table(
+    'journey',
+    [
+      'Speler · modus',
+      'Gestart',
+      'Door',
+      'Definitief einde',
+      'Limiet vóór einde',
+      'Aangekomen',
+      'Handel',
+      'Verkocht',
+      'Met handelswinst',
+      'Stappen tot door',
+      'Goud bij aankomst',
+      'Level bij aankomst',
+      'Dagen tot handel',
+    ],
+    [...groups].map(([key, list]) => {
+      const passed = list.filter((r) => r.journey.end && !r.journey.terminal),
+        arrivals = list.filter((r) => r.journey.arrival),
+        trades = arrivals.filter((r) => r.journey.firstTrade);
+      return [
+        key,
+        list.length,
+        passed.length,
+        list.filter((r) => r.journey.terminal).length,
+        list.filter((r) => r.stop === 'limiet' && !r.journey.end).length,
+        arrivals.length,
+        trades.length,
+        trades.filter((r) => r.journey.firstSale).length,
+        trades.filter((r) => r.journey.firstProfitableSale).length,
+        avg(passed.map((r) => r.journey.end.step)),
+        avg(arrivals.map((r) => r.journey.arrival.gold)),
+        avg(arrivals.map((r) => r.journey.arrival.level)),
+        avg(trades.map((r) => r.journey.firstTrade.elapsed)),
+      ];
+    }),
+  );
+  table('endings', ['Uitkomst', 'Sessies'], [...endings]);
 }

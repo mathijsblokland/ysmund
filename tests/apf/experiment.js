@@ -2,13 +2,11 @@
 const { spawnSync } = require('node:child_process');
 const { options } = require('../aiplay');
 const { profiles } = require('./player');
-const [who = 'all', budget = '150', offset = '1000'] = process.argv.slice(2);
+const [who = 'all', budget = '500', offset = '1000'] = process.argv.slice(2);
 const personas = who === 'all' ? Object.keys(profiles) : [who];
 for (const persona of personas) {
-  const start = ['merchant', 'crafter', 'explorer', 'farmer', 'exploiter'].includes(persona)
-    ? 'world'
-    : 'new';
-  const { steps, seed } = options({ steps: budget, persona, seed: offset });
+  const start = process.argv[5] || 'new';
+  const { steps, seed } = options({ steps: budget, start, persona, seed: offset });
   for (const [mode, count, first] of [
     ['train', 8, 0],
     ['evolve', 16, 100],

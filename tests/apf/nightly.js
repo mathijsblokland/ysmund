@@ -31,9 +31,7 @@ function catalog() {
 }
 function schedule(m, round, persona) {
   const tasks = [];
-  const start = ['merchant', 'crafter', 'explorer', 'farmer', 'exploiter'].includes(persona)
-    ? 'world'
-    : 'new';
+  const start = m.start ?? 'new';
   const add = (mode, offset) =>
     tasks.push({
       id: [persona, round, tasks.length].join('-'),
@@ -85,7 +83,7 @@ async function benchmark(workers) {
             await runChild(
               {
                 stage,
-                task: { persona: 'merchant', start: 'world', seed: 700 + i, mode: 'baseline' },
+                task: { persona: 'merchant', start: 'new', seed: 700 + i, mode: 'baseline' },
                 manifest: { build, policy, steps: 40 },
               },
               120000,
@@ -110,7 +108,8 @@ async function benchmark(workers) {
 function parse(args) {
   const o = {
     workers: 2,
-    steps: 300,
+    steps: 500,
+    start: 'new',
     hours: 8,
     seed: 42000,
     train: 8,
@@ -133,6 +132,11 @@ function parse(args) {
     if (!args[i].startsWith('--')) throw Error('Onbekend argument');
     if (k === 'benchmark') {
       o.benchmark = true;
+      continue;
+    }
+    if (k === 'start') {
+      o.start = args[++i];
+      if (!['new', 'chapter1', 'world'].includes(o.start)) throw Error('Kies new, chapter1 of world');
       continue;
     }
     if (k === 'resume') {

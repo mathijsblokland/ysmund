@@ -164,3 +164,57 @@ test('recovery penalizes actions already tried in a loop', () => {
   assert.equal(agent.choose(s).i, 0);
   assert.equal(agent.choose(s, new Set(['Continue'])).i, 1);
 });
+
+test('all eight personas start at the intro unless a sandbox is explicitly requested', () => {
+  const { parse, schedule } = require('./apf/nightly');
+  const names = Object.keys(require('./apf/player').profiles);
+  assert.equal(names.length, 8);
+  for (const name of names) {
+    for (const [args, expected] of [
+      [[], 'new'],
+      [['--start', 'chapter1'], 'chapter1'],
+      [['--start', 'world'], 'world'],
+    ]) {
+      const tasks = schedule(parse(args), 0, name);
+      assert.ok(tasks.every((t) => t.start === expected));
+    }
+  }
+  assert.throws(() => parse(['--start', 'skip']));
+});
+test('chapter boundary, arrival, days and first deal remain separate', () => {
+  const { journey } = require('./apf/journey');
+  const r = { options: { start: 'new' }, notes: [] };
+  const update = journey(r, {});
+  const hero = { scene: 'chapter_end', cls: 'rogue', gold: 33, level: 3, day: 14, outcome: 'A Bitter Flame' };
+  assert.equal(update(hero, 150), undefined);
+  assert.equal(r.journey.end.gold, 33);
+  assert.equal(r.journey.arrival, undefined);
+  const world = { ...hero, scene: 'w_greyhold', city: 'greyhold', day: 3 };
+  update(world, 151);
+  assert.equal(r.journey.firstTrade, undefined);
+  update({ ...world, day: 8, stats: { deals: 1 } }, 164);
+  assert.equal(r.journey.firstTrade.elapsed, 5);
+  assert.equal(r.journey.firstSale, undefined);
+  update({ ...world, day: 8, gold: 40, stats: { deals: 2, tradeProfit: -3 } }, 165);
+  assert.equal(r.journey.firstSale.profit, -3);
+  assert.equal(r.journey.firstProfitableSale, undefined);
+  update({ ...world, day: 8, gold: 45, stats: { deals: 3, tradeProfit: -1 } }, 166);
+  assert.equal(r.journey.firstProfitableSale.profit, 2);
+  assert.deepEqual(
+    r.journey.checkpoints.map((x) => x.target),
+    [1, 5],
+  );
+  assert.deepEqual(r.notes, []);
+  const chapter = { options: { start: 'chapter1' }, notes: [] };
+  assert.equal(journey(chapter, {})(hero, 150), 'hoofdstuk voltooid');
+  const lost = { options: { start: 'new' }, notes: [] };
+  assert.equal(
+    journey(lost, {})({ ...hero, scene: 'end_silence', passed: 'The Pale Silence' }, 70),
+    'verhaaleinde',
+  );
+  assert.equal(lost.journey.terminal, true);
+  const sandbox = { options: { start: 'world' }, notes: [] };
+  journey(sandbox, world);
+  assert.equal(sandbox.journey.end, undefined);
+  assert.equal(sandbox.journey.sandbox, true);
+});

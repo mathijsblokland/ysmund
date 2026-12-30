@@ -35,7 +35,7 @@ function options(input = {}) {
     (o.mode !== 'baseline' && o.engine !== 'utility') ||
     !Object.hasOwn(profiles, o.persona) ||
     !['utility', 'random', 'local'].includes(o.engine) ||
-    !['new', 'world'].includes(o.start)
+    !['new', 'chapter1', 'world'].includes(o.start)
   )
     throw Error('Ongeldige speler of start');
   if (o.live) o.browser = true;
@@ -76,6 +76,7 @@ async function play(input = {}, replay, config = {}) {
     }
     await checkpoint(0, s);
     run.missions = driver.missions;
+    const progress = require('./apf/journey').journey(run, driver.snapshot);
     const track = tracker(run, driver.snapshot);
     run.score = 0;
     run.initial = hash(s);
@@ -130,8 +131,13 @@ async function play(input = {}, replay, config = {}) {
       entry.after = hash(s);
       if (replay && entry.after !== replay.log[n].after)
         throw Error('Replay wijkt af bij stap ' + entry.step);
+      const ending = progress(driver.snapshot, entry.step);
       entry.reward = track(entry, driver.snapshot, before === entry.after);
+      if (run.journey.end?.step === entry.step && !run.journey.terminal) entry.reward += 25;
+      if (prior.world !== s.world && !run.journey.sandbox) entry.reward += 10;
       if (
+        prior.world !== s.world ||
+        run.journey.end?.step === entry.step ||
         entry.step % 25 === 0 ||
         prior.level !== s.level ||
         Math.abs((s.gold ?? 0) - (prior.gold ?? 0)) >= 25 ||
@@ -142,6 +148,10 @@ async function play(input = {}, replay, config = {}) {
         await checkpoint(entry.step, s);
       run.score = Math.round((run.score + entry.reward) * 100) / 100;
       brain.remember(decision.key, before === entry.after, a, s, entry);
+      if (ending && (!replay || replay.journey)) {
+        run.stop = ending;
+        break;
+      }
       still = before === entry.after ? still + 1 : 0;
       cycles = [2, 3, 4, 5, 6].some(
         (k) => n >= 2 * k && log[n - k].after === entry.after && log[n - 2 * k].after === entry.after,

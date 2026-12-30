@@ -48,10 +48,23 @@ function player(persona, rng, config = {}) {
   const merchant = persona === 'merchant',
     craft = persona === 'crafter';
   const destinations = new Map();
+  const affinity = {
+    merchant: /^(Felari|Merchant's Child|Rogue|Raise Persuasion)/,
+    farmer: /^(Frogfolk|Hunter|Ranger|Raise Survival)/,
+    crafter: /^(Drakkin|Sailor|Alchemist|Raise Craft)/,
+    exploiter: /^(Felari|Street Thief|Rogue|Raise Deceit)/,
+    explorer: /^(Rimeborn|Hunter|Ranger|Raise Lore)/,
+    strategist: /^(Rimeborn|Acolyte|Mage|Raise Arcana)/,
+    hasty: /^(Human|Sailor|Fighter|Raise Arms)/,
+  }[persona];
+  let selected = false,
+    raised = false;
+
   const p = profiles[persona],
     counts = new Map(),
     failures = new Map();
   const yields = new Map();
+  const recent = [];
   let peak = 0;
   return {
     choose(s, avoid) {
@@ -68,8 +81,20 @@ function player(persona, rng, config = {}) {
       }
       if (!market) marketTurns = 0;
       if (market && ++marketTurns > 12) plan = 'travel';
-      const goal = weak ? 'heal' : merchant ? plan : craft ? 'craft' : Object.keys(p)[0];
+      const creating = has('cnext');
+      const goal = creating
+        ? 'hero'
+        : weak
+          ? 'heal'
+          : !s.world
+            ? 'chapter1'
+            : merchant
+              ? plan
+              : craft
+                ? 'craft'
+                : Object.keys(p)[0];
       const diversion = config.explore && rng() < 0.1 ? Math.floor(rng() * s.actions.length) : -1;
+      const combat = s.actions.some((x) => /vs \d+ · \d+ damage/.test(x.label));
       const ranked = s.actions
         .map((a, i) => {
           const key = [s.place, a.id === 'cnext' ? s.body.slice(0, 90) : a.id, a.label].join('|'),
@@ -84,12 +109,23 @@ function player(persona, rng, config = {}) {
           if (a.choice) score += 7;
           if (a.nav === 'story' && !s.actions.some((x) => x.choice)) score += 10;
           if (a.id === 'mktleave') score += 12;
-          if (a.id === 'cnext' && !visits && rng() < 0.55) score -= 32;
+          if (creating) {
+            if (!a.id) score = 4;
+            if (a.id === 'cnext') score += selected ? 150 : -150;
+            if (!selected && !a.id && affinity?.test(a.label) && rng() < 0.65) score += 16;
+          }
+          if (has('rname') && !raised && /^Raise /.test(a.label))
+            score += 70 + (affinity?.test(a.label) ? 18 : 0);
+          if (a.id === 'toworld') score += 200;
+          if (!s.world) {
+            if (!creating && (a.kind === 'trade' || a.kind === 'craft')) score -= p[a.kind] || 0;
+            if (/Set out for Greyhold|Begin the journey/i.test(a.label)) score += 35;
+          }
           score += rng() * p.noise - Math.min(visits, 5) * 4 - 30 * (failures.get(key) || 0);
           const state = [s.place, weak ? 'low' : 'ok', goal, a.id, a.label.replace(/\d+/g, '#')].join('|');
           const q = config.q?.[state];
           const learned = q ? Math.max(-12, Math.min(12, q.value * Math.min(1, q.n / 4))) : 0;
-          score += learned + (config.weights?.[a.kind] || 0) + (diversion === i ? 45 : 0);
+          score += learned + (creating ? 0 : config.weights?.[a.kind] || 0) + (diversion === i ? 45 : 0);
           if (a.nav && a.nav !== 'story') score -= 35;
           if (
             a.nav === 'story' &&
@@ -131,6 +167,17 @@ function player(persona, rng, config = {}) {
               score += 14;
             score += Math.min(38, returns * 2) + (visits === 0 ? 6 : 0);
           }
+          // Use displayed odds and damage. Do not query deck order or future outcomes.
+          if (combat && a.choice) {
+            const match = a.label.match(/(\d+) vs (\d+) · (\d+) damage/);
+            if (match)
+              score += 25 + Math.max(-10, Math.min(16, (+match[1] - match[2]) * 6)) + Number(match[3]) * 2;
+            if (weak && /healing|potion|draught/i.test(a.label)) score += 90;
+          }
+          if (!combat && !creating && !a.choice && !['advance', 'return'].includes(a.kind)) {
+            const repeats = recent.filter((x) => x === key).length;
+            if (repeats >= 3) score -= repeats * 28;
+          }
           if (avoid?.has(a.label)) score -= 250;
           return { i, key, state, learned, score, visits, goal };
         })
@@ -148,6 +195,9 @@ function player(persona, rng, config = {}) {
       };
     },
     remember(key, unchanged, a, s, entry) {
+      if (a?.id === 'cnext') selected = false;
+      else if (s?.actions?.some((x) => x.id === 'cnext') && a && !a.id) selected = true;
+      if (/^Raise /.test(a?.label || '')) raised = true;
       stuck = entry && s.place === entry.place && entry.gold === s.gold && entry.hp === s.hp ? stuck + 1 : 0;
       if (merchant && entry) {
         if (a.id === 'mktok' && s.gold < entry.gold) {
@@ -168,6 +218,11 @@ function player(persona, rng, config = {}) {
           key,
           Math.max(0, (yields.get(key) || 0) * 0.8 + (s.gold - entry.gold) + Math.max(0, entry.reward || 0)),
         );
+      if (s?.place !== entry?.place || entry?.gold !== s?.gold || entry?.hp !== s?.hp) recent.length = 0;
+      else {
+        recent.push(key);
+        if (recent.length > 16) recent.shift();
+      }
       counts.set(key, (counts.get(key) || 0) + 1);
       failures.set(key, unchanged ? (failures.get(key) || 0) + 1 : 0);
     },

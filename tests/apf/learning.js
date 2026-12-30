@@ -99,7 +99,7 @@ module.exports.validProfile = function (p) {
     w && typeof w === 'object' && Object.entries(w).every(([k, v]) => traits.includes(k) && finite(v, 15));
   const scores = (a, n) => Array.isArray(a) && a.length <= n && a.every((v) => finite(v));
   return (
-    /^[a-f0-9]{12}-[a-f0-9]{12}-[a-z]+-(world|new)-[0-9]+-(dom|browser)$/.test(p.key) &&
+    /^[a-f0-9]{12}-[a-f0-9]{12}-[a-z]+-(world|new|chapter1)-[0-9]+-(dom|browser)$/.test(p.key) &&
     count(p.trained) &&
     count(p.generation) &&
     p.q &&

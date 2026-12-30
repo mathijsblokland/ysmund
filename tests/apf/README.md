@@ -9,7 +9,7 @@ node tests/apf/experiment.js merchant 150 1000
 node tests/apf/experiment.js all 150 2000
 ```
 
-Per personality this schedules 8 training runs, 16 evolutionary runs (two generations from a fresh profile) and 5 evaluations each for baseline, veteran and champion. The full eight-player cohort is 312 sessions. The second argument is the step limit and the third is the seed offset. Training begins at offset, evolution at offset + 100 and matched evaluation at offset + 200. Merchant, explorer, farmer, exploiter and crafter start in the world. The other three start at the intro. The world shortcut uses Ylva with The True Light outcome and the game's current starting city. Historical replays retain the old helper start.
+Per personality this schedules 8 training runs, 16 evolutionary runs (two generations from a fresh profile) and 5 evaluations each for baseline, veteran and champion. The full eight-player cohort is 312 sessions. The second argument is the step limit and the third is the seed offset. Training begins at offset, evolution at offset + 100 and matched evaluation at offset + 200. All eight personas start at the intro. The optional fourth argument selects new (whole adventure), chapter1 (stop at the chapter boundary) or world (synthetic sandbox only). The world shortcut uses Ylva with The True Light outcome and the game's current starting city. Historical replays retain the old helper start.
 
 Existing profiles resume. For independent experiments use a fresh profile (download and archive previous knowledge first) and fresh seed ranges. A small score improvement is not evidence of a better game. Inspect repeat rewards, incomplete runs and held-out comparisons.
 
@@ -33,7 +33,7 @@ Use a dedicated worktree on a fixed commit. These runs use jsdom and local utili
 
 ```sh
 npm run playtest:nightly -- --benchmark --workers 3
-caffeinate -i npm run playtest:nightly -- --hours 8 --workers 2 --steps 300
+caffeinate -i npm run playtest:nightly -- --hours 8 --workers 2 --steps 500
 ```
 
 The benchmark runs the same short merchant sample with one through the specified number of simultaneous processes. Choose the smallest count giving good throughput on your machine. Default two, range one to four. Each process runs one session with a 768 MiB V8 old-space limit. This is not a hard limit on total memory. Peak RSS, cumulative worker CPU time, system load and free RAM/disk are sampled. Scheduling stops below 3 GiB free disk. A deadline stops new sessions; in-flight sessions may overrun. Ctrl+C interrupts the CLI, workers that have not committed are retried on resume. Use the actual ID printed on startup:
@@ -43,6 +43,8 @@ npm run playtest:nightly -- --resume night-1234567890 --hours 4 --workers 2
 ```
 
 Resume gives a new time allowance and uses the original seed, rounds and training settings. Keep Node, game and player versions unchanged. Complete session directories are atomic. Worker crashes leave partial directories excluded from analysis. A logged game error during training blocks that personality to avoid training on corrupt state. Review the error and start a fresh experiment after fixing the game.
+
+Use --start new (default) for a continuous adventure, --start chapter1 to stop at the chapter boundary or --start world for explicit sandbox testing. Full runs start at hero creation through the intro and preserve the character. The step budget is a ceiling. Reaching it before the end is inconclusive. Terminal endings stop the session instead of restarting. Replays recorded using the old behavior retain their original steps. Prior nightly profiles require the original checkout to resume. Game Health groups new results by persona and mode. The sandbox is excluded from chapter metrics. World day milestones record the first observed state on or beyond each relative day (1, 5, 10, 25, 50, 100, 250 and 500). Compare the actual elapsed day in the export when travel skips days.
 
 Each round uses eight personalities, including Farmer and Exploiter. Per personality the defaults are 8 training runs, 2 generations of 8 runs and 20 held-out triples (baseline, veteran, champion). That is 672 sessions per round. Rounds continue until the deadline or the round cap. Use `--rounds 1` for one round. The default seed is 42000. Use the same seed and step budget across builds for regression comparisons. Use a different seed range to replicate findings. Each personality runs sequentially against its own immutable prior profile. Training, evolutionary evaluation and held-out comparisons use separate ranges.
 

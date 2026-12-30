@@ -39,6 +39,10 @@ STORY({
           title: 'Go to the harbour',
           go: 'harbour' },
 
+        { id: 'to-store',
+          title: `Go to the Quartermaster's Store`,
+          go: 'store_watch' },
+
         { id: 'to-sunken-quay',
           title: 'Go to the Sunken Quay',
           go: 'mira_a3' },
@@ -170,7 +174,8 @@ STORY({
 
     farewell: {
       title: 'The Road South',
-      art: 'scene_arrival',
+      // Leaving town for the mountains: the road over the pass, until scene_road_south (artwork 304) is painted.
+      art: 'scene_road_pass',
       text: [
         [
           'You stand at the edge of town with your pack on your back.',

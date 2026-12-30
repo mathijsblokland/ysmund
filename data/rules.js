@@ -265,6 +265,7 @@ window.RULES = {
     fish_stew: { kind: 'use', food: true, heal: 4, cond: 'well_fed', days: 3 },
     smoked_whale: { kind: 'use', food: true, heal: 2, cond: 'warm', days: 3, cures: 'frostbitten' },
     mulled_wine: { kind: 'use', food: true, heal: 2, cond: 'inspired' },
+    good_wine: { kind: 'use', food: true, heal: 1, cond: 'inspired' },   // from Jorik's bag: drink it, or sell it
     rune_of_light: { kind: 'use', dmg: 3, aoe: true, fire: true },
     lockpicks: { kind: 'key' }, iron_spikes: { kind: 'key' }, hunters_snare: { kind: 'key' },
     frostward_charm: { kind: 'key', immune: ['frostbitten'] },
@@ -282,12 +283,14 @@ window.RULES = {
     // Gear. slot: where it goes (head, body, main, hands, neck, trinket, off, feet). weaponDmg: on weapon attacks.
     // armour: off every blow, never more than half of it (combat.armourCap). skillDmg: on attacks with that skill.
     // skills: on tests. twoHanded: no shield with it. price: in the shops (data/shops.js).
+    // Starting gear that no shop sells has a price here, so you can sell it once you buy better (sword, dagger and
+    // leather armour take theirs from the shops).
     sword: { kind: 'gear', slot: 'main', weaponDmg: 1 },
-    axe: { kind: 'gear', slot: 'main', weaponDmg: 2 },
-    spear: { kind: 'gear', slot: 'main', weaponDmg: 1 },
+    axe: { kind: 'gear', slot: 'main', weaponDmg: 2, price: 18 },
+    spear: { kind: 'gear', slot: 'main', weaponDmg: 1, price: 12 },
     dagger: { kind: 'gear', slot: 'main', weaponDmg: 0 },
-    bow: { kind: 'gear', slot: 'main', weaponDmg: 1, bow: true, twoHanded: true },
-    staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1, twoHanded: true },
+    bow: { kind: 'gear', slot: 'main', weaponDmg: 1, bow: true, twoHanded: true, price: 15 },
+    staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1, twoHanded: true, price: 12 },
     // Bought gear (data/shops.js), a step up from what you start with.
     steel_sword: { kind: 'gear', slot: 'main', weaponDmg: 2 },
     war_axe: { kind: 'gear', slot: 'main', weaponDmg: 3, twoHanded: true, stealth: -1 },
@@ -307,9 +310,9 @@ window.RULES = {
     soft_boots: { kind: 'gear', slot: 'feet', skills: { stealth: 1 } },
     vial_bandolier: { kind: 'gear', slot: 'trinket', skillDmg: { craft: 1 } },
     lucky_charm: { kind: 'gear', slot: 'trinket', skills: { persuasion: 1 } },
-    wool_robes: { kind: 'gear', slot: 'body', armour: 0 },
+    wool_robes: { kind: 'gear', slot: 'body', armour: 0, price: 8 },
     leather_armour: { kind: 'gear', slot: 'body', armour: 0 },
-    chain_mail: { kind: 'gear', slot: 'body', armour: 1, stealth: -1, skills: { arcana: -1 } },
+    chain_mail: { kind: 'gear', slot: 'body', armour: 1, stealth: -1, skills: { arcana: -1 }, price: 20 },
     // Anyone can wear anything; heavy metal costs a little Stealth and Arcana.
     ash_wand: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1 },                     // one hand free for a shield
     rune_band: { kind: 'gear', slot: 'hands', skillDmg: { arcana: 1 } },
@@ -333,6 +336,7 @@ window.RULES = {
     spark_shard: { kind: 'key', keep: true },
     keepers_lantern: { kind: 'key', keep: true }, sealed_letter: { kind: 'key' }, keeper_reply: { kind: 'key' }, sea_chart: { kind: 'key' }, wreckers_ledger: { kind: 'key', keep: true }, blue_shard: { kind: 'key', keep: true },
     cloudberry_cask: { kind: 'key' },
+    ship_ticket: { kind: 'key' },   // Jorik's passage to Saltmere: worth something to a buyer (crafting.js, sell.value)
     brass_compass: { kind: 'key' },
     watch_badge: { kind: 'key', keep: true }
   },
@@ -389,14 +393,15 @@ window.RULES = {
   // Health lost on each new day with this condition: day 1, day 2, day 3, and from day 4 on.
   condTicks: { frostbitten: [1, 2, 4, 6], poisoned: [1, 2, 4, 6] },
 
+  // good: helps you, so it shows in green where it begins (What changed).
   conditions: {
     wounded: { maxhp: -2 },
     frostbitten: { skills: { arms: -1, stealth: -1 } },
     poisoned: { tick: 1 },
     exhausted: { all: -1 },
-    inspired: { next: 1 },
-    well_fed: { maxhp: 3 },
-    warm: { immune: ['frostbitten'] },
+    inspired: { next: 1, good: true },
+    well_fed: { maxhp: 3, good: true },
+    warm: { immune: ['frostbitten'], good: true },
     // After you fall: nothing cures it, not rest, not a remedy. It passes after `death.days` days.
     near_death: { maxhp: -4, all: -1, lasting: true },
     // Drink (data/tavern.js): tipsy after one game, drunk after two, a hangover if you slept it off. Only time helps.

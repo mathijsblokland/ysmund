@@ -18,6 +18,11 @@
     jorik: { chapter: 1, host: 'store_a1', open: "Look at Jorik's shelves", leave: 'Back to the store',
       title: "Jorik's Shelves", hello: 'Jorik spreads his hands over the counter. "All honest goods. Mostly honest. Look, look."',
       stock: { healing_draught: 8, smokebomb: 10, firepot: 12 }, buys: false },
+    // Once Jorik is in irons (or shipped south after the Beacon), the Watch puts its own corporal behind his counter.
+    // Fewer tricks, more of what a guard on the wall needs, and Bodil buys what you carry, as Jorik never did.
+    bodil: { chapter: 1, host: 'store_watch', open: "Look at Bodil's shelves", leave: 'Back to the store',
+      title: "Bodil's Shelves", hello: 'Corporal Bodil taps the ledger. "Watch prices. Fair, written down, and nothing under the counter."',
+      stock: { healing_draught: 8, firepot: 12, antidote: 10, resin_bandage: 6, frost_salve: 11 }, buys: true },
     greta: { chapter: 'world', host: 'w_ys_kettle', open: 'Buy and sell at the bar',
       title: 'At the Bar', hello: 'Greta leans on the bar. "Something for the road? And if you made anything worth eating, I will take it off your hands."',
       stock: { healing_draught: 9 }, buys: true },

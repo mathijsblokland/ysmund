@@ -2,7 +2,7 @@
 
 Koken bij het kampvuur, overal. Toets: Survival. Veel crewvoer, kratten voor de markt en maaltijden die een dag helpen. *Schuin* = bestaat al. Lv = het craftlevel dat je minstens nodig hebt.
 
-> **In de game (stap 8, PR 9):** 48 recepten staan in `data/crafts/cooking.js`. Effecten die de game nog niet kent (reputatie, kar-effecten, rantsoenen voor meerdere dagen) zijn vertaald naar wat wel bestaat: genezen, Well-fed, Warm, Inspired, crewhumeur en reisvoedsel dat de crew onderweg eet. De twee legendes (H4) en de Smoked Feast-krat komen later.
+> **In de game (stap 8):** 48 recepten staan in `data/crafts/cooking.js`. Effecten die de game nog niet kent (reputatie, kar-effecten, rantsoenen voor meerdere dagen) zijn vertaald naar wat wel bestaat: genezen, Well-fed, Warm, Inspired, crewhumeur en reisvoedsel dat de crew onderweg eet. De twee legendes (H4) en de Smoked Feast-krat komen later.
 
 | Lv | Recept | Wat het doet | Vraagt | Leren via | Deel |
 | --- | --- | --- | --- | --- | --- |

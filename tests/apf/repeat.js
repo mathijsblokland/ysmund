@@ -62,10 +62,11 @@ async function main(id, task, index, count) {
   fs.writeFileSync(tmp, JSON.stringify({ task, index: Number(index), ...report }));
   fs.renameSync(tmp, file);
   console.log(report.grade, report.rounds.length);
+  return report;
 }
 if (require.main === module)
   main(...process.argv.slice(2)).catch((e) => {
     console.error(e.message);
     process.exitCode = 1;
   });
-module.exports = { repeat, verdict };
+module.exports = { repeat, verdict, main };

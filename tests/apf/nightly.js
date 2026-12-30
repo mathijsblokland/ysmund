@@ -407,7 +407,21 @@ async function main(args) {
         console.error(e);
         process.exitCode = 1;
       }
-      if (status.errors.length) stop = 'Controle nodig';
+      if (manifest.audit) {
+        try {
+          status.phase = 'Farm- en regressiecontroles';
+          save();
+          await require('./finish').finish(id, status, save);
+        } catch (e) {
+          status.errors.push('Audit · ' + e.message);
+        } finally {
+          delete status.phase;
+        }
+      }
+      if (status.errors.length) {
+        stop = 'Controle nodig';
+        process.exitCode = 1;
+      }
       save();
     }
   } finally {

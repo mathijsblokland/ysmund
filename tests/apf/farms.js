@@ -139,6 +139,7 @@ function annotate(run) {
       : active.length >= 2
         ? 'Actief vrij spel'
         : 'Onbeslist';
+  require('./review').activity(run);
   for (const n of run.notes.filter((n) => n.type === 'farm')) {
     const { sources, ...report } = windowReport(run.log.slice(n.from ?? 0, n.step));
     n.evidence = { ...report, count: sources.length, sources: sources.slice(0, 5) };

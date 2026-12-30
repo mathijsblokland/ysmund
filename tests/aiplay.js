@@ -151,6 +151,7 @@ async function play(input = {}, replay, config = {}) {
       entry.reward = track(entry, driver.snapshot, before === entry.after);
       entry.same = before === entry.after;
       flows(driver.snapshot, entry);
+      require('./apf/review').economy(run, driver.snapshot, entry, require('./apf/farms').worth);
       inspect(driver.snapshot, entry);
       config.onStep?.(entry.step, driver.snapshot);
       evaluate(driver.snapshot, entry);

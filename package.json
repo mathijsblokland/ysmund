@@ -27,6 +27,7 @@
     "beelden:proef": "node artwork/beelden-naar-pr.mjs --proef",
     "aiplay": "node tests/aiplay.js",
     "playtest:nightly": "node tests/apf/nightly.js",
+    "playtest:archive": "node tests/apf/archive.js",
     "dashboard": "node tests/apf/dashboard.js"
   },
   "devDependencies": {

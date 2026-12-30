@@ -183,3 +183,25 @@ An unexpected worker exit, transport failure or timeout gets up to two retries o
 A failed training dependency blocks that persona. An exhausted evaluation remains missing and other evaluations may proceed. Two consecutive exhausted tasks stop the lane. If there are completed sessions, the runner still verifies up to three candidate traces after a normal deadline or worker failures. A partial failure sets a nonzero exit code. Manual pauses, interrupts and low disk stops skip verification.
 
 Inspect worker-errors.jsonl in the night folder for per-attempt diagnostics. The analysis export includes the latest 20 incidents and recovery counters across resumes. The stderr tail may contain local paths. Resume a run made with this runner using the same game, policy and Node version. Start a new night after upgrading from an earlier runner.
+
+## Release review (APF 121–124 and 129–132)
+
+Use --audit on a fresh nightly run. After the play budget expires, let the process finish. Replay and regression checks take additional time. Pauses, interrupts and low disk stops skip this phase. The /health expanded view and JSON export show the results. They do not update GitHub issues, game saves, rewards or learned profiles.
+
+- #109–110 use fight-xp, #111 repeats the mine descent, #112 checks the Cold Heart ending, passed heroes and fatal choices, #113 checks recovery, #114–115 use worth. Shared suites run once. A failed check is visible in status.regressions and returns a nonzero process exit. This is coverage of tested scenarios only.
+- Up to three distinct farm patterns are tried five more times in isolated games. Same seed, Fate, scene, action, evidence grade and changed resource keys count once across modes. Reward size alone does not establish a new pattern. A changed route is inconclusive. Use the dashboard for individual follow-ups. An identical original trace is distinct from repeating a loop successfully.
+- Economy uses the final observed cash and cost-basis caravan value for each observed chapter/day. Positive and negative click deltas give inflow and expenditure. The world starts in the H2 bucket, q_crown opens H3. Averages include only valid evaluations reaching that day. Earlier runs have no daily ledger.
+- The last 100 actions provide evidence of detours, trading, gathering, crafting and visible locks. Stagnation takes precedence. A peer on the same seed, mode, start, Fate, series and round may have visited other places or completed other quests. These differences describe whole runs, not prerequisites or proof of enjoyment.
+- Automatic version comparison uses a different game build with matching start, step budget and audit mode. Matching seeds are preferred. Only baseline players are compared across versions. With no common pairs both samples are shown descriptively. Changing the runner can change measurement even when decisions are unchanged.
+
+### Storage
+
+Run these from the repository root. Replace the example ID with a local night.
+
+    npm run playtest:archive -- list
+    npm run playtest:archive -- keep 5
+    npm run playtest:archive -- keep 5 --apply
+    npm run playtest:archive -- move night-1798496144832
+    npm run playtest:archive -- restore night-1798496144832
+
+The list reports logical file sizes. The retention preview keeps the five most recent active-folder entries and skips locked, incomplete and failed runs. Only --apply moves eligible nights. Move and restore rename whole directories between nights and nights/.archive on the same volume. This removes old runs from dashboard scans without deleting anything or freeing disk space. Restore before comparing, replaying or resuming. Keep the comparison reference active. The dashboard bundle link can save a portable copy on another volume.

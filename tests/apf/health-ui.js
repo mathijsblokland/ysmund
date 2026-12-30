@@ -85,6 +85,7 @@ function draw() {
         x.changes ?? '–',
       ]),
   );
+  drawReview(data);
   drawFarms(rows);
   drawAudit(data.benchmark);
   drawBenchmark(rows, s);
@@ -830,6 +831,8 @@ function drawAudit(b) {
 }
 
 function drawFarms(rows) {
+  const signals = new Map((data.review?.signals || []).map(([task, i, p]) => [task + '/' + i, p]));
+  let raw = 0;
   const groups = new Map(),
     activity = {},
     checks = new Map((data.checks || []).map((c) => [c.task + '/' + c.index, c]));
@@ -839,6 +842,9 @@ function drawFarms(rows) {
     r.notes
       .filter((n) => n.type === 'farm')
       .forEach((n, index) => {
+        raw++;
+        const priority = signals.get(r.task + '/' + index);
+        if (data.review && n.evidence && priority === undefined) return;
         const check = checks.get(r.task + '/' + index),
           d = n.evidence;
         const src = d?.sources.find((x) => x.xp > 0 || x.gold > 0);
@@ -851,6 +857,7 @@ function drawFarms(rows) {
             scene,
             action,
             grade,
+            priority: grade === 'Herhaalbaar zonder gemeten kosten' ? 10 : check ? 5 : priority || 0,
             d,
             task: r.task,
             index,
@@ -864,19 +871,22 @@ function drawFarms(rows) {
         g.seeds.add(r.seed);
       });
   }
-  el('activity').textContent = Object.entries(activity)
-    .map(([k, v]) => k + ' ' + v)
-    .join(' · ');
-  const top = [...groups.values()]
-    .sort((a, b) => Number(!!b.check) - Number(!!a.check) || b.count - a.count)
-    .slice(0, 30);
+  el('activity').textContent =
+    raw +
+    ' meldingen · ' +
+    signals.size +
+    ' unieke signalen met meting · ' +
+    Object.entries(activity)
+      .map(([k, v]) => k + ' ' + v)
+      .join(' · ');
+  const top = [...groups.values()].sort((a, b) => b.priority - a.priority || b.count - a.count).slice(0, 30);
   table(
     'farms',
     [
       'Locatie',
       'Voorbeeldactie',
       'Bewijs',
-      'Meldingen',
+      'Signalen',
       'Seeds',
       'Δ vermogen',
       'Δ XP',
@@ -958,4 +968,80 @@ function drawFarms(rows) {
         }
       };
     });
+}
+
+function drawReview({ review, status }) {
+  const v = review?.version;
+  el('buildInfo').textContent = v
+    ? [
+        v.id,
+        v.before + ' → ' + v.after,
+        v.paired
+          ? v.paired + ' gekoppelde baselineparen'
+          : 'Verschillende steekproeven, alleen beschrijvend (' + v.counts.join(' / ') + ')',
+        'Seeds ' + v.priorSeed + ' / ' + v.seed,
+        v.decisionsComparable ? 'Zelfde beslisversie' : 'Beslisversie verschilt of onbekend',
+      ].join(' · ')
+    : 'Geen eerdere spelversie met dezelfde start, staplimiet en auditmodus.';
+  table(
+    'buildDiff',
+    ['Baseline', 'Eerder', 'Nu', 'Δ (percentages in pp)'],
+    Object.entries(v?.metrics || {}).map(([k, values]) => [k, ...values.map(fmt)]),
+  );
+  el('auditState').textContent =
+    status.phase ||
+    (status.regressions
+      ? 'Automatische controles op de spelregels. Een geslaagde test dekt het geteste scenario.'
+      : 'Geen regressierapport beschikbaar.');
+  table(
+    'issueTests',
+    ['Issue', 'Tests', 'Uitkomst'],
+    (status.regressions || []).map((r) => [
+      '#' + r.issue,
+      r.tests.join(', '),
+      r.ok ? 'Geslaagd' : 'Controleren',
+    ]),
+  );
+  table(
+    'dayLedger',
+    ['H', 'Dag', 'Metingen', 'In', 'Uit', 'Netto', 'Eindgoud', 'Vermogen', 'Met waarde'],
+    (review?.days || []).map((d) => [
+      d.chapter,
+      d.day,
+      d.n,
+      fmt(d.income / d.n),
+      fmt(d.expenses / d.n),
+      fmt((d.income - d.expenses) / d.n),
+      fmt(d.gold / d.n),
+      fmt(d.wealth / d.wealthN),
+      d.wealthN,
+    ]),
+  );
+  table(
+    'lockPairs',
+    [
+      'Taak',
+      'Seed',
+      'Doel',
+      'Plaats',
+      'Stap',
+      'Zichtbare voorwaarde',
+      'Aantal',
+      'Hoofdstuk gehaald door',
+      'Alleen daar bezocht',
+      'Extra missies',
+    ],
+    (review?.blocks || []).map((b) => [
+      b.task,
+      b.seed,
+      b.objective || '–',
+      b.place,
+      b.step,
+      b.lock || 'Onbekend',
+      b.count || '–',
+      b.peer || '–',
+      b.onlyPeer.join(', '),
+      b.quests.join(', '),
+    ]),
+  );
 }

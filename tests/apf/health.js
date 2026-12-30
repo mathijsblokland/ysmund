@@ -22,7 +22,8 @@ function compare(a, b) {
     ...(r.journey && !r.journey.sandbox
       ? {
           cleared: Number(!!r.journey.end && !r.journey.terminal),
-          stalled: Number(!r.journey.end && r.stop === 'limiet'),
+          limitH1: Number(!r.journey.end && r.stop === 'limiet'),
+          stalled: r.audit ? Number(!r.journey.end && !!r.audit.stall) : undefined,
           tradeWin: Number(!!r.journey.firstProfitableSale),
         }
       : {}),
@@ -42,6 +43,7 @@ function compare(a, b) {
     'profit',
     'scenes',
     'cleared',
+    'limitH1',
     'stalled',
     'tradeWin',
   ]) {
@@ -68,7 +70,7 @@ function assessment(metrics) {
   const direction = m.avg > 0 ? 'vaker door' : 'minder vaak door';
   if (m.up + m.down >= 10 && Math.abs(m.avg) > 2 * m.se) return 'H1-signaal · ' + direction;
   if (metrics.score?.avg > 0 && m.avg <= 0) return 'Score stijgt zonder H1-winst';
-  if (metrics.stalled?.avg < 0) return 'Minder vastlopers · H1 onzeker';
+  if (metrics.stalled?.avg < 0) return 'Minder signalen van stagnatie · H1 onzeker';
   return 'Geen duidelijk H1-verschil';
 }
 function analyze(rows, catalog, previous = []) {
@@ -119,6 +121,10 @@ function rowsFor(id) {
     })
     .sort((a, b) => a.date.localeCompare(b.date));
 }
+// The scheduler uses different evaluation offsets in audit and normal mode.
+function compatible(a, b) {
+  return a.steps === b.steps && a.start === b.start && a.seed === b.seed && !!a.audit === !!b.audit;
+}
 function data(id, ref) {
   const dir = location(id),
     manifest = read(path.join(dir, 'manifest.json'));
@@ -132,16 +138,29 @@ function data(id, ref) {
     .filter((x) => /^night-\d+$/.test(x) && x < id && fs.existsSync(path.join(folder, x, 'status.json')))
     .sort()
     .reverse();
-  if (!ref)
-    ref = candidates.find(
-      (x) =>
-        read(path.join(folder, x, 'manifest.json')).steps === manifest.steps &&
-        read(path.join(folder, x, 'manifest.json')).start === manifest.start,
+  // Prefer matched experiments on a different game build. Never silently pair disjoint seeds.
+  const priorRuns = candidates
+    .map((x) => read(path.join(folder, x, 'manifest.json')))
+    .filter(
+      (x) => x.steps === manifest.steps && x.start === manifest.start && !!x.audit === !!manifest.audit,
     );
+  const version =
+    priorRuns.find((x) => x.build !== manifest.build && compatible(x, manifest)) ||
+    priorRuns.find((x) => x.build !== manifest.build);
+  if (!ref) ref = priorRuns.find((x) => compatible(x, manifest))?.id;
   const prev = ref && read(path.join(location(ref), 'manifest.json'));
   if (prev && prev.start !== manifest.start) throw Error('Kies dezelfde startmodus');
   if (prev && prev.steps !== manifest.steps) throw Error('Kies dezelfde staplimiet voor een vergelijking');
+  const previous = prev ? rowsFor(ref) : [];
+  const review = require('./review');
+  const before = version && (version.id === ref ? previous : rowsFor(version.id));
+  const signals = review.candidates(rows, checks);
   return {
+    review: {
+      ...review.summarize(rows),
+      version: version && { id: version.id, ...review.comparison(rows, before, manifest, version) },
+      signals: signals.map((x) => [x.task, x.index, x.priority]),
+    },
     manifest,
     status: read(path.join(dir, 'status.json')),
     rows,
@@ -149,7 +168,7 @@ function data(id, ref) {
     previous: prev?.id,
     previousStatus: prev && read(path.join(location(ref), 'status.json')),
     policyChanged: prev && prev.policy !== manifest.policy,
-    ...analyze(rows, manifest.catalog, prev ? rowsFor(ref) : []),
+    ...analyze(rows, manifest.catalog, previous),
   };
 }
 function serve(url, res, send) {
@@ -200,4 +219,4 @@ function serve(url, res, send) {
   } else send(data(id, part));
   return true;
 }
-module.exports = { serve, trace, analyze, compare, location, data };
+module.exports = { compatible, serve, trace, analyze, compare, location, data };

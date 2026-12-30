@@ -6,13 +6,22 @@ Doel: elk vak in één eigen bestand (`data/crafts/`), met elk recept als één 
 
 ## Stand
 - [x] PR 1: opname van het craften
-- [ ] PR 2: de vorm (`CRAFT()`, `MATERIALS()`) en `npm run receptcontrole`
+- [x] PR 2: de vorm (`RECIPES()`, `MATERIALS()`) en `npm run receptcontrole`
 - [ ] PR 3: materialen naar `data/crafts/materials.js`
 - [ ] PR 4: koken
 - [ ] PR 5: alchemie
 - [ ] PR 6: smeden en leerbewerking
 - [ ] PR 7: runen en de trucs van de Rogue
 - [ ] PR 8: opruimen en de receptenkaart
+
+## De vorm
+Een vak staat in `data/crafts/<vak>.js` en begint met `RECIPES({ craft: 'cooking', recipes: { ... } })`. Materialen staan in `data/crafts/materials.js`, in `MATERIALS({ ... })`. Welke woorden een recept heeft en wat ze doen, staat bovenin `js/crafts.js`. Een woord dat daar niet staat, of een recept zonder `needs`, `test` of `makes`, geeft meteen een fout met vak en recept.
+
+`data/crafting.js` houdt de regels van de werkplaats: werkplekken per plaats, craftlevels, hoe prijzen dalen. Aan het eind voegt het de bestanden in `data/crafts/` samen tot wat de engine leest.
+
+`npm run receptcontrole` leest alles en meldt per recept wat niet klopt (FOUT) of wat je even moet bekijken (LET OP): een materiaal dat niet bestaat of nergens te krijgen is, een voorwerp zonder naam of beeld, een recept dat geen verhaal leert, materialen die meer waard zijn dan wat je maakt. `npm run snel` draait hem vanzelf als je iets aan het craften verandert.
+
+Nieuw in de taal van de verhalen: `made.lockpicks >= 3` (zo vaak goed gemaakt) en `craft.smithing >= 2` (je craftlevel in dat vak).
 
 ## De opname
 `tests/craft-record.json` onthoudt per recept wat het vraagt, maakt en waard is, wat het voorwerp doet en heet, waar materialen vandaan komen, de regels van de werkplaats, en wat er gebeurt als je elk recept maakt: goed, extra goed (een ×2), met een extra stuk door je craftlevel, en mislukt. `npm test` speelt de opname af (`tests/craft-record.test.js`).

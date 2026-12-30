@@ -181,4 +181,6 @@
       }
     }
   };
+  // The crafts and materials in files of their own (data/crafts/, js/crafts.js) join the lists above.
+  window.CRAFT_FILES.build(window.CRAFT, window.RULES, window.LANG.en);
 })();

@@ -17,7 +17,9 @@
     // How often this choice was taken in its current week. Only in the scene where that choice stands.
     tries: (S, k, here) => window.H.tries(S, here, k),
     visited: (S, k) => (S.visited || {})[k], market: (S, k) => !window.H.tradeClosed(S, k),      // market.ysmund: the people there still trade with you
-    strain: (S, k) => (S.sore || {})[k]                                                            // strain.spire: how sore you are, until you rest
+    strain: (S, k) => (S.sore || {})[k],                                                           // strain.spire: how sore you are, until you rest
+    made: (S, k) => (S.made || {})[k] || 0,                                                        // made.lockpicks: how often you made it well
+    craft: (S, k) => window.H.craftLevel(S, k)                                                     // craft.smithing: your craft level in it
   };
   // Something that is so, or not: a word on its own.
   const FACT = { seat_free: S => window.H.seatFree(S), cart_damaged: S => window.H.cartDamaged(S), cart_loaded: S => window.H.cargo(S) > 0, cart_covered: S => window.H.covered(S) };

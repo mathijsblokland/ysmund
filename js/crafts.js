@@ -1,0 +1,91 @@
+// Crafting in files of their own (data/crafts/, docs/craft-plan.md). One file per craft, with every recipe as one
+// whole block: what it needs, what it makes, what that thing does and is called, what it is worth and how you learn it.
+//   RECIPES({ craft: 'cooking', recipes: { fish_stew: { ... } } })      data/crafts/cooking.js
+//   MATERIALS({ cod: { ... } })                                          data/crafts/materials.js
+// data/crafting.js keeps the rules of the workshop (stations, levels, prices) and ends with CRAFT_FILES.build(): that
+// puts every recipe and material in window.CRAFT, window.RULES and the language file, in the shape the engine reads.
+// A recipe in a file of its own is written in words; below, each word and where it goes.
+(function () {
+  const crafts = [], materials = [];
+  window.RECIPES = def => { crafts.push(def); return def; };
+  window.MATERIALS = def => { materials.push(def); return def; };
+
+  // The words of a recipe. Anything else is a typing error, and the game says so at once.
+  const RECIPE = ['needs', 'test', 'makes', 'item', 'level', 'class', 'known', 'takeApart', 'rogue', 'sell', 'learn'];
+  //   needs      { cod: 2, salt: 1 }: the materials
+  //   test       how hard the test is (the craft's own skill)
+  //   makes      2 (this many of its own item, written in `item`), or { item: 'firepot', count: 1 } (a thing in
+  //              data/rules.js), { crate: 'salted_fish', count: 2 } (trade goods for your cart), { effect: 'harness' }
+  //   item       the thing it makes: { name, text, kind, ...what it does, as in data/rules.js (heal, cond, days...) }
+  //   level      the craft level you need
+  //   class      only this class can make it, and knows it from the start
+  //   known      ['alchemist', 'hunter']: classes or backgrounds that know it from the start
+  //   takeApart  'firepot': take this thing apart and you learn the recipe
+  //   rogue      true: one of the Rogue's tricks, done with quick fingers (Stealth)
+  //   sell       { value: 5, likes: ['ysmund'] }: what it is worth, and the towns that pay more for it
+  //   learn      { how: 'shown in the Recipe Book while you do not know it', hint: 'when an experiment comes close' }
+  // An item: name and text (the language file), id (when it is not the recipe's own name), and the rest goes to
+  // data/rules.js as it is: kind ('use', 'gear', 'key'), food, heal, cond, days, cures, slot, armour, skills...
+  const MATERIAL = ['name', 'text', 'icon', 'picture', 'rare', 'gather', 'road', 'market', 'sellsFor'];
+  //   gather     { ysmund: 2 } (how often it turns up when you gather there), { greyhold: 'rare' } (only a fine find)
+  //   road       ['coast']: found on that kind of road   market { ysmund: 2 }: sold loose there, at that price
+  //   sellsFor   what a rare material fetches when you sell it
+
+  const wrong = (where, msg) => { throw new Error(`Crafting, ${where}: ${msg}`); };
+  const only = (where, o, words) => Object.keys(o).forEach(k => { if (!words.includes(k)) wrong(where, `"${k}" is not a word of a recipe here (${words.join(', ')})`); });
+
+  function addRecipe(C, R, L, craft, id, r) {
+    const at = `${craft}, ${id}`; only(at, r, RECIPE);
+    if (C.recipes[id]) wrong(at, 'this recipe is written twice');
+    if (!r.needs || typeof r.test !== 'number' || r.makes == null) wrong(at, 'a recipe needs needs, test and makes');
+    const out = { craft, needs: Object.assign({}, r.needs), dc: r.test };
+    if (r.class) out.cls = r.class;
+    if (r.level) out.level = r.level;
+    const m = r.makes, thing = r.item ? r.item.id || id : null;
+    if (typeof m === 'number') { if (!r.item) wrong(at, 'makes: a number needs an item'); out.makes = thing; out.n = m; }
+    else if (m.item) { out.makes = m.item; out.n = m.count || 1; }
+    else if (m.crate) { out.crate = m.crate; out.n = m.count || 1; }
+    else if (m.effect) { out.fx = m.effect; out.n = 1; }
+    else wrong(at, 'makes: a number, or { item }, { crate } or { effect }');
+    if (r.learn && r.learn.how) out.how = r.learn.how;
+    C.recipes[id] = out;
+    if (r.learn && r.learn.hint) C.hints[id] = r.learn.hint;
+    if (r.item) {
+      const { name, text, id: _, ...rule } = r.item;
+      if (!name || !text) wrong(at, 'the item needs a name and a text');
+      if (R.items[thing]) wrong(at, `the item "${thing}" also stands in data/rules.js`);
+      R.items[thing] = rule; L.items[thing] = [name, text];
+    }
+    const sold = out.makes;
+    if (r.sell) { if (r.sell.value != null) C.sell.value[sold] = r.sell.value; (r.sell.likes || []).forEach(t => { (C.sell.likes[t] = C.sell.likes[t] || []).push(sold); }); }
+    (r.known || []).forEach(who => { (C.start[who] = C.start[who] || []).push(id); });
+    if (r.takeApart) C.dismantle[r.takeApart] = id;
+    if (r.rogue) C.home.rogue.recipes.push(id);
+  }
+
+  function addMaterial(C, L, id, m) {
+    const at = `materials, ${id}`; only(at, m, MATERIAL);
+    if (C.mats[id]) wrong(at, 'this material is written twice');
+    C.mats[id] = Object.assign({ icon: m.icon }, m.picture ? { img: m.picture } : {}, m.rare ? { rare: true } : {});
+    (L.mats = L.mats || {})[id] = [m.name, m.text];
+    for (const [place, n] of Object.entries(m.gather || {})) {
+      const G = C.gather[place] || wrong(at, `"${place}" has no gathering (data/crafting.js, gather)`);
+      if (n === 'rare') G.rare.push(id); else for (let i = 0; i < n; i++) G.common.push(id);
+    }
+    (m.road || []).forEach(k => { (C.roads[k] = C.roads[k] || []).push(id); });
+    for (const [place, price] of Object.entries(m.market || {})) (C.supplies[place] = C.supplies[place] || {})[id] = price;
+    if (m.sellsFor) C.matSale.rare[id] = m.sellsFor;
+  }
+
+  window.CRAFT_FILES = {
+    crafts, materials, RECIPE, MATERIAL,
+    build(C, R, L) {
+      for (const def of materials) for (const [id, m] of Object.entries(def)) addMaterial(C, L, id, m);
+      for (const def of crafts) {
+        only(def.craft || 'a craft file', def, ['craft', 'recipes']);
+        if (!C.crafts[def.craft]) wrong(def.craft, 'this craft is not in data/crafting.js (crafts)');
+        for (const [id, r] of Object.entries(def.recipes || {})) addRecipe(C, R, L, def.craft, id, r);
+      }
+    }
+  };
+})();

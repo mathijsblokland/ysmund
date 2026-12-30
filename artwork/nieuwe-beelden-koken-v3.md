@@ -105,7 +105,7 @@ mat_flour.png · 1:1 · transparent PNG
 
 Flour: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Barley ground fine. Bread, cakes and pies start here. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 342 · Trail bread
@@ -117,7 +117,7 @@ mat_trail_bread.png · 1:1 · transparent PNG
 
 Trail bread: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Flat salted bread that keeps for a week. Your crew can eat it on the road. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 343 · Kelp Broth
@@ -129,7 +129,7 @@ item_kelp_broth.png · 1:1 · transparent PNG
 
 Kelp Broth: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Salty and thin, but hot. Heals 2. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 344 · Smoked cod
@@ -141,7 +141,7 @@ mat_smoked_cod.png · 1:1 · transparent PNG
 
 Smoked cod: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Cod smoked dry over pine. It keeps, and your crew can eat it on the road. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 345 · Honey Cakes
@@ -153,7 +153,7 @@ item_honey_cakes.png · 1:1 · transparent PNG
 
 Honey Cakes: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Sticky and sweet. Heals 1, and you are Inspired: +1 on your next test. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 346 · Venison Stew
@@ -165,7 +165,7 @@ item_venison_stew.png · 1:1 · transparent PNG
 
 Venison Stew: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Heals 4 and makes you Well-fed for 2 days. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 347 · Reindeer Porridge
@@ -177,7 +177,7 @@ item_reindeer_porridge.png · 1:1 · transparent PNG
 
 Reindeer Porridge: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Thick and warm. Heals 3 and makes you Well-fed for 1 day. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 348 · Pemmican
@@ -189,7 +189,7 @@ mat_pemmican.png · 1:1 · transparent PNG
 
 Pemmican: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Meat, fat and berries pounded into a cake. Your crew can eat it on the road. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 349 · Fried Seabird Eggs
@@ -201,7 +201,7 @@ item_fried_eggs.png · 1:1 · transparent PNG
 
 Fried Seabird Eggs: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Quick and filling. Heals 3. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 350 · Barley Ale
@@ -213,7 +213,7 @@ item_barley_ale.png · 1:1 · transparent PNG
 
 Barley Ale: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Brown and strong. Heals 1, and your crew is happier (+1 mood). No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 351 · undefined
@@ -225,7 +225,7 @@ item_undefined.png · 1:1 · transparent PNG
 
 undefined: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 352 · Hunter's Roast
@@ -237,7 +237,7 @@ item_hunters_roast.png · 1:1 · transparent PNG
 
 Hunter's Roast: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 353 · Frostcap Soup
@@ -249,7 +249,7 @@ item_frostcap_soup.png · 1:1 · transparent PNG
 
 Frostcap Soup: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Warms you through. Heals 2, cures Frostbitten and makes you Warm for 1 day. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 354 · Ship biscuit
@@ -261,7 +261,7 @@ mat_ship_biscuit.png · 1:1 · transparent PNG
 
 Ship biscuit: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Hard enough to break a tooth, and it never spoils. Your crew can eat it on the road. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 355 · Honey Mead
@@ -273,7 +273,7 @@ item_honey_mead.png · 1:1 · transparent PNG
 
 Honey Mead: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Golden and warm. Heals 1 and makes you Warm for 2 days. Inns pay well for it. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 356 · Snowberry Tart
@@ -285,7 +285,7 @@ item_snowberry_tart.png · 1:1 · transparent PNG
 
 Snowberry Tart: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Heals 3 and you are Inspired: +1 on your next test. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 357 · Spiced sausage
@@ -297,7 +297,7 @@ mat_spiced_sausage.png · 1:1 · transparent PNG
 
 Spiced sausage: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Dry sausage with southern spice. Your crew can eat it on the road. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 358 · Feast for the Crew
@@ -309,7 +309,7 @@ item_crew_feast.png · 1:1 · transparent PNG
 
 Feast for the Crew: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Heals 7, makes you Well-fed for 3 days, and your crew is happier (+2 mood). No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 359 · Saltmere Pie
@@ -321,7 +321,7 @@ item_saltmere_pie.png · 1:1 · transparent PNG
 
 Saltmere Pie: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Fish and wine under a crust. Heals 6 and makes you Well-fed for 2 days. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 360 · Smoked Eel
@@ -333,7 +333,7 @@ item_smoked_eel.png · 1:1 · transparent PNG
 
 Smoked Eel: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Black, rich and it keeps. Heals 4. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 361 · Wayfarer ration
@@ -345,7 +345,7 @@ mat_wayfarer_ration.png · 1:1 · transparent PNG
 
 Wayfarer ration: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: A bundle of road food for one day. Your crew can eat it on the road. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 362 · Bog Herb Tea
@@ -357,7 +357,7 @@ item_herb_tea.png · 1:1 · transparent PNG
 
 Bog Herb Tea: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Bitter, then sweet. Heals 1 and cures Poisoned. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 363 · Pickled Fish
@@ -369,7 +369,7 @@ item_pickled_herring.png · 1:1 · transparent PNG
 
 Pickled Fish: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Sharp and salty, it keeps on any voyage. Heals 3 and makes you Well-fed for 2 days. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 364 · Cloudberry Jam
@@ -381,7 +381,7 @@ item_cloudberry_jam.png · 1:1 · transparent PNG
 
 Cloudberry Jam: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: A pot of summer. Heals 3, and your crew is happier (+1 mood). Ysmund pays well for it. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 365 · Ice-packed fish
@@ -393,7 +393,7 @@ mat_ice_cellar_fish.png · 1:1 · transparent PNG
 
 Ice-packed fish: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Fish packed around a frost crystal. It stays fresh for weeks. Your crew can eat it on the road. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 366 · Hearth Bread
@@ -405,7 +405,7 @@ item_hearth_bread.png · 1:1 · transparent PNG
 
 Hearth Bread: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Dense and golden. Heals 3 and makes you Well-fed for 3 days. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 367 · Whaler's Supper
@@ -417,7 +417,7 @@ item_whalers_supper.png · 1:1 · transparent PNG
 
 Whaler's Supper: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 368 · Mushroom Ragout
@@ -429,7 +429,7 @@ item_mushroom_ragout.png · 1:1 · transparent PNG
 
 Mushroom Ragout: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Heals 5 and you are Inspired: +1 on your next test. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 369 · Smoked Venison
@@ -441,7 +441,7 @@ item_smoked_venison.png · 1:1 · transparent PNG
 
 Smoked Venison: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Dark and chewy, it keeps for weeks. Heals 5. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 370 · Bear Steak
@@ -453,7 +453,7 @@ item_bear_steak.png · 1:1 · transparent PNG
 
 Bear Steak: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Heavy and strong. Heals 8 and you are Inspired: +1 on your next test. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 371 · Captain's Table
@@ -465,7 +465,7 @@ item_captains_table.png · 1:1 · transparent PNG
 
 Captain's Table: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 372 · Abbey Cheese
@@ -477,7 +477,7 @@ item_abbey_cheese.png · 1:1 · transparent PNG
 
 Abbey Cheese: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Pale and sharp, made the way the abbey makes it. Heals 4 and makes you Well-fed for 1 day. Saltmere pays well for it. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 373 · Golden Broth
@@ -489,7 +489,7 @@ item_golden_broth.png · 1:1 · transparent PNG
 
 Golden Broth: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Heals 5 and cures Exhausted. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 374 · Festival Cake
@@ -501,7 +501,7 @@ item_festival_cake.png · 1:1 · transparent PNG
 
 Festival Cake: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Heals 3, you are Inspired, and your crew is happier (+2 mood). No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 375 · undefined
@@ -513,7 +513,7 @@ item_undefined.png · 1:1 · transparent PNG
 
 undefined: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 376 · Deepwater Chowder
@@ -525,7 +525,7 @@ item_deepwater_chowder.png · 1:1 · transparent PNG
 
 Deepwater Chowder: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Heals 10 and makes you Well-fed for 3 days. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 377 · Sailor's Remedy
@@ -537,7 +537,7 @@ item_sailors_remedy.png · 1:1 · transparent PNG
 
 Sailor's Remedy: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 378 · Eel Pie
@@ -549,7 +549,7 @@ item_eel_pie.png · 1:1 · transparent PNG
 
 Eel Pie: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Heals 7 and makes you Well-fed for 2 days. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 379 · Banquet of Ysmund
@@ -561,7 +561,7 @@ item_banquet.png · 1:1 · transparent PNG
 
 Banquet of Ysmund: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Heals 10, makes you Well-fed for 3 days, and your crew is much happier (+3 mood). No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 380 · Rime Honey
@@ -573,7 +573,7 @@ item_rime_honey.png · 1:1 · transparent PNG
 
 Rime Honey: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. In the game: Honey that never melts its frost. Heals 3 and makes you Warm for 3 days. Rare and much prized. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
 ### 381 · Hero's Breakfast
@@ -585,5 +585,5 @@ item_heros_breakfast.png · 1:1 · transparent PNG
 
 Hero's Breakfast: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. No background.
 
-If supplied, use these references only for the indicated details. item_fish_stew.webp — scale and quiet lighting.
+If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```

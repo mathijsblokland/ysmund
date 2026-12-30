@@ -41,7 +41,8 @@ Nieuw in de taal van de verhalen: `made.lockpicks >= 3` (zo vaak goed gemaakt) e
 - **Craften bewust veranderd:** maak een nieuwe opname en zet hem in dezelfde PR.
 
 ## Wat de opname niet ziet
+De volgorde van de lijsten waaruit je materialen trekt telt wél mee: een worp kiest een plek in de lijst, dus een andere volgorde geeft een andere vondst. Die volgorde volgt sinds de ombouw het materialenbestand.
+
 - **De volgorde van recepten tussen vakken.** Binnen een vak telt de volgorde wel: de eerste passende hint bij experimenteren hangt ervan af. Na de ombouw staan de vakken achter elkaar, in plaats van door elkaar.
-- **De volgorde binnen de lijsten waaruit je materialen trekt.** Hoe vaak elk materiaal voorkomt telt wel.
 - **De volgorde van de Rogue-trucs.** Het spel vraagt alleen óf iets een truc is.
 - **Het scherm** van de werkplaats en het Recipe Book: daar hebben andere tests (`crafting`, `recipes`, `class-crafts`) het over.

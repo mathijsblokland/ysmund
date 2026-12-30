@@ -4623,6 +4623,53 @@
     "skill": "craft"
    }
   },
+  "gatherOrder": {
+   "camp": {
+    "common": [
+     "hide",
+     "whale_fat",
+     "snowberries",
+     "snowberries"
+    ],
+    "rare": [
+     "frost_crystal"
+    ]
+   },
+   "greyhold": {
+    "common": [
+     "iron_ore",
+     "iron_ore",
+     "coal",
+     "coal"
+    ],
+    "rare": [
+     "silver"
+    ]
+   },
+   "saltmere": {
+    "common": [
+     "kelp",
+     "salt",
+     "salt",
+     "bog_herb"
+    ],
+    "rare": [
+     "pearl",
+     "sea_glass"
+    ]
+   },
+   "ysmund": {
+    "common": [
+     "cod",
+     "cod",
+     "kelp",
+     "salt"
+    ],
+    "rare": [
+     "pearl"
+    ]
+   }
+  },
   "gatherSkill": {
    "camp": "survival",
    "greyhold": "arms",
@@ -4717,6 +4764,31 @@
     "forge",
     "workbench",
     "alchemy"
+   ]
+  },
+  "roadOrder": {
+   "coast": [
+    "cod",
+    "kelp",
+    "salt",
+    "bog_herb",
+    "sea_glass"
+   ],
+   "pass": [
+    "pine_resin",
+    "frostcap",
+    "iron_ore",
+    "coal"
+   ],
+   "ruin": [
+    "kelp",
+    "salt"
+   ],
+   "snow": [
+    "hide",
+    "snowberries",
+    "pine_resin",
+    "frostcap"
    ]
   },
   "sell": {

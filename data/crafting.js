@@ -22,6 +22,12 @@
     // crates: both stand with each material (data/crafts/materials.js, road and market).
     roads: {},
     supplies: {},
+    follows: {},   // material -> trade good: news about the good moves the loose price (data/crafts/materials.js, follows)
+
+    // How much of each loose material a market has (Karavaan v2, craften v3). It refills every day. When the news
+    // drives the good it follows up by `scarce` or more (the harbour iced up), there is none; when the news makes the
+    // good cheap, there is twice as much and it costs less.
+    loose: { start: 20, refill: 5, scarce: 1.4 },
 
     // Selling loose materials back at any market that sells supplies: half of what they are worth (`value`:
     // the highest supplies price on the coast, or `rare` for the rare ones, or `other` for the rest).

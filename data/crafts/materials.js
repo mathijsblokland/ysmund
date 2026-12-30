@@ -2,6 +2,7 @@
 // Each material says where you find it. The words are explained in js/crafts.js.
 //   gather   { ysmund: 2 }: how often it turns up when you gather there; 'rare': only on a fine find
 //   road     the kinds of road you find it on        market   sold loose there, at that price
+//   follows  the trade good whose news moves its loose price and stock (harbour iced up: no cod)
 //   sellsFor what a rare material fetches when you sell it (the others: the best market price, data/crafting.js matSale)
 
 MATERIALS({
@@ -11,7 +12,7 @@ MATERIALS({
     icon: 'fish', picture: 'mat_cod',
     gather: { ysmund: 2 },
     road: ['coast'],
-    market: { ysmund: 2 } },
+    market: { ysmund: 3 }, follows: 'salted_fish' },
 
   kelp: {
     name: 'Kelp',
@@ -26,7 +27,7 @@ MATERIALS({
     icon: 'drop', picture: 'mat_salt',
     gather: { ysmund: 1, saltmere: 2 },
     road: ['coast', 'ruin'],
-    market: { ysmund: 2, saltmere: 1 } },
+    market: { ysmund: 3, saltmere: 2 }, follows: 'salt' },
 
   pearl: {
     name: 'Pearl',
@@ -41,14 +42,14 @@ MATERIALS({
     icon: 'hood', picture: 'mat_hide',
     gather: { camp: 1 },
     road: ['snow'],
-    market: { camp: 4 } },
+    market: { camp: 5 }, follows: 'furs' },
 
   whale_fat: {
     name: 'Whale fat',
     text: 'White blubber, wrapped in a hide. Burns and feeds.',
     icon: 'lantern', picture: 'mat_whale_fat',
     gather: { camp: 1 },
-    market: { camp: 3 } },
+    market: { camp: 4 }, follows: 'furs' },
 
   snowberries: {
     name: 'Snowberries',
@@ -82,7 +83,7 @@ MATERIALS({
     icon: 'gem', picture: 'mat_iron_ore',
     gather: { greyhold: 2 },
     road: ['pass'],
-    market: { greyhold: 3 } },
+    market: { greyhold: 4 }, follows: 'iron_ore' },
 
   coal: {
     name: 'Coal',
@@ -90,7 +91,7 @@ MATERIALS({
     icon: 'diamondgem', picture: 'mat_coal',
     gather: { greyhold: 2 },
     road: ['pass'],
-    market: { greyhold: 2 } },
+    market: { greyhold: 3 }, follows: 'iron_ore' },
 
   silver: {
     name: 'Silver',
@@ -105,25 +106,25 @@ MATERIALS({
     icon: 'leaf', picture: 'mat_bog_herb',
     gather: { saltmere: 1 },
     road: ['coast'],
-    market: { saltmere: 3 } },
+    market: { saltmere: 4 } },
 
   whale_oil: {
     name: 'Whale oil',
     text: 'A small jar of lamp oil.',
     icon: 'lantern', picture: 'mat_whale_oil',
-    market: { ysmund: 3 } },
+    market: { ysmund: 4 }, follows: 'whale_oil' },
 
   wine: {
     name: 'Wine',
     text: 'A flask of southern red.',
     icon: 'flask', picture: 'mat_wine',
-    market: { saltmere: 4 } },
+    market: { saltmere: 5 }, follows: 'wine' },
 
   spices: {
     name: 'Spices',
     text: 'A twist of pepper and clove.',
     icon: 'leaf', picture: 'mat_spices',
-    market: { saltmere: 5 } },
+    market: { saltmere: 6 }, follows: 'spices' },
 
   sea_glass: {
     name: 'Sea glass',

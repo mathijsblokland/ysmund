@@ -60,7 +60,7 @@ RECIPES({
         hint: 'Fish and fat, and something from under the snow to make it last a shift.' } },
 
     salted_crate: {
-      needs: { cod: 3, salt: 2, kelp: 1 },
+      needs: { cod: 8, salt: 2, kelp: 1 },
       test: 2,
       makes: { crate: 'salted_fish', count: 2 },
       learn: {

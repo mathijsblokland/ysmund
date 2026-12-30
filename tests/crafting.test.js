@@ -63,7 +63,7 @@ test('the market sells loose supplies under Buy, and they go in your supplies', 
   assert.match(main(g), /Supplies · 0 \+ 2 \/ 12 stacks/);
   const gold = g.S.gold; g.q('#mktok').click();
   assert.deepEqual({ ...g.S.mats }, { cod: 2, salt: 1 });
-  assert.equal(g.S.gold, gold - 6);
+  assert.equal(g.S.gold, gold - 9, 'cod and salt cost 3 each in Ysmund');
   assert.equal(g.S.cart.goods.cod, undefined, 'not on the cart');
 });
 
@@ -280,4 +280,27 @@ test('the recipe book from your bag: Go to the campfire where you can cook, and 
   g.q('#crleave').click(); g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); g.q('#openbook').click();
   g.q('[data-bk=runecraft]').click(); g.q('[data-br=rune_of_light]').click();
   assert.equal(g.q('#crgoto'), null); assert.match(g.q('.csheet').textContent, /Make it at: The Drowned Spire, Saltmere/);
+});
+
+test('loose materials follow the news of the market: ice in the harbour, no cod; and the stock runs out', () => {
+  const g = inWorld({ cls: 'fighter' }); g.S.gold = 200;
+  g.pick('Trade at the harbour market');
+  assert.match(main(g), /Cod\s*0 in your supplies · 20 for sale/);
+  for (let i = 0; i < 3; i++) g.q('[data-mq="m:cod"][data-d="1"]').click();
+  g.q('#mktok').click();
+  assert.match(main(g), /Cod\s*3 in your supplies · 17 for sale/, 'what you buy is gone until it refills');
+  g.S.markets.ysmund.ev = { id: 'harbour_ice', until: g.S.markets.ysmund.day + 4 };
+  g.q('[data-mtab=buy]').click();
+  assert.match(main(g), /Cod\s*None for sale today/);
+  assert.equal(g.q('.mplus[data-mq="m:cod"]').disabled, true);
+});
+
+test('a crate opened into loose pieces never sells back for more than the crate', () => {
+  const g = inWorld({ cls: 'fighter' }, 0);
+  const T = g.w.TRADE;
+  H(g).giveMat(g.S, 'wine', 10);
+  g.pick('Trade at the harbour market'); g.q('[data-mtab=sell]').click();
+  for (let i = 0; i < 10; i++) g.q('.mplus[data-mq="m:wine"]').click();
+  const gold = g.S.gold; g.q('#mktok').click();
+  assert.ok(g.S.gold - gold <= T.goods.wine.base * T.made, `ten loose wine sold for ${g.S.gold - gold}`);
 });

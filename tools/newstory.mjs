@@ -1,21 +1,25 @@
 // Begin een nieuw verhaal:   npm run nieuw-verhaal -- "The Frozen Bell"
-// Maakt data/story/frozen-bell.js, met uitleg erin, en zet het in index.html. Meer hoeft er niet: het werkt meteen.
+// Bij een hoofdstuk:         npm run nieuw-verhaal -- "The Frozen Bell" --bij chapter-2
+// Maakt data/story/open-world/side-quests/frozen-bell.js, met uitleg erin, en zet het in index.html. Meer hoeft er niet: het werkt meteen.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = process.env.STORY_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const stop = text => { console.error(text); process.exit(1); };
-const title = process.argv.slice(2).join(' ').trim().replace(/\s+/g, ' ');
+const args = process.argv.slice(2), by = args.indexOf('--bij'), place = by < 0 ? 'open-world' : String(args.splice(by, 2)[1] || '');
+if (!/^(open-world|chapter-([2-9]|\d\d))$/.test(place)) stop('Kies na --bij een map: open-world, chapter-2, chapter-3 ... Een verhaal in hoofdstuk 1 werkt anders: kijk naar data/story/chapter-1/side-quests.');
+const title = args.join(' ').trim().replace(/\s+/g, ' ');
 if (!title) stop('Hoe heet het verhaal? Bijvoorbeeld:  npm run nieuw-verhaal -- "The Frozen Bell"');
 if (/[`$\\<>*{}]/.test(title)) stop('Gebruik in de titel alleen letters, cijfers en gewone leestekens.');
 const id = title.toLowerCase().replace(/['’]/g, '').normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/^(the|a|an)-(?=.)/, '');
 if (!/^[a-z]/.test(id)) stop('De titel moet met een letter beginnen.');
-const file = `data/story/${id}.js`, full = path.join(root, file), page = path.join(root, 'index.html');
-if (fs.existsSync(full)) stop(`${file} bestaat al.`);
+const file = `data/story/${place}/side-quests/${id}.js`, full = path.join(root, file), page = path.join(root, 'index.html');
+const others = fs.readdirSync(path.join(root, 'data/story'), { recursive: true }).map(String).filter(f => f.endsWith('.js')), twin = others.find(f => path.basename(f) === id + '.js');
+if (twin) stop(`${id}.js bestaat al, in data/story/${path.dirname(twin)}.`);
 
 // A short name for flags and scenes: the last word of the title that says something. Never one that another story has.
-const all = fs.readdirSync(path.join(root, 'data/story')).map(f => fs.readFileSync(path.join(root, 'data/story', f), 'utf8')).join('\n');
+const all = others.map(f => fs.readFileSync(path.join(root, 'data/story', f), 'utf8')).join('\n');
 const words = id.split('-').filter(x => /^[a-z]{3,}$/.test(x) && !['the', 'and', 'for', 'with', 'from', 'into'].includes(x));
 const base = words[words.length - 1] || id.replace(/[^a-z]/g, ''), taken = k => new RegExp(`\\b((flag\\.|q_|st_)${k}|${k}_\\w+)\\b`).test(all);
 let key = base; for (const x of ['tale', 'story', 'thing']) if (taken(key)) key = `${base}${x}`;
@@ -119,7 +123,7 @@ STORY({
 const html = fs.readFileSync(page, 'utf8'), lines = html.split('\n'), last = lines.findLastIndex(l => l.startsWith('<script src="data/story/'));
 if (last < 0) stop('In index.html staat geen enkel verhaal. Is dit wel de map van Ysmund?');
 lines.splice(last + 1, 0, `<script src="${file}"></script>`);
-fs.writeFileSync(full, text); fs.writeFileSync(page, lines.join('\n'));
+fs.mkdirSync(path.dirname(full), { recursive: true }); fs.writeFileSync(full, text); fs.writeFileSync(page, lines.join('\n'));
 console.log(`Gemaakt: ${file} (en erbij gezet in index.html)
 
 Zo ga je verder:

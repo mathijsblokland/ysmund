@@ -28,7 +28,7 @@
       sea_glass: { icon: 'gem', img: 'mat_sea_glass', rare: true }
     },
 
-    // Gathering on purpose in a place: one choice per place (gather, in data/story/town-*.js) uses these.
+    // Gathering on purpose in a place: one choice per place (gather, in data/story/open-world/towns) uses these.
     // test: the skill; common: what you usually find; rare: what a fine result adds.
     gather: {
       ysmund: { skill: 'survival', common: ['cod', 'cod', 'kelp', 'salt'], rare: ['pearl'] },

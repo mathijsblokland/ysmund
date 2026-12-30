@@ -7,7 +7,7 @@ window.CHAPTERS = window.CHAPTERS || {};
     maxNights: 6,          // act 2: so many nights before the Silence reaches the harbour
     hub: S => S.act === 1 ? 'town' : S.act === 3 ? 'aftermath' : 'square',      // the middle of the town: go: '@town'
     scenes: {}, encounters: {}, quests: {}, clues: [], echoes: [],
-    // A new hero: each event of data/story/ysmund-events.js comes once, in a new order.
+    // A new hero: each event of data/story/chapter-1/events comes once, in a new order.
     init: S => { S.wolvesV = 1; S.decks = { city: shuffled(C.deal.city), road: shuffled(C.deal.road) }; },
     // Slipping past the wolves used to count as driving them off. Saves where that is all that happened: they are still there.
     migrate: [S => { if (S.wolvesV) return; S.wolvesV = 1; const m = k => (S.mem || {})['icewood#' + k];

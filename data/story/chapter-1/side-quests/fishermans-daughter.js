@@ -1,5 +1,5 @@
 // THE FISHERMAN'S DAUGHTER
-// Oskar asks for help in a city event (ysmund-events.js). His daughter Ilvi walked off towards the
+// Oskar asks for help in a city event (ysmund-city-events.js). His daughter Ilvi walked off towards the
 // Ice Shrine, and she does not want to go home.
 
 STORY({

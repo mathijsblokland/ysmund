@@ -2616,7 +2616,7 @@ function openMarket() { mktTab = 'buy'; BASKET = {}; DEAL = ''; SEL = null; mark
 // in your Pack. Recipes are learned in the story (bought, taught, tasted, found), by taking an item apart, or
 // by experimenting at a station.
 const CR = () => window.CRAFT;
-// The craft quest (data/story/living-off-the-land.js, q_craft) finishes by itself when all its steps are done.
+// The craft quest (living-off-the-land.js in data/story, q_craft) finishes by itself when all its steps are done.
 function craftQuestCheck(S_) {
   const q = ((window.CHAPTERS.world || {}).quests || {}).q_craft;
   if (!q || (S_.quests || {}).q_craft !== 'active' || !q.steps.every(st => st[1](S_))) return '';

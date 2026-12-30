@@ -34,7 +34,7 @@ function bases() {
 // ---------- what a scene looks at, and which values are worth trying ----------
 const source = () => { let t = ''; for (const f of fs.readdirSync(path.join(R.root, 'data')).filter(f => f.endsWith('.js'))) t += fs.readFileSync(path.join(R.root, 'data', f), 'utf8') + '\n'; 
   // The files in data/story say the same in words: turn 'flag.x is up', { x: 'up' } and 'flag.x >= 2' into what the lists below look for.
-  const dir = path.join(R.root, 'data', 'story'); if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) { const s = fs.readFileSync(path.join(dir, f), 'utf8');
+  for (const f of require('../tools/storycheck/world').storyPaths(R.root)) { const s = fs.readFileSync(path.join(R.root, f), 'utf8');
     for (const m of s.matchAll(/\b(?:flag|quest)\.(\w+) is (?:not )?(?:"([^"]+)"|([a-z]\w*))/g)) if (m[3] !== 'not' && m[3] !== 'started') t += `S.${m[1]} === '${m[2] || m[3]}'\n`;
     for (const m of s.matchAll(/\b(\w+): '(\w+)'/g)) t += `S.${m[1]} = '${m[2]}'\n`; for (const m of s.matchAll(/\b(?:[a-z]+\.)?(\w+) (>=|<=|>|<) (\d+)/g)) t += `S.${m[1]} ${m[2]} ${m[3]}\n`; for (const m of s.matchAll(/(\w+): \{ add:/g)) t += `S.flags.${m[1]} || 0\n`; }
   return t + fs.readFileSync(path.join(R.root, 'js', 'engine.js'), 'utf8'); };

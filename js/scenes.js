@@ -3,7 +3,7 @@
 // What happens in the scenes stands in data/story; js/story.js turns that into the scenes used here.
 //
 // E is what the engine lends: E.S is the hero being played, E.CH takes the chapter that is on the page.
-window.SCENES = function (E) {
+(window.PARTS = window.PARTS || {}).scenes = function (E) {
   const H = window.H, { R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, startFight, openView, openMarket, openCraft, showCheck, storyDc, choiceBonus, crewWith } = E;
 
   function chapter() { const S = E.S; return S && S.world ? window.CHAPTERS.world : window.CHAPTERS[S.chapter]; }

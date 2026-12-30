@@ -30,7 +30,7 @@ RECIPES({
         name: 'Iron Spikes',
         text: 'Strapped to your boots, they bite into ice and wet rock. You cross the Spire causeway safely.',
         kind: 'key' },
-      sell: { value: 11, likes: ['ysmund', 'camp'] },
+      sell: { value: 14, likes: ['ysmund', 'camp'] },
       takeApart: 'iron_spikes',
       learn: {
         how: 'The smith in Greyhold might show you, if you work her bellows.',

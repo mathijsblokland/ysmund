@@ -2206,7 +2206,7 @@
     },
     "crafted": 1,
     "goods": {
-     "salted_fish": 2
+     "salted_fish": 3
     },
     "items": {
      "healing_draught": 1
@@ -2225,7 +2225,7 @@
     },
     "crafted": 1,
     "goods": {
-     "salted_fish": 2
+     "salted_fish": 3
     },
     "items": {
      "healing_draught": 1
@@ -2244,7 +2244,7 @@
     },
     "crafted": 1,
     "goods": {
-     "salted_fish": 2
+     "salted_fish": 3
     },
     "items": {
      "healing_draught": 1
@@ -2948,7 +2948,7 @@
     }
    },
    "market": {
-    "saltmere": 3
+    "saltmere": 4
    },
    "mat": {
     "icon": "leaf",
@@ -2971,7 +2971,7 @@
     }
    },
    "market": {
-    "greyhold": 2
+    "greyhold": 3
    },
    "mat": {
     "icon": "diamondgem",
@@ -2994,7 +2994,7 @@
     }
    },
    "market": {
-    "ysmund": 2
+    "ysmund": 3
    },
    "mat": {
     "icon": "fish",
@@ -3054,7 +3054,7 @@
     }
    },
    "market": {
-    "camp": 4
+    "camp": 5
    },
    "mat": {
     "icon": "hood",
@@ -3077,7 +3077,7 @@
     }
    },
    "market": {
-    "greyhold": 3
+    "greyhold": 4
    },
    "mat": {
     "icon": "gem",
@@ -3171,8 +3171,8 @@
     }
    },
    "market": {
-    "saltmere": 1,
-    "ysmund": 2
+    "saltmere": 2,
+    "ysmund": 3
    },
    "mat": {
     "icon": "drop",
@@ -3254,7 +3254,7 @@
   "spices": {
    "gather": {},
    "market": {
-    "saltmere": 5
+    "saltmere": 6
    },
    "mat": {
     "icon": "leaf",
@@ -3275,7 +3275,7 @@
     }
    },
    "market": {
-    "camp": 3
+    "camp": 4
    },
    "mat": {
     "icon": "lantern",
@@ -3291,7 +3291,7 @@
   "whale_oil": {
    "gather": {},
    "market": {
-    "ysmund": 3
+    "ysmund": 4
    },
    "mat": {
     "icon": "lantern",
@@ -3307,7 +3307,7 @@
   "wine": {
    "gather": {},
    "market": {
-    "saltmere": 4
+    "saltmere": 5
    },
    "mat": {
     "icon": "flask",
@@ -3383,7 +3383,7 @@
    "fur_cloak": 18,
    "healing_draught": 8,
    "hunters_snare": 4,
-   "iron_spikes": 10,
+   "iron_spikes": 13,
    "knife_harness": 18,
    "lockpicks": 5,
    "miners_pie": 5,
@@ -3417,7 +3417,7 @@
    "fur_cloak": 27,
    "healing_draught": 5,
    "hunters_snare": 4,
-   "iron_spikes": 7,
+   "iron_spikes": 8,
    "knife_harness": 18,
    "lockpicks": 5,
    "miners_pie": 7,
@@ -3451,7 +3451,7 @@
    "fur_cloak": 27,
    "healing_draught": 5,
    "hunters_snare": 4,
-   "iron_spikes": 7,
+   "iron_spikes": 8,
    "knife_harness": 18,
    "lockpicks": 8,
    "miners_pie": 5,
@@ -3485,7 +3485,7 @@
    "fur_cloak": 18,
    "healing_draught": 5,
    "hunters_snare": 4,
-   "iron_spikes": 10,
+   "iron_spikes": 13,
    "knife_harness": 18,
    "lockpicks": 5,
    "miners_pie": 5,
@@ -3946,7 +3946,7 @@
    "takeApart": [
     "iron_spikes"
    ],
-   "value": 11,
+   "value": 14,
    "words": [
     "Iron Spikes",
     "Strapped to your boots, they bite into ice and wet rock. You cross the Spire causeway safely."
@@ -4280,9 +4280,9 @@
     "crate": "salted_fish",
     "dc": 2,
     "how": "Ysmund harbour salts its catch by the barrel. Help out on the quay and watch.",
-    "n": 2,
+    "n": 3,
     "needs": {
-     "cod": 3,
+     "cod": 6,
      "kelp": 1,
      "salt": 2
     }
@@ -4623,6 +4623,17 @@
     "skill": "craft"
    }
   },
+  "follows": {
+   "coal": "iron_ore",
+   "cod": "salted_fish",
+   "hide": "furs",
+   "iron_ore": "iron_ore",
+   "salt": "salt",
+   "spices": "spices",
+   "whale_fat": "furs",
+   "whale_oil": "whale_oil",
+   "wine": "wine"
+  },
   "gatherOrder": {
    "camp": {
     "common": [
@@ -4720,6 +4731,11 @@
    "extraChance": 0.25,
    "extraFrom": 4,
    "xpFirst": 2
+  },
+  "loose": {
+   "refill": 5,
+   "scarce": 1.4,
+   "start": 20
   },
   "matSale": {
    "other": 2,

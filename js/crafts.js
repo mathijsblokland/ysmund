@@ -26,9 +26,10 @@
   //   learn      { how: 'shown in the Recipe Book while you do not know it', hint: 'when an experiment comes close' }
   // An item: name and text (the language file), id (when it is not the recipe's own name), and the rest goes to
   // data/rules.js as it is: kind ('use', 'gear', 'key'), food, heal, cond, days, cures, slot, armour, skills...
-  const MATERIAL = ['name', 'text', 'icon', 'picture', 'rare', 'gather', 'road', 'market', 'sellsFor'];
+  const MATERIAL = ['name', 'text', 'icon', 'picture', 'rare', 'gather', 'road', 'market', 'follows', 'sellsFor'];
   //   gather     { ysmund: 2 } (how often it turns up when you gather there), { greyhold: 'rare' } (only a fine find)
   //   road       ['coast']: found on that kind of road   market { ysmund: 2 }: sold loose there, at that price
+  //   follows    a trade good (data/trade.js): market news about it moves this material's loose price and stock
   //   sellsFor   what a rare material fetches when you sell it
 
   const wrong = (where, msg) => { throw new Error(`Crafting, ${where}: ${msg}`); };
@@ -75,6 +76,7 @@
     (m.road || []).forEach(k => { (C.roads[k] = C.roads[k] || []).push(id); });
     for (const [place, price] of Object.entries(m.market || {})) (C.supplies[place] = C.supplies[place] || {})[id] = price;
     if (m.sellsFor) C.matSale.rare[id] = m.sellsFor;
+    if (m.follows) (C.follows = C.follows || {})[id] = m.follows;
   }
 
   window.CRAFT_FILES = {

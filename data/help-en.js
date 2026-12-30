@@ -79,7 +79,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>Every crate of the same good costs a little more to buy and fetches a little less to sell. A mixed load pays better.</li>
 <li>Prices settle back over a few days. The map remembers what you saw at each market.</li>
 <li><b>Orders</b> ask you to deliver something somewhere, for crowns and reputation.</li>
-<li>Under Buy, <b>Loose</b> materials for cooking and crafting go in your supplies. Under Sell, the market buys them back for half.</li>
+<li>Under Buy, <b>Loose</b> materials for cooking and crafting go in your supplies. A market has only so much of each, and it refills every day. The news moves them too: when ice closes the harbour, there is no cod. Under Sell, the market buys them back for half; loose pieces from a crate fetch a tenth of the crate.</li>
 <li>Some crates open into 10 loose ones (salt, wine, spices, iron ore, whale oil), and 10 loose ones pack into a crate. Tap a crate or a stack in the Caravan tab.</li>
 <li>Hallvard the wainwright in Ysmund sells bigger carts: more crates, more stacks of supplies, more crew. From a mule cart on, he can also build a <b>workshop</b> on the back: a forge, an alchemist's chest or a workbench. It takes crate room, and lets you craft on the road. Cooking you can always do at your cart.</li></ul>` },
     { id: 'crew', icon: 'party', title: 'Crew',

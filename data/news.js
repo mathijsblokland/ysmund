@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'loose-prices', version: '0.1.4', date: '2026-12-30', title: 'A market that lives',
+    items: [
+      'Loose materials cost a little more, and a market has only so much of each. What you buy is gone until it refills, a few every day.',
+      'The news of a town moves them too. When ice closes the harbour of Ysmund, there is no cod for sale. When the whalers bring in a giant, oil is cheap and plentiful.',
+      'Opening a crate and selling the pieces loose no longer pays more than the crate itself.',
+      'A crate of salted fish takes more cod now, and you pack three crates instead of two.'
+    ] },
   { v: 'caravan-v2', version: '0.1.4', date: '2026-12-30', title: 'One cart, two holds',
     items: [
       'Materials and your caravan are one tab now. Your cart has cargo, crates for the market, and supplies, loose materials for cooking and crafting. A bigger cart holds more of both.',

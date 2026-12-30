@@ -48,7 +48,7 @@ In welke stad een zijverhaal begint, staat in het bestand bij `where`. Veel verh
 - Een regel in `data/news.js` (What's new).
 - Een nieuwe opname: kijk eerst met `npm run story-diff -- develop` of alleen jouw verhaal anders is, en draai dan `npm run story-record` (± 4 minuten).
 - Een test die elk einde een keer speelt. Voorbeeld: `tests/stories2.test.js`.
-- `npm run check`, `npm run verhaalcontrole`, `npm test` en `npm run playtest` zonder fouten.
+- `npm run snel -- story` zonder fouten. De rest (`npm run alles`) is voor een release.
 
 ## Een voorbeeld
 

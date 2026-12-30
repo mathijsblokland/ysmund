@@ -1,7 +1,7 @@
 # Runs all checks, but only when you ask for it, to save Actions minutes:
 #   - put the label "run-tests" on a pull request (take it off and put it on again to run once more), or
 #   - by hand: Actions > Tests > Run workflow.
-# The tests run locally (npm test, npm run playtest) before every pull request.
+# A normal pull request only needs the quick check, run locally (npm run snel). See README, "Testing".
 name: Tests
 
 on:

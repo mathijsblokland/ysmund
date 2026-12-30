@@ -46,6 +46,8 @@ Open `index.html` in a browser. Progress is saved in `localStorage` (3 journals)
 ## Testing
 ```
 npm install
+npm run snel       # only the tests your change touches (npm run snel -- gear: also the tests named gear)
+npm run alles      # everything below that checks something: before a release, or after a big change
 npm run check      # syntax check of all scripts
 npm test           # regression tests (tests/*.test.js), one per fixed bug
 npm run playtest   # plays the game 40 times with random choices (npm run playtest -- 100 for more)
@@ -54,7 +56,7 @@ npm run verhaalkaart           # the whole story on one page, on your own comput
 npm run story-diff -- v0.1.2   # what changed in the story since that version (docs/story-plan.md)
 npm run story-record           # after a change to the story that you wanted: make the recording again
 ```
-For now these run locally before every pull request. On GitHub they run only when you put the label `run-tests` on a pull request, or by hand (Actions → Tests → Run workflow, `.github/workflows/tests.yml`).
+A normal pull request needs `npm run snel` only. Run `npm run alles` before a release and after a risky change (saves, sync, fights, the engine). On GitHub the tests run only when you put the label `run-tests` on a pull request, or by hand (Actions → Tests → Run workflow, `.github/workflows/tests.yml`).
 To add a test for a fix, copy a test from `tests/pr2-fixes.test.js`. `tests/game.js` starts the real game and lets you jump to a scene, set the next Fate Deck cards and pick choices by their text.
 
 ## Working on changes

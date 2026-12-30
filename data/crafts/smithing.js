@@ -9,6 +9,7 @@ RECIPES({
     lockpicks: {
       needs: { iron_ore: 1, coal: 1 },
       test: 3,
+      unlock: ['start', 'rogue', 'story', 'apart', 'experiment'],
       makes: 1,
       item: {
         name: 'Iron Lockpicks',
@@ -25,6 +26,7 @@ RECIPES({
     iron_spikes: {
       needs: { iron_ore: 2, hide: 1 },
       test: 3,
+      unlock: ['story', 'apart', 'experiment'],
       makes: 1,
       item: {
         name: 'Iron Spikes',
@@ -40,6 +42,7 @@ RECIPES({
       level: 3,
       needs: { iron_ore: 2, coal: 1, silver: 1 },
       test: 4,
+      unlock: ['story', 'experiment'],
       makes: 1,
       item: {
         name: 'Silver Blade',
@@ -53,6 +56,7 @@ RECIPES({
     tools_crate: {
       needs: { iron_ore: 2, coal: 1, pine_resin: 1 },
       test: 3,
+      unlock: ['story', 'experiment'],
       makes: { crate: 'tools' },
       learn: {
         how: 'The Guild forge in Greyhold turns out tools by the crate. Work a shift at the anvil.',
@@ -63,6 +67,7 @@ RECIPES({
       class: 'fighter',
       needs: { iron_ore: 2, hide: 1, coal: 1 },
       test: 3,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Spiked Shield',
@@ -75,6 +80,7 @@ RECIPES({
       level: 3,
       needs: { iron_ore: 3, silver: 1, frost_crystal: 1 },
       test: 5,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Oathblade',

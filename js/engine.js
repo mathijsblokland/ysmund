@@ -1664,8 +1664,8 @@ const craftSkill = r => { const base = CR().crafts[CR().recipes[r].craft].skill,
 const homeBonus = r => isHome(r) ? passive(S, 'homeCraft') || 0 : 0;
 H.craftSkill = r => craftSkill(r);
 function learnRecipe(S_, r) { ensureCraft(S_); if (S_.recipes[r] || !CR().recipes[r] || CR().recipes[r].cls) return false; S_.recipes[r] = 1; if ((S_.quests || {}).q_craft === 'active') S_.flags.craft_learned = true; craftQuestCheck(S_); return true; }
-const madeOf = R_ => R_.makes ? 'item:' + R_.makes : R_.crate ? 'good:' + R_.crate : null;   // what a recipe gives, to tap on
-const recipeName = r => { const R_ = CR().recipes[r]; return R_.makes ? iname(R_.makes) : R_.crate ? ui('crateOf', { g: gname(R_.crate) }) : (L().ui['fx_' + R_.fx] || r); };
+const madeOf = R_ => R_.makes ? 'item:' + R_.makes : R_.crate ? 'good:' + R_.crate : R_.mat ? 'mat:' + R_.mat : null;   // what a recipe gives, to tap on
+const recipeName = r => { const R_ = CR().recipes[r]; return R_.makes ? iname(R_.makes) : R_.crate ? ui('crateOf', { g: gname(R_.crate) }) : R_.mat ? mname(R_.mat) : (L().ui['fx_' + R_.fx] || r); };
 const listMats = got => got.map(([m, n]) => `${n} ${mname(m)}`).join(', ');
 function addMats(S_, picks) { const got = {}; picks.forEach(m => { if (giveMat(S_, m, 1)) got[m] = (got[m] || 0) + 1; }); return Object.entries(got); }
 H.giveMat = giveMat; H.takeMat = takeMat; H.mat = (S_, m) => (ensureCraft(S_).mats[m] || 0);
@@ -1798,8 +1798,8 @@ function recipeState(r) {
   return { key: 'ready', text: ui('craftReady') };
 }
 const STATE_INK = { ready: ['#A9D6D2', '#2E6566'], missing: ['#F0A592', '#8E3524'], level: ['#9FB0BC', '#7A6A55'], fitted: ['#9FB0BC', '#7A6A55'] };
-const madePic = (R_, size) => R_.makes ? itemPic(R_.makes, size) : R_.crate ? goodPic(R_.crate, size) : ico('cart', size, '#EDE3CC');
-const madeEffect = R_ => R_.makes ? idesc(R_.makes) : R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : ui('fxd_' + R_.fx, { n: CR().harnessBonus });
+const madePic = (R_, size) => R_.makes ? itemPic(R_.makes, size) : R_.crate ? goodPic(R_.crate, size) : R_.mat ? matPic(R_.mat, size) : ico('cart', size, '#EDE3CC');
+const madeEffect = R_ => R_.makes ? idesc(R_.makes) : R_.crate ? ui('crateHelp', { g: gname(R_.crate) }) : R_.mat ? mdesc(R_.mat) + ' ' + ui('matHelp') : ui('fxd_' + R_.fx, { n: CR().harnessBonus });
 const needsLine = R_ => Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · ');
 // The top of every craft screen: where you are, the Recipe Book, the stations here and Experiment.
 function craftTop(active) {
@@ -1978,6 +1978,9 @@ function makeRecipe(r) {
   const R_ = CR().recipes[r], sk = craftSkill(r);
   if (missingFor(r).length || levelLocked(r)) return;
   if (R_.crate && cartUsed() + R_.n > capNow()) { CR_MSG = esc(ui(R_.n > 1 ? 'noRoomCrates' : 'noRoomCrate', { n: R_.n })); return craftView(); }
+  // A material you make (iron bar, cured leather) goes in your supplies: is there room once the ingredients are out?
+  if (R_.mat) { const T_ = { mats: Object.assign({}, S.mats), world: S.world, cart: S.cart }; for (const m in R_.needs) takeMat(T_, m, R_.needs[m]);
+    if (giveMat(T_, R_.mat, R_.n) < R_.n) { CR_MSG = esc(ui('noRoomSupplies')); return craftView(); } }
   S.made = S.made || {}; CR_MAKE = r; CR_RES = null; CR_MSG = '';
   // The ingredients go into the pot now: a burnt stew is gone, and leaving the screen does not bring them back.
   for (const m in R_.needs) takeMat(S, m, R_.needs[m]);
@@ -1991,15 +1994,16 @@ function cooked(r, lvBefore, ok, res) {
   if (ok) {
     S.craftBonus = 0;
     S.craftXp = S.craftXp || {}; S.craftXp[R_.craft] = craftXp(R_.craft) + (S.made[r] ? 1 : CR().levels.xpFirst);
-    fine = !!(res && (res.card === 'x2' || res.total - R_.dc >= 3 - (passive(S, 'refine') || 0)) && R_.makes);
-    const skilled = R_.makes && lvBefore >= CR().levels.extraFrom && Math.random() < CR().levels.extraChance;
+    fine = !!(res && (res.card === 'x2' || res.total - R_.dc >= 3 - (passive(S, 'refine') || 0)) && (R_.makes || R_.mat));
+    const skilled = (R_.makes || R_.mat) && lvBefore >= CR().levels.extraFrom && Math.random() < CR().levels.extraChance;
     const n = R_.n + (fine ? 1 : 0) + (skilled ? 1 : 0) + (r === 'healing_draught' ? passive(S, 'brewMore') || 0 : 0);
     if (R_.makes) H.give(S, R_.makes, n);
+    if (R_.mat) giveMat(S, R_.mat, n);   // what does not fit is lost; makeRecipe checked the room for the plain count
     if (R_.crate) { const c = ensureTrade(S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
       c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
     if (R_.fx === 'harness') { ensureTrade(S); S.cart.cap += CR().harnessBonus; S.cart.harness = true; }
     S.stats.crafted = (S.stats.crafted || 0) + 1; if (!S.made[r]) addXp(S, 1); S.made[r] = (S.made[r] || 0) + 1; if (R_.craft === 'cooking') S.flags.craft_cooked = true;
-    msg = esc(R_.crate ? ui(n > 1 ? 'madeCrates' : 'madeCrate', { n, g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
+    msg = esc(R_.crate ? ui(n > 1 ? 'madeCrates' : 'madeCrate', { n, g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes || R_.mat ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
     if (skilled) msg += ' ' + esc(ui('skilledExtra'));
     const lvNow = craftLevel(R_.craft); if (lvNow > lvBefore) msg += ' ' + esc(ui('craftLevelUp', { c: ui('craft_' + R_.craft), n: lvNow }));
   } else { S.craftBonus = Math.min(3, (S.craftBonus || 0) + 1); msg = esc(ui('craftFailed', { n: S.craftBonus })); }

@@ -165,3 +165,20 @@ test('the market warns when you pile up one good, and spices and iron ore have b
   assert.match(main(g), /costs 6% more than the one before/);
   const M = g.w.TRADE.markets; assert.ok(Object.values(M).some(m => m.wants.includes('spices'))); assert.ok(Object.values(M).some(m => m.wants.includes('iron_ore')));
 });
+
+// Craften v3: a recipe can make a material (makes { mat }), such as an iron bar for other recipes. None does yet,
+// so this test writes one into the game: boiling kelp into salt.
+test('a recipe that makes a material puts it in your supplies, and only when there is room', () => {
+  const g = inWorld(); const C = g.w.CRAFT;
+  C.recipes.boil_salt = { craft: 'cooking', needs: { kelp: 2 }, dc: 1, mat: 'salt', n: 3, how: 'Boil it.' }; C.hints.boil_salt = 'Kelp and a pot.';
+  H(g).learn(g.S, 'boil_salt'); H(g).giveMat(g.S, 'kelp', 2);
+  g.pick('Cook and craft'); g.q('[data-st=campfire]').click();
+  assert.match(main(g), /Salt ×3/, 'the recipe is called after the material');
+  g.make('boil_salt'); g.nextCards('+1'); g.q('#crgo').click(); g.settle();
+  assert.deepEqual({ salt: H(g).mat(g.S, 'salt'), kelp: H(g).mat(g.S, 'kelp') }, { salt: 3, kelp: 0 });
+  // Supplies full of other things: no room for the salt, and the kelp stays.
+  // 13 kelp is two stacks; after the pot takes 2, eleven still fill two, so all 12 places stay full.
+  g.S.mats = { kelp: 13 }; for (const m of ['cod', 'hide', 'coal', 'iron_ore', 'pine_resin', 'whale_fat', 'snowberries', 'frostcap', 'bog_herb', 'wine']) H(g).giveMat(g.S, m, 10);
+  g.at('w_ysmund'); g.pick('Cook and craft'); g.q('[data-st=campfire]').click(); g.make('boil_salt'); g.q('#crgo').click();
+  assert.match(main(g), /No room in your supplies/); assert.equal(H(g).mat(g.S, 'kelp'), 13);
+});

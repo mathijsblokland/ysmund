@@ -18,10 +18,12 @@ function check() {
   for (const [p, G] of Object.entries(C.gather)) { G.common.forEach(m => add(m, `verzamelen in ${p}`)); G.rare.forEach(m => add(m, `zeldzaam in ${p}`)); }
   for (const [k, list] of Object.entries(C.roads)) list.forEach(m => add(m, `onderweg (${k})`));
   for (const [p, s] of Object.entries(C.supplies)) Object.keys(s).forEach(m => add(m, `markt in ${p}`));
+  for (const [id, r] of Object.entries(C.recipes)) if (r.mat) add(r.mat, `gemaakt met ${id}`);
   for (const m of Object.keys(from)) if (!C.mats[m]) errors.push({ where: 'materialen', text: `"${m}" is te vinden, maar het materiaal bestaat niet.` });
   for (const [m, M] of Object.entries(C.mats)) {
     if (!from[m]) hints.push({ where: `materialen  ${m}`, text: 'Dit materiaal is nergens te vinden of te koop.' });
     if (!(L.mats || {})[m]) errors.push({ where: `materialen  ${m}`, text: 'Het materiaal heeft geen naam (lang-en.js, mats).' });
+    if (M.made && !(from[m] || []).some(h => h.startsWith('gemaakt'))) errors.push({ where: `materialen  ${m}`, text: 'Het materiaal heeft made: true, maar geen recept maakt het.' });
     if (!M.icon) errors.push({ where: `materialen  ${m}`, text: 'Het materiaal heeft geen icoon.' });
   }
 
@@ -51,8 +53,14 @@ function check() {
       if (!value) look(r, id, `"${r.makes}" is niets waard: niemand koopt het.`);
       else { const cost = Object.entries(r.needs).reduce((t, [m, n]) => t + worth(m) * n, 0); if (cost > value * r.n) look(r, id, `De materialen zijn ${cost} kronen waard, wat je maakt ${value * r.n}.`); }
     }
+    if (r.mat && !C.mats[r.mat]) bad(r, id, `"${r.mat}" is geen materiaal.`);
+    else if (r.mat && !C.mats[r.mat].made) bad(r, id, `"${r.mat}" wordt gemaakt, maar heeft geen made: true in materials.js.`);
     if (r.crate && !(w.TRADE.goods || {})[r.crate]) bad(r, id, `"${r.crate}" is geen handelswaar.`);
-    if (!r.makes && !r.crate && !r.fx) bad(r, id, 'Het recept maakt niets.');
+    if (!r.makes && !r.crate && !r.fx && !r.mat) bad(r, id, 'Het recept maakt niets.');
+    // unlock (craften v3): klopt wat het recept zegt over hoe je het leert?
+    const ways = { start: start.has(id), class: !!r.cls, rogue: (C.home.rogue.recipes || []).includes(id), story: taught.has(id), apart: apart.has(id) };
+    if (!r.unlock) look(r, id, 'Het recept zegt niet hoe je het leert (unlock).');
+    else for (const u of r.unlock) if (ways[u] === false) bad(r, id, `unlock zegt "${u}", maar dat klopt niet: ${({ start: 'niemand kent het bij de start', class: 'het hoort bij geen klasse', rogue: 'het is geen truc van de Rogue', story: 'geen verhaal leert het', apart: 'geen voorwerp geeft het als je het uit elkaar haalt' })[u]}.`);
     const learned = r.cls || start.has(id) || apart.has(id) || taught.has(id) || (C.home.rogue.recipes || []).includes(id);
     if (!learned) look(r, id, 'Geen verhaal leert dit recept. Je vindt het alleen door te experimenteren, of als geschenk van je crew.');
     if (!r.cls && !C.hints[id]) look(r, id, 'Geen hint als een experiment in de buurt komt.');

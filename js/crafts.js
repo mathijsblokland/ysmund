@@ -11,13 +11,16 @@
   window.MATERIALS = def => { materials.push(def); return def; };
 
   // The words of a recipe. Anything else is a typing error, and the game says so at once.
-  const RECIPE = ['needs', 'test', 'makes', 'item', 'level', 'class', 'known', 'takeApart', 'rogue', 'sell', 'learn'];
+  const RECIPE = ['needs', 'test', 'makes', 'item', 'level', 'unlock', 'class', 'known', 'takeApart', 'rogue', 'sell', 'learn'];
   //   needs      { cod: 2, salt: 1 }: the materials
   //   test       how hard the test is (the craft's own skill)
   //   makes      2 (this many of its own item, written in `item`), or { item: 'firepot', count: 1 } (a thing in
-  //              data/rules.js), { crate: 'salted_fish', count: 2 } (trade goods for your cart), { effect: 'harness' }
+  //              data/rules.js), { crate: 'salted_fish', count: 2 } (trade goods for your cart), { effect: 'harness' },
+  //              { mat: 'iron_bar', count: 1 } (a material for your supplies, one with made: true)
   //   item       the thing it makes: { name, text, kind, ...what it does, as in data/rules.js (heal, cond, days...) }
   //   level      the craft level you need
+  //   unlock     how you can learn it: ['story', 'apart'] (craften v3, docs/crafting-plan.md). Words: start, class,
+  //              rogue, story, master, level, apart, blueprint, experiment. npm run receptcontrole checks that it is true
   //   class      only this class can make it, and knows it from the start
   //   known      ['alchemist', 'hunter']: classes or backgrounds that know it from the start
   //   takeApart  'firepot': take this thing apart and you learn the recipe
@@ -26,9 +29,11 @@
   //   learn      { how: 'shown in the Recipe Book while you do not know it', hint: 'when an experiment comes close' }
   // An item: name and text (the language file), id (when it is not the recipe's own name), and the rest goes to
   // data/rules.js as it is: kind ('use', 'gear', 'key'), food, heal, cond, days, cures, slot, armour, skills...
-  const MATERIAL = ['name', 'text', 'icon', 'picture', 'rare', 'gather', 'road', 'market', 'follows', 'sellsFor'];
+  const UNLOCK = ['start', 'class', 'rogue', 'story', 'master', 'level', 'apart', 'blueprint', 'experiment'];
+  const MATERIAL = ['name', 'text', 'icon', 'picture', 'rare', 'made', 'gather', 'road', 'market', 'follows', 'sellsFor'];
   //   gather     { ysmund: 2 } (how often it turns up when you gather there), { greyhold: 'rare' } (only a fine find)
   //   road       ['coast']: found on that kind of road   market { ysmund: 2 }: sold loose there, at that price
+  //   made       true: you make it (iron bar, cured leather); a recipe with makes { mat } must make it
   //   follows    a trade good (data/trade.js): market news about it moves this material's loose price and stock
   //   sellsFor   what a rare material fetches when you sell it
 
@@ -47,7 +52,9 @@
     else if (m.item) { out.makes = m.item; out.n = m.count || 1; }
     else if (m.crate) { out.crate = m.crate; out.n = m.count || 1; }
     else if (m.effect) { out.fx = m.effect; out.n = 1; }
-    else wrong(at, 'makes: a number, or { item }, { crate } or { effect }');
+    else if (m.mat) { out.mat = m.mat; out.n = m.count || 1; }
+    else wrong(at, 'makes: a number, or { item }, { crate }, { mat } or { effect }');
+    if (r.unlock) { (r.unlock || []).forEach(u => { if (!UNLOCK.includes(u)) wrong(at, `unlock: "${u}" is not a way to learn a recipe (${UNLOCK.join(', ')})`); }); out.unlock = r.unlock.slice(); }
     if (r.learn && r.learn.how) out.how = r.learn.how;
     C.recipes[id] = out;
     if (r.learn && r.learn.hint) C.hints[id] = r.learn.hint;
@@ -67,7 +74,7 @@
   function addMaterial(C, L, id, m) {
     const at = `materials, ${id}`; only(at, m, MATERIAL);
     if (C.mats[id]) wrong(at, 'this material is written twice');
-    C.mats[id] = Object.assign({ icon: m.icon }, m.picture ? { img: m.picture } : {}, m.rare ? { rare: true } : {});
+    C.mats[id] = Object.assign({ icon: m.icon }, m.picture ? { img: m.picture } : {}, m.rare ? { rare: true } : {}, m.made ? { made: true } : {});
     (L.mats = L.mats || {})[id] = [m.name, m.text];
     for (const [place, n] of Object.entries(m.gather || {})) {
       const G = C.gather[place] || wrong(at, `"${place}" has no gathering (data/crafting.js, gather)`);

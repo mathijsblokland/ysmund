@@ -9,6 +9,7 @@ RECIPES({
     frostward_charm: {
       needs: { frost_crystal: 1, silver: 1 },
       test: 4,
+      unlock: ['story', 'experiment'],
       makes: 1,
       item: {
         name: 'Frostward Charm',
@@ -22,6 +23,7 @@ RECIPES({
     rune_of_light: {
       needs: { frost_crystal: 1, pearl: 1 },
       test: 4,
+      unlock: ['experiment'],
       makes: 1,
       item: {
         name: 'Rune of Light',
@@ -36,6 +38,7 @@ RECIPES({
       level: 2,
       needs: { pearl: 1, silver: 1 },
       test: 4,
+      unlock: ['story', 'experiment'],
       makes: 1,
       item: {
         name: 'Tide Amulet',
@@ -49,6 +52,7 @@ RECIPES({
     clear_lens: {
       needs: { sea_glass: 2, silver: 1 },
       test: 4,
+      unlock: ['story', 'experiment'],
       makes: 1,
       item: {
         name: 'Clear Lens',
@@ -64,6 +68,7 @@ RECIPES({
       class: 'mage',
       needs: { coal: 1, silver: 1 },
       test: 3,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Ember Rune',
@@ -76,6 +81,7 @@ RECIPES({
       level: 3,
       needs: { frost_crystal: 2, sea_glass: 1 },
       test: 5,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Frostglass Staff',

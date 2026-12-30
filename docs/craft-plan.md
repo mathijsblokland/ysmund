@@ -23,6 +23,8 @@ Een vak staat in `data/crafts/<vak>.js` en begint met `RECIPES({ craft: 'cooking
 
 `npm run receptcontrole` leest alles en meldt per recept wat niet klopt (FOUT) of wat je even moet bekijken (LET OP): een materiaal dat niet bestaat of nergens te krijgen is, een voorwerp zonder naam of beeld, een recept dat geen verhaal leert, materialen die meer waard zijn dan wat je maakt. `npm run snel` draait hem vanzelf als je iets aan het craften verandert.
 
+Craften v3 ([crafting-plan.md](crafting-plan.md)) voegt twee woorden toe. `unlock` zegt hoe je een recept leert (`start`, `class`, `rogue`, `story`, `master`, `level`, `apart`, `blueprint`, `experiment`); de receptcontrole kijkt of dat klopt. `makes: { mat: 'iron_bar', count: 1 }` maakt een materiaal voor je voorraad; dat materiaal krijgt `made: true` in `materials.js`.
+
 Nieuw in de taal van de verhalen: `made.lockpicks >= 3` (zo vaak goed gemaakt) en `craft.smithing >= 2` (je craftlevel in dat vak).
 
 ## Een nieuw recept maken

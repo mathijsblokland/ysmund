@@ -9,6 +9,7 @@ RECIPES({
     cart_harness: {
       needs: { hide: 3, whale_fat: 1 },
       test: 3,
+      unlock: ['story', 'experiment'],
       makes: { effect: 'harness' },
       learn: {
         how: 'Hallvard the wainwright in Ysmund teaches it, for a price.',
@@ -17,6 +18,7 @@ RECIPES({
     hunters_snare: {
       needs: { hide: 1, pine_resin: 1 },
       test: 2,
+      unlock: ['start', 'story', 'apart', 'experiment'],
       makes: 1,
       item: {
         name: 'Hunter\'s Snare',
@@ -32,6 +34,7 @@ RECIPES({
     resin_bandage: {
       needs: { hide: 1, pine_resin: 1, frostcap: 1 },
       test: 2,
+      unlock: ['story', 'experiment'],
       makes: { item: 'resin_bandage', count: 2 },
       sell: { value: 5, likes: ['camp'] },
       learn: {
@@ -41,6 +44,7 @@ RECIPES({
     fur_bundle: {
       needs: { hide: 3 },
       test: 2,
+      unlock: ['story', 'experiment'],
       makes: { crate: 'furs' },
       learn: {
         how: 'The fur dealer on Saltmere market packs crates for the ships going south. Lend a hand.',
@@ -50,6 +54,7 @@ RECIPES({
       level: 3,
       needs: { hide: 2, pine_resin: 1, whale_fat: 1 },
       test: 4,
+      unlock: ['story', 'experiment'],
       makes: 1,
       item: {
         name: 'Rimeborn Fur Cloak',
@@ -64,6 +69,7 @@ RECIPES({
       level: 2,
       needs: { hide: 2, whale_oil: 1 },
       test: 3,
+      unlock: ['story', 'experiment'],
       makes: 1,
       item: {
         name: 'Oilskin Coat',
@@ -79,6 +85,7 @@ RECIPES({
       class: 'rogue',
       needs: { hide: 1, iron_ore: 1 },
       test: 3,
+      unlock: ['class', 'rogue'],
       makes: 1,
       item: {
         name: 'Knife Harness',
@@ -92,6 +99,7 @@ RECIPES({
       level: 3,
       needs: { hide: 2, coal: 1, pearl: 1 },
       test: 5,
+      unlock: ['class', 'rogue'],
       makes: 1,
       item: {
         name: 'Night Cloak',
@@ -104,6 +112,7 @@ RECIPES({
       class: 'ranger',
       needs: { hide: 2, pine_resin: 1, iron_ore: 1 },
       test: 3,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Fletched Quiver',
@@ -116,6 +125,7 @@ RECIPES({
       level: 3,
       needs: { hide: 1, pine_resin: 2, frost_crystal: 1 },
       test: 5,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Storm Bow',

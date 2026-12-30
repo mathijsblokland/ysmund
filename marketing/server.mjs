@@ -17,6 +17,8 @@ if (process.argv.includes('--simulate')) {
   let busy = false
   const routes = new Map([
     ['/design.js',['text/javascript',readFileSync(new URL('design.js',import.meta.url))]],
+    ['/poster.js',['text/javascript',readFileSync(new URL('poster.js',import.meta.url))]],
+    ['/bundle.js',['text/javascript',readFileSync(new URL('bundle.js',import.meta.url))]],
     ...['im-fell-english','alegreya'].map(name=>['/'+name+'.woff2',['font/woff2',readFileSync(new URL('fonts/'+name+'-latin-400-normal.woff2',root))]]),
     ['/', ['text/html; charset=utf-8', readFileSync(new URL('index.html',import.meta.url))]],
     ['/plan',['application/json',JSON.stringify(plan)]],

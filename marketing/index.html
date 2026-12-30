@@ -32,6 +32,16 @@ canvas{display:block;max-height:52vh;max-width:100%;margin:auto;border-radius:6p
 #versions button{overflow-wrap:anywhere}button:disabled{opacity:.5;cursor:default}
 .changed{outline:2px solid #ecc888}article p{white-space:pre-line}
 @media(max-width:680px){.columns,.pair{grid-template-columns:1fr;gap:4px}dialog h2{font-size:21px}}
+#compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#compare canvas{height:125px;width:100%;object-fit:contain}
+#compare button{font-size:14px;min-width:0;padding:6px}
+#zoom{padding:0;accent-color:#e4b770}
+main.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:780px;margin:auto}
+.grid article{border-radius:0;cursor:pointer}
+.grid article canvas,.grid article img{aspect-ratio:3/4;width:100%;height:auto;object-fit:cover;border-radius:0}
+.grid article section,.grid article footer{display:none}
+.grid article:focus{outline:2px solid #ecc888}
+#gridHelp{text-align:center;margin:15px auto}
 </style>
 <header><b>Ysmund &nbsp; / &nbsp; Campagneatelier</b><small>Lokale proef · Instagram offline</small></header>
 <nav aria-label="Werkruimte"><button id="calendar" aria-pressed="true">Campagne</button><button id="browse" aria-pressed="false">Beeldbibliotheek</button></nav>
@@ -50,14 +60,19 @@ canvas{display:block;max-height:52vh;max-width:100%;margin:auto;border-radius:6p
 <nav>
 <label>Start <input type="date" id="start" min="2020-01-01" max="2099-12-01"></label>
 <select id="filter" aria-label="Status"><option>Alle berichten</option><option>Concept</option><option>Goedgekeurd</option><option>Afgewezen</option><option>Geblokkeerd</option></select>
-<button id="new">+ Nieuw bericht</button><button class="gold" id="run">Simuleer 30 dagen</button>
+<button id="new">+ Nieuw bericht</button><button id="grid" aria-pressed="false">Profielraster</button><button id="bundle" disabled>Goedgekeurd als ZIP</button><button class="gold" id="run">Simuleer 30 dagen</button>
 </nav>
-<output></output><main></main></div>
+<output></output><aside id="gridHelp" hidden>Voorbeeld · alleen feedberichten, nieuwste eerst. Selecteer een beeld om het te bewerken.</aside><main></main></div>
 <dialog id="studio" aria-labelledby="heading">
 <form id="draft">
 <header><h2 id="heading">Bericht bewerken</h2><button type="button" id="close">Sluiten</button></header>
 <div class="columns"><div>
 <label>Illustratie<select id="art"></select></label>
+<div id="compare" aria-label="Ontwerp kiezen">
+<button type="button" id="poster" aria-pressed="true"><canvas width="216" height="270"></canvas>Poster</button>
+<button type="button" id="classic" aria-pressed="false"><canvas width="216" height="270"></canvas>Klassiek</button>
+</div>
+<label id="magnify">Uitsnede <span id="percent"></span><input type="range" min="100" max="140" step="2" value="100" id="zoom"></label>
 <label hidden id="choiceLabel"><input type="checkbox" id="choices" checked> Toon keuzes op de kaart</label>
 <label>Titel op de afbeelding<input id="headline" required maxlength="52" pattern=".*\S.*"></label>
 <div class="pair">
@@ -133,6 +148,15 @@ const now = new Date()
 start.value = localStorage.getItem('yma:start') || new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
 const studio = el('#studio'), art = el('#art'), headline = el('#headline')
 const publish = el('#publish'), format = el('#format'), copy = el('#copy'), note = el('#note')
+let style='poster'
+const zoom=el('#zoom')
+function chooseStyle(value) {
+  style=value
+  for(const name of ['poster','classic']) el('#'+name).setAttribute('aria-pressed',name===style)
+  el('#magnify').hidden=style==='classic'
+}
+for(const name of ['poster','classic']) el('#'+name).onclick=()=>{chooseStyle(name);preview()}
+zoom.oninput=preview
 const choicesToggle=el('#choices')
 choicesToggle.onchange=preview
 const typography = document.fonts ? Promise.all([document.fonts.load('42px Book'),document.fonts.load('66px Fell')]) : Promise.resolve()
@@ -160,6 +184,8 @@ function rebuild() {
   posts.sort((a,b)=>a.day-b.day)
 }
 function fields(item) {
+  chooseStyle(item.style || 'poster')
+  zoom.value=item.zoom || 100
   art.value=item.id
   headline.value=item.title
   publish.value=iso(item.day)
@@ -195,13 +221,13 @@ el('#close').onclick=()=>studio.close()
 el('#draft').onsubmit=e=>{
   e.preventDefault()
   const day=1+Math.round((Date.parse(publish.value)-Date.parse(start.value))/86400000)
-  const data={id:art.value,title:headline.value.trim(),caption:copy.value.trim(),day,format:format.value}
+  const data={style,zoom:Number(zoom.value),id:art.value,title:headline.value.trim(),caption:copy.value.trim(),day,format:format.value}
   if (options.get(data.id)?.event && !choicesToggle.checked) data.showChoices=false
   if (!data.title || !data.caption || !options.has(data.id) || !(day>=1 && day<=30)) {
     note.textContent='Controleer het beeld, de datum, titel en tekst.'
     return
   }
-  if (editing && editing.showChoices===data.showChoices && Object.keys(data).every(k=>editing[k]===data[k])) return studio.close()
+  if (editing && editing.showChoices===data.showChoices && Object.keys(data).every(k=>(editing[k] ?? ({zoom:100,style:'poster'})[k])===data[k])) return studio.close()
   const uid=editing?.uid || crypto.randomUUID()
   const history=records[uid] || (editing?[editing]:[])
   const next={...records,[uid]:[...history,{...data,revision:crypto.randomUUID(),saved:new Date().toLocaleString('nl-NL')}].slice(-20)}
@@ -210,6 +236,7 @@ el('#draft').onsubmit=e=>{
   rebuild()
   studio.close()
   switchView(false)
+  if(grid) el("#grid").click()
   filter.selectedIndex=0
   render()
   const card=document.getElementById('post-'+uid)
@@ -226,6 +253,7 @@ el('#suggest').onclick=()=>{
   note.textContent='Lokaal voorstel op basis van de campagne. Controleer de tekst voor je opslaat.'
 }
 art.onchange=()=>{
+  zoom.value=100
   const seed = seeds.get(art.value)
   if (seed && (!headline.value || [...seeds.values()].some(s=>s.title===headline.value))) headline.value=seed.title
   if (seed && (!copy.value || [...seeds.values()].some(s=>s.caption===copy.value))) copy.value=seed.caption
@@ -233,9 +261,10 @@ art.onchange=()=>{
   preview()
 }
 headline.oninput=format.onchange=preview
-const canvas=el('canvas')
+const canvas=el('.proof canvas')
 async function preview() {
   const token=++sequence, asset=options.get(art.value)
+  el('#percent').textContent=zoom.value+'%'
   el('#choiceLabel').hidden=!asset?.event
   el('#png').disabled=true
   if (!asset || !canvas.getContext || !window.CanvasRenderingContext2D) return
@@ -244,9 +273,22 @@ async function preview() {
   try { await Promise.all([img.decode(),typography]) } catch { if(token===sequence) note.textContent='Beeld laden mislukt.'; return }
   if(token!==sequence) return
   const h=canvas.height=format.value==='story'?1920:1350
-  const ctx=canvas.getContext('2d')
+  function draw(target,name,scale) {
+    target.height=h*scale
+    const ctx=target.getContext('2d')
+    ctx.scale(scale,scale)
+    paint(ctx,img,asset,headline.value.trim(),choicesToggle.checked,h,name,Number(zoom.value))
+  }
+  draw(canvas,style,1)
+  for(const name of ['poster','classic']) draw(el('#'+name+' canvas'),name,.2)
+  el('#dimensions').textContent='1080 × '+h+' px · '+asset.id
+  el('#png').disabled=!headline.value.trim()
+}
+function paint(ctx,img,asset,title,choices,h,name,amount) {
+  if(name==='poster') return window.drawPoster(ctx,img,asset,title,choices,h,amount)
+
   if (asset.face || asset.event) {
-    window.paintYsmund(ctx,img,asset,headline.value.trim(),choicesToggle.checked)
+    window.paintYsmund(ctx,img,asset,title,choices,h)
   } else {
   ctx.fillStyle='#102229'
   ctx.fillRect(0,0,1080,h)
@@ -262,22 +304,20 @@ async function preview() {
   ctx.textAlign='center'
   ctx.fillStyle='#eed19a'
   ctx.font='bold 32px Georgia, serif'
-  ctx.fillText('Y S M U N D   /   THE DARK BEACON',540,format.value==='story'?225:94)
+  ctx.fillText('Y S M U N D   /   THE DARK BEACON',540,h===1920?225:94)
   ctx.fillRect(440,h-286,200,2)
   ctx.fillStyle='#fff3db'
   ctx.font='76px Georgia, serif'
-  ctx.fillText(headline.value.trim(),540,h-186,984)
+  ctx.fillText(title,540,h-186,984)
   ctx.fillStyle='#eed19a'
   ctx.font='32px Georgia, serif'
   ctx.fillText('ysmund.app',540,h-100)
   }
-  el('#dimensions').textContent='1080 × '+h+' px · '+asset.id
-  el('#png').disabled=!headline.value.trim()
 }
 function download(blob,ext) {
   const a=document.createElement('a')
   a.href=URL.createObjectURL(blob)
-  a.download=[publish.value,art.value,format.value].join('-')+'.'+ext
+  a.download=[publish.value,art.value,format.value,style].join('-')+'.'+ext
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
@@ -304,7 +344,7 @@ el('#ai').onclick=async()=>{
     if(!controller.signal.aborted) note.textContent='Lokale AI niet bereikbaar. Gebruik Tekstvoorstel.'
   }
 }
-const key = p => 'yma:'+start.value+':'+p.version
+const key = p => 'yma:layout2:'+start.value+':'+p.version
 function status(p) {
   if (p.reason) return 'Geblokkeerd'
   const value = localStorage.getItem(key(p))
@@ -316,11 +356,24 @@ function date(p) {
   return d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})
 }
 const approved = () => posts.filter(p=>status(p)==='Goedgekeurd')
+let grid=false
+const thumbs=new Map()
+el('#grid').onclick=()=>{
+  grid=!grid
+  el('#grid').setAttribute('aria-pressed',grid)
+  el('#grid').textContent=grid?'Terug naar planning':'Profielraster'
+  el('#gridHelp').hidden=!grid
+  el('main').classList.toggle('grid',grid)
+  render()
+}
 function render() {
   report.textContent = ''
   el('main').replaceChildren()
+  el('#bundle').disabled=!approved().length
   el('#summary').textContent = total+' beelden in het register  ·  '+posts.length+' berichten  ·  '+approved().length+' goedgekeurd  ·  '+posts.filter(p=>p.reason).length+' geblokkeerd'
-  for (const p of posts) {
+  for(const key of thumbs.keys()) if (!posts.some(p=>p.version===key)) thumbs.delete(key)
+  const visible=grid?posts.filter(p=>p.format==='feed' && !p.reason && status(p)!=='Afgewezen').reverse():posts
+  for (const p of visible) {
     if (filter.selectedIndex && status(p)!==filter.value) continue
     const card = document.createElement('article')
     card.id = "post-"+p.uid
@@ -331,11 +384,22 @@ function render() {
     set('p',p.reason || p.caption)
     set('aside',[p.kind,p.file || p.id,p.story].filter(Boolean).join(' · '))
     if (!p.reason) {
+      if(grid) {
+        card.tabIndex=0
+        card.setAttribute('role','button')
+        card.setAttribute('aria-label','Bewerk '+p.title)
+        card.onclick=()=>edit(p)
+        card.onkeydown=e=>{
+          if(['Enter',' '].includes(e.key)) { e.preventDefault();edit(p) }
+        }
+      }
+      if(thumbs.has(p.version)) card.prepend(thumbs.get(p.version))
+      else {
       const img = new Image()
       img.alt = p.title
       img.src = '/'+p.file
       const asset=options.get(p.id)
-      if (window.paintYsmund && (asset?.face || asset?.event)) {
+      if (window.paintYsmund && window.drawPoster && asset) {
         const thumb=document.createElement('canvas')
         thumb.width=432
         thumb.height=p.format==='story'?768:540
@@ -345,9 +409,11 @@ function render() {
           if (!thumb.isConnected) return
           const ctx=thumb.getContext('2d')
           ctx.scale(.4,.4)
-          window.paintYsmund(ctx,img,asset,p.title,p.showChoices!==false,thumb.height/.4)
+          paint(ctx,img,asset,p.title,p.showChoices!==false,thumb.height/.4,p.style || "poster",p.zoom || 100)
+          thumbs.set(p.version,thumb)
         }).catch(()=>thumb.replaceWith(img))
       } else card.prepend(img)
+      }
       const editButton=document.createElement('button')
       editButton.textContent='Bewerk & exporteer'
       editButton.onclick=()=>edit(p)
@@ -374,11 +440,45 @@ start.onchange = () => {
 }
 start.defaultValue = start.value
 filter.onchange = render
+el('#bundle').onclick=async()=>{
+  const selected=approved(), dateKey=start.value
+  if(!selected.length) return
+  const files=[]
+  const btn=el('#bundle')
+  btn.disabled=true
+  try {
+    await typography
+    for(const [i,p] of selected.entries()) {
+      if(start.value!==dateKey || status(p)!=='Goedgekeurd' || !posts.includes(p)) throw Error('Changed')
+      report.textContent='Exporteren · '+(i+1)+' / '+selected.length
+      const img=new Image()
+      img.src='/'+p.file
+      await img.decode()
+      const target=document.createElement('canvas')
+      target.width=1080
+      target.height=p.format==='story'?1920:1350
+      paint(target.getContext('2d'),img,options.get(p.id),p.title,p.showChoices!==false,target.height,p.style || 'poster',p.zoom || 100)
+      const folder=iso(p.day)+'-'+String(i+1).padStart(2,'0')+'-'+p.id+'/'
+      files.push([folder+p.format+'.png',await new Promise(resolve=>target.toBlob(resolve))])
+      files.push([folder+'caption.txt',new Blob([p.caption])])
+    }
+    const zip=await window.campaignZip(files)
+    if(start.value!==dateKey || selected.some(p=>status(p)!=='Goedgekeurd' || !posts.includes(p))) throw Error('Changed')
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(zip)
+    link.download='Ysmund-'+dateKey+'.zip'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    report.textContent=selected.length+' goedgekeurde berichten geëxporteerd voor de proef. Niets gepubliceerd.'
+  } catch {
+    report.textContent='Export gestopt. Controleer de beelden en goedkeuringen en probeer opnieuw.'
+  } finally { btn.disabled=!approved().length }
+}
 el('#run').onclick = () => {
   report.textContent = ['Simulatie · '+approved().length+' ingepland · 0 verstuurd',
     ...approved().map(p=>date(p)+' — '+p.title)].join('\n')
 }
 render()
 </script>
-<script src="/design.js"></script>
+<script src="/bundle.js"></script><script src="/poster.js"></script><script src="/design.js"></script>
 </html>

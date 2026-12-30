@@ -53,3 +53,9 @@ Wie al een lokaal model in Ollama heeft kan op macOS starten met `MARKETING_MODE
 De vijf volksportretten gebruiken de uitsnede uit window.FACES. De eerste vier Road Events uit hoofdstuk 1 staan op dag 2, 9, 16 en 24. Het getal in de cirkel is het volgnummer binnen deze serie. De kaart toont de opening en optioneel de oorspronkelijke keuzetitels. Beschikbaarheid, kosten en uitkomsten hangen af van de spelsituatie en blijven buiten beeld. De schakelaar wijzigt alleen de illustratie. Pas de losse caption zelf aan als je daar ook keuzes wilt weglaten.
 
 De browser laadt de lokale spellettertypen IM Fell English en Alegreya. De voorvertoningen en beide exportformaten gebruiken dezelfde tekenfunctie. Gebruik npm ci als de projectafhankelijkheden (waaronder acorn) nog ontbreken.
+
+## Poster en campagne-export
+
+Kies in de editor **Poster** of **Klassiek**. Beide voorbeelden volgen dezelfde titel, afbeelding en beeldverhouding. Met de schuifregelaar vergroot je het onderwerp in de poster. Controleer bij het inzoomen de bovenrand en oren. In het profielraster zie je een benadering van de uitsnede in drie kolommen, met de nieuwste feedpost eerst. Afgewezen en geblokkeerde berichten en Stories blijven daar buiten. De statusfilter blijft actief.
+
+De nieuwe standaardstijl zet oude beoordelingen terug naar concept. Teksten en opgeslagen versies blijven in de browser. Bij **Goedgekeurd als ZIP** krijg je de goedgekeurde berichten van de gehele campagne, onafhankelijk van de filter. Elke map bevat een PNG en caption.txt. De export blijft een lokale proef. Er wordt niets gepubliceerd.

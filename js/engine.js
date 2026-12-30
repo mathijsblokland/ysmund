@@ -156,7 +156,7 @@ function warmNext() {
       [c.go, c.ok && c.ok.go, c.fail && c.fail.go].forEach(g => { if (typeof g === 'string' && C.scenes[g]) go.push(g); });
       [c.fight, c.ok && c.ok.fight, c.fail && c.fail.fight].forEach(f => { const e = typeof f === 'string' && (C.encounters || {})[f]; if (e && Array.isArray(e.enemies)) foes.push(...e.enemies); }); });
     if (S.world) Object.keys(W().places).forEach(id => { if ((S.known || {})[id]) go.push(W().places[id].hub); });
-    const later = () => { warm(IM['class_' + S.cls]); foes.forEach(e => warm(IM['enemy_' + e])); go.forEach(id => { const n = C.scenes[id]; if (!n) return; let a; try { a = val(n.art, S); } catch (e) { return; } warm(IM[a]); }); };
+    const later = () => { warm(IM['class_' + S.cls]); foes.forEach(e => warm(IM['enemy_' + e])); go.forEach(id => { const n = C.scenes[id]; if (!n) return; let a; try { a = val(n.art, S); } catch (e) { return; } warm(IM[a]); if (n.dark) warm(IM[n.dark]); }); };
     (typeof requestIdleCallback !== 'undefined' ? requestIdleCallback : f => setTimeout(f, 200))(later);
   } catch (e) { /* preloading is a nicety */ }
 }
@@ -737,14 +737,15 @@ const COND_FX = { frostbitten: 'fx-frost', poisoned: 'fx-poison', wounded: 'fx-w
 
 // Drink (data/tavern.js, TAVERN.haze: 0 to 9) closes in from the edge of the screen on every page: a warm fog you can
 // see on any phone, a blur over what lies under it where the browser can, and the picture itself out of focus.
-// A scene marked dark (you blacked out) fades to black.
+// A scene marked dark (you blacked out) fades to black, and then its own picture comes up over the whole page (dark: the picture's id).
+// Only the scene itself: a page with news has no choice to wake up with.
 function hazeRim(n) {
   const clear = 80 - n * 6, a = 0.16 + n * 0.055, px = (0.8 + n * 0.8).toFixed(1), mask = `radial-gradient(ellipse at center,transparent ${clear}%,#000 ${Math.min(130, clear + 45)}%)`;
   return `<div class="drunkrim" data-haze="${n}" aria-hidden="true"><i style="-webkit-mask-image:${mask};mask-image:${mask};-webkit-backdrop-filter:blur(${px}px);backdrop-filter:blur(${px}px)"></i><b style="background:radial-gradient(ellipse at center,rgba(226,176,96,0) ${clear}%,rgba(226,176,96,${(a * 0.6).toFixed(2)}) ${clear + 22}%,rgba(150,92,34,${a.toFixed(2)}) ${clear + 50}%);box-shadow:inset 0 0 ${14 + n * 7}px ${2 + n * 2}px rgba(236,190,110,${(0.2 + n * 0.05).toFixed(2)})"></b></div>`;
 }
 function screen(inner, bg) { const fx = S && S.conditions ? Object.keys(S.conditions).map(c => COND_FX[c]).filter(Boolean).join(' ') : '';
-  const n = window.TAVERN && S && S.scene ? window.TAVERN.haze(S) : 0, sc = S && S.scene && chapter() ? chapter().scenes[S.scene] : null, dark = sc && sc.dark && VIEW === 'story';
-  const drunk = n ? hazeRim(n) : '', black = dark ? `<div class="blackout"><button class="choice plain" id="wake">${ui('wakeUp')}</button></div>` : '';
+  const n = window.TAVERN && S && S.scene ? window.TAVERN.haze(S) : 0, sc = S && S.scene && chapter() ? chapter().scenes[S.scene] : null, dark = sc && sc.dark && VIEW === 'story' && SCREEN === 'scene:' + S.scene, pic = dark && (window.IMAGES || {})[sc.dark];
+  const drunk = n ? hazeRim(n) : '', black = dark ? `<div class="blackout">${pic ? `<div class="darkart" aria-hidden="true"><img src="${esc(pic)}" alt=""></div>` : ''}<button class="choice plain" id="wake">${ui('wakeUp')}</button></div>` : '';
   return `<div class="screen ${fx} ${n ? 'hazy' : ''} ${n >= 5 ? 'sway' : ''}" style="${n ? `--haze:${(n * 0.35).toFixed(2)}px;` : ''}${bg ? 'background:' + bg : ''}">${inner}${fx ? '<div class="fxrim" aria-hidden="true"></div>' : ''}${drunk}${black}</div>`; }
 // ---------- menu, how to play, and first-time tips ----------
 // Your settings and which tips you have seen live on this device (localStorage), not in a save.
@@ -973,10 +974,12 @@ function render() {
   if (S.arrival && !S.fight && !/^(wv_|ev_)|^w_travel$/.test(S.scene || '')) { S.notes = S.notes || []; S.notes.unshift(S.arrival); S.arrival = null; }
   // A search party meets you when you arrive in town, so not on the road: the road event comes first.
   if (S.world && window.EXPED && (S.crew || []).some(m => m.away) && !onTheRoad()) returnParties();
-  if (S.notes && S.notes.length) return showNote();
+  // News of the night (wages, a wound) waits while you lie in the dark: you read it when you wake up.
+  const dark = !!(CH.scenes[S.scene] || {}).dark;
+  if (S.notes && S.notes.length && !dark) return showNote();
   reconcile(S);                       // timed conditions run out
   const hurt = condTicks(); if (hurt) { S.notes = S.notes || []; S.notes.push(hurt); }
-  if (S.notes && S.notes.length) return showNote();
+  if (S.notes && S.notes.length && !dark) return showNote();
   const sc = CH.scenes[S.scene]; const kind = sceneKind(S.scene, sc);
   if (kind !== 'scene') return renderEvent(sc, kind);
   if (sc.end) return renderEnd(sc);

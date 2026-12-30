@@ -360,6 +360,7 @@ window.PICTURE_TEXT = {
   scene_funeral: 'Watercolour scene: dusk and thin snow, a coffin beside an open grave by a harbour wall, and hardly anybody there',
   scene_ice_wedding: 'Watercolour scene: a ring of lanterns on harbour ice at first light, with two wedding families standing together',
   scene_reading_room: 'Watercolour scene: a long abbey reading room, star-charts, dusty light and one small box',
+  scene_blackout: 'Watercolour picture over the whole page: the rafters and lamps of the Frozen Kettle seen from the floor, everything double and blurred, faces bending over you',
   scene_drinking_contest: 'Watercolour scene: a drinking contest at a long table in the Frozen Kettle, a tally on the wall',
   scene_sunken_quay: 'Watercolour scene: the smugglers’ den beneath the frozen pier',
   scene_icewood: 'Watercolour scene: the silent pines of the Icewood',

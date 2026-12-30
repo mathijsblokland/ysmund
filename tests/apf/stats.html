@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="nl">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ysmund · Statistieken</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0d1921;
+      color: #f4eee1;
+      max-width: 1280px;
+      padding: 3vw;
+      margin: auto;
+      font: 15px/1.5 system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    a,
+    small,
+    summary {
+      color: #efc888;
+    }
+    small {
+      letter-spacing: 0.15em;
+    }
+    h1,
+    h2,
+    strong {
+      font: normal 1.65rem Georgia;
+      margin: 0.4em 0;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.7rem);
+    }
+    header,
+    nav,
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    nav,
+    header {
+      justify-content: space-between;
+    }
+    form {
+      align-items: end;
+    }
+    select,
+    input,
+    button {
+      padding: 10px;
+      border: 1px solid #45606c;
+      color: inherit;
+      background: #10202a;
+      border-radius: 6px;
+      font: inherit;
+      max-width: 100%;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button {
+      background: #ecc580;
+      color: #15232b;
+      font-weight: 650;
+    }
+    label {
+      display: grid;
+      gap: 4px;
+      max-width: 100%;
+    }
+    label,
+    p,
+    th,
+    span {
+      color: #b4c6cf;
+    }
+    section,
+    article {
+      background: #162731;
+      border: 1px solid #304650;
+      border-radius: 10px;
+      padding: 18px;
+      min-width: 0;
+    }
+    section,
+    #cards,
+    #charts {
+      margin: 18px 0;
+    }
+    #cards,
+    #charts {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    }
+    #cards {
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    }
+    strong {
+      display: block;
+      color: #ffda99;
+      font-size: 2rem;
+    }
+    .bar {
+      margin: 12px 0;
+      display: grid;
+      grid-template-columns: minmax(85px, 1fr) 1fr auto;
+      align-items: center;
+      gap: 10px;
+      overflow-wrap: anywhere;
+    }
+    i {
+      background: #74c6ba;
+      border-radius: 4px;
+      height: 10px;
+    }
+    article:nth-child(2) i {
+      background: #dfaa63;
+    }
+    article:nth-child(3) i {
+      background: #a5abed;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 10px;
+      border-bottom: 1px solid #35454b;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    details {
+      border-top: 1px solid #35454b;
+      padding: 12px 0;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      white-space: pre-wrap;
+    }
+    summary {
+      color: #f3b49f;
+    }
+    details[data-type='controle'] summary {
+      color: #efcf89;
+    }
+    #warning {
+      color: #ffb598;
+    }
+  </style>
+  <nav><a href="/">← Speellogboek</a><a href="#issues">Naar meldingen ↓</a></nav>
+  <header>
+    <h1>Statistieken</h1>
+    <button id="download">Download analyse (.json)</button>
+  </header>
+  <form id="filters">
+    <label>Speler<select id="persona"></select></label><label>Start<select id="start"></select></label
+    ><label>Keuzes<select id="engine"></select></label><label>Weergave<select id="driver"></select></label
+    ><label>Staplimiet<select id="budget"></select></label><label>Vanaf<input type="date" id="from" /></label
+    ><label>Tot en met<input type="date" id="until" /></label><button type="reset">Wis filters</button>
+  </form>
+  <p id="warning" role="alert"></p>
+  <header>
+    <p id="status" role="status"></p>
+    <a href="/stats">Vernieuwen ↻</a>
+  </header>
+  <div id="cards"></div>
+  <div id="charts"></div>
+  <section>
+    <h2>Speelstijlen vergelijken</h2>
+    <p>
+      Gemiddelden per sessie. Alleen gemeten waarden tellen mee. In en uit zijn de opgetelde stijgingen en
+      dalingen van het goudsaldo.
+    </p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Speler</th>
+            <th>Start</th>
+            <th>Sessies</th>
+            <th>Stappen</th>
+            <th>Scènes</th>
+            <th>Eindgoud</th>
+            <th>In</th>
+            <th>Uit</th>
+            <th>Einddag</th>
+            <th>Level</th>
+            <th>Missies</th>
+            <th>Met melding</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+  <section id="issues">
+    <h2>Fouten en meldingen</h2>
+    <p>
+      Een controle wijst op mogelijk vastlopen. Uitvoeringsfouten kunnen ook door de playtester komen. Open
+      een melding voor de laatste acties.
+    </p>
+    <form id="search">
+      <label>Type<select id="type"></select></label
+      ><label
+        >Zoek in meldingen<input type="search" id="query" placeholder="Scène, actie, seed, tekst…"
+      /></label>
+    </form>
+    <p id="count"></p>
+    <div id="findings"></div>
+  </section>
+  <script src="/stats.js"></script>
+</html>

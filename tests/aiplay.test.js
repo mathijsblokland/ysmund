@@ -6,6 +6,7 @@ const { player, random } = require('./apf/player');
 test('new hero makes choices and recorded actions reproduce the game', async () => {
   const r = await play({ steps: 32, seed: 123 });
   assert.ok(r.end.level);
+  assert.ok(Array.isArray(r.missions));
   assert.deepEqual(r.notes, []);
   assert.equal(r.log.length, 32);
   const replay = await play(r.options, r);
@@ -33,4 +34,19 @@ test('health can override preference, options are bounded', () => {
     { browser: true, start: 'world' },
   ])
     assert.throws(() => options(o));
+});
+
+test('statistics distinguish missing quest data, zero and completions, with error context', () => {
+  const { statistics } = require('./apf/report');
+  const run = {
+    options: { steps: 100 },
+    log: [{ step: 1, place: 'town', action: 'Explore' }],
+    notes: [{ type: 'fout', text: 'first\nsecond', step: 1 }],
+  };
+  assert.equal(statistics(run).missions, undefined);
+  assert.equal(statistics({ ...run, missions: [] }).missions, 0);
+  const stats = statistics({ ...run, missions: ['q_chair'] });
+  assert.equal(stats.missions, 1);
+  assert.equal(stats.findings.length, 2);
+  assert.equal(stats.findings[1].context[0].action, 'Explore');
 });

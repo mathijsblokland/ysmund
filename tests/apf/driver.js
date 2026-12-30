@@ -26,6 +26,7 @@ function observe(w = window) {
   }));
   const place = S?.scene || 'intro';
   return {
+    completed: Object.keys(S?.quests || {}).filter((id) => S.quests[id] === 'done'),
     place,
     body: clean(app.textContent).slice(0, 2400),
     named: !!d.querySelector('#nm')?.value,
@@ -69,8 +70,10 @@ async function open(o) {
         g.settle();
       } else g.q('[data-new]').click();
     }
-    let taps;
+    let taps, known;
+    const missions = [];
     return {
+      missions,
       errors: g?.errors || errors,
       async read() {
         let s;
@@ -86,6 +89,14 @@ async function open(o) {
           taps = s.taps;
           delete s.taps;
         }
+        // Exclude pre-completed quests and keep telemetry out of policy and replay hashes.
+        if (!known) known = new Set(s.completed);
+        for (const id of s.completed)
+          if (!known.has(id)) {
+            known.add(id);
+            missions.push(id);
+          }
+        delete s.completed;
         for (const a of s.actions) a.kind = classify(a);
         return s;
       },

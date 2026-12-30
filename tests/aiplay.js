@@ -56,6 +56,7 @@ async function play(input = {}, replay) {
     cycles = 0;
   try {
     let s = await driver.read();
+    run.missions = driver.missions;
     run.initial = hash(s);
     if (replay && replay.initial !== run.initial) throw Error('Afwijkend beginscherm');
     for (let n = 0; n < o.steps; n++) {

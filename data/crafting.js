@@ -68,10 +68,11 @@
     dismantle: {},
     harnessBonus: 2,
 
-    // Craft levels: every thing you make well gives craft experience in that craft. Levels at these totals.
-    // From level 3: +1 on the test (from 6: +2); from level 4: a chance of one extra piece;
-    // some recipes need a level (recipes: level).
-    levels: { at: [0, 3, 7, 12, 18, 25], bonusAt: [3, 6], extraFrom: 4, extraChance: 0.25, xpFirst: 2 },
+    // Craft levels 1 to 25 (craften v3): every thing you make well gives craft experience in that craft, 2 the first
+    // time, 1 after that. Level n+1 comes n+2 experience after level n. +1 on the test from level 3, +2 from 6, +3 from
+    // 12, +4 from 20; from level 4 a chance of one extra piece. Recipes need a level (recipes: level), and at a new
+    // level you may choose one of two recipes that a level can teach (unlock: 'level').
+    levels: { at: [0, 3, 7, 12, 18, 25, 33, 42, 52, 63, 75, 88, 102, 117, 133, 150, 168, 187, 207, 228, 250, 273, 297, 322, 348], bonusAt: [3, 6, 12, 20], extraFrom: 4, extraChance: 0.25, xpFirst: 2 },
 
     // Selling what you made, at the 'Sell what you made' stall in every town.
     // value: a fair price. Towns that like a thing pay more (likes). Both stand with each recipe (sell), and here only

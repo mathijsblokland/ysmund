@@ -2,6 +2,12 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'craft-levels-25', version: '0.1.4', date: '2026-12-30', title: 'Craft levels up to 25',
+    items: [
+      'Every craft now goes up to level 25. Each level takes a little longer than the one before.',
+      'You get +1 on the test from level 3, +2 from 6, +3 from 12 and +4 from 20.',
+      'Open a craft in the Recipe Book to see your path: how far to the next level, and how many recipes up to your level you know, have heard of, or have still to find.'
+    ] },
   { v: 'made-materials', version: '0.1.4', date: '2026-12-30', title: 'Materials you make',
     items: [
       'Every crafter now knows how to make six materials: iron bars and silver blanks at a forge, cured leather at a workbench, tallow at a campfire, glass vials at an alchemy table and rune chalk at a rune stone.',

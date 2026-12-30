@@ -2111,6 +2111,15 @@ function rumourSheet(r) {
       <span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(ui('rumOther'))}</span>
       <button type="button" class="btn-dark" id="rmclose" style="min-height:46px">${ui('close')}</button></div></div>`;
 }
+// Your path in a craft (craften v3): how far to the next level, and what there is up to your level.
+function craftPath(cr, rs) {
+  const l = craftLevel(cr), at = CR().levels.at, next = at[l], left = next == null ? 0 : next - craftXp(cr);
+  const mine = rs.filter(r => !CR().recipes[r].cls && (CR().recipes[r].level || 1) <= l);
+  const k = mine.filter(r => knows(S, r)).length, h = mine.filter(r => !knows(S, r) && heardOf(S, r)).length, u = mine.length - k - h;
+  const bonus = craftBonusOf(cr), nextBonus = CR().levels.bonusAt.find(b => b > l);
+  return `<div class="bpath"><span>${esc(next == null ? ui('pathTop', { n: l }) : ui(left === 1 ? 'pathNextOne' : 'pathNext', { n: left, l: l + 1 }))}</span>
+    <span>${esc(ui('pathUpTo', { l, k, h, u }))}</span>${bonus || nextBonus ? `<span>${esc((bonus ? ui('pathBonus', { n: bonus }) : '') + (bonus && nextBonus ? ' · ' : '') + (nextBonus ? ui('pathBonusAt', { n: bonus + 1, l: nextBonus }) : ''))}</span>` : ''}</div>`;
+}
 function recipesView() {
   ensureCraft(S); hearTowns(S); SCREEN = 'recipes'; VIEW = 'recipes';
   const here = CR_FROM === 'craft' ? stationsHere() : [];
@@ -2133,7 +2142,7 @@ function recipesView() {
     return `<div class="bsec ${open ? 'on' : ''}"><button type="button" class="bsechead" data-bk="${cr}" aria-expanded="${open}"><span class="bsecico">${ico(CR().stations[sta].icon, 20, '#F2C46E')}</span>
         <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:5px"><span style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#F3EBDA">${ui('craft_' + cr)}</span><span class="lab" style="font-size:11px;color:${ready ? '#A9D6D2' : '#7D8C97'}">${esc(ready ? ui('bookReady', { n: ready }) : n ? ui('bookNoneReady') : ui('bookNothing'))}</span></span>
         <span style="display:flex;align-items:center;gap:8px"><span class="lab" style="font-size:11px;color:#C9A56A;white-space:nowrap">${esc(ui('levelN', { n: craftLevel(cr) }))}</span><span class="crbar" style="height:5px"><span style="width:${levelPct(cr)}%"></span></span><span style="font-size:12px;color:#9FB0BC;white-space:nowrap">${esc(ui('bookKnown', { a: n, b: total }) + (rumours ? ' · ' + ui(rumours > 1 ? 'rumoursN' : 'rumourOne', { n: rumours }) : ''))}</span></span></span>${ico(open ? 'up' : 'down', 18, '#9FB0BC')}</button>
-      ${open ? `<div class="bsecbody"><span style="font-size:13px;line-height:1.35;color:#B9C6CF">${esc(ui('stationFor_' + cr) + ' · ' + ui('testsSkill', { s: sname(CR().crafts[cr].skill) }))}</span>${parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:2px 12px')}</div>` : ''}</div>`;
+      ${open ? `<div class="bsecbody"><span style="font-size:13px;line-height:1.35;color:#B9C6CF">${esc(ui('stationFor_' + cr) + ' · ' + ui('testsSkill', { s: sname(CR().crafts[cr].skill) }))}</span>${craftPath(cr, rs)}${parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:2px 12px')}</div>` : ''}</div>`;
   }).join('');
   const sheet = CR_RUMOUR ? rumourSheet(CR_RUMOUR) : CR_SHEET && knows(S, CR_SHEET) ? (() => { const cr = CR().recipes[CR_SHEET].craft, sta = stationOf(cr);
     return recipeSheet(CR_SHEET, here.includes(sta) ? 'cook' : craftAtHand() && stationsHere().includes(sta) ? 'go' : 'away'); })() : '';

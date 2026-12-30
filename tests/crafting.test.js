@@ -341,3 +341,12 @@ test('a craft level up: pick one of two recipes, the other becomes a rumour', ()
   assert.match(main(g), /The Spiced Chowder is in your Recipe Book as a rumour/);
   g.q('#chback').click(); assert.ok(g.q('[data-rc=fish_stew]'), 'back at the fire, with the new recipe');
 });
+
+test('craft levels go to 25, and the Recipe Book shows your path in each craft', () => {
+  const g = inWorld({ cls: 'fighter' }), C = g.w.CRAFT;
+  assert.equal(C.levels.at.length, 25);
+  g.S.craftXp = { cooking: 348 }; openCraft(g); g.q('#crbook').click(); g.q('[data-bk=cooking]').click();
+  assert.match(main(g), /Level 25/); assert.match(main(g), /Level 25: the highest there is for now/); assert.match(main(g), /\+4 on every test/);
+  g.S.craftXp = { cooking: 5 }; g.q('[data-bk=cooking]').click(); g.q('[data-bk=cooking]').click();
+  assert.match(main(g), /2 more good makes to level 3/); assert.match(main(g), /Up to level 2: \d+ known · \d+ rumours · \d+ still to find/); assert.match(main(g), /\+1 from level 3/);
+});

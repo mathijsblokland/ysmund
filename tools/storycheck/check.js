@@ -2,7 +2,7 @@
 //   check(files, world)  →  { errors: [{ file, line, at, text }], hints: [...], stories: n }
 // files: { 'data/story/x.js': source }. world: what the game knows (tools/storycheck/world.js).
 // The words of the language come from js/story.js itself, so the check and the game can never disagree.
-const vm = require('vm');
+const vm = require('vm'), acorn = require('acorn');
 
 const TEXT = 'text', PART = 'text or pieces';
 // What may stand where. '!' = must be there.
@@ -31,6 +31,21 @@ const near = (word, list) => { const l = [...list].map(x => [far(String(word), x
 const OLD_ID = new Set(['st_table']);
 // A choice that is there whenever its "show" fits. Two of those, 'x' and 'not x', are always a way out together.
 const stays = c => c && c.show && !(c.need || c.once || c.price != null || c.day || c.crew);
+
+// A story is only data: texts, numbers, true and false, lists and { ... }. Gives the first piece that is code, or null.
+function codeIn(src) {
+  const body = acorn.parse(src, { ecmaVersion: 2022, locations: true }).body, line = n => ({ line: n.loc.start.line, piece: src.slice(n.start, n.end).split('\n')[0].slice(0, 40) });
+  const data = n => {
+    if (n.type === 'Literal') return n.regex || n.bigint ? line(n) : null;
+    if (n.type === 'TemplateLiteral') return n.expressions.length ? line(n.expressions[0]) : null;
+    if (n.type === 'UnaryExpression') return n.operator === '-' && typeof n.argument.value === 'number' ? null : line(n);
+    if (n.type === 'ArrayExpression') { for (const x of n.elements) { const c = x ? data(x) : line(n); if (c) return c; } return null; }
+    if (n.type === 'ObjectExpression') { for (const p of n.properties) { const c = p.type !== 'Property' || p.computed || p.method || p.shorthand || p.kind !== 'init' ? line(p) : data(p.value); if (c) return c; } return null; }
+    return line(n);
+  };
+  for (const n of body) { const call = n.type === 'ExpressionStatement' && n.expression.type === 'CallExpression' && n.expression.callee.name === 'STORY' ? n.expression : null; if (!call) return line(n); for (const x of call.arguments) { const c = data(x); if (c) return c; } }
+  return null;
+}
 
 function check(files, world) {
   const L = world.language, errors = [], hints = [], stories = [];
@@ -155,6 +170,8 @@ function check(files, world) {
   for (const [k, x] of used) if (!set.has(k) && !world.set.has(k)) errors.push({ file: x.file, line: x.line || 1, at: x.at, text: `De vlag "${k}" wordt nergens gezet.${near(k, [...set.keys(), ...world.set])}` });
   for (const [k, x] of set) if (!used.has(k) && !world.flags.has(k)) hints.push({ file: x.file, line: x.line, at: x.at, text: `De vlag "${k}" wordt onthouden, maar niets kijkt ernaar.` });
   for (const [id, file] of scenes) if (!leads.has(id)) hints.push({ file, line: lineOf(files[file], Math.max(0, files[file].search(new RegExp(`\\b${id}\\s*:`)))), at: id, text: 'Geen enkele keuze leidt naar deze scène.' });
+  // A story is only data. A function is told above, with its scene and choice; here everything else that is code.
+  for (const { file, src } of stories) { const c = codeIn(src); if (c && !errors.some(e => e.file === file && /geen code zijn/.test(e.text))) errors.push({ file, line: c.line, at: '', text: `Hier staat code: ${c.piece}. In een verhaal kan alleen tekst, getallen, lijsten en { ... }. Is er iets nodig waar geen woord voor is, geef het dan een naam in js/story-code.js (do: 'naam').` }); }
   const order = (a, b) => a.file.localeCompare(b.file) || a.line - b.line; return { errors: errors.sort(order), hints: hints.sort(order), stories: stories.length };
 }
 const show = (list, say = x => x) => list.map(e => say(`${e.file}:${e.line}${e.at ? `  ${e.at}` : ''}\n    ${e.text}`)).join('\n');

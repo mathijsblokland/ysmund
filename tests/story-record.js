@@ -101,7 +101,7 @@ function click(st, part, json, which) {
   const { g, w, S, put, fields } = st, out = [];
   const open = () => { g.settle(); st.errors.length = 0; put(json); S.scene = part.scene; S.fight = null; S.inter = null; S.step = null; S.mem = {}; w.Math.random = seeded(7); g.q('[data-nav=story]').click(); };
   // The buttons on the screen, each with its place in the list of choices of the scene (hidden choices are not on the screen).
-  const buttons = () => { const seen = w.visibleChoices(part.value); return g.all('#app [data-c]').map(b => ({ b, i: seen[+b.dataset.c] ? seen[+b.dataset.c]._i : -1 })); };
+  const buttons = () => { const seen = (w.__ysmund.visibleChoices || w.visibleChoices)(part.value); return g.all('#app [data-c]').map(b => ({ b, i: seen[+b.dataset.c] ? seen[+b.dataset.c]._i : -1 })); };
   open(); if (st.errors.length) return [['', '(not possible)']];
   const before = fields(); out.push(['choices', buttons().map(({ b, i }) => `${i} ${b.disabled ? 'closed' : 'open'}`)]);
   for (const i of which) for (const card of ['+2', 'miss']) {

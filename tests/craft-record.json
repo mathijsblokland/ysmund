@@ -2,7 +2,7 @@
  "experiments": {
   "antidote": [
    [
-    "frostcap+bog_herb",
+    "frostcap+bog_herb+glass_vial",
     "antidote",
     null
    ],
@@ -15,28 +15,33 @@
     "bog_herb",
     null,
     "The herb wants something sweet from the snow."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
    ]
   ],
   "cart_harness": [
    [
-    "hide+whale_fat",
+    "cured_leather+tallow",
     "cart_harness",
     null
    ],
    [
-    "hide",
-    "fur_bundle",
-    null
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
    ],
    [
-    "whale_fat",
+    "tallow",
     null,
     "More leather, and something to make it supple."
    ]
   ],
   "clear_lens": [
    [
-    "sea_glass+silver",
+    "sea_glass+silver_blank",
     "clear_lens",
     null
    ],
@@ -46,14 +51,31 @@
     "Glass from the sea, more than one piece, and a metal that holds a rune."
    ],
    [
-    "silver",
+    "silver_blank",
     null,
     "The crystal wants a metal that holds a rune."
    ]
   ],
+  "cured_leather": [
+   [
+    "hide+salt",
+    "cured_leather",
+    null
+   ],
+   [
+    "hide",
+    "fur_bundle",
+    null
+   ],
+   [
+    "salt",
+    null,
+    "Hide that will not rot: rub something into it."
+   ]
+  ],
   "firepot": [
    [
-    "whale_oil+coal",
+    "whale_oil+glass_vial",
     "firepot",
     null
    ],
@@ -63,9 +85,9 @@
     "It needs fuel and something that burns hot."
    ],
    [
-    "coal",
+    "glass_vial",
     null,
-    "It needs fuel and something that burns hot."
+    "A cold mushroom would bind it."
    ]
   ],
   "fish_stew": [
@@ -87,12 +109,12 @@
   ],
   "frost_salve": [
    [
-    "whale_fat+frostcap",
+    "tallow+frostcap",
     "frost_salve",
     null
    ],
    [
-    "whale_fat",
+    "tallow",
     null,
     "Fat that keeps the cold out, and something from under the snow that heals."
    ],
@@ -104,7 +126,7 @@
   ],
   "frostward_charm": [
    [
-    "frost_crystal+silver",
+    "frost_crystal+silver_blank",
     "frostward_charm",
     null
    ],
@@ -114,7 +136,7 @@
     "The crystal wants a metal that holds a rune."
    ],
    [
-    "silver",
+    "silver_blank",
     null,
     "The crystal wants a metal that holds a rune."
    ]
@@ -133,9 +155,14 @@
   ],
   "fur_cloak": [
    [
-    "hide+pine_resin+whale_fat",
+    "cured_leather+hide+tallow",
     "fur_cloak",
     null
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
    ],
    [
     "hide",
@@ -143,14 +170,26 @@
     null
    ],
    [
-    "pine_resin",
-    null,
-    "One hide, and something sticky."
-   ],
-   [
-    "whale_fat",
+    "tallow",
     null,
     "More leather, and something to make it supple."
+   ]
+  ],
+  "glass_vial": [
+   [
+    "kelp+coal",
+    "glass_vial",
+    null
+   ],
+   [
+    "kelp",
+    null,
+    "Burn the weed of the sea, very hot."
+   ],
+   [
+    "coal",
+    null,
+    "Fuel, something sticky that smokes, and a pinch of something white."
    ]
   ],
   "healing_draught": [
@@ -187,16 +226,33 @@
     "One hide, and something sticky."
    ]
   ],
-  "iron_spikes": [
+  "iron_bar": [
    [
-    "iron_ore+hide",
-    "iron_spikes",
+    "iron_ore+coal",
+    "iron_bar",
     null
    ],
    [
     "iron_ore",
     null,
-    "The iron needs a fire hot enough to shape it."
+    "Ore from the mountain, something black to heat it with, and something sticky for the handles."
+   ],
+   [
+    "coal",
+    null,
+    "Ore from the mountain, something black to heat it with, and something sticky for the handles."
+   ]
+  ],
+  "iron_spikes": [
+   [
+    "iron_bar+hide",
+    "iron_spikes",
+    null
+   ],
+   [
+    "iron_bar",
+    "lockpicks",
+    null
    ],
    [
     "hide",
@@ -206,19 +262,14 @@
   ],
   "lockpicks": [
    [
-    "iron_ore+coal",
+    "iron_bar",
     "lockpicks",
     null
    ],
    [
-    "iron_ore",
-    null,
-    "The iron needs a fire hot enough to shape it."
-   ],
-   [
-    "coal",
-    null,
-    "The iron needs a fire hot enough to shape it."
+    "iron_bar",
+    "lockpicks",
+    null
    ]
   ],
   "miners_pie": [
@@ -234,8 +285,8 @@
    ],
    [
     "whale_fat",
-    null,
-    "Fat alone is not enough. Smoke needs something that burns slowly."
+    "tallow",
+    null
    ],
    [
     "frostcap",
@@ -267,14 +318,14 @@
   ],
   "oilskin_coat": [
    [
-    "hide+whale_oil",
+    "cured_leather+whale_oil",
     "oilskin_coat",
     null
    ],
    [
-    "hide",
-    "fur_bundle",
-    null
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
    ],
    [
     "whale_oil",
@@ -304,11 +355,33 @@
     "A strip of something tough, something sticky from a tree, and a herb that soothes."
    ]
   ],
+  "rune_chalk": [
+   [
+    "salt+kelp",
+    "rune_chalk",
+    null
+   ],
+   [
+    "salt",
+    null,
+    "Something white from the sea, pressed hard."
+   ],
+   [
+    "kelp",
+    null,
+    "Something white from the sea, pressed hard."
+   ]
+  ],
   "rune_of_light": [
    [
-    "frost_crystal+pearl",
+    "rune_chalk+frost_crystal+pearl",
     "rune_of_light",
     null
+   ],
+   [
+    "rune_chalk",
+    null,
+    "The crystal wants something born in the sea."
    ],
    [
     "frost_crystal",
@@ -345,7 +418,7 @@
   ],
   "signal_flare": [
    [
-    "whale_oil+spices",
+    "whale_oil+spices+glass_vial",
     "signal_flare",
     null
    ],
@@ -358,28 +431,45 @@
     "spices",
     null,
     "Oil that burns, and a powder that burns red."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
    ]
   ],
   "silver_blade": [
    [
-    "iron_ore+coal+silver",
+    "iron_bar+silver_blank",
     "silver_blade",
     null
    ],
    [
-    "iron_ore",
-    null,
-    "The iron needs a fire hot enough to shape it."
+    "iron_bar",
+    "lockpicks",
+    null
    ],
    [
-    "coal",
+    "silver_blank",
     null,
-    "The iron needs a fire hot enough to shape it."
+    "Good iron and a good fire, and a metal the dark does not like."
+   ]
+  ],
+  "silver_blank": [
+   [
+    "silver+coal",
+    "silver_blank",
+    null
    ],
    [
     "silver",
     null,
-    "Good iron and a good fire, and a metal the dark does not like."
+    "Silver, melted clean."
+   ],
+   [
+    "coal",
+    null,
+    "Ore from the mountain, something black to heat it with, and something sticky for the handles."
    ]
   ],
   "smokebomb": [
@@ -391,7 +481,7 @@
    [
     "coal",
     null,
-    "It needs fuel and something that burns hot."
+    "Fuel, something sticky that smokes, and a pinch of something white."
    ],
    [
     "pine_resin",
@@ -412,8 +502,8 @@
    ],
    [
     "whale_fat",
-    null,
-    "Fat alone is not enough. Smoke needs something that burns slowly."
+    "tallow",
+    null
    ],
    [
     "pine_resin",
@@ -443,9 +533,21 @@
     "Something warm and sweet is still missing."
    ]
   ],
+  "tallow": [
+   [
+    "whale_fat",
+    "tallow",
+    null
+   ],
+   [
+    "whale_fat",
+    "tallow",
+    null
+   ]
+  ],
   "tide_amulet": [
    [
-    "pearl+silver",
+    "pearl+silver_blank",
     "tide_amulet",
     null
    ],
@@ -455,7 +557,7 @@
     "The crystal wants something born in the sea."
    ],
    [
-    "silver",
+    "silver_blank",
     null,
     "The crystal wants a metal that holds a rune."
    ]
@@ -469,12 +571,12 @@
    [
     "iron_ore",
     null,
-    "The iron needs a fire hot enough to shape it."
+    "Ore from the mountain, something black to heat it with, and something sticky for the handles."
    ],
    [
     "coal",
     null,
-    "The iron needs a fire hot enough to shape it."
+    "Ore from the mountain, something black to heat it with, and something sticky for the handles."
    ],
    [
     "pine_resin",
@@ -684,6 +786,71 @@
     },
     "made": {
      "clear_lens": 1
+    },
+    "xp": 1
+   }
+  },
+  "cured_leather": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cured_leather": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cured_leather": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cured_leather": 1
     },
     "xp": 1
    }
@@ -1303,6 +1470,71 @@
     "xp": 1
    }
   },
+  "glass_vial": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "glass_vial": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "glass_vial": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "glass_vial": 1
+    },
+    "xp": 1
+   }
+  },
   "healing_draught": {
    "failed": {
     "bonus": 1,
@@ -1432,6 +1664,71 @@
     },
     "made": {
      "hunters_snare": 1
+    },
+    "xp": 1
+   }
+  },
+  "iron_bar": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "iron_bar": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "iron_bar": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "iron_bar": 1
     },
     "xp": 1
    }
@@ -2116,6 +2413,71 @@
     "xp": 1
    }
   },
+  "rune_chalk": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_chalk": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_chalk": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_chalk": 1
+    },
+    "xp": 1
+   }
+  },
   "rune_of_light": {
    "failed": {
     "bonus": 1,
@@ -2387,6 +2749,71 @@
     },
     "made": {
      "silver_blade": 1
+    },
+    "xp": 1
+   }
+  },
+  "silver_blank": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "silver_blank": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "silver_blank": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "silver_blank": 1
     },
     "xp": 1
    }
@@ -2731,6 +3158,71 @@
     "xp": 1
    }
   },
+  "tallow": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "tallow": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "tallow": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "tallow": 1
+    },
+    "xp": 1
+   }
+  },
   "tide_amulet": {
    "failed": {
     "bonus": 1,
@@ -3009,6 +3501,20 @@
     "Fresh from the harbour. It will not stay fresh long."
    ]
   },
+  "cured_leather": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "hood",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Cured leather",
+    "Hide rubbed with salt until it stops stinking and starts lasting."
+   ]
+  },
   "frost_crystal": {
    "gather": {
     "camp": {
@@ -3046,6 +3552,20 @@
     "A pale blue mushroom from the icewood."
    ]
   },
+  "glass_vial": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "flask",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Glass vial",
+    "Green glass from kelp ash. Anything you brew to keep goes in one."
+   ]
+  },
   "hide": {
    "gather": {
     "camp": {
@@ -3067,6 +3587,20 @@
    "words": [
     "Hide",
     "A cured seal or reindeer hide."
+   ]
+  },
+  "iron_bar": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "hammer",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Iron bar",
+    "Ore and coal, hammered into a bar you can work."
    ]
   },
   "iron_ore": {
@@ -3159,6 +3693,20 @@
     "Sticky, golden and smells of the forest."
    ]
   },
+  "rune_chalk": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "star",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Rune chalk",
+    "Salt and kelp ash pressed into a white stick. Every rune starts with a line of it."
+   ]
+  },
   "salt": {
    "gather": {
     "saltmere": {
@@ -3230,6 +3778,20 @@
     "A small nugget of silver from deep in the mountain. Rare."
    ]
   },
+  "silver_blank": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "coin",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Silver blank",
+    "A clean disc of silver, ready for a rune or a blade."
+   ]
+  },
   "snowberries": {
    "gather": {
     "camp": {
@@ -3265,6 +3827,20 @@
    "words": [
     "Spices",
     "A twist of pepper and clove."
+   ]
+  },
+  "tallow": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "drop",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Tallow",
+    "Whale fat boiled down and set. It keeps leather supple and salves smooth."
    ]
   },
   "whale_fat": {
@@ -3330,7 +3906,8 @@
    "smokebomb",
    "signal_flare",
    "vial_launcher",
-   "quicksilver_coat"
+   "quicksilver_coat",
+   "glass_vial"
   ],
   "cooking": [
    "fish_stew",
@@ -3338,7 +3915,8 @@
    "mulled_wine",
    "miners_pie",
    "salted_crate",
-   "spiced_chowder"
+   "spiced_chowder",
+   "tallow"
   ],
   "leatherwork": [
    "cart_harness",
@@ -3350,7 +3928,8 @@
    "knife_harness",
    "night_cloak",
    "fletched_quiver",
-   "storm_bow"
+   "storm_bow",
+   "cured_leather"
   ],
   "runecraft": [
    "frostward_charm",
@@ -3358,7 +3937,8 @@
    "tide_amulet",
    "clear_lens",
    "ember_rune",
-   "frostglass_staff"
+   "frostglass_staff",
+   "rune_chalk"
   ],
   "smithing": [
    "lockpicks",
@@ -3366,12 +3946,14 @@
    "silver_blade",
    "tools_crate",
    "spiked_shield",
-   "oathblade"
+   "oathblade",
+   "iron_bar",
+   "silver_blank"
   ]
  },
  "prices": {
   "camp": {
-   "antidote": 5,
+   "antidote": 7,
    "clear_lens": 19,
    "ember_rune": 19,
    "firepot": 7,
@@ -3405,7 +3987,7 @@
    "vial_launcher": 20
   },
   "greyhold": {
-   "antidote": 5,
+   "antidote": 7,
    "clear_lens": 19,
    "ember_rune": 19,
    "firepot": 10,
@@ -3439,7 +4021,7 @@
    "vial_launcher": 20
   },
   "saltmere": {
-   "antidote": 5,
+   "antidote": 7,
    "clear_lens": 29,
    "ember_rune": 19,
    "firepot": 7,
@@ -3473,7 +4055,7 @@
    "vial_launcher": 20
   },
   "ysmund": {
-   "antidote": 5,
+   "antidote": 7,
    "clear_lens": 19,
    "ember_rune": 19,
    "firepot": 7,
@@ -3525,7 +4107,8 @@
     "n": 1,
     "needs": {
      "bog_herb": 1,
-     "frostcap": 1
+     "frostcap": 1,
+     "glass_vial": 1
     },
     "unlock": [
      "story",
@@ -3534,7 +4117,7 @@
     "where": "saltmere"
    },
    "takeApart": [],
-   "value": 9,
+   "value": 11,
    "words": [
     "Antidote",
     "Cures poison."
@@ -3552,8 +4135,8 @@
     "how": "Hallvard the wainwright in Ysmund teaches it, for a price.",
     "n": 1,
     "needs": {
-     "hide": 3,
-     "whale_fat": 1
+     "cured_leather": 2,
+     "tallow": 1
     },
     "unlock": [
      "story",
@@ -3587,7 +4170,7 @@
     "n": 1,
     "needs": {
      "sea_glass": 2,
-     "silver": 1
+     "silver_blank": 1
     },
     "unlock": [
      "story",
@@ -3600,6 +4183,31 @@
     "Clear Lens",
     "Sea glass polished into a lens and set in silver, on a chain. You see what is really there. +1 Lore and +1 Arcana while you wear it."
    ]
+  },
+  "cured_leather": {
+   "hint": "Hide that will not rot: rub something into it.",
+   "item": null,
+   "knownBy": [
+    "all"
+   ],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 1,
+    "how": "Every leatherworker starts here.",
+    "mat": "cured_leather",
+    "n": 2,
+    "needs": {
+     "hide": 2,
+     "salt": 1
+    },
+    "unlock": [
+     "start"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
   },
   "ember_rune": {
    "hint": null,
@@ -3620,7 +4228,8 @@
     "n": 1,
     "needs": {
      "coal": 1,
-     "silver": 1
+     "rune_chalk": 1,
+     "silver_blank": 1
     },
     "unlock": [
      "class"
@@ -3655,7 +4264,7 @@
     "makes": "firepot",
     "n": 1,
     "needs": {
-     "coal": 1,
+     "glass_vial": 1,
      "whale_oil": 1
     },
     "unlock": [
@@ -3728,8 +4337,8 @@
     "makes": "fletched_quiver",
     "n": 1,
     "needs": {
-     "hide": 2,
-     "iron_ore": 1,
+     "cured_leather": 1,
+     "iron_bar": 1,
      "pine_resin": 1
     },
     "unlock": [
@@ -3764,7 +4373,7 @@
     "n": 2,
     "needs": {
      "frostcap": 1,
-     "whale_fat": 1
+     "tallow": 1
     },
     "unlock": [
      "story",
@@ -3802,6 +4411,7 @@
     "n": 1,
     "needs": {
      "frost_crystal": 2,
+     "rune_chalk": 1,
      "sea_glass": 1
     },
     "unlock": [
@@ -3836,7 +4446,7 @@
     "n": 1,
     "needs": {
      "frost_crystal": 1,
-     "silver": 1
+     "silver_blank": 1
     },
     "unlock": [
      "story",
@@ -3897,9 +4507,9 @@
     "makes": "fur_cloak",
     "n": 1,
     "needs": {
-     "hide": 2,
-     "pine_resin": 1,
-     "whale_fat": 1
+     "cured_leather": 1,
+     "hide": 1,
+     "tallow": 1
     },
     "unlock": [
      "story",
@@ -3914,6 +4524,31 @@
     "Rimeborn Fur Cloak",
     "Sealed with resin and fat, made for the long hunts. +1 armour and +1 Survival while you wear it."
    ]
+  },
+  "glass_vial": {
+   "hint": "Burn the weed of the sea, very hot.",
+   "item": null,
+   "knownBy": [
+    "all"
+   ],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 1,
+    "how": "Every alchemist starts by blowing glass.",
+    "mat": "glass_vial",
+    "n": 2,
+    "needs": {
+     "coal": 1,
+     "kelp": 1
+    },
+    "unlock": [
+     "start"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
   },
   "healing_draught": {
    "hint": "The herb wants something sweet from the snow.",
@@ -3989,6 +4624,31 @@
     "One more find every time you gather successfully."
    ]
   },
+  "iron_bar": {
+   "hint": "Ore and coal, in a fire hot enough.",
+   "item": null,
+   "knownBy": [
+    "all"
+   ],
+   "likedIn": [],
+   "recipe": {
+    "craft": "smithing",
+    "dc": 1,
+    "how": "Every smith starts here.",
+    "mat": "iron_bar",
+    "n": 2,
+    "needs": {
+     "coal": 1,
+     "iron_ore": 2
+    },
+    "unlock": [
+     "start"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
   "iron_spikes": {
    "hint": "Iron, yes, but something to strap it to your boots.",
    "item": {
@@ -4007,7 +4667,7 @@
     "n": 1,
     "needs": {
      "hide": 1,
-     "iron_ore": 2
+     "iron_bar": 1
     },
     "unlock": [
      "story",
@@ -4043,8 +4703,8 @@
     "makes": "knife_harness",
     "n": 1,
     "needs": {
-     "hide": 1,
-     "iron_ore": 1
+     "cured_leather": 1,
+     "iron_bar": 1
     },
     "unlock": [
      "class",
@@ -4076,8 +4736,7 @@
     "makes": "lockpicks",
     "n": 1,
     "needs": {
-     "coal": 1,
-     "iron_ore": 1
+     "iron_bar": 1
     },
     "unlock": [
      "start",
@@ -4195,7 +4854,7 @@
     "n": 1,
     "needs": {
      "coal": 1,
-     "hide": 2,
+     "cured_leather": 2,
      "pearl": 1
     },
     "unlock": [
@@ -4231,8 +4890,8 @@
     "n": 1,
     "needs": {
      "frost_crystal": 1,
-     "iron_ore": 3,
-     "silver": 1
+     "iron_bar": 3,
+     "silver_blank": 1
     },
     "unlock": [
      "class"
@@ -4268,7 +4927,7 @@
     "makes": "oilskin_coat",
     "n": 1,
     "needs": {
-     "hide": 2,
+     "cured_leather": 2,
      "whale_oil": 1
     },
     "unlock": [
@@ -4305,9 +4964,9 @@
     "makes": "quicksilver_coat",
     "n": 1,
     "needs": {
+     "cured_leather": 1,
      "frostcap": 1,
-     "hide": 2,
-     "silver": 1
+     "silver_blank": 1
     },
     "unlock": [
      "class"
@@ -4356,6 +5015,31 @@
     "A strip of hide with pine resin and frostcap on it. +2 health, and it heals Wounded."
    ]
   },
+  "rune_chalk": {
+   "hint": "Something white from the sea, pressed hard.",
+   "item": null,
+   "knownBy": [
+    "all"
+   ],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 1,
+    "how": "Every rune carver starts by making chalk.",
+    "mat": "rune_chalk",
+    "n": 2,
+    "needs": {
+     "kelp": 1,
+     "salt": 1
+    },
+    "unlock": [
+     "start"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
   "rune_of_light": {
    "hint": "The crystal wants something born in the sea.",
    "item": {
@@ -4376,7 +5060,8 @@
     "n": 1,
     "needs": {
      "frost_crystal": 1,
-     "pearl": 1
+     "pearl": 1,
+     "rune_chalk": 1
     },
     "unlock": [
      "experiment",
@@ -4433,6 +5118,7 @@
     "makes": "signal_flare",
     "n": 2,
     "needs": {
+     "glass_vial": 1,
      "spices": 1,
      "whale_oil": 1
     },
@@ -4468,9 +5154,8 @@
     "makes": "silver_blade",
     "n": 1,
     "needs": {
-     "coal": 1,
-     "iron_ore": 2,
-     "silver": 1
+     "iron_bar": 2,
+     "silver_blank": 1
     },
     "unlock": [
      "story",
@@ -4485,6 +5170,31 @@
     "Silver Blade",
     "A Greyhold blade with a silver edge. +2 damage, and +2 more against the Silence and the hollowed."
    ]
+  },
+  "silver_blank": {
+   "hint": "Silver, melted clean.",
+   "item": null,
+   "knownBy": [
+    "all"
+   ],
+   "likedIn": [],
+   "recipe": {
+    "craft": "smithing",
+    "dc": 2,
+    "how": "Every smith starts here.",
+    "mat": "silver_blank",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "silver": 1
+    },
+    "unlock": [
+     "start"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
   },
   "smokebomb": {
    "hint": "Fuel, something sticky that smokes, and a pinch of something white.",
@@ -4617,9 +5327,8 @@
     "makes": "spiked_shield",
     "n": 1,
     "needs": {
-     "coal": 1,
-     "hide": 1,
-     "iron_ore": 2
+     "cured_leather": 1,
+     "iron_bar": 2
     },
     "unlock": [
      "class"
@@ -4669,6 +5378,30 @@
     "It hums before the wind turns. Needs both hands. +3 damage and +1 Arms."
    ]
   },
+  "tallow": {
+   "hint": "Fat, boiled down.",
+   "item": null,
+   "knownBy": [
+    "all"
+   ],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 1,
+    "how": "Every cook knows how to boil fat.",
+    "mat": "tallow",
+    "n": 2,
+    "needs": {
+     "whale_fat": 2
+    },
+    "unlock": [
+     "start"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
   "tide_amulet": {
    "hint": "The sea's own gem, set in a metal that holds a rune.",
    "item": {
@@ -4692,7 +5425,7 @@
     "n": 1,
     "needs": {
      "pearl": 1,
-     "silver": 1
+     "silver_blank": 1
     },
     "unlock": [
      "story",
@@ -4756,8 +5489,8 @@
     "makes": "vial_launcher",
     "n": 1,
     "needs": {
-     "coal": 1,
-     "iron_ore": 1,
+     "glass_vial": 1,
+     "iron_bar": 1,
      "pine_resin": 1
     },
     "unlock": [

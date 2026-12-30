@@ -138,11 +138,11 @@ test('where you learn the new recipes', () => {
 
 test('the cart harness and the hunter\'s snare can both be found by experimenting', () => {
   const g = inWorld(); g.S.place = 'ysmund'; g.at('w_ysmund');
-  H(g).giveMat(g.S, 'hide', 3); H(g).giveMat(g.S, 'pine_resin', 1); H(g).giveMat(g.S, 'whale_fat', 1);
+  H(g).giveMat(g.S, 'hide', 3); H(g).giveMat(g.S, 'pine_resin', 1); H(g).giveMat(g.S, 'cured_leather', 2); H(g).giveMat(g.S, 'tallow', 1);
   g.pick('Cook and craft'); g.q('[data-st=workbench]').click();
   g.tryMats('hide', 'pine_resin');
   assert.ok(H(g).knows(g.S, 'hunters_snare'));
-  g.tryMats('hide', 'whale_fat');
+  g.tryMats('cured_leather', 'tallow');
   assert.ok(H(g).knows(g.S, 'cart_harness'));
 });
 
@@ -181,4 +181,17 @@ test('a recipe that makes a material puts it in your supplies, and only when the
   g.S.mats = { kelp: 13 }; for (const m of ['cod', 'hide', 'coal', 'iron_ore', 'pine_resin', 'whale_fat', 'snowberries', 'frostcap', 'bog_herb', 'wine']) H(g).giveMat(g.S, m, 10);
   g.at('w_ysmund'); g.pick('Cook and craft'); g.q('[data-st=campfire]').click(); g.make('boil_salt'); g.q('#crgo').click();
   assert.match(main(g), /No room in your supplies/); assert.equal(H(g).mat(g.S, 'kelp'), 13);
+});
+
+// Craften v3, step 3: made materials. Every crafter knows them, also in a save from before they existed.
+test('made materials: everyone knows them, and an iron bar goes into iron spikes', () => {
+  const g = inWorld({ cls: 'mage' });
+  for (const r of ['iron_bar', 'silver_blank', 'cured_leather', 'tallow', 'glass_vial', 'rune_chalk']) assert.ok(H(g).knows(g.S, r), r);
+  delete g.S.recipes.iron_bar; assert.ok(H(g).knows(g.S, 'iron_bar'), 'an old save learns them at once');
+  H(g).learn(g.S, 'iron_spikes'); g.S.mats = { iron_ore: 2, coal: 1, hide: 1 }; g.S.skills.craft = 3;   // a mage with some craft
+  g.pick('Cook and craft'); g.q('[data-st=forge]').click();
+  g.S.skills.craft = 1; g.make('iron_bar'); g.nextCards('0'); g.q('#crgo').click(); g.settle(); g.S.skills.craft = 3;
+  assert.equal(H(g).mat(g.S, 'iron_bar'), 2, 'two bars from two ore and a coal');
+  g.q('#crlist').click(); g.make('iron_spikes'); g.nextCards('x2'); g.q('#crgo').click(); g.settle();
+  assert.ok(g.S.items.iron_spikes >= 1); assert.equal(H(g).mat(g.S, 'iron_bar'), 1);
 });

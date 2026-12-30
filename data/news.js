@@ -2,6 +2,12 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'made-materials', version: '0.1.4', date: '2026-12-30', title: 'Materials you make',
+    items: [
+      'Every crafter now knows how to make six materials: iron bars and silver blanks at a forge, cured leather at a workbench, tallow at a campfire, glass vials at an alchemy table and rune chalk at a rune stone.',
+      'Finer work needs them. The silver blade wants iron bars and a silver blank, the fur cloak cured leather and tallow, a firepot a glass vial. The crafts need each other now.',
+      'From the Hero page, the Recipe Book takes you back to your caravan.'
+    ] },
   { v: 'rumours', version: '0.1.4', date: '2026-12-30', title: 'Rumours in the Recipe Book',
     items: [
       'The Recipe Book no longer tells you where to learn what you have never heard of. Those recipes are only counted.',

@@ -89,6 +89,14 @@ RECIPES({
       sell: { value: 6, likes: ['camp'] },
       learn: {
         how: 'The cook of the Striped Sail in Saltmere makes it for sailors who come in half-dead. Ask her.',
-        hint: 'Fish and something green from the sea, and a warmth from the south.' } }
+        hint: 'Fish and something green from the sea, and a warmth from the south.' } },
+    // Made materials (craften v3): every crafter knows these, and the work above needs them.
+    tallow: {
+      needs: { whale_fat: 2 },
+      test: 1,
+      unlock: ['start'],
+      known: ['all'],
+      makes: { mat: 'tallow', count: 2 },
+      learn: { how: 'Every cook knows how to boil fat.', hint: 'Fat, boiled down.' } }
   }
 });

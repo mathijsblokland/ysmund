@@ -23,7 +23,7 @@ test('your own craft uses your own ability', () => {
 });
 
 test('a fighter forges a spiked shield with Arms, and Steady Hand helps', () => {
-  const g = world('fighter'); g.w.H.giveMat(g.S, 'iron_ore', 2); g.w.H.giveMat(g.S, 'hide', 1); g.w.H.giveMat(g.S, 'coal', 1);
+  const g = world('fighter'); g.w.H.giveMat(g.S, 'iron_bar', 2); g.w.H.giveMat(g.S, 'cured_leather', 1);
   g.pick('Cook and craft'); g.q('[data-st=forge]').click(); g.make('spiked_shield');
   const n = () => +g.q('#crgo').textContent.match(/Arms (\d+) vs 3/)[1], a = n();
   assert.match(g.q('main').textContent, /own work: you use Arms/);

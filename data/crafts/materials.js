@@ -132,5 +132,36 @@ MATERIALS({
     icon: 'gem', picture: 'mat_sea_glass', rare: true,
     gather: { saltmere: 'rare' },
     road: ['coast'],
-    sellsFor: 10 }
+    sellsFor: 10 },
+
+  // Made at a workplace (made: true, craften v3): every crafter knows how, and other recipes need them.
+  iron_bar: {
+    name: 'Iron bar',
+    text: 'Ore and coal, hammered into a bar you can work.',
+    icon: 'hammer', made: true },
+
+  silver_blank: {
+    name: 'Silver blank',
+    text: 'A clean disc of silver, ready for a rune or a blade.',
+    icon: 'coin', made: true },
+
+  cured_leather: {
+    name: 'Cured leather',
+    text: 'Hide rubbed with salt until it stops stinking and starts lasting.',
+    icon: 'hood', made: true },
+
+  tallow: {
+    name: 'Tallow',
+    text: 'Whale fat boiled down and set. It keeps leather supple and salves smooth.',
+    icon: 'drop', made: true },
+
+  glass_vial: {
+    name: 'Glass vial',
+    text: 'Green glass from kelp ash. Anything you brew to keep goes in one.',
+    icon: 'flask', made: true },
+
+  rune_chalk: {
+    name: 'Rune chalk',
+    text: 'Salt and kelp ash pressed into a white stick. Every rune starts with a line of it.',
+    icon: 'star', made: true }
 });

@@ -1647,6 +1647,7 @@ const mdesc = m => (L().mats[m] || ['', ''])[1];
 function ensureCraft(S_) {
   S_.mats = S_.mats || {}; S_.condUntil = S_.condUntil || {};
   if (!S_.recipes) { S_.recipes = {}; [S_.cls, S_.bg].forEach(k => (CR().start[k] || []).forEach(r => { S_.recipes[r] = 1; })); }
+  (CR().start.all || []).forEach(r => { if (!S_.recipes[r]) S_.recipes[r] = 1; });   // known: ['all'] (iron bar, tallow...): every crafter, old saves too
   return S_;
 }
 const bagSlots = S_ => Object.values(ensureCraft(S_).mats).reduce((n, v) => n + Math.ceil(v / CR().bag.stack), 0);
@@ -2137,7 +2138,7 @@ function recipesView() {
   const sheet = CR_RUMOUR ? rumourSheet(CR_RUMOUR) : CR_SHEET && knows(S, CR_SHEET) ? (() => { const cr = CR().recipes[CR_SHEET].craft, sta = stationOf(cr);
     return recipeSheet(CR_SHEET, here.includes(sta) ? 'cook' : craftAtHand() && stationsHere().includes(sta) ? 'go' : 'away'); })() : '';
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px"><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(ui('bookLearned', { a: learned, b: all.length }))}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${ui('recipeBook')}</h1></div><span class="crbar" style="max-width:110px;margin-bottom:8px"><span style="width:${Math.round(learned / Math.max(1, all.length) * 100)}%"></span></span></div>
-      ${groups}<button class="btn-dark" id="bkback" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui(CR_FROM === 'craft' ? 'backToCraft' : 'backToHero')}</button></main>${sheet}${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
+      ${groups}<button class="btn-dark" id="bkback" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui(CR_FROM === 'craft' ? 'backToCraft' : S.world ? 'backToCaravan' : 'backToHero')}</button></main>${sheet}${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
   document.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { BOOK_OPEN[b.dataset.bk] = !BOOK_OPEN[b.dataset.bk]; recipesView(); });
   document.querySelectorAll('[data-br]').forEach(b => b.onclick = () => { CR_SHEET = b.dataset.br; recipesView(); });
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { CR_RUMOUR = b.dataset.rm; recipesView(); });
@@ -2145,7 +2146,7 @@ function recipesView() {
   const rc = $('#rmclose'); if (rc) rc.onclick = () => { CR_RUMOUR = null; recipesView(); };
   const mk = $('#crmake'); if (mk) mk.onclick = () => { const r = CR_SHEET; CR_SHEET = null; CR_ST = stationOf(CR().recipes[r].craft); CR_MAKE = r; CR_RES = null; CR_MSG = ''; VIEW = 'craft'; craftView(); };
   const gt = $('#crgoto'); if (gt) gt.onclick = () => { const r = CR_SHEET; CR_SHEET = null; CR_ST = stationOf(CR().recipes[r].craft); openCraft(); };
-  $('#bkback').onclick = () => { CR_SHEET = null; if (CR_FROM === 'craft') { VIEW = 'craft'; craftView(); } else { heroTab = 'mats'; openView('hero'); } };
+  $('#bkback').onclick = () => { CR_SHEET = null; if (CR_FROM === 'craft') { VIEW = 'craft'; craftView(); } else { heroTab = S.world ? 'caravan' : 'mats'; openView('hero'); } };
   bindChrome();
 }
 

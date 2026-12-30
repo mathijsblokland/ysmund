@@ -87,7 +87,7 @@ window.LANG.en = {
     madeIt: 'You made {r} ×{n}.', madeFine: 'Fine work! You made {r} ×{n}.', fittedIt: 'Your {r} is fitted.', craftFailed: 'It went wrong and the materials are lost. You learned from it: +{n} on your next try.', craftBonusNote: '+{n} from what went wrong before. It counts in the test below and grows with every miss, up to +3.', inclBonus: 'incl. +{n} bonus',
     discovered: 'You discovered a recipe: {r}!', almost: 'Not quite. {h}', nothingCame: 'Nothing useful comes of it.',
     fx_harness: 'Cart Harness', fxd_harness: 'Fitted to your cart: +{n} crates.', unknownRecipe: 'Unknown recipe', classWork: '{c} work: nobody else can make this.', homeCraftNote: 'Your class\'s own work: you use {s}.', homeCraftPerk: '+1 from {p}.',
-    backToCraft: 'Back to Cook & Craft', backToHero: 'Back to your bag', rareMat: 'Rare material', material: 'Material', foundW: 'Found', usedIn: 'Used in',
+    backToCraft: 'Back to Cook & Craft', backToHero: 'Back to your bag', backToCaravan: 'Back to your caravan', rareMat: 'Rare material', material: 'Material', foundW: 'Found', usedIn: 'Used in',
     bagCap: 'Bag · {a} / {b}', bagEmptyLong: 'Gather in towns, find things on the road, or buy supplies at a market.', bagFull: 'nothing, your bag is full',
     takeApart: 'Take apart', eat: 'Eat', learnedApart: 'You took it apart and learned how it is made: {r}.', brokeIt: 'The {i} came apart in your hands. You did not learn much.',
     untilDay: 'until day {n}', foundOnRoad: 'On the way you gathered {g}.',

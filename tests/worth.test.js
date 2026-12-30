@@ -15,18 +15,19 @@ test('every recipe can really be made on the screen, somewhere in the Rimewild, 
     const R = C.recipes[r], st = Object.keys(C.stations).find(s => C.stations[s].craft === R.craft), place = Object.keys(C.placeStations).find(p => C.placeStations[p].includes(st)); assert.ok(place, `${r} has a workplace`);
     Object.assign(S, { cls: R.cls || 'fighter', place, craftBonus: 3, mats: Object.assign({}, R.needs), pendingLevel: 0 }); S.time.phase = 0; S.recipes[r] = 1; S.craftXp = Object.fromEntries(Object.keys(C.crafts).map(c => [c, 30])); S.cart.goods = {};
     const had = S.items[R.makes] || 0; g.at(w.WORLD.places[place].hub); w.eval('openCraft()'); g.q(`[data-st="${st}"]`).click(); g.make(r); g.nextCards('+2'); g.q('#crgo').click(); g.q('#flipcard').click(); S.pendingLevel = 0;
-    const got = R.makes ? S.items[R.makes] - had : R.crate ? S.cart.goods[R.crate] : S.cart.harness ? 1 : 0; assert.ok(got >= R.n, `${r}: ${got}`); for (const m in R.needs) assert.equal(S.mats[m], undefined, `${r} used its ${m}`);
+    const got = R.makes ? S.items[R.makes] - had : R.mat ? S.mats[R.mat] || 0 : R.crate ? S.cart.goods[R.crate] : S.cart.harness ? 1 : 0; assert.ok(got >= R.n, `${r}: ${got}`); for (const m in R.needs) assert.equal(S.mats[m], undefined, `${r} used its ${m}`);
   }
 });
 
 test('every ingredient can be found or bought, and every recipe says where you learn it', () => {
-  const C = game().w.CRAFT, get = new Set([...Object.values(C.gather).flatMap(x => [...x.common, ...x.rare]), ...Object.values(C.roads).flat(), ...Object.values(C.supplies).flatMap(x => Object.keys(x))]);
+  const C = game().w.CRAFT, get = new Set([...Object.values(C.gather).flatMap(x => [...x.common, ...x.rare]), ...Object.values(C.roads).flat(), ...Object.values(C.supplies).flatMap(x => Object.keys(x)), ...Object.values(C.recipes).map(r => r.mat).filter(Boolean)]);   // made materials: a recipe makes them
   for (const r in C.recipes) { for (const m in C.recipes[r].needs) assert.ok(get.has(m), `${r}: ${m}`); assert.ok(C.recipes[r].how || C.recipes[r].cls, r); }
 });
 
 test('what you make is worth more than what goes in: at the best market, and never less than selling the ingredients loose', () => {
   const g = world(), { S, w } = g, C = w.CRAFT;
-  for (const r in C.recipes) { const R = C.recipes[r]; if (R.fx) continue; const raw = Object.keys(R.needs).reduce((t, m) => t + matPrice(C, m) * R.needs[m], 0);
+  // A made material (iron bar, tallow) is not sold: it goes into other recipes, so it is left out here.
+  for (const r in C.recipes) { const R = C.recipes[r]; if (R.fx || R.mat) continue; const raw = Object.keys(R.needs).reduce((t, m) => t + matPrice(C, m) * R.needs[m], 0);
     const best = Math.max(...Object.keys(w.TRADE.markets).map(p => { S.place = p; return R.makes ? w.H.makePrice(S, R.makes) : w.H.trade.unitPrice(p, R.crate, 'sell', 0) + (R.n > 1 ? w.H.trade.unitPrice(p, R.crate, 'sell', 1) : 0) * (R.n - 1); }));
     const all = R.crate ? best : best * R.n; assert.ok(all >= raw * 1.3, `${r}: ${all} for ${raw}`); }
 });

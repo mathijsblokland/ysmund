@@ -22,7 +22,7 @@
   //   unlock     how you can learn it: ['story', 'apart'] (craften v3, docs/crafting-plan.md). Words: start, class,
   //              rogue, story, master, level, apart, blueprint, experiment. npm run receptcontrole checks that it is true
   //   class      only this class can make it, and knows it from the start
-  //   known      ['alchemist', 'hunter']: classes or backgrounds that know it from the start
+  //   known      ['alchemist', 'hunter']: classes or backgrounds that know it from the start; ['all']: everyone
   //   takeApart  'firepot': take this thing apart and you learn the recipe
   //   rogue      true: one of the Rogue's tricks, done with quick fingers (Stealth)
   //   sell       { value: 5, likes: ['ysmund'] }: what it is worth, and the towns that pay more for it

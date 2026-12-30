@@ -7,7 +7,7 @@ RECIPES({
   craft: 'leatherwork',
   recipes: {
     cart_harness: {
-      needs: { hide: 3, whale_fat: 1 },
+      needs: { cured_leather: 2, tallow: 1 },
       test: 3,
       unlock: ['story', 'experiment'],
       makes: { effect: 'harness' },
@@ -56,7 +56,7 @@ RECIPES({
 
     fur_cloak: {
       level: 3,
-      needs: { hide: 2, pine_resin: 1, whale_fat: 1 },
+      needs: { cured_leather: 1, hide: 1, tallow: 1 },
       test: 4,
       unlock: ['story', 'experiment', 'level'],
       makes: 1,
@@ -72,7 +72,7 @@ RECIPES({
 
     oilskin_coat: {
       level: 2,
-      needs: { hide: 2, whale_oil: 1 },
+      needs: { cured_leather: 2, whale_oil: 1 },
       test: 3,
       unlock: ['story', 'experiment', 'level'],
       makes: 1,
@@ -88,7 +88,7 @@ RECIPES({
     // Class work: only this class can make it, and knows how from the start. What you make, anyone can wear.
     knife_harness: {
       class: 'rogue',
-      needs: { hide: 1, iron_ore: 1 },
+      needs: { cured_leather: 1, iron_bar: 1 },
       test: 3,
       unlock: ['class', 'rogue'],
       makes: 1,
@@ -102,7 +102,7 @@ RECIPES({
     night_cloak: {
       class: 'rogue',
       level: 3,
-      needs: { hide: 2, coal: 1, pearl: 1 },
+      needs: { cured_leather: 2, coal: 1, pearl: 1 },
       test: 5,
       unlock: ['class', 'rogue'],
       makes: 1,
@@ -115,7 +115,7 @@ RECIPES({
 
     fletched_quiver: {
       class: 'ranger',
-      needs: { hide: 2, pine_resin: 1, iron_ore: 1 },
+      needs: { cured_leather: 1, pine_resin: 1, iron_bar: 1 },
       test: 3,
       unlock: ['class'],
       makes: 1,
@@ -136,6 +136,14 @@ RECIPES({
         name: 'Storm Bow',
         text: 'It hums before the wind turns. Needs both hands. +3 damage and +1 Arms.',
         kind: 'gear', slot: 'main', weaponDmg: 3, bow: true, twoHanded: true, skills: { arms: 1 } },
-      sell: { value: 58 } }
+      sell: { value: 58 } },
+    // Made materials (craften v3): every crafter knows these, and the work above needs them.
+    cured_leather: {
+      needs: { hide: 2, salt: 1 },
+      test: 1,
+      unlock: ['start'],
+      known: ['all'],
+      makes: { mat: 'cured_leather', count: 2 },
+      learn: { how: 'Every leatherworker starts here.', hint: 'Hide that will not rot: rub something into it.' } }
   }
 });

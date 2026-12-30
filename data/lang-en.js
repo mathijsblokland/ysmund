@@ -448,7 +448,7 @@ window.LANG.en = {
     salt: ['Salt', 'Grey sea salt from the Saltmere pans. Nobody keeps fish through winter without it.']
   },
   items: {
-    spiced_chowder: ['Spiced Chowder', 'Cod, kelp and southern spice. +5 health, cures Exhausted, and Well fed for 2 days.'], signal_flare: ['Signal Flare', 'Burns red, brighter than anything on the coast. In a fight it blinds: 1 damage to every enemy, and ordinary enemies lose a turn.'],
+    signal_flare: ['Signal Flare', 'Burns red, brighter than anything on the coast. In a fight it blinds: 1 damage to every enemy, and ordinary enemies lose a turn.'],
     ash_wand: ["Ash Wand", "+1 Arcana in a fight, and it leaves a hand free for a shield."],
     rune_band: ["Rune Band", "A strip of cloth with a rune over the pulse. +1 damage on Arcana attacks."],
     brass_goggles: ["Brass Goggles", "Guild glass against sparks and fumes. +1 Craft."],
@@ -483,13 +483,10 @@ window.LANG.en = {
     lucky_charm: ['Lucky Charm', 'A knot of sailor\'s rope with a shell on it. +1 Persuasion.'],
     resin_bandage: ['Resin Bandage', 'A strip of hide with pine resin and frostcap on it. +2 health, and it heals Wounded.'],
     oilskin_coat: ['Oilskin Coat', 'Two hides worked with whale oil until they shine. +1 Survival and +1 Stealth while you wear it.'], clear_lens: ['Clear Lens', 'Sea glass polished into a lens and set in silver, on a chain. You see what is really there. +1 Lore and +1 Arcana while you wear it.'],
-    miners_pie: ["Miner's Pie", 'A pie big enough for a whole crew. +6 health, Well fed for 3 days, and everyone in your crew is happier (+2 mood).'], frost_salve: ['Frostbite Salve', 'Whale fat and frostcap in a tin, rubbed into cold skin. +3 health, cures Frostbitten, and keeps you Warm for 4 days.'],
+    frost_salve: ['Frostbite Salve', 'Whale fat and frostcap in a tin, rubbed into cold skin. +3 health, cures Frostbitten, and keeps you Warm for 4 days.'],
     silver_blade: ['Silver Blade', 'A Greyhold blade with a silver edge. +2 damage, and +2 more against the Silence and the hollowed.'], fur_cloak: ['Rimeborn Fur Cloak', 'Sealed with resin and fat, made for the long hunts. +1 armour and +1 Survival while you wear it.'],
     tide_amulet: ['Tide Amulet', 'A pearl in silver, carved with a Vael rune for the sea. +1 Persuasion and +1 Lore while you wear it.'],
     wreckers_ledger: ['Wreckers\' Ledger', 'A list of ships lured onto the rocks by a false light at Skerry Point. The Grey Tern is on it.'], blue_shard: ['Blue Shard', 'A splinter of blue crystal from the bottom of the Seventh Shaft. It is warm, and it hums when you hold it to your ear.'],
-    fish_stew: ['Hearty Fish Stew', 'Heals 4 and makes you Well-fed: +3 maximum health for 3 days.'],
-    smoked_whale: ['Smoked Whale', 'Heals 2. Warm inside for 3 days: the cold cannot frostbite you.'],
-    mulled_wine: ['Mulled Spiced Wine', 'Heals 2 and makes you Inspired: +1 on your next check.'],
     good_wine: ['Bottle of Good Wine', 'Jorik had taste. Heals 1 and makes you Inspired: +1 on your next check. Worth a few crowns to a buyer.'],
     ship_ticket: ['Ticket to Saltmere', 'Passage on the first ship south, in the name of J. Flint. A trader will give you something for it.'],
     rune_of_light: ['Rune of Light', 'In a fight: light on every enemy (3), more against the Silence.'],

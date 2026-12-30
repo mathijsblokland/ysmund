@@ -12,6 +12,7 @@
     "receptcontrole": "node tools/craftcheck/index.js",
     "nieuw-verhaal": "node tools/newstory.mjs",
     "verhaalkaart": "node tools/storymap/index.js",
+    "receptenkaart": "node tools/recipemap/index.js",
     "story-record": "node tests/story-tools.js record",
     "story-diff": "node tests/story-tools.js diff",
     "story-side": "node tests/story-tools.js side",

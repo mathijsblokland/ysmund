@@ -54,6 +54,7 @@ npm test           # regression tests (tests/*.test.js), one per fixed bug
 npm run playtest   # plays the game 40 times with random choices (npm run playtest -- 100 for more)
 npm run verhaalcontrole        # is every story file right? (docs/story-language.md)
 npm run verhaalkaart           # the whole story on one page, on your own computer only (docs/story-plan.md)
+npm run receptenkaart          # every recipe and material on one page, on your own computer only (docs/craft-plan.md)
 npm run story-diff -- v0.1.2   # what changed in the story since that version (docs/story-plan.md)
 npm run craft-record           # after a change to crafting that you wanted: make its recording again (docs/craft-plan.md)
 npm run story-record           # after a change to the story that you wanted: make the recording again

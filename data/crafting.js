@@ -1,8 +1,8 @@
 // Gathering, cooking and crafting (phase B3). See "Verzamelen, craften en koken" in the World Bible.
 // Materials go in their own bag (not the Pack). Recipes are learned: bought, taught, tasted, taken apart,
 // found or discovered by experimenting. What you make is an item in your Pack.
-// Materials, with their names and where you find them, stand in data/crafts/materials.js; names of made things in the
-// language file (items), until their craft has a file of its own (data/crafts/, docs/craft-plan.md).
+// The recipes stand in data/crafts/<craft>.js, the materials in data/crafts/materials.js (docs/craft-plan.md).
+// This file keeps the rules of the workshop. npm run receptenkaart shows all of it on one page.
 (function () {
   window.CRAFT = {
     bag: { slots: 12, stack: 10 },
@@ -45,7 +45,7 @@
     // Cooking tests Survival, the other crafts test Craft; runes test Arcana.
     // home: the craft that belongs to your class. You test it with your class's own ability when that is better.
     // The Rogue has no craft but a trade: a few recipes from anywhere, done with quick fingers.
-    home: { fighter: { craft: 'smithing', skill: 'arms' }, mage: { craft: 'runecraft', skill: 'arcana' }, rogue: { recipes: [], skill: 'stealth' },
+    home: { fighter: { craft: 'smithing', skill: 'arms' }, mage: { craft: 'runecraft', skill: 'arcana' }, rogue: { recipes: [], skill: 'stealth' }   /* recipes: every recipe with rogue: true */,
       ranger: { craft: 'leatherwork', skill: 'survival' }, alchemist: { craft: 'alchemy', skill: 'craft' } },
     crafts: {
       cooking: { skill: 'survival' }, alchemy: { skill: 'craft' }, smithing: { skill: 'craft' },
@@ -56,9 +56,9 @@
     // craft. js/crafts.js puts them in here when the game loads, so the engine still finds them in these places.
     recipes: {},
     hints: {},
-    // What you know from the start, by class and background.
+    // What you know from the start (known), and what you learn by taking an item apart (takeApart: a Craft test,
+    // the item is lost either way). Both are filled from the recipes.
     start: {},
-    // Items you can take apart to learn their recipe (Craft test; the item is lost either way).
     dismantle: {},
     harnessBonus: 2,
 
@@ -68,7 +68,8 @@
     levels: { at: [0, 3, 7, 12, 18, 25], bonusAt: [3, 6], extraFrom: 4, extraChance: 0.25, xpFirst: 2 },
 
     // Selling what you made, at the 'Sell what you made' stall in every town.
-    // value: a fair price. Towns that like a thing pay more (likes). Every piece you sell in a town
+    // value: a fair price. Towns that like a thing pay more (likes). Both stand with each recipe (sell), and here only
+    // for things that no recipe makes. Every piece you sell in a town
     // lowers what it pays there by `drop`; it recovers by `recover` each day.
     sell: {
       value: { good_wine: 8, ship_ticket: 12 },

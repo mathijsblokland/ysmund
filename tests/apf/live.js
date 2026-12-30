@@ -15,6 +15,7 @@
       if (!response.ok) throw Error();
       const batches = await response.json();
       const content = document.createDocumentFragment();
+      const expanded = new Set([...box.querySelectorAll('details[open]')].map((e) => e.dataset.batch));
       for (const b of batches) {
         const eta = b.remaining
           ? Math.ceil(b.remaining / 60000) + ' min tot tijdslimiet'
@@ -35,6 +36,11 @@
             .join(' · '),
         );
         content.append(title, line);
+        const detail = make('details');
+        detail.dataset.batch = b.id;
+        detail.open = expanded.has(b.id);
+        detail.append(make('summary', 'Prestaties en workers'));
+        content.append(detail);
         if (b.performance) {
           const info = make(
             'p',
@@ -51,9 +57,9 @@
               .filter(Boolean)
               .join(' · '),
           );
-          if (!b.stop) content.append(info);
+          if (!b.stop) detail.append(info);
           else
-            content.append(
+            detail.append(
               make(
                 'p',
                 b.performance +
@@ -92,7 +98,7 @@
                   .join(' · '),
               );
             } else row.append(' · wacht op meetgegevens of oudere worker');
-            content.append(row);
+            detail.append(row);
           }
         for (const error of b.errors || []) content.append(make('p', 'Workerfout · ' + error));
       }

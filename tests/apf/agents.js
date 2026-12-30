@@ -65,8 +65,19 @@ async function render() {
     if (p.best) panel.append(node('p', 'Gewichten winnaar · ' + JSON.stringify(p.best.weights)));
     const details = node('details', '');
     details.append(node('summary', 'Geleerde keuzes en verwachte beloning'));
-    for (const [key, v] of learned)
-      details.append(node('p', v.value.toFixed(2) + ' · ' + v.n + ' ervaringen · ' + key));
+    let shown = 0;
+    const more = node('button', 'Meer keuzes');
+    function showMore() {
+      more.remove();
+      for (const [key, v] of learned.slice(shown, shown + 25))
+        details.append(node('p', v.value.toFixed(2) + ' · ' + v.n + ' ervaringen · ' + key));
+      shown += 25;
+      if (shown < learned.length) details.append(more);
+    }
+    more.onclick = showMore;
+    details.ontoggle = () => {
+      if (details.open && !shown) showMore();
+    };
     panel.append(details);
     const save = node('a', 'Download kennis');
     save.download = p.key + '.json';
@@ -102,8 +113,8 @@ function lanes() {
   }
   for (const [name, rs] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
     const tr = table.insertRow();
-    const valid = rs.filter((r) => r.trained);
-    const count = valid.filter((r) => r.mode === 'evolve').length;
+    const valid = rs;
+    const count = valid.reduce((n, r) => n + (r.mode === 'evolve' ? r.count : 0), 0);
     const scores = node('div', '');
     for (const mode of ['train', 'evolve', 'baseline', 'veteran', 'champion']) {
       const values = rs
@@ -119,7 +130,7 @@ function lanes() {
     }
     for (const v of [
       name,
-      valid.filter((r) => r.mode === 'train').length,
+      valid.reduce((n, r) => n + (r.mode === 'train' ? r.count : 0), 0),
       Math.floor(count / 8),
       (count % 8) + ' / 8',
       rs[0].mode,
@@ -129,13 +140,19 @@ function lanes() {
   }
   el('lanes').replaceChildren(groups.size ? table : node('p', 'Nog geen afgeronde nachtruns.'));
 }
-el('experiment').onchange = lanes;
+el('experiment').onchange = refresh;
 async function refresh() {
   if (loading || document.hidden) return;
   loading = true;
   try {
-    const { rows } = await (await fetch('/list')).json();
-    const rev = rows.map((r) => r.id).join(',');
+    const {
+      rows,
+      experiments: ids,
+      standalone,
+    } = await (
+      await fetch('/overview?view=agents&experiment=' + encodeURIComponent(el('experiment').value))
+    ).json();
+    const rev = JSON.stringify([rows, ids, standalone]);
     if (revision === rev) return;
     const changed =
       revision === undefined ||
@@ -143,7 +160,7 @@ async function refresh() {
     sessionsList = rows;
     const s = el('experiment'),
       old = s.value;
-    const experiments = [...new Set(rows.filter((r) => r.task).map((r) => r.experiment))];
+    const experiments = ids.filter((id) => id !== 'Los');
     s.replaceChildren(...experiments.map((x) => new Option(x, x)));
     if (experiments.includes(old)) s.value = old;
     lanes();
@@ -158,4 +175,4 @@ async function refresh() {
   }
 }
 refresh();
-setInterval(refresh, 5000);
+setInterval(refresh, 15000);

@@ -111,60 +111,65 @@
   <a href="/stats">Statistieken en fouten bekijken →</a>
   <a href="/health">Game Health en nachtruns →</a>
   <a href="/agents">Spelers en training →</a>
-  <form id="config">
-    <label
-      >Leermodus<select name="learning">
-        <option value="baseline">Vaste speler</option>
-        <option value="train">Trainen</option>
-        <option value="veteran">Ervaren speler</option>
-        <option value="evolve">Evolutie (8 per generatie)</option>
-        <option value="champion">Winnaar</option>
-      </select></label
-    >
-    <label
-      >Speler<select name="persona">
-        <option>newcomer</option>
-        <option>strategist</option>
-        <option>explorer</option>
-        <option>hasty</option>
-        <option>merchant</option>
-        <option>crafter</option>
-        <option>farmer</option>
-        <option>exploiter</option>
-      </select></label
-    >
-    <label
-      >Keuzes<select name="engine">
-        <option value="utility">Doelgericht</option>
-        <option value="random">Willekeurig</option>
-        <option value="local">llama.cpp</option>
-      </select></label
-    >
-    <label
-      >Start<select name="start">
-        <option value="new">Hele avontuur</option>
-        <option value="chapter1">Alleen hoofdstuk 1</option>
-        <option value="world">Sandbox · Rimewild</option>
-      </select></label
-    >
-    <label
-      >Weergave<select name="mode">
-        <option value="">DOM</option>
-        <option value="browser">Chromium</option>
-        <option value="live">Meekijken</option>
-      </select></label
-    >
-    <label>Sessies<input name="runs" type="number" min="1" max="1000" value="1" required /></label>
-    <label>Stappen<input name="steps" type="number" min="1" max="10000" value="500" required /></label>
-    <label>Seed<input name="seed" placeholder="Automatisch" type="number" min="0" max="4294967295" /></label>
-    <label>Pauze (ms)<input name="delay" type="number" min="0" max="5000" value="0" required /></label>
-    <button class="primary" id="start">Start sessie</button><button type="button" id="stop">Stop</button>
-  </form>
+  <details>
+    <summary>Losse sessie starten</summary>
+    <form id="config">
+      <label
+        >Leermodus<select name="learning">
+          <option value="baseline">Vaste speler</option>
+          <option value="train">Trainen</option>
+          <option value="veteran">Ervaren speler</option>
+          <option value="evolve">Evolutie (8 per generatie)</option>
+          <option value="champion">Winnaar</option>
+        </select></label
+      >
+      <label
+        >Speler<select name="persona">
+          <option>newcomer</option>
+          <option>strategist</option>
+          <option>explorer</option>
+          <option>hasty</option>
+          <option>merchant</option>
+          <option>crafter</option>
+          <option>farmer</option>
+          <option>exploiter</option>
+        </select></label
+      >
+      <label
+        >Keuzes<select name="engine">
+          <option value="utility">Doelgericht</option>
+          <option value="random">Willekeurig</option>
+          <option value="local">llama.cpp</option>
+        </select></label
+      >
+      <label
+        >Start<select name="start">
+          <option value="new">Hele avontuur</option>
+          <option value="chapter1">Alleen hoofdstuk 1</option>
+          <option value="world">Sandbox · Rimewild</option>
+        </select></label
+      >
+      <label
+        >Weergave<select name="mode">
+          <option value="">DOM</option>
+          <option value="browser">Chromium</option>
+          <option value="live">Meekijken</option>
+        </select></label
+      >
+      <label>Sessies<input name="runs" type="number" min="1" max="1000" value="1" required /></label>
+      <label>Stappen<input name="steps" type="number" min="1" max="10000" value="500" required /></label>
+      <label
+        >Seed<input name="seed" placeholder="Automatisch" type="number" min="0" max="4294967295"
+      /></label>
+      <label>Pauze (ms)<input name="delay" type="number" min="0" max="5000" value="0" required /></label>
+      <button class="primary" id="start">Start sessie</button><button type="button" id="stop">Stop</button>
+    </form>
+  </details>
   <p id="state" role="status"></p>
   <p id="error" role="alert"></p>
   <header>
     <h2>Sessies</h2>
-    <button id="export">Kopieer vergelijking</button>
+    <button id="export">Kopieer deze pagina</button>
   </header>
   <form id="scope">
     <label>Experiment<select id="experiment"></select></label
@@ -173,6 +178,9 @@
     ><label>Fase<select id="mode"></select></label><button type="reset">Wis filters</button>
   </form>
   <p id="stats"></p>
+  <header>
+    <button id="prevPage">← Vorige</button><span id="page"></span><button id="nextPage">Volgende →</button>
+  </header>
   <article>
     <table>
       <thead>

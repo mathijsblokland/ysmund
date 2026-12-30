@@ -204,7 +204,7 @@ function draw() {
     el('coverage').append(d);
   }
   const prev = el('sessions').value;
-  el('sessions').replaceChildren();
+  el('sessions').replaceChildren(new Option('Kies een sessie', ''));
   for (const r of [...rows].reverse())
     el('sessions').add(
       new Option(
@@ -222,7 +222,7 @@ function draw() {
   if (rows.some((r) => r.task === prev)) el('sessions').value = prev;
   if (run?.provenance?.night === m.id && run?.provenance?.task === el('sessions').value) return;
   el('decision').hidden = true;
-  if (rows.length) inspect(1);
+  run = null;
 }
 async function inspect(step) {
   const task = el('sessions').value,
@@ -303,13 +303,14 @@ function show(step) {
 }
 let revision = '',
   serial = 0;
+let initialNight;
 async function refresh(auto = false) {
   const ticket = ++serial;
   const ids = await get('/nights');
   if (ticket !== serial) return;
   for (const k of ['night', 'previous']) {
     const s = el(k),
-      old = s.value;
+      old = (k === 'night' && initialNight) || s.value;
     s.replaceChildren();
     if (k === 'previous') s.add(new Option('Automatisch', ''));
     for (const id of ids) s.add(new Option(new Date(+id.slice(6)).toLocaleString('nl-NL'), id));
@@ -322,6 +323,7 @@ async function refresh(auto = false) {
     el('message').textContent = 'Start een nachtrun via npm run playtest:nightly';
     return;
   }
+  initialNight = null;
   const id = el('night').value,
     ref = el('previous').value;
 
@@ -351,7 +353,7 @@ el('replay').onclick = async () => {
   let s;
   do {
     await new Promise((r) => setTimeout(r, 900));
-    s = await get('/list');
+    s = await get('/job');
     el('replayResult').textContent = s.status;
   } while (s.busy);
 };
@@ -362,10 +364,11 @@ el('export').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
-refresh();
-setInterval(() => {
-  if (!document.hidden) refresh(true);
-}, 5000);
+window.loadDetails = (scope) => {
+  initialNight = scope;
+  el('message').textContent = 'Samenvattingen laden…';
+  refresh();
+};
 function drawCurves(rows) {
   const chart = node('details');
   chart.open = true;

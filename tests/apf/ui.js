@@ -52,55 +52,64 @@ async function show(m) {
   el('detail').hidden = false;
   el('detail').scrollIntoView();
 }
+
+const keys = ['experiment', 'persona', 'generation', 'mode'];
+let page = 0,
+  ticket = 0,
+  last = '';
+function reset() {
+  page = 0;
+  refresh();
+}
+el('scope').onchange = reset;
+el('scope').onreset = () => setTimeout(reset);
+el('scope').onsubmit = (e) => e.preventDefault();
+el('prevPage').onclick = () => {
+  page--;
+  refresh();
+};
+el('nextPage').onclick = () => {
+  page++;
+  refresh();
+};
+window.addEventListener('hashchange', () => refresh());
 async function refresh() {
-  const data = await api('/list');
+  const token = ++ticket;
+  const params = new URLSearchParams({ view: 'log', page, id: location.hash.slice(1) });
+  for (const k of keys) params.set(k, el(k).value);
+  const data = await api('/overview?' + params);
+  if (token !== ticket) return;
   el('state').textContent = data.status;
   el('start').disabled = el('replay').disabled = data.busy;
   el('stop').disabled = !data.busy;
-  if (data.unreadable.length) el('error').textContent = 'Overgeslagen · ' + data.unreadable.join(', ');
-  const rev = data.rows.map((r) => r.id).join(',');
-  if (rev === last) return;
-  last = rev;
-  all = data.rows;
-  for (const key of keys) {
-    const s = el(key),
-      value = s.value;
-    s.replaceChildren(new Option('Alle', ''));
-    for (const v of new Set(all.map((r) => r[key]))) s.add(new Option(v, v));
-    s.value = value;
-    if (s.selectedIndex < 0) s.selectedIndex = 0;
+  if (data.unreadable) el('error').textContent = data.unreadable + ' onleesbare bestanden overgeslagen';
+  const revision = JSON.stringify(data);
+  if (revision === last) return;
+  last = revision;
+  for (const k of keys) {
+    const input = el(k),
+      value = input.value;
+    input.replaceChildren(new Option('Alle', ''), ...data.options[k].map((x) => new Option(x, x)));
+    if (data.options[k].includes(value)) input.value = value;
   }
-  render();
-}
-const keys = ['experiment', 'persona', 'generation', 'mode'];
-let all = [],
-  last;
-el('scope').onchange = render;
-el('scope').onreset = () => setTimeout(render);
-el('scope').onsubmit = (e) => e.preventDefault();
-async function render() {
-  rows = all.filter((r) => keys.every((k) => !el(k).value || String(r[k]) === el(k).value));
-
-  if (selected && !rows.some((r) => r.id === selected)) {
-    selected = null;
-    el('detail').hidden = true;
-  }
-  const linked = rows.find((m) => '#' + m.id === location.hash);
-  if (linked && !selected) await show(linked);
-  el('stats').textContent =
-    rows.length +
-    ' sessies · ' +
-    rows.reduce((s, m) => s + m.steps, 0) +
-    ' keuzes · ' +
-    rows.filter((m) => m.issues).length +
-    ' sessies met meldingen';
+  page = data.page;
+  rows = data.rows;
+  el('stats').textContent = data.total.toLocaleString('nl-NL') + ' sessies · maximaal 25 per pagina';
+  el('page').textContent = 'Pagina ' + (page + 1) + ' van ' + Math.max(1, Math.ceil(data.total / 25));
+  el('prevPage').disabled = page === 0;
+  el('nextPage').disabled = (page + 1) * 25 >= data.total;
+  el('export').disabled = !rows.length;
+  if (data.linked && selected !== data.linked.id) show(data.linked);
   const body = document.querySelector('article tbody');
   body.replaceChildren();
   for (const m of rows) {
     const row = body.insertRow(),
       button = document.createElement('button');
     button.textContent = new Date(m.date).toLocaleString('nl-NL');
-    button.onclick = () => show(m);
+    button.onclick = () => {
+      history.replaceState(null, '', '#' + m.id);
+      show(m);
+    };
     row.insertCell().append(button);
     for (const x of [
       m.experiment + ' / ' + m.generation,
@@ -121,4 +130,6 @@ async function render() {
   }
 }
 refresh();
-setInterval(refresh, 5000);
+setInterval(() => {
+  if (!document.hidden) refresh();
+}, 5000);

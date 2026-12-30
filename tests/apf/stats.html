@@ -159,75 +159,134 @@
     #warning {
       color: #ffb598;
     }
+
+    #compact {
+      margin: 20px 0;
+      overflow-wrap: anywhere;
+    }
+    #compact header,
+    .player-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+    .quick-grid > div {
+      background: #152934;
+      border: 1px solid #2e4651;
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 6px;
+    }
+    .quick-grid strong {
+      font-size: 1.75rem;
+      color: #91dbcb;
+    }
+    .quick-grid progress {
+      width: 100%;
+      height: 8px;
+      accent-color: #59b9a2;
+    }
+    .player-line {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      padding: 9px 0;
+      border-bottom: 1px solid #29404b;
+    }
+    #expand {
+      margin: 18px 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 560px) {
+      .player-line {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
   </style>
-  <nav><a href="/">← Speellogboek</a><a href="#issues">Naar meldingen ↓</a></nav>
+  <nav><a href="/">← Speellogboek</a><a href="#expand">Uitgebreide analyse ↓</a></nav>
   <header>
     <h1>Statistieken</h1>
-    <button id="download">Download analyse (.json)</button>
+    <button id="download" hidden>Download analyse (.json)</button>
   </header>
   <div id="live" style="margin: 15px 0; overflow-wrap: anywhere"></div>
-  <form id="filters">
-    <label>Experiment<select id="experiment"></select></label
-    ><label>Generatie bij start<select id="generation"></select></label>
-    <label>Gameversie<select id="build"></select></label
-    ><label>Spelerversie<select id="policy"></select></label
-    ><label>Leermodus<select id="mode"></select></label> <label>Speler<select id="persona"></select></label
-    ><label>Start<select id="start"></select></label><label>Keuzes<select id="engine"></select></label
-    ><label>Weergave<select id="driver"></select></label><label>Staplimiet<select id="budget"></select></label
-    ><label>Vanaf<input type="date" id="from" /></label
-    ><label>Tot en met<input type="date" id="until" /></label><button type="reset">Wis filters</button>
-  </form>
-  <p id="warning" role="alert"></p>
-  <header>
-    <p id="status" role="status"></p>
-    <a href="/stats">Vernieuwen ↻</a>
-  </header>
-  <div id="cards"></div>
-  <div id="charts"></div>
-  <section>
-    <h2>Speelstijlen vergelijken</h2>
-    <p>
-      Gemiddelden per sessie. Alleen gemeten waarden tellen mee. In en uit zijn de opgetelde stijgingen en
-      dalingen van het goudsaldo.
-    </p>
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Speler</th>
-            <th>Start</th>
-            <th>Sessies</th>
-            <th>Stappen</th>
-            <th>Scènes</th>
-            <th>Eindgoud</th>
-            <th>In</th>
-            <th>Uit</th>
-            <th>Einddag</th>
-            <th>Level</th>
-            <th>Missies</th>
-            <th>Met melding</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </section>
-  <div id="insights"></div>
-  <section id="issues">
-    <h2>Fouten en meldingen</h2>
-    <p>
-      Een controle wijst op mogelijk vastlopen. Uitvoeringsfouten kunnen ook door de playtester komen. Open
-      een melding voor de laatste acties.
-    </p>
-    <form id="search">
-      <label>Type<select id="type"></select></label
-      ><label
-        >Zoek in meldingen<input type="search" id="query" placeholder="Scène, actie, seed, tekst…"
-      /></label>
+  <div id="compact"></div>
+  <button id="expand">Uitgebreide statistieken en alle meldingen laden</button>
+  <div id="expanded" hidden>
+    <p>Momentopname · Alle spelsporen worden eenmalig uitgelezen. Dit kan even duren.</p>
+    <form id="filters">
+      <label>Experiment<select id="experiment"></select></label
+      ><label>Generatie bij start<select id="generation"></select></label>
+      <label>Gameversie<select id="build"></select></label
+      ><label>Spelerversie<select id="policy"></select></label
+      ><label>Leermodus<select id="mode"></select></label> <label>Speler<select id="persona"></select></label
+      ><label>Start<select id="start"></select></label><label>Keuzes<select id="engine"></select></label
+      ><label>Weergave<select id="driver"></select></label
+      ><label>Staplimiet<select id="budget"></select></label
+      ><label>Vanaf<input type="date" id="from" /></label
+      ><label>Tot en met<input type="date" id="until" /></label><button type="reset">Wis filters</button>
     </form>
-    <p id="count"></p>
-    <div id="findings"></div>
-  </section>
+    <p id="warning" role="alert"></p>
+    <header>
+      <p id="status" role="status"></p>
+      <button id="reload">Vernieuwen ↻</button>
+    </header>
+    <div id="cards"></div>
+    <div id="charts"></div>
+    <section>
+      <h2>Speelstijlen vergelijken</h2>
+      <p>
+        Gemiddelden per sessie. Alleen gemeten waarden tellen mee. In en uit zijn de opgetelde stijgingen en
+        dalingen van het goudsaldo.
+      </p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Speler</th>
+              <th>Start</th>
+              <th>Sessies</th>
+              <th>Stappen</th>
+              <th>Scènes</th>
+              <th>Eindgoud</th>
+              <th>In</th>
+              <th>Uit</th>
+              <th>Einddag</th>
+              <th>Level</th>
+              <th>Missies</th>
+              <th>Met melding</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <div id="insights"></div>
+    <section id="issues">
+      <h2>Fouten en meldingen</h2>
+      <p>
+        Een controle wijst op mogelijk vastlopen. Uitvoeringsfouten kunnen ook door de playtester komen. Open
+        een melding voor de laatste acties.
+      </p>
+      <form id="search">
+        <label>Type<select id="type"></select></label
+        ><label
+          >Zoek in meldingen<input type="search" id="query" placeholder="Scène, actie, seed, tekst…"
+        /></label>
+      </form>
+      <p id="count"></p>
+      <div id="findings"></div>
+    </section>
+  </div>
+  <script src="/compact.js"></script>
   <script src="/live.js"></script>
   <script src="/insights.js"></script>
   <script src="/stats.js"></script>

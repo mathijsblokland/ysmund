@@ -43,6 +43,7 @@ function monitor(base, register) {
             m = e.task ? raw : summary(raw);
           const {
             journey,
+            audit,
             research,
             ledger,
             visited,
@@ -63,7 +64,24 @@ function monitor(base, register) {
             task: e.task,
             generation: generation ?? '–',
           };
-          item = { ...e, meta, brief: { ...brief, ...meta, trainingKey: (training || raw.training)?.key } };
+          const signals = {
+            story: m.start !== 'world' && !!research?.milestones,
+            tracked: !!audit,
+            h1: !!research?.milestones?.['H1 door'],
+            h2: !!audit?.h2End,
+            h3: !!audit?.h3End,
+            trade: !!research?.milestones?.Handel,
+            notes: (notes || raw.notes || []).map((n) => ({
+              type: n.type,
+              text: String(n.text).slice(0, 220),
+            })),
+          };
+          item = {
+            ...e,
+            meta,
+            signals,
+            brief: { ...brief, ...meta, trainingKey: (training || raw.training)?.key },
+          };
           cache.set(e.id, item);
         }
         rows.push(item);

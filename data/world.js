@@ -88,7 +88,8 @@
         { t: 'Back', go: S => window.WORLD.places[S.place].hub }]) },
     w_exped_site: { art: S => (window.IMAGES || {})['scene_' + S.exSite] ? 'scene_' + S.exSite : hubArt(S), title: 'Planning the Search',
       text: S => { const X = window.EXPED, site = X.sites[S.exSite];
-        return `<p><b>${H.siteName(S.exSite)}.</b> ${H.siteDesc(S.exSite)}</p><p>The search takes ${site.days} ${site.days === 1 ? 'day' : 'days'} there and back. It needs ${({ survival: 'Survival', arms: 'Arms', lore: 'Lore' })[site.skill] || site.skill}. A ${site.roles.map(r => H.roleName(r).toLowerCase()).join(' or ')} helps, and so does every extra pair of hands. While they are gone, they do not help you on the road.</p>`; },
+        // The place itself was described one page back (Search Parties): here only what the search asks of your crew.
+        return `<p>A search of <b>${H.siteName(S.exSite)}</b> takes ${site.days} ${site.days === 1 ? 'day' : 'days'} there and back. It needs ${({ survival: 'Survival', arms: 'Arms', lore: 'Lore' })[site.skill] || site.skill}. A ${site.roles.map(r => H.roleName(r).toLowerCase()).join(' or ')} helps, and so does every extra pair of hands. While they are gone, they do not help you on the road.</p>`; },
       choices: [0, 1, 2].map(i => partyChoice(S => { const p = H.present(S)[i]; return p ? [p] : []; }))
         .concat([partyChoice(S => H.present(S).length > 1 ? H.present(S) : []), { t: 'Back', go: 'w_exped' }]) }
   };

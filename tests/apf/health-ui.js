@@ -57,6 +57,31 @@ function draw() {
       c.assessment,
     ]),
   );
+  table(
+    'speed',
+    [
+      'Experiment',
+      'Profiel',
+      'Doel / limiet',
+      'Bruikbare runs',
+      'Stappen/s',
+      'Runs/uur',
+      'Piek per worker (MiB)',
+      'Schaalwijzigingen',
+    ],
+    [s, data.previousStatus]
+      .filter(Boolean)
+      .map((x) => [
+        x.id,
+        x.performance ? x.performance + (x.auto ? ' · auto' : ' · vast') : '–',
+        x.workers + ' / ' + (x.cap ?? '–'),
+        x.usableRuns ?? '–',
+        fmt(x.stepsPerSecond),
+        x.updated > x.started ? fmt((x.usableRuns * 3600000) / (x.updated - x.started)) : '–',
+        x.peakMB ?? '–',
+        x.changes ?? '–',
+      ]),
+  );
   drawJourney(rows, m);
   drawResearch(rows);
   el('bundle').href = '/night/' + m.id + '/bundle';
@@ -67,7 +92,7 @@ function draw() {
     ['Mislukt', data.failed],
     ['Meldingen', issues.length],
     ['Mogelijke farms', rows.filter((r) => r.notes.some((f) => f.type === 'farm')).length],
-    ['Spelers tegelijk', s.workers],
+    ['Actieve workers', s.running.length],
   ]) {
     const card = node('article');
     card.append(node('span', title), node('strong', fmt(value)));

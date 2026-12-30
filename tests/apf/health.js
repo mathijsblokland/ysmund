@@ -141,6 +141,7 @@ function data(id, ref) {
     status: read(path.join(dir, 'status.json')),
     rows,
     previous: prev?.id,
+    previousStatus: prev && read(path.join(location(ref), 'status.json')),
     policyChanged: prev && prev.policy !== manifest.policy,
     ...analyze(rows, manifest.catalog, prev ? rowsFor(ref) : []),
   };

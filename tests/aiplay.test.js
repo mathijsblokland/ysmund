@@ -107,7 +107,7 @@ test('repeat rewards flag a possible farm, selling down stock does not', () => {
 
 test('night schedule separates holdout seeds and keeps paired modes balanced', () => {
   const { parse, schedule } = require('./apf/nightly');
-  assert.throws(() => parse(['--workers', '5']));
+  assert.throws(() => parse(['--workers', '9']));
   assert.throws(() => parse(['--resume', '../other']));
   const o = parse([]),
     tasks = schedule(o, 0, 'farmer');

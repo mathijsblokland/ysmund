@@ -27,7 +27,7 @@ test('a crate of salted fish goes on your cart, and sells at a market', () => {
   assert.equal(g.S.cart.goods.salted_fish, 2);
   assert.match(main(g), /You pack 2 crates of Salted fish/);
   assert.ok(g.S.cart.cost.salted_fish > 0, 'it is worth what it would have cost to buy');
-  g.q('#crbook').click(); assert.match(main(g), /A crate of Salted fish ×2\s*3 Cod · 2 Salt · 1 Kelp/);
+  g.q('#crbook').click(); g.q('[data-bk=cooking]').click(); assert.match(main(g), /A crate of Salted fish ×2\s*3 Cod · 2 Salt · 1 Kelp/);
   g.q('[data-br=salted_crate]').click(); assert.match(g.q('.csheet').textContent, /Salted fish for your cart/); assert.doesNotMatch(g.q('#app').textContent, /fxd_/);
 });
 

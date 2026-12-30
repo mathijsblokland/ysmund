@@ -1,0 +1,57 @@
+# Craften v3: vakken uitwerken
+
+Craften moet een reden zijn om te reizen, te zoeken en te leren, en niet iets wat je op de markt koopt. Elk vak krijgt 50 recepten, verdeeld over craftlevel 1 tot 25. Een recept leer je door beter te worden, door een verhaal of door iets uit elkaar te halen. Gemaakte uitrusting krijgt een kwaliteit, van common tot legendary.
+
+- Het hele plan, met tekeningen en commentaar: https://claude.ai/artifact/ETiKzd4VtvndezPJV2XyK9
+- De recepten per vak: [cooking](recepten/cooking.md), [alchemy](recepten/alchemy.md), [smithing](recepten/smithing.md), [leatherwork](recepten/leatherwork.md), [runecraft](recepten/runecraft.md)
+- Hoe recepten in de code staan: [craft-plan.md](craft-plan.md)
+
+Dit bestand houdt bij wat besloten is en hoe ver we zijn. Werk de stand bij in dezelfde PR als de stap zelf.
+
+## Stand
+- [ ] PR 1: prijzen en kratten. Losse grondstoffen iets duurder, met prijs en voorraad die meebewegen met de markt. Losse grondstoffen uit een krat verkoop je niet met winst terug. De krat gezouten vis vraagt meer kabeljauw.
+- [ ] PR 2: de vorm in de data. Recepten krijgen `unlock` (level, master, story, apart, blueprint, experiment). Bewerkte materialen en onderdelen worden materialen met `made: true`. De receptcontrole controleert dat elk materiaal te krijgen is.
+- [ ] PR 3: bewerkte materialen (iron bar, cured leather, tallow, glass vial, rune chalk, silver blank). Bestaande recepten gaan ze vragen.
+- [ ] PR 4: levelkeuze. Bij elk craftlevel kies je één van twee recepten die je nog niet kent. Het Recipe Book toont per vak je pad van level 1 tot 25.
+- [ ] PR 5: uit elkaar halen, versie 2. Elk wapen en harnas kan het, met een onderdeel als opbrengst. Blauwdrukken als vondst.
+- [ ] PR 6: kwaliteit (common tot epic) op wapens, gear, sieraden en gereedschap. Hier ligt het meeste risico voor saves: `npm run alles`.
+- [ ] PR 7: vijanden en plekken. Elke vijand laat iets vallen; voorraad per plek die bijvult. De 26 nieuwe grondstoffen.
+- [ ] PR 8 en verder: de vakken vullen, per vak een PR, met de verhalen die ze leren en de meesters.
+
+## Besluiten
+
+| Datum | Besluit | Waarom |
+|---|---|---|
+| 30-12-2026 | 50 recepten per vak, op craftlevel 1 tot 25 | Met 20 ben je snel klaar als je je op één vak richt |
+| 30-12-2026 | Geen rangen, alleen een minimaal craftlevel per recept. Legend-recepten hangen aan een verhaal | Een nieuw hoofdstuk kan op elk level recepten bijzetten, zonder dat je in hoofdstuk 4 al "klaar" bent |
+| 30-12-2026 | Bij een nieuw craftlevel kies je één van twee recepten die je nog niet kent; de ander kun je later nog vinden. Geen aparte craftboom | Groei die je merkt, zonder een tweede boom naast de klassenboom. Het Recipe Book toont je pad |
+| 30-12-2026 | Kwaliteit (common, uncommon, rare, epic, legendary) alleen op wapens, gear, sieraden en gereedschap | Bij voedsel en drankjes telt een extra stuk al |
+| 30-12-2026 | Een seizoen voegt recepten, grondstoffen, plekken en meesters toe, geen sterkere voorwerpen. Legend is niet sterker dan epic | Alles groeit mee met je heldenlevel. Zo blijft het binnen de regel tegen pay to win |
+| 30-12-2026 | Basisgrondstoffen blijven los te koop, iets duurder. Prijs en voorraad volgen wat er in de stad speelt (geen vis als de haven dicht ligt) | Nooit vastlopen, en zelf zoeken loont toch |
+| 30-12-2026 | Een krat opent tot 10 losse | Eén getal dat je kunt onthouden |
+| 30-12-2026 | Crew die voor je craft komt later | Eerst de recepten. Het idee staat in het plan |
+
+## Hoe je recepten leert
+1. **Levelkeuze:** bij elk nieuw craftlevel twee recepten, je kiest er één.
+2. **Een meester** in de stad: crowns voor eenvoudige recepten, een gunst of quest voor zware.
+3. **Uit elkaar halen** bij de juiste werkplek: je leert het recept en houdt een onderdeel over.
+4. **Blauwdrukken:** een vondst bij vijanden, kisten en zoektochten. Lezen vraagt Lore.
+5. **Verhalen en events:** elk hoofdstuk heeft er een paar, en de legend-recepten.
+6. **Experimenteren:** voor eenvoudige recepten.
+
+## Van grondstof tot eindproduct
+Grondstof → bewerkt materiaal → onderdeel → eindproduct. Een zwaard vraagt een blade blank (smid, uit iron bar) en een hilt (leerbewerker, uit cured leather). Vakken hebben elkaar dus nodig. Wie het zwaard sloopt, leert het recept en krijgt een onderdeel terug.
+
+## Kwaliteit
+| Kwaliteit | Hoe | Extra |
+|---|---|---|
+| Common | Toets gehaald | Het basisvoorwerp |
+| Uncommon | 2 boven de moeilijkheid, of een ×2 | +1 op één getal |
+| Rare | 4 boven, of ×2 met craftlevel 8+ | +1 en één eigenschap |
+| Epic | Rare + een zeldzaam onderdeel + craftlevel 15 en meestergereedschap | +2 en een eigenschap |
+| Legendary | Alleen een legend-recept uit een verhaal | Eigen naam, uiterlijk en effect; niet sterker dan epic |
+
+Het slechtste onderdeel is het plafond. In de data krijgt een voorwerp een achtervoegsel (`silver_blade~rare`), zodat een oude save gewoon laadt.
+
+## Nieuwe grondstoffen (26)
+wood, stone, barley, honey, reindeer milk, venison, bone, sinew, feather, seabird eggs, eel, seal hide, seal oil, bear meat, bear hide, bear heart, wolf pelt, ice bear pelt, copper ore, lead, sulphur, nightshade, snake venom, quicksilver, gold leaf, beacon ash (hoofdstuk 4). Waar je ze vindt, staat in het plan.

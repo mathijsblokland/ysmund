@@ -1,5 +1,7 @@
 # Craften los van de code
 
+Het vervolg, met 50 recepten per vak, staat in [crafting-plan.md](crafting-plan.md).
+
 Doel: elk vak in één eigen bestand (`data/crafts/`), met elk recept als één compleet blok: wat het vraagt, wat het maakt, wat dat voorwerp doet en waar je het leert. Daarna kunnen we verdieping aanbrengen: tussenproducten, recepten die op elkaar volgen en vakken die elkaar nodig hebben. Het hele plan met voorbeelden: https://claude.ai/artifact/GsDd3Cc3tGyqKfwxJ5vN1f
 
 **Tijdens de ombouw** veranderen we geen balans en geen teksten van recepten. Ideeën gaan op een lijst, een echte fout krijgt een eigen PR.

@@ -13,12 +13,14 @@ Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, re
 | `addTo` | Keuzes in een scène die al bestaat, zoals `w_ysmund`. Ze komen vóór de uitgang. Met `{ text: [...], choices: [...] }` komt er ook een regel onder de tekst van die scène: iets in de stad dat anders blijft. `enter` voegt een effect toe. Een andere plek kan ook: `at: 'first'`, `at: 'last'` of `before: 'id-van-een-keuze'`. Meer plekken in dezelfde scène? Dan een lijst: `[ { at: 'first', choices: [...] }, { choices: [...] } ]` |
 | `names` | Stukjes tekst die vaak terugkomen: `names: { seeker: { if: '...', text: 'Runa', else: 'Doran' } }`. In de tekst schrijf je dan `{seeker}` |
 | `facts` | Voorwaarden die vaak terugkomen: `facts: { clan_trusts: 'flag.clan >= 2 or ...' }`. Daarna schrijf je `show: 'clan_trusts'`. Een naam heeft altijd een `_` |
-| `fights` | Eigen gevechten: `fights: { st_porters: { enemies: ['lampwarden'], win: { go: 'st_letter', effect: { ... } }, lose: { ... } } }`. Een baas krijgt `boss: true`, en vrienden helpen met `help: [ { if: '...', damage: 3, text: '...' } ]` |
+| `fights` | Eigen gevechten: `fights: { st_porters: { enemies: ['lampwarden'], win: { go: 'st_letter', effect: { ... } }, lose: { ... } } }`. Een baas krijgt `boss: true` en soms een eigen `title`, en vrienden helpen met `help: [ { if: '...', damage: 3, text: '...' } ]` |
 | `scenes` | De scènes: `title`, `art`, `text`, `choices`, en soms `enter` (een effect bij binnenkomst), `when` en `redirect` |
 | `shared` | Keuzes die in meer scènes staan: `shared: { 'free-lies': [ ... ] }`. In een scène schrijf je dan `{ use: 'free-lies' }`. Met `go: '@here'` blijf je waar je bent |
 | `main`, `clues`, `echoes` | Alleen voor het hoofdverhaal van een hoofdstuk: de hoofdtaak in het dagboek, de vlaggen die een aanwijzing zijn, en de zinnen aan het einde |
 | `quest.finish` | Een taak die vanzelf klaar is als alle stappen klaar zijn: `finish: { effect: { gold: 10 }, text: 'Quest done...' }` |
 | `stages` | Voor een hoofdstuk in de open wereld: de hoofdkaart in het dagboek die de weg wijst. `stages: [ { when: '...', card: { title, type, text, steps } }, { when: '...', card: false } ]`. Bij `false` staat alleen de taak van het hoofdstuk er |
+| `part` | Alleen voor een hoofdstuk in de open wereld: `part: 3`. Dan is `chapter 3 exists` waar, en krijgt het een eigen deel op de verhaalkaart |
+| `late: true` | De gebeurtenissen in dit bestand komen ook in de stapels van helden die al onderweg waren toen ze erbij kwamen. Eén keer |
 | `chapter` | Alleen voor hoofdstuk 1: `chapter: 1`. Zonder dit speelt het verhaal in de open wereld |
 | `title` | De naam op de verhaalkaart, als er geen taak is |
 
@@ -74,7 +76,7 @@ Zonder `once`, `repeat` of `cooldown` onthoudt het spel een keuze met tekst of e
 - `{ if: 'flag.coffin_open', text: '...', else: '...' }` staat er alleen soms. In een scène kunnen `text` en `else` ook een lijst met alinea's zijn.
 - `{ first: [ { if: '...', text: '...' }, '...' ] }` neemt het eerste stuk dat past. Een gewone lijst neemt **alles** wat past.
 - `{ list: ['...', '...'] }` in een scène zijn punten onder elkaar.
-- `{companion}` is de eerste van je crew die bij je is, `{holder}` wie voor je zou blijven staan (je guard, of anders die eerste) en `{fallen}` wie er net viel.
+- `{companion}` is de eerste van je crew die bij je is, `{holder}` wie voor je zou blijven staan (je guard, of anders die eerste) en `{fallen}` wie er net viel. `{patched_by}` is de groep die je opraapte na een verloren gevecht.
 - `{bed_time}` is tot wanneer je slaapt, `{still_unwell}` wat je daarna nog mankeert, `{found}` wat je net vond.
 - `{open_tasks}` zijn de taken die nog niet klaar zijn, met een komma ertussen. Een taak met `later: '...'` telt niet mee als dat waar is: die kan later nog. Elk getal van de held kan ook: `{nights_left}`, `{gold}`.
 - `{name}` is de naam van de held, `{crew.scout}` de naam van je scout, `{flag.stake}` wat er in een vlag staat.

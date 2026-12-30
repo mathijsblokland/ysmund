@@ -22,13 +22,12 @@ function collect() {
   const heads = (file, re, make) => { const list = sections[file] = [], lines = files[file].split('\n'); lines.forEach((l, i) => { const m = l.match(re); if (!m) return; const intro = []; for (let j = i + 1; /^\s*\/\/ /.test(lines[j]); j++) intro.push(lines[j].replace(/^\s*\/\/ /, '')); const id = make(m, intro.join(' ')); if (id) list.push([i + 1, id]); }); };
   const nice = s => s.toLowerCase().replace(/(^|\s|-)(\w)/g, (_, a, b) => a + b.toUpperCase());
   // The towns and the events of the open world have no task of their own.
-  const PART = { 1: 'Hoofdstuk 1' }, partOf = def => PART[def.chapter] || (def.stages ? 'Hoofdstuk 2' : '') || (/^(town-|rimewild-)/.test(def.id) || ['first-fire', 'lost-hunters', 'three-knocks', 'living-off-the-land', 'compass-for-rurik', 'letter-for-the-keeper'].includes(def.id) ? 'Open wereld' : 'Kleine verhalen'), storyGroups = one => { for (const file in story) { if (partOf(story[file].def) !== one) continue; const { def, src } = story[file], head = src.split('\n').filter((l, i, a) => l.startsWith('//') && a.slice(0, i).every(x => x.startsWith('//'))).map(l => l.slice(3));
+  const PART = { 1: 'Hoofdstuk 1' }, partOf = def => PART[def.chapter] || (def.part ? 'Hoofdstuk ' + def.part : '') || (/^(town-|rimewild-)/.test(def.id) || ['first-fire', 'lost-hunters', 'three-knocks', 'living-off-the-land', 'compass-for-rurik', 'letter-for-the-keeper'].includes(def.id) ? 'Open wereld' : 'Kleine verhalen'), storyGroups = one => { for (const file in story) { if (partOf(story[file].def) !== one) continue; const { def, src } = story[file], head = src.split('\n').filter((l, i, a) => l.startsWith('//') && a.slice(0, i).every(x => x.startsWith('//'))).map(l => l.slice(3));
     story[file].group = group('st-' + tidy(def.title || (def.quest ? def.quest.title : def.id)), def.title || (def.quest ? def.quest.title : def.id), partOf(def), head.slice(1).join(' ') + (def.facts ? ' Voorwaarden met een eigen naam: ' + Object.entries(def.facts).map(([k, v]) => `${k} = ${v}`).join('; ') + '.' : '')).id; } };
   storyGroups('Hoofdstuk 1'); storyGroups('Open wereld');
-  group('world-events', 'Gebeurtenissen van hoofdstuk 3', 'Open wereld'); group('world', 'Regels van de open wereld', 'Open wereld'); sections['data/world.js'] = [[1, 'world']];
+  group('world', 'Regels van de open wereld', 'Open wereld'); sections['data/world.js'] = [[1, 'world']];
   storyGroups('Hoofdstuk 2');
-  group('ch3', "The Crown's Bargain", 'Hoofdstuk 3'); sections['data/chapter3.js'] = [[1, 'ch3']];
-  { const at = files['data/chapter3.js'].split('\n').findIndex(l => /-{6,} new events/.test(l)); if (at > -1) sections['data/chapter3.js'].push([at + 1, 'world-events']); }
+  storyGroups('Hoofdstuk 3');
 
   storyGroups('Kleine verhalen');
   group('rules', 'Winkels, spelletjes en dreigingen', 'Spelregels', 'Deze scènes horen bij de regels van het spel en blijven code.');
@@ -111,7 +110,7 @@ function collect() {
     // A story often goes on somewhere else: you do A, and that opens a choice in the town that leads to B. Then B comes after A.
     const does = id => JSON.stringify([scenes[id].enter, scenes[id].choices.map(c => [c.out, c.ok, c.fail, c.once && 'flag.' + c.once, c.starts && `quest.${c.starts} → active`])]);
     const direct = new Set(g.scenes.flatMap(a => links(a).filter(b => own.has(b) && b !== a && g.scenes.indexOf(b) > g.scenes.indexOf(a)))); g.later = [];
-    if (/^(st-|ch2|ch3)/.test(g.id)) g.scenes.forEach((b, i) => { if (direct.has(b)) return; const wants = new Set(); for (const x of scenes[b].in) if (x.scene && !own.has(x.scene)) { const c = scenes[x.scene].choices[x.choice] || {}; for (const m of `${c.show || ''} ${c.need || ''}`.replace(/not (flag|quest)\.\w+( is \w+)?/g, '').matchAll(/(flag|quest)\.\w+/g)) wants.add(m[0]); }
+    if (/^st-/.test(g.id)) g.scenes.forEach((b, i) => { if (direct.has(b)) return; const wants = new Set(); for (const x of scenes[b].in) if (x.scene && !own.has(x.scene)) { const c = scenes[x.scene].choices[x.choice] || {}; for (const m of `${c.show || ''} ${c.need || ''}`.replace(/not (flag|quest)\.\w+( is \w+)?/g, '').matchAll(/(flag|quest)\.\w+/g)) wants.add(m[0]); }
       for (let j = i - 1; j >= 0; j--) if ([...wants].some(k => new RegExp(`${k.replace('.', '\\.')}(?!\\w)`).test(does(g.scenes[j])))) { g.later.push([g.scenes[j], b]); return; } });
     const next = id => scenes[id] ? [...links(id).filter(x => own.has(x) && x !== id), ...g.later.filter(l => l[0] === id).map(l => l[1])] : [];
     const level = {}, visit = (s, at) => { const q = [[s, at]]; level[s] = at; while (q.length) { const [id, l] = q.shift(); for (const x of next(id)) if (!(x in level)) { level[x] = l + 1; q.push([x, l + 1]); } } };

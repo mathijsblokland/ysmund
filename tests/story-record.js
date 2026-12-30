@@ -53,10 +53,11 @@ function stage() {
   const put = json => { for (const k of Object.keys(S)) delete S[k]; w.Object.assign(S, w.JSON.parse(json)); try { S.hp = Math.min(S.hp, w.H.maxhp(S)); } catch (e) { /* a hero that cannot exist */ }
     // The game itself does this before anything happens: the cart and the crew are in order, and an event knows where you were going.
     S.after = S.after || (S.world ? 'w_ysmund' : 'square'); if (S.world || S.crew || S.cart) try { w.H.seatFree(S); } catch (e) { /* a hero that cannot exist */ } };   // never more health than the most you can have
+  const most = v => { try { return Math.min(v, w.H.maxhp(S)); } catch (e) { return v; } };   // the game does this after every choice
   // Two ways to say the same count as one: a flag that is off, 0 or was never on, and an empty purse.
   const fields = () => { const o = {}; for (const k of Object.keys(S)) { const v = S[k]; if (NOT_STORY.has(k)) continue;
     if (v && typeof v === 'object' && !Array.isArray(v) && !w.Array.isArray(v)) for (const x of Object.keys(v)) { if (k === 'condFrom' && !w.RULES.condTicks[x]) continue;   // since when: only for what gets worse every day
-      if (k !== 'flags' || (v[x] !== false && v[x] !== 0)) o[k + '.' + x] = w.JSON.stringify(v[x]); } else o[k] = w.JSON.stringify(k === 'gold' && v < 0 ? 0 : v); } return o; };
+      if (k !== 'flags' || (v[x] !== false && v[x] !== 0)) o[k + '.' + x] = w.JSON.stringify(v[x]); } else o[k] = w.JSON.stringify(k === 'gold' && v < 0 ? 0 : k === 'hp' ? most(v) : v); } return o; };
   return { g, w, S, put, fields, errors };
 }
 // Scenes you only reach in one way: a hero who cannot be there is not recorded.

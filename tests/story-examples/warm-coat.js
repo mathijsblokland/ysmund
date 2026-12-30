@@ -3,11 +3,13 @@
 
 STORY({
   id: 'warm-coat',
+  part: 9,
+  late: true,
 
   names: { cheer: [ { if: 'rurik is here', text: 'Rurik cheers.' }, { if: 'lies is here', text: 'Lies laughs.' } ] },
   facts: { coat_fits: 'flag.coat >= 2 or learned.velvet_purse', coat_ok: 'flag.coat >= 1' },
 
-  quest: { id: 'q_coat', title: 'The Warm Coat', type: 'Main quest', text: 'A coat.', steps: [ { text: 'Wear it', done: 'coat_fits' } ] },
+  quest: { id: 'q_coat', title: 'The Warm Coat', type: 'Main quest', text: 'A coat: {flag.coat_end}', steps: [ { text: 'Wear it', done: 'coat_fits' } ] },
 
   stages: [
     { when: 'quest.q_coat is not started and flag.coat', card: { title: 'Find a coat', type: 'Main quest', text: 'Brr.', steps: [ { text: 'Look', done: 'flag.cold' } ] } },
@@ -16,7 +18,16 @@ STORY({
 
   clues: ['coat_smell', { main: 'coat_label' }],
 
+  fights: { sk_moths: { title: 'The Moths', enemies: ['frost_wolf'], win: { go: 'sk_coat' } } },
+
   scenes: {
+    wv_sk_wind: {
+      title: 'Road Event: Wind',
+      art: 'scene_road_coast',
+      deck: 'coast',
+      text: 'A cold wind.',
+      choices: [ { id: 'go-on', title: 'Go on', text: '{patched_by} would know.', go: '@after' } ]
+    },
     sk_coat: {
       title: 'A Coat',
       art: 'scene_greyhold',

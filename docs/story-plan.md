@@ -17,10 +17,10 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [x] PR 8: hoofdstuk 1
 - [x] PR 9: open wereld
 - [x] PR 10: hoofdstuk 2
+- [x] PR 11: hoofdstuk 3
 
-**Over in de nieuwe vorm:** 189 van de 218 scènes, 4 nooduitgangen (`js/story-code.js`).
+**Over in de nieuwe vorm:** 214 van de 218 scènes, 4 nooduitgangen (`js/story-code.js`). De vier andere blijven code: zie "Wat code blijft".
 
-- [ ] PR 11: hoofdstuk 3
 - [ ] PR 12: opruimen
 - [ ] PR 13: handleiding, `npm run nieuw-verhaal` en één nieuw verhaal
 
@@ -59,6 +59,10 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 | `pell_lost` | Pell verliezen in een gevecht wordt onthouden, maar niemand heeft het erover |
 | `recipe_fish_stew`, `recipe_smoked_whale`, `ruin_known` | Restjes: het recept en de kaart worden al op een andere manier onthouden |
 
+### Fouten voor een eigen PR, gevonden op 30 december 2026
+- **The Crown's Bargain** (`c3_end_bargain`): de mist gaat altijd mee naar het zuiden. Het was de bedoeling dat dat alleen gebeurt als er eerder al iets was wakker gemaakt. Daardoor ziet niemand de rustige tekst en het beeld `ending_crowns_bargain`, en krijgt dit einde altijd 1 ster in plaats van soms 2.
+- **De aanwijzing `c3_ledger`** staat in het dagboek bij de hoofdkaart, en de andere vier bij de taak van hoofdstuk 3.
+
 ## De opname
 `tests/story-record.json` onthoudt wat elke scène, keuze, quest en elk gevecht doet, voor ruim 80.000 verschillende helden, en wat er op het scherm gebeurt als je op een keuze drukt. `npm test` speelt de opname af.
 
@@ -81,5 +85,4 @@ In `data/world.js` staan nog vier scènes die meer regel zijn dan verhaal: onder
 
 ## Wat de opname niet ziet
 - **Oude saves**: die hebben hun eigen test (`tests/saves/`).
-- **Dode keuzes** die geen speler nog kan zien omdat een later hoofdstuk nu wel bestaat (`chapter3.js`). Die ruimen we op in PR 12.
 - **Kroegspellen, vrede sluiten, zoektochten en winkels** maar voor een deel: dat zijn regels van het spel, ze blijven code en hebben hun eigen tests.

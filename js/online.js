@@ -9,7 +9,7 @@
   const write = m => { try { window.DEVICE.store.set(KEY, JSON.stringify(m)); } catch (e) { /* the phone is full: the game says so itself */ } };
   const change = f => { const m = read(); f(m); write(m); return m; };
 
-  // What can go wrong, in one word (kind): offline, wait (too many tries, or the database has a problem of its own), email, code, ended (sign in again), update, other.
+  // What can go wrong, in one word (kind): offline, wait (too many tries, or the database has a problem of its own), email, code, human (no proof that this is a person), stopped (by the player), ended (sign in again), update, other.
   function trouble(kind, message) { const e = new Error(message || kind); e.kind = kind; return e; }
   async function call(path, { method = 'POST', body, token, keepalive } = {}) {
     if (!on()) throw trouble('other', 'no project');
@@ -21,7 +21,7 @@
       const t = await res.text(); try { data = t ? JSON.parse(t) : null; } catch (e) { data = null; }
     } catch (e) { throw trouble('offline'); } finally { clearTimeout(timer); }
     if (res.ok) return data;
-    const e = trouble(res.status === 429 || res.status >= 500 ? 'wait' : 'other', (data && (data.message || data.msg || data.error_description)) || String(res.status)); e.status = res.status; throw e;
+    const e = trouble(res.status === 429 || res.status >= 500 ? 'wait' : 'other', (data && (data.message || data.msg || data.error_description)) || String(res.status)); e.status = res.status; e.why = data && (data.error_code || data.code); throw e;
   }
 
   // ---------- the session ----------
@@ -50,10 +50,12 @@
   // ---------- signing in and out ----------
   const okEmail = t => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) && t.length <= 254;
   const ours = e => e.status >= 500 ? trouble('other', e.message) : e;   // while signing in: say that it is our problem, not too many tries
-  async function sendCode(email) {
+  async function sendCode(email, words) {
     email = String(email).trim(); if (!okEmail(email)) throw trouble('email');
     if (!read().ready) change(m => { delete m.session; });   // a sign-in that stopped halfway, perhaps with another address
-    try { await call('/auth/v1/otp', { body: { email, create_user: true } }); } catch (e) { throw e.kind === 'other' && (e.status === 400 || e.status === 422) ? trouble('email', e.message) : ours(e); }
+    // With a key for Turnstile the database only sends a code to a person (js/human.js). The proof works once, so every code needs a new one.
+    const token = P.human && P.check ? await window.HUMAN.check(P.check, words || { title: 'One moment. Are you a person?', stop: 'Cancel' }) : null;
+    try { await call('/auth/v1/otp', { body: { email, create_user: true, ...(token ? { gotrue_meta_security: { captcha_token: token } } : {}) } }); } catch (e) { if (e.why === 'captcha_failed') throw trouble('human', e.message); throw e.kind === 'other' && (e.status === 400 || e.status === 422) ? trouble('email', e.message) : ours(e); }
   }
   // over16: the player said so, together with agreeing to what we keep.
   async function enter(email, code, over16) {

@@ -23,7 +23,7 @@ const WIDTH = { scene: 1280, event: 1280, ending: 1280, intro: 1672, cart: 960, 
 const QUALITY = 82, RECIPE = `1-${QUALITY}`;   // change the number when the way pictures are made changes
 
 rmSync(to, { recursive: true, force: true }); mkdirSync(join(to, 'images'), { recursive: true });
-for (const f of ['index.html', 'manifest.webmanifest', ...(APP ? [] : ['sw.js'])]) cpSync(at(f), join(to, f));
+for (const f of ['index.html', 'manifest.webmanifest', ...(APP ? [] : ['sw.js', 'check.html'])]) if (f !== 'check.html' || existsSync(at(f))) cpSync(at(f), join(to, f));
 for (const d of ['js', 'data', 'fonts', 'icons']) cpSync(at(d), join(to, d), { recursive: true });
 
 const files = readdirSync(at('images')).filter((f) => /\.(webp|png)$/.test(f)), cache = at('.cache', 'pictures');
@@ -63,7 +63,10 @@ if (HOST) writeFileSync(join(to, '_headers'), `/images/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
-${DEV ? '  X-Robots-Tag: noindex\n' : ''}`);
+${DEV ? '  X-Robots-Tag: noindex\n' : ''}/check
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'
+`);   // /check (check.html) is made to stand in a small window of the game, also in the app
 // Drop small pictures that no picture uses any more.
 const used = new Set(files.map((f) => version['images/' + f])); for (const k of readdirSync(cache)) if (!used.has(k.slice(0, 8))) rmSync(join(cache, k));
 const mb = (n) => (n / 1e6).toFixed(1) + ' MB';

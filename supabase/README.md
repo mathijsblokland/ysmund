@@ -101,6 +101,23 @@ Alleen accounts in die lijst zien de cijfers. De database geeft nooit e-mailadre
 
 **Een speler helpen:** vraag om de heldcode, die onderaan in het menu van het spel staat, en zoek hem op in het logboek. Van een speler met een account kun je de held downloaden en in je eigen spel openen met *Bring back a hero from a file*. Die knop zien alleen beheerders.
 
+**7. Turnstile: alleen mensen krijgen een code**
+
+Zonder dit kan een robot duizenden codes laten mailen, naar wie hij wil en op jouw kosten. Je speler merkt er bijna nooit iets van.
+
+1. Kijk of `https://test.ysmund.app/check` opent. Je ziet een lege pagina, en dat klopt.
+2. Ga in Cloudflare naar *Turnstile* en kies *Add widget*. Naam: `ysmund-test`. Hostname: alleen `test.ysmund.app`. Mode: *Managed*.
+3. Zet de **Site Key** in [data/online.js](../data/online.js) bij `test`, achter `human`. Die mag openbaar zijn.
+4. Wacht tot die versie op `test.ysmund.app` staat, en log daar één keer in.
+5. Zet pas daarna de controle aan in Supabase: *Authentication → Attack Protection → Enable Captcha protection*, kies *Turnstile* en plak daar de **Secret Key**. Zet die nergens anders neer.
+6. Log nog een keer in, op het web, in het logboek en in de app.
+
+Doe je stap 5 te vroeg, dan kan niemand een code krijgen. Zet de controle in Supabase dan weer uit. Het spel op je eigen computer en in de app gebruikt dezelfde pagina op `test.ysmund.app`. Zet daarom geen slot (Cloudflare Access) op `/check`.
+
+**8. Backups**
+
+Zie [BACKUP.md](BACKUP.md).
+
 ## Zie je een speler zonder account niet in het logboek?
 
 Open het menu in de testversie. Onderaan staat na *Test:* waar de held blijft:
@@ -127,7 +144,8 @@ Bij de volgende keer dat het spel online kijkt, zijn de plekken er.
 ## Sleutels
 
 - **Mag in het spel en in de chat:** de *Project URL* en de *publishable key*.
-- **Nooit in de repo of in de chat:** de *secret key*, het databasewachtwoord en het API-token van Cloudflare.
+- **Mag ook:** de *Site Key* van Turnstile.
+- **Nooit in de repo of in de chat:** de *secret key*, het databasewachtwoord, het API-token van Cloudflare, de *Secret Key* van Turnstile, de sleutels van R2 en het wachtwoord van de backups.
 
 ## Iets veranderen
 

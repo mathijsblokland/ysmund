@@ -19,13 +19,13 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [x] PR 10: hoofdstuk 2
 - [x] PR 11: hoofdstuk 3
 - [x] PR 12: opruimen
+- [x] PR 13: handleiding en `npm run nieuw-verhaal`. Het nieuwe verhaal (Somebody's Egg) is klaar maar geparkeerd: tak `parked/somebodys-egg`
 
 **Over in de nieuwe vorm:** 214 van de 218 scènes, 4 nooduitgangen (`js/story-code.js`). De vier andere blijven code: zie "Wat code blijft".
 
-- [ ] PR 13: handleiding, `npm run nieuw-verhaal` en één nieuw verhaal
 
 ## De taal en de controle
-Hoe je een verhaal schrijft, staat in [story-language.md](story-language.md). `js/story.js` maakt van een verhaalbestand scènes en keuzes voor het spel. `npm run verhaalcontrole` leest alle bestanden in `data/story/` en zegt per fout in welk bestand, welke regel, welke scène en welke keuze hij zit. `npm test` doet hetzelfde.
+Een nieuw verhaal in zes stappen: [nieuw-verhaal.md](nieuw-verhaal.md). Alle woorden: [story-language.md](story-language.md). `js/story.js` maakt van een verhaalbestand scènes en keuzes voor het spel. `npm run verhaalcontrole` leest alle bestanden in `data/story/` en zegt per fout in welk bestand, welke regel, welke scène en welke keuze hij zit. `npm test` doet hetzelfde.
 
 Wat geen woorden heeft, krijgt een naam in `js/story-code.js` (`do: 'naam'`). Zijn dat er na de ombouw meer dan 40, dan is de taal te klein.
 

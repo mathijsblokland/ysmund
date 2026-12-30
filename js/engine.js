@@ -1631,6 +1631,9 @@ function craftQuestCheck(S_) {
   const q = ((window.CHAPTERS.world || {}).quests || {}).q_craft;
   if (!q || (S_.quests || {}).q_craft !== 'active' || !q.steps.every(st => st[1](S_))) return '';
   H.quest(S_, 'q_craft', 'done'); if (q.done) q.done(S_);
+  // It ends while you cook, eat or gather, often on the Hero page: a page of its own when you are back in the story,
+  // so you see it, as you see every other task that ends.
+  if (q.doneText) { S_.notes = S_.notes || []; S_.notes.push(`<p><b>${esc(q.doneText)}</b></p>`); }
   return q.doneText || '';
 }
 const mname = m => (L().mats[m] || [m, ''])[0];

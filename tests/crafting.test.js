@@ -122,7 +122,7 @@ test('recipe book: known recipes with ingredients, unknown ones with how to lear
   assert.match(t, /Unknown recipe\s*Greta at the Frozen Kettle/, 'Cooking, the campfire\'s craft, is open');
   assert.doesNotMatch(t, /Healing Draught/, 'the other crafts are closed');
   g.q('[data-bk=alchemy]').click();
-  assert.match(main(g), /Alchemy\s*none ready\s*Alchemy level 1\s*4 of 8 known/, 'alchemists start with two, and their own class work');
+  assert.match(main(g), /Alchemy\s*none ready\s*Level 1\s*4 of 8 known/, 'alchemists start with two, and their own class work');
   assert.match(main(g), /Healing Draught\s*1 Bog herb · 1 Snowberries/);
   g.q('[data-br=healing_draught]').click(); assert.match(g.q('.csheet').textContent, /Not enough materials/);
   H(g).giveMat(g.S, 'bog_herb', 1); H(g).giveMat(g.S, 'snowberries', 1); g.q('[data-br=healing_draught]').click();

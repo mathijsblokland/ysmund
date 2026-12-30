@@ -181,6 +181,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 /* test card */
 .flipper{position:absolute;inset:0;transition:transform 0.6s;transform-style:preserve-3d;display:block}
 .flipper.on{transform:rotateY(180deg)}
+.cshown{position:relative;display:block;width:108px;height:156px;flex-shrink:0}.cshown.turn{animation:cturn 0.45s ease}@keyframes cturn{from{transform:perspective(800px) rotateY(90deg)}to{transform:none}}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:block}
 .face.back{transform:rotateY(180deg)}
 .card{position:relative;display:flex;align-items:center;justify-content:center;border:1.5px solid #C99A4A;box-shadow:inset 0 0 0 3px #141A22,inset 0 0 0 4px rgba(201,154,74,0.5),0 10px 22px rgba(0,0,0,0.5)}
@@ -446,7 +447,7 @@ button.brow{width:100%;align-items:center;background:transparent;border:0;border
 #overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,12,0.7);z-index:50;padding:20px}
 #overlay.on{display:flex}
 .dialog{width:100%;max-width:340px}
-@media (prefers-reduced-motion:reduce){.flipper{transition:none}}
+@media (prefers-reduced-motion:reduce){.flipper{transition:none}.cshown.turn{animation:none}}
 </style></head><body><div id="app"><p style="padding:20px">Loading…</p></div><div id="overlay"></div><div id="turn" role="status"><i aria-hidden="true"></i><span>Turn your phone upright to play.</span></div>
 <script src="data/version.js"></script>
 <script src="data/choice-names.js"></script>

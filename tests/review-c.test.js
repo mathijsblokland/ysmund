@@ -123,9 +123,9 @@ test('the Caravan tab shows your cargo like the bag: a cell per crate, free crat
   g.S.seen = { saltmere: { day: 3, p: { furs: { buy: null, sell: 21 } } } };
   const t = caravan(g);
   assert.match(t, /Cargo · 3\/6/);
-  assert.equal(g.all('main [data-sel^="cargo:"]').length, 3); assert.equal(g.all('main .pgrid .pcell.empty').length, 3);
+  assert.equal(g.all('main [data-sel^="cargo:"]').length, 3); assert.equal(g.all('main .pgrid .pcell.empty.kcrate').length, 3);
   g.q('[data-sel="cargo:furs"]').click();
-  const tip = g.q('main').textContent.replace(/\s+/g, ' ');
+  const tip = g.q('.csheet').textContent.replace(/\s+/g, ' ');
   assert.match(tip, /Cargo · ×2/); assert.match(tip, /You paid about 8 crowns a crate/);
   assert.match(tip, /Best price you saw: 21 crowns at Saltmere \(day 3\)/); assert.match(tip, /Wanted in: .*Greyhold/);
   const g2 = inWorld(); assert.match(caravan(g2), /Your cart is empty/);

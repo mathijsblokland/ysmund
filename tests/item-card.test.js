@@ -23,7 +23,7 @@ test('the stove, the recipe book and the supplies on the market', () => {
   const box = g.q('.cbox[data-info^="mat:"]'); assert.ok(box.querySelector('img')); assert.match(tap(g, box), /Found/); close(g);
   const made = g.q('.csheet [data-info="item:fish_stew"]'); assert.match(made.querySelector('img').getAttribute('src'), /item_fish_stew/); assert.match(tap(g, made), /health/); close(g);
   g.q('#crbook').click(); if (!g.q('[data-br=fish_stew]')) g.q('[data-bk=cooking]').click(); g.q('[data-br=fish_stew]').click(); tap(g, g.q('.csheet [data-info="item:fish_stew"]')); close(g); g.q('#bkback').click(); g.q('#crleave').click();
-  g.at('w_ysmund'); g.pick('Trade at the harbour market'); g.q('[data-mtab=supplies]').click(); const m = g.q('.mrow [data-info^="mat:"]'); assert.ok(m.querySelector('img')); tap(g, m); close(g);
+  g.at('w_ysmund'); g.pick('Trade at the harbour market'); const m = g.q('.mrow [data-info^="mat:"]'); assert.ok(m.querySelector('img')); tap(g, m); close(g);
 });
 test('a new hero can see what an origin and a class bring, before there is a hero', () => {
   const g = game(); g.q('[data-new]').click(); g.q('#iskip').click(); g.q('#cnext').click(); g.q('#cnext').click(); g.q('[data-c="rogue"]').click();

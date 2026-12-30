@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'caravan-v2', version: '0.1.4', date: '2026-12-30', title: 'One cart, two holds',
+    items: [
+      'Materials and your caravan are one tab now. Your cart has cargo, crates for the market, and supplies, loose materials for cooking and crafting. A bigger cart holds more of both.',
+      'Tap a crate of salt, wine, spices, iron ore or whale oil to open it into 10 loose ones. Ten loose ones pack back into a crate.',
+      'The market sells crates and loose materials under Buy, and buys both under Sell. Two bars show how full your cargo and your supplies are.',
+      'Hallvard the wainwright shows his carts and workshops on one page. From a mule cart on, a forge, an alchemist\'s chest or a workbench on the back lets you craft on the road. You can always cook at your cart.'
+    ] },
   { v: 'craft-v2', version: '0.1.4', date: '2026-12-30', title: 'A new Cook & Craft',
     items: [
       'At a campfire or workplace you now see every recipe you know, the ones you can make right now first. Tap one for its card: what it does, what it needs and what it is worth.',

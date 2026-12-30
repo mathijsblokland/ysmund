@@ -539,7 +539,7 @@ const timeLabel = () => `${ui('dayN', { n: S.time.day })} · ${ui('ph_' + PHASES
 // ---------- the course of the story (js/scenes.js) ----------
 const { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, tryAgain, resolve, backToStep, isBack } = window.PARTS.scenes({
   get S() { return S; }, set CH(c) { CH = c; },
-  R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft, showCheck, storyDc, choiceBonus,
+  R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft, openStables: () => openStables(), showCheck, storyDc, choiceBonus,
   crewWith: (S_, role) => crewWith(S_, role), startFight: (...a) => startFight(...a), openMarket: (...a) => openMarket(...a)   // these start later
 });
 // ---------- design tokens per skill ----------
@@ -915,7 +915,7 @@ function hud(variant) {
 let VIEW = 'story';
 function nav() {
   const items = [['story', 'book', ui('story2')], ...(S.world ? [['map', 'map', ui('map')]] : []), ['quests', 'quests', ui('quests')], ['hero', 'hero', ui('hero2')], ['skills', 'skills', ui('skills2')], ['deck', 'deck', ui('deck2')]];
-  return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id || (id === 'story' && (VIEW === 'market' || VIEW === 'craft')) || (id === 'hero' && VIEW === 'recipes'); const col = on ? '#F2C46E' : '#9FB0BC';
+  return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id || (id === 'story' && (VIEW === 'market' || VIEW === 'craft' || VIEW === 'stables')) || (id === 'hero' && VIEW === 'recipes'); const col = on ? '#F2C46E' : '#9FB0BC';
     const badge = id === 'skills' && S.talentPts ? S.talentPts : id === 'hero' && S.abilityPts ? S.abilityPts : id === 'quests' ? newQuests().length : 0;
     const fresh = id === 'map' && !(S.flags || {}).map_seen && !on;   // the map is new: a dot until you open it
     return `<button class="navb" data-nav="${id}" style="color:${col}" ${on ? 'aria-current="page"' : ''}>${on ? '<span class="navdia"></span>' : ''}${badge ? `<span class="navbadge">${badge}</span>` : fresh ? `<span class="navnew" aria-label="${esc(ui('newW'))}">${esc(ui('newW'))}</span>` : ''}${ico(icon, 23, col)}<span class="navl">${label}</span></button>`; }).join('')}</nav>`;
@@ -932,7 +932,7 @@ function openView(v) {
   if (VIEW === 'story') { const e = storyScroll(); LEFT = { screen: SCREEN, y: e ? e.scrollTop : 0 }; }
   if (v === 'map') S.flags.map_seen = true;
   if (v === 'quests') { questFresh = newQuests(); if (questFresh.length) { questTab = 'quests'; questOpen = questFresh[questFresh.length - 1]; } }
-  VIEW = v; ({ craft: craftView, recipes: recipesView, market: marketView, map: mapView, quests: questsView, hero: heroView, skills: treeView, deck: deckView })[v]();
+  VIEW = v; ({ craft: craftView, recipes: recipesView, market: marketView, stables: stablesView, map: mapView, quests: questsView, hero: heroView, skills: treeView, deck: deckView })[v]();
 }
 function bindChrome() {
   document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => openView(b.dataset.nav));
@@ -1229,11 +1229,13 @@ const matPic = (m, size, pct) => { const src = refPic('mat:' + m); return src ? 
 function itemColour(k) { const it = R.items[k] || {}; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; }
 const itemKind = k => ui('kind_' + ((R.items[k] || {}).kind || 'key'));
 function heroView() {
+  if (S.world && heroTab === 'mats') heroTab = 'caravan';   // in the open world your materials are the supplies on your cart
   SCREEN = 'hero:' + heroTab;
   VIEW = 'hero';
-  const head = tabs([['gear', ui('gear'), null, 'armour'], ['pack', ui('pack'), null, 'pack'], ['mats', ui('materials'), null, 'bag'], ...(S.world ? [['caravan', ui('caravanW'), null, 'cart']] : [])], heroTab, 'htab');
+  const head = tabs([['gear', ui('gear'), null, 'armour'], ['pack', ui('pack'), null, 'pack'], ...(S.world ? [['caravan', ui('caravanW'), null, 'cart']] : [['mats', ui('materials'), null, 'bag']])], heroTab, 'htab');
+  KVSHEET = '';
   const body = heroTab === 'gear' ? gearTab() : heroTab === 'mats' ? matsTab() : heroTab === 'caravan' ? caravanTab() : packTab();
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${heroTab === 'caravan' ? coach('caravan') : heroTab === 'gear' ? coach('gear') : ''}${body}</main>${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${heroTab === 'caravan' ? coach('caravan') : heroTab === 'gear' ? coach('gear') : ''}${body}</main>${KVSHEET}${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
   document.querySelectorAll('[data-htab]').forEach(b => b.onclick = () => { heroTab = b.dataset.htab; SEL = null; heroView(); });
   document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { packFilter = b.dataset.pf; SEL = null; heroView(); });
   const act = $('#tipact'); if (act) act.onclick = () => itemAction(act.dataset.act);
@@ -1650,7 +1652,7 @@ function ensureCraft(S_) {
 const bagSlots = S_ => Object.values(ensureCraft(S_).mats).reduce((n, v) => n + Math.ceil(v / CR().bag.stack), 0);
 function giveMat(S_, m, n) {          // as many as fit in the bag; returns how many went in
   ensureCraft(S_); let got = 0;
-  for (let i = 0; i < n; i++) { const have = S_.mats[m] || 0; if (have % CR().bag.stack === 0 && bagSlots(S_) >= CR().bag.slots) break; S_.mats[m] = have + 1; got++; }
+  for (let i = 0; i < n; i++) { const have = S_.mats[m] || 0; if (have % CR().bag.stack === 0 && bagSlots(S_) >= supplyCap(S_)) break; S_.mats[m] = have + 1; got++; }
   return got;
 }
 function takeMat(S_, m, n) { ensureCraft(S_); S_.mats[m] = Math.max(0, (S_.mats[m] || 0) - n); if (!S_.mats[m]) delete S_.mats[m]; }
@@ -1749,11 +1751,16 @@ H.sellMade = (S_, k) => { if (!(S_.items[k] > 0)) return 0; const n = makePrice(
 // CR_RES: what came of the last try at CR_MAKE. CR_XSTEP: the step of an experiment (0 choose, 1 in the pot, 2 result).
 let CR_TURN = false, CR_ST = null, CR_SHEET = null, CR_MAKE = null, CR_RES = null, CR_EXP = [], CR_XSTEP = 0, CR_XRES = null, CR_MSG = '', CR_FROM = 'craft', BOOK_OPEN = null;
 const CR_TRIES = {};   // per place: what you tried at this fire, newest first (this visit only)
+// At your cart (CR_CART, from the Caravan tab) you have a campfire and the workshop on your cart, wherever you are.
+let CR_CART = false;
 function stationsHere() {
-  const list = (CR().placeStations[S.place] || ['campfire']).filter(st => st !== 'runestone' || S.flags.spire_done || S.cls === 'mage');   // a Mage can read the old stones without the Spire
+  const list = CR_CART ? ['campfire'] : (CR().placeStations[S.place] || ['campfire']).filter(st => st !== 'runestone' || S.flags.spire_done || S.cls === 'mage');   // a Mage can read the old stones without the Spire
   if (S.cls === 'alchemist' && !list.includes('alchemy')) list.push('alchemy');
+  const f = S.world && fitting(); if (f && !list.includes(CV().fittings[f].station)) list.push(CV().fittings[f].station);
   return list;
 }
+// The station that comes from your cart, not from the place.
+const fromCart = st => { const f = S.world && fitting(); return !!f && CV().fittings[f].station === st && (CR_CART || !(CR().placeStations[S.place] || []).includes(st)); };
 const stationOf = craft => Object.keys(CR().stations).find(st => CR().stations[st].craft === craft);
 // ---------- craft levels ----------
 function craftXp(craft) { S.craftXp = S.craftXp || {}; return S.craftXp[craft] || 0; }
@@ -1796,12 +1803,12 @@ const madeEffect = R_ => R_.makes ? idesc(R_.makes) : R_.crate ? ui('crateHelp',
 const needsLine = R_ => Object.keys(R_.needs).map(m => `${R_.needs[m]} ${mname(m)}`).join(' · ');
 // The top of every craft screen: where you are, the Recipe Book, the stations here and Experiment.
 function craftTop(active) {
-  const where = S.place && W().places[S.place] ? W().places[S.place].name : '';
+  const where = CR_CART ? ui('atYourCart') : S.place && W().places[S.place] ? W().places[S.place].name : '';
   const tabs = stationsHere().map(st => [st, CR().stations[st].icon, ui('st_' + st)]).concat([['exp', 'help', ui('experiment')]]);
   return `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(where)}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${ui('cookCraft')}</h1></div>
       <button class="btn-dark" id="crbook" style="display:flex;align-items:center;gap:6px;background:none;box-shadow:inset 0 0 0 1px #5B6E7C;color:#F3EBDA">${ico('book', 16, '#F2C46E')}${ui('recipeBook')}</button></div>
     <div class="ctabs" style="grid-template-columns:repeat(${tabs.length},minmax(0,1fr))">${tabs.map(([id, icon, label]) => { const on = id === active;
-      return `<button class="ctab ${on ? 'on' : ''}" data-st="${id}" aria-pressed="${on}">${ico(icon, 20, on ? '#F2C46E' : '#9FB0BC')}<span>${esc(label)}</span></button>`; }).join('')}</div>`;
+      return `<button class="ctab ${on ? 'on' : ''}" data-st="${id}" aria-pressed="${on}">${ico(icon, 20, on ? '#F2C46E' : '#9FB0BC')}<span>${esc(label)}</span>${id !== 'exp' && fromCart(id) ? `<i class="ccart">${ui('cartTag')}</i>` : ''}</button>`; }).join('')}</div>`;
 }
 const stepsBar = (labels, at) => `<div class="csteps">${labels.map((l, i) => `<span class="${i <= at ? 'on' : ''}"><i></i>${esc(l)}</span>`).join('')}</div>`;
 // The recipe card that slides up, in the workshop and in the Recipe Book. mode: 'cook' (at the station: Cook it),
@@ -1863,7 +1870,7 @@ function craftView() {
   document.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { CR_SHEET = b.dataset.rc; CR_MSG = ''; craftView(); });
   bindSheet(() => { CR_SHEET = null; craftView(); });
   const mk = $('#crmake'); if (mk) mk.onclick = () => { CR_MAKE = CR_SHEET; CR_SHEET = null; CR_RES = null; CR_MSG = ''; craftView(); };
-  $('#crleave').onclick = () => { CR_MSG = ''; CR_EXP = []; CR_SHEET = null; CR_MAKE = null; VIEW = 'story'; render(); };
+  $('#crleave').onclick = () => { CR_MSG = ''; CR_EXP = []; CR_SHEET = null; CR_MAKE = null; if (CR_CART) { CR_CART = false; heroTab = 'caravan'; return openView('hero'); } VIEW = 'story'; render(); };
   bindChrome();
 }
 function bindCraftTop() {
@@ -2020,7 +2027,7 @@ function experiment() {
   CR_XRES = x; CR_XSTEP = 2;
   save(); levelGate(craftView);
 }
-function openCraft() { if (S.scene === 'w_craft_intro') S.scene = hub(); CR_MSG = ''; CR_EXP = []; CR_SHEET = null; CR_MAKE = null; CR_RES = null; CR_XSTEP = 0; CR_XRES = null; if (CR_ST === 'exp') CR_ST = null; save(); craftView(); }
+function openCraft(o) { CR_CART = !!(o && o.cart); if (S.scene === 'w_craft_intro') S.scene = hub(); CR_MSG = ''; CR_EXP = []; CR_SHEET = null; CR_MAKE = null; CR_RES = null; CR_XSTEP = 0; CR_XRES = null; if (CR_ST === 'exp') CR_ST = null; save(); craftView(); }
 // You are at a place where "Cook and craft" is a choice in the story: the Recipe Book can take you there.
 const craftAtHand = () => !!(S.world && S.flags.craft_open && !S.fight && S.scene === hub() && VIEW !== 'craft');
 
@@ -2092,7 +2099,27 @@ function ensureCaravan(S_) {
   return S_;
 }
 // Space you can use right now: a damaged cart carries half.
-function capNow(S_ = S) { const c = ensureCaravan(S_).cart; return (c.cond === 'damaged' ? Math.floor(c.cap / 2) : c.cap) + (passive(S_, 'cartRoom') || 0); }
+function capNow(S_ = S) { const c = ensureCaravan(S_).cart; return (c.cond === 'damaged' ? Math.floor(c.cap / 2) : c.cap) + (passive(S_, 'cartRoom') || 0) - (c.fit ? CV().fittings[c.fit].takes : 0); }
+// ---------- cargo and supplies (Karavaan v2) ----------
+// One cart, two holds: cargo (crates of trade goods, capNow) and supplies (loose materials, ten to a stack, supplyCap).
+// Before the open world there is no cart: then the supplies are the bag of crafting.js (bag.slots).
+function supplyCap(S_ = S) { if (!S_.world || !S_.cart) return CR().bag.slots; return (CV().carts[S_.cart.kind] || CV().carts.handcart).stacks || CR().bag.slots; }
+const fitting = (S_ = S) => (S_.cart && S_.cart.fit) || null;
+const goodOf = m => Object.keys(T().goods).find(g => T().goods[g].opens === m) || null;
+// Room for n more of a material in the supplies, without losing any.
+function suppliesRoom(S_, m, n) { const T_ = { mats: Object.assign({}, S_.mats || {}), world: S_.world, cart: S_.cart }; return giveMat(T_, m, n) === n; }
+const canOpen = (S_, g) => { const m = T().goods[g].opens; return !!(m && (ensureTrade(S_).goods[g] || 0) > 0 && suppliesRoom(S_, m, CV().crate)); };
+const canPack = (S_, m) => { const g = goodOf(m); return !!(g && H.mat(S_, m) >= CV().crate && cartUsed() < capNow(S_)); };
+// Opening a crate: ten loose ones in your supplies. What you paid for the crate goes with it.
+H.openCrate = (S_, g) => { if (!canOpen(S_, g)) return false; const c = ensureTrade(S_), m = T().goods[g].opens;
+  c.goods[g]--; if (!c.goods[g]) { delete c.goods[g]; delete c.cost[g]; } giveMat(S_, m, CV().crate); return true; };
+// Packing ten loose ones into a crate for the market. Bought or gathered: a crate is worth its fair price.
+H.packCrate = (S_, m) => { if (!canPack(S_, m)) return false; const c = ensureTrade(S_), g = goodOf(m), had = c.goods[g] || 0;
+  takeMat(S_, m, CV().crate); c.cost[g] = Math.round(((c.cost[g] || 0) * had + T().goods[g].base) / (had + 1) * 10) / 10; c.goods[g] = had + 1; return true; };
+H.canOpen = canOpen; H.canPack = canPack; H.supplyCap = S_ => supplyCap(S_); H.fitting = S_ => fitting(S_);
+// A workshop on your cart (caravan.js: fittings): only from a mule cart on, one at a time, and only if the crates fit.
+H.fitCart = (S_, f) => { const c = ensureCaravan(S_).cart; if (f && !CV().fitFrom.includes(c.kind)) return false;
+  const was = c.fit; c.fit = f || null; if (cartUsed() > capNow(S_)) { c.fit = was; return false; } return true; };
 const seats = (S_ = S) => (CV().carts[ensureCaravan(S_).cart.kind] || CV().carts.handcart).seats;
 const crewWith = (S_, role) => (ensureCaravan(S_).crew || []).find(m => m.role === role && !m.away) || null;
 const crewSkill = (m, k) => m.skills && m.skills[k] != null ? m.skills[k] : m.lv + 1;
@@ -2121,7 +2148,7 @@ H.damageCart = S_ => { ensureCaravan(S_).cart.cond = 'damaged'; const over = car
 H.repairCart = S_ => { ensureCaravan(S_).cart.cond = 'intact'; };
 H.cartDamaged = S_ => ensureCaravan(S_).cart.cond === 'damaged';
 H.covered = S_ => !!(CV().carts[ensureCaravan(S_).cart.kind] || {}).covered;
-H.buyCart = (S_, kind) => { const c = ensureCaravan(S_).cart, K = CV().carts[kind]; c.kind = kind; c.cap = K.cap + (c.harness ? CR().harnessBonus : 0); c.cond = 'intact'; };
+H.buyCart = (S_, kind) => { const c = ensureCaravan(S_).cart, K = CV().carts[kind]; c.kind = kind; c.cap = K.cap + (c.harness ? CR().harnessBonus : 0); c.cond = 'intact'; if (c.fit && !CV().fitFrom.includes(kind)) delete c.fit; };
 // People for hire at an inn: a new pair every few days.
 function hiresAt(place) {
   ensureCaravan(S); const HI = CV().hire; let h = S.hires[place];
@@ -2227,22 +2254,38 @@ function caravanTab() {
         <span style="font-size:13.5px;line-height:1.35;font-style:italic;color:#C9D6DE">${esc(m.motto)}</span>
         <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9FB0BC">${ico('star', 12, '#C99A4A')}<span style="flex-grow:1">${esc(m.goalTxt)}</span>${b > 1 ? `<b style="color:#F2C46E">${Math.min(a, b)} / ${b}</b>` : ''}</span>${m.away ? `<span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#A9D6D2">${ico('compass', 12, '#A9D6D2')}<span>${esc(ui('awayAt', { s: siteName(m.away.site), d: m.away.back, p: W().places[m.away.from].name }))}</span></span>` : ''}</span>
       <span style="flex-shrink:0">${darkChip(ui('mood_' + mk), mc, 'rgba(14,19,26,0.6)', mc + '88', null, 10)}</span></button>`; }).join('');
-  // Cargo: one cell per crate, like the bag of materials; free crates stay empty.
+  // Cargo: one crate to a cell, six to a row, empty places dashed. Supplies: the loose materials, ten to a stack.
   const crates = []; Object.keys(c.goods).sort((a, b) => T().goods[b].base - T().goods[a].base).forEach(g => { for (let i = 0; i < c.goods[g]; i++) crates.push(g); });
   const hold = Array.from({ length: Math.max(capNow(), crates.length) }, (_, i) => { const g = crates[i];
-    if (!g) return `<span class="pcell empty" aria-hidden="true"></span>`;
-    const key = 'cargo:' + g, sel = SEL === key, src = (window.IMAGES || {})[T().goods[g].img];
-    return `<button class="pcell" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(gname(g))} ×${c.goods[g]}" style="border:1.5px solid #A9894E;box-shadow:inset 0 0 12px #A9894E40${sel ? ';outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${src ? `<img src="${esc(src)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(T().goods[g].icon, 24, '#EDE3CC')}</button>`; }).join('');
-  let cargoTip = '';
-  if (SEL && SEL.startsWith('cargo:')) { const g = SEL.slice(6);
-    if (c.goods[g]) {
-      const makers = Object.keys(T().markets).filter(p => T().markets[p].makes[g] != null).map(p => W().places[p].name);
-      const wanters = Object.keys(T().markets).filter(p => T().markets[p].wants.includes(g)).map(p => W().places[p].name);
-      const seen = Object.keys(S.seen || {}).map(p => [p, ((S.seen[p].p || {})[g] || {}).sell]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0];
-      cargoTip = tipCard(`${tipLab(`${ui('cargoW')} · ×${c.goods[g]}`)}${tipName(esc(gname(g)))}${tipText(esc(gdesc(g)))}${c.cost[g] ? tipText(esc(ui('paidAbout', { n: Math.round(c.cost[g]) }))) : ''}${seen ? tipText(esc(ui('bestSeen', { n: seen[1], p: W().places[seen[0]].name, d: S.seen[seen[0]].day }))) : ''}${tipText(`${ui('madeIn')}: ${esc(makers.join(', ') || '—')}<br>${ui('wantedIn')}: ${esc(wanters.join(', ') || '—')}`)}`, gname(g));
-    } }
+    if (!g) return `<span class="pcell empty kcrate" aria-hidden="true"></span>`;
+    const src = (window.IMAGES || {})[T().goods[g].img];
+    return `<button class="pcell kcrate" data-sel="cargo:${g}" aria-label="${esc(ui('crateOf', { g: gname(g) }))}">${src ? picImg(src, 78) : ico(T().goods[g].icon, 24, '#EDE3CC')}<span class="kcratelab">${ui('crateW')}</span></button>`; }).join('');
   const orders = (c.orders || []).length ? `<p style="margin:0;font-size:13px;line-height:1.4;color:#9FB0BC">${ico('scroll', 12, '#C99A4A')} ${esc(ui('cargoOrders', { n: c.orders.length }))}</p>` : '';
-  const cargo = `<div style="position:relative"><div class="pgrid">${hold}</div>${cargoTip}</div>${crates.length ? orders : `<p class="empty-note">${ui('cargoEmpty')}</p>`}`;
+  const cargo = `<div class="pgrid six">${hold}</div>${crates.length ? orders : `<p class="empty-note">${ui('cargoEmpty')}</p>`}`;
+  const cells = []; Object.keys(S.mats || {}).forEach(m => { let left = S.mats[m]; while (left > 0) { const n = Math.min(left, CR().bag.stack); cells.push([m, n]); left -= n; } });
+  const stock = Array.from({ length: Math.max(supplyCap(), cells.length) }, (_, i) => { const x = cells[i];
+    if (!x) return `<span class="pcell empty" aria-hidden="true"></span>`;
+    const [m, n] = x, col = CR().mats[m].rare ? '#8C7BB8' : '#A9894E';
+    return `<button class="pcell" data-sel="mat:${m}" aria-label="${esc(mname(m))} ×${n}" style="border:1.5px solid ${col};box-shadow:inset 0 0 12px ${col}40">${matPic(m, 24, 80)}${n > 1 ? `<span class="pqty">${n}</span>` : ''}</button>`; }).join('');
+  const supplies = `<div class="pgrid six">${stock}</div>${cells.length ? '' : `<p class="empty-note">${ui('bagEmptyLong')}</p>`}`;
+  // The card of a crate or a stack: what it is, and opening a crate into supplies or packing ten into a crate.
+  let sheet = '';
+  if (SEL && SEL.startsWith('cargo:') && c.goods[SEL.slice(6)]) { const g = SEL.slice(6), G = T().goods[g], m = G.opens, src = (window.IMAGES || {})[G.img];
+    const makers = Object.keys(T().markets).filter(p => T().markets[p].makes[g] != null).map(p => W().places[p].name);
+    const wanters = Object.keys(T().markets).filter(p => T().markets[p].wants.includes(g)).map(p => W().places[p].name);
+    const seen = Object.keys(S.seen || {}).map(p => [p, ((S.seen[p].p || {})[g] || {}).sell]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0];
+    const can = m && canOpen(S, g);
+    sheet = kvSheet(src ? picImg(src, 86) : ico(G.icon, 30, '#EDE3CC'), true, `${ui('cargoW')} · ×${c.goods[g]}`, ui('crateOf', { g: gname(g) }),
+      gdesc(g) + ' ' + (m ? ui('opensInto', { n: CV().crate, m: mname(m).toLowerCase() }) : ui('opensNot')),
+      [c.cost[g] ? ui('paidAbout', { n: Math.round(c.cost[g]) }) : '', seen ? ui('bestSeen', { n: seen[1], p: W().places[seen[0]].name, d: S.seen[seen[0]].day }) : '', `${ui('madeIn')}: ${makers.join(', ') || '—'}`, `${ui('wantedIn')}: ${wanters.join(', ') || '—'}`].filter(Boolean),
+      m ? (can ? `<button class="btn-gold" id="kvopen">${ico('pack', 18, '#1B1208')}${esc(ui('openCrate', { n: CV().crate, m: mname(m).toLowerCase() }))}</button>` : `<button class="btn-gold" disabled style="opacity:0.55">${esc(ui('noRoomSupplies'))}</button>`) : '');
+  } else if (SEL && SEL.startsWith('mat:') && H.mat(S, SEL.slice(4))) { const m = SEL.slice(4), n = H.mat(S, m), g = goodOf(m), food = CV().rations.food.includes(m);
+    const used = Object.keys(CR().recipes).filter(r => CR().recipes[r].needs[m] && knows(S, r)).map(recipeName);
+    const can = g && canPack(S, m);
+    sheet = kvSheet(matPic(m, 30, 80), false, `${ui('suppliesW')} · ${food ? ui('crewFood') : ui('materialW')}`, `${mname(m)} ×${n}`, mdesc(m) + (food ? ' ' + ui('crewEats') : ''),
+      [`${ui('foundW')}: ${whereToGet(m) || '—'}`, used.length ? `${ui('usedIn')}: ${used.join(', ')}` : ui('usedInNone')],
+      g ? (can ? `<button class="btn-gold" id="kvpack">${ico('pack', 18, '#1B1208')}${esc(ui('packCrate', { n: CV().crate }))}</button>` : `<button class="btn-gold" disabled style="opacity:0.55">${esc(n < CV().crate ? ui('packNeeds', { n: CV().crate, h: n }) : ui('noRoomCrate'))}</button>`) : '');
+  }
   let tip = '';
   if (SEL && SEL.startsWith('crew:')) { const m = S.crew.find(x => x.id === SEL.slice(5));
     if (m) tip = tipCard(`${tipLab(`${roleName(m.role)} · ${ui('lv')} ${m.lv}`)}${tipName(esc(m.name))}${tipText(esc(ui('roleHelp_' + m.role)))}${tipText(`${ui('wageW')}: ${m.wage} ${ui('perDay')} · ${ui('moodW')}: ${m.mood} / ${CV().mood.max}`)}${m.skills ? tipText(Object.keys(m.skills).map(k => `${sname(k)} ${m.skills[k]}`).join(' · ')) : ''}${m.away ? '' : `<div style="margin-top:4px"><button class="btn-dark" id="cvdismiss" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${DISMISS === m.id ? ui('partSure') : ui('partWays')}</button></div>`}`, m.name); }
@@ -2250,15 +2293,70 @@ function caravanTab() {
   return `${msg}${slot(K.img, 'height:170px;border-radius:12px;background:#22303C;font-size:12px', ui('cartPh_' + c.kind))}
     <div style="display:flex;gap:8px">${stat(`${cartUsed()}/${capNow()}`, ui('cargoW'))}${stat(`${S.crew.length}/${K.seats}`, ui('crewW'))}${stat(wages(), ui('wagesDay'))}</div>
     ${section(ui('yourCart'), cartCard)}
-    ${section(`${ui('cargoW')} · ${cartUsed()}/${capNow()}`, cargo)}
+    ${section(`${ui('cargoW')} · ${cartUsed()}/${capNow()}`, cargo, `<span style="font-size:12px;color:#9FB0BC">${ui('forMarket')}</span>`)}
+    ${section(`${ui('suppliesW')} · ${bagSlots(S)}/${supplyCap()}`, supplies, `<span style="font-size:12px;color:#9FB0BC">${ui('forCrafting')}</span>`)}
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${S.flags.craft_open ? `<button class="btn-gold" id="kvcraft" style="min-height:48px">${ico('flame', 16, '#1B1208')}${ui('cookCraft')}</button>` : ''}<button class="btn-dark" id="openbook" style="min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px">${ico('book', 16, '#F2C46E')}${ui('recipeBook')}</button></div>
+    <p style="margin:0;font-size:12.5px;line-height:1.4;color:#7D8C97;text-align:center">${esc(fitting() ? ui('fitNote', { f: ui('fit_' + fitting()), c: ui('craft_' + CR().stations[CV().fittings[fitting()].station].craft) }) : ui(CV().fitFrom.includes(c.kind) ? 'fitNoneYet' : 'fitNeedsCart'))}</p>
     ${section(ui('crewW'), `<div style="position:relative;display:flex;flex-direction:column;gap:8px">${cards || `<p class="empty-note">${ui('noCrew')}</p>`}${tip}</div>`)}
-    ${S.crew.length ? `<p style="margin:0;font-size:13px;line-height:1.4;color:#7D8C97;font-style:italic">${ui('crewNote')}</p>` : ''}`;
+    ${S.crew.length ? `<p style="margin:0;font-size:13px;line-height:1.4;color:#7D8C97;font-style:italic">${ui('crewNote')}</p>` : ''}${(KVSHEET = sheet, '')}`;
 }
+let KVSHEET = '';   // the card of a crate or a stack: drawn over the whole screen, outside the scrolling page
 // A crew member's face: their portrait when it exists (portrait_<id>), otherwise their initial.
 function crewFace(m) { const src = (window.IMAGES || {})['portrait_' + m.id];
   return `<span style="flex-shrink:0;width:48px;height:48px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#2C3A47;box-shadow:0 0 0 2px #0E131A,0 0 0 3px #C99A4A;font-family:var(--fell);font-size:22px;color:#C9D6DE">${src ? `<img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(m.name.charAt(0))}</span>`; }
 let DISMISS = null;
+// ---------- the wainwright: carts and workshops (Karavaan v2) ----------
+// Hallvard in Ysmund (story: go '@wright'). Pick a cart and, from a mule cart on, a workshop for its back; see what
+// your caravan would be, and buy. What is on your cart moves over; a workshop that does not fit comes off.
+let ST_CART = null, ST_FIT = undefined, ST_MSG = '';
+function openStables() { ST_CART = null; ST_FIT = undefined; ST_MSG = ''; save(); stablesView(); }
+function stablesView() {
+  ensureCaravan(S); SCREEN = 'stables'; VIEW = 'stables';
+  const c = S.cart, mine = c.kind, order = Object.keys(CV().carts);
+  if (!ST_CART) ST_CART = order.indexOf(mine) < order.length - 1 ? order[order.indexOf(mine) + 1] : mine;
+  if (ST_FIT === undefined) ST_FIT = c.fit || null;
+  const fitOk = CV().fitFrom.includes(ST_CART); if (!fitOk) ST_FIT = null;
+  const pic = (img, alt) => { const src = (window.IMAGES || {})[img]; return src ? `<img src="${esc(src)}" alt="${esc(alt)}">` : `<span class="stnopic">${ico('cart', 28, '#7D8C97')}</span>`; };
+  const carts = order.map(k => { const K = CV().carts[k], on = ST_CART === k, yours = k === mine, lower = order.indexOf(k) < order.indexOf(mine);
+    return `<button class="strow ${on ? 'on' : ''}" data-cart="${k}" aria-pressed="${on}" ${lower ? 'disabled' : ''}>${pic(K.img, ui('cart_' + k))}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="display:flex;align-items:baseline;justify-content:space-between;gap:6px"><span style="font-family:var(--fell);font-size:18px;line-height:1.1;color:#F3EBDA">${ui('cart_' + k)}</span><span class="lab" style="font-size:11px;color:${yours ? '#A9D6D2' : '#F2C46E'};white-space:nowrap">${yours ? ui('yoursW') : ui('crownsN', { n: K.price })}</span></span><span style="font-size:12.5px;line-height:1.3;color:#B9C6CF">${esc(ui('cartLine_' + k))}</span><span class="lab" style="font-size:11px;letter-spacing:0.04em;color:#E0C48A">${esc(ui('cartStats', { a: K.cap, b: K.stacks, s: K.seats }))}</span></span></button>`; }).join('');
+  const fits = [null].concat(Object.keys(CV().fittings)).map(f => { const F = f ? CV().fittings[f] : null, on = ST_FIT === f, locked = !!f && !fitOk;
+    return `<button class="stfit ${on ? 'on' : ''}" data-fit="${f || 'none'}" aria-pressed="${on}" ${locked ? 'disabled' : ''}><span class="stfitpic">${f ? pic(F.img, ui('fit_' + f)) : ico('cart', 26, '#7D8C97')}</span><span style="font-family:var(--fell);font-size:16px;line-height:1.1;color:#F3EBDA">${f ? ui('fit_' + f) : ui('fitNone')}</span><span style="font-size:12px;line-height:1.3;color:#B9C6CF">${esc(locked ? ui('fitNeedsMule') : f ? ui('fitDesc_' + f) : ui('fitNoneDesc'))}</span><span class="lab" style="font-size:11px;color:#E0C48A">${esc(f ? ui('fitStats', { n: F.price, t: F.takes }) : ui('freeW'))}</span></button>`; }).join('');
+  const K = CV().carts[ST_CART], F = ST_FIT ? CV().fittings[ST_FIT] : null;
+  const cost = (ST_CART !== mine ? K.price : 0) + (ST_FIT && ST_FIT !== c.fit ? F.price : 0), change = ST_CART !== mine || (ST_FIT || null) !== (c.fit || null);
+  const crates = (ST_CART === mine ? capNow() + (c.fit ? CV().fittings[c.fit].takes : 0) : K.cap + (c.harness ? CR().harnessBonus : 0) + (passive(S, 'cartRoom') || 0)) - (F ? F.takes : 0), fitsLoad = cartUsed() <= crates;
+  const crafts = [ui('craft_cooking')].concat(F ? [ui('craft_' + CR().stations[F.station].craft)] : []).join(', ');
+  const summary = parchment(`<span class="lab" style="font-size:11px;color:#8A5A1A">${ui('caravanWouldBe')}</span><span style="font-family:var(--fell);font-size:20px;line-height:1.15;color:#231A12">${esc(ui('cart_' + ST_CART) + (F ? ' · ' + ui('fit_' + ST_FIT) : ''))}</span>
+      <div class="cfacts"><span><b>${ui('cargoW')}</b>${ui('nCrates', { n: crates })}</span><span><b>${ui('suppliesW')}</b>${ui('nStacks', { n: K.stacks })}</span><span><b>${ui('onTheRoadW')}</b>${esc(crafts)}</span></div>
+      <span style="font-size:13px;line-height:1.35;color:#5A4632">${esc((F ? ui('fitTakesNote', { f: ui('fit_' + ST_FIT).toLowerCase(), t: F.takes }) + ' ' : '') + ui('goodsMoveOver'))}</span>`, 'padding:12px 14px');
+  const can = change && cost <= S.gold && fitsLoad;
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">
+      <div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(ui('wrightPlace'))}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${ui('cartsTitle')}</h1></div>
+      ${ST_MSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(ST_MSG)}</span></div>` : ''}
+      <span class="lab" style="font-size:11px;color:#C9A56A">${ui('stepCart')}</span>${carts}
+      <span class="lab" style="font-size:11px;color:#C9A56A">${ui('stepFit')}</span><div class="stfits">${fits}</div>
+      ${summary}
+      <button class="btn-gold" id="stbuy" ${can ? '' : 'disabled style="opacity:0.55"'}>${ico('coin', 18, '#1B1208')}${esc(!change ? ui('thisYouHave') : !fitsLoad ? ui('loadTooBig') : cost > S.gold ? ui('notEnoughGold', { n: cost }) : cost ? ui('buyForN', { n: cost }) : ui('fitFree'))}</button>
+      <button class="btn-dark" id="stleave" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui('backToWright')}</button></main>${nav()}`, 'radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%)');
+  document.querySelectorAll('[data-cart]').forEach(b => b.onclick = () => { ST_CART = b.dataset.cart; ST_MSG = ''; stablesView(); });
+  document.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => { ST_FIT = b.dataset.fit === 'none' ? null : b.dataset.fit; ST_MSG = ''; stablesView(); });
+  const by = $('#stbuy'); if (by) by.onclick = () => { if (!can) return; S.gold -= cost; if (ST_CART !== mine) H.buyCart(S, ST_CART); H.fitCart(S, ST_FIT);
+    ST_MSG = ui('boughtCaravan', { c: ui('cart_' + ST_CART) + (ST_FIT ? ' · ' + ui('fit_' + ST_FIT) : '') }); ST_CART = null; ST_FIT = undefined; save(); stablesView(); };
+  $('#stleave').onclick = () => { ST_MSG = ''; VIEW = 'story'; save(); render(); };
+  bindChrome();
+}
+// The card that slides up from the Caravan tab, built like the recipe card of Cook & Craft.
+function kvSheet(pic, crate, label, name, text, lines, btn) {
+  return `<div class="csheet" role="dialog" aria-label="${esc(name)}"><button type="button" class="csheetbg" id="shclose" aria-label="${ui('close')}"></button>
+    <div class="csheetin"><span class="cgrip"></span>
+      <div style="display:flex;align-items:center;gap:12px"><span class="cslot cbig ${crate ? 'kcrate' : ''}">${pic}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(label)}</span><span style="font-family:var(--fell);font-size:23px;line-height:1.1;color:#231A12">${esc(name)}</span></span></div>
+      <span style="font-size:15px;line-height:1.4;color:#3D2F22">${esc(text)}</span>
+      ${lines.map(l => `<span style="font-size:13.5px;line-height:1.35;color:#5A4632">${esc(l)}</span>`).join('')}${btn}</div></div>`;
+}
 function bindCaravan() {
+  bindSheet(() => { SEL = null; heroView(); });
+  const op = $('#kvopen'); if (op) op.onclick = () => { const g = SEL.slice(6), m = T().goods[g].opens; if (H.openCrate(S, g)) PACKMSG = ui('openedCrate', { n: CV().crate, m: mname(m).toLowerCase() }); SEL = null; save(); heroView(); };
+  const pk = $('#kvpack'); if (pk) pk.onclick = () => { const m = SEL.slice(4); if (H.packCrate(S, m)) PACKMSG = ui('packedCrate', { n: CV().crate, m: mname(m).toLowerCase() }); SEL = null; save(); heroView(); };
+  const cc = $('#kvcraft'); if (cc) cc.onclick = () => openCraft({ cart: true });
   const r = $('#cvrepair'); if (r) r.onclick = () => showCheck({ k: 'craft', dc: CV().repair.dc, bonus: 0, practice: true, label: ui('repairCart'), what: 'repair', p: {} });
   const d = $('#cvdismiss'); if (d) d.onclick = () => { const id = SEL.slice(5); if (DISMISS === id) { leaveCrew(id); S.flags.parted = S.flags.parted || {}; S.flags.parted[id] = 'dismissed'; DISMISS = null; SEL = null; save(); } else DISMISS = id; heroView(); };
 }

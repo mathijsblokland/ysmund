@@ -40,7 +40,7 @@
     routes: [
       { a: 'ysmund', b: 'camp', days: 1, danger: 1, deck: 'snow' },
       { a: 'ysmund', b: 'greyhold', days: 2, danger: 2, deck: 'pass' },
-      { a: 'ysmund', b: 'saltmere', days: 3, danger: 0 },
+      { a: 'ysmund', b: 'saltmere', days: 3, danger: 0, deck: 'coast' },
       { a: 'camp', b: 'greyhold', days: 2, danger: 1, deck: 'snow' },
       { a: 'greyhold', b: 'saltmere', days: 3, danger: 1, deck: 'pass' },
       { a: 'ysmund', b: 'ruin', days: 1, danger: 2 }
@@ -119,20 +119,28 @@
   window.asTown = (scene, id) => { scene.enter = scene.open = S => { S.visited = S.visited || {}; S.visited[id] = 1; }; if (id !== 'ruin') scene.redirect = arrive(id); };
 
   // The order in which the decks are shuffled. The events come from the story files (deck: 'road').
-  const decks = { city_ysmund: [], city_camp: [], city_greyhold: [], city_saltmere: [], road: [], snow: [], pass: [], night: [] };
+  const decks = { city_ysmund: [], city_camp: [], city_greyhold: [], city_saltmere: [], road: [], snow: [], pass: [], night: [], coast: [] };
+  // Events that were added later (late: true in a story file). Old heroes get them in their decks, once.
+  const late = {};
   window.CHAPTERS.world = {
     id: 'world', title: 'The Rimewild', place: 'the Rimewild', start: 'w_ysmund',
     hub: S => window.WORLD.places[S.place || 'ysmund'].hub,
-    scenes, encounters: {}, quests: {}, decks,
+    scenes, encounters: {}, quests: {}, decks, late,
     // The main quest card in the journal. Between two chapters it points the way to the next one (each chapter
     // file adds a stage to mainStages: when it applies, and the card, or null while the chapter's own quest runs).
     // When no stage applies, this card shows: you have played all there is, and the Rimewild is yours.
     main: { title: 'The Rimewild', type: 'Between the chapters', glyph: 'R', colour: '#5E9A9B', where: 'The Rimewild coast',
-      text: () => 'The roads are open. Trade, explore and finish what you started, until the next chapter calls you.',
+      text: S => S.flags.ch3_done ? 'The coast is quiet again, one way or another. Chapter 4 is still being written; until then, the Rimewild is yours.' : 'The roads are open.',
       steps: [], reward: 'The next chapter is still being written' },
     mainStages: [],
     clues: [], clueQuest: {},      // which quest a clue belongs to in the journal (the rest go with the main quest)
     echoes: [],
-    init: S => { S.decks = S.decks || {}; for (const k in decks) S.decks[k] = shuffle(decks[k].slice()); S.visited = { ysmund: 1 }; }
+    init: S => { S.decks = S.decks || {}; for (const k in decks) S.decks[k] = shuffle(decks[k].slice()); S.visited = { ysmund: 1 }; S.lateIn = S.lateIn || {}; for (const k in late) late[k].forEach(id => { S.lateIn[id] = 1; }); },
+    migrate: [S => {
+      S.lateIn = S.lateIn || {}; S.decks = S.decks || {};
+      for (const k in late) late[k].forEach(id => { if (S.lateIn[id]) return; S.lateIn[id] = 1; S.decks[k] = S.decks[k] || []; if (!S.decks[k].includes(id)) S.decks[k].splice(Math.floor(Math.random() * (S.decks[k].length + 1)), 0, id); });
+      // Saves from before chapter 3: the task of chapter 2 stayed open then. Now it is done.
+      if (S.flags && S.flags.outcome2 && (S.quests || {}).q_hollow === 'active') S.quests.q_hollow = 'done';
+    }]
   };
 })();

@@ -125,13 +125,17 @@
   const SLOT = { price: () => null, name: S => window.H.esc(S.name), open_tasks: S => openTasks(S).join(', '),
     bed_time: S => window.H.bedTime(S), still_unwell: S => window.H.stillUnwell(S).trim(), found: S => S.lastFind,
     // the first of your crew that is with you · who would stand and fight for you: a guard, or else that first one · who fell just now
-    companion: S => (present(S)[0] || {}).name, holder: S => (holder(S) || {}).name, fallen: S => S.lastFell };      // until when you sleep · what still ails you after it · what you found just now
+    companion: S => (present(S)[0] || {}).name, holder: S => (holder(S) || {}).name, fallen: S => S.lastFell,
+    patched_by: S => window.LANG.en.ui.factions[S.lastPatched] };      // who found you after a fight you lost      // until when you sleep · what still ails you after it · what you found just now
+  // The journal makes its own texts safe: what is filled in there stays as it is (The Watch's Light).
+  let PLAIN = false;
+  const asPlain = f => { const was = PLAIN; PLAIN = true; try { return f(); } finally { PLAIN = was; } };
   function slot(t) {
     if (Object.prototype.hasOwnProperty.call(NAMES, t)) { const x = NAMES[t], was = NAMES; NAMES = {}; try { return line(x); } finally { NAMES = was; } }
     if (SLOT[t]) return t === 'price' ? (S, price) => String(price(S)) : SLOT[t];
     if (NUMBER[t]) return S => String(NUMBER[t](S));
     if (/^crew\.\w+$/.test(t)) return S => window.H.crewName(S, t.slice(5));
-    if (/^flag\.\w+$/.test(t)) return S => window.H.esc(String(S.flags[t.slice(5)] ?? ''));
+    if (/^flag\.\w+$/.test(t)) { const plain = PLAIN; return S => { const v = String(S.flags[t.slice(5)] ?? ''); return plain ? v : window.H.esc(v); }; }
     throw wrong('slot', `{${t}}`);
   }
   const marks = t => { const s = t.replace(/\s+/g, ' ').trim().replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>'); if (s.includes('*')) throw wrong('stars', t.trim().slice(0, 60)); return s; };
@@ -254,7 +258,8 @@
     if (x.town) window.asTown(s, x.town);   // the middle of a town: data/world.js
     for (const k of ['end', 'passed', 'next', 'fatal', 'chapterNo', 'chapterTitle']) if (x[k]) s[k] = x[k]; if (x.starts) s.starts = true; return s;
   }
-  function quest(x) {
+  const quest = x => asPlain(() => questOf(x));
+  function questOf(x) {
     const q = { title: x.title, type: x.type, where: x.where, glyph: x.glyph, colour: x.colour, text: tell(words(x.text), 'text', x.text) }; told.set(q, x);
     q.steps = (x.steps || []).map(s => [tell(words(s.text), 'text', s.text), tell(yes(s.done), 'condition', s.done)]); q.choices = (x.choices || []).map(c => [tell(yes(c.if), 'condition', c.if), tell(words(c.text), 'text', c.text), tell(words(c.note), 'text', c.note)]); if (x.reward) q.reward = tell(words(x.reward), 'text', x.reward);
     // finish: a task that is done as soon as all its steps are (q_craft): what you get, and what is said
@@ -266,7 +271,7 @@
   const after = (go, C) => { if (go !== '@after') return where(go); const f = S => S.after || C.hub(S); return tell(f, 'go', go); };
   function fight(x, C) { const e = { enemies: x.enemies }; for (const [k, fx] of [['win', 'winFx'], ['lose', 'loseFx']]) if (x[k]) { if (x[k].go != null) e[k] = after(x[k].go, C); if (x[k].effect) { const f = effect(x[k].effect); e[fx] = tell(S => f(S), 'effect', x[k].effect); } }
     // help: friends who hurt the enemy before the fight begins
-    if (x.boss) e.boss = true; if (x.help) { const l = x.help.map(h => [condition(h.if), h.damage, words(h.text)]); e.start = S => { const on = l.filter(([c]) => c(S)); return { dmg: on.reduce((n, h) => n + h[1], 0), log: on.map(h => h[2]) }; }; }
+    if (x.boss) e.boss = true; if (x.title) e.title = x.title; if (x.help) { const l = x.help.map(h => [condition(h.if), h.damage, words(h.text)]); e.start = S => { const on = l.filter(([c]) => c(S)); return { dmg: on.reduce((n, h) => n + h[1], 0), log: on.map(h => h[2]) }; }; }
     return e; }
 
   const stories = [];
@@ -281,6 +286,7 @@
       if (def.quest) { C.clueQuest = C.clueQuest || {}; def.clues.forEach(k => { if (!k.main) C.clueQuest[k] = def.quest.id; }); } }
     // Between two chapters the main card in the journal points the way: the first one whose when fits. card: false means none, the task of the chapter shows.
     if (def.stages) (C.mainStages = C.mainStages || []).push(...def.stages.map(s => ({ when: tell(yes(s.when), 'condition', s.when), quest: s.card ? quest(s.card) : null })));
+    if (def.part) (C.written = C.written || {})[def.part] = true;   // 'chapter 3 exists'
     if (def.echoes) C.echoes = [...(C.echoes || []), ...def.echoes.map(e => ({ when: tell(yes(e.if), 'condition', e.if), text: words(e.text) }))];
     for (const id in def.scenes || {}) C.scenes[id] = at(id, () => scene(def.scenes[id], open(def.scenes[id].choices, def)));
     // Extra choices in scenes of others: before the way out, which always stands last. Or at: 'first', at: 'last', before: 'the-id-of-a-choice'.
@@ -292,8 +298,9 @@
       if (x.text) { const was = s.text, more = page(x.text); s.text = tell(S => (typeof was === 'function' ? was(S) : was) + more(S), 'more', x.text, was); }
       if (x.enter) { const was = s.enter, more = effect(x.enter); const now = tell(S => { if (was) was(S); more(S); }, 'also', x.enter, was); if (s.open && s.open === was) s.open = now; s.enter = now; } });
     for (const id in def.fights || {}) { C.encounters = C.encounters || {}; C.encounters[id] = fight(def.fights[id], C); }
+    // late: true = heroes who are already on their way get these events too.
     // Events: a scene with deck: 'road' is drawn when you travel. The open world shuffles its decks again (decks), chapter 1 deals each event once (deal).
-    for (const id in def.scenes || {}) { const d = def.scenes[id].deck; if (d) for (const one of list(d)) { const D = C.decks || (C.deal = C.deal || {}); (D[one] = D[one] || []).push(id); } }
+    for (const id in def.scenes || {}) { const d = def.scenes[id].deck; if (d) for (const one of list(d)) { const D = C.decks || (C.deal = C.deal || {}); (D[one] = D[one] || []).push(id); if (def.late) (C.late[one] = C.late[one] || []).push(id); } }
   });
   window.STORIES = stories;
   window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, fight, within, isOne, additions, open, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), SLOT: Object.keys(SLOT), WORD: Object.keys(WORD), FACT: Object.keys(FACT), EFFECT: Object.keys(EFFECT), SAME };

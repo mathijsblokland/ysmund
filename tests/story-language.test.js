@@ -103,6 +103,8 @@ test('a chapter in the open world: conditions with a name, the main card, somebo
   g.pick('Try it'); assert.match(page(), /It fits/); assert.equal(C.quests.q_coat.steps[0][1](S), true); const mine = C.mainStages.slice(-2); assert.equal(mine[0].when(S), true); assert.equal(mine[0].quest.title, 'Find a coat'); assert.equal(mine[1].quest, null);
   s.choices[0].fx(S); assert.equal(S.flags.old_coat, 2); assert.equal(C.clueQuest.coat_smell, 'q_coat'); assert.equal(C.clueQuest.coat_label, undefined); assert.ok(C.clues.includes('coat_label'));
   assert.ok(g.has('Let Rurik hold it, not Lies')); g.pick('Let Rurik'); assert.deepEqual(S.crew.map(m => m.id), ['lies']); assert.equal(S.flags.parted.rurik, 'fell'); assert.equal(S.flags.coat_lost, 'Rurik'); assert.equal(s.choices[2].txt(S), 'Rurik is gone.');
+  S.flags.coat_end = "The Sheep's Gift"; assert.equal(C.quests.q_coat.text(S), "A coat: The Sheep's Gift", 'the journal makes its own texts safe'); assert.equal(C.encounters.sk_moths.title, 'The Moths'); assert.equal(w.H.written(9), true); assert.equal(w.H.written(8), false);
+  S.lastPatched = 'watch'; assert.match(C.scenes.wv_sk_wind.choices[0].txt(S), /^The Ysmund Watch would know/); const old = { flags: {}, quests: {}, decks: { coast: [] } }; for (let i = 0; i < 2; i++) C.migrate.forEach(f => f(old)); assert.equal(old.decks.coast.filter(x => x === 'wv_sk_wind').length, 1, 'a hero from before gets the event, once');
   S.flags.coat_end = 'Warm'; g.pick('Finish'); const done = S.chapters.find(c => c.title === 'The Coat'); assert.equal(done.stars, 4); assert.equal(done.outcome, 'Warm'); assert.deepEqual(g.errors, []);
 });
 

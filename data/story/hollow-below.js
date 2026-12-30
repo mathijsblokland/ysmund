@@ -5,6 +5,7 @@
 
 STORY({
   id: 'hollow-below',
+  part: 2,
 
   // ---------- Pieces of text that come back often ----------
   names: { remark: [

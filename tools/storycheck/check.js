@@ -7,14 +7,14 @@ const vm = require('vm');
 const TEXT = 'text', PART = 'text or pieces';
 // What may stand where. '!' = must be there.
 const SHAPE = {
-  story: { facts: 'facts', stages: 'stages', id: 'name!', title: TEXT, chapter: 'any', quest: 'quest', names: 'names', shared: 'shared', addTo: 'addTo', scenes: 'scenes', fights: 'fights', main: 'main', clues: 'clues', echoes: 'echoes' },
+  story: { part: 'number', late: 'yes', facts: 'facts', stages: 'stages', id: 'name!', title: TEXT, chapter: 'any', quest: 'quest', names: 'names', shared: 'shared', addTo: 'addTo', scenes: 'scenes', fights: 'fights', main: 'main', clues: 'clues', echoes: 'echoes' },
   stage: { when: 'condition!', card: 'card!' }, clue: { main: 'flagUse!' },
   gather: { id: 'gatherName!', gather: 'gatherAt!', title: TEXT + '!', found: TEXT + '!', nothing: TEXT + '!', closed: TEXT + '!', bonus: 'bonus' }, finish: { effect: 'effect!', text: TEXT + '!' },
   quest: { id: 'any!', finish: 'finish', later: 'condition', title: TEXT + '!', type: TEXT + '!', where: TEXT, glyph: TEXT, colour: TEXT, text: PART + '!', steps: 'steps!', choices: 'notes', reward: PART },
   scene: { event: 'deck', end: 'yes', fatal: 'yes', chapterNo: 'number', chapterTitle: TEXT, passed: 'any', next: 'any', town: 'place', deck: 'decks', starts: 'yes', title: TEXT + '!', art: 'art!', text: 'page!', when: 'condition', enter: 'effect', redirect: 'go', choices: 'choices!' },
   choice: { id: 'name!', title: PART + '!', show: 'condition', need: 'condition', needText: PART, once: 'flagName', repeat: 'yes', starts: 'questName', badge: 'badge', day: 'yes', stay: 'yes', crew: 'role', cooldown: 'number', limit: 'number', cost: 'number', time: 'number', price: 'amount', bet: 'amount', check: 'check', success: 'result', failure: 'result', text: PART, effect: 'effect', xp: 'number', go: 'go', fight: 'fight', again: TEXT, main: 'yes', event: 'any', noReach: 'yes' },
   addition: { text: 'page', choices: 'choices', enter: 'effect', at: 'side', before: 'any' }, echo: { if: 'condition!', text: PART + '!' }, help: { if: 'condition!', damage: 'number!', text: PART + '!' },
-  fight: { enemies: 'enemies!', win: 'end', lose: 'end', boss: 'yes', help: 'help' }, end: { go: 'go', effect: 'effect' },
+  fight: { enemies: 'enemies!', win: 'end', lose: 'end', boss: 'yes', title: TEXT, help: 'help' }, end: { go: 'go', effect: 'effect' },
   check: { skill: 'skill!', level: 'number!', bonus: 'bonus' },
   result: { text: PART, effect: 'effect', xp: 'number', go: 'go', fight: 'fight' },
   step: { text: PART + '!', done: 'condition!' }, note: { if: 'condition!', text: PART + '!', note: PART + '!' }

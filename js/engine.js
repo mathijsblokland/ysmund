@@ -1946,8 +1946,9 @@ H.buyCart = (S_, kind) => { const c = ensureCaravan(S_).cart, K = CV().carts[kin
 function hiresAt(place) {
   ensureCaravan(S); const HI = CV().hire; let h = S.hires[place];
   if (!h || h.day + HI.refresh <= today(S)) {
-    const names = HI.names[place].slice().sort(() => Math.random() - 0.5);
-    const mottos = HI.mottos.slice().sort(() => Math.random() - 0.5), roles = HI.roles[place].slice().sort(() => Math.random() - 0.5);   // two different people
+    // Never sort with a random answer: how often sort asks differs per phone and per Node version.
+    const names = shuffle(HI.names[place].slice());
+    const mottos = shuffle(HI.mottos.slice()), roles = shuffle(HI.roles[place].slice());   // two different people
     h = S.hires[place] = { day: today(S), list: [0, 1].map(i => { const mt = mottos[i % mottos.length], lv = 1 + Math.floor(Math.random() * 3);
       return { id: `h_${place}_${today(S)}_${i}`, name: names[i], role: roles[i % roles.length], lv, wage: lv + 1, motto: mt.motto, goal: Object.assign({}, mt.goal), goalTxt: mt.goalTxt, reward: mt.reward, from: place }; }) }; save();   // the same two people when you open the game again
   }

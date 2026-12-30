@@ -76,3 +76,46 @@ test('marketing: additional lists, missing rights and spoilers', async () => {
   assert.equal(posts[0].reason,'Spoilercontrole vereist')
   assert.ok(posts.every(p=>p.reason && !p.version))
 })
+
+test('marketing: saved revisions reset approval and retain the previous text', async () => {
+  const {JSDOM} = require('jsdom')
+  const {campaign} = await import('../marketing/campaign.mjs')
+  const plan = campaign(root)
+  const html = readFileSync(new URL('marketing/index.html',root),'utf8')
+  const {window} = new JSDOM(html,{url:'http://127.0.0.1:4178',runScripts:'outside-only'})
+  window.fetch = async () => ({json:async()=>plan})
+  const q = s=>window.document.querySelector(s)
+  q('dialog').showModal = q('dialog').close = ()=>{}
+  await window.eval('(async()=>{'+q('script').textContent+'})()')
+  q('#new').click()
+  q('#headline').value='Test voyage'
+  q('#copy').value='First caption'
+  q('#draft').requestSubmit()
+  assert.equal(window.document.querySelectorAll('main article').length,17)
+  const card = '#'+q('.changed').id
+  q(card+' footer button').click()
+  q('#run').click()
+  assert.match(q('output').textContent,/1 ingepland/)
+  q(card+' section button').click()
+  q('#copy').value='New caption'
+  q('#draft').requestSubmit()
+  q('#run').click()
+  assert.match(q('output').textContent,/0 ingepland/)
+  q(card+' section button').click()
+  q('#versions button:last-child').click()
+  assert.equal(q('#copy').value,'First caption')
+  window.close()
+})
+
+test('marketing: optional local model uses only the curated caption and rejects empty output', async () => {
+  const {suggest} = await import('../marketing/suggest.mjs')
+  const seed = {caption:'The Beacon flickers.',private:'DRAFT'}
+  const result = await suggest('test',seed,async (url,options)=>{
+    assert.equal(url,'http://127.0.0.1:11434/api/generate')
+    assert.doesNotMatch(options.body,/DRAFT/)
+    assert.match(options.body,/Beacon/)
+    return Response.json({response:'Will you stay?'})
+  })
+  assert.equal(result,'Will you stay?')
+  await assert.rejects(suggest('test',seed,async()=>Response.json({response:' '})))
+})

@@ -16,6 +16,17 @@ article{background:#1b333b;border-radius:10px;overflow:hidden;display:flex;flex-
 img{width:100%;height:230px;object-fit:contain;background:radial-gradient(#466069,#14272e)}
 section{padding:20px;flex:1;overflow-wrap:anywhere}footer{padding:0 20px 20px;justify-content:start}
 aside,output{color:#b4cbd0;font-size:14px;overflow-wrap:anywhere}output:not(:empty){display:block;padding:18px;border:1px solid #ecc888;margin-bottom:20px;white-space:pre-line}
+dialog{background:#102229;color:inherit;width:min(890px,96vw);max-width:96vw;border:1px solid #58737a;border-radius:16px;padding:clamp(12px,3vw,30px)}
+dialog::backdrop{background:#071418dc}
+.columns,.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.columns>*{min-width:0}dialog label{display:block;color:#ecd3a9;font-size:14px}
+dialog input,dialog select,textarea{display:block;width:100%;margin:4px 0 14px}
+textarea{background:#203941;color:#fff4db;border:1px solid #57717a;border-radius:6px;padding:12px;font:16px/1.45 system-ui}
+canvas{display:block;max-height:52vh;max-width:100%;margin:auto;border-radius:6px}
+.proof{text-align:center}.proof aside,#versions button{margin:10px 0}
+#versions button{overflow-wrap:anywhere}button:disabled{opacity:.5;cursor:default}
+.changed{outline:2px solid #ecc888}article p{white-space:pre-line}
+@media(max-width:680px){.columns,.pair{grid-template-columns:1fr;gap:4px}dialog h2{font-size:21px}}
 </style>
 <header><b>Ysmund &nbsp; / &nbsp; Campagneatelier</b><small>Lokale proef · Instagram offline</small></header>
 <nav aria-label="Werkruimte"><button id="calendar" aria-pressed="true">Campagne</button><button id="browse" aria-pressed="false">Beeldbibliotheek</button></nav>
@@ -34,13 +45,38 @@ aside,output{color:#b4cbd0;font-size:14px;overflow-wrap:anywhere}output:not(:emp
 <nav>
 <label>Start <input type="date" id="start" min="2020-01-01" max="2099-12-01"></label>
 <select id="filter" aria-label="Status"><option>Alle berichten</option><option>Concept</option><option>Goedgekeurd</option><option>Afgewezen</option><option>Geblokkeerd</option></select>
-<button class="gold" id="run">Simuleer 30 dagen</button>
+<button id="new">+ Nieuw bericht</button><button class="gold" id="run">Simuleer 30 dagen</button>
 </nav>
 <output></output><main></main></div>
+<dialog id="studio" aria-labelledby="heading">
+<form id="draft">
+<header><h2 id="heading">Bericht bewerken</h2><button type="button" id="close">Sluiten</button></header>
+<div class="columns"><div>
+<label>Illustratie<select id="art"></select></label>
+<label>Titel op de afbeelding<input id="headline" required maxlength="52" pattern=".*\S.*"></label>
+<div class="pair">
+<label>Publicatiedatum<input type="date" id="publish" required></label>
+<label>Formaat<select id="format"><option value="feed">Feed · 4:5</option><option value="story">Story · 9:16</option></select></label>
+</div>
+<label>Engelse tekst<textarea id="copy" rows="5" maxlength="2200" required></textarea></label>
+<button type="button" id="suggest">Tekstvoorstel</button>
+<button type="button" id="ai" hidden>Lokale AI</button>
+<p id="note" role="status"></p>
+<details><summary>Versiegeschiedenis</summary><div id="versions"></div></details>
+</div><div class="proof">
+<canvas width="1080" height="1350" aria-label="Voorbeeld van de Instagram-afbeelding"></canvas>
+<aside id="dimensions"></aside>
+<button type="button" id="png" disabled>PNG opslaan</button>
+<button type="button" id="txt">Tekst opslaan</button>
+</div></div>
+<nav><aside>Alleen voor de proef. Wijzigingen vragen opnieuw goedkeuring.</aside>
+<button class="gold">Concept opslaan</button></nav>
+</form>
+</dialog>
 <script type="module">
 const el = selector => document.querySelector(selector)
 const start = el('#start'), filter = el('#filter'), report = el('output')
-const {posts,total,catalog} = await fetch('/plan').then(r=>r.json())
+const {posts:original,total,catalog,localAI} = await fetch('/plan').then(r=>r.json())
 for (const kind of [...new Set(catalog.map(a=>a.kind).filter(Boolean))].sort()) {
   el('#kind').add(new Option(kind,kind))
 }
@@ -68,6 +104,12 @@ function library() {
     card.querySelector('aside').textContent = usage+' · Spoilerniveau '+(a.spoiler ?? 'onbekend')
     card.querySelector('p').textContent = a.reason || 'Bruikbaar in proef'
     card.querySelector('aside:last-child').textContent = [a.state,a.source].filter(Boolean).join(' · ')
+    if (options.has(a.id)) {
+      const create=document.createElement('button')
+      create.textContent='Nieuw bericht'
+      create.onclick=()=>edit(null,a.id)
+      card.append(create)
+    }
     return card
   }))
 }
@@ -83,6 +125,166 @@ el('#browse').onclick = () => switchView(true)
 el('#calendar').onclick = () => switchView(false)
 const now = new Date()
 start.value = localStorage.getItem('yma:start') || new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+const studio = el('#studio'), art = el('#art'), headline = el('#headline')
+const publish = el('#publish'), format = el('#format'), copy = el('#copy'), note = el('#note')
+const seeds = new Map(original.map(p=>[p.id,p]))
+const allowed = catalog.filter(a=>!a.reason && !seeds.get(a.id)?.reason)
+const options = new Map(allowed.map(a=>[a.id,a]))
+for (const a of allowed) art.add(new Option(a.number+' · '+a.id,a.id))
+const storage = ()=>'yma:projects:'+start.value
+let records, posts, editing, sequence=0, variant=0
+function iso(day) {
+  const d = new Date(start.value+'T12:00Z')
+  d.setUTCDate(d.getUTCDate()+day-1)
+  return d.toISOString().slice(0,10)
+}
+function rebuild() {
+  records = JSON.parse(localStorage.getItem(storage()) || '{}')
+  posts = original.map(p=>({...p,uid:p.id,format:'feed'})).filter(p=>!records[p.uid])
+  for (const [uid,history] of Object.entries(records)) {
+    const item = history.at(-1), asset = options.get(item.id)
+    const source = seeds.get(item.id)
+    posts.push({...item,uid,kind:asset?.kind,file:asset?.preview,story:source?.story,
+      reason:asset?'':'Beeld niet meer vrijgegeven',
+      version:uid+':'+item.revision+':'+(source?.version || asset?.digest)})
+  }
+  posts.sort((a,b)=>a.day-b.day)
+}
+function fields(item) {
+  art.value=item.id
+  headline.value=item.title
+  publish.value=iso(item.day)
+  format.value=item.format
+  copy.value=item.caption
+  preview()
+}
+function edit(item,assetId) {
+  editing=item
+  note.textContent=''
+  variant=0
+  publish.min=iso(1)
+  publish.max=iso(30)
+  el('#heading').textContent=item?'Bericht bewerken':'Nieuw bericht'
+  el('#versions').replaceChildren()
+  for (const v of [...(records[item?.uid]||[])].reverse()) {
+    const button=document.createElement('button')
+    button.type='button'
+    button.textContent=(v.saved || 'Origineel')+' · '+v.title
+    button.disabled=!options.has(v.id)
+    button.onclick=()=>fields(v)
+    el('#versions').append(button)
+  }
+  const id=assetId || allowed[0]?.id
+  const day=Array.from({length:30},(_,i)=>i+1).find(n=>!posts.some(p=>p.day===n)) || 1
+  fields(item || {id,day,title:seeds.get(id)?.title || '',caption:seeds.get(id)?.caption || '',format:'feed'})
+  studio.showModal()
+}
+el('#new').disabled=!allowed.length
+el('#new').onclick=()=>edit()
+el('#close').onclick=()=>studio.close()
+el('#draft').onsubmit=e=>{
+  e.preventDefault()
+  const day=1+Math.round((Date.parse(publish.value)-Date.parse(start.value))/86400000)
+  const data={id:art.value,title:headline.value.trim(),caption:copy.value.trim(),day,format:format.value}
+  if (!data.title || !data.caption || !options.has(data.id) || !(day>=1 && day<=30)) {
+    note.textContent='Controleer het beeld, de datum, titel en tekst.'
+    return
+  }
+  if (editing && Object.keys(data).every(k=>editing[k]===data[k])) return studio.close()
+  const uid=editing?.uid || crypto.randomUUID()
+  const history=records[uid] || (editing?[editing]:[])
+  const next={...records,[uid]:[...history,{...data,revision:crypto.randomUUID(),saved:new Date().toLocaleString('nl-NL')}].slice(-20)}
+  try { localStorage.setItem(storage(),JSON.stringify(next)) }
+  catch { note.textContent='Onvoldoende browseropslag. Het concept is niet opgeslagen.'; return }
+  rebuild()
+  studio.close()
+  switchView(false)
+  filter.selectedIndex=0
+  render()
+  const card=document.getElementById('post-'+uid)
+  card?.scrollIntoView?.({block:'center'})
+  card?.classList.add('changed')
+}
+el('#suggest').onclick=()=>{
+  const seed=seeds.get(art.value)
+  const topic=seed?.title || headline.value.trim() || 'Ysmund'
+  const choices=[seed?.caption,'What would you do first?\n\n'+(seed?.caption || topic),
+    topic+' · A glimpse of Ysmund: The Dark Beacon.\n\nTry the Sunken Quay scene at ysmund.app.'].filter(Boolean)
+  const old=copy.value
+  do { copy.value=choices[variant++ % choices.length] } while(copy.value===old && choices.length>1)
+  note.textContent='Lokaal voorstel op basis van de campagne. Controleer de tekst voor je opslaat.'
+}
+art.onchange=()=>{
+  note.textContent='Controleer of titel en tekst bij het nieuwe beeld passen.'
+  preview()
+}
+headline.oninput=format.onchange=preview
+const canvas=el('canvas')
+async function preview() {
+  const token=++sequence, asset=options.get(art.value)
+  el('#png').disabled=true
+  if (!asset || !canvas.getContext || !window.CanvasRenderingContext2D) return
+  const img=new Image()
+  img.src='/'+asset.preview
+  try { await img.decode() } catch { if(token===sequence) note.textContent='Beeld laden mislukt.'; return }
+  if(token!==sequence) return
+  const h=canvas.height=format.value==='story'?1920:1350
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='#102229'
+  ctx.fillRect(0,0,1080,h)
+  const scale=Math.min(1080/img.width,(h-(h===1920?600:430))/img.height)
+  const w=img.width*scale, height=img.height*scale
+  const y=(h-height)/2-(h===1920?15:90)
+  ctx.save()
+  ctx.filter='blur(45px)'
+  ctx.globalAlpha=.38
+  ctx.drawImage(img,-80,-80,1240,h+160)
+  ctx.restore()
+  ctx.drawImage(img,(1080-w)/2,y,w,height)
+  ctx.textAlign='center'
+  ctx.fillStyle='#eed19a'
+  ctx.font='bold 32px Georgia, serif'
+  ctx.fillText('Y S M U N D   /   THE DARK BEACON',540,format.value==='story'?225:94)
+  ctx.fillRect(440,h-286,200,2)
+  ctx.fillStyle='#fff3db'
+  ctx.font='76px Georgia, serif'
+  ctx.fillText(headline.value.trim(),540,h-186,984)
+  ctx.fillStyle='#eed19a'
+  ctx.font='32px Georgia, serif'
+  ctx.fillText('ysmund.app',540,h-100)
+  el('#dimensions').textContent='1080 × '+h+' px · '+asset.id
+  el('#png').disabled=!headline.value.trim()
+}
+function download(blob,ext) {
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(blob)
+  a.download=[publish.value,art.value,format.value].join('-')+'.'+ext
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+el('#png').onclick=()=>canvas.toBlob(blob=>download(blob,'png'))
+el('#txt').onclick=()=>download(new Blob([copy.value],{type:'text/plain'}),'txt')
+rebuild()
+el('#ai').hidden=!localAI
+let request
+studio.onclose=()=>request?.abort()
+el('#ai').onclick=async()=>{
+  request?.abort()
+  const controller=request=new AbortController()
+  const id=art.value, old=copy.value
+  note.textContent='Lokaal taalmodel schrijft een voorstel…'
+  try {
+    const response=await fetch('/suggest',{method:'POST',headers:{'Content-Type':'application/json','X-Asset':id},signal:controller.signal})
+    if(!response.ok) throw Error()
+    const result=await response.json()
+    if(controller.signal.aborted) return
+    if(id!==art.value || old!==copy.value) { note.textContent='Voorstel vervallen omdat het bericht is gewijzigd.'; return }
+    copy.value=result.caption
+    note.textContent='AI-concept. Controleer feiten en spoilers.'
+  } catch {
+    if(!controller.signal.aborted) note.textContent='Lokale AI niet bereikbaar. Gebruik Tekstvoorstel.'
+  }
+}
 const key = p => 'yma:'+start.value+':'+p.version
 function status(p) {
   if (p.reason) return 'Geblokkeerd'
@@ -102,9 +304,10 @@ function render() {
   for (const p of posts) {
     if (filter.selectedIndex && status(p)!==filter.value) continue
     const card = document.createElement('article')
+    card.id = "post-"+p.uid
     card.innerHTML = '<section><small></small><h2></h2><p lang="en"></p><aside></aside></section><footer></footer>'
     const set = (tag,text) => card.querySelector(tag).textContent = text
-    set('small',date(p)+' · '+status(p))
+    set('small',date(p)+' · '+p.format+' · '+status(p))
     set('h2',p.title)
     set('p',p.reason || p.caption)
     set('aside',[p.kind,p.file || p.id,p.story].filter(Boolean).join(' · '))
@@ -113,6 +316,10 @@ function render() {
       img.alt = p.title
       img.src = '/'+p.file
       card.prepend(img)
+      const editButton=document.createElement('button')
+      editButton.textContent='Bewerk & exporteer'
+      editButton.onclick=()=>edit(p)
+      card.querySelector('section').append(editButton)
       for (const [label,value] of [['Goedkeuren','Goedgekeurd'],['Afwijzen','Afgewezen'],['Herstel','Concept']]) {
         if (value==='Concept' && status(p)==='Concept') continue
         const button = document.createElement('button')
@@ -130,6 +337,7 @@ start.onchange = () => {
   if (!start.value || !start.validity.valid) { start.value=start.defaultValue; return }
   start.defaultValue = start.value
   localStorage.setItem('yma:start',start.value)
+  rebuild()
   render()
 }
 start.defaultValue = start.value

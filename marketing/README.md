@@ -4,7 +4,7 @@ Start vanuit de projectmap met `npm run marketing`. Open de URL uit de terminal 
 
 De lokale server leest bij het starten het beeldregister en controleert de selectie uit campaign.mjs tegen de basislijst, alle nieuwe-beelden-*.md, rights.json, open herzieningen, de bestanden en bij gekoppelde scènes de art-verwijzingen in hoofdstuk 1. Herstart na bronwijzigingen en ververs de pagina. Nieuwe beelden komen pas in aanmerking na handmatige selectie en controle van de tekst op spoilers. De technische controle beoordeelt geen verhaalinhoud of beeldkwaliteit.
 
-De browser onthoudt besluiten per startdatum en versie van tekst en beeld. Een andere browser heeft een eigen planning. Wissen van sitegegevens verwijdert de besluiten. Er is geen externe verbinding, publicatie of AI-aanroep. De weergave toont bronbeelden, geen afgewerkte Instagram-exports.
+De browser onthoudt besluiten per startdatum en versie van tekst en beeld. Een andere browser heeft een eigen planning. Wissen van sitegegevens verwijdert de besluiten. Standaard zijn er geen externe verbindingen, publicaties of AI-aanroepen. De kaarten tonen bronbeelden. De editor laat de uiteindelijke export zien.
 
 Gebruik `npm run marketing:simulate` voor de broncontrole zonder browserbesluiten en `node --test tests/marketing.test.js` voor de regressietests. De lokale server is alleen bedoeld voor loopback. De gamebuild bevat deze map niet.
 
@@ -35,3 +35,15 @@ Beheer de selectie in `marketing/rights.json` per beeld-ID. Een ontbrekende rege
 ```
 
 Gebruik `pilot` voor de interne campagne en reserveer `public` voor uitdrukkelijk vrijgegeven beelden. Alleen niveau 0 (geen spoilers) komt in aanmerking. Ontbrekende en hogere niveaus blokkeren de selectie. De 16 voorbeelden hebben alleen proefstatus. Een bruikbaar beeld wordt nooit automatisch aan de kalender toegevoegd. Ook bij `public` blijft de applicatie een lokale simulatie. Herstart de server en ververs de pagina na wijzigingen.
+
+## YMA-03 t/m 05 · Test de editor
+
+1. Kies een startdatum en open **Nieuw bericht** of kies een bruikbaar beeld in de bibliotheek. Elke startdatum heeft een eigen campagne in deze browser op deze poort.
+2. Kies een illustratie, titel, publicatiedag binnen de 30 dagen en formaat. Controleer bij wisseling van beeld of de tekst nog past. **Tekstvoorstel** wisselt tussen lokale varianten en vervangt de tekst in het formulier.
+3. Bekijk de uitsnede en download de PNG en de losse tekst. Het voorbeeld gebruikt de actuele formuliervelden, ook voordat je opslaat. De browser tekent het hele beeld op een achtergrond in 1080 × 1350 of 1080 × 1920. Lettertypen kunnen per apparaat verschillen. Gebruik de bestanden alleen voor interne beoordeling.
+4. Sla op, keur goed en simuleer. Bewerk vervolgens het bericht en sla opnieuw op. De simulatie moet het bericht overslaan tot je opnieuw goedkeurt.
+5. Open **Versiegeschiedenis** en kies een eerdere versie om die in het formulier te laden. Opslaan maakt een nieuwe versie. Per bericht blijven maximaal 20 versies bewaard. Sluiten zonder opslaan verwerpt formulierwijzigingen. Gebruik één tabblad tegelijk.
+
+### Optionele tekstvariant via Ollama
+
+Wie al een lokaal model in Ollama heeft kan op macOS starten met `MARKETING_MODEL=naam-van-je-lokale-model npm run marketing`. Gebruik de geïnstalleerde modelnaam. De knop **Lokale AI** stuurt uitsluitend de oorspronkelijke campagnetekst bij het beeld naar de lokale dienst op 127.0.0.1:11434. Alleen de 16 bronberichten hebben zo’n tekst. Eén aanvraag tegelijk, maximaal 60 seconden. Er is geen betaalde API of automatische terugval naar een cloudmodel ingebouwd. Bij fouten blijft de tekst staan. Controleer gegenereerde inhoud altijd zelf.

@@ -1,3 +1,4 @@
+import { suggest } from './suggest.mjs'
 import { createServer } from 'node:http'
 import { createReadStream, readFileSync } from 'node:fs'
 import { campaign } from './campaign.mjs'
@@ -11,6 +12,9 @@ if (process.argv.includes('--simulate')) {
   console.log('Proefcontrole zonder publicatie. Simuleer je goedkeuringen in het dashboard.')
 } else {
   const previews = new Map(plan.catalog.filter(a=>a.preview).map(a=>['/'+a.preview,a.preview]))
+  const model = process.env.MARKETING_MODEL
+  plan.localAI = Boolean(model)
+  let busy = false
   const routes = new Map([
     ['/', ['text/html; charset=utf-8', readFileSync(new URL('index.html',import.meta.url))]],
     ['/plan',['application/json',JSON.stringify(plan)]],
@@ -22,10 +26,25 @@ if (process.argv.includes('--simulate')) {
     throw new Error('Gebruik voor MARKETING_PORT een poort van 1 tot 65535.')
   }
   const last = Math.min(port + 20, 65535)
-  const server = createServer((req,res) => {
+  const server = createServer(async (req,res) => {
+    const host = '127.0.0.1:'+port
+    if (req.headers.host !== host) return res.writeHead(404).end()
+    if (req.url==='/suggest' && req.method==='POST' && model) {
+      const seed = ready.find(p=>p.id===req.headers['x-asset'])
+      if (!seed || req.headers.origin!=='http://'+host) return res.writeHead(403).end()
+      if (busy) return res.writeHead(429).end()
+      busy = true
+      try {
+        const caption = await suggest(model,seed)
+        res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({caption}))
+      } catch {
+        res.writeHead(503).end()
+      } finally { busy = false }
+      return
+    }
     const preview = previews.get(req.url)
     const route = routes.get(req.url) ?? (preview && ['image/webp'])
-    if (!route || req.headers.host !== '127.0.0.1:'+port || req.method !== 'GET') {
+    if (!route || req.method !== 'GET') {
       res.writeHead(404).end()
       return
     }

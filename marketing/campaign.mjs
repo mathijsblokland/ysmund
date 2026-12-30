@@ -55,7 +55,8 @@ export function campaign(root, read = path => readFileSync(new URL(path, root), 
       : !preview ? 'Beeld ontbreekt'
       : !['pilot','public'].includes(use) ? 'Geen toestemming'
       : spoiler !== 0 ? 'Spoilercontrole vereist' : ''
-    return {id,...asset,use,spoiler,preview,reason}
+    const digest = !reason ? createHash('sha256').update(read(preview)).digest('hex') : undefined
+    return {id,...asset,use,spoiler,preview,reason,digest}
   }).sort((a,b)=>Number(a.number ?? Infinity)-Number(b.number ?? Infinity))
   const byId = new Map(catalog.map(asset=>[asset.id,asset]))
   const posts = schedule.map(([day,id,title,caption,story]) => {

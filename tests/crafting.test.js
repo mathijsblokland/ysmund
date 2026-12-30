@@ -118,9 +118,9 @@ test('experimenting discovers a recipe, or gives a hint', () => {
 test('recipe book: known recipes with ingredients, unknown ones with how to learn them', () => {
   const g = inWorld({ cls: 'alchemist' });
   openCraft(g); g.q('#crbook').click();
-  const t = main(g);
-  assert.match(t, /Unknown recipe\s*Greta at the Frozen Kettle/, 'Cooking, the campfire\'s craft, is open');
-  assert.doesNotMatch(t, /Healing Draught/, 'the other crafts are closed');
+  assert.equal(g.all('.bsec.on').length, 0, 'every craft starts closed'); assert.equal(g.all('.bsechead').length, 5);
+  assert.doesNotMatch(main(g), /Unknown recipe|Healing Draught/);
+  g.q('[data-bk=cooking]').click(); assert.match(main(g), /Unknown recipe\s*Greta at the Frozen Kettle/);
   g.q('[data-bk=alchemy]').click();
   assert.match(main(g), /Alchemy\s*none ready\s*Level 1\s*4 of 8 known/, 'alchemists start with two, and their own class work');
   assert.match(main(g), /Healing Draught\s*1 Bog herb · 1 Snowberries/);
@@ -268,7 +268,7 @@ test('craft levels: experience from making things, +1 from level 3, an extra pie
 test('the recipe book from your bag: Go to the campfire where you can cook, and no button where you cannot', () => {
   const g = inWorld({ cls: 'fighter' }); H(g).learn(g.S, 'fish_stew'); H(g).learn(g.S, 'rune_of_light'); g.S.mats = { cod: 2, salt: 1 };
   g.q('[data-nav=hero]').click(); g.q('[data-htab=mats]').click(); g.q('#openbook').click();
-  g.q('[data-br=fish_stew]').click();
+  g.q('[data-bk=cooking]').click(); g.q('[data-br=fish_stew]').click();
   assert.equal(g.q('#crmake'), null, 'not at the fire: no Cook it');
   g.q('#crgoto').click();
   assert.ok(g.q('#crleave'), 'Go to the campfire opens Cook & Craft'); assert.equal(g.q('[data-st=campfire]').getAttribute('aria-pressed'), 'true');

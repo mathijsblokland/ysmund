@@ -1240,7 +1240,7 @@ function heroView() {
   const dr = $('#tipdrop'); if (dr) dr.onclick = () => itemAction('drop');
   const ap = $('#tipapart'); if (ap) ap.onclick = () => takeApart(SEL.slice(5));
   bindCaravan();
-  const ob = $('#openbook'); if (ob) ob.onclick = () => { CR_FROM = 'hero'; openView('recipes'); };
+  const ob = $('#openbook'); if (ob) ob.onclick = () => { CR_FROM = 'hero'; BOOK_OPEN = null; openView('recipes'); };
   bindSel(heroView); bindChrome();
 }
 // Can this be thrown away? Story items (keep) never; others only when nothing in this chapter asks for them.
@@ -2030,7 +2030,7 @@ const craftAtHand = () => !!(S.world && S.flags.craft_open && !S.fight && S.scen
 function recipesView() {
   ensureCraft(S); SCREEN = 'recipes'; VIEW = 'recipes';
   const here = CR_FROM === 'craft' ? stationsHere() : [];
-  if (!BOOK_OPEN) { BOOK_OPEN = {}; const first = CR_FROM === 'craft' && CR_ST && CR_ST !== 'exp' ? CR().stations[CR_ST].craft : Object.keys(CR().crafts).find(c => Object.keys(CR().recipes).some(r => CR().recipes[r].craft === c && knows(S, r))) || 'cooking'; BOOK_OPEN[first] = true; }
+  if (!BOOK_OPEN) BOOK_OPEN = {};   // every craft closed at first, so you see them all; tap one to open it
   const all = Object.keys(CR().recipes).filter(r => !CR().recipes[r].cls || CR().recipes[r].cls === S.cls), learned = all.filter(r => knows(S, r)).length;
   const order = { ready: 0, missing: 1, fitted: 2, level: 3 };
   const groups = Object.keys(CR().crafts).map(cr => {

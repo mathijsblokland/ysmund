@@ -264,15 +264,11 @@ window.RULES = {
     // made by cooking and crafting (data/crafting.js)
     good_wine: { kind: 'use', food: true, heal: 1, cond: 'inspired' },   // from Jorik's bag: drink it, or sell it
     rune_of_light: { kind: 'use', dmg: 3, aoe: true, fire: true },
-    lockpicks: { kind: 'key' }, iron_spikes: { kind: 'key' }, hunters_snare: { kind: 'key' },
     frostward_charm: { kind: 'key', immune: ['frostbitten'] },
     frost_salve: { kind: 'use', heal: 3, cures: 'frostbitten', cond: 'warm', days: 4 },
-    silver_blade: { kind: 'gear', slot: 'main', weaponDmg: 2, silenceDmg: 2 },
-    fur_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { survival: 1 } },
     tide_amulet: { kind: 'gear', slot: 'neck', skills: { persuasion: 1, lore: 1 } },
     // chapter 3: recipes of the coast
     resin_bandage: { kind: 'use', heal: 2, cures: 'wounded', price: 6 },
-    oilskin_coat: { kind: 'gear', slot: 'body', armour: 0, skills: { survival: 1, stealth: 1 } },
     clear_lens: { kind: 'gear', slot: 'neck', skills: { lore: 1, arcana: 1 } },
     // Gear. slot: where it goes (head, body, main, hands, neck, trinket, off, feet). weaponDmg: on weapon attacks.
     // armour: off every blow, never more than half of it (combat.armourCap). skillDmg: on attacks with that skill.
@@ -313,14 +309,8 @@ window.RULES = {
     brass_goggles: { kind: 'gear', slot: 'head', skills: { craft: 1 } },
     pestle_mace: { kind: 'gear', slot: 'main', weaponDmg: 1, skillDmg: { craft: 1 } },
     // Class work: two pieces a class, made by that class only (data/crafting.js: recipes with cls). Anyone can wear them.
-    spiked_shield: { kind: 'gear', slot: 'off', armour: 1, skillDmg: { arms: 1 } },
-    oathblade: { kind: 'gear', slot: 'main', weaponDmg: 3, skills: { intimidation: 1 } },
     ember_rune: { kind: 'gear', slot: 'trinket', skillDmg: { arcana: 1 } },
     frostglass_staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 2, skillDmg: { arcana: 1 }, twoHanded: true },
-    knife_harness: { kind: 'gear', slot: 'trinket', skillDmg: { stealth: 1 } },
-    night_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { stealth: 1, deceit: 1 } },
-    fletched_quiver: { kind: 'gear', slot: 'trinket', skills: { arms: 1 } },
-    storm_bow: { kind: 'gear', slot: 'main', weaponDmg: 3, bow: true, twoHanded: true, skills: { arms: 1 } },
     signet_ring: { kind: 'key' },
     black_shell: { kind: 'key' },
     ice_feather: { kind: 'key' },

@@ -142,7 +142,7 @@ test('a cook cooks with their own skill', () => {
   H(g).joinNamed(g.S, 'rurik'); g.S.crew = [];
   g.S.crew.push({ id: 'c1', name: 'Halla', role: 'cook', lv: 3, wage: 4, mood: 6, motto: '', goal: { type: 'days', n: 99 }, goalTxt: '', prog: {} });
   H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 2); H(g).giveMat(g.S, 'salt', 1);
-  g.at('w_ysmund'); g.pick('Cook and craft');
+  g.at('w_ysmund'); g.pick('Cook and craft'); g.make('fish_stew');
   assert.match(g.q('#crgo').textContent, /Survival 4 vs 2/);
 });
 

@@ -63,6 +63,10 @@ function game(saves, opts = {}) {
       }
       return g;
     },
+    // Cook & Craft: open the card of a recipe in the list and go to making it, where #crgo starts the test.
+    make(r) { const b = q(`[data-rc="${r}"]`); if (!b) throw new Error(`No recipe "${r}" in the list`); b.click(); q('#crmake').click(); return g; },
+    // Experiment: put these materials in the pot and taste.
+    tryMats(...ms) { if (!q('[data-xm]')) q('[data-st=exp]').click(); ms.forEach(m => q(`[data-xm="${m}"]`).click()); q('#crgo').click(); q('#crtaste').click(); return g; },
     // Close and reopen the game, then load journal 0 from the title screen.
     reload() { const g2 = game({ 0: JSON.parse(JSON.stringify(g.S)) }); g2.q('[data-load="0"]').click(); return g2.settle(); }
   };

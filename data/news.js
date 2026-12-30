@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'craft-v2', version: '0.1.4', date: '2026-12-30', title: 'A new Cook & Craft',
+    items: [
+      'At a campfire or workplace you now see every recipe you know, the ones you can make right now first. Tap one for its card: what it does, what it needs and what it is worth.',
+      'Making something has three steps: the ingredients go into the pot, a card from your Fate Deck decides, and you see what came of it, with your craft level.',
+      'Experiment is a tab of its own, next to the workplaces, and tries every craft you can do here. Your bag shows six to a row, as in the Pack, and the fire remembers what you tried.',
+      'The Recipe Book has a section for every craft that opens and closes, with your level and how many recipes you know. A recipe opens the same card: Cook it when you are at the fire, or Go to the campfire from the book.'
+    ] },
   { v: 'wake-up', version: '0.1.4', date: '2026-12-30', title: 'You can wake up again',
     items: [
       'After a third drinking contest, \'Wake up\' did nothing if there was news waiting, such as the wages of your crew. Now you always wake up, and the news comes in the morning.'

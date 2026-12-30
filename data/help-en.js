@@ -90,7 +90,9 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>Crew can also go on <b>search parties</b> for you.</li></ul>` },
     { id: 'craft', icon: 'hammer', title: 'Cooking and crafting',
       body: `<p>Under <b>Cook &amp; Craft</b> you make food, remedies, gear and trade goods from <b>materials</b>.</p>
-<ul><li>You need a <b>recipe</b>. Learn them from people (look for "teach", "ask how"), buy them, take an item apart, or <b>experiment</b>: put materials together and see what happens. A wrong guess gives a hint.</li>
+<ul><li>The tabs at the top are the workplaces here, and <b>Experiment</b>. A workplace shows the recipes you know for it, the ones you can make now first. Tap one for its card: what it does, what it needs, what it is worth. <b>Cook it</b> puts the ingredients in the pot, and a card from your Fate Deck decides.</li>
+<li>You need a <b>recipe</b>. Learn them from people (look for "teach", "ask how"), buy them, take an item apart, or <b>experiment</b>: put two or three materials in the pot and taste. It only costs time, and a wrong guess gives a hint.</li>
+<li>The <b>Recipe Book</b> holds every craft: open one to see your level, what you know and how to learn the rest.</li>
 <li>Each craft needs a workplace: the campfire is everywhere; forges, workbenches, the alchemy table and the rune stones are in certain towns.</li>
 <li>Making something is a test with that craft's ability. A very good card (×2, or 3 above the difficulty) makes one extra. If it fails, the materials are lost, but your next try gets +1 (up to +3).</li>
 <li>The more you make, the better you get: each craft has its own level, and some recipes need a higher one.</li>
@@ -130,7 +132,7 @@ ${window.ONLINE_API.on() ? '<li>With <b>an account</b>, in the menu, your heroes
     fight: { title: 'Your first fight', text: 'Lowest initiative goes first. Pick an action; with more enemies, tap the one you attack. Your basic attack works every turn.', topic: 'fights' },
     market: { title: 'The market', text: 'Buy what this town makes, sell it where it is wanted. Goods go on your cart. A mixed load pays better than one kind.', topic: 'trade' },
     caravan: { title: 'Your caravan', text: 'Crew cost wages every day and eat one raw food a day on the road. Keep some cod or kelp in your bag.', topic: 'crew' },
-    craft: { title: 'Cook and craft', text: 'You need a recipe, the materials and the right workplace. Or experiment: put materials together and see what happens.', topic: 'craft' },
+    craft: { title: 'Cook and craft', text: 'Tap a recipe to see its card, then cook it. Or open Experiment: put materials in the pot and see what comes of it.', topic: 'craft' },
     gear: { title: 'The Gear page', text: 'What you wear, your combat numbers and your attacks. Tap anything to see where it comes from.', topic: 'gear' },
     deck: { title: 'Your Fate Deck', text: 'Every test draws a card from this deck and adds it to your ability. Skills can make it better.', topic: 'tests' },
     map: { title: 'The map', text: 'Tap a place to see the road and what you know of its market. Dens and camps show once you know the place.', topic: 'travel' }

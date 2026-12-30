@@ -103,15 +103,18 @@ for (let run = 0; run < FREE + 2 * LATER; run++) {
         if (smart || Math.random() < 0.7) { const S = w.__ysmund.S, ps = all('[data-sel^="place:"]').filter(b => !smart || b.dataset.sel !== 'place:' + S.place); const to = chapter && ps.find(b => b.dataset.sel === 'place:' + goal(S)); if (to) to.click(); else if (ps.length) rnd(ps).click(); }
         const go = q('#mapgo'); if (go) go.click(); else q('[data-nav=story]').click(); continue;
       }
-      if (q('#crleave')) { // cooking and crafting: pick a station or recipe, try things, then leave
-        const r = Math.random();
-        if (r < 0.2) { const b = all('[data-st],[data-rc],[data-xm]'); if (b.length) rnd(b).click(); }
-        else if (r < 0.45 && q('#crgo') && !q('#crgo').disabled) { q('#crgo').click(); world.crafts++; }
+      if (q('.ctabs')) { // cooking and crafting: pick a station, a recipe or materials, make or taste, then leave
+        const r = Math.random(), go = ['#crmake', '#crgo', '#crtaste'].map(q).find(x => x && !x.disabled);
+        if (q('.csheet') && r < 0.3) q('#shclose').click();
+        else if (r < 0.2) { const b = all('[data-st],[data-rc],[data-xm]'); if (b.length) rnd(b).click(); }
+        else if (r < 0.45 && go) { if (go.id === 'crgo' && q('#crlist')) world.crafts++; go.click(); }
         else if (r < 0.5) q('#crbook').click();
-        else q('#crleave').click();
+        else if (q('#crleave')) q('#crleave').click();
+        else if (q('#crlist')) q('#crlist').click();
+        else q('[data-st]').click();
         continue;
       }
-      if (q('#bkback')) { q('#bkback').click(); continue; }
+      if (q('#bkback')) { const b = all('[data-bk],[data-br]'); if (q('.csheet')) q('#shclose').click(); else if (b.length && Math.random() < 0.3) rnd(b).click(); else q('#bkback').click(); continue; }
       if (q('#mktleave')) { // at a market: browse, buy or sell, take or deliver a job, then leave
         if (chapter) { q('#mktleave').click(); continue; }
         if (smart) { trade(); continue; }

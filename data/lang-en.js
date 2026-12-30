@@ -448,7 +448,6 @@ window.LANG.en = {
     salt: ['Salt', 'Grey sea salt from the Saltmere pans. Nobody keeps fish through winter without it.']
   },
   items: {
-    signal_flare: ['Signal Flare', 'Burns red, brighter than anything on the coast. In a fight it blinds: 1 damage to every enemy, and ordinary enemies lose a turn.'],
     ash_wand: ["Ash Wand", "+1 Arcana in a fight, and it leaves a hand free for a shield."],
     rune_band: ["Rune Band", "A strip of cloth with a rune over the pulse. +1 damage on Arcana attacks."],
     brass_goggles: ["Brass Goggles", "Guild glass against sparks and fumes. +1 Craft."],
@@ -461,8 +460,6 @@ window.LANG.en = {
     night_cloak: ["Night Cloak", "Black as a harbour at midnight. Armour 1, +1 Stealth and +1 Deceit."],
     fletched_quiver: ["Fletched Quiver", "Every arrow cut by your own hand. +1 Arms."],
     storm_bow: ["Storm Bow", "It hums before the wind turns. Needs both hands. +3 damage and +1 Arms."],
-    vial_launcher: ["Vial Launcher", "A brass tube, a spring and a bad idea. +1 Craft, and +1 damage on Craft attacks."],
-    quicksilver_coat: ["Quicksilver Coat", "Hide treated until it shines like water. Armour 1, +1 Craft and +1 Lore."],
     steel_sword: ['Steel Sword', 'Guild steel, well balanced. +2 damage on weapon attacks.'],
     war_axe: ['War Axe', 'Needs both hands. +3 damage on weapon attacks, −1 Stealth.'],
     stiletto: ['Stiletto', 'A thin southern blade. +1 damage on weapon attacks and +1 Stealth.'],

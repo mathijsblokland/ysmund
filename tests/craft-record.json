@@ -4649,10 +4649,10 @@
    },
    "rogue": {
     "recipes": [
-     "lockpicks",
-     "smokebomb",
      "knife_harness",
-     "night_cloak"
+     "lockpicks",
+     "night_cloak",
+     "smokebomb"
     ],
     "skill": "stealth"
    }

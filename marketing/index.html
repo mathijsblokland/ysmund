@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ysmund · Campagneatelier</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:4vw;background:#102229;color:#f6ebd6;font:16px/1.5 system-ui}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+b,small{color:#ecc888;letter-spacing:.11em;text-transform:uppercase;font-size:12px}
+h1,h2{font:normal clamp(30px,5vw,60px)/1.1 Georgia;margin:20px 0}h2{font-size:30px}
+nav{border-block:1px solid #426069;padding:18px 0;margin:24px 0}
+input,button,select{font:inherit;background:#203941;color:inherit;padding:9px 12px;border:1px solid #57717a;border-radius:6px;max-width:100%}
+button,select{cursor:pointer}button:hover,button[aria-pressed=true],.gold{background:#ebc687;color:#15262c}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}
+article{background:#1b333b;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;max-width:510px}
+img{width:100%;height:230px;object-fit:contain;background:radial-gradient(#466069,#14272e)}
+section{padding:20px;flex:1;overflow-wrap:anywhere}footer{padding:0 20px 20px;justify-content:start}
+aside,output{color:#b4cbd0;font-size:14px;overflow-wrap:anywhere}output:not(:empty){display:block;padding:18px;border:1px solid #ecc888;margin-bottom:20px;white-space:pre-line}
+</style>
+<header><b>Ysmund &nbsp; / &nbsp; Campagneatelier</b><small>Lokale proef · Instagram offline</small></header>
+<h1>Welcome to Ysmund</h1>
+<p id="summary" aria-live="polite"></p>
+<aside>Beslissingen blijven in deze browser. De simulatie toont alleen goedgekeurde berichten en verstuurt niets.</aside>
+<nav>
+<label>Start <input type="date" id="start" min="2020-01-01" max="2099-12-01"></label>
+<select id="filter" aria-label="Status"><option>Alle berichten</option><option>Concept</option><option>Goedgekeurd</option><option>Afgewezen</option><option>Geblokkeerd</option></select>
+<button class="gold" id="run">Simuleer 30 dagen</button>
+</nav>
+<output></output><main></main>
+<script type="module">
+const el = selector => document.querySelector(selector)
+const start = el('#start'), filter = el('#filter'), report = el('output')
+const {posts,total} = await fetch('/plan').then(r=>r.json())
+const now = new Date()
+start.value = localStorage.getItem('yma:start') || new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+const key = p => 'yma:'+start.value+':'+p.version
+function status(p) {
+  if (p.reason) return 'Geblokkeerd'
+  const value = localStorage.getItem(key(p))
+  return ['Goedgekeurd','Afgewezen'].includes(value) ? value : 'Concept'
+}
+function date(p) {
+  const d = new Date(start.value+'T12:00Z')
+  d.setUTCDate(d.getUTCDate()+p.day-1)
+  return d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})
+}
+const approved = () => posts.filter(p=>status(p)==='Goedgekeurd')
+function render() {
+  report.textContent = ''
+  el('main').replaceChildren()
+  el('#summary').textContent = total+' beelden in het register  ·  '+posts.length+' berichten  ·  '+approved().length+' goedgekeurd  ·  '+posts.filter(p=>p.reason).length+' geblokkeerd'
+  for (const p of posts) {
+    if (filter.selectedIndex && status(p)!==filter.value) continue
+    const card = document.createElement('article')
+    card.innerHTML = '<section><small></small><h2></h2><p lang="en"></p><aside></aside></section><footer></footer>'
+    const set = (tag,text) => card.querySelector(tag).textContent = text
+    set('small',date(p)+' · '+status(p))
+    set('h2',p.title)
+    set('p',p.reason || p.caption)
+    set('aside',[p.kind,p.file || p.id,p.story].filter(Boolean).join(' · '))
+    if (!p.reason) {
+      const img = new Image()
+      img.alt = p.title
+      img.src = '/'+p.file
+      card.prepend(img)
+      for (const [label,value] of [['Goedkeuren','Goedgekeurd'],['Afwijzen','Afgewezen'],['Herstel','Concept']]) {
+        if (value==='Concept' && status(p)==='Concept') continue
+        const button = document.createElement('button')
+        button.textContent = label
+        button.setAttribute('aria-pressed',status(p)===value)
+        button.onclick = () => { localStorage.setItem(key(p),value); render() }
+        card.querySelector('footer').append(button)
+      }
+    }
+    el('main').append(card)
+  }
+  if (!el('main').children.length) el('main').textContent = 'Geen berichten met deze status.'
+}
+start.onchange = () => {
+  if (!start.value || !start.validity.valid) { start.value=start.defaultValue; return }
+  start.defaultValue = start.value
+  localStorage.setItem('yma:start',start.value)
+  render()
+}
+start.defaultValue = start.value
+filter.onchange = render
+el('#run').onclick = () => {
+  report.textContent = ['Simulatie · '+approved().length+' ingepland · 0 verstuurd',
+    ...approved().map(p=>date(p)+' — '+p.title)].join('\n')
+}
+render()
+</script>
+</html>

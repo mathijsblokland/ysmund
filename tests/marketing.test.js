@@ -1,0 +1,57 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const { pathToFileURL } = require('node:url')
+const root = new URL('../',pathToFileURL(__filename))
+
+test('marketing: trial calendar has unique dates and never includes the finale', async () => {
+  const {campaign} = await import('../marketing/campaign.mjs')
+  const {posts} = campaign(root)
+  assert.equal(new Set(posts.map(p=>p.day)).size,16)
+  assert.equal(posts.at(-1).day,30)
+  assert.ok(posts.every(p=>p.id!=='scene_beacon_dark'))
+  for (const p of posts) assert.equal(Boolean(p.file),!p.reason)
+})
+
+test('marketing: pending revisions, absent files and changed scenes are blocked', async () => {
+  const {campaign} = await import('../marketing/campaign.mjs')
+  const read = path => {
+    if (path.endsWith('ysmund-arrival.js')) return ''
+    if (path.endsWith('herzieningen.md')) return '| 2026-12-30 | `intro_beacon` | Opnieuw | Test | — |'
+    return readFileSync(new URL(path,root),path.endsWith('.webp') ? null : 'utf8')
+  }
+  const {posts} = campaign(root,read,path=>!path.includes('intro_frostsea'))
+  for (const id of ['intro_beacon','intro_frostsea','scene_arrival']) {
+    const post = posts.find(p=>p.id===id)
+    assert.ok(post.reason)
+    assert.equal(post.version,undefined)
+    assert.equal(post.file,undefined)
+  }
+})
+
+test('marketing: simulation respects review decisions and campaign dates', async () => {
+  const {JSDOM} = require('jsdom')
+  const {campaign} = await import('../marketing/campaign.mjs')
+  const plan = campaign(root)
+  const html = readFileSync(new URL('marketing/index.html',root),'utf8')
+  const {window} = new JSDOM(html,{url:'http://127.0.0.1:4178',runScripts:'outside-only'})
+  window.fetch = async path => {
+    assert.equal(path,'/plan')
+    return {json:async()=>plan}
+  }
+  const doc = window.document
+  const load = () => window.eval('(async()=>{'+doc.querySelector('script').textContent+'})()')
+  await load()
+  assert.equal(doc.querySelectorAll('article').length,16)
+  doc.querySelector('footer button').click()
+  doc.querySelectorAll('footer button')[4].click()
+  await load()
+  doc.querySelector('#run').click()
+  assert.match(doc.querySelector('output').textContent,/1 ingepland · 0 verstuurd/)
+  const start = doc.querySelector('#start')
+  start.value = start.value==='2028-01-01' ? '2029-01-01' : '2028-01-01'
+  start.onchange()
+  doc.querySelector('#run').click()
+  assert.match(doc.querySelector('output').textContent,/0 ingepland/)
+  window.close()
+})

@@ -1,0 +1,53 @@
+import { readFileSync, existsSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+
+const arrival = 'data/story/chapter-1/ysmund-arrival.js'
+const places = 'data/story/chapter-1/ysmund-places.js'
+
+// Explicit public selections only. Never copy arbitrary story text into captions.
+const schedule = [
+  [1,'intro_beacon','The Beacon','For three hundred years one fire has kept the mist away. Tonight it flickers. Would you stay in Ysmund?'],
+  [3,'intro_frostsea','The Frostsea','Black cliffs. Drifting ice. A winter sun that barely clears the horizon. What would you pack for the crossing?'],
+  [5,'intro_late_gull','Last crossing','The Late Gull is the last ship of the year. You have a one-way passage. Who did you leave behind?'],
+  [7,'scene_arrival','Landfall','The ship groans through the pack ice. Ahead lies Ysmund. What’s the first thing you look for in a strange harbour?',arrival],
+  [8,'race_human','Northfolk','Five peoples can step off the ship. Meet the Northfolk. What past would you give your hero?'],
+  [10,'race_rimeborn','Rimeborn','The Rimeborn read the ice like a letter. What would you ask them about the winter ahead?'],
+  [12,'race_felari','Felari','Imagine a Felari arriving on the last ship. A silver tongue or a steady bow? Pick their path.'],
+  [14,'race_frogfolk','Frogfolk','Your Frogfolk hero needs a calling. Fighter, mage, ranger, rogue or alchemist?'],
+  [15,'race_drakkin','Drakkin','A Drakkin joins the story. Give this traveller a name and a reason to head north.'],
+  [17,'class_alchemist','The Alchemist','Brews, bombs and clever hands. What would you want an alchemist to make before a winter journey?'],
+  [19,'cart_handcart','The first cart','After chapter one, the road opens up. Imagine you have one cart. What would you trade first?'],
+  [21,'scene_harbour','At the harbour','The harbour is freezing over. Where would you look for news before taking to the road?',places],
+  [23,'intro_silence','The Pale Silence','The tables are still laid. The fires have gone cold. Where did everyone go?'],
+  [25,'scene_lantern_night','Lantern Night','On Lantern Night every lamp in Ysmund is lit in thanks. Who would you light yours for?',arrival],
+  [27,'scene_sunken_quay','The Sunken Quay','A doorman blocks the smugglers’ den. Charm him, intimidate him or sneak around the back? Try your choice at ysmund.app.',places],
+  [30,'card_back','Draw your fate','Your skill plus one card from your Fate Deck. Will it be enough? Play the Sunken Quay scene at ysmund.app.']
+]
+
+export function campaign(root, read = path => readFileSync(new URL(path, root), path.endsWith('.webp') ? null : 'utf8'),
+                         exists = path => existsSync(new URL(path, root))) {
+  const registry = read('data/images.js')
+  const images = new Map(Array.from(registry.matchAll(/^\s*(\w+):\s*['"](images\/[\w.-]+\.webp)['"]/gm),
+    ([,id,file]) => [id,file]))
+  const rows = path => read(path).split('\n').map(line => line.split('|').map(s => s.trim().replaceAll('`','')))
+  const assets = new Map(rows('artwork/beeldproductie.md').filter(r => r[3]?.endsWith('.png'))
+    .map(r => [r[3].slice(0,-4),r]))
+  const pending = new Set(rows('artwork/herzieningen.md')
+    .filter(r => r[1]?.match(/^\d{4}-/) && !/^\d{4}-\d{2}-\d{2}$/.test(r[5])).map(r => r[2]))
+  const posts = schedule.map(([day,id,title,caption,story]) => {
+    const row = assets.get(id)
+    const file = images.get(id)
+    const reason = pending.has(id) ? 'Openstaande herziening'
+      : row?.[6] !== 'In de game' ? 'Controleer productiestatus'
+      : !file || !exists(file) ? 'Beeld ontbreekt'
+      : story && !new RegExp("art:\\s*['\"]"+id+"['\"]").test(read(story)) ? 'Scène gewijzigd' : ''
+    const post = {day,id,title,caption,story,reason,kind:row?.[4],number:row?.[1]}
+    if (!reason) {
+      post.file = file
+      post.version = createHash('sha256').update(JSON.stringify(post))
+        .update(read(file)).digest('hex')
+    }
+    return post
+  })
+  return {total:images.size,posts}
+}

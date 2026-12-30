@@ -11,7 +11,7 @@ Doel: elk vak in één eigen bestand (`data/crafts/`), met elk recept als één 
 - [x] PR 4: koken
 - [x] PR 5: alchemie
 - [x] PR 6: smeden en leerbewerking
-- [ ] PR 7: runen en de trucs van de Rogue
+- [x] PR 7: runen en de trucs van de Rogue
 - [ ] PR 8: opruimen en de receptenkaart
 
 ## De vorm

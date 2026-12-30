@@ -52,27 +52,10 @@
       leatherwork: { skill: 'craft' }, runecraft: { skill: 'arcana' }
     },
 
-    // makes: an item in data/rules.js (or a special effect, fx). dc: the test. n: how many you make.
-    // how: how you can learn it, shown in the Recipe Book while you do not know it.
-    recipes: {
-      frostward_charm: { craft: 'runecraft', needs: { frost_crystal: 1, silver: 1 }, makes: 'frostward_charm', n: 1, dc: 4, how: 'The Vael carved it. Something in the Drowned Spire may still show how.' },
-      rune_of_light: { craft: 'runecraft', needs: { frost_crystal: 1, pearl: 1 }, makes: 'rune_of_light', n: 1, dc: 4, how: 'Only by experimenting at a runestone. Light and the sea belong together.' },
-      // Phase C: things worth making, and worth selling. crate: makes a crate of trade goods for your cart.
-      // Two crates: one was worth less at the market than the fish that went in.
-      tide_amulet: { craft: 'runecraft', level: 2, needs: { pearl: 1, silver: 1 }, makes: 'tide_amulet', n: 1, dc: 4, how: 'Sister Ada has seen one in the abbey\'s oldest book. Or try it at a runestone: the sea and a metal that holds a rune.' },
-      // Chapter 3: the coast between Ysmund and Saltmere.
-      clear_lens: { craft: 'runecraft', needs: { sea_glass: 2, silver: 1 }, makes: 'clear_lens', n: 1, dc: 4, how: 'Sister Ada at Saltmere Abbey polishes sea glass into lenses for the star-charts. Bring her sea glass.' },
-      // Class work: only this class can make it, and knows how from the start. What you make, anyone can wear.
-      ember_rune: { cls: 'mage', craft: 'runecraft', needs: { coal: 1, silver: 1 }, makes: 'ember_rune', n: 1, dc: 3 },
-      frostglass_staff: { cls: 'mage', craft: 'runecraft', level: 3, needs: { frost_crystal: 2, sea_glass: 1 }, makes: 'frostglass_staff', n: 1, dc: 5 },
-    },
-    // Hints when an experiment comes close: the recipe shares an ingredient with what you tried.
-    hints: {
-      frostward_charm: 'The crystal wants a metal that holds a rune.',
-      rune_of_light: 'The crystal wants something born in the sea.',
-      tide_amulet: 'The sea\'s own gem, set in a metal that holds a rune.',
-      clear_lens: 'Glass from the sea, more than one piece, and a metal that holds a rune.'
-    },
+    // The recipes, their hints, prices, starting knowledge and Rogue tricks are in data/crafts/<craft>.js, one file per
+    // craft. js/crafts.js puts them in here when the game loads, so the engine still finds them in these places.
+    recipes: {},
+    hints: {},
     // What you know from the start, by class and background.
     start: {},
     // Items you can take apart to learn their recipe (Craft test; the item is lost either way).
@@ -88,15 +71,9 @@
     // value: a fair price. Towns that like a thing pay more (likes). Every piece you sell in a town
     // lowers what it pays there by `drop`; it recovers by `recover` each day.
     sell: {
-      value: { good_wine: 8, ship_ticket: 12, frostward_charm: 30, rune_of_light: 26, tide_amulet: 36,
-        clear_lens: 32, ember_rune: 32, frostglass_staff: 60 },
+      value: { good_wine: 8, ship_ticket: 12 },
       share: 0.6, liked: 1.5, drop: 0.12, recover: 0.04, floor: 0.4,
-      likes: {
-        ysmund: ['rune_of_light'],
-        camp: [],
-        greyhold: ['frostward_charm'],
-        saltmere: ['tide_amulet', 'frostward_charm', 'clear_lens']
-      }
+      likes: {}
     }
   };
   // The crafts and materials in files of their own (data/crafts/, js/crafts.js) join the lists above.

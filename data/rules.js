@@ -263,13 +263,9 @@ window.RULES = {
     antidote: { kind: 'use', cures: 'poisoned', price: 10 },
     // made by cooking and crafting (data/crafting.js)
     good_wine: { kind: 'use', food: true, heal: 1, cond: 'inspired' },   // from Jorik's bag: drink it, or sell it
-    rune_of_light: { kind: 'use', dmg: 3, aoe: true, fire: true },
-    frostward_charm: { kind: 'key', immune: ['frostbitten'] },
     frost_salve: { kind: 'use', heal: 3, cures: 'frostbitten', cond: 'warm', days: 4 },
-    tide_amulet: { kind: 'gear', slot: 'neck', skills: { persuasion: 1, lore: 1 } },
     // chapter 3: recipes of the coast
     resin_bandage: { kind: 'use', heal: 2, cures: 'wounded', price: 6 },
-    clear_lens: { kind: 'gear', slot: 'neck', skills: { lore: 1, arcana: 1 } },
     // Gear. slot: where it goes (head, body, main, hands, neck, trinket, off, feet). weaponDmg: on weapon attacks.
     // armour: off every blow, never more than half of it (combat.armourCap). skillDmg: on attacks with that skill.
     // skills: on tests. twoHanded: no shield with it. price: in the shops (data/shops.js).
@@ -309,8 +305,6 @@ window.RULES = {
     brass_goggles: { kind: 'gear', slot: 'head', skills: { craft: 1 } },
     pestle_mace: { kind: 'gear', slot: 'main', weaponDmg: 1, skillDmg: { craft: 1 } },
     // Class work: two pieces a class, made by that class only (data/crafting.js: recipes with cls). Anyone can wear them.
-    ember_rune: { kind: 'gear', slot: 'trinket', skillDmg: { arcana: 1 } },
-    frostglass_staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 2, skillDmg: { arcana: 1 }, twoHanded: true },
     signet_ring: { kind: 'key' },
     black_shell: { kind: 'key' },
     ice_feather: { kind: 'key' },

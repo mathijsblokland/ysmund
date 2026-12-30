@@ -3382,5 +3382,5 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { SYN
 window.addEventListener('online', () => { SYNC.push(); SYNC.sync(true); TALLY.send(); });
 DEVICE.listenBack(() => { const b = ['#nok', '#dn', '#sureno', '#synlater', '#numok', '#accback', '#helpback', '#howback', '#menuback', '#newsback', '#pback', '#cback', '#iskip', '#mktleave', '#crleave'].map(q => $(q)).find(Boolean); if (b) b.click(); return !!b; });
 if (PREFS.vibrate) DEVICE.readyToBuzz();
-window.__ysmund = { get S() { return S; } };
+window.__ysmund = { get S() { return S; }, visibleChoices };   // for the tests
 }

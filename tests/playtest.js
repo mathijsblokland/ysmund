@@ -57,7 +57,7 @@ for (let run = 0; run < FREE + 2 * LATER; run++) {
   const count = {}, leads = S => ['c3_manifest', 'c3_jorik', 'c3_wenna', 'c3_signal', 'c3_ledger'].filter(k => S.flags[k]).length;
   const goal = S => chapter === 2 ? 'greyhold' : leads(S) >= 2 ? 'ysmund' : '';
   const guide = bs => {
-    const S = w.__ysmund.S, seen = w.visibleChoices(w.CHAPTERS.world.scenes[S.scene] || {}), all = bs.map(b => ({ b, c: seen[+b.dataset.c] || {}, t: b.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) }));
+    const S = w.__ysmund.S, seen = (w.__ysmund.visibleChoices || w.visibleChoices)(w.CHAPTERS.world.scenes[S.scene] || {}), all = bs.map(b => ({ b, c: seen[+b.dataset.c] || {}, t: b.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) }));
     for (const x of all) { x.go = typeof x.c.go === 'string' ? x.c.go : ''; x.n = count[S.scene + x.t] || 0; }
     const off = /^w_(hire|crew|exped|dice|eye|drink|arm|peace|pool|work|cart|cook)|_(market|shop)/, story = 'c' + chapter + '_', least = xs => { const n = Math.min(...xs.map(x => x.n)); return rnd(xs.filter(x => x.n === n)); };
     const start = all.filter(x => x.b.classList.contains('start') && x.n < 9), into = all.filter(x => x.go.startsWith(story) && x.n < 3), quiet = all.filter(x => !off.test(x.go) && !/Trade at|Buy|Sell|craft|Cook/i.test(x.t));

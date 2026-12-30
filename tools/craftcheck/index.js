@@ -1,6 +1,6 @@
 // Is all crafting right?   npm run receptcontrole
 // Reads every craft, material and story, and says what is wrong before anyone plays it: FOUT must be fixed, LET OP
-// may be so on purpose. The crafts live in data/crafts/ (docs/craft-plan.md); what is not moved yet, in data/crafting.js.
+// may be so on purpose. The crafts live in data/crafts/ (docs/craft-plan.md), the rules of the workshop in data/crafting.js.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', '..');
 const { storyPaths } = require('../storycheck/world');

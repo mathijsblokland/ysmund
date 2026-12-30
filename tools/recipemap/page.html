@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Receptenkaart van Ysmund</title>
+<style>
+:root{--ink:#1D242C;--paper:#F6F1E4;--card:#FFFDF7;--line:#DDD3BC;--text:#2B2118;--soft:#6F6353;--gold:#8A5A1A;--good:#2E6566}
+*{box-sizing:border-box}html{scroll-padding-top:70px}body{margin:0;background:var(--paper);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#EFE6D2;display:flex;gap:10px;align-items:center;padding:10px 16px}
+header h1{font:600 18px/1.2 Georgia,serif;margin:0;white-space:nowrap}header input{flex:1;min-width:0;max-width:460px;margin-left:auto;background:#2C3641;border:1px solid #46525F;border-radius:8px;padding:8px 12px;color:#fff;font:inherit}
+header input::placeholder{color:#B5BDC5}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}nav a{padding:5px 12px;border-radius:999px;background:#ECE4D0;color:var(--text);text-decoration:none;font-size:15px}
+main{padding:20px clamp(14px,3vw,44px) 100px;max-width:1080px}h2{font:600 28px/1.2 Georgia,serif;margin:30px 0 4px}.lead{color:var(--soft);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}.card h3{font:600 18px/1.3 Georgia,serif;margin:0 0 2px}
+.meta{font-size:14px;color:var(--soft)}.row{margin:6px 0 0;font-size:15px}.row b{font-weight:600}.tag{display:inline-block;font-size:13px;border-radius:6px;padding:0 7px;background:#EDE6D6;margin:2px 4px 0 0}.tag.cls{background:var(--ink);color:#fff}.tag.rogue{background:#8F5716;color:#fff}
+.how{font-size:14px;color:var(--soft);border-left:3px solid #D9C48F;padding-left:9px;margin:8px 0 0}.none{color:#9A3A28}
+.card.hide{display:none}mark{background:#F6DE9E;color:inherit}
+</style></head><body>
+<header><h1>Receptenkaart van Ysmund</h1><input id="q" type="search" placeholder="Zoek een recept, materiaal of plaats" aria-label="Zoeken"></header>
+<nav id="nav"></nav><main id="main"></main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const NL = { cooking: 'Koken', alchemy: 'Alchemie', smithing: 'Smeden', leatherwork: 'Leerbewerking', runecraft: 'Runen' };
+const learn = r => {
+  const ways = [...r.known.map(k => `${k} kent het`), ...r.stories.map(s => `verhaal ${s}`), ...r.apart.map(a => `uit elkaar halen: ${a}`)];
+  if (r.cls) ways.push(`${r.cls} kent het`);
+  return ways.length ? ways.join(' · ') : '<span class="none">alleen door te experimenteren</span>';
+};
+const recipe = r => `<div class="card" data-q="${esc([r.id, r.makes, r.does, r.cls, ...r.needs.map(n => n[0]), ...r.likes, ...r.stories].join(' ').toLowerCase())}">
+  <h3>${esc(r.makes || r.id)}</h3><div class="meta">${esc(r.id)} · test ${r.test}${r.level > 1 ? ` · level ${r.level}` : ''}</div>
+  <div>${r.cls ? `<span class="tag cls">${esc(r.cls)}</span>` : ''}${r.rogue ? '<span class="tag rogue">Rogue-truc</span>' : ''}</div>
+  <div class="row"><b>Nodig:</b> ${r.needs.map(([m, n]) => `${n} × ${esc(m)}`).join(', ')}</div>
+  ${r.does ? `<div class="row">${esc(r.does)}</div>` : ''}
+  ${r.value ? `<div class="row"><b>Waarde:</b> ${r.value} zilver${r.likes.length ? `, meer in ${esc(r.likes.join(', '))}` : ''}</div>` : ''}
+  <div class="row"><b>Leren:</b> ${learn(r)}</div>
+  ${r.how ? `<div class="how">${esc(r.how)}</div>` : ''}${r.hint ? `<div class="how">Hint: ${esc(r.hint)}</div>` : ''}</div>`;
+const mat = m => `<div class="card" data-q="${esc([m.id, m.name, ...m.found, ...m.used].join(' ').toLowerCase())}">
+  <h3>${esc(m.name)}</h3><div class="meta">${esc(m.id)}</div><div class="row">${esc(m.text)}</div>
+  <div class="row"><b>Vind je:</b> ${m.found.length ? esc(m.found.join(' · ')) : '<span class="none">nergens</span>'}</div>
+  <div class="row"><b>Gebruikt in:</b> ${m.used.length ? esc(m.used.join(', ')) : '<span class="none">geen recept</span>'}</div></div>`;
+document.getElementById('nav').innerHTML = D.crafts.map(c => `<a href="#${c.id}">${NL[c.id] || c.id} <small>${c.recipes.length}</small></a>`).join('') + `<a href="#mats">Materialen <small>${D.mats.length}</small></a>`;
+document.getElementById('main').innerHTML = `<p class="lead">${D.stats.recipes} recepten en ${D.stats.mats} materialen, zoals het spel ze nu leest uit data/crafts/.</p>` +
+  D.crafts.map(c => `<h2 id="${c.id}">${NL[c.id] || c.id}</h2><p class="lead">Test: ${esc(c.skill)} · werkplek in ${esc(c.where.join(', ') || 'geen plaats')}${c.home.length ? ` · thuisvak van ${esc(c.home.join(', '))}` : ''}</p><div class="grid">${c.recipes.map(recipe).join('')}</div>`).join('') +
+  `<h2 id="mats">Materialen</h2><div class="grid">${D.mats.map(mat).join('')}</div>`;
+document.getElementById('q').oninput = e => { const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('.card').forEach(el => el.classList.toggle('hide', !!q && !el.dataset.q.includes(q))); };
+</script></body></html>

@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'cooking-50', version: '0.1.4', date: '2026-12-30', title: 'A full kitchen',
+    items: [
+      'Cooking now has 48 recipes. Grind barley into flour, bake trail bread, smoke cod and venison, stew bear, brew ale and mead, and set a captain\'s table.',
+      'Road food: trail bread, smoked cod, pemmican, ship biscuit, spiced sausage, ice-packed fish and the wayfarer ration. Your crew eat it on the road before the raw food.',
+      'Most new recipes come as a choice at a cooking level up. A few you find as a blueprint.',
+      'Tasting: a cook\'s stall in the towns, supper with the herders, bread with pilgrims on the road. Eat with them and a dish you do not know becomes a rumour in your Recipe Book.'
+    ] },
   { v: 'new-materials', version: '0.1.4', date: '2026-12-30', title: 'New things to find',
     items: [
       'Twenty-five new materials: wood and venison at Hvitmark, copper ore, lead and sulphur in Greyhold, barley and honey in Saltmere, eel and seabird eggs on the coast, bone and nightshade in the ruins, and more.',

@@ -197,7 +197,9 @@ function fixup(s) {
   s.v = SAVE_V;
   // Talents from before the tree of choices: back to points, once, to spend again.
 // New events also reach a world that is already being played: once, on top of the decks it has.
-  if (s.world && s.decks && s.evV !== 1) { s.evV = 1; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_strongbox'], ['city_greyhold', 'wv_ct_strongbox'], ['city_saltmere', 'wv_ct_strongbox'], ['road', 'wv_rd_sledge']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
+  if (s.world && s.decks && (s.evV || 0) < 1) { s.evV = 1; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_strongbox'], ['city_greyhold', 'wv_ct_strongbox'], ['city_saltmere', 'wv_ct_strongbox'], ['road', 'wv_rd_sledge']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
+  // Craften v3: somebody shares a dish with you (a rumour you tasted)
+  if (s.world && s.decks && (s.evV || 0) < 2) { s.evV = 2; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_cookstall'], ['city_greyhold', 'wv_ct_cookstall'], ['city_saltmere', 'wv_ct_cookstall'], ['city_camp', 'wv_cp_supper'], ['road', 'wv_rd_shared']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
   if (s.treeV !== 2) { if (s.perks.some(id => classTalents(s.cls).includes(id))) { forgetTalents(s); s.treeNews = true; } s.treeV = 2; }
   if (s.perks.includes('adaptable') && s.adapted !== 2) { s.talentPts = (s.talentPts || 0) + 1; s.adapted = 2; }   // it used to give back only what it cost
   s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
@@ -1720,6 +1722,7 @@ function rumourLines(r) {
     story: () => own.story || (near(R_.where) ? ui('rumStoryNear', { p: P[R_.where].name }) : R_.where ? ui('rumStoryFar', { w: ui('rumWhere_' + R_.where) }) : ui('rumStorySomeone')),
     apart: () => own.apart || ui('rumApart', { i: iname(item || R_.makes || '') }),
     experiment: () => ui('rumExperiment', { h: CR().hints[r] || '' }),
+    taste: () => ui(P[h.taste] ? 'rumTasteAt' : 'rumTaste', { p: (P[h.taste] || {}).name || '', h: CR().hints[r] || '' }),
     level: () => ui('rumLevel', { c: ui('craft_' + R_.craft), n: h.level }),
     master: () => own.master || ui('rumStorySomeone'),
     blueprint: () => own.blueprint || ui('rumBlueprint')
@@ -2138,7 +2141,7 @@ const craftAtHand = () => !!(S.world && S.flags.craft_open && !S.fight && S.scen
 // A known recipe opens the same card as in the workshop.
 // The card of a rumour: a vague picture, what you heard and from where, and that there may be other ways.
 let CR_RUMOUR = null;
-const RUM_ICON = { story: 'talk', apart: 'hammer', experiment: 'flask', level: 'star', master: 'eye', blueprint: 'scroll' };
+const RUM_ICON = { taste: 'mug', story: 'talk', apart: 'hammer', experiment: 'flask', level: 'star', master: 'eye', blueprint: 'scroll' };
 function rumourSheet(r) {
   const R_ = CR().recipes[r], hard = (R_.level || 1) > craftLevel(R_.craft), lines = rumourLines(r);
   return `<div class="csheet" role="dialog" aria-label="${esc(recipeName(r))}"><button type="button" class="csheetbg" id="shclose" aria-label="${ui('close')}"></button>

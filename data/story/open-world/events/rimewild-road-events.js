@@ -236,6 +236,25 @@ STORY({
       ]
     },
 
+    wv_rd_shared: {
+      title: 'Road Event: Bread by the Road',
+      art: 'scene_road_coast',
+      deck: 'road',
+      text: `Two pilgrims sit on a stone by the road, sharing a meal from a cloth. They make room
+             for you without a word.`,
+      choices: [
+        { id: 'share-the-meal',
+          title: 'Share their meal',
+          text: '{found}',
+          effect: { do: 'taste-a-dish' },
+          go: '@after' },
+
+        { id: 'keep-walking',
+          title: 'Nod and keep walking',
+          go: '@after' }
+      ]
+    },
+
     wv_rd_scrap: {
       title: 'Road Event: A Burnt-out Camp',
       art: 'scene_road_coast',

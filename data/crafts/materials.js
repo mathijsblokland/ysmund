@@ -320,6 +320,46 @@ MATERIALS({
     text: 'Green glass from kelp ash. Anything you brew to keep goes in one.',
     icon: 'flask', made: true },
 
+  flour: {
+    name: 'Flour',
+    text: 'Barley ground fine. Bread, cakes and pies start here.',
+    icon: 'leaf', made: true },
+
+  trail_bread: {
+    name: 'Trail bread',
+    text: 'Flat salted bread that keeps for a week. Your crew can eat it on the road.',
+    icon: 'pack', made: true },
+
+  smoked_cod: {
+    name: 'Smoked cod',
+    text: 'Cod smoked dry over pine. It keeps, and your crew can eat it on the road.',
+    icon: 'fish', made: true },
+
+  pemmican: {
+    name: 'Pemmican',
+    text: 'Meat, fat and berries pounded into a cake. Your crew can eat it on the road.',
+    icon: 'pack', made: true },
+
+  ship_biscuit: {
+    name: 'Ship biscuit',
+    text: 'Hard enough to break a tooth, and it never spoils. Your crew can eat it on the road.',
+    icon: 'pack', made: true },
+
+  spiced_sausage: {
+    name: 'Spiced sausage',
+    text: 'Dry sausage with southern spice. Your crew can eat it on the road.',
+    icon: 'pack', made: true },
+
+  ice_cellar_fish: {
+    name: 'Ice-packed fish',
+    text: 'Fish packed around a frost crystal. It stays fresh for weeks. Your crew can eat it on the road.',
+    icon: 'frost', made: true },
+
+  wayfarer_ration: {
+    name: 'Wayfarer ration',
+    text: 'A bundle of road food for one day. Your crew can eat it on the road.',
+    icon: 'pack', made: true },
+
   rune_chalk: {
     name: 'Rune chalk',
     text: 'Salt and kelp ash pressed into a white stick. Every rune starts with a line of it.',

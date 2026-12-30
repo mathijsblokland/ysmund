@@ -1,5 +1,22 @@
 {
  "experiments": {
+  "abbey_cheese": [
+   [
+    "reindeer_milk+salt",
+    "abbey_cheese",
+    null
+   ],
+   [
+    "reindeer_milk",
+    null,
+    "Grain cooked in milk."
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ]
+  ],
   "antidote": [
    [
     "frostcap+bog_herb+glass_vial",
@@ -20,6 +37,104 @@
     "glass_vial",
     null,
     "A cold mushroom would bind it."
+   ]
+  ],
+  "banquet": [
+   [
+    "venison+eel+wine+honey+flour",
+    "banquet",
+    null
+   ],
+   [
+    "venison",
+    null,
+    "Deer, berries and salt in a pot."
+   ],
+   [
+    "eel",
+    null,
+    "A long fish over a smoky fire."
+   ],
+   [
+    "wine",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "honey",
+    null,
+    "Something sweet, baked."
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
+   ]
+  ],
+  "barley_ale": [
+   [
+    "barley+honey",
+    "barley_ale",
+    null
+   ],
+   [
+    "barley",
+    "flour",
+    null
+   ],
+   [
+    "honey",
+    null,
+    "Something sweet, baked."
+   ]
+  ],
+  "bear_steak": [
+   [
+    "bear_meat+salt+spices",
+    "bear_steak",
+    null
+   ],
+   [
+    "bear_meat",
+    null,
+    "The meat of a great beast, spiced."
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "spices",
+    null,
+    "Something warm and sweet is still missing."
+   ]
+  ],
+  "captains_table": [
+   [
+    "venison+wine+flour+spices",
+    "captains_table",
+    null
+   ],
+   [
+    "venison",
+    null,
+    "Deer, berries and salt in a pot."
+   ],
+   [
+    "wine",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
+   ],
+   [
+    "spices",
+    null,
+    "Something warm and sweet is still missing."
    ]
   ],
   "cart_harness": [
@@ -56,6 +171,50 @@
     "The crystal wants a metal that holds a rune."
    ]
   ],
+  "cloudberry_jam": [
+   [
+    "snowberries+honey",
+    "cloudberry_jam",
+    null
+   ],
+   [
+    "snowberries",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "honey",
+    null,
+    "Something sweet, baked."
+   ]
+  ],
+  "crew_feast": [
+   [
+    "venison+cod+wine+flour",
+    "crew_feast",
+    null
+   ],
+   [
+    "venison",
+    null,
+    "Deer, berries and salt in a pot."
+   ],
+   [
+    "cod",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "wine",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
+   ]
+  ],
   "cured_leather": [
    [
     "hide+salt",
@@ -71,6 +230,94 @@
     "salt",
     null,
     "Hide that will not rot: rub something into it."
+   ]
+  ],
+  "deepwater_chowder": [
+   [
+    "eel+cod+spices+tallow",
+    "deepwater_chowder",
+    null
+   ],
+   [
+    "eel",
+    null,
+    "A long fish over a smoky fire."
+   ],
+   [
+    "cod",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "spices",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "tallow",
+    null,
+    "Meat, fat and berries, pounded together."
+   ]
+  ],
+  "eel_pie": [
+   [
+    "eel+flour+tallow",
+    "eel_pie",
+    null
+   ],
+   [
+    "eel",
+    null,
+    "A long fish over a smoky fire."
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
+   ],
+   [
+    "tallow",
+    null,
+    "Meat, fat and berries, pounded together."
+   ]
+  ],
+  "feast_crate": [
+   [
+    "smoked_cod+salt",
+    "feast_crate",
+    null
+   ],
+   [
+    "smoked_cod",
+    "smoked_cod_crate",
+    null
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ]
+  ],
+  "festival_cake": [
+   [
+    "flour+honey+snowberries",
+    "festival_cake",
+    null
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
+   ],
+   [
+    "honey",
+    null,
+    "Something sweet, baked."
+   ],
+   [
+    "snowberries",
+    null,
+    "Something warm and sweet is still missing."
    ]
   ],
   "firepot": [
@@ -107,6 +354,35 @@
     "It smells like the harbour. Something to keep it needs to go in."
    ]
   ],
+  "flour": [
+   [
+    "barley",
+    "flour",
+    null
+   ],
+   [
+    "barley",
+    "flour",
+    null
+   ]
+  ],
+  "fried_eggs": [
+   [
+    "seabird_eggs+tallow",
+    "fried_eggs",
+    null
+   ],
+   [
+    "seabird_eggs",
+    null,
+    "Eggs need fat in the pan."
+   ],
+   [
+    "tallow",
+    null,
+    "Meat, fat and berries, pounded together."
+   ]
+  ],
   "frost_salve": [
    [
     "tallow+frostcap",
@@ -122,6 +398,23 @@
     "frostcap",
     null,
     "A cold mushroom would bind it."
+   ]
+  ],
+  "frostcap_soup": [
+   [
+    "frostcap+kelp",
+    "frostcap_soup",
+    null
+   ],
+   [
+    "frostcap",
+    null,
+    "Fish and fat, and something from under the snow to make it last a shift."
+   ],
+   [
+    "kelp",
+    null,
+    "A lot of fish, a lot of salt, and something from the sea to pack it in."
    ]
   ],
   "frostward_charm": [
@@ -192,6 +485,28 @@
     "Fuel, something sticky that smokes, and a pinch of something white."
    ]
   ],
+  "golden_broth": [
+   [
+    "eel+bog_herb+spices",
+    "golden_broth",
+    null
+   ],
+   [
+    "eel",
+    null,
+    "A long fish over a smoky fire."
+   ],
+   [
+    "bog_herb",
+    null,
+    "A marsh herb, sweetened."
+   ],
+   [
+    "spices",
+    null,
+    "Something warm and sweet is still missing."
+   ]
+  ],
   "healing_draught": [
    [
     "bog_herb+snowberries",
@@ -209,6 +524,128 @@
     "The herb wants something sweet from the snow."
    ]
   ],
+  "hearth_bread": [
+   [
+    "flour+tallow+honey",
+    "hearth_bread",
+    null
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
+   ],
+   [
+    "tallow",
+    null,
+    "Meat, fat and berries, pounded together."
+   ],
+   [
+    "honey",
+    null,
+    "Something sweet, baked."
+   ]
+  ],
+  "herb_tea": [
+   [
+    "bog_herb+honey",
+    "herb_tea",
+    null
+   ],
+   [
+    "bog_herb",
+    null,
+    "A marsh herb, sweetened."
+   ],
+   [
+    "honey",
+    null,
+    "Something sweet, baked."
+   ]
+  ],
+  "heros_breakfast": [
+   [
+    "flour+bear_meat+seabird_eggs+tallow",
+    "heros_breakfast",
+    null
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
+   ],
+   [
+    "bear_meat",
+    null,
+    "The meat of a great beast, spiced."
+   ],
+   [
+    "seabird_eggs",
+    null,
+    "Eggs need fat in the pan."
+   ],
+   [
+    "tallow",
+    null,
+    "Meat, fat and berries, pounded together."
+   ]
+  ],
+  "honey_cakes": [
+   [
+    "flour+honey",
+    "honey_cakes",
+    null
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
+   ],
+   [
+    "honey",
+    null,
+    "Something sweet, baked."
+   ]
+  ],
+  "honey_mead": [
+   [
+    "honey+spices",
+    "honey_mead",
+    null
+   ],
+   [
+    "honey",
+    null,
+    "Something sweet, baked."
+   ],
+   [
+    "spices",
+    null,
+    "Something warm and sweet is still missing."
+   ]
+  ],
+  "hunters_roast": [
+   [
+    "venison+spices+tallow",
+    "hunters_roast",
+    null
+   ],
+   [
+    "venison",
+    null,
+    "Deer, berries and salt in a pot."
+   ],
+   [
+    "spices",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "tallow",
+    null,
+    "Meat, fat and berries, pounded together."
+   ]
+  ],
   "hunters_snare": [
    [
     "hide+pine_resin",
@@ -224,6 +661,23 @@
     "pine_resin",
     null,
     "One hide, and something sticky."
+   ]
+  ],
+  "ice_cellar_fish": [
+   [
+    "cod+frost_crystal",
+    "ice_cellar_fish",
+    null
+   ],
+   [
+    "cod",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "frost_crystal",
+    null,
+    "Fish packed in something that never melts."
    ]
   ],
   "iron_bar": [
@@ -258,6 +712,23 @@
     "hide",
     null,
     "Iron, yes, but something to strap it to your boots."
+   ]
+  ],
+  "kelp_broth": [
+   [
+    "kelp+salt",
+    "kelp_broth",
+    null
+   ],
+   [
+    "kelp",
+    null,
+    "A lot of fish, a lot of salt, and something from the sea to pack it in."
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
    ]
   ],
   "lockpicks": [
@@ -316,6 +787,28 @@
     "Something warm and sweet is still missing."
    ]
   ],
+  "mushroom_ragout": [
+   [
+    "frostcap+venison+wine",
+    "mushroom_ragout",
+    null
+   ],
+   [
+    "frostcap",
+    null,
+    "Fish and fat, and something from under the snow to make it last a shift."
+   ],
+   [
+    "venison",
+    null,
+    "Deer, berries and salt in a pot."
+   ],
+   [
+    "wine",
+    null,
+    "Something warm and sweet is still missing."
+   ]
+  ],
   "oilskin_coat": [
    [
     "cured_leather+whale_oil",
@@ -331,6 +824,67 @@
     "whale_oil",
     null,
     "Two hides, made to shine with something from a lamp."
+   ]
+  ],
+  "pemmican": [
+   [
+    "venison+tallow+snowberries",
+    "pemmican",
+    null
+   ],
+   [
+    "venison",
+    null,
+    "Deer, berries and salt in a pot."
+   ],
+   [
+    "tallow",
+    null,
+    "Meat, fat and berries, pounded together."
+   ],
+   [
+    "snowberries",
+    null,
+    "Something warm and sweet is still missing."
+   ]
+  ],
+  "pickled_herring": [
+   [
+    "cod+wine+salt",
+    "pickled_herring",
+    null
+   ],
+   [
+    "cod",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "wine",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ]
+  ],
+  "reindeer_porridge": [
+   [
+    "barley+reindeer_milk",
+    "reindeer_porridge",
+    null
+   ],
+   [
+    "barley",
+    "flour",
+    null
+   ],
+   [
+    "reindeer_milk",
+    null,
+    "Grain cooked in milk."
    ]
   ],
   "resin_bandage": [
@@ -353,6 +907,23 @@
     "frostcap",
     null,
     "A strip of something tough, something sticky from a tree, and a herb that soothes."
+   ]
+  ],
+  "rime_honey": [
+   [
+    "honey+frost_crystal",
+    "rime_honey",
+    null
+   ],
+   [
+    "honey",
+    null,
+    "Something sweet, baked."
+   ],
+   [
+    "frost_crystal",
+    null,
+    "Fish packed in something that never melts."
    ]
   ],
   "rune_chalk": [
@@ -394,6 +965,28 @@
     "The crystal wants something born in the sea."
    ]
   ],
+  "sailors_remedy": [
+   [
+    "frostcap+wine+spices",
+    "sailors_remedy",
+    null
+   ],
+   [
+    "frostcap",
+    null,
+    "Fish and fat, and something from under the snow to make it last a shift."
+   ],
+   [
+    "wine",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "spices",
+    null,
+    "Something warm and sweet is still missing."
+   ]
+  ],
   "salted_crate": [
    [
     "cod+salt+kelp",
@@ -409,6 +1002,50 @@
     "salt",
     null,
     "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "kelp",
+    null,
+    "A lot of fish, a lot of salt, and something from the sea to pack it in."
+   ]
+  ],
+  "saltmere_pie": [
+   [
+    "cod+salt+flour+wine",
+    "saltmere_pie",
+    null
+   ],
+   [
+    "cod",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
+   ],
+   [
+    "wine",
+    null,
+    "Something warm and sweet is still missing."
+   ]
+  ],
+  "ship_biscuit": [
+   [
+    "flour+kelp",
+    "ship_biscuit",
+    null
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
    ],
    [
     "kelp",
@@ -494,6 +1131,74 @@
     "Fuel, something sticky that smokes, and a pinch of something white."
    ]
   ],
+  "smoked_cod": [
+   [
+    "cod+pine_resin",
+    "smoked_cod",
+    null
+   ],
+   [
+    "cod",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "pine_resin",
+    null,
+    "Fat alone is not enough. Smoke needs something that burns slowly."
+   ]
+  ],
+  "smoked_cod_crate": [
+   [
+    "smoked_cod",
+    "smoked_cod_crate",
+    null
+   ],
+   [
+    "smoked_cod",
+    "smoked_cod_crate",
+    null
+   ]
+  ],
+  "smoked_eel": [
+   [
+    "eel+pine_resin",
+    "smoked_eel",
+    null
+   ],
+   [
+    "eel",
+    null,
+    "A long fish over a smoky fire."
+   ],
+   [
+    "pine_resin",
+    null,
+    "Fat alone is not enough. Smoke needs something that burns slowly."
+   ]
+  ],
+  "smoked_venison": [
+   [
+    "venison+pine_resin+salt",
+    "smoked_venison",
+    null
+   ],
+   [
+    "venison",
+    null,
+    "Deer, berries and salt in a pot."
+   ],
+   [
+    "pine_resin",
+    null,
+    "Fat alone is not enough. Smoke needs something that burns slowly."
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ]
+  ],
   "smoked_whale": [
    [
     "whale_fat+pine_resin",
@@ -509,6 +1214,28 @@
     "pine_resin",
     null,
     "Fat alone is not enough. Smoke needs something that burns slowly."
+   ]
+  ],
+  "snowberry_tart": [
+   [
+    "flour+snowberries+tallow",
+    "snowberry_tart",
+    null
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
+   ],
+   [
+    "snowberries",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "tallow",
+    null,
+    "Meat, fat and berries, pounded together."
    ]
   ],
   "spiced_chowder": [
@@ -531,6 +1258,28 @@
     "spices",
     null,
     "Something warm and sweet is still missing."
+   ]
+  ],
+  "spiced_sausage": [
+   [
+    "venison+spices+salt",
+    "spiced_sausage",
+    null
+   ],
+   [
+    "venison",
+    null,
+    "Deer, berries and salt in a pot."
+   ],
+   [
+    "spices",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
    ]
   ],
   "tallow": [
@@ -583,9 +1332,160 @@
     null,
     "Ore from the mountain, something black to heat it with, and something sticky for the handles."
    ]
+  ],
+  "trail_bread": [
+   [
+    "flour+salt",
+    "trail_bread",
+    null
+   ],
+   [
+    "flour",
+    null,
+    "Bread that keeps: flour and something to keep it."
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ]
+  ],
+  "venison_stew": [
+   [
+    "venison+snowberries+salt",
+    "venison_stew",
+    null
+   ],
+   [
+    "venison",
+    null,
+    "Deer, berries and salt in a pot."
+   ],
+   [
+    "snowberries",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ]
+  ],
+  "wayfarer_ration": [
+   [
+    "pemmican+ship_biscuit+smoked_cod",
+    "wayfarer_ration",
+    null
+   ],
+   [
+    "pemmican",
+    null,
+    "Three kinds of road food, packed together."
+   ],
+   [
+    "ship_biscuit",
+    null,
+    "Three kinds of road food, packed together."
+   ],
+   [
+    "smoked_cod",
+    "smoked_cod_crate",
+    null
+   ]
+  ],
+  "whalers_supper": [
+   [
+    "whale_fat+barley+cod",
+    "whalers_supper",
+    null
+   ],
+   [
+    "whale_fat",
+    "tallow",
+    null
+   ],
+   [
+    "barley",
+    "flour",
+    null
+   ],
+   [
+    "cod",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ]
   ]
  },
  "making": {
+  "abbey_cheese": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "abbey_cheese": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "abbey_cheese": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "abbey_cheese": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "abbey_cheese": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "abbey_cheese": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "abbey_cheese": 1
+    },
+    "xp": 1
+   }
+  },
   "antidote": {
    "failed": {
     "bonus": 1,
@@ -650,6 +1550,278 @@
     },
     "made": {
      "antidote": 1
+    },
+    "xp": 1
+   }
+  },
+  "banquet": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "banquet": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "banquet": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "banquet": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "banquet": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "banquet": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "banquet": 1
+    },
+    "xp": 1
+   }
+  },
+  "barley_ale": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "barley_ale": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "barley_ale": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "barley_ale": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "barley_ale": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "barley_ale": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "barley_ale": 1
+    },
+    "xp": 1
+   }
+  },
+  "bear_steak": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bear_steak": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "bear_steak": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bear_steak": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "bear_steak": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bear_steak": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "bear_steak": 1
+    },
+    "xp": 1
+   }
+  },
+  "captains_table": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "captains_table": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "captains_table": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "captains_table": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "captains_table": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "captains_table": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "captains_table": 1
     },
     "xp": 1
    }
@@ -790,6 +1962,142 @@
     "xp": 1
    }
   },
+  "cloudberry_jam": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "cloudberry_jam": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "cloudberry_jam": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "cloudberry_jam": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "cloudberry_jam": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "cloudberry_jam": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "cloudberry_jam": 1
+    },
+    "xp": 1
+   }
+  },
+  "crew_feast": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "crew_feast": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "crew_feast": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "crew_feast": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "crew_feast": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "crew_feast": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "crew_feast": 1
+    },
+    "xp": 1
+   }
+  },
   "cured_leather": {
    "failed": {
     "bonus": 1,
@@ -851,6 +2159,142 @@
     },
     "made": {
      "cured_leather": 1
+    },
+    "xp": 1
+   }
+  },
+  "deepwater_chowder": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "deepwater_chowder": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "deepwater_chowder": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "deepwater_chowder": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "deepwater_chowder": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "deepwater_chowder": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "deepwater_chowder": 1
+    },
+    "xp": 1
+   }
+  },
+  "eel_pie": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "eel_pie": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "eel_pie": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "eel_pie": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "eel_pie": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "eel_pie": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "eel_pie": 1
     },
     "xp": 1
    }
@@ -919,6 +2363,145 @@
     },
     "made": {
      "ember_rune": 1
+    },
+    "xp": 1
+   }
+  },
+  "feast_crate": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "salted_fish": 3
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "feast_crate": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {
+     "salted_fish": 3
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "feast_crate": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "salted_fish": 3
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "feast_crate": 1
+    },
+    "xp": 1
+   }
+  },
+  "festival_cake": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "festival_cake": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "festival_cake": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "festival_cake": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "festival_cake": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "festival_cake": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "festival_cake": 1
     },
     "xp": 1
    }
@@ -1127,6 +2710,139 @@
     "xp": 1
    }
   },
+  "flour": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "flour": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "flour": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "flour": 1
+    },
+    "xp": 1
+   }
+  },
+  "fried_eggs": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fried_eggs": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "fried_eggs": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fried_eggs": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "fried_eggs": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fried_eggs": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fried_eggs": 1
+    },
+    "xp": 1
+   }
+  },
   "frost_salve": {
    "failed": {
     "bonus": 1,
@@ -1191,6 +2907,74 @@
     },
     "made": {
      "frost_salve": 1
+    },
+    "xp": 1
+   }
+  },
+  "frostcap_soup": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostcap_soup": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostcap_soup": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostcap_soup": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostcap_soup": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostcap_soup": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostcap_soup": 1
     },
     "xp": 1
    }
@@ -1535,6 +3319,74 @@
     "xp": 1
    }
   },
+  "golden_broth": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "golden_broth": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "golden_broth": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "golden_broth": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "golden_broth": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "golden_broth": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "golden_broth": 1
+    },
+    "xp": 1
+   }
+  },
   "healing_draught": {
    "failed": {
     "bonus": 1,
@@ -1596,6 +3448,414 @@
     },
     "made": {
      "healing_draught": 1
+    },
+    "xp": 1
+   }
+  },
+  "hearth_bread": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hearth_bread": 3
+    },
+    "made": {
+     "hearth_bread": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hearth_bread": 3
+    },
+    "made": {
+     "hearth_bread": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hearth_bread": 2
+    },
+    "made": {
+     "hearth_bread": 1
+    },
+    "xp": 1
+   }
+  },
+  "herb_tea": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "herb_tea": 3
+    },
+    "made": {
+     "herb_tea": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "herb_tea": 3
+    },
+    "made": {
+     "herb_tea": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "herb_tea": 2
+    },
+    "made": {
+     "herb_tea": 1
+    },
+    "xp": 1
+   }
+  },
+  "heros_breakfast": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "heros_breakfast": 3
+    },
+    "made": {
+     "heros_breakfast": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "heros_breakfast": 3
+    },
+    "made": {
+     "heros_breakfast": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "heros_breakfast": 2
+    },
+    "made": {
+     "heros_breakfast": 1
+    },
+    "xp": 1
+   }
+  },
+  "honey_cakes": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "honey_cakes": 3
+    },
+    "made": {
+     "honey_cakes": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "honey_cakes": 3
+    },
+    "made": {
+     "honey_cakes": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "honey_cakes": 2
+    },
+    "made": {
+     "honey_cakes": 1
+    },
+    "xp": 1
+   }
+  },
+  "honey_mead": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "honey_mead": 3
+    },
+    "made": {
+     "honey_mead": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "honey_mead": 3
+    },
+    "made": {
+     "honey_mead": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "honey_mead": 2
+    },
+    "made": {
+     "honey_mead": 1
+    },
+    "xp": 1
+   }
+  },
+  "hunters_roast": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hunters_roast": 3
+    },
+    "made": {
+     "hunters_roast": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hunters_roast": 3
+    },
+    "made": {
+     "hunters_roast": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hunters_roast": 2
+    },
+    "made": {
+     "hunters_roast": 1
     },
     "xp": 1
    }
@@ -1664,6 +3924,71 @@
     },
     "made": {
      "hunters_snare": 1
+    },
+    "xp": 1
+   }
+  },
+  "ice_cellar_fish": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "ice_cellar_fish": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "ice_cellar_fish": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "ice_cellar_fish": 1
     },
     "xp": 1
    }
@@ -1797,6 +4122,74 @@
     },
     "made": {
      "iron_spikes": 1
+    },
+    "xp": 1
+   }
+  },
+  "kelp_broth": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "kelp_broth": 3
+    },
+    "made": {
+     "kelp_broth": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "kelp_broth": 3
+    },
+    "made": {
+     "kelp_broth": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "kelp_broth": 2
+    },
+    "made": {
+     "kelp_broth": 1
     },
     "xp": 1
    }
@@ -2073,6 +4466,74 @@
     "xp": 1
    }
   },
+  "mushroom_ragout": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mushroom_ragout": 3
+    },
+    "made": {
+     "mushroom_ragout": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mushroom_ragout": 3
+    },
+    "made": {
+     "mushroom_ragout": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mushroom_ragout": 2
+    },
+    "made": {
+     "mushroom_ragout": 1
+    },
+    "xp": 1
+   }
+  },
   "night_cloak": {
    "failed": {
     "bonus": 1,
@@ -2277,6 +4738,139 @@
     "xp": 1
    }
   },
+  "pemmican": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "pemmican": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "pemmican": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "pemmican": 1
+    },
+    "xp": 1
+   }
+  },
+  "pickled_herring": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "pickled_herring": 4
+    },
+    "made": {
+     "pickled_herring": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "pickled_herring": 4
+    },
+    "made": {
+     "pickled_herring": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "pickled_herring": 3
+    },
+    "made": {
+     "pickled_herring": 1
+    },
+    "xp": 1
+   }
+  },
   "quicksilver_coat": {
    "failed": {
     "bonus": 1,
@@ -2345,6 +4939,74 @@
     "xp": 1
    }
   },
+  "reindeer_porridge": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "reindeer_porridge": 3
+    },
+    "made": {
+     "reindeer_porridge": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "reindeer_porridge": 3
+    },
+    "made": {
+     "reindeer_porridge": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "reindeer_porridge": 2
+    },
+    "made": {
+     "reindeer_porridge": 1
+    },
+    "xp": 1
+   }
+  },
   "resin_bandage": {
    "failed": {
     "bonus": 1,
@@ -2409,6 +5071,74 @@
     },
     "made": {
      "resin_bandage": 1
+    },
+    "xp": 1
+   }
+  },
+  "rime_honey": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rime_honey": 3
+    },
+    "made": {
+     "rime_honey": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rime_honey": 3
+    },
+    "made": {
+     "rime_honey": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rime_honey": 2
+    },
+    "made": {
+     "rime_honey": 1
     },
     "xp": 1
    }
@@ -2546,6 +5276,74 @@
     "xp": 1
    }
   },
+  "sailors_remedy": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sailors_remedy": 3
+    },
+    "made": {
+     "sailors_remedy": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sailors_remedy": 3
+    },
+    "made": {
+     "sailors_remedy": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sailors_remedy": 2
+    },
+    "made": {
+     "sailors_remedy": 1
+    },
+    "xp": 1
+   }
+  },
   "salted_crate": {
    "failed": {
     "bonus": 1,
@@ -2613,6 +5411,139 @@
     },
     "made": {
      "salted_crate": 1
+    },
+    "xp": 1
+   }
+  },
+  "saltmere_pie": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "saltmere_pie": 3
+    },
+    "made": {
+     "saltmere_pie": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "saltmere_pie": 3
+    },
+    "made": {
+     "saltmere_pie": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "saltmere_pie": 2
+    },
+    "made": {
+     "saltmere_pie": 1
+    },
+    "xp": 1
+   }
+  },
+  "ship_biscuit": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "ship_biscuit": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "ship_biscuit": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "ship_biscuit": 1
     },
     "xp": 1
    }
@@ -2886,6 +5817,278 @@
     "xp": 1
    }
   },
+  "smoked_cod": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "smoked_cod": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "smoked_cod": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "smoked_cod": 1
+    },
+    "xp": 1
+   }
+  },
+  "smoked_cod_crate": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "salted_fish": 2
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "smoked_cod_crate": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {
+     "salted_fish": 2
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "smoked_cod_crate": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "salted_fish": 2
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "smoked_cod_crate": 1
+    },
+    "xp": 1
+   }
+  },
+  "smoked_eel": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoked_eel": 3
+    },
+    "made": {
+     "smoked_eel": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoked_eel": 3
+    },
+    "made": {
+     "smoked_eel": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoked_eel": 2
+    },
+    "made": {
+     "smoked_eel": 1
+    },
+    "xp": 1
+   }
+  },
+  "smoked_venison": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoked_venison": 4
+    },
+    "made": {
+     "smoked_venison": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoked_venison": 4
+    },
+    "made": {
+     "smoked_venison": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoked_venison": 3
+    },
+    "made": {
+     "smoked_venison": 1
+    },
+    "xp": 1
+   }
+  },
   "smoked_whale": {
    "failed": {
     "bonus": 1,
@@ -2954,6 +6157,74 @@
     "xp": 1
    }
   },
+  "snowberry_tart": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "snowberry_tart": 3
+    },
+    "made": {
+     "snowberry_tart": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "snowberry_tart": 3
+    },
+    "made": {
+     "snowberry_tart": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "snowberry_tart": 2
+    },
+    "made": {
+     "snowberry_tart": 1
+    },
+    "xp": 1
+   }
+  },
   "spiced_chowder": {
    "failed": {
     "bonus": 1,
@@ -3018,6 +6289,71 @@
     },
     "made": {
      "spiced_chowder": 1
+    },
+    "xp": 1
+   }
+  },
+  "spiced_sausage": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "spiced_sausage": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "spiced_sausage": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "spiced_sausage": 1
     },
     "xp": 1
    }
@@ -3362,6 +6698,139 @@
     "xp": 1
    }
   },
+  "trail_bread": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "trail_bread": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "trail_bread": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "trail_bread": 1
+    },
+    "xp": 1
+   }
+  },
+  "venison_stew": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "venison_stew": 3
+    },
+    "made": {
+     "venison_stew": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "venison_stew": 3
+    },
+    "made": {
+     "venison_stew": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "venison_stew": 2
+    },
+    "made": {
+     "venison_stew": 1
+    },
+    "xp": 1
+   }
+  },
   "vial_launcher": {
    "failed": {
     "bonus": 1,
@@ -3426,6 +6895,139 @@
     },
     "made": {
      "vial_launcher": 1
+    },
+    "xp": 1
+   }
+  },
+  "wayfarer_ration": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "wayfarer_ration": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "wayfarer_ration": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "wayfarer_ration": 1
+    },
+    "xp": 1
+   }
+  },
+  "whalers_supper": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "whalers_supper": 3
+    },
+    "made": {
+     "whalers_supper": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "whalers_supper": 3
+    },
+    "made": {
+     "whalers_supper": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "whalers_supper": 2
+    },
+    "made": {
+     "whalers_supper": 1
     },
     "xp": 1
    }
@@ -3636,6 +7238,20 @@
     "Grey goose feathers, straight enough for arrows."
    ]
   },
+  "flour": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "leaf",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Flour",
+    "Barley ground fine. Bread, cakes and pies start here."
+   ]
+  },
   "frost_crystal": {
    "gather": {
     "camp": {
@@ -3751,6 +7367,20 @@
    "words": [
     "White bear pelt",
     "The pelt of a great white bear. Cold cannot get through it. Rare."
+   ]
+  },
+  "ice_cellar_fish": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "frost",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Ice-packed fish",
+    "Fish packed around a frost crystal. It stays fresh for weeks. Your crew can eat it on the road."
    ]
   },
   "iron_bar": {
@@ -3871,6 +7501,20 @@
    "words": [
     "Pearl",
     "A pale pearl from a northern oyster. Rare."
+   ]
+  },
+  "pemmican": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "pack",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Pemmican",
+    "Meat, fat and berries pounded into a cake. Your crew can eat it on the road."
    ]
   },
   "pine_resin": {
@@ -4029,6 +7673,20 @@
     "Clear oil rendered from seal fat. It burns clean and keeps leather supple."
    ]
   },
+  "ship_biscuit": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "pack",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Ship biscuit",
+    "Hard enough to break a tooth, and it never spoils. Your crew can eat it on the road."
+   ]
+  },
   "silver": {
    "gather": {
     "greyhold": {
@@ -4078,6 +7736,20 @@
     "Dried sinew from the back of a deer or a wolf. It makes the best bowstrings."
    ]
   },
+  "smoked_cod": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "fish",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Smoked cod",
+    "Cod smoked dry over pine. It keeps, and your crew can eat it on the road."
+   ]
+  },
   "snake_venom": {
    "gather": {},
    "market": {},
@@ -4111,6 +7783,20 @@
    "words": [
     "Snowberries",
     "Tart little berries that grow under the snow."
+   ]
+  },
+  "spiced_sausage": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "pack",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Spiced sausage",
+    "Dry sausage with southern spice. Your crew can eat it on the road."
    ]
   },
   "spices": {
@@ -4181,6 +7867,20 @@
     "Whale fat boiled down and set. It keeps leather supple and salves smooth."
    ]
   },
+  "trail_bread": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "pack",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Trail bread",
+    "Flat salted bread that keeps for a week. Your crew can eat it on the road."
+   ]
+  },
   "venison": {
    "gather": {
     "camp": {
@@ -4199,6 +7899,20 @@
    "words": [
     "Venison",
     "A haunch of deer, cold from the snow."
+   ]
+  },
+  "wayfarer_ration": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "pack",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Wayfarer ration",
+    "A bundle of road food for one day. Your crew can eat it on the road."
    ]
   },
   "whale_fat": {
@@ -4310,7 +8024,48 @@
    "miners_pie",
    "salted_crate",
    "spiced_chowder",
-   "tallow"
+   "tallow",
+   "flour",
+   "trail_bread",
+   "kelp_broth",
+   "smoked_cod",
+   "honey_cakes",
+   "venison_stew",
+   "reindeer_porridge",
+   "pemmican",
+   "fried_eggs",
+   "barley_ale",
+   "smoked_cod_crate",
+   "hunters_roast",
+   "frostcap_soup",
+   "ship_biscuit",
+   "honey_mead",
+   "snowberry_tart",
+   "spiced_sausage",
+   "crew_feast",
+   "saltmere_pie",
+   "smoked_eel",
+   "wayfarer_ration",
+   "herb_tea",
+   "pickled_herring",
+   "cloudberry_jam",
+   "ice_cellar_fish",
+   "hearth_bread",
+   "whalers_supper",
+   "mushroom_ragout",
+   "smoked_venison",
+   "bear_steak",
+   "captains_table",
+   "abbey_cheese",
+   "golden_broth",
+   "festival_cake",
+   "feast_crate",
+   "deepwater_chowder",
+   "sailors_remedy",
+   "eel_pie",
+   "banquet",
+   "rime_honey",
+   "heros_breakfast"
   ],
   "leatherwork": [
    "cart_harness",
@@ -4347,143 +8102,302 @@
  },
  "prices": {
   "camp": {
+   "abbey_cheese": 10,
    "antidote": 7,
+   "banquet": 29,
+   "barley_ale": 9,
+   "bear_steak": 11,
+   "captains_table": 19,
    "clear_lens": 19,
+   "cloudberry_jam": 7,
+   "crew_feast": 13,
+   "deepwater_chowder": 12,
+   "eel_pie": 10,
    "ember_rune": 19,
+   "festival_cake": 12,
    "firepot": 7,
    "fish_stew": 3,
    "fletched_quiver": 17,
+   "fried_eggs": 4,
    "frost_salve": 8,
+   "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 18,
    "fur_cloak": 18,
+   "golden_broth": 10,
    "healing_draught": 8,
+   "hearth_bread": 7,
+   "herb_tea": 6,
+   "heros_breakfast": 14,
+   "honey_cakes": 5,
+   "honey_mead": 10,
+   "hunters_roast": 13,
    "hunters_snare": 4,
    "iron_spikes": 13,
+   "kelp_broth": 2,
    "knife_harness": 18,
    "lockpicks": 5,
    "miners_pie": 5,
    "mulled_wine": 6,
+   "mushroom_ragout": 9,
    "night_cloak": 33,
    "oathblade": 36,
    "oilskin_coat": 14,
+   "pickled_herring": 5,
    "quicksilver_coat": 33,
+   "reindeer_porridge": 6,
    "resin_bandage": 5,
+   "rime_honey": 19,
    "rune_of_light": 16,
+   "sailors_remedy": 8,
+   "saltmere_pie": 8,
    "signal_flare": 5,
    "silver_blade": 25,
    "smokebomb": 5,
+   "smoked_eel": 6,
+   "smoked_venison": 9,
    "smoked_whale": 4,
+   "snowberry_tart": 10,
    "spiced_chowder": 5,
    "spiked_shield": 19,
    "storm_bow": 35,
    "tide_amulet": 22,
-   "vial_launcher": 20
+   "venison_stew": 8,
+   "vial_launcher": 20,
+   "whalers_supper": 10
   },
   "greyhold": {
+   "abbey_cheese": 10,
    "antidote": 7,
+   "banquet": 29,
+   "barley_ale": 9,
+   "bear_steak": 16,
+   "captains_table": 19,
    "clear_lens": 19,
+   "cloudberry_jam": 7,
+   "crew_feast": 13,
+   "deepwater_chowder": 12,
+   "eel_pie": 10,
    "ember_rune": 19,
+   "festival_cake": 12,
    "firepot": 10,
    "fish_stew": 3,
    "fletched_quiver": 17,
+   "fried_eggs": 4,
    "frost_salve": 5,
+   "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 27,
    "fur_cloak": 27,
+   "golden_broth": 10,
    "healing_draught": 5,
+   "hearth_bread": 7,
+   "herb_tea": 6,
+   "heros_breakfast": 14,
+   "honey_cakes": 5,
+   "honey_mead": 14,
+   "hunters_roast": 8,
    "hunters_snare": 4,
    "iron_spikes": 8,
+   "kelp_broth": 2,
    "knife_harness": 18,
    "lockpicks": 5,
    "miners_pie": 7,
    "mulled_wine": 4,
+   "mushroom_ragout": 9,
    "night_cloak": 33,
    "oathblade": 36,
    "oilskin_coat": 14,
+   "pickled_herring": 5,
    "quicksilver_coat": 33,
+   "reindeer_porridge": 4,
    "resin_bandage": 3,
+   "rime_honey": 29,
    "rune_of_light": 16,
+   "sailors_remedy": 8,
+   "saltmere_pie": 8,
    "signal_flare": 5,
    "silver_blade": 25,
    "smokebomb": 5,
+   "smoked_eel": 6,
+   "smoked_venison": 6,
    "smoked_whale": 6,
+   "snowberry_tart": 7,
    "spiced_chowder": 4,
    "spiked_shield": 19,
    "storm_bow": 35,
    "tide_amulet": 22,
-   "vial_launcher": 20
+   "venison_stew": 5,
+   "vial_launcher": 20,
+   "whalers_supper": 10
   },
   "saltmere": {
+   "abbey_cheese": 14,
    "antidote": 7,
+   "banquet": 29,
+   "barley_ale": 6,
+   "bear_steak": 11,
+   "captains_table": 19,
    "clear_lens": 29,
+   "cloudberry_jam": 7,
+   "crew_feast": 13,
+   "deepwater_chowder": 12,
+   "eel_pie": 10,
    "ember_rune": 19,
+   "festival_cake": 18,
    "firepot": 7,
    "fish_stew": 3,
    "fletched_quiver": 17,
+   "fried_eggs": 4,
    "frost_salve": 5,
+   "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 27,
    "fur_cloak": 27,
+   "golden_broth": 10,
    "healing_draught": 5,
+   "hearth_bread": 7,
+   "herb_tea": 6,
+   "heros_breakfast": 14,
+   "honey_cakes": 8,
+   "honey_mead": 10,
+   "hunters_roast": 8,
    "hunters_snare": 4,
    "iron_spikes": 8,
+   "kelp_broth": 2,
    "knife_harness": 18,
    "lockpicks": 8,
    "miners_pie": 5,
    "mulled_wine": 4,
+   "mushroom_ragout": 9,
    "night_cloak": 33,
    "oathblade": 36,
    "oilskin_coat": 14,
+   "pickled_herring": 5,
    "quicksilver_coat": 33,
+   "reindeer_porridge": 4,
    "resin_bandage": 3,
+   "rime_honey": 29,
    "rune_of_light": 16,
+   "sailors_remedy": 8,
+   "saltmere_pie": 12,
    "signal_flare": 5,
    "silver_blade": 25,
    "smokebomb": 5,
+   "smoked_eel": 6,
+   "smoked_venison": 6,
    "smoked_whale": 6,
+   "snowberry_tart": 7,
    "spiced_chowder": 4,
    "spiked_shield": 19,
    "storm_bow": 35,
    "tide_amulet": 32,
-   "vial_launcher": 20
+   "venison_stew": 5,
+   "vial_launcher": 20,
+   "whalers_supper": 10
   },
   "ysmund": {
+   "abbey_cheese": 10,
    "antidote": 7,
+   "banquet": 43,
+   "barley_ale": 6,
+   "bear_steak": 11,
+   "captains_table": 19,
    "clear_lens": 19,
+   "cloudberry_jam": 11,
+   "crew_feast": 13,
+   "deepwater_chowder": 12,
+   "eel_pie": 14,
    "ember_rune": 19,
+   "festival_cake": 18,
    "firepot": 7,
    "fish_stew": 5,
    "fletched_quiver": 17,
+   "fried_eggs": 4,
    "frost_salve": 5,
+   "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 18,
    "fur_cloak": 18,
+   "golden_broth": 10,
    "healing_draught": 5,
+   "hearth_bread": 7,
+   "herb_tea": 6,
+   "heros_breakfast": 14,
+   "honey_cakes": 5,
+   "honey_mead": 14,
+   "hunters_roast": 8,
    "hunters_snare": 4,
    "iron_spikes": 13,
+   "kelp_broth": 2,
    "knife_harness": 18,
    "lockpicks": 5,
    "miners_pie": 5,
    "mulled_wine": 4,
+   "mushroom_ragout": 9,
    "night_cloak": 33,
    "oathblade": 36,
    "oilskin_coat": 22,
+   "pickled_herring": 5,
    "quicksilver_coat": 33,
+   "reindeer_porridge": 4,
    "resin_bandage": 3,
+   "rime_honey": 19,
    "rune_of_light": 23,
+   "sailors_remedy": 8,
+   "saltmere_pie": 8,
    "signal_flare": 5,
    "silver_blade": 38,
    "smokebomb": 5,
+   "smoked_eel": 9,
+   "smoked_venison": 6,
    "smoked_whale": 4,
+   "snowberry_tart": 7,
    "spiced_chowder": 4,
    "spiked_shield": 19,
    "storm_bow": 35,
    "tide_amulet": 22,
-   "vial_launcher": 20
+   "venison_stew": 5,
+   "vial_launcher": 20,
+   "whalers_supper": 14
   }
  },
  "recipes": {
+  "abbey_cheese": {
+   "hint": "Milk, left to sour with salt.",
+   "item": {
+    "cond": "well_fed",
+    "days": 1,
+    "food": true,
+    "heal": 4,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 4,
+    "how": "It may come to you as your cooking grows.",
+    "level": 15,
+    "makes": "abbey_cheese",
+    "n": 2,
+    "needs": {
+     "reindeer_milk": 3,
+     "salt": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 16,
+   "words": [
+    "Abbey Cheese",
+    "Pale and sharp, made the way the abbey makes it. Heals 4 and makes you Well-fed for 1 day. Saltmere pays well for it."
+   ]
+  },
   "antidote": {
    "hint": "A cold mushroom would bind it.",
    "item": {
@@ -4515,6 +8429,150 @@
    "words": [
     "Antidote",
     "Cures poison."
+   ]
+  },
+  "banquet": {
+   "hint": "Everything the north has to offer, on one table.",
+   "item": {
+    "cond": "well_fed",
+    "crewMood": 3,
+    "days": 3,
+    "food": true,
+    "heal": 10,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 6,
+    "how": "It may come to you as your cooking grows.",
+    "level": 20,
+    "makes": "banquet",
+    "n": 1,
+    "needs": {
+     "eel": 2,
+     "flour": 2,
+     "honey": 1,
+     "venison": 2,
+     "wine": 2
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 48,
+   "words": [
+    "Banquet of Ysmund",
+    "Heals 10, makes you Well-fed for 3 days, and your crew is much happier (+3 mood)."
+   ]
+  },
+  "barley_ale": {
+   "hint": "Grain and something sweet, left to work.",
+   "item": {
+    "crewMood": 1,
+    "heal": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp",
+    "greyhold"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 2,
+    "how": "It may come to you as your cooking grows.",
+    "level": 5,
+    "makes": "barley_ale",
+    "n": 2,
+    "needs": {
+     "barley": 2,
+     "honey": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 10,
+   "words": [
+    "Barley Ale",
+    "Brown and strong. Heals 1, and your crew is happier (+1 mood)."
+   ]
+  },
+  "bear_steak": {
+   "hint": "The meat of a great beast, spiced.",
+   "item": {
+    "cond": "inspired",
+    "food": true,
+    "heal": 8,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "greyhold"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 4,
+    "how": "It may come to you as your cooking grows.",
+    "level": 14,
+    "makes": "bear_steak",
+    "n": 2,
+    "needs": {
+     "bear_meat": 1,
+     "salt": 1,
+     "spices": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 18,
+   "words": [
+    "Bear Steak",
+    "Heavy and strong. Heals 8 and you are Inspired: +1 on your next test."
+   ]
+  },
+  "captains_table": {
+   "hint": "Meat, wine, bread and spice: a captain's spread.",
+   "item": {
+    "cond": "well_fed",
+    "crewMood": 3,
+    "days": 3,
+    "food": true,
+    "heal": 4,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 4,
+    "how": "It may come to you as your cooking grows.",
+    "level": 15,
+    "makes": "captains_table",
+    "n": 1,
+    "needs": {
+     "flour": 1,
+     "spices": 1,
+     "venison": 2,
+     "wine": 2
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 32,
+   "words": [
+    "Captain's Table",
+    "A meal for a whole crew. Heals 4, makes you Well-fed for 3 days, and your crew is much happier (+3 mood)."
    ]
   },
   "cart_harness": {
@@ -4579,6 +8637,76 @@
     "Sea glass polished into a lens and set in silver, on a chain. You see what is really there. +1 Lore and +1 Arcana while you wear it."
    ]
   },
+  "cloudberry_jam": {
+   "hint": "Berries and honey, boiled thick.",
+   "item": {
+    "crewMood": 1,
+    "food": true,
+    "heal": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 3,
+    "how": "It may come to you as your cooking grows.",
+    "level": 11,
+    "makes": "cloudberry_jam",
+    "n": 2,
+    "needs": {
+     "honey": 1,
+     "snowberries": 3
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 12,
+   "words": [
+    "Cloudberry Jam",
+    "A pot of summer. Heals 3, and your crew is happier (+1 mood). Ysmund pays well for it."
+   ]
+  },
+  "crew_feast": {
+   "hint": "Meat, fish, bread and wine: everything at once.",
+   "item": {
+    "cond": "well_fed",
+    "crewMood": 2,
+    "days": 3,
+    "food": true,
+    "heal": 7,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 3,
+    "how": "It may come to you as your cooking grows.",
+    "level": 8,
+    "makes": "crew_feast",
+    "n": 1,
+    "needs": {
+     "cod": 2,
+     "flour": 1,
+     "venison": 2,
+     "wine": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 22,
+   "words": [
+    "Feast for the Crew",
+    "Heals 7, makes you Well-fed for 3 days, and your crew is happier (+2 mood)."
+   ]
+  },
   "cured_leather": {
    "hint": "Hide that will not rot: rub something into it.",
    "item": null,
@@ -4603,6 +8731,77 @@
    "takeApart": [],
    "value": null,
    "words": null
+  },
+  "deepwater_chowder": {
+   "hint": "Two fish of the deep, spiced and rich.",
+   "item": {
+    "cond": "well_fed",
+    "days": 3,
+    "food": true,
+    "heal": 10,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 5,
+    "how": "It may come to you as your cooking grows.",
+    "level": 18,
+    "makes": "deepwater_chowder",
+    "n": 2,
+    "needs": {
+     "cod": 1,
+     "eel": 2,
+     "spices": 1,
+     "tallow": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 20,
+   "words": [
+    "Deepwater Chowder",
+    "Heals 10 and makes you Well-fed for 3 days."
+   ]
+  },
+  "eel_pie": {
+   "hint": "Eel under a crust.",
+   "item": {
+    "cond": "well_fed",
+    "days": 2,
+    "food": true,
+    "heal": 7,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 5,
+    "how": "It may come to you as your cooking grows.",
+    "level": 19,
+    "makes": "eel_pie",
+    "n": 2,
+    "needs": {
+     "eel": 2,
+     "flour": 1,
+     "tallow": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 16,
+   "words": [
+    "Eel Pie",
+    "Heals 7 and makes you Well-fed for 2 days."
+   ]
   },
   "ember_rune": {
    "hint": null,
@@ -4636,6 +8835,67 @@
    "words": [
     "Ember Rune",
     "A silver rune that never quite cools. +1 damage on Arcana attacks."
+   ]
+  },
+  "feast_crate": {
+   "hint": "A lot of smoked fish, salted and packed.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "crate": "salted_fish",
+    "dc": 5,
+    "how": "It may come to you as your cooking grows.",
+    "level": 17,
+    "n": 3,
+    "needs": {
+     "salt": 2,
+     "smoked_cod": 6
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "festival_cake": {
+   "hint": "A big sweet cake with berries.",
+   "item": {
+    "cond": "inspired",
+    "crewMood": 2,
+    "food": true,
+    "heal": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "saltmere",
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 5,
+    "how": "It may come to you as your cooking grows.",
+    "level": 16,
+    "makes": "festival_cake",
+    "n": 2,
+    "needs": {
+     "flour": 3,
+     "honey": 2,
+     "snowberries": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 20,
+   "words": [
+    "Festival Cake",
+    "Heals 3, you are Inspired, and your crew is happier (+2 mood)."
    ]
   },
   "firepot": {
@@ -4749,6 +9009,62 @@
     "Every arrow cut by your own hand. +1 Arms."
    ]
   },
+  "flour": {
+   "hint": "Grain, ground fine.",
+   "item": null,
+   "knownBy": [
+    "all"
+   ],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 1,
+    "how": "Every cook knows how to grind grain.",
+    "mat": "flour",
+    "n": 2,
+    "needs": {
+     "barley": 2
+    },
+    "unlock": [
+     "start"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "fried_eggs": {
+   "hint": "Eggs need fat in the pan.",
+   "item": {
+    "food": true,
+    "heal": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 2,
+    "how": "It may come to you as your cooking grows.",
+    "level": 4,
+    "makes": "fried_eggs",
+    "n": 2,
+    "needs": {
+     "seabird_eggs": 2,
+     "tallow": 1
+    },
+    "unlock": [
+     "experiment",
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 6,
+   "words": [
+    "Fried Seabird Eggs",
+    "Quick and filling. Heals 3."
+   ]
+  },
   "frost_salve": {
    "hint": "Fat that keeps the cold out, and something from under the snow that heals.",
    "item": {
@@ -4783,6 +9099,41 @@
    "words": [
     "Frostbite Salve",
     "Whale fat and frostcap in a tin, rubbed into cold skin. +3 health, cures Frostbitten, and keeps you Warm for 4 days."
+   ]
+  },
+  "frostcap_soup": {
+   "hint": "Mushrooms from the snow, in broth.",
+   "item": {
+    "cond": "warm",
+    "cures": "frostbitten",
+    "days": 1,
+    "food": true,
+    "heal": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 2,
+    "how": "It may come to you as your cooking grows.",
+    "level": 6,
+    "makes": "frostcap_soup",
+    "n": 2,
+    "needs": {
+     "frostcap": 2,
+     "kelp": 1
+    },
+    "unlock": [
+     "experiment",
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 9,
+   "words": [
+    "Frostcap Soup",
+    "Warms you through. Heals 2, cures Frostbitten and makes you Warm for 1 day."
    ]
   },
   "frostglass_staff": {
@@ -4951,6 +9302,39 @@
    "value": null,
    "words": null
   },
+  "golden_broth": {
+   "hint": "A rich fish broth with a herb from the marsh.",
+   "item": {
+    "cures": "exhausted",
+    "food": true,
+    "heal": 5,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 5,
+    "how": "It may come to you as your cooking grows.",
+    "level": 16,
+    "makes": "golden_broth",
+    "n": 2,
+    "needs": {
+     "bog_herb": 1,
+     "eel": 1,
+     "spices": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 16,
+   "words": [
+    "Golden Broth",
+    "Heals 5 and cures Exhausted."
+   ]
+  },
   "healing_draught": {
    "hint": "The herb wants something sweet from the snow.",
    "item": {
@@ -4986,6 +9370,211 @@
    "words": [
     "Healing Draught",
     "Restores 7 health."
+   ]
+  },
+  "hearth_bread": {
+   "hint": "Bread with fat and something sweet in it.",
+   "item": {
+    "cond": "well_fed",
+    "days": 3,
+    "food": true,
+    "heal": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 4,
+    "how": "It may come to you as your cooking grows.",
+    "level": 12,
+    "makes": "hearth_bread",
+    "n": 2,
+    "needs": {
+     "flour": 2,
+     "honey": 1,
+     "tallow": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 12,
+   "words": [
+    "Hearth Bread",
+    "Dense and golden. Heals 3 and makes you Well-fed for 3 days."
+   ]
+  },
+  "herb_tea": {
+   "hint": "A marsh herb, sweetened.",
+   "item": {
+    "cures": "poisoned",
+    "heal": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 3,
+    "how": "It may come to you as your cooking grows.",
+    "level": 10,
+    "makes": "herb_tea",
+    "n": 2,
+    "needs": {
+     "bog_herb": 1,
+     "honey": 1
+    },
+    "unlock": [
+     "experiment",
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 10,
+   "words": [
+    "Bog Herb Tea",
+    "Bitter, then sweet. Heals 1 and cures Poisoned."
+   ]
+  },
+  "heros_breakfast": {
+   "hint": "Bread, eggs and a great beast's meat.",
+   "item": {
+    "cond": "well_fed",
+    "days": 3,
+    "food": true,
+    "heal": 8,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 6,
+    "how": "It may come to you as your cooking grows.",
+    "level": 23,
+    "makes": "heros_breakfast",
+    "n": 2,
+    "needs": {
+     "bear_meat": 1,
+     "flour": 1,
+     "seabird_eggs": 2,
+     "tallow": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 24,
+   "words": [
+    "Hero's Breakfast",
+    "Heals 8, makes you Well-fed for 3 days, and you are Inspired."
+   ]
+  },
+  "honey_cakes": {
+   "hint": "Something sweet, baked.",
+   "item": {
+    "cond": "inspired",
+    "food": true,
+    "heal": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 1,
+    "how": "It may come to you as your cooking grows.",
+    "level": 2,
+    "makes": "honey_cakes",
+    "n": 2,
+    "needs": {
+     "flour": 1,
+     "honey": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 9,
+   "words": [
+    "Honey Cakes",
+    "Sticky and sweet. Heals 1, and you are Inspired: +1 on your next test."
+   ]
+  },
+  "honey_mead": {
+   "hint": "Honey, spice and time.",
+   "item": {
+    "cond": "warm",
+    "days": 2,
+    "heal": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "greyhold",
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 2,
+    "how": "It may come to you as your cooking grows.",
+    "level": 7,
+    "makes": "honey_mead",
+    "n": 2,
+    "needs": {
+     "honey": 3,
+     "spices": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 16,
+   "words": [
+    "Honey Mead",
+    "Golden and warm. Heals 1 and makes you Warm for 2 days. Inns pay well for it."
+   ]
+  },
+  "hunters_roast": {
+   "hint": "A big piece of deer, spiced and roasted.",
+   "item": {
+    "cond": "inspired",
+    "food": true,
+    "heal": 6,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 2,
+    "how": "It may come to you as your cooking grows.",
+    "level": 6,
+    "makes": "hunters_roast",
+    "n": 2,
+    "needs": {
+     "spices": 1,
+     "tallow": 1,
+     "venison": 2
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 14,
+   "words": [
+    "Hunter's Roast",
+    "Heals 6 and you are Inspired: +1 on your next test."
    ]
   },
   "hunters_snare": {
@@ -5024,6 +9613,30 @@
     "Hunter's Snare",
     "One more find every time you gather successfully."
    ]
+  },
+  "ice_cellar_fish": {
+   "hint": "Fish packed in something that never melts.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 4,
+    "how": "It may come to you as your cooking grows.",
+    "level": 12,
+    "mat": "ice_cellar_fish",
+    "n": 6,
+    "needs": {
+     "cod": 3,
+     "frost_crystal": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
   },
   "iron_bar": {
    "hint": "Ore and coal, in a fire hot enough.",
@@ -5084,6 +9697,37 @@
    "words": [
     "Iron Spikes",
     "Strapped to your boots, they bite into ice and wet rock. You cross the Spire causeway safely."
+   ]
+  },
+  "kelp_broth": {
+   "hint": "Weed from the sea, boiled with something.",
+   "item": {
+    "food": true,
+    "heal": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 1,
+    "how": "It may come to you as your cooking grows.",
+    "makes": "kelp_broth",
+    "n": 2,
+    "needs": {
+     "kelp": 2,
+     "salt": 1
+    },
+    "unlock": [
+     "experiment",
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 4,
+   "words": [
+    "Kelp Broth",
+    "Salty and thin, but hot. Heals 2."
    ]
   },
   "knife_harness": {
@@ -5234,6 +9878,39 @@
     "Heals 2 and makes you Inspired: +1 on your next check."
    ]
   },
+  "mushroom_ragout": {
+   "hint": "Mushrooms and meat, slowly in wine.",
+   "item": {
+    "cond": "inspired",
+    "food": true,
+    "heal": 5,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 4,
+    "how": "It may come to you as your cooking grows.",
+    "level": 13,
+    "makes": "mushroom_ragout",
+    "n": 2,
+    "needs": {
+     "frostcap": 2,
+     "venison": 1,
+     "wine": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 15,
+   "words": [
+    "Mushroom Ragout",
+    "Heals 5 and you are Inspired: +1 on your next test."
+   ]
+  },
   "night_cloak": {
    "hint": null,
    "item": {
@@ -5350,6 +10027,65 @@
     "Two hides worked with whale oil until they shine. +1 Survival and +1 Stealth while you wear it."
    ]
   },
+  "pemmican": {
+   "hint": "Meat, fat and berries, pounded together.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 2,
+    "how": "It may come to you as your cooking grows.",
+    "level": 4,
+    "mat": "pemmican",
+    "n": 4,
+    "needs": {
+     "snowberries": 1,
+     "tallow": 1,
+     "venison": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "pickled_herring": {
+   "hint": "Fish in something sour.",
+   "item": {
+    "cond": "well_fed",
+    "days": 2,
+    "food": true,
+    "heal": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 3,
+    "how": "It may come to you as your cooking grows.",
+    "level": 11,
+    "makes": "pickled_herring",
+    "n": 3,
+    "needs": {
+     "cod": 2,
+     "salt": 1,
+     "wine": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 8,
+   "words": [
+    "Pickled Fish",
+    "Sharp and salty, it keeps on any voyage. Heals 3 and makes you Well-fed for 2 days."
+   ]
+  },
   "quicksilver_coat": {
    "hint": null,
    "item": {
@@ -5387,6 +10123,42 @@
     "Hide treated until it shines like water. Armour 1, +1 Craft and +1 Lore."
    ]
   },
+  "reindeer_porridge": {
+   "hint": "Grain cooked in milk.",
+   "item": {
+    "cond": "well_fed",
+    "days": 1,
+    "food": true,
+    "heal": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 1,
+    "how": "It may come to you as your cooking grows.",
+    "level": 3,
+    "makes": "reindeer_porridge",
+    "n": 2,
+    "needs": {
+     "barley": 1,
+     "reindeer_milk": 1
+    },
+    "unlock": [
+     "level",
+     "experiment"
+    ]
+   },
+   "takeApart": [],
+   "value": 7,
+   "words": [
+    "Reindeer Porridge",
+    "Thick and warm. Heals 3 and makes you Well-fed for 1 day."
+   ]
+  },
   "resin_bandage": {
    "hint": "A strip of something tough, something sticky from a tree, and a herb that soothes.",
    "item": {
@@ -5421,6 +10193,42 @@
    "words": [
     "Resin Bandage",
     "A strip of hide with pine resin and frostcap on it. +2 health, and it heals Wounded."
+   ]
+  },
+  "rime_honey": {
+   "hint": "Honey and something cold that does not melt.",
+   "item": {
+    "cond": "warm",
+    "days": 3,
+    "food": true,
+    "heal": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "greyhold",
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 6,
+    "how": "It may come to you as your cooking grows.",
+    "level": 22,
+    "makes": "rime_honey",
+    "n": 2,
+    "needs": {
+     "frost_crystal": 1,
+     "honey": 3
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 32,
+   "words": [
+    "Rime Honey",
+    "Honey that never melts its frost. Heals 3 and makes you Warm for 3 days. Rare and much prized."
    ]
   },
   "rune_chalk": {
@@ -5483,6 +10291,40 @@
     "In a fight: light on every enemy (3), more against the Silence."
    ]
   },
+  "sailors_remedy": {
+   "hint": "Hot spiced wine with a mushroom from the snow.",
+   "item": {
+    "cond": "warm",
+    "cures": "frostbitten",
+    "days": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 5,
+    "how": "It may come to you as your cooking grows.",
+    "level": 18,
+    "makes": "sailors_remedy",
+    "n": 2,
+    "needs": {
+     "frostcap": 1,
+     "spices": 1,
+     "wine": 1
+    },
+    "unlock": [
+     "experiment",
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 14,
+   "words": [
+    "Sailor's Remedy",
+    "Cures Frostbitten and makes you Warm for 3 days."
+   ]
+  },
   "salted_crate": {
    "hint": "A lot of fish, a lot of salt, and something from the sea to pack it in.",
    "item": null,
@@ -5504,6 +10346,69 @@
      "experiment"
     ],
     "where": "ysmund"
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "saltmere_pie": {
+   "hint": "Fish under a crust, with something from Saltmere.",
+   "item": {
+    "cond": "well_fed",
+    "days": 2,
+    "food": true,
+    "heal": 6,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 3,
+    "how": "It may come to you as your cooking grows.",
+    "level": 9,
+    "makes": "saltmere_pie",
+    "n": 2,
+    "needs": {
+     "cod": 1,
+     "flour": 1,
+     "salt": 1,
+     "wine": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 13,
+   "words": [
+    "Saltmere Pie",
+    "Fish and wine under a crust. Heals 6 and makes you Well-fed for 2 days."
+   ]
+  },
+  "ship_biscuit": {
+   "hint": "Hard bread for long voyages. Something salty from the sea in it.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "blueprint": "bp_ship_biscuit",
+    "craft": "cooking",
+    "dc": 2,
+    "how": "It may come to you as your cooking grows, or from a blueprint.",
+    "level": 7,
+    "mat": "ship_biscuit",
+    "n": 4,
+    "needs": {
+     "flour": 2,
+     "kelp": 1
+    },
+    "unlock": [
+     "level",
+     "blueprint"
+    ]
    },
    "takeApart": [],
    "value": null,
@@ -5644,6 +10549,121 @@
     "Escape any fight that is not a final battle."
    ]
   },
+  "smoked_cod": {
+   "hint": "Fish over a smoky fire.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 1,
+    "how": "It may come to you as your cooking grows.",
+    "level": 2,
+    "mat": "smoked_cod",
+    "n": 2,
+    "needs": {
+     "cod": 2,
+     "pine_resin": 1
+    },
+    "unlock": [
+     "level",
+     "experiment"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "smoked_cod_crate": {
+   "hint": "Smoked fish, by the crate.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "crate": "salted_fish",
+    "dc": 2,
+    "how": "It may come to you as your cooking grows.",
+    "level": 5,
+    "n": 2,
+    "needs": {
+     "smoked_cod": 8
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "smoked_eel": {
+   "hint": "A long fish over a smoky fire.",
+   "item": {
+    "food": true,
+    "heal": 4,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 3,
+    "how": "It may come to you as your cooking grows.",
+    "level": 9,
+    "makes": "smoked_eel",
+    "n": 2,
+    "needs": {
+     "eel": 2,
+     "pine_resin": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 10,
+   "words": [
+    "Smoked Eel",
+    "Black, rich and it keeps. Heals 4."
+   ]
+  },
+  "smoked_venison": {
+   "hint": "Deer over a smoky fire.",
+   "item": {
+    "food": true,
+    "heal": 5,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 4,
+    "how": "It may come to you as your cooking grows.",
+    "level": 14,
+    "makes": "smoked_venison",
+    "n": 3,
+    "needs": {
+     "pine_resin": 1,
+     "salt": 1,
+     "venison": 2
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 10,
+   "words": [
+    "Smoked Venison",
+    "Dark and chewy, it keeps for weeks. Heals 5."
+   ]
+  },
   "smoked_whale": {
    "hint": "Fat alone is not enough. Smoke needs something that burns slowly.",
    "item": {
@@ -5682,6 +10702,41 @@
     "Heals 2. Warm inside for 3 days: the cold cannot frostbite you."
    ]
   },
+  "snowberry_tart": {
+   "hint": "Berries in a crust that needs fat.",
+   "item": {
+    "cond": "inspired",
+    "food": true,
+    "heal": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 2,
+    "how": "It may come to you as your cooking grows.",
+    "level": 7,
+    "makes": "snowberry_tart",
+    "n": 2,
+    "needs": {
+     "flour": 1,
+     "snowberries": 2,
+     "tallow": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 11,
+   "words": [
+    "Snowberry Tart",
+    "Heals 3 and you are Inspired: +1 on your next test."
+   ]
+  },
   "spiced_chowder": {
    "hint": "Fish and something green from the sea, and a warmth from the south.",
    "item": {
@@ -5718,6 +10773,31 @@
     "Spiced Chowder",
     "Cod, kelp and southern spice. +5 health, cures Exhausted, and Well fed for 2 days."
    ]
+  },
+  "spiced_sausage": {
+   "hint": "Meat, salt and southern spice, in a skin.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 3,
+    "how": "It may come to you as your cooking grows.",
+    "level": 8,
+    "mat": "spiced_sausage",
+    "n": 3,
+    "needs": {
+     "salt": 1,
+     "spices": 1,
+     "venison": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
   },
   "spiked_shield": {
    "hint": null,
@@ -5881,6 +10961,66 @@
    "value": null,
    "words": null
   },
+  "trail_bread": {
+   "hint": "Bread that keeps: flour and something to keep it.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 1,
+    "how": "It may come to you as your cooking grows.",
+    "mat": "trail_bread",
+    "n": 3,
+    "needs": {
+     "flour": 1,
+     "salt": 1
+    },
+    "unlock": [
+     "level",
+     "experiment"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "venison_stew": {
+   "hint": "Deer, berries and salt in a pot.",
+   "item": {
+    "cond": "well_fed",
+    "days": 2,
+    "food": true,
+    "heal": 4,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 1,
+    "how": "It may come to you as your cooking grows.",
+    "level": 3,
+    "makes": "venison_stew",
+    "n": 2,
+    "needs": {
+     "salt": 1,
+     "snowberries": 1,
+     "venison": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 9,
+   "words": [
+    "Venison Stew",
+    "Heals 4 and makes you Well-fed for 2 days."
+   ]
+  },
   "vial_launcher": {
    "hint": null,
    "item": {
@@ -5917,6 +11057,66 @@
    "words": [
     "Vial Launcher",
     "A brass tube, a spring and a bad idea. +1 Craft, and +1 damage on Craft attacks."
+   ]
+  },
+  "wayfarer_ration": {
+   "hint": "Three kinds of road food, packed together.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 3,
+    "how": "It may come to you as your cooking grows.",
+    "level": 10,
+    "mat": "wayfarer_ration",
+    "n": 6,
+    "needs": {
+     "pemmican": 1,
+     "ship_biscuit": 1,
+     "smoked_cod": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "whalers_supper": {
+   "hint": "Fat, grain and fish: a whaler's meal.",
+   "item": {
+    "crewMood": 1,
+    "food": true,
+    "heal": 8,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 4,
+    "how": "It may come to you as your cooking grows.",
+    "level": 13,
+    "makes": "whalers_supper",
+    "n": 2,
+    "needs": {
+     "barley": 1,
+     "cod": 1,
+     "whale_fat": 2
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 16,
+   "words": [
+    "Whaler's Supper",
+    "What the whalers eat after a hunt. Heals 8, and your crew is happier (+1 mood)."
    ]
   }
  },

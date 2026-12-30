@@ -239,3 +239,15 @@ test('gear you make has a quality: uncommon, rare or epic, by the test, your lev
   g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:silver_blade~rare"]').click();
   assert.match(g.q('main').textContent, /Rare Gear/);
 });
+
+// Craften v3, step 8: somebody shares a dish (a rumour you tasted), and a story can tell you of a recipe.
+test('tasting a dish makes a rumour with a hint, and a story word can tell you of a recipe', () => {
+  const g = inWorld({ cls: 'ranger' });
+  g.at('wv_ct_cookstall'); g.pick('Pay and taste it'); g.settle();
+  const tasted = Object.keys(g.S.heard || {}).filter(r => g.S.heard[r].taste);
+  assert.equal(tasted.length, 1, 'one dish tasted'); assert.equal(g.w.CRAFT.recipes[tasted[0]].craft, 'cooking');
+  assert.equal(g.S.gold, 58); assert.match(g.S.lastFind, /A rumour in your Recipe Book/);
+  assert.match(H(g).rumourLines(tasted[0])[0].text, /You ate it in Ysmund/);
+  g.at('wv_ct_cookstall'); g.nextCards('+2'); g.pick('Ask the cook'); g.settle();
+  assert.ok(H(g).heard(g.S, 'saltmere_pie').story, 'the cook told you of it'); assert.equal(H(g).knows(g.S, 'saltmere_pie'), false);
+});

@@ -16,7 +16,8 @@ Dit bestand houdt bij wat besloten is en hoe ver we zijn. Werk de stand bij in d
 - [x] PR 5: uit elkaar halen, versie 2. Elk wapen en harnas kan het, met een onderdeel als opbrengst. Blauwdrukken als vondst.
 - [x] PR 6: kwaliteit (common tot epic) op wapens, gear, sieraden en gereedschap. Hier ligt het meeste risico voor saves: `npm run alles`.
 - [x] PR 7: vijanden en plekken. Elke vijand laat iets vallen; voorraad per plek die bijvult. De 26 nieuwe grondstoffen.
-- [ ] PR 8 en verder: de vakken vullen, per vak een PR, met de verhalen die ze leren en de meesters.
+- [x] PR 8: Koken gevuld (48 recepten, reisvoedsel voor de crew), proeven (stalletje, herders, pelgrims) en het verhaalwoord `rumour`.
+- [ ] PR 9 en verder: alchemie, smeden, leerwerk en runen vullen, met de verhalen die ze leren en de meesters.
 
 ## Besluiten
 

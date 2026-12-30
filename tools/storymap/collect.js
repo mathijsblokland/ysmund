@@ -7,27 +7,27 @@ function collect() {
   const { game } = require('../../tests/game');
   const w = game().w, R = reader(w), files = {};
   for (const f of fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.js') && f !== 'choice-names.js')) files['data/' + f] = fs.readFileSync(path.join(root, 'data', f), 'utf8');
+  const paths = require('../storycheck/world').storyPaths();
   // The stories in files of their own (data/story): what they say is read from the file, not from code.
   const L = w.STORY_LANGUAGE, say = require('./words')(L), story = {}, storyAt = (file, word, from = 0) => { const s = story[file].src, i = s.indexOf(word, from); return { file, line: lineOf(s, Math.max(0, i)) }; };
   // The names a story gives to its own pieces of text: only for the texts of that story.
   const inside = (x, y) => x === y || (x && typeof x === 'object' && Object.values(x).some(z => inside(z, y)));
   const namesOf = t => w.STORIES.find(s => (s.names || s.facts) && inside(s, t.x));
-  for (const def of w.STORIES) { const file = `data/story/${def.id}.js`; story[file] = { def, src: fs.readFileSync(path.join(root, file), 'utf8') }; }
+  for (const def of w.STORIES) { const file = paths.find(f => f.endsWith(`/${def.id}.js`)); story[file] = { def, src: fs.readFileSync(path.join(root, file), 'utf8') }; }
   const engine = {}; for (const f of fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js'))) engine['js/' + f] = fs.readFileSync(path.join(root, 'js', f), 'utf8');
   const lineOf = (t, i) => t.slice(0, i).split('\n').length, tidy = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
   // ---------- the stories: which piece of which file ----------
   const groups = [], group = (id, title, part, intro) => groups.find(g => g.id === id) || (groups.push({ id, title, part, intro: intro || '', scenes: [], quests: [], hooks: [] }), groups[groups.length - 1]);
   const sections = {};      // file -> [[from line, group id]]
-  // The towns and the events of the open world have no task of their own.
-  const PART = { 1: 'Hoofdstuk 1' }, partOf = def => PART[def.chapter] || (def.part ? 'Hoofdstuk ' + def.part : '') || (/^(town-|rimewild-)/.test(def.id) || ['first-fire', 'lost-hunters', 'three-knocks', 'living-off-the-land', 'compass-for-rurik', 'letter-for-the-keeper'].includes(def.id) ? 'Open wereld' : 'Kleine verhalen'), storyGroups = one => { for (const file in story) { if (partOf(story[file].def) !== one) continue; const { def, src } = story[file], head = src.split('\n').filter((l, i, a) => l.startsWith('//') && a.slice(0, i).every(x => x.startsWith('//'))).map(l => l.slice(3));
-    story[file].group = group('st-' + tidy(def.title || (def.quest ? def.quest.title : def.id)), def.title || (def.quest ? def.quest.title : def.id), partOf(def), head.slice(1).join(' ') + (def.facts ? ' Voorwaarden met een eigen naam: ' + Object.entries(def.facts).map(([k, v]) => `${k} = ${v}`).join('; ') + '.' : '')).id; } };
+  // The folder says where a story belongs: data/story/chapter-2/..., data/story/open-world/side-quests/...
+  const partOf = file => { const n = /^data\/story\/chapter-(\d+)\//.exec(file); return n ? 'Hoofdstuk ' + n[1] : file.includes('/open-world/side-quests/') ? 'Zijverhalen in de open wereld' : 'Open wereld'; };
+  const storyGroups = one => { for (const file in story) { if (partOf(file) !== one) continue; const { def, src } = story[file], head = src.split('\n').filter((l, i, a) => l.startsWith('//') && a.slice(0, i).every(x => x.startsWith('//'))).map(l => l.slice(3));
+    story[file].group = group('st-' + tidy(def.title || (def.quest ? def.quest.title : def.id)), def.title || (def.quest ? def.quest.title : def.id), partOf(file), head.slice(1).join(' ') + (def.facts ? ' Voorwaarden met een eigen naam: ' + Object.entries(def.facts).map(([k, v]) => `${k} = ${v}`).join('; ') + '.' : '')).id; } };
   storyGroups('Hoofdstuk 1'); storyGroups('Open wereld');
   group('world', 'Regels van de open wereld', 'Open wereld'); sections['data/world.js'] = [[1, 'world']];
-  storyGroups('Hoofdstuk 2');
-  storyGroups('Hoofdstuk 3');
-
-  storyGroups('Kleine verhalen');
+  storyGroups('Zijverhalen in de open wereld');
+  for (const part of [...new Set(paths.map(partOf))].sort()) if (/^Hoofdstuk/.test(part) && part !== 'Hoofdstuk 1') storyGroups(part);
   group('rules', 'Winkels, spelletjes en dreigingen', 'Spelregels', 'Deze scènes horen bij de regels van het spel en blijven code.');
   const groupAt = (file, line) => { if (story[file]) return story[file].group; let g = 'rules'; for (const [l, id] of sections[file] || []) if (l <= line) g = id; return g; };
 

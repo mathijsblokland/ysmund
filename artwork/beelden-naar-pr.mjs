@@ -150,7 +150,7 @@ run(process.execPath, ['artwork/sync.mjs', '--check']);
 
 // Waar wordt elk beeld gebruikt? (voor de testinstructies)
 const dataFiles = readdirSync(at('data')).filter((f) => f.endsWith('.js') && f !== 'images.js');
-const storyFiles = existsSync(at('data', 'story')) ? readdirSync(at('data', 'story')).filter((f) => f.endsWith('.js')) : [];   // a story in a file of its own
+const storyFiles = existsSync(at('data', 'story')) ? readdirSync(at('data', 'story'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')) : [];   // a story in a file of its own
 for (const d of done) {
   d.used = [];
   for (const f of dataFiles) {

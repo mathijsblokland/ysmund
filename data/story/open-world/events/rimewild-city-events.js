@@ -2,7 +2,7 @@
 // While you go about a town, something can happen, now and then. Each town has a deck of its own.
 
 STORY({
-  id: 'rimewild-town-events',
+  id: 'rimewild-city-events',
   title: 'Events in the towns',
 
   // ---------- The scenes ----------

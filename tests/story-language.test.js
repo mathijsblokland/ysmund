@@ -187,6 +187,16 @@ test('the whole story stands in story files: what is left in code are the rules 
     for (const id in C.encounters) assert.ok(/^th_/.test(id) || w.STORIES.some(s => (s.fights || {})[id]), `${id} belongs in data/story`); }
 });
 
+test('every story stands in the folder of its chapter, and side quests and events in folders of their own', () => {
+  const { storyPaths } = require('../tools/storycheck/world'), w = game().w, html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), paths = storyPaths();
+  assert.equal(new Set(paths.map(f => path.basename(f))).size, paths.length, 'a name is used once');
+  assert.deepEqual([...html.matchAll(/<script src="(data\/story\/[^"]+)"/g)].map(m => m[1]).sort(), [...paths].sort(), 'index.html has them all');
+  for (const def of w.STORIES) { const f = paths.find(p => p.endsWith(`/${def.id}.js`)); assert.ok(f, def.id); const [, , where, kind] = f.split('/');
+    assert.match(where, /^(chapter-\d+|open-world)$/, f); assert.equal(where === 'chapter-1', def.chapter === 1, `${f}: chapter: 1 belongs in chapter-1`); if (def.part) assert.equal(where, 'chapter-' + def.part, f);
+    const deck = Object.values(def.scenes || {}).filter(s => s.deck).length; assert.equal(kind === 'events', deck > 0, `${f}: events belong in a folder events`); if (kind === 'side-quests') assert.ok(def.quest || def.id === 'compass-for-rurik', `${f}: no quest`);
+    if (kind === 'events') for (const s of Object.values(def.scenes)) assert.equal([].concat(s.deck).every(d => d.startsWith('city')), /-city-events$/.test(def.id), `${f}: ${typeof s.title === 'string' ? s.title : ''}`); }
+});
+
 test('the check: loose ends are a hint, not a mistake', () => {
   const r = run(change("effect: { gold: 2, flag: { glove_end: 'sold' }", "effect: { gold: 2, flag: { glove_end: 'sold', glove_shame: true }")); assert.equal(r.errors.length, 0); assert.match(show(r.hints), /"glove_shame" wordt onthouden, maar niets kijkt ernaar/);
   assert.match(show(run(change("go: 'sx_glove' }\n    ]", "go: 'w_ys_kettle' }\n    ]").replace(/go: 'sx_glove'/g, "go: 'w_ysmund'")).hints), /Geen enkele keuze leidt naar deze scène/);

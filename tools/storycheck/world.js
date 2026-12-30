@@ -1,7 +1,9 @@
 // What the game knows, for the check of the stories: scenes, tasks, things, fights... Without the new stories themselves.
 const path = require('path'), fs = require('fs');
 const root = path.join(__dirname, '..', '..'), DIR = 'data/story';
-const storyFiles = () => { const o = {}, d = path.join(root, DIR); if (fs.existsSync(d)) for (const f of fs.readdirSync(d).filter(f => f.endsWith('.js'))) o[`${DIR}/${f}`] = fs.readFileSync(path.join(d, f), 'utf8'); return o; };
+// Every story file, in all folders of data/story: ['data/story/chapter-1/dark-beacon.js', ...].
+const storyPaths = (base = root) => { const out = [], look = d => { for (const e of fs.readdirSync(path.join(base, d), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) if (e.isDirectory()) look(`${d}/${e.name}`); else if (e.name.endsWith('.js')) out.push(`${d}/${e.name}`); }; if (fs.existsSync(path.join(base, DIR))) look(DIR); return out; };
+const storyFiles = () => Object.fromEntries(storyPaths().map(f => [f, fs.readFileSync(path.join(root, f), 'utf8')]));
 function world() {
   const { game } = require('../../tests/game'), w = game().w, R = w.RULES, L = w.LANG.en, keys = o => new Set(Object.keys(o || {}));
   const ownFights = new Set(w.STORIES.flatMap(s => Object.keys(s.fights || {})));
@@ -18,4 +20,4 @@ function world() {
     crew: new Set([...Object.keys(w.CARAVAN.named), ...Object.keys(w.CARAVAN.roles)]), classes: keys(R.classes), races: keys(R.races), backgrounds: keys(R.backgrounds), art: new Set([...Object.keys(w.IMAGES), ...Object.keys(w.PICTURE_TEXT)]),
     badges: new Set([...src.matchAll(/'(@[a-z]+)'/g)].map(m => m[1]).filter(b => b !== '@after')), pages: new Set(['@map', '@craft', '@market', '@after', '@here', '@town']) };
 }
-module.exports = { world, storyFiles };
+module.exports = { world, storyFiles, storyPaths };

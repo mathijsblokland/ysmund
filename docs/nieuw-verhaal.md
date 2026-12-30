@@ -4,12 +4,25 @@ Een nieuw verhaal is één nieuw bestand. Aan de motor hoeft niets te veranderen
 
 ## In zes stappen
 
-1. **Begin:** `npm run nieuw-verhaal -- "The Frozen Bell"`. Dat maakt `data/story/frozen-bell.js` met een heel klein verhaal erin dat al werkt, en zet het in `index.html`.
+1. **Begin:** `npm run nieuw-verhaal -- "The Frozen Bell"`. Dat maakt `data/story/open-world/side-quests/frozen-bell.js` met een heel klein verhaal erin dat al werkt, en zet het in `index.html`. Hoort het bij een hoofdstuk, zet er dan `--bij chapter-2` achter.
 2. **Schrijf.** Vervang de zinnen door die van jou. In het bestand staat bij elk deel wat het doet. Alle woorden staan in [story-language.md](story-language.md).
 3. **Controleer:** `npm run verhaalcontrole`. Bij een fout zie je het bestand, de regel, de scène en de keuze.
 4. **Kijk:** `npm run verhaalkaart`. Je ziet een tekening van je verhaal, met elke weg erdoorheen.
 5. **Speel het**, op telefoonformaat, met een held die hoofdstuk 1 af heeft. Neem elke weg een keer.
 6. **Maak er een PR van:** zie hieronder wat erin hoort.
+
+## Waar staat welk verhaal?
+
+| Map in `data/story/` | Wat erin staat |
+|---|---|
+| `chapter-1/`, `chapter-2/`, ... | Het hoofdverhaal van dat hoofdstuk |
+| `chapter-2/side-quests/` | Zijverhalen die je pas krijgt in of na dat hoofdstuk |
+| `chapter-1/events/` | Gebeurtenissen die bij dat hoofdstuk horen: `...-city-events.js` in de stad, `...-road-events.js` onderweg |
+| `open-world/towns/` | De steden zelf: één bestand per stad |
+| `open-world/side-quests/` | Zijverhalen die je kunt doen zodra hoofdstuk 1 klaar is |
+| `open-world/events/` | Gebeurtenissen in de steden en onderweg, in de hele open wereld |
+
+In welke stad een zijverhaal begint, staat in het bestand bij `where`. Veel verhalen spelen in twee steden, daarom zijn er geen mappen per stad.
 
 ## Voor je begint
 
@@ -39,4 +52,4 @@ Een nieuw verhaal is één nieuw bestand. Aan de motor hoeft niets te veranderen
 
 ## Een voorbeeld
 
-`data/story/wrong-coffin.js` heeft bijna alles wat een klein verhaal nodig kan hebben: tekst die verandert, een prijs, een test met een bonus, keuzes in twee andere plaatsen en meer dan één einde.
+`data/story/open-world/side-quests/wrong-coffin.js` heeft bijna alles wat een klein verhaal nodig kan hebben: tekst die verandert, een prijs, een test met een bonus, keuzes in twee andere plaatsen en meer dan één einde.

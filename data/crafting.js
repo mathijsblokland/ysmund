@@ -45,7 +45,7 @@
     // Cooking tests Survival, the other crafts test Craft; runes test Arcana.
     // home: the craft that belongs to your class. You test it with your class's own ability when that is better.
     // The Rogue has no craft but a trade: a few recipes from anywhere, done with quick fingers.
-    home: { fighter: { craft: 'smithing', skill: 'arms' }, mage: { craft: 'runecraft', skill: 'arcana' }, rogue: { recipes: ['lockpicks', 'smokebomb', 'knife_harness', 'night_cloak'], skill: 'stealth' },
+    home: { fighter: { craft: 'smithing', skill: 'arms' }, mage: { craft: 'runecraft', skill: 'arcana' }, rogue: { recipes: ['lockpicks', 'knife_harness', 'night_cloak'], skill: 'stealth' },
       ranger: { craft: 'leatherwork', skill: 'survival' }, alchemist: { craft: 'alchemy', skill: 'craft' } },
     crafts: {
       cooking: { skill: 'survival' }, alchemy: { skill: 'craft' }, smithing: { skill: 'craft' },
@@ -55,9 +55,6 @@
     // makes: an item in data/rules.js (or a special effect, fx). dc: the test. n: how many you make.
     // how: how you can learn it, shown in the Recipe Book while you do not know it.
     recipes: {
-      healing_draught: { craft: 'alchemy', needs: { bog_herb: 1, snowberries: 1 }, makes: 'healing_draught', n: 1, dc: 2, how: 'Alchemists know it. The Salt Exchange sells the recipe.' },
-      antidote: { craft: 'alchemy', needs: { frostcap: 1, bog_herb: 1 }, makes: 'antidote', n: 1, dc: 3, how: 'The sisters of Saltmere Abbey keep the old herbals.' },
-      firepot: { craft: 'alchemy', needs: { whale_oil: 1, coal: 1 }, makes: 'firepot', n: 1, dc: 3, how: 'Alchemists know it. Or take a firepot apart to see how it works.' },
       lockpicks: { craft: 'smithing', needs: { iron_ore: 1, coal: 1 }, makes: 'lockpicks', n: 1, dc: 3, how: 'The Greyhold Guild sells the blueprint. Thieves are born knowing it.' },
       iron_spikes: { craft: 'smithing', needs: { iron_ore: 2, hide: 1 }, makes: 'iron_spikes', n: 1, dc: 3, how: 'The smith in Greyhold might show you, if you work her bellows.' },
       cart_harness: { craft: 'leatherwork', needs: { hide: 3, whale_fat: 1 }, fx: 'harness', n: 1, dc: 3, how: 'Hallvard the wainwright in Ysmund teaches it, for a price.' },
@@ -66,8 +63,6 @@
       rune_of_light: { craft: 'runecraft', needs: { frost_crystal: 1, pearl: 1 }, makes: 'rune_of_light', n: 1, dc: 4, how: 'Only by experimenting at a runestone. Light and the sea belong together.' },
       // Phase C: things worth making, and worth selling. crate: makes a crate of trade goods for your cart.
       // Two crates: one was worth less at the market than the fish that went in.
-      frost_salve: { craft: 'alchemy', needs: { whale_fat: 1, frostcap: 1 }, makes: 'frost_salve', n: 2, dc: 3, how: 'Commander Hedda\'s patrols carry it in tins. Earn the Watch\'s trust and ask at the Watchtower.' },
-      smokebomb: { craft: 'alchemy', needs: { coal: 1, pine_resin: 1, salt: 1 }, makes: 'smokebomb', n: 1, dc: 3, how: 'Smugglers on Ysmund harbour sell the trick at night. Or take a smokebomb apart.' },
       silver_blade: { craft: 'smithing', level: 3, needs: { iron_ore: 2, coal: 1, silver: 1 }, makes: 'silver_blade', n: 1, dc: 4, how: 'The smith in Greyhold forges them for those the Guild trusts. Silver bites the hollowed.' },
       tools_crate: { craft: 'smithing', needs: { iron_ore: 2, coal: 1, pine_resin: 1 }, crate: 'tools', n: 1, dc: 3, how: 'The Guild forge in Greyhold turns out tools by the crate. Work a shift at the anvil.' },
       resin_bandage: { craft: 'leatherwork', needs: { hide: 1, pine_resin: 1, frostcap: 1 }, makes: 'resin_bandage', n: 2, dc: 2, how: 'The hunters at Hvitmark bind their wounds with strips of hide and pine resin. Ask them.' },
@@ -75,7 +70,6 @@
       fur_cloak: { craft: 'leatherwork', level: 3, needs: { hide: 2, pine_resin: 1, whale_fat: 1 }, makes: 'fur_cloak', n: 1, dc: 4, how: 'Elder Siv\'s people wear them on the long hunts. Become a true friend of the clans and ask her.' },
       tide_amulet: { craft: 'runecraft', level: 2, needs: { pearl: 1, silver: 1 }, makes: 'tide_amulet', n: 1, dc: 4, how: 'Sister Ada has seen one in the abbey\'s oldest book. Or try it at a runestone: the sea and a metal that holds a rune.' },
       // Chapter 3: the coast between Ysmund and Saltmere.
-      signal_flare: { craft: 'alchemy', needs: { whale_oil: 1, spices: 1 }, makes: 'signal_flare', n: 2, dc: 3, how: 'The Watch makes them. Commander Hedda shows you, if you are working for her.' },
       oilskin_coat: { craft: 'leatherwork', level: 2, needs: { hide: 2, whale_oil: 1 }, makes: 'oilskin_coat', n: 1, dc: 3, how: 'The old wreckers of Skerry Point wore them on the flats. Someone in Saltmere still remembers.' },
       clear_lens: { craft: 'runecraft', needs: { sea_glass: 2, silver: 1 }, makes: 'clear_lens', n: 1, dc: 4, how: 'Sister Ada at Saltmere Abbey polishes sea glass into lenses for the star-charts. Bring her sea glass.' },
       // Class work: only this class can make it, and knows how from the start. What you make, anyone can wear.
@@ -87,36 +81,28 @@
       night_cloak: { cls: 'rogue', craft: 'leatherwork', level: 3, needs: { hide: 2, coal: 1, pearl: 1 }, makes: 'night_cloak', n: 1, dc: 5 },
       fletched_quiver: { cls: 'ranger', craft: 'leatherwork', needs: { hide: 2, pine_resin: 1, iron_ore: 1 }, makes: 'fletched_quiver', n: 1, dc: 3 },
       storm_bow: { cls: 'ranger', craft: 'leatherwork', level: 3, needs: { hide: 1, pine_resin: 2, frost_crystal: 1 }, makes: 'storm_bow', n: 1, dc: 5 },
-      vial_launcher: { cls: 'alchemist', craft: 'alchemy', needs: { iron_ore: 1, coal: 1, pine_resin: 1 }, makes: 'vial_launcher', n: 1, dc: 3 },
-      quicksilver_coat: { cls: 'alchemist', craft: 'alchemy', level: 3, needs: { silver: 1, hide: 2, frostcap: 1 }, makes: 'quicksilver_coat', n: 1, dc: 5 }
     },
     // Hints when an experiment comes close: the recipe shares an ingredient with what you tried.
     hints: {
-      healing_draught: 'The herb wants something sweet from the snow.',
-      antidote: 'A cold mushroom would bind it.',
-      firepot: 'It needs fuel and something that burns hot.',
       lockpicks: 'The iron needs a fire hot enough to shape it.',
       iron_spikes: 'Iron, yes, but something to strap it to your boots.',
       cart_harness: 'More leather, and something to make it supple.',
       hunters_snare: 'One hide, and something sticky.',
       frostward_charm: 'The crystal wants a metal that holds a rune.',
       rune_of_light: 'The crystal wants something born in the sea.',
-      frost_salve: 'Fat that keeps the cold out, and something from under the snow that heals.',
-      smokebomb: 'Fuel, something sticky that smokes, and a pinch of something white.',
       silver_blade: 'Good iron and a good fire, and a metal the dark does not like.',
       fur_bundle: 'Only hides. More of them.',
       tools_crate: 'Ore from the mountain, something black to heat it with, and something sticky for the handles.',
       resin_bandage: 'A strip of something tough, something sticky from a tree, and a herb that soothes.',
       fur_cloak: 'Hide, made supple, and sealed against the wet.',
       tide_amulet: 'The sea\'s own gem, set in a metal that holds a rune.',
-      signal_flare: 'Oil that burns, and a powder that burns red.',
       oilskin_coat: 'Two hides, made to shine with something from a lamp.',
       clear_lens: 'Glass from the sea, more than one piece, and a metal that holds a rune.'
     },
     // What you know from the start, by class and background.
-    start: { alchemist: ['healing_draught', 'firepot'], thief: ['lockpicks'], hunter: ['hunters_snare'], ranger: ['hunters_snare'] },
+    start: { thief: ['lockpicks'], hunter: ['hunters_snare'], ranger: ['hunters_snare'] },
     // Items you can take apart to learn their recipe (Craft test; the item is lost either way).
-    dismantle: { firepot: 'firepot', lockpicks: 'lockpicks', smokebomb: 'smokebomb', hunters_snare: 'hunters_snare', iron_spikes: 'iron_spikes' },
+    dismantle: { lockpicks: 'lockpicks', hunters_snare: 'hunters_snare', iron_spikes: 'iron_spikes' },
     harnessBonus: 2,
 
     // Craft levels: every thing you make well gives craft experience in that craft. Levels at these totals.
@@ -128,15 +114,14 @@
     // value: a fair price. Towns that like a thing pay more (likes). Every piece you sell in a town
     // lowers what it pays there by `drop`; it recovers by `recover` each day.
     sell: {
-      value: { good_wine: 8, ship_ticket: 12, healing_draught: 9, antidote: 9, firepot: 11, smokebomb: 9,
-        frost_salve: 9, lockpicks: 9, iron_spikes: 11, hunters_snare: 7, frostward_charm: 30, rune_of_light: 26, fur_cloak: 30, silver_blade: 42, tide_amulet: 36,
-        signal_flare: 8, oilskin_coat: 24, clear_lens: 32, resin_bandage: 5,
-        spiked_shield: 32, oathblade: 60, ember_rune: 32, frostglass_staff: 60, knife_harness: 30, night_cloak: 55, fletched_quiver: 28, storm_bow: 58, vial_launcher: 34, quicksilver_coat: 55 },
+      value: { good_wine: 8, ship_ticket: 12, lockpicks: 9, iron_spikes: 11, hunters_snare: 7, frostward_charm: 30, rune_of_light: 26, fur_cloak: 30, silver_blade: 42, tide_amulet: 36,
+        oilskin_coat: 24, clear_lens: 32, resin_bandage: 5,
+        spiked_shield: 32, oathblade: 60, ember_rune: 32, frostglass_staff: 60, knife_harness: 30, night_cloak: 55, fletched_quiver: 28, storm_bow: 58 },
       share: 0.6, liked: 1.5, drop: 0.12, recover: 0.04, floor: 0.4,
       likes: {
         ysmund: ['iron_spikes', 'rune_of_light', 'silver_blade', 'oilskin_coat'],
-        camp: ['healing_draught', 'frost_salve', 'iron_spikes', 'resin_bandage'],
-        greyhold: ['firepot', 'fur_cloak', 'frostward_charm'],
+        camp: ['iron_spikes', 'resin_bandage'],
+        greyhold: ['fur_cloak', 'frostward_charm'],
         saltmere: ['fur_cloak', 'tide_amulet', 'lockpicks', 'frostward_charm', 'clear_lens']
       }
     }

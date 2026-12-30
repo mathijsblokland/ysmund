@@ -80,7 +80,7 @@ function cut(text, key, start, end) {
       if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
       if ('{['.includes(c)) depth++; else if ('}]'.includes(c)) { if (!depth) break; depth--; if (!depth) { i++; break; } }
       else if (c === ',' && !depth) break; }
-    let a = k0, b = i; while (text[b] === ' ') b++;
+    let a = k0, b = i; while (b > k0 && text[b - 1] === ' ') b--; while (text[b] === ' ' && text[b + 1] !== '}' && text[b + 1] !== ']') b++;
     if (text[b] === ',') { b++; while (text[b] === ' ') b++; if (text[b] === '\n') { b++; while (a > 0 && text[a - 1] === ' ') a--; } }
     else { while (a > 0 && /[ ,]/.test(text[a - 1])) a--; }
     let out = text.slice(0, a) + text.slice(b);
@@ -94,7 +94,9 @@ const span = (text, opener) => { const s = text.indexOf(opener); if (s < 0) thro
   return [s, i]; };
 const edit = (file, f) => { const p = at(file); fs.writeFileSync(p, f(fs.readFileSync(p, 'utf8'))); };
 
-edit('data/crafting.js', s => {
+// Tidies the gaps a cut leaves: '12,        lockpicks' and an empty line where a block of recipes stood.
+const tidy = s => s.replace(/,[ ]{2,}(?=\w)/g, ', ').replace(/(recipes: \{\n)\s*\n/, '$1').replace(/\n[ \t]*\n([ \t]*\})/g, '\n$1');
+edit('data/crafting.js', s => tidy((s => {
   for (const id of ids) { let [a, b] = span(s, '    recipes: {'); s = cut(s, id, a, b); }
   for (const id of ids) if (C.hints[id]) { const [a, b] = span(s, '    hints: {'); s = cut(s, id, a, b); }
   for (const id of ids) { const r = C.recipes[id];
@@ -105,7 +107,7 @@ edit('data/crafting.js', s => {
     if ((C.home.rogue.recipes || []).includes(id)) { const [a, b] = span(s, "rogue: { recipes: ["); s = s.slice(0, a) + s.slice(a, b).replace(new RegExp(`'${id}'(, )?|, '${id}'`), '') + s.slice(b); }
   }
   return s;
-});
+})(s)));
 const things = ids.map(id => C.recipes[id].makes).filter(moves);
 edit('data/rules.js', s => { for (const k of things) { const [a, b] = span(s, '  items: {'); s = cut(s, k, a, b); } return s; });
 edit('data/lang-en.js', s => { for (const k of things) { const [a, b] = span(s, '  items: {'); s = cut(s, k, a, b); } return s; });

@@ -41,6 +41,8 @@ function record() {
   out.rules.gatherSkill = Object.fromEntries(Object.entries(gather).map(([p, G]) => [p, G.skill]));
   out.rules.otherSaleValues = Object.fromEntries(Object.entries(C.sell.value).filter(([k]) => !Object.values(recipes).some(r => r.makes === k)));
   delete out.rules.sell.value; delete out.rules.sell.likes;
+  // The game only asks whether a recipe is a Rogue trick, so the order of that list does not count.
+  for (const h of Object.values(out.rules.home || {})) if (h.recipes) h.recipes.sort();
   out.rules.otherLikes = Object.fromEntries(Object.entries(C.sell.likes).map(([t, l]) => [t, l.filter(k => !Object.values(recipes).some(r => r.makes === k)).sort()]));
 
   // ---------- what it does ----------

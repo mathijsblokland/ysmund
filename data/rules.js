@@ -271,7 +271,6 @@ window.RULES = {
     fur_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { survival: 1 } },
     tide_amulet: { kind: 'gear', slot: 'neck', skills: { persuasion: 1, lore: 1 } },
     // chapter 3: recipes of the coast
-    signal_flare: { kind: 'use', dmg: 1, stun: true, aoe: true },
     resin_bandage: { kind: 'use', heal: 2, cures: 'wounded', price: 6 },
     oilskin_coat: { kind: 'gear', slot: 'body', armour: 0, skills: { survival: 1, stealth: 1 } },
     clear_lens: { kind: 'gear', slot: 'neck', skills: { lore: 1, arcana: 1 } },
@@ -322,8 +321,6 @@ window.RULES = {
     night_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { stealth: 1, deceit: 1 } },
     fletched_quiver: { kind: 'gear', slot: 'trinket', skills: { arms: 1 } },
     storm_bow: { kind: 'gear', slot: 'main', weaponDmg: 3, bow: true, twoHanded: true, skills: { arms: 1 } },
-    vial_launcher: { kind: 'gear', slot: 'main', weaponDmg: 0, skillDmg: { craft: 1 }, skills: { craft: 1 } },
-    quicksilver_coat: { kind: 'gear', slot: 'body', armour: 1, skills: { craft: 1, lore: 1 } },
     signet_ring: { kind: 'key' },
     black_shell: { kind: 'key' },
     ice_feather: { kind: 'key' },

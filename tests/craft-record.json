@@ -3432,6 +3432,61 @@
   }
  },
  "mats": {
+  "barley": {
+   "gather": {},
+   "market": {
+    "saltmere": 2
+   },
+   "mat": {
+    "icon": "leaf"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Barley",
+    "A sack of northern barley, hard and small."
+   ]
+  },
+  "bear_heart": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "heart",
+    "rare": true
+   },
+   "rareSale": 14,
+   "road": [],
+   "words": [
+    "Bear heart",
+    "The heart of a great bear. Some say its courage goes into you. Rare."
+   ]
+  },
+  "bear_hide": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "hood"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Bear hide",
+    "A thick hide, heavy as a blanket."
+   ]
+  },
+  "bear_meat": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "heart"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Bear meat",
+    "Dark, heavy meat. Strength for whoever eats it."
+   ]
+  },
   "bog_herb": {
    "gather": {
     "saltmere": {
@@ -3453,6 +3508,21 @@
    "words": [
     "Bog herb",
     "Bitter green leaves from the salt marsh."
+   ]
+  },
+  "bone": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "pin"
+   },
+   "rareSale": null,
+   "road": [
+    "ruin"
+   ],
+   "words": [
+    "Bone",
+    "Clean, dry bone. Carvers and rune-readers want it."
    ]
   },
   "coal": {
@@ -3501,6 +3571,26 @@
     "Fresh from the harbour. It will not stay fresh long."
    ]
   },
+  "copper_ore": {
+   "gather": {
+    "greyhold": {
+     "common": 1,
+     "rare": 0
+    }
+   },
+   "market": {
+    "greyhold": 5
+   },
+   "mat": {
+    "icon": "gem"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Copper ore",
+    "Green-streaked rock from the deeper seams of Greyhold."
+   ]
+  },
   "cured_leather": {
    "gather": {},
    "market": {},
@@ -3513,6 +3603,37 @@
    "words": [
     "Cured leather",
     "Hide rubbed with salt until it stops stinking and starts lasting."
+   ]
+  },
+  "eel": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "fish"
+   },
+   "rareSale": null,
+   "road": [
+    "coast"
+   ],
+   "words": [
+    "Eel",
+    "A long black eel from the cold shallows. It keeps for days once smoked."
+   ]
+  },
+  "feather": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "arrow"
+   },
+   "rareSale": null,
+   "road": [
+    "coast",
+    "snow"
+   ],
+   "words": [
+    "Feather",
+    "Grey goose feathers, straight enough for arrows."
    ]
   },
   "frost_crystal": {
@@ -3566,6 +3687,20 @@
     "Green glass from kelp ash. Anything you brew to keep goes in one."
    ]
   },
+  "gold_leaf": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "coin",
+    "rare": true
+   },
+   "rareSale": 22,
+   "road": [],
+   "words": [
+    "Gold leaf",
+    "Gold beaten so thin you can see light through it. Rare."
+   ]
+  },
   "hide": {
    "gather": {
     "camp": {
@@ -3587,6 +3722,35 @@
    "words": [
     "Hide",
     "A cured seal or reindeer hide."
+   ]
+  },
+  "honey": {
+   "gather": {},
+   "market": {
+    "saltmere": 4
+   },
+   "mat": {
+    "icon": "drop"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Honey",
+    "Dark heather honey in a clay pot."
+   ]
+  },
+  "ice_bear_pelt": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "frost",
+    "rare": true
+   },
+   "rareSale": 20,
+   "road": [],
+   "words": [
+    "White bear pelt",
+    "The pelt of a great white bear. Cold cannot get through it. Rare."
    ]
   },
   "iron_bar": {
@@ -3652,6 +3816,39 @@
     "Dark, salty seaweed. Good for ash, broth and not much else."
    ]
   },
+  "lead": {
+   "gather": {
+    "greyhold": {
+     "common": 1,
+     "rare": 0
+    }
+   },
+   "market": {},
+   "mat": {
+    "icon": "diamondgem"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Lead",
+    "A dull, heavy lump. Alchemists say it is silver that has not woken up."
+   ]
+  },
+  "nightshade": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "leaf"
+   },
+   "rareSale": null,
+   "road": [
+    "ruin"
+   ],
+   "words": [
+    "Nightshade",
+    "Purple berries that put you to sleep, or worse."
+   ]
+  },
   "pearl": {
    "gather": {
     "saltmere": {
@@ -3691,6 +3888,35 @@
    "words": [
     "Pine resin",
     "Sticky, golden and smells of the forest."
+   ]
+  },
+  "quicksilver": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "drop",
+    "rare": true
+   },
+   "rareSale": 18,
+   "road": [],
+   "words": [
+    "Quicksilver",
+    "Liquid silver that runs away from your fingers. Rare."
+   ]
+  },
+  "reindeer_milk": {
+   "gather": {},
+   "market": {
+    "camp": 3
+   },
+   "mat": {
+    "icon": "mug"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Reindeer milk",
+    "Thick and sweet, from the herders around Hvitmark."
    ]
   },
   "rune_chalk": {
@@ -3758,6 +3984,51 @@
     "Green and blue glass worn smooth by the sea. Old wrecks give it up. Rare."
    ]
   },
+  "seabird_eggs": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "moon"
+   },
+   "rareSale": null,
+   "road": [
+    "coast"
+   ],
+   "words": [
+    "Seabird eggs",
+    "Speckled eggs from the cliffs. Taking them is a climb."
+   ]
+  },
+  "seal_hide": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "hood"
+   },
+   "rareSale": null,
+   "road": [
+    "coast"
+   ],
+   "words": [
+    "Seal hide",
+    "Oily grey hide that sheds water."
+   ]
+  },
+  "seal_oil": {
+   "gather": {},
+   "market": {
+    "ysmund": 3
+   },
+   "mat": {
+    "icon": "drop"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Seal oil",
+    "Clear oil rendered from seal fat. It burns clean and keeps leather supple."
+   ]
+  },
   "silver": {
    "gather": {
     "greyhold": {
@@ -3790,6 +4061,35 @@
    "words": [
     "Silver blank",
     "A clean disc of silver, ready for a rune or a blade."
+   ]
+  },
+  "sinew": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "belt"
+   },
+   "rareSale": null,
+   "road": [
+    "snow"
+   ],
+   "words": [
+    "Sinew",
+    "Dried sinew from the back of a deer or a wolf. It makes the best bowstrings."
+   ]
+  },
+  "snake_venom": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "drop",
+    "rare": true
+   },
+   "rareSale": 12,
+   "road": [],
+   "words": [
+    "Snake venom",
+    "A sealed vial of venom from a deepcrawler. Rare."
    ]
   },
   "snowberries": {
@@ -3829,6 +4129,44 @@
     "A twist of pepper and clove."
    ]
   },
+  "stone": {
+   "gather": {},
+   "market": {
+    "greyhold": 2
+   },
+   "mat": {
+    "icon": "diamondgem"
+   },
+   "rareSale": null,
+   "road": [
+    "pass",
+    "ruin"
+   ],
+   "words": [
+    "Stone",
+    "A flat grey stone that takes a mark. Good for runes and whetstones."
+   ]
+  },
+  "sulphur": {
+   "gather": {
+    "greyhold": {
+     "common": 0,
+     "rare": 1
+    }
+   },
+   "market": {
+    "greyhold": 4
+   },
+   "mat": {
+    "icon": "flame"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Sulphur",
+    "Yellow crystals that stink of rotten eggs. They burn."
+   ]
+  },
   "tallow": {
    "gather": {},
    "market": {},
@@ -3841,6 +4179,26 @@
    "words": [
     "Tallow",
     "Whale fat boiled down and set. It keeps leather supple and salves smooth."
+   ]
+  },
+  "venison": {
+   "gather": {
+    "camp": {
+     "common": 1,
+     "rare": 0
+    }
+   },
+   "market": {},
+   "mat": {
+    "icon": "heart"
+   },
+   "rareSale": null,
+   "road": [
+    "snow"
+   ],
+   "words": [
+    "Venison",
+    "A haunch of deer, cold from the snow."
    ]
   },
   "whale_fat": {
@@ -3894,6 +4252,42 @@
    "words": [
     "Wine",
     "A flask of southern red."
+   ]
+  },
+  "wolf_pelt": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "hood"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Wolf pelt",
+    "A grey pelt with frost still in it."
+   ]
+  },
+  "wood": {
+   "gather": {
+    "camp": {
+     "common": 1,
+     "rare": 0
+    }
+   },
+   "market": {
+    "camp": 2
+   },
+   "mat": {
+    "icon": "leaf"
+   },
+   "rareSale": null,
+   "road": [
+    "pass",
+    "snow"
+   ],
+   "words": [
+    "Wood",
+    "Seasoned pine, split and dry enough to work."
    ]
   }
  },
@@ -5535,6 +5929,7 @@
    "dc": 2,
    "skill": "lore"
   },
+  "blueprintChance": 0.06,
   "crafts": {
    "alchemy": {
     "skill": "craft"
@@ -5551,6 +5946,172 @@
    "smithing": {
     "skill": "craft"
    }
+  },
+  "drops": {
+   "barrow_shade": [
+    [
+     "bone",
+     1,
+     0.6
+    ],
+    [
+     "gold_leaf",
+     1,
+     0.05
+    ]
+   ],
+   "deepcrawler": [
+    [
+     "snake_venom",
+     1,
+     0.6
+    ],
+    [
+     "bone",
+     1,
+     0.3
+    ]
+   ],
+   "drowned_thug": [
+    [
+     "cured_leather",
+     1,
+     0.3
+    ],
+    [
+     "seal_oil",
+     1,
+     0.3
+    ]
+   ],
+   "frost_wolf": [
+    [
+     "wolf_pelt",
+     1,
+     0.7
+    ],
+    [
+     "bone",
+     1,
+     0.4
+    ],
+    [
+     "sinew",
+     1,
+     0.4
+    ]
+   ],
+   "hollow_miner": [
+    [
+     "bone",
+     1,
+     0.4
+    ],
+    [
+     "copper_ore",
+     1,
+     0.3
+    ],
+    [
+     "lead",
+     1,
+     0.2
+    ]
+   ],
+   "hollowed": [
+    [
+     "bone",
+     1,
+     0.5
+    ],
+    [
+     "frost_crystal",
+     1,
+     0.1
+    ]
+   ],
+   "ice_bear": [
+    [
+     "bear_meat",
+     2,
+     1
+    ],
+    [
+     "bear_hide",
+     1,
+     0.6
+    ],
+    [
+     "ice_bear_pelt",
+     1,
+     0.25
+    ],
+    [
+     "bear_heart",
+     1,
+     0.3
+    ]
+   ],
+   "lampwarden": [
+    [
+     "iron_bar",
+     1,
+     0.3
+    ],
+    [
+     "seal_oil",
+     1,
+     0.4
+    ]
+   ],
+   "mira_crew": [
+    [
+     "iron_bar",
+     1,
+     0.3
+    ],
+    [
+     "cured_leather",
+     1,
+     0.3
+    ]
+   ],
+   "quay_thug": [
+    [
+     "iron_bar",
+     1,
+     0.3
+    ],
+    [
+     "cured_leather",
+     1,
+     0.3
+    ]
+   ],
+   "rimeborn_spear": [
+    [
+     "iron_bar",
+     1,
+     0.3
+    ],
+    [
+     "wolf_pelt",
+     1,
+     0.3
+    ]
+   ],
+   "road_reaver": [
+    [
+     "iron_bar",
+     1,
+     0.4
+    ],
+    [
+     "cured_leather",
+     1,
+     0.4
+    ]
+   ]
   },
   "follows": {
    "coal": "iron_ore",
@@ -5569,7 +6130,9 @@
      "hide",
      "whale_fat",
      "snowberries",
-     "snowberries"
+     "snowberries",
+     "wood",
+     "venison"
     ],
     "rare": [
      "frost_crystal"
@@ -5580,10 +6143,13 @@
      "iron_ore",
      "iron_ore",
      "coal",
-     "coal"
+     "coal",
+     "copper_ore",
+     "lead"
     ],
     "rare": [
-     "silver"
+     "silver",
+     "sulphur"
     ]
    },
    "saltmere": {
@@ -5690,10 +6256,15 @@
   "matSale": {
    "other": 2,
    "rare": {
+    "bear_heart": 14,
     "frost_crystal": 14,
+    "gold_leaf": 22,
+    "ice_bear_pelt": 20,
     "pearl": 12,
+    "quicksilver": 18,
     "sea_glass": 10,
-    "silver": 12
+    "silver": 12,
+    "snake_venom": 12
    },
    "share": 0.5
   },
@@ -5836,23 +6407,36 @@
     "kelp",
     "salt",
     "bog_herb",
-    "sea_glass"
+    "sea_glass",
+    "feather",
+    "seabird_eggs",
+    "eel",
+    "seal_hide"
    ],
    "pass": [
     "pine_resin",
     "frostcap",
     "iron_ore",
-    "coal"
+    "coal",
+    "wood",
+    "stone"
    ],
    "ruin": [
     "kelp",
-    "salt"
+    "salt",
+    "stone",
+    "bone",
+    "nightshade"
    ],
    "snow": [
     "hide",
     "snowberries",
     "pine_resin",
-    "frostcap"
+    "frostcap",
+    "wood",
+    "venison",
+    "sinew",
+    "feather"
    ]
   },
   "scrap": {

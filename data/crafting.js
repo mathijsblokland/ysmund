@@ -83,6 +83,24 @@
         rune_band: { silver_blank: 1 }, brass_goggles: { glass_vial: 1 }
       }
     },
+    // What beaten enemies leave behind (craften v3, step 7), only in the open world: [material, how many, chance].
+    // People sometimes carry a blueprint (blueprintChance).
+    drops: {
+      frost_wolf: [['wolf_pelt', 1, 0.7], ['bone', 1, 0.4], ['sinew', 1, 0.4]],
+      ice_bear: [['bear_meat', 2, 1], ['bear_hide', 1, 0.6], ['ice_bear_pelt', 1, 0.25], ['bear_heart', 1, 0.3]],
+      deepcrawler: [['snake_venom', 1, 0.6], ['bone', 1, 0.3]],
+      hollowed: [['bone', 1, 0.5], ['frost_crystal', 1, 0.1]],
+      barrow_shade: [['bone', 1, 0.6], ['gold_leaf', 1, 0.05]],
+      hollow_miner: [['bone', 1, 0.4], ['copper_ore', 1, 0.3], ['lead', 1, 0.2]],
+      quay_thug: [['iron_bar', 1, 0.3], ['cured_leather', 1, 0.3]],
+      mira_crew: [['iron_bar', 1, 0.3], ['cured_leather', 1, 0.3]],
+      rimeborn_spear: [['iron_bar', 1, 0.3], ['wolf_pelt', 1, 0.3]],
+      road_reaver: [['iron_bar', 1, 0.4], ['cured_leather', 1, 0.4]],
+      drowned_thug: [['cured_leather', 1, 0.3], ['seal_oil', 1, 0.3]],
+      lampwarden: [['iron_bar', 1, 0.3], ['seal_oil', 1, 0.4]]
+    },
+    blueprintChance: 0.06,
+
     // Quality of the gear you make (craften v3, step 6): uncommon when the test beats the difficulty by `margin` or
     // more, or with a ×2; rare by 4, or a ×2 from craft level 8; epic as rare, from craft level 15, with a rare
     // material in it (silver, a frost crystal, a pearl, sea glass). Legendary comes only from a story.

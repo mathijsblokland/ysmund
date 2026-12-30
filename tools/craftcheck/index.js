@@ -19,6 +19,9 @@ function check() {
   for (const [k, list] of Object.entries(C.roads)) list.forEach(m => add(m, `onderweg (${k})`));
   for (const [p, s] of Object.entries(C.supplies)) Object.keys(s).forEach(m => add(m, `markt in ${p}`));
   for (const [id, r] of Object.entries(C.recipes)) if (r.mat) add(r.mat, `gemaakt met ${id}`);
+  for (const [e, list] of Object.entries(C.drops || {})) list.forEach(([m]) => add(m, `van ${e}`));
+  for (const [id, site] of Object.entries((w.EXPED || {}).sites || {})) [...site.common, ...site.rare].forEach(m => add(m, `zoektocht ${id}`));
+  for (const [e, list] of Object.entries(C.drops || {})) { if (!R.enemies[e]) errors.push({ where: 'crafting.js, drops', text: `"${e}" is geen vijand.` }); list.forEach(([m]) => { if (!C.mats[m]) errors.push({ where: 'crafting.js, drops', text: `"${m}" (${e}) is geen materiaal.` }); }); }
   for (const m of Object.keys(from)) if (!C.mats[m]) errors.push({ where: 'materialen', text: `"${m}" is te vinden, maar het materiaal bestaat niet.` });
   for (const [m, M] of Object.entries(C.mats)) {
     if (!from[m]) hints.push({ where: `materialen  ${m}`, text: 'Dit materiaal is nergens te vinden of te koop.' });

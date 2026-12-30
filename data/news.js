@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'new-materials', version: '0.1.4', date: '2026-12-30', title: 'New things to find',
+    items: [
+      'Twenty-five new materials: wood and venison at Hvitmark, copper ore, lead and sulphur in Greyhold, barley and honey in Saltmere, eel and seabird eggs on the coast, bone and nightshade in the ruins, and more.',
+      'Beaten enemies leave things behind in the open world. Wolves give a pelt and bone, the great white bear meat, hide and sometimes its heart, robbers an iron bar or cured leather. The battle report tells you what you took.',
+      'Search parties can bring back rarer things now: quicksilver from the Seventh Shaft, gold leaf from the Salt Shoals, a white bear pelt from the Ice Barrows.',
+      'Most of these are for recipes still to come.'
+    ] },
   { v: 'quality', version: '0.1.4', date: '2026-12-30', title: 'Uncommon, rare and epic',
     items: [
       'Weapons, armour, jewellery and tools you make now come in a quality. Beat the test by 2, or draw a ×2: uncommon, +1. By 4, or a ×2 from craft level 8: rare, +1 and +1 on a skill.',

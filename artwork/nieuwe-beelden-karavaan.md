@@ -11,7 +11,7 @@ Bij Hallvard de wagenmaker kies je nu een kar en een werkplaats voor op de kar. 
 ## Nieuwe tabelrijen
 
 ```text
-| 309 | P3 | `cart_workbench.png` | Kar of slee | 4:3 | Te maken | 66, 71 |
+| 309 | P3 | `cart_workbench.png` | Kar of slee | 4:3 | In de game | 66, 71 |
 ```
 
 ## Nieuwe opdrachten

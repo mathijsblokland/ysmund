@@ -13,3 +13,5 @@ built-test/
 supabase/.temp/
 supabase/.branches/
 *.ysb
+verhaalkaart.html
+receptenkaart.html

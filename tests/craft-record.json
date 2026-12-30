@@ -1,0 +1,4824 @@
+{
+ "experiments": {
+  "antidote": [
+   [
+    "frostcap+bog_herb",
+    "antidote",
+    null
+   ],
+   [
+    "frostcap",
+    null,
+    "A cold mushroom would bind it."
+   ],
+   [
+    "bog_herb",
+    null,
+    "The herb wants something sweet from the snow."
+   ]
+  ],
+  "cart_harness": [
+   [
+    "hide+whale_fat",
+    "cart_harness",
+    null
+   ],
+   [
+    "hide",
+    "fur_bundle",
+    null
+   ],
+   [
+    "whale_fat",
+    null,
+    "More leather, and something to make it supple."
+   ]
+  ],
+  "clear_lens": [
+   [
+    "sea_glass+silver",
+    "clear_lens",
+    null
+   ],
+   [
+    "sea_glass",
+    null,
+    "Glass from the sea, more than one piece, and a metal that holds a rune."
+   ],
+   [
+    "silver",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ]
+  ],
+  "firepot": [
+   [
+    "whale_oil+coal",
+    "firepot",
+    null
+   ],
+   [
+    "whale_oil",
+    null,
+    "It needs fuel and something that burns hot."
+   ],
+   [
+    "coal",
+    null,
+    "It needs fuel and something that burns hot."
+   ]
+  ],
+  "fish_stew": [
+   [
+    "cod+salt",
+    "fish_stew",
+    null
+   ],
+   [
+    "cod",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ]
+  ],
+  "frost_salve": [
+   [
+    "whale_fat+frostcap",
+    "frost_salve",
+    null
+   ],
+   [
+    "whale_fat",
+    null,
+    "Fat that keeps the cold out, and something from under the snow that heals."
+   ],
+   [
+    "frostcap",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
+  "frostward_charm": [
+   [
+    "frost_crystal+silver",
+    "frostward_charm",
+    null
+   ],
+   [
+    "frost_crystal",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ],
+   [
+    "silver",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ]
+  ],
+  "fur_bundle": [
+   [
+    "hide",
+    "fur_bundle",
+    null
+   ],
+   [
+    "hide",
+    "fur_bundle",
+    null
+   ]
+  ],
+  "fur_cloak": [
+   [
+    "hide+pine_resin+whale_fat",
+    "fur_cloak",
+    null
+   ],
+   [
+    "hide",
+    "fur_bundle",
+    null
+   ],
+   [
+    "pine_resin",
+    null,
+    "One hide, and something sticky."
+   ],
+   [
+    "whale_fat",
+    null,
+    "More leather, and something to make it supple."
+   ]
+  ],
+  "healing_draught": [
+   [
+    "bog_herb+snowberries",
+    "healing_draught",
+    null
+   ],
+   [
+    "bog_herb",
+    null,
+    "The herb wants something sweet from the snow."
+   ],
+   [
+    "snowberries",
+    null,
+    "The herb wants something sweet from the snow."
+   ]
+  ],
+  "hunters_snare": [
+   [
+    "hide+pine_resin",
+    "hunters_snare",
+    null
+   ],
+   [
+    "hide",
+    "fur_bundle",
+    null
+   ],
+   [
+    "pine_resin",
+    null,
+    "One hide, and something sticky."
+   ]
+  ],
+  "iron_spikes": [
+   [
+    "iron_ore+hide",
+    "iron_spikes",
+    null
+   ],
+   [
+    "iron_ore",
+    null,
+    "The iron needs a fire hot enough to shape it."
+   ],
+   [
+    "hide",
+    null,
+    "Iron, yes, but something to strap it to your boots."
+   ]
+  ],
+  "lockpicks": [
+   [
+    "iron_ore+coal",
+    "lockpicks",
+    null
+   ],
+   [
+    "iron_ore",
+    null,
+    "The iron needs a fire hot enough to shape it."
+   ],
+   [
+    "coal",
+    null,
+    "The iron needs a fire hot enough to shape it."
+   ]
+  ],
+  "miners_pie": [
+   [
+    "cod+whale_fat+frostcap",
+    "miners_pie",
+    null
+   ],
+   [
+    "cod",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "whale_fat",
+    null,
+    "Fat alone is not enough. Smoke needs something that burns slowly."
+   ],
+   [
+    "frostcap",
+    null,
+    "Fish and fat, and something from under the snow to make it last a shift."
+   ]
+  ],
+  "mulled_wine": [
+   [
+    "wine+spices+snowberries",
+    "mulled_wine",
+    null
+   ],
+   [
+    "wine",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "spices",
+    null,
+    "Something warm and sweet is still missing."
+   ],
+   [
+    "snowberries",
+    null,
+    "Something warm and sweet is still missing."
+   ]
+  ],
+  "oilskin_coat": [
+   [
+    "hide+whale_oil",
+    "oilskin_coat",
+    null
+   ],
+   [
+    "hide",
+    "fur_bundle",
+    null
+   ],
+   [
+    "whale_oil",
+    null,
+    "Two hides, made to shine with something from a lamp."
+   ]
+  ],
+  "resin_bandage": [
+   [
+    "hide+pine_resin+frostcap",
+    "resin_bandage",
+    null
+   ],
+   [
+    "hide",
+    "fur_bundle",
+    null
+   ],
+   [
+    "pine_resin",
+    null,
+    "One hide, and something sticky."
+   ],
+   [
+    "frostcap",
+    null,
+    "A strip of something tough, something sticky from a tree, and a herb that soothes."
+   ]
+  ],
+  "rune_of_light": [
+   [
+    "frost_crystal+pearl",
+    "rune_of_light",
+    null
+   ],
+   [
+    "frost_crystal",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ],
+   [
+    "pearl",
+    null,
+    "The crystal wants something born in the sea."
+   ]
+  ],
+  "salted_crate": [
+   [
+    "cod+salt+kelp",
+    "salted_crate",
+    null
+   ],
+   [
+    "cod",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "salt",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "kelp",
+    null,
+    "A lot of fish, a lot of salt, and something from the sea to pack it in."
+   ]
+  ],
+  "signal_flare": [
+   [
+    "whale_oil+spices",
+    "signal_flare",
+    null
+   ],
+   [
+    "whale_oil",
+    null,
+    "It needs fuel and something that burns hot."
+   ],
+   [
+    "spices",
+    null,
+    "Oil that burns, and a powder that burns red."
+   ]
+  ],
+  "silver_blade": [
+   [
+    "iron_ore+coal+silver",
+    "silver_blade",
+    null
+   ],
+   [
+    "iron_ore",
+    null,
+    "The iron needs a fire hot enough to shape it."
+   ],
+   [
+    "coal",
+    null,
+    "The iron needs a fire hot enough to shape it."
+   ],
+   [
+    "silver",
+    null,
+    "Good iron and a good fire, and a metal the dark does not like."
+   ]
+  ],
+  "smokebomb": [
+   [
+    "coal+pine_resin+salt",
+    "smokebomb",
+    null
+   ],
+   [
+    "coal",
+    null,
+    "It needs fuel and something that burns hot."
+   ],
+   [
+    "pine_resin",
+    null,
+    "Fuel, something sticky that smokes, and a pinch of something white."
+   ],
+   [
+    "salt",
+    null,
+    "Fuel, something sticky that smokes, and a pinch of something white."
+   ]
+  ],
+  "smoked_whale": [
+   [
+    "whale_fat+pine_resin",
+    "smoked_whale",
+    null
+   ],
+   [
+    "whale_fat",
+    null,
+    "Fat alone is not enough. Smoke needs something that burns slowly."
+   ],
+   [
+    "pine_resin",
+    null,
+    "Fat alone is not enough. Smoke needs something that burns slowly."
+   ]
+  ],
+  "spiced_chowder": [
+   [
+    "cod+kelp+spices",
+    "spiced_chowder",
+    null
+   ],
+   [
+    "cod",
+    null,
+    "It smells like the harbour. Something to keep it needs to go in."
+   ],
+   [
+    "kelp",
+    null,
+    "A lot of fish, a lot of salt, and something from the sea to pack it in."
+   ],
+   [
+    "spices",
+    null,
+    "Something warm and sweet is still missing."
+   ]
+  ],
+  "tide_amulet": [
+   [
+    "pearl+silver",
+    "tide_amulet",
+    null
+   ],
+   [
+    "pearl",
+    null,
+    "The crystal wants something born in the sea."
+   ],
+   [
+    "silver",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ]
+  ],
+  "tools_crate": [
+   [
+    "iron_ore+coal+pine_resin",
+    "tools_crate",
+    null
+   ],
+   [
+    "iron_ore",
+    null,
+    "The iron needs a fire hot enough to shape it."
+   ],
+   [
+    "coal",
+    null,
+    "The iron needs a fire hot enough to shape it."
+   ],
+   [
+    "pine_resin",
+    null,
+    "Ore from the mountain, something black to heat it with, and something sticky for the handles."
+   ]
+  ]
+ },
+ "making": {
+  "antidote": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "antidote": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "antidote": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "antidote": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "antidote": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "antidote": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "antidote": 1
+    },
+    "xp": 1
+   }
+  },
+  "cart_harness": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 8,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "harness": true,
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_harness": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 8,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "harness": true,
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_harness": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 8,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "harness": true,
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_harness": 1
+    },
+    "xp": 1
+   }
+  },
+  "clear_lens": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "clear_lens": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "clear_lens": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "clear_lens": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "clear_lens": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "clear_lens": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "clear_lens": 1
+    },
+    "xp": 1
+   }
+  },
+  "ember_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "ember_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "ember_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "ember_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "ember_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "ember_rune": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "ember_rune": 1
+    },
+    "xp": 1
+   }
+  },
+  "firepot": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "firepot": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "firepot": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "firepot": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "firepot": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "firepot": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "firepot": 1
+    },
+    "xp": 1
+   }
+  },
+  "fish_stew": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fish_stew": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "fish_stew": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fish_stew": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "fish_stew": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fish_stew": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fish_stew": 1
+    },
+    "xp": 1
+   }
+  },
+  "fletched_quiver": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fletched_quiver": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fletched_quiver": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fletched_quiver": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fletched_quiver": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fletched_quiver": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "fletched_quiver": 1
+    },
+    "xp": 1
+   }
+  },
+  "frost_salve": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frost_salve": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "frost_salve": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frost_salve": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "frost_salve": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frost_salve": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "frost_salve": 1
+    },
+    "xp": 1
+   }
+  },
+  "frostglass_staff": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostglass_staff": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostglass_staff": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostglass_staff": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostglass_staff": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostglass_staff": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostglass_staff": 1
+    },
+    "xp": 1
+   }
+  },
+  "frostward_charm": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostward_charm": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostward_charm": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostward_charm": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostward_charm": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostward_charm": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostward_charm": 1
+    },
+    "xp": 1
+   }
+  },
+  "fur_bundle": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "furs": 1
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_bundle": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {
+     "furs": 1
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_bundle": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "furs": 1
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_bundle": 1
+    },
+    "xp": 1
+   }
+  },
+  "fur_cloak": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fur_cloak": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_cloak": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fur_cloak": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_cloak": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fur_cloak": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_cloak": 1
+    },
+    "xp": 1
+   }
+  },
+  "healing_draught": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 3
+    },
+    "made": {
+     "healing_draught": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 3
+    },
+    "made": {
+     "healing_draught": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 2
+    },
+    "made": {
+     "healing_draught": 1
+    },
+    "xp": 1
+   }
+  },
+  "hunters_snare": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hunters_snare": 2
+    },
+    "made": {
+     "hunters_snare": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hunters_snare": 2
+    },
+    "made": {
+     "hunters_snare": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hunters_snare": 1
+    },
+    "made": {
+     "hunters_snare": 1
+    },
+    "xp": 1
+   }
+  },
+  "iron_spikes": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "iron_spikes": 2
+    },
+    "made": {
+     "iron_spikes": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "iron_spikes": 2
+    },
+    "made": {
+     "iron_spikes": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "iron_spikes": 1
+    },
+    "made": {
+     "iron_spikes": 1
+    },
+    "xp": 1
+   }
+  },
+  "knife_harness": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "knife_harness": 2
+    },
+    "made": {
+     "knife_harness": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "knife_harness": 2
+    },
+    "made": {
+     "knife_harness": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "knife_harness": 1
+    },
+    "made": {
+     "knife_harness": 1
+    },
+    "xp": 1
+   }
+  },
+  "lockpicks": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "lockpicks": 2
+    },
+    "made": {
+     "lockpicks": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "lockpicks": 2
+    },
+    "made": {
+     "lockpicks": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "lockpicks": 1
+    },
+    "made": {
+     "lockpicks": 1
+    },
+    "xp": 1
+   }
+  },
+  "miners_pie": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "miners_pie": 3
+    },
+    "made": {
+     "miners_pie": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "miners_pie": 3
+    },
+    "made": {
+     "miners_pie": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "miners_pie": 2
+    },
+    "made": {
+     "miners_pie": 1
+    },
+    "xp": 1
+   }
+  },
+  "mulled_wine": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mulled_wine": 3
+    },
+    "made": {
+     "mulled_wine": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mulled_wine": 3
+    },
+    "made": {
+     "mulled_wine": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mulled_wine": 2
+    },
+    "made": {
+     "mulled_wine": 1
+    },
+    "xp": 1
+   }
+  },
+  "night_cloak": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "night_cloak": 2
+    },
+    "made": {
+     "night_cloak": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "night_cloak": 2
+    },
+    "made": {
+     "night_cloak": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "night_cloak": 1
+    },
+    "made": {
+     "night_cloak": 1
+    },
+    "xp": 1
+   }
+  },
+  "oathblade": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "oathblade": 2
+    },
+    "made": {
+     "oathblade": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "oathblade": 2
+    },
+    "made": {
+     "oathblade": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "oathblade": 1
+    },
+    "made": {
+     "oathblade": 1
+    },
+    "xp": 1
+   }
+  },
+  "oilskin_coat": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "oilskin_coat": 2
+    },
+    "made": {
+     "oilskin_coat": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "oilskin_coat": 2
+    },
+    "made": {
+     "oilskin_coat": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "oilskin_coat": 1
+    },
+    "made": {
+     "oilskin_coat": 1
+    },
+    "xp": 1
+   }
+  },
+  "quicksilver_coat": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "quicksilver_coat": 2
+    },
+    "made": {
+     "quicksilver_coat": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "quicksilver_coat": 2
+    },
+    "made": {
+     "quicksilver_coat": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "quicksilver_coat": 1
+    },
+    "made": {
+     "quicksilver_coat": 1
+    },
+    "xp": 1
+   }
+  },
+  "resin_bandage": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "resin_bandage": 3
+    },
+    "made": {
+     "resin_bandage": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "resin_bandage": 3
+    },
+    "made": {
+     "resin_bandage": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "resin_bandage": 2
+    },
+    "made": {
+     "resin_bandage": 1
+    },
+    "xp": 1
+   }
+  },
+  "rune_of_light": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rune_of_light": 2
+    },
+    "made": {
+     "rune_of_light": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rune_of_light": 2
+    },
+    "made": {
+     "rune_of_light": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rune_of_light": 1
+    },
+    "made": {
+     "rune_of_light": 1
+    },
+    "xp": 1
+   }
+  },
+  "salted_crate": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "salted_fish": 2
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "salted_crate": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {
+     "salted_fish": 2
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "salted_crate": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "salted_fish": 2
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "salted_crate": 1
+    },
+    "xp": 1
+   }
+  },
+  "signal_flare": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "signal_flare": 3
+    },
+    "made": {
+     "signal_flare": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "signal_flare": 3
+    },
+    "made": {
+     "signal_flare": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "signal_flare": 2
+    },
+    "made": {
+     "signal_flare": 1
+    },
+    "xp": 1
+   }
+  },
+  "silver_blade": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "silver_blade": 2
+    },
+    "made": {
+     "silver_blade": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "silver_blade": 2
+    },
+    "made": {
+     "silver_blade": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "silver_blade": 1
+    },
+    "made": {
+     "silver_blade": 1
+    },
+    "xp": 1
+   }
+  },
+  "smokebomb": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smokebomb": 2
+    },
+    "made": {
+     "smokebomb": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smokebomb": 2
+    },
+    "made": {
+     "smokebomb": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smokebomb": 1
+    },
+    "made": {
+     "smokebomb": 1
+    },
+    "xp": 1
+   }
+  },
+  "smoked_whale": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoked_whale": 3
+    },
+    "made": {
+     "smoked_whale": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoked_whale": 3
+    },
+    "made": {
+     "smoked_whale": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoked_whale": 2
+    },
+    "made": {
+     "smoked_whale": 1
+    },
+    "xp": 1
+   }
+  },
+  "spiced_chowder": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spiced_chowder": 3
+    },
+    "made": {
+     "spiced_chowder": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spiced_chowder": 3
+    },
+    "made": {
+     "spiced_chowder": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": true,
+    "craftXp": {
+     "cooking": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spiced_chowder": 2
+    },
+    "made": {
+     "spiced_chowder": 1
+    },
+    "xp": 1
+   }
+  },
+  "spiked_shield": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spiked_shield": 2
+    },
+    "made": {
+     "spiked_shield": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spiked_shield": 2
+    },
+    "made": {
+     "spiked_shield": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spiked_shield": 1
+    },
+    "made": {
+     "spiked_shield": 1
+    },
+    "xp": 1
+   }
+  },
+  "storm_bow": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "storm_bow": 2
+    },
+    "made": {
+     "storm_bow": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "storm_bow": 2
+    },
+    "made": {
+     "storm_bow": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "storm_bow": 1
+    },
+    "made": {
+     "storm_bow": 1
+    },
+    "xp": 1
+   }
+  },
+  "tide_amulet": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "tide_amulet": 2
+    },
+    "made": {
+     "tide_amulet": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "tide_amulet": 2
+    },
+    "made": {
+     "tide_amulet": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "tide_amulet": 1
+    },
+    "made": {
+     "tide_amulet": 1
+    },
+    "xp": 1
+   }
+  },
+  "tools_crate": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "tools": 1
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "tools_crate": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 14
+    },
+    "crafted": 1,
+    "goods": {
+     "tools": 1
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "tools_crate": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "smithing": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "tools": 1
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "tools_crate": 1
+    },
+    "xp": 1
+   }
+  },
+  "vial_launcher": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "vial_launcher": 2
+    },
+    "made": {
+     "vial_launcher": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "vial_launcher": 2
+    },
+    "made": {
+     "vial_launcher": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "vial_launcher": 1
+    },
+    "made": {
+     "vial_launcher": 1
+    },
+    "xp": 1
+   }
+  }
+ },
+ "mats": {
+  "bog_herb": {
+   "gather": {
+    "saltmere": {
+     "common": 1,
+     "rare": 0
+    }
+   },
+   "market": {
+    "saltmere": 3
+   },
+   "mat": {
+    "icon": "leaf",
+    "img": "mat_bog_herb"
+   },
+   "rareSale": null,
+   "road": [
+    "coast"
+   ],
+   "words": [
+    "Bog herb",
+    "Bitter green leaves from the salt marsh."
+   ]
+  },
+  "coal": {
+   "gather": {
+    "greyhold": {
+     "common": 2,
+     "rare": 0
+    }
+   },
+   "market": {
+    "greyhold": 2
+   },
+   "mat": {
+    "icon": "diamondgem",
+    "img": "mat_coal"
+   },
+   "rareSale": null,
+   "road": [
+    "pass"
+   ],
+   "words": [
+    "Coal",
+    "Black and dusty. It burns hot."
+   ]
+  },
+  "cod": {
+   "gather": {
+    "ysmund": {
+     "common": 2,
+     "rare": 0
+    }
+   },
+   "market": {
+    "ysmund": 2
+   },
+   "mat": {
+    "icon": "fish",
+    "img": "mat_cod"
+   },
+   "rareSale": null,
+   "road": [
+    "coast"
+   ],
+   "words": [
+    "Cod",
+    "Fresh from the harbour. It will not stay fresh long."
+   ]
+  },
+  "frost_crystal": {
+   "gather": {
+    "camp": {
+     "common": 0,
+     "rare": 1
+    }
+   },
+   "market": {},
+   "mat": {
+    "icon": "diamondgem",
+    "img": "mat_frost_crystal",
+    "rare": true
+   },
+   "rareSale": 14,
+   "road": [],
+   "words": [
+    "Frost crystal",
+    "A shard of blue ice that never melts. Rare."
+   ]
+  },
+  "frostcap": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "leaf",
+    "img": "mat_frostcap"
+   },
+   "rareSale": null,
+   "road": [
+    "pass",
+    "snow"
+   ],
+   "words": [
+    "Frostcap",
+    "A pale blue mushroom from the icewood."
+   ]
+  },
+  "hide": {
+   "gather": {
+    "camp": {
+     "common": 1,
+     "rare": 0
+    }
+   },
+   "market": {
+    "camp": 4
+   },
+   "mat": {
+    "icon": "hood",
+    "img": "mat_hide"
+   },
+   "rareSale": null,
+   "road": [
+    "snow"
+   ],
+   "words": [
+    "Hide",
+    "A cured seal or reindeer hide."
+   ]
+  },
+  "iron_ore": {
+   "gather": {
+    "greyhold": {
+     "common": 2,
+     "rare": 0
+    }
+   },
+   "market": {
+    "greyhold": 3
+   },
+   "mat": {
+    "icon": "gem",
+    "img": "mat_iron_ore"
+   },
+   "rareSale": null,
+   "road": [
+    "pass"
+   ],
+   "words": [
+    "Iron ore",
+    "A heavy lump of Greyhold ore."
+   ]
+  },
+  "kelp": {
+   "gather": {
+    "saltmere": {
+     "common": 1,
+     "rare": 0
+    },
+    "ysmund": {
+     "common": 1,
+     "rare": 0
+    }
+   },
+   "market": {},
+   "mat": {
+    "icon": "leaf",
+    "img": "mat_kelp"
+   },
+   "rareSale": null,
+   "road": [
+    "coast",
+    "ruin"
+   ],
+   "words": [
+    "Kelp",
+    "Dark, salty seaweed. Good for ash, broth and not much else."
+   ]
+  },
+  "pearl": {
+   "gather": {
+    "saltmere": {
+     "common": 0,
+     "rare": 1
+    },
+    "ysmund": {
+     "common": 0,
+     "rare": 1
+    }
+   },
+   "market": {},
+   "mat": {
+    "icon": "gem",
+    "img": "mat_pearl",
+    "rare": true
+   },
+   "rareSale": 12,
+   "road": [],
+   "words": [
+    "Pearl",
+    "A pale pearl from a northern oyster. Rare."
+   ]
+  },
+  "pine_resin": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "drop",
+    "img": "mat_pine_resin"
+   },
+   "rareSale": null,
+   "road": [
+    "pass",
+    "snow"
+   ],
+   "words": [
+    "Pine resin",
+    "Sticky, golden and smells of the forest."
+   ]
+  },
+  "salt": {
+   "gather": {
+    "saltmere": {
+     "common": 2,
+     "rare": 0
+    },
+    "ysmund": {
+     "common": 1,
+     "rare": 0
+    }
+   },
+   "market": {
+    "saltmere": 1,
+    "ysmund": 2
+   },
+   "mat": {
+    "icon": "drop",
+    "img": "mat_salt"
+   },
+   "rareSale": null,
+   "road": [
+    "coast",
+    "ruin"
+   ],
+   "words": [
+    "Salt",
+    "A pouch of grey sea salt."
+   ]
+  },
+  "sea_glass": {
+   "gather": {
+    "saltmere": {
+     "common": 0,
+     "rare": 1
+    }
+   },
+   "market": {},
+   "mat": {
+    "icon": "gem",
+    "img": "mat_sea_glass",
+    "rare": true
+   },
+   "rareSale": 10,
+   "road": [
+    "coast"
+   ],
+   "words": [
+    "Sea glass",
+    "Green and blue glass worn smooth by the sea. Old wrecks give it up. Rare."
+   ]
+  },
+  "silver": {
+   "gather": {
+    "greyhold": {
+     "common": 0,
+     "rare": 1
+    }
+   },
+   "market": {},
+   "mat": {
+    "icon": "amulet",
+    "img": "mat_silver",
+    "rare": true
+   },
+   "rareSale": 12,
+   "road": [],
+   "words": [
+    "Silver",
+    "A small nugget of silver from deep in the mountain. Rare."
+   ]
+  },
+  "snowberries": {
+   "gather": {
+    "camp": {
+     "common": 2,
+     "rare": 0
+    }
+   },
+   "market": {},
+   "mat": {
+    "icon": "heart",
+    "img": "mat_snowberries"
+   },
+   "rareSale": null,
+   "road": [
+    "snow"
+   ],
+   "words": [
+    "Snowberries",
+    "Tart little berries that grow under the snow."
+   ]
+  },
+  "spices": {
+   "gather": {},
+   "market": {
+    "saltmere": 5
+   },
+   "mat": {
+    "icon": "leaf",
+    "img": "mat_spices"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Spices",
+    "A twist of pepper and clove."
+   ]
+  },
+  "whale_fat": {
+   "gather": {
+    "camp": {
+     "common": 1,
+     "rare": 0
+    }
+   },
+   "market": {
+    "camp": 3
+   },
+   "mat": {
+    "icon": "lantern",
+    "img": "mat_whale_fat"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Whale fat",
+    "White blubber, wrapped in a hide. Burns and feeds."
+   ]
+  },
+  "whale_oil": {
+   "gather": {},
+   "market": {
+    "ysmund": 3
+   },
+   "mat": {
+    "icon": "lantern",
+    "img": "mat_whale_oil"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Whale oil",
+    "A small jar of lamp oil."
+   ]
+  },
+  "wine": {
+   "gather": {},
+   "market": {
+    "saltmere": 4
+   },
+   "mat": {
+    "icon": "flask",
+    "img": "mat_wine"
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Wine",
+    "A flask of southern red."
+   ]
+  }
+ },
+ "order": {
+  "alchemy": [
+   "healing_draught",
+   "antidote",
+   "firepot",
+   "frost_salve",
+   "smokebomb",
+   "signal_flare",
+   "vial_launcher",
+   "quicksilver_coat"
+  ],
+  "cooking": [
+   "fish_stew",
+   "smoked_whale",
+   "mulled_wine",
+   "miners_pie",
+   "salted_crate",
+   "spiced_chowder"
+  ],
+  "leatherwork": [
+   "cart_harness",
+   "hunters_snare",
+   "resin_bandage",
+   "fur_bundle",
+   "fur_cloak",
+   "oilskin_coat",
+   "knife_harness",
+   "night_cloak",
+   "fletched_quiver",
+   "storm_bow"
+  ],
+  "runecraft": [
+   "frostward_charm",
+   "rune_of_light",
+   "tide_amulet",
+   "clear_lens",
+   "ember_rune",
+   "frostglass_staff"
+  ],
+  "smithing": [
+   "lockpicks",
+   "iron_spikes",
+   "silver_blade",
+   "tools_crate",
+   "spiked_shield",
+   "oathblade"
+  ]
+ },
+ "prices": {
+  "camp": {
+   "antidote": 5,
+   "clear_lens": 19,
+   "ember_rune": 19,
+   "firepot": 7,
+   "fish_stew": 3,
+   "fletched_quiver": 17,
+   "frost_salve": 8,
+   "frostglass_staff": 36,
+   "frostward_charm": 18,
+   "fur_cloak": 18,
+   "healing_draught": 8,
+   "hunters_snare": 4,
+   "iron_spikes": 10,
+   "knife_harness": 18,
+   "lockpicks": 5,
+   "miners_pie": 5,
+   "mulled_wine": 6,
+   "night_cloak": 33,
+   "oathblade": 36,
+   "oilskin_coat": 14,
+   "quicksilver_coat": 33,
+   "resin_bandage": 5,
+   "rune_of_light": 16,
+   "signal_flare": 5,
+   "silver_blade": 25,
+   "smokebomb": 5,
+   "smoked_whale": 4,
+   "spiced_chowder": 5,
+   "spiked_shield": 19,
+   "storm_bow": 35,
+   "tide_amulet": 22,
+   "vial_launcher": 20
+  },
+  "greyhold": {
+   "antidote": 5,
+   "clear_lens": 19,
+   "ember_rune": 19,
+   "firepot": 10,
+   "fish_stew": 3,
+   "fletched_quiver": 17,
+   "frost_salve": 5,
+   "frostglass_staff": 36,
+   "frostward_charm": 27,
+   "fur_cloak": 27,
+   "healing_draught": 5,
+   "hunters_snare": 4,
+   "iron_spikes": 7,
+   "knife_harness": 18,
+   "lockpicks": 5,
+   "miners_pie": 7,
+   "mulled_wine": 4,
+   "night_cloak": 33,
+   "oathblade": 36,
+   "oilskin_coat": 14,
+   "quicksilver_coat": 33,
+   "resin_bandage": 3,
+   "rune_of_light": 16,
+   "signal_flare": 5,
+   "silver_blade": 25,
+   "smokebomb": 5,
+   "smoked_whale": 6,
+   "spiced_chowder": 4,
+   "spiked_shield": 19,
+   "storm_bow": 35,
+   "tide_amulet": 22,
+   "vial_launcher": 20
+  },
+  "saltmere": {
+   "antidote": 5,
+   "clear_lens": 29,
+   "ember_rune": 19,
+   "firepot": 7,
+   "fish_stew": 3,
+   "fletched_quiver": 17,
+   "frost_salve": 5,
+   "frostglass_staff": 36,
+   "frostward_charm": 27,
+   "fur_cloak": 27,
+   "healing_draught": 5,
+   "hunters_snare": 4,
+   "iron_spikes": 7,
+   "knife_harness": 18,
+   "lockpicks": 8,
+   "miners_pie": 5,
+   "mulled_wine": 4,
+   "night_cloak": 33,
+   "oathblade": 36,
+   "oilskin_coat": 14,
+   "quicksilver_coat": 33,
+   "resin_bandage": 3,
+   "rune_of_light": 16,
+   "signal_flare": 5,
+   "silver_blade": 25,
+   "smokebomb": 5,
+   "smoked_whale": 6,
+   "spiced_chowder": 4,
+   "spiked_shield": 19,
+   "storm_bow": 35,
+   "tide_amulet": 32,
+   "vial_launcher": 20
+  },
+  "ysmund": {
+   "antidote": 5,
+   "clear_lens": 19,
+   "ember_rune": 19,
+   "firepot": 7,
+   "fish_stew": 5,
+   "fletched_quiver": 17,
+   "frost_salve": 5,
+   "frostglass_staff": 36,
+   "frostward_charm": 18,
+   "fur_cloak": 18,
+   "healing_draught": 5,
+   "hunters_snare": 4,
+   "iron_spikes": 10,
+   "knife_harness": 18,
+   "lockpicks": 5,
+   "miners_pie": 5,
+   "mulled_wine": 4,
+   "night_cloak": 33,
+   "oathblade": 36,
+   "oilskin_coat": 22,
+   "quicksilver_coat": 33,
+   "resin_bandage": 3,
+   "rune_of_light": 23,
+   "signal_flare": 5,
+   "silver_blade": 38,
+   "smokebomb": 5,
+   "smoked_whale": 4,
+   "spiced_chowder": 4,
+   "spiked_shield": 19,
+   "storm_bow": 35,
+   "tide_amulet": 22,
+   "vial_launcher": 20
+  }
+ },
+ "recipes": {
+  "antidote": {
+   "hint": "A cold mushroom would bind it.",
+   "item": {
+    "cures": "poisoned",
+    "kind": "use",
+    "price": 10
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 3,
+    "how": "The sisters of Saltmere Abbey keep the old herbals.",
+    "makes": "antidote",
+    "n": 1,
+    "needs": {
+     "bog_herb": 1,
+     "frostcap": 1
+    }
+   },
+   "takeApart": [],
+   "value": 9,
+   "words": [
+    "Antidote",
+    "Cures poison."
+   ]
+  },
+  "cart_harness": {
+   "hint": "More leather, and something to make it supple.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 3,
+    "fx": "harness",
+    "how": "Hallvard the wainwright in Ysmund teaches it, for a price.",
+    "n": 1,
+    "needs": {
+     "hide": 3,
+     "whale_fat": 1
+    }
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "clear_lens": {
+   "hint": "Glass from the sea, more than one piece, and a metal that holds a rune.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "arcana": 1,
+     "lore": 1
+    },
+    "slot": "neck"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 4,
+    "how": "Sister Ada at Saltmere Abbey polishes sea glass into lenses for the star-charts. Bring her sea glass.",
+    "makes": "clear_lens",
+    "n": 1,
+    "needs": {
+     "sea_glass": 2,
+     "silver": 1
+    }
+   },
+   "takeApart": [],
+   "value": 32,
+   "words": [
+    "Clear Lens",
+    "Sea glass polished into a lens and set in silver, on a chain. You see what is really there. +1 Lore and +1 Arcana while you wear it."
+   ]
+  },
+  "ember_rune": {
+   "hint": null,
+   "item": {
+    "kind": "gear",
+    "skillDmg": {
+     "arcana": 1
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cls": "mage",
+    "craft": "runecraft",
+    "dc": 3,
+    "makes": "ember_rune",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "silver": 1
+    }
+   },
+   "takeApart": [],
+   "value": 32,
+   "words": [
+    "Ember Rune",
+    "A silver rune that never quite cools. +1 damage on Arcana attacks."
+   ]
+  },
+  "firepot": {
+   "hint": "It needs fuel and something that burns hot.",
+   "item": {
+    "aoe": true,
+    "dmg": 4,
+    "fire": true,
+    "kind": "use",
+    "price": 12
+   },
+   "knownBy": [
+    "alchemist"
+   ],
+   "likedIn": [
+    "greyhold"
+   ],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 3,
+    "how": "Alchemists know it. Or take a firepot apart to see how it works.",
+    "makes": "firepot",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "whale_oil": 1
+    }
+   },
+   "takeApart": [
+    "firepot"
+   ],
+   "value": 11,
+   "words": [
+    "Firepot",
+    "Fire on every enemy (4)."
+   ]
+  },
+  "fish_stew": {
+   "hint": "It smells like the harbour. Something to keep it needs to go in.",
+   "item": {
+    "cond": "well_fed",
+    "days": 3,
+    "food": true,
+    "heal": 4,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 2,
+    "how": "Greta at the Frozen Kettle knows the best fish stew in the north.",
+    "makes": "fish_stew",
+    "n": 2,
+    "needs": {
+     "cod": 2,
+     "salt": 1
+    }
+   },
+   "takeApart": [],
+   "value": 5,
+   "words": [
+    "Hearty Fish Stew",
+    "Heals 4 and makes you Well-fed: +3 maximum health for 3 days."
+   ]
+  },
+  "fletched_quiver": {
+   "hint": null,
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "arms": 1
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cls": "ranger",
+    "craft": "leatherwork",
+    "dc": 3,
+    "makes": "fletched_quiver",
+    "n": 1,
+    "needs": {
+     "hide": 2,
+     "iron_ore": 1,
+     "pine_resin": 1
+    }
+   },
+   "takeApart": [],
+   "value": 28,
+   "words": [
+    "Fletched Quiver",
+    "Every arrow cut by your own hand. +1 Arms."
+   ]
+  },
+  "frost_salve": {
+   "hint": "Fat that keeps the cold out, and something from under the snow that heals.",
+   "item": {
+    "cond": "warm",
+    "cures": "frostbitten",
+    "days": 4,
+    "heal": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 3,
+    "how": "Commander Hedda's patrols carry it in tins. Earn the Watch's trust and ask at the Watchtower.",
+    "makes": "frost_salve",
+    "n": 2,
+    "needs": {
+     "frostcap": 1,
+     "whale_fat": 1
+    }
+   },
+   "takeApart": [],
+   "value": 9,
+   "words": [
+    "Frostbite Salve",
+    "Whale fat and frostcap in a tin, rubbed into cold skin. +3 health, cures Frostbitten, and keeps you Warm for 4 days."
+   ]
+  },
+  "frostglass_staff": {
+   "hint": null,
+   "item": {
+    "arcana": 2,
+    "kind": "gear",
+    "skillDmg": {
+     "arcana": 1
+    },
+    "slot": "main",
+    "twoHanded": true,
+    "weaponDmg": 0
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cls": "mage",
+    "craft": "runecraft",
+    "dc": 5,
+    "level": 3,
+    "makes": "frostglass_staff",
+    "n": 1,
+    "needs": {
+     "frost_crystal": 2,
+     "sea_glass": 1
+    }
+   },
+   "takeApart": [],
+   "value": 60,
+   "words": [
+    "Frostglass Staff",
+    "Needs both hands. +2 Arcana in a fight, and +1 damage on Arcana attacks."
+   ]
+  },
+  "frostward_charm": {
+   "hint": "The crystal wants a metal that holds a rune.",
+   "item": {
+    "immune": [
+     "frostbitten"
+    ],
+    "kind": "key"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "greyhold",
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 4,
+    "how": "The Vael carved it. Something in the Drowned Spire may still show how.",
+    "makes": "frostward_charm",
+    "n": 1,
+    "needs": {
+     "frost_crystal": 1,
+     "silver": 1
+    }
+   },
+   "takeApart": [],
+   "value": 30,
+   "words": [
+    "Frostward Charm",
+    "A Vael rune in silver and frost crystal. While you carry it, you cannot be frostbitten. The Rimeborn know this sign."
+   ]
+  },
+  "fur_bundle": {
+   "hint": "Only hides. More of them.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "crate": "furs",
+    "dc": 2,
+    "how": "The fur dealer on Saltmere market packs crates for the ships going south. Lend a hand.",
+    "n": 1,
+    "needs": {
+     "hide": 3
+    }
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "fur_cloak": {
+   "hint": "Hide, made supple, and sealed against the wet.",
+   "item": {
+    "armour": 1,
+    "kind": "gear",
+    "skills": {
+     "survival": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "greyhold",
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 4,
+    "how": "Elder Siv's people wear them on the long hunts. Become a true friend of the clans and ask her.",
+    "level": 3,
+    "makes": "fur_cloak",
+    "n": 1,
+    "needs": {
+     "hide": 2,
+     "pine_resin": 1,
+     "whale_fat": 1
+    }
+   },
+   "takeApart": [],
+   "value": 30,
+   "words": [
+    "Rimeborn Fur Cloak",
+    "Sealed with resin and fat, made for the long hunts. +1 armour and +1 Survival while you wear it."
+   ]
+  },
+  "healing_draught": {
+   "hint": "The herb wants something sweet from the snow.",
+   "item": {
+    "heal": 7,
+    "kind": "use",
+    "price": 8
+   },
+   "knownBy": [
+    "alchemist"
+   ],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 2,
+    "how": "Alchemists know it. The Salt Exchange sells the recipe.",
+    "makes": "healing_draught",
+    "n": 1,
+    "needs": {
+     "bog_herb": 1,
+     "snowberries": 1
+    }
+   },
+   "takeApart": [],
+   "value": 9,
+   "words": [
+    "Healing Draught",
+    "Restores 7 health."
+   ]
+  },
+  "hunters_snare": {
+   "hint": "One hide, and something sticky.",
+   "item": {
+    "kind": "key"
+   },
+   "knownBy": [
+    "hunter",
+    "ranger"
+   ],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 2,
+    "how": "Hunters know it. So do the hunters at Hvitmark, if you sit at their fire.",
+    "makes": "hunters_snare",
+    "n": 1,
+    "needs": {
+     "hide": 1,
+     "pine_resin": 1
+    }
+   },
+   "takeApart": [
+    "hunters_snare"
+   ],
+   "value": 7,
+   "words": [
+    "Hunter's Snare",
+    "One more find every time you gather successfully."
+   ]
+  },
+  "iron_spikes": {
+   "hint": "Iron, yes, but something to strap it to your boots.",
+   "item": {
+    "kind": "key"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp",
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "smithing",
+    "dc": 3,
+    "how": "The smith in Greyhold might show you, if you work her bellows.",
+    "makes": "iron_spikes",
+    "n": 1,
+    "needs": {
+     "hide": 1,
+     "iron_ore": 2
+    }
+   },
+   "takeApart": [
+    "iron_spikes"
+   ],
+   "value": 11,
+   "words": [
+    "Iron Spikes",
+    "Strapped to your boots, they bite into ice and wet rock. You cross the Spire causeway safely."
+   ]
+  },
+  "knife_harness": {
+   "hint": null,
+   "item": {
+    "kind": "gear",
+    "skillDmg": {
+     "stealth": 1
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cls": "rogue",
+    "craft": "leatherwork",
+    "dc": 3,
+    "makes": "knife_harness",
+    "n": 1,
+    "needs": {
+     "hide": 1,
+     "iron_ore": 1
+    }
+   },
+   "takeApart": [],
+   "value": 30,
+   "words": [
+    "Knife Harness",
+    "Six small blades, all within reach. +1 damage on Stealth attacks."
+   ]
+  },
+  "lockpicks": {
+   "hint": "The iron needs a fire hot enough to shape it.",
+   "item": {
+    "kind": "key"
+   },
+   "knownBy": [
+    "thief"
+   ],
+   "likedIn": [
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "smithing",
+    "dc": 3,
+    "how": "The Greyhold Guild sells the blueprint. Thieves are born knowing it.",
+    "makes": "lockpicks",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "iron_ore": 1
+    }
+   },
+   "takeApart": [
+    "lockpicks"
+   ],
+   "value": 9,
+   "words": [
+    "Iron Lockpicks",
+    "Opens simple locks without a test. On a hard lock it is a test, and they break if you fail."
+   ]
+  },
+  "miners_pie": {
+   "hint": "Fish and fat, and something from under the snow to make it last a shift.",
+   "item": {
+    "cond": "well_fed",
+    "crewMood": 2,
+    "days": 3,
+    "food": true,
+    "heal": 6,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "greyhold"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 3,
+    "how": "The cook at the Lamp and Pick in Greyhold bakes them for the night shift. Taste one.",
+    "level": 2,
+    "makes": "miners_pie",
+    "n": 2,
+    "needs": {
+     "cod": 1,
+     "frostcap": 1,
+     "whale_fat": 1
+    }
+   },
+   "takeApart": [],
+   "value": 8,
+   "words": [
+    "Miner's Pie",
+    "A pie big enough for a whole crew. +6 health, Well fed for 3 days, and everyone in your crew is happier (+2 mood)."
+   ]
+  },
+  "mulled_wine": {
+   "hint": "Something warm and sweet is still missing.",
+   "item": {
+    "cond": "inspired",
+    "food": true,
+    "heal": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 2,
+    "how": "Sold in Saltmere, where they drink it every winter.",
+    "makes": "mulled_wine",
+    "n": 2,
+    "needs": {
+     "snowberries": 1,
+     "spices": 1,
+     "wine": 1
+    }
+   },
+   "takeApart": [],
+   "value": 7,
+   "words": [
+    "Mulled Spiced Wine",
+    "Heals 2 and makes you Inspired: +1 on your next check."
+   ]
+  },
+  "night_cloak": {
+   "hint": null,
+   "item": {
+    "armour": 1,
+    "kind": "gear",
+    "skills": {
+     "deceit": 1,
+     "stealth": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cls": "rogue",
+    "craft": "leatherwork",
+    "dc": 5,
+    "level": 3,
+    "makes": "night_cloak",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "hide": 2,
+     "pearl": 1
+    }
+   },
+   "takeApart": [],
+   "value": 55,
+   "words": [
+    "Night Cloak",
+    "Black as a harbour at midnight. Armour 1, +1 Stealth and +1 Deceit."
+   ]
+  },
+  "oathblade": {
+   "hint": null,
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "intimidation": 1
+    },
+    "slot": "main",
+    "weaponDmg": 3
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cls": "fighter",
+    "craft": "smithing",
+    "dc": 5,
+    "level": 3,
+    "makes": "oathblade",
+    "n": 1,
+    "needs": {
+     "frost_crystal": 1,
+     "iron_ore": 3,
+     "silver": 1
+    }
+   },
+   "takeApart": [],
+   "value": 60,
+   "words": [
+    "Oathblade",
+    "You forged it, and it knows. +3 damage on weapon attacks and +1 Intimidation."
+   ]
+  },
+  "oilskin_coat": {
+   "hint": "Two hides, made to shine with something from a lamp.",
+   "item": {
+    "armour": 0,
+    "kind": "gear",
+    "skills": {
+     "stealth": 1,
+     "survival": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 3,
+    "how": "The old wreckers of Skerry Point wore them on the flats. Someone in Saltmere still remembers.",
+    "level": 2,
+    "makes": "oilskin_coat",
+    "n": 1,
+    "needs": {
+     "hide": 2,
+     "whale_oil": 1
+    }
+   },
+   "takeApart": [],
+   "value": 24,
+   "words": [
+    "Oilskin Coat",
+    "Two hides worked with whale oil until they shine. +1 Survival and +1 Stealth while you wear it."
+   ]
+  },
+  "quicksilver_coat": {
+   "hint": null,
+   "item": {
+    "armour": 1,
+    "kind": "gear",
+    "skills": {
+     "craft": 1,
+     "lore": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cls": "alchemist",
+    "craft": "alchemy",
+    "dc": 5,
+    "level": 3,
+    "makes": "quicksilver_coat",
+    "n": 1,
+    "needs": {
+     "frostcap": 1,
+     "hide": 2,
+     "silver": 1
+    }
+   },
+   "takeApart": [],
+   "value": 55,
+   "words": [
+    "Quicksilver Coat",
+    "Hide treated until it shines like water. Armour 1, +1 Craft and +1 Lore."
+   ]
+  },
+  "resin_bandage": {
+   "hint": "A strip of something tough, something sticky from a tree, and a herb that soothes.",
+   "item": {
+    "cures": "wounded",
+    "heal": 2,
+    "kind": "use",
+    "price": 6
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 2,
+    "how": "The hunters at Hvitmark bind their wounds with strips of hide and pine resin. Ask them.",
+    "makes": "resin_bandage",
+    "n": 2,
+    "needs": {
+     "frostcap": 1,
+     "hide": 1,
+     "pine_resin": 1
+    }
+   },
+   "takeApart": [],
+   "value": 5,
+   "words": [
+    "Resin Bandage",
+    "A strip of hide with pine resin and frostcap on it. +2 health, and it heals Wounded."
+   ]
+  },
+  "rune_of_light": {
+   "hint": "The crystal wants something born in the sea.",
+   "item": {
+    "aoe": true,
+    "dmg": 3,
+    "fire": true,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 4,
+    "how": "Only by experimenting at a runestone. Light and the sea belong together.",
+    "makes": "rune_of_light",
+    "n": 1,
+    "needs": {
+     "frost_crystal": 1,
+     "pearl": 1
+    }
+   },
+   "takeApart": [],
+   "value": 26,
+   "words": [
+    "Rune of Light",
+    "In a fight: light on every enemy (3), more against the Silence."
+   ]
+  },
+  "salted_crate": {
+   "hint": "A lot of fish, a lot of salt, and something from the sea to pack it in.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "cooking",
+    "crate": "salted_fish",
+    "dc": 2,
+    "how": "Ysmund harbour salts its catch by the barrel. Help out on the quay and watch.",
+    "n": 2,
+    "needs": {
+     "cod": 3,
+     "kelp": 1,
+     "salt": 2
+    }
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "signal_flare": {
+   "hint": "Oil that burns, and a powder that burns red.",
+   "item": {
+    "aoe": true,
+    "dmg": 1,
+    "kind": "use",
+    "stun": true
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 3,
+    "how": "The Watch makes them. Commander Hedda shows you, if you are working for her.",
+    "makes": "signal_flare",
+    "n": 2,
+    "needs": {
+     "spices": 1,
+     "whale_oil": 1
+    }
+   },
+   "takeApart": [],
+   "value": 8,
+   "words": [
+    "Signal Flare",
+    "Burns red, brighter than anything on the coast. In a fight it blinds: 1 damage to every enemy, and ordinary enemies lose a turn."
+   ]
+  },
+  "silver_blade": {
+   "hint": "Good iron and a good fire, and a metal the dark does not like.",
+   "item": {
+    "kind": "gear",
+    "silenceDmg": 2,
+    "slot": "main",
+    "weaponDmg": 2
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "smithing",
+    "dc": 4,
+    "how": "The smith in Greyhold forges them for those the Guild trusts. Silver bites the hollowed.",
+    "level": 3,
+    "makes": "silver_blade",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "iron_ore": 2,
+     "silver": 1
+    }
+   },
+   "takeApart": [],
+   "value": 42,
+   "words": [
+    "Silver Blade",
+    "A Greyhold blade with a silver edge. +2 damage, and +2 more against the Silence and the hollowed."
+   ]
+  },
+  "smokebomb": {
+   "hint": "Fuel, something sticky that smokes, and a pinch of something white.",
+   "item": {
+    "escape": true,
+    "kind": "use",
+    "price": 10
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 3,
+    "how": "Smugglers on Ysmund harbour sell the trick at night. Or take a smokebomb apart.",
+    "makes": "smokebomb",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "pine_resin": 1,
+     "salt": 1
+    }
+   },
+   "takeApart": [
+    "smokebomb"
+   ],
+   "value": 9,
+   "words": [
+    "Smokebomb",
+    "Escape any fight that is not a final battle."
+   ]
+  },
+  "smoked_whale": {
+   "hint": "Fat alone is not enough. Smoke needs something that burns slowly.",
+   "item": {
+    "cond": "warm",
+    "cures": "frostbitten",
+    "days": 3,
+    "food": true,
+    "heal": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "greyhold",
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 3,
+    "how": "A Rimeborn recipe. Eat with the hunters at Hvitmark, or earn Elder Siv's trust.",
+    "makes": "smoked_whale",
+    "n": 2,
+    "needs": {
+     "pine_resin": 1,
+     "whale_fat": 1
+    }
+   },
+   "takeApart": [],
+   "value": 7,
+   "words": [
+    "Smoked Whale",
+    "Heals 2. Warm inside for 3 days: the cold cannot frostbite you."
+   ]
+  },
+  "spiced_chowder": {
+   "hint": "Fish and something green from the sea, and a warmth from the south.",
+   "item": {
+    "cond": "well_fed",
+    "cures": "exhausted",
+    "days": 2,
+    "food": true,
+    "heal": 5,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "cooking",
+    "dc": 3,
+    "how": "The cook of the Striped Sail in Saltmere makes it for sailors who come in half-dead. Ask her.",
+    "makes": "spiced_chowder",
+    "n": 2,
+    "needs": {
+     "cod": 1,
+     "kelp": 1,
+     "spices": 1
+    }
+   },
+   "takeApart": [],
+   "value": 6,
+   "words": [
+    "Spiced Chowder",
+    "Cod, kelp and southern spice. +5 health, cures Exhausted, and Well fed for 2 days."
+   ]
+  },
+  "spiked_shield": {
+   "hint": null,
+   "item": {
+    "armour": 1,
+    "kind": "gear",
+    "skillDmg": {
+     "arms": 1
+    },
+    "slot": "off"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cls": "fighter",
+    "craft": "smithing",
+    "dc": 3,
+    "makes": "spiked_shield",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "hide": 1,
+     "iron_ore": 2
+    }
+   },
+   "takeApart": [],
+   "value": 32,
+   "words": [
+    "Spiked Shield",
+    "Armour 1, and +1 damage on Arms attacks. Not with a weapon that needs both hands."
+   ]
+  },
+  "storm_bow": {
+   "hint": null,
+   "item": {
+    "bow": true,
+    "kind": "gear",
+    "skills": {
+     "arms": 1
+    },
+    "slot": "main",
+    "twoHanded": true,
+    "weaponDmg": 3
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cls": "ranger",
+    "craft": "leatherwork",
+    "dc": 5,
+    "level": 3,
+    "makes": "storm_bow",
+    "n": 1,
+    "needs": {
+     "frost_crystal": 1,
+     "hide": 1,
+     "pine_resin": 2
+    }
+   },
+   "takeApart": [],
+   "value": 58,
+   "words": [
+    "Storm Bow",
+    "It hums before the wind turns. Needs both hands. +3 damage and +1 Arms."
+   ]
+  },
+  "tide_amulet": {
+   "hint": "The sea's own gem, set in a metal that holds a rune.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "lore": 1,
+     "persuasion": 1
+    },
+    "slot": "neck"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 4,
+    "how": "Sister Ada has seen one in the abbey's oldest book. Or try it at a runestone: the sea and a metal that holds a rune.",
+    "level": 2,
+    "makes": "tide_amulet",
+    "n": 1,
+    "needs": {
+     "pearl": 1,
+     "silver": 1
+    }
+   },
+   "takeApart": [],
+   "value": 36,
+   "words": [
+    "Tide Amulet",
+    "A pearl in silver, carved with a Vael rune for the sea. +1 Persuasion and +1 Lore while you wear it."
+   ]
+  },
+  "tools_crate": {
+   "hint": "Ore from the mountain, something black to heat it with, and something sticky for the handles.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "smithing",
+    "crate": "tools",
+    "dc": 3,
+    "how": "The Guild forge in Greyhold turns out tools by the crate. Work a shift at the anvil.",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "iron_ore": 2,
+     "pine_resin": 1
+    }
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "vial_launcher": {
+   "hint": null,
+   "item": {
+    "kind": "gear",
+    "skillDmg": {
+     "craft": 1
+    },
+    "skills": {
+     "craft": 1
+    },
+    "slot": "main",
+    "weaponDmg": 0
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cls": "alchemist",
+    "craft": "alchemy",
+    "dc": 3,
+    "makes": "vial_launcher",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "iron_ore": 1,
+     "pine_resin": 1
+    }
+   },
+   "takeApart": [],
+   "value": 34,
+   "words": [
+    "Vial Launcher",
+    "A brass tube, a spring and a bad idea. +1 Craft, and +1 damage on Craft attacks."
+   ]
+  }
+ },
+ "rules": {
+  "bag": {
+   "slots": 12,
+   "stack": 10
+  },
+  "crafts": {
+   "alchemy": {
+    "skill": "craft"
+   },
+   "cooking": {
+    "skill": "survival"
+   },
+   "leatherwork": {
+    "skill": "craft"
+   },
+   "runecraft": {
+    "skill": "arcana"
+   },
+   "smithing": {
+    "skill": "craft"
+   }
+  },
+  "gatherOrder": {
+   "camp": {
+    "common": [
+     "hide",
+     "whale_fat",
+     "snowberries",
+     "snowberries"
+    ],
+    "rare": [
+     "frost_crystal"
+    ]
+   },
+   "greyhold": {
+    "common": [
+     "iron_ore",
+     "iron_ore",
+     "coal",
+     "coal"
+    ],
+    "rare": [
+     "silver"
+    ]
+   },
+   "saltmere": {
+    "common": [
+     "kelp",
+     "salt",
+     "salt",
+     "bog_herb"
+    ],
+    "rare": [
+     "pearl",
+     "sea_glass"
+    ]
+   },
+   "ysmund": {
+    "common": [
+     "cod",
+     "cod",
+     "kelp",
+     "salt"
+    ],
+    "rare": [
+     "pearl"
+    ]
+   }
+  },
+  "gatherSkill": {
+   "camp": "survival",
+   "greyhold": "arms",
+   "saltmere": "survival",
+   "ysmund": "survival"
+  },
+  "harnessBonus": 2,
+  "home": {
+   "alchemist": {
+    "craft": "alchemy",
+    "skill": "craft"
+   },
+   "fighter": {
+    "craft": "smithing",
+    "skill": "arms"
+   },
+   "mage": {
+    "craft": "runecraft",
+    "skill": "arcana"
+   },
+   "ranger": {
+    "craft": "leatherwork",
+    "skill": "survival"
+   },
+   "rogue": {
+    "recipes": [
+     "knife_harness",
+     "lockpicks",
+     "night_cloak",
+     "smokebomb"
+    ],
+    "skill": "stealth"
+   }
+  },
+  "levels": {
+   "at": [
+    0,
+    3,
+    7,
+    12,
+    18,
+    25
+   ],
+   "bonusAt": [
+    3,
+    6
+   ],
+   "extraChance": 0.25,
+   "extraFrom": 4,
+   "xpFirst": 2
+  },
+  "matSale": {
+   "other": 2,
+   "rare": {
+    "frost_crystal": 14,
+    "pearl": 12,
+    "sea_glass": 10,
+    "silver": 12
+   },
+   "share": 0.5
+  },
+  "otherLikes": {
+   "camp": [],
+   "greyhold": [],
+   "saltmere": [],
+   "ysmund": []
+  },
+  "otherSaleValues": {
+   "good_wine": 8,
+   "ship_ticket": 12
+  },
+  "placeStations": {
+   "camp": [
+    "campfire",
+    "workbench"
+   ],
+   "greyhold": [
+    "campfire",
+    "forge"
+   ],
+   "ruin": [
+    "campfire",
+    "runestone"
+   ],
+   "saltmere": [
+    "campfire",
+    "alchemy",
+    "runestone"
+   ],
+   "ysmund": [
+    "campfire",
+    "forge",
+    "workbench",
+    "alchemy"
+   ]
+  },
+  "roadOrder": {
+   "coast": [
+    "cod",
+    "kelp",
+    "salt",
+    "bog_herb",
+    "sea_glass"
+   ],
+   "pass": [
+    "pine_resin",
+    "frostcap",
+    "iron_ore",
+    "coal"
+   ],
+   "ruin": [
+    "kelp",
+    "salt"
+   ],
+   "snow": [
+    "hide",
+    "snowberries",
+    "pine_resin",
+    "frostcap"
+   ]
+  },
+  "sell": {
+   "drop": 0.12,
+   "floor": 0.4,
+   "liked": 1.5,
+   "recover": 0.04,
+   "share": 0.6
+  },
+  "stations": {
+   "alchemy": {
+    "craft": "alchemy",
+    "icon": "flask"
+   },
+   "campfire": {
+    "craft": "cooking",
+    "icon": "flame"
+   },
+   "forge": {
+    "craft": "smithing",
+    "icon": "hammer"
+   },
+   "runestone": {
+    "craft": "runecraft",
+    "icon": "star"
+   },
+   "workbench": {
+    "craft": "leatherwork",
+    "icon": "hood"
+   }
+  }
+ }
+}

@@ -91,8 +91,8 @@
         { t: 'Back to the bar', show: S => !S.drink, go: D.inn }
       ] };
 
-  // You blacked out: the screen goes black, and you wake up in the morning.
-  sc.w_drink_out = { art: D.art, title: 'Darkness', dark: true,
+  // You blacked out: the screen goes black, a picture fills the whole page, and you wake up in the morning.
+  sc.w_drink_out = { art: D.art, title: 'Darkness', dark: 'scene_blackout',
     text: () => `<p>…</p>`,
     choices: [{ t: 'Wake up', go: 'w_drink_morning' }] };
   sc.w_drink_morning = { art: 'scene_frozen_kettle', title: 'The Morning After', enter: S => { S.drinkPulls = null; },
@@ -173,7 +173,8 @@
     lore: 3, changed: 1.5, cheat: 4, cheatPays: 2, caughtRep: -1 };
   const d6 = () => 1 + Math.floor(Math.random() * 6);
   const rollEnd = S => { const g = S.game, b = DD.bets[g.bet]; g.b = d6(); const win = b[2](g.a, g.b), pays = g.changed && b[1] === 2 ? DD.changed : b[1];
-    return settle(S, win, `The dice show <b>${g.a} and ${g.b}</b>. ${win ? `${b[0]}: you win! The dealer pays ${pays} times your stake.` : 'The dealer sweeps your coins away with a smile.'}`, win ? Math.floor(g.stake * pays) : null); };
+    // Say the total and the bet, so a loss is clear: 5 and 5 make 10, which is not low (it is doubles, but that was not the bet).
+    return settle(S, win, `The dice show <b>${g.a} and ${g.b}</b>: ${g.a + g.b}. ${win ? `${b[0]}: you win! The dealer pays ${pays} times your stake.` : `You bet on ${b[0].toLowerCase()}. The dealer sweeps your coins away with a smile.`}`, win ? Math.floor(g.stake * pays) : null); };
   sc.w_dice = { art: DD.art, title: "Dragon's Dice",
     text: S => `<p>A Felari dealer rolls two bone dice across a table worn smooth by elbows. "Low, high, seven or doubles," she purrs. "Low and high pay double. Seven pays four times. Doubles, five."</p>
       <p><i>After the first die lands you may try to read the second (Lore) and change your bet. A changed bet on low or high pays one and a half times, not double. A loaded die (Deceit) wins for sure and pays double, once an evening, if nobody sees.</i></p><p><i>${houseRules(S)}</i></p>`,

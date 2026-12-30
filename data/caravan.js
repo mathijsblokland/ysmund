@@ -4,10 +4,20 @@
 (function () {
   window.CARAVAN = {
     carts: {
-      handcart: { cap: 6, seats: 1, price: 0, img: 'cart_handcart' },
-      mule_cart: { cap: 10, seats: 2, price: 40, img: 'cart_mule' },
-      covered_wagon: { cap: 14, seats: 3, price: 120, img: 'cart_covered', covered: true }  // weather cannot spoil the load
+      // cap: crates of cargo. stacks: places for supplies, the loose materials (10 to a stack).
+      handcart: { cap: 6, stacks: 12, seats: 1, price: 0, img: 'cart_handcart' },
+      mule_cart: { cap: 10, stacks: 18, seats: 2, price: 40, img: 'cart_mule' },
+      covered_wagon: { cap: 14, stacks: 24, seats: 3, price: 120, img: 'cart_covered', covered: true }  // weather cannot spoil the load
     },
+    // A workshop on the back of your cart: you craft that craft wherever you are, also on the road. It takes crates of
+    // room. From a mule cart on; one at a time. Bought from Hallvard the wainwright in Ysmund (his carts and workshops).
+    fittings: {
+      forge: { station: 'forge', price: 60, takes: 2, img: 'cart_forge' },
+      alchemy: { station: 'alchemy', price: 60, takes: 2, img: 'cart_alchemist' },
+      workbench: { station: 'workbench', price: 40, takes: 1, img: 'cart_workbench' }
+    },
+    fitFrom: ['mule_cart', 'covered_wagon'],
+    crate: 10,   // a crate of a trade good that is also a loose material (trade.js: opens) holds this many
     // Repairs: at Hallvard's in Ysmund for crowns, or yourself (Craft test) with materials.
     repair: { price: 10, self: { iron_ore: 1, pine_resin: 1 }, dc: 3 },
 

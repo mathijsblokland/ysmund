@@ -1,4 +1,4 @@
-// Five more small stories (data/stories2.js): every ending can be reached, and none retells what the game already had.
+// Five more small stories (data/story): every ending can be reached, and none retells what the game already had.
 // Run: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -62,7 +62,7 @@ test('short enough for a phone, a picture described, and nothing told twice', ()
 });
 test('the stories remember what you really did: the boots, the sock and the mourners', () => {
   const box = ask => { const g = at(world(), 'saltmere', 'w_saltmere', 0); g.pick('Somebody is measuring your cart'); g.pick('Take the coffin'); at(g, 'ysmund', 'w_ysmund', 0); g.pick('Your coffin is snoring'); g.pick('Ask him why'); g.pick('Put the lid back'); g.pick('Ask who is coming'); ask(g); g.pick('That will have to do'); g.pick('Lift the lid'); return g; };
-  const says = (g, t) => { const c = g.w.CHAPTERS.world.scenes.st_brask.choices.find(x => x.id === 'coffin_truth'); assert.equal(c.t(g.S), t); return c.txt(g.S); };
+  const says = (g, t) => { const c = g.w.CHAPTERS.world.scenes.st_brask.choices.find(x => x.id === 'tell-truth'); assert.equal(c.t(g.S), t); return c.txt(g.S); };
   assert.doesNotMatch(says(box(() => {}), 'Tell him the truth: nobody'), /boots/, 'nobody told you about the boots');
   assert.match(says(box(g => bad(g, 'Ask Rurik')), 'Tell him the truth: nobody'), /boots/); assert.match(says(box(g => ok(g, 'Ask Rurik')), 'Tell him the truth: one man'), /"One,"/);
   says(box(g => g.pick('Pay three fishermen')), 'Tell him the truth: three men, and you paid them');

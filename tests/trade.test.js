@@ -155,14 +155,23 @@ test('delivery jobs: take the crates, carry them, get paid and trusted; late pay
   assert.equal(g.S.gold, g2 + 15); assert.equal(g.S.rep.quay, rep);
 });
 
-test('the wainwright in Ysmund sells a mule cart and a covered wagon', () => {
-  const g = inWorld(200);
-  g.pick('Visit the wainwright'); g.pick('Buy a mule cart');
-  assert.deepEqual({ kind: g.S.cart.kind, cap: g.S.cart.cap, gold: g.S.gold }, { kind: 'mule_cart', cap: 10, gold: 160 });
-  assert.equal(g.has('Buy a mule cart'), false);
-  g.pick('Buy a covered wagon');
-  assert.deepEqual({ kind: g.S.cart.kind, cap: g.S.cart.cap }, { kind: 'covered_wagon', cap: 14 });
-  assert.equal(g.has('Buy a covered wagon'), false);
+test('the wainwright in Ysmund sells carts and workshops on one screen', () => {
+  const g = inWorld(300);
+  g.pick('Visit the wainwright'); g.pick('Look at his carts and workshops');
+  assert.equal(g.S.cart.kind, 'handcart');
+  assert.equal(g.q('[data-cart=mule_cart]').getAttribute('aria-pressed'), 'true', 'the next cart up is picked');
+  assert.equal(g.q('[data-fit=forge]').disabled, false);
+  g.q('[data-cart=handcart]').click(); assert.equal(g.q('[data-fit=forge]').disabled, true, 'no workshop on a handcart');
+  g.q('[data-cart=mule_cart]').click(); g.q('#stbuy').click();
+  assert.deepEqual({ kind: g.S.cart.kind, cap: g.S.cart.cap, gold: g.S.gold }, { kind: 'mule_cart', cap: 10, gold: 260 });
+  assert.equal(g.q('[data-cart=handcart]').disabled, true, 'no going back down');
+  g.q('[data-cart=mule_cart]').click(); g.q('[data-fit=forge]').click();
+  assert.match(g.q('main').textContent.replace(/\s+/g, ' '), /8 crates/, 'the forge takes 2 crates of room');
+  g.q('#stbuy').click();
+  assert.deepEqual({ fit: g.S.cart.fit, gold: g.S.gold }, { fit: 'forge', gold: 200 });
+  g.q('[data-cart=covered_wagon]').click(); g.q('#stbuy').click();
+  assert.deepEqual({ kind: g.S.cart.kind, cap: g.S.cart.cap, fit: g.S.cart.fit, gold: g.S.gold }, { kind: 'covered_wagon', cap: 14, fit: 'forge', gold: 80 }, 'the forge moves over');
+  g.q('#stleave').click(); assert.ok(g.has('Look at his carts and workshops'));
 });
 
 test('a cracked axle can cost you a crate, but only when you carry goods', () => {

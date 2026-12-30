@@ -95,15 +95,15 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 32 | P2 | `enemy_jorik.png` | Vijand | 3:4 | In de game | 20 |
 | 33 | P2 | `enemy_drowned_thug.png` | Vijand | 3:4 | In de game | — |
 | 34 | P2 | `enemy_pale_silence.png` | Vijand | 3:4 | In de game | 12 |
-| 35 | P2 | `scene_sunken_quay.png` | Scène | 16:9 | Te herzien | 28, 31 |
+| 35 | P2 | `scene_sunken_quay.png` | Scène | 16:9 | In de game | 28, 31 |
 | 36 | P2 | `scene_icewood.png` | Scène | 16:9 | In de game | 26 |
 | 37 | P2 | `scene_ice_shrine.png` | Scène | 16:9 | In de game | 22 |
 | 38 | P2 | `scene_hvitmark.png` | Scène | 16:9 | In de game | 29, 14 |
 | 39 | P2 | `scene_quartermaster.png` | Scène | 16:9 | In de game | 20 |
-| 40 | P2 | `scene_battle.png` | Scène | 16:9 | Te herzien | — |
+| 40 | P2 | `scene_battle.png` | Scène | 16:9 | In de game | — |
 | 41 | P2 | `scene_road_pass.png` | Scène | 16:9 | In de game | — |
-| 42 | P2 | `scene_wreck.png` | Scène | 16:9 | Te herzien | — |
-| 43 | P2 | `scene_harbour.png` | Scène | 16:9 | Te herzien | 21, 42 |
+| 42 | P2 | `scene_wreck.png` | Scène | 16:9 | In de game | — |
+| 43 | P2 | `scene_harbour.png` | Scène | 16:9 | In de game | 21, 42 |
 | 44 | P2 | `scene_cellar.png` | Scène | 16:9 | In de game | 39 |
 | 45 | P2 | `scene_lantern_night.png` | Scène | 16:9 | In de game | 11, 01 |
 | 46 | P2 | `ending_bitter_flame.png` | Einde | 16:9 | In de game | 01, 38 |
@@ -134,7 +134,7 @@ De nummers in de laatste kolom verwijzen naar eerdere illustraties. De omschrijv
 | 71 | P4 | `cart_forge.png` | Kar of slee | 4:3 | In de game | 66 |
 | 72 | P4 | `cart_alchemist.png` | Kar of slee | 4:3 | In de game | 66, 53 |
 | 73 | P4 | `cart_cold.png` | Kar of slee | 4:3 | In de game | 66 |
-| 74 | P4 | `scene_road_coast.png` | Scène | 16:9 | Te herzien | 67, 68 |
+| 74 | P4 | `scene_road_coast.png` | Scène | 16:9 | In de game | 67, 68 |
 | 75 | P4 | `map_rimewild.png` | Wereldkaart | 3:4 | Vervallen | 02, 61, 63, 64, 65 |
 | 76 | P4 | `enemy_ice_bear.png` | Vijand | 3:4 | In de game | 26 |
 | 77 | P4 | `enemy_bog_lurker.png` | Vijand | 3:4 | In de game | 64 |

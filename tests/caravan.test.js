@@ -142,7 +142,7 @@ test('a cook cooks with their own skill', () => {
   H(g).joinNamed(g.S, 'rurik'); g.S.crew = [];
   g.S.crew.push({ id: 'c1', name: 'Halla', role: 'cook', lv: 3, wage: 4, mood: 6, motto: '', goal: { type: 'days', n: 99 }, goalTxt: '', prog: {} });
   H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 2); H(g).giveMat(g.S, 'salt', 1);
-  g.at('w_ysmund'); g.pick('Cook and craft');
+  g.at('w_ysmund'); g.pick('Cook and craft'); g.make('fish_stew');
   assert.match(g.q('#crgo').textContent, /Survival 4 vs 2/);
 });
 
@@ -166,4 +166,50 @@ test('on the road the crew eat your raw food; hungry days cost mood; a cook make
   toPlace(g, 'camp'); assert.equal(g.S.crew[0].mood, 6, 'one hungry day');
   g = inWorld(100); H(g).joinNamed(g.S, 'rurik'); g.S.crew[0].role = 'cook'; H(g).giveMat(g.S, 'kelp', 2);
   toPlace(g, 'camp'); assert.equal(g.S.crew[0].mood, 8, 'a cook along: they ate well'); assert.equal(H(g).mat(g.S, 'kelp'), 1);
+});
+
+// Karavaan v2: one cart, two holds. Cargo is crates for the market, supplies are loose materials for crafting.
+test('a crate opens into 10 loose in your supplies, and 10 loose pack into a crate', () => {
+  const g = inWorld(); g.S.flags.craft_open = true;
+  g.S.cart.goods = { salt: 2, furs: 1 }; g.S.cart.cost = { salt: 6 };
+  let t = caravan(g);
+  assert.match(t, /Cargo · 3\/6/); assert.match(t, /Supplies · 0\/12/);
+  g.q('[data-sel="cargo:salt"]').click();
+  assert.match(g.q('.csheet').textContent, /Open it and you have 10 salt in your supplies/);
+  g.q('#kvopen').click();
+  assert.deepEqual({ crates: g.S.cart.goods.salt, salt: H(g).mat(g.S, 'salt') }, { crates: 1, salt: 10 });
+  assert.match(g.q('main').textContent, /10 salt go into your supplies/);
+  g.q('[data-sel="cargo:furs"]').click();
+  assert.equal(g.q('#kvopen'), null, 'furs are for selling, not for opening');
+  assert.match(g.q('.csheet').textContent, /cannot be opened/);
+  g.q('#shclose').click(); assert.equal(g.q('.csheet'), null, 'tap outside closes the card');
+  g.q('[data-sel="mat:salt"]').click(); g.q('#kvpack').click();
+  assert.deepEqual({ crates: g.S.cart.goods.salt, salt: H(g).mat(g.S, 'salt') }, { crates: 2, salt: 0 });
+  H(g).giveMat(g.S, 'salt', 4); caravan(g); g.q('[data-sel="mat:salt"]').click();
+  assert.match(g.q('.csheet').textContent, /You need 10 to fill a crate \(you have 4\)/);
+});
+
+test('the supplies grow with the cart: 12, 18 and 24 stacks', () => {
+  const g = inWorld();
+  assert.equal(H(g).supplyCap(g.S), 12);
+  H(g).buyCart(g.S, 'mule_cart'); assert.equal(H(g).supplyCap(g.S), 18);
+  assert.equal(H(g).giveMat(g.S, 'salt', 200), 180);
+  H(g).buyCart(g.S, 'covered_wagon'); assert.equal(H(g).supplyCap(g.S), 24);
+});
+
+test('a workshop on your cart: crafting on the road, at the cost of crate room', () => {
+  const g = inWorld(); g.S.flags.craft_open = true;
+  assert.equal(H(g).fitCart(g.S, 'forge'), false, 'not on a handcart');
+  H(g).buyCart(g.S, 'mule_cart'); g.S.cart.goods = { furs: 9 };
+  assert.equal(H(g).fitCart(g.S, 'forge'), false, 'the load must fit');
+  g.S.cart.goods = { furs: 4 };
+  assert.equal(H(g).fitCart(g.S, 'forge'), true);
+  let t = caravan(g);
+  assert.match(t, /Cargo · 4\/8/); assert.match(t, /Your Travelling forge lets you do Smithing at your cart/);
+  toPlace(g, 'camp'); caravan(g); g.q('#kvcraft').click();
+  assert.deepEqual(g.all('[data-st]').map(b => b.dataset.st), ['campfire', 'forge', 'exp'], 'a fire and the forge on your cart');
+  assert.match(g.q('[data-st=forge]').textContent, /Cart/);
+  assert.match(g.q('main').textContent, /At your cart/);
+  g.q('#crleave').click();
+  assert.equal(g.q('[data-htab=caravan]').getAttribute('aria-selected'), 'true', 'back to your caravan');
 });

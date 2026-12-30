@@ -37,6 +37,15 @@ test('every mug and every game closes in further; the third game ends on the flo
   g.w.H.passTime(g.S, 4); assert.ok(g.reload().S.conditions.hungover, 'the next day too'); g.w.H.passTime(g.S, 4); assert.ok(!g.reload().S.conditions.hungover, 'then it is over');
 });
 
+test('you wake up, also when the night brought news: that waits until the morning', () => {
+  const g = kettle();
+  g.w.IMAGES.scene_blackout = 'images/title.webp';
+  g.at('w_drink_out', S => { S.drinks = 9; S.notes = ['<p>The night was not free.</p>']; });
+  assert.ok(g.q('.blackout #wake') && g.q('.blackout .darkart img'), 'a picture over the whole page'); assert.equal(g.S.notes.length, 1);
+  g.q('#wake').click(); assert.equal(g.S.scene, 'w_drink_morning'); assert.ok(!g.q('.blackout')); assert.match(text(g), /The night was not free/); g.settle();
+  assert.match(text(g), /9 mugs/); g.pick('Get up, slowly'); assert.equal(g.S.scene, 'w_ys_kettle'); assert.deepEqual(g.errors, []);
+});
+
 test('stay on your feet after the third game: no lost night, but drunk for two days', () => {
   const g = kettle(); sit(g); lose(g); g.pick('Double the stake'); g.pick('Put down'); lose(g); g.pick('Double the stake'); g.pick('Put down'); lose(g);
   const day = g.S.time.day; g.S.pile = ['x2']; g.S.needShuffle = false; g.pick('Try to stand up'); cont(g);

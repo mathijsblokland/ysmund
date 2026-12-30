@@ -1,9 +1,13 @@
 // Test helper: loads the real game (index.html with all scripts) in a fake browser.
 const { JSDOM } = require('jsdom');
-const fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '..');
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const root = process.env.GAME_ROOT || path.join(__dirname, '..');   // GAME_ROOT: another copy of the game (tests/story-tools.js)
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>' + fs.readFileSync(path.join(root, src), 'utf8') + '</script>');
+// The scripts stand at the end of the page. They are compiled once and then run in every new game: letting the fake browser
+// read half a million characters of code as page text, for every game again, was most of the time the tests took.
+const scripts = [];
+html = html.replace(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g, (_, src, code) => {
+  scripts.push({ src, run: new vm.Script(src ? fs.readFileSync(path.join(root, src), 'utf8') : code, { filename: src || 'index.html' }) }); return ''; });
 html = html.replace(/<link[^>]+fonts[^>]*>/g, '');
 const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
 
@@ -12,9 +16,10 @@ const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
 // opts.tips: true to show the first-time tips (most tests leave them off, so screens look as they did).
 // opts.online, opts.fetch: a database for accounts (tests/fake-supabase.js). Without them the game has none, whatever data/online.js says.
 function game(saves, opts = {}) {
-  const page = html.replace(/window\.ONLINE = \{[\s\S]*?\n\};/, () => `window.ONLINE = ${JSON.stringify(opts.online || {})};`);
-  const dom = new JSDOM(page, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/',
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/',
     beforeParse(win) { if (opts.fetch) win.fetch = opts.fetch; if (!opts.tips) win.localStorage.setItem('ysmund_prefs', JSON.stringify({ tips: false })); for (const k in opts.store || {}) win.localStorage.setItem(k, opts.store[k]); if (opts.news !== null) win.localStorage.setItem('ysmund_news', opts.news || '__seen__'); for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
+  const inPage = dom.getInternalVMContext();
+  for (const x of scripts) { x.run.runInContext(inPage); if (x.src === 'data/online.js') dom.window.ONLINE = JSON.parse(JSON.stringify(opts.online || {})); }
   const w = dom.window; w.scrollTo = () => {}; w.setTimeout = opts.fetch ? () => 0 : f => f();
   if (w.WORLD && !opts.realStart) w.WORLD.start = { place: 'ysmund', day: 1 };   // most tests begin in Ysmund; the game itself begins in Greyhold
   const errors = []; w.console.error = (...a) => errors.push(a.join(' '));
@@ -22,6 +27,7 @@ function game(saves, opts = {}) {
   const d = w.document, q = s => d.querySelector(s), all = s => [...d.querySelectorAll(s)];
   const g = {
     w, d, q, all, errors,
+    run: code => new vm.Script(code).runInContext(inPage),   // code in the page itself: reaches the engine's own variables (let CR_MSG)
     get S() { return w.__ysmund.S; },
     // Start a new hero. Options: race, cls, bg
     start(o = {}) {
@@ -57,6 +63,10 @@ function game(saves, opts = {}) {
       }
       return g;
     },
+    // Cook & Craft: open the card of a recipe in the list and go to making it, where #crgo starts the test.
+    make(r) { const b = q(`[data-rc="${r}"]`); if (!b) throw new Error(`No recipe "${r}" in the list`); b.click(); q('#crmake').click(); return g; },
+    // Experiment: put these materials in the pot and taste.
+    tryMats(...ms) { if (!q('[data-xm]')) q('[data-st=exp]').click(); ms.forEach(m => q(`[data-xm="${m}"]`).click()); q('#crgo').click(); q('#crtaste').click(); return g; },
     // Close and reopen the game, then load journal 0 from the title screen.
     reload() { const g2 = game({ 0: JSON.parse(JSON.stringify(g.S)) }); g2.q('[data-load="0"]').click(); return g2.settle(); }
   };

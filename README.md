@@ -4,7 +4,9 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 
 ## Structure
 - `index.html`: the page, including all styles. The UI follows the Ysmund UI design study exactly.
-- `js/engine.js`: the rules and screens (saving, Fate Deck, fights, levelling, rendering).
+- `js/engine.js`: the rules and the other screens (saving, Fate Deck, levelling, hero, crafting, caravan). It starts the parts below and lends them what they need (`PART`).
+- `js/fights.js`: fights, their screen and the battle report. `js/trade.js`: shops and markets. `js/map.js`: the map, travelling and threats.
+- `js/scenes.js`: the course of the story: which choices you see, what they bring, events, and what the hero remembers.
 - `app/`: the game as an app for iPhone and Android (Capacitor), with its own README (in Dutch).
 - `tools/build.mjs`: builds the game that players download, with small pictures; GitHub Pages runs it. `npm run build -- <folder>`. The files in `images/` stay as they are.
 - `fonts/`: the fonts of the game (SIL Open Font License).
@@ -17,17 +19,16 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/rules.js`: folk, backgrounds, classes, skills, talents, items and enemies.
 - `data/lang-en.js`: all English text. To add another language, copy this file.
 - `data/intro-en.js`: the story intro shown before you create your hero.
-- `data/chapter1*.js`: chapter 1 (acts I–III, side quests, scenarios, events). `chapter1-journal.js` holds the quest steps, rewards and "your choices shaped this" for the Quest Journal.
-- `data/world.js`: the Rimewild, the open world after chapter 1: places, roads, day and night, place quests and events.
+- `data/chapter1.js`: how chapter 1 works (nights, the middle of the town, dealing the events). Its story is in `data/story`.
+- `data/world.js`: how the Rimewild works, the open world after chapter 1: the map, day and night, gathering, hiring and search parties. Its towns, tasks and events are in `data/story`.
 - `data/peace.js`: the puzzle that opens a market that shut you out, new every time, with one right order
 - `data/tavern.js`: games at the inns, played with the Fate Deck: the drinking contest (Ysmund), Goblin's Eye (Greyhold), Dragon's Dice (Saltmere) and arm wrestling (Hvitmark).
-- `data/stories.js`: small stories (side quests) about people you already know: The Empty Chair (Greta), Honest Smugglers (Mira), Supper's Cold (Doran and Pell) and A Matter of Business (Ismay).
+- `data/story/`: all the stories, one file each, without code. A folder per chapter and one for the open world, each with its own `side-quests` and `events`. Start one with `npm run nieuw-verhaal -- "The Frozen Bell"` (docs/nieuw-verhaal.md, all words in docs/story-language.md). `js/story.js` turns them into scenes.
 - `data/mapterrain.js` and `js/mapart.js`: the map of the Rimewild, drawn by code instead of one big picture: coast, land, ice, names, little drawings and fog. Change the land in `data/mapterrain.js`; each place gets a round picture (`place_<id>`, a full square: the game cuts the circle and draws the rim) above its pin. Never scale the map at rest: Safari blurs a scaled layer, so everything gets its real size (`--s`).
 - `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.
 - `data/crafting.js`: gathering, cooking and crafting: materials, where you find them, stations, recipes and how you learn them.
 - `data/caravan.js`: carts, crew roles, wages and moods, named crew with their life mottos, and people for hire at the inns.
 - `data/expeditions.js`: search parties: the sites your crew can search, how hard they are, what they find and how long a site needs to grow back.
-- `data/chapter2.js`: chapter 2, The Hollow Below: the scenes under Greyhold, its fights, its quest and its endings.
 - `supabase/`: the database for accounts and the online copy of heroes, with a guide to set it up.
 - `data/online.js`, `js/online.js`: which database the game uses (none while the address is empty), and signing in.
 - `js/tally.js`: numbers about heroes of players without an account, after the game told them so, with a switch in the menu.
@@ -46,11 +47,19 @@ Open `index.html` in a browser. Progress is saved in `localStorage` (3 journals)
 ## Testing
 ```
 npm install
+npm run snel       # only the tests your change touches (npm run snel -- gear: also the tests named gear)
+npm run alles      # everything below that checks something: before a release, or after a big change
 npm run check      # syntax check of all scripts
 npm test           # regression tests (tests/*.test.js), one per fixed bug
 npm run playtest   # plays the game 40 times with random choices (npm run playtest -- 100 for more)
+npm run verhaalcontrole        # is every story file right? (docs/story-language.md)
+npm run verhaalkaart           # the whole story on one page, on your own computer only (docs/story-plan.md)
+npm run receptenkaart          # every recipe and material on one page, on your own computer only (docs/craft-plan.md)
+npm run story-diff -- v0.1.2   # what changed in the story since that version (docs/story-plan.md)
+npm run craft-record           # after a change to crafting that you wanted: make its recording again (docs/craft-plan.md)
+npm run story-record           # after a change to the story that you wanted: make the recording again
 ```
-For now these run locally before every pull request. On GitHub they run only when you put the label `run-tests` on a pull request, or by hand (Actions → Tests → Run workflow, `.github/workflows/tests.yml`).
+A normal pull request needs `npm run snel` only. Run `npm run alles` before a release and after a risky change (saves, sync, fights, the engine). On GitHub the tests run only when you put the label `run-tests` on a pull request, or by hand (Actions → Tests → Run workflow, `.github/workflows/tests.yml`).
 To add a test for a fix, copy a test from `tests/pr2-fixes.test.js`. `tests/game.js` starts the real game and lets you jump to a scene, set the next Fate Deck cards and pick choices by their text.
 
 ## Working on changes
@@ -72,6 +81,7 @@ Something wrong with a release? Under Actions, run **Cloudflare** (on `main`) an
 Both are on GitHub Pages, built by `.github/workflows/pages.yml`:
 - Release (`main`): https://mathijsblokland.github.io/ysmund/
 - Test (`develop`): https://mathijsblokland.github.io/ysmund/develop/
+- Story map (`develop`, gives the whole story away; not on ysmund.app): https://mathijsblokland.github.io/ysmund/verhaalkaart/
 
 The game is ready to move to `play.ysmund.app` and `test.ysmund.app` on Cloudflare: see [hosting/README.md](hosting/README.md) (in Dutch).
 

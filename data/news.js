@@ -2,6 +2,57 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'caravan-v2', version: '0.1.4', date: '2026-12-30', title: 'One cart, two holds',
+    items: [
+      'Materials and your caravan are one tab now. Your cart has cargo, crates for the market, and supplies, loose materials for cooking and crafting. A bigger cart holds more of both.',
+      'Tap a crate of salt, wine, spices, iron ore or whale oil to open it into 10 loose ones. Ten loose ones pack back into a crate.',
+      'The market sells crates and loose materials under Buy, and buys both under Sell. Two bars show how full your cargo and your supplies are.',
+      'Hallvard the wainwright shows his carts and workshops on one page. From a mule cart on, a forge, an alchemist\'s chest or a workbench on the back lets you craft on the road. You can always cook at your cart.'
+    ] },
+  { v: 'craft-v2', version: '0.1.4', date: '2026-12-30', title: 'A new Cook & Craft',
+    items: [
+      'At a campfire or workplace you now see every recipe you know, the ones you can make right now first. Tap one for its card: what it does, what it needs and what it is worth.',
+      'Making something has three steps: the ingredients go into the pot, a card from your Fate Deck decides, and you see what came of it, with your craft level.',
+      'Experiment is a tab of its own, next to the workplaces, and tries every craft you can do here. Your bag shows six to a row, as in the Pack, and the fire remembers what you tried.',
+      'The Recipe Book has a section for every craft that opens and closes, with your level and how many recipes you know. A recipe opens the same card: Cook it when you are at the fire, or Go to the campfire from the book.'
+    ] },
+  { v: 'wake-up', version: '0.1.4', date: '2026-12-30', title: 'You can wake up again',
+    items: [
+      'After a third drinking contest, \'Wake up\' did nothing if there was news waiting, such as the wages of your crew. Now you always wake up, and the news comes in the morning.'
+    ] },
+  { v: 'more-events', version: '0.1.4', date: '2026-12-30', title: 'More on the road, more in the streets',
+    items: [
+      'Twenty events of Chapter 1 can now also happen in the open world, in the towns and on the roads. What you have not seen yet comes first.',
+      'Five events that looked too much like others have a new story of their own.',
+      'On a road with events of its own, such as the coast, you now also meet what can happen on every road.'
+    ] },
+  { v: 'playround-30dec', version: '0.1.4', date: '2026-12-30', title: 'Small fixes from the road',
+    items: [
+      'Jorik\'s bag now really gives you what is in it: soft boots, a bottle of good wine and his ticket to Saltmere. Wear, drink or sell them.',
+      'Once Jorik is in irons, Corporal Bodil of the Watch runs the Quartermaster\'s Store, with some new things on the shelves. And she buys what you carry.',
+      'You can sell your starting gear once you have something better.',
+      'Well-fed and other good conditions show in green.',
+      'At Dragon\'s Dice you now see the total and your bet: 5 and 5 make 10, which is not low.',
+      'When you finish Living off the Land, you see it.',
+      'In a fight, what an enemy does next stands under its picture, not over its face.'
+    ] },
+  { v: 'crowns-in-text', version: '0.1.4', date: '2026-12-30', title: 'The bell pays',
+    items: [
+      'The ship\'s bell at the auction in Saltmere now brings you 4 crowns, as the story says. It used to cost you 4.'
+    ] },
+  { v: 'days-go-on', version: '0.1.4', date: '2026-12-30', title: 'The days go on',
+    items: [
+      'After Chapter 1 the days keep counting: you reach Greyhold two days after your last day in Ysmund, not on day 3.',
+      'The Watch Badge among the rewards of Chapter 1 now shows its picture.'
+    ] },
+  { v: 'three-in-the-lift', version: '0.1.4', date: '2026-12-30', title: 'Three in the Lift',
+    items: [
+      'A new small story in Greyhold, for heroes who have begun chapter 2. By day, two people stand in the lift of the mine with their backs to each other. They need a witness. It takes ten minutes, they say.'
+    ] },
+  { v: 'crowns-bargain', version: '0.1.4', date: '2026-12-30', title: 'A bargain can end two ways',
+    items: [
+      'In The Crown\'s Bargain, one of the endings now looks back at what you did in Greyhold. Heroes who left the deep in peace see a different page.'
+    ] },
   { v: 'go-on', version: '0.1.2', date: '2026-12-27', title: 'Where were we?',
     items: [
       'Close the game whenever you like, even in the middle of a test or a fight. You go on where you were, with the same card.',

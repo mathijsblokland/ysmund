@@ -53,7 +53,7 @@ test('opening a journal is not arriving again: no gold, no experience, no second
 
 test('crafting: the ingredients are in the pot, and the stew is there when you come back', () => {
   let g = hero(); g.S.place = 'ysmund'; g.S.flags.craft_open = true; g.S.skills.survival = 3; g.at('w_ysmund'); g.w.H.learn(g.S, 'fish_stew'); g.w.H.giveMat(g.S, 'cod', 4); g.w.H.giveMat(g.S, 'salt', 2); g.pick('Cook and craft'); g.make('fish_stew');
-  const had = g.S.items.fish_stew || 0, xp = g.S.xp; g.nextCards('+2'); g.q('#crgo').click(); const cod = JSON.stringify(g.S.mats); g = reopen(g); flip(g); next(g); g.settle();
+  const had = g.S.items.fish_stew || 0, xp = g.S.xp; g.nextCards('+2'); g.q('#crgo').click(); const cod = JSON.stringify(g.S.mats); g = reopen(g); flip(g); g.settle();
   assert.ok(g.S.items.fish_stew > had); assert.equal(JSON.stringify(g.S.mats), cod); assert.equal(g.S.xp, xp + 3); assert.deepEqual(g.errors, []);
 });
 

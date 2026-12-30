@@ -53,7 +53,7 @@ window.LANG.en = {
     tagHeals: 'Heals {n}', tagDays: '{n} days', tagCures: 'Cures {c}', tagFood: 'Food',
     stepIngredients: 'Ingredients', stepTest: 'The test', stepResult: 'Result', stepChoose: 'Choose', stepPot: 'In the pot',
     intoPot: 'Into the pot · from your bag', bagHas: 'In your bag: {g}', cookAgain: '{v} again', notEnoughAgain: 'Not enough for another', backToRecipes: 'Back to the recipes',
-    fineWork: 'Fine work', xpGained: '+{n} experience', xpNone: 'No experience this time',
+    fineWork: 'Fine work', inThePot: 'The ingredients are in the pot, whatever the card says.', xpGained: '+{n} experience', xpNone: 'No experience this time',
     expPick: 'Choose 2 or 3 materials', expPickHelp: 'Tap a material in your bag below. Tap it here to take it out.', expPut: 'Put them in the pot', expPickMore: 'Pick at least 2',
     expSimmer: 'It simmers for a part of the day. Your materials stay in your bag.', expTaste: 'Taste it', expAgain: 'Try something else', expWhatCame: 'What came of it',
     expNoTest: 'No test: an experiment only takes time.', expKnown: 'You know this one: {r}.', expTried: 'Tried: {g}', expTriedHere: 'Tried at this fire',

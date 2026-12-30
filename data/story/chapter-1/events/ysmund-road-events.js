@@ -1,6 +1,6 @@
 // ROAD EVENTS AROUND YSMUND
 // Chapter 1. Drawn when you travel. Each one comes once. '@after' is the place where you were
-// going.
+// going. openWorld: the decks of the open world where it comes too, after chapter 1.
 
 STORY({
   id: 'ysmund-road-events',
@@ -22,6 +22,7 @@ STORY({
       title: 'Road Event: Strange Tracks',
       art: 'scene_icewood',
       deck: 'road',
+      openWorld: 'snow',
       text: [
         `Tracks cross your path: three-toed, as big as a dinner plate, leading off towards a frozen
          stream.`
@@ -52,6 +53,7 @@ STORY({
       title: 'Road Event: The Snare',
       art: 'scene_icewood',
       deck: 'road',
+      openWorld: 'snow',
       text: [
         `A Rimeborn hunter hangs upside down from a tree, one ankle caught in a poacher's snare. A
          sack of fresh catch lies in the snow below him.`
@@ -78,6 +80,7 @@ STORY({
       title: 'Road Event: Cold Snap',
       art: 'scene_icewood',
       deck: 'road',
+      openWorld: ['snow', 'pass'],
       text: [
         `The wind turns. Within minutes the cold is so sharp it hurts to breathe. Your fingers stop
          listening.`
@@ -110,6 +113,7 @@ STORY({
       title: 'Road Event: Followed',
       art: 'scene_icewood',
       deck: 'road',
+      openWorld: 'snow',
       text: [
         'Grey shapes keep pace with you between the trees. Two frost wolves, patient as death.'
       ],
@@ -139,6 +143,7 @@ STORY({
       title: 'Road Event: A Roadside Shrine',
       art: 'scene_icewood',
       deck: 'road',
+      openWorld: 'road',
       text: [
         `A little Hearth shrine stands by the road: a stone niche, a candle stub, a bowl of offered
          coins frozen to the bottom.`
@@ -175,6 +180,7 @@ STORY({
       title: 'Road Event: The Lost Merchant',
       art: 'scene_icewood',
       deck: 'road',
+      openWorld: 'road',
       text: [
         `A Felari merchant sits on her trunk in the snow, tail wrapped round her feet. "I have
          walked in a circle three times. Please tell me you know the way."`
@@ -215,6 +221,7 @@ STORY({
       title: 'Road Event: Thin Ice',
       art: 'scene_pale_silence',
       deck: 'road',
+      openWorld: 'snow',
       text: [
         `The path crosses a frozen stream. Halfway over, the ice begins to sing: a high, thin
          crackle spreading out from your feet.`
@@ -246,6 +253,7 @@ STORY({
       title: 'Road Event: Northern Lights',
       art: 'scene_hvitmark',
       deck: 'road',
+      openWorld: ['snow', 'pass'],
       text: [
         `Night falls early, and the sky begins to burn green and violet. The whole world goes quiet
          to watch.`
@@ -301,6 +309,7 @@ STORY({
       title: 'Road Event: The Raven',
       art: 'scene_icewood',
       deck: 'road',
+      openWorld: 'road',
       text: [
         `A raven lands on a branch beside you and says, quite clearly, "Shiny." It is staring at
          your coin purse.`

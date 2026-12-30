@@ -6,9 +6,9 @@ const w = game().w, D = collect();
 const choice = (scene, text) => D.scenes[scene].choices.find(c => JSON.stringify(c.text).includes(text));
 
 test('every scene, choice, task and fight is on the map', () => {
-  let scenes = 0, choices = 0, quests = 0, fights = 0;
-  for (const C of Object.values(w.CHAPTERS)) { scenes += Object.keys(C.scenes).length; choices += Object.values(C.scenes).reduce((n, s) => n + (s.choices || []).length, 0); quests += Object.keys(C.quests).length; fights += Object.keys(C.encounters).length; }
-  assert.equal(Object.keys(D.scenes).length, scenes); assert.equal(D.stats.choices, choices); assert.equal(Object.keys(D.quests).length, quests); assert.equal(Object.keys(D.fights).length, fights);
+  let scenes = 0, choices = 0, quests = 0; const own = new Set();   // an event of chapter 1 that comes in the open world too brings the same fight
+  for (const C of Object.values(w.CHAPTERS)) { scenes += Object.keys(C.scenes).length; choices += Object.values(C.scenes).reduce((n, s) => n + (s.choices || []).length, 0); quests += Object.keys(C.quests).length; Object.keys(C.encounters).forEach(id => own.add(id)); }
+  assert.equal(Object.keys(D.scenes).length, scenes); assert.equal(D.stats.choices, choices); assert.equal(Object.keys(D.quests).length, quests); assert.equal(Object.keys(D.fights).length, own.size); assert.ok(D.scenes['ev_peddler@world'].in.some(x => x.deck === 'city_camp') && D.scenes.ev_peddler.in.every(x => x.deck === 'city'), 'an event that both know stands there twice');
   const shown = D.groups.flatMap(g => g.scenes); assert.equal(shown.length, scenes); assert.equal(new Set(shown).size, scenes);
 });
 

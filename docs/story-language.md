@@ -43,7 +43,7 @@ Het midden van een stad krijgt `town: 'camp'`: dan weet het spel dat je er bent 
 
 ## Een gebeurtenis
 
-Een gebeurtenis is een scène met `deck`: de stapel waar het spel hem uit trekt. `deck: 'road'` komt onderweg, `deck: 'city'` in de stad (in de open wereld heeft elke stad een eigen stapel, zoals `city_ysmund`).
+Een gebeurtenis is een scène met `deck`: de stapel waar het spel hem uit trekt. `deck: 'road'` komt onderweg, `deck: 'city'` in de stad (in de open wereld heeft elke stad een eigen stapel, zoals `city_ysmund`). Mag een gebeurtenis uit hoofdstuk 1 ook in de open wereld komen, zet er dan bij in welke stapels: `openWorld: ['city_ysmund', 'road']`. Wat een held in hoofdstuk 1 al zag, komt dan achteraan.
 
 - `when` zegt wanneer hij kan komen, `starts: true` dat hij een taak begint.
 - `go: '@after'` brengt je naar waar je heen ging. Dat kan ook na een gevecht: `win: { go: '@after' }`.

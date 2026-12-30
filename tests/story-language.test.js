@@ -70,7 +70,7 @@ test('names of your own, a fight, a line in the town, days and "the first that f
 
 test('an event: drawn from its deck, only when it fits, and then on to where you were going', () => {
   const g = hero(), C = g.w.CHAPTERS.world, H = g.w.H, S = g.S, ev = C.scenes.ev_moths; assert.ok(C.decks.road.includes('ev_moths')); assert.equal(ev.starts, true); assert.equal(ev.req(S), false);
-  S.decks.road = ['ev_moths']; assert.equal(H.drawEvent(S, 'road', 'w_ysmund'), null); S.flags.scarf_red = true; assert.equal(H.drawEvent(S, 'road', 'w_ys_kettle'), 'ev_moths'); assert.deepEqual([...S.decks.road], []);
+  S.decks.road = ['ev_moths']; const other = H.drawEvent(S, 'road', 'w_ysmund'); assert.ok(other && other !== 'ev_moths', 'nothing left that can happen now: the others are shuffled in again'); assert.ok(S.decks.road.includes('ev_moths')); S.decks.road = ['ev_moths']; S.flags.scarf_red = true; assert.equal(H.drawEvent(S, 'road', 'w_ys_kettle'), 'ev_moths'); assert.deepEqual([...S.decks.road], []);
   g.at('ev_moths'); S.after = 'w_ys_kettle'; S.hp = 9; g.pick('Wave them off'); assert.equal(S.hp, 7); assert.equal(S.scene, 'w_ys_kettle'); assert.deepEqual([...S.decks.road], ['ev_moths'], 'it can come again');
   assert.equal(C.encounters.sx_road_moths.win(S), 'w_ys_kettle'); S.after = null; assert.equal(C.encounters.sx_road_moths.win(S), 'w_ysmund');
   g.at('ev_moths'); S.hp = 1; g.pick('Wave them off'); assert.equal(S.scene, 'ko', 'damage can knock you down');
@@ -179,7 +179,7 @@ test('the check: a story is only data, never code', () => {
 });
 
 test('the whole story stands in story files: what is left in code are the rules of the game', () => {
-  const w = game().w, own = new Set(w.STORIES.flatMap(s => Object.keys(s.scenes || {}).map(k => `${s.chapter || 'world'}/${k}`)));
+  const w = game().w, own = new Set(w.STORIES.flatMap(s => Object.keys(s.scenes || {}).flatMap(k => [`${s.chapter || 'world'}/${k}`, ...(s.scenes[k].openWorld ? [`world/${k}`] : [])])));
   const RULES = /^(1\/\w+_shop|world\/(w_travel|ko|w_hire|w_exped|w_exped_site|w_pool|w_pool_sure|w_game_end|w_peace|\w+_shop|w_(th|drink|eye|dice|arm)(_\w+)?))$/;
   for (const ch in w.CHAPTERS) { const C = w.CHAPTERS[ch];
     for (const id in C.scenes) assert.ok(own.has(`${ch}/${id}`) || RULES.test(`${ch}/${id}`), `${id} belongs in data/story`);

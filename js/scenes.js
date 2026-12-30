@@ -145,8 +145,11 @@
       S.decks[deck] = [...(base.length > 1 && base.includes(last) ? [last] : []), ...shuffle(base.filter(id => id !== last))];
       if (!S.decks[deck].length) { S.lastEv[deck] = null; return null; }  // a deck of one: not twice in a row
     }
-    const d = S.decks[deck]; if (!d || !d.length) return null;
-    const sc = chapter().scenes;
+    if (!S.decks[deck] || !S.decks[deck].length) return null;
+    const sc = chapter().scenes, now = id => sc[id] && (!sc[id].req || sc[id].req(S));
+    // Only events left that cannot happen now (a broken axle, without a cart)? Then the others are shuffled in again.
+    if (base && !S.decks[deck].some(now)) { const left = S.decks[deck], last = (S.lastEv || {})[deck], more = shuffle(base.filter(id => !left.includes(id) && id !== last)); S.decks[deck] = [...(base.includes(last) && !left.includes(last) && more.length ? [last] : []), ...left, ...more]; }
+    const d = S.decks[deck];
     // The last event of a stay is one that starts a quest, if the deck still has one: few events must not cost you a story.
     if (stay && stay.n === R.cityEventsPerStay - 1) { const at = d.findIndex(id => (sc[id] || {}).starts && (!sc[id].req || sc[id].req(S))); if (at > -1) d.push(d.splice(at, 1)[0]); }
     for (let i = d.length - 1; i >= 0; i--) {

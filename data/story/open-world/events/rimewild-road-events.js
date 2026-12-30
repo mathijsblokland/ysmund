@@ -138,20 +138,42 @@ STORY({
     },
 
     wv_rd_shrine: {
-      title: 'Road Event: A Wayside Shrine',
+      title: 'Road Event: For Whoever Is Cold',
       art: 'scene_ice_shrine',
       deck: 'road',
-      text: 'A small shrine to the Hearth stands by the road, its candle long gone out.',
+      text: [
+        `Somebody has hung a scarf over the stone of a wayside shrine. A note is pinned to it: *For
+         whoever is cold.* Under the scarf lie a mitten, half a candle and a very old bun. Each of
+         them has a note.`
+      ],
       choices: [
-        { id: 'light-candle',
-          title: 'Light the candle',
-          text: `The flame catches at once, though the wind is strong. You feel watched over. **+1
-                 Blessing card.**`,
+        { id: 'take-scarf',
+          title: 'Take the scarf',
+          need: 'condition.frostbitten', needText: 'You are not that cold',
+          text: `It is much too long, and it smells of somebody else's kitchen. By the second bend
+                 you can feel your ears again. **You are no longer Frostbitten.**`,
+          effect: { cure: 'frostbitten' },
+          go: '@after' },
+
+        { id: 'leave-something',
+          title: 'Leave something warm yourself ({price} crowns)',
+          price: 3,
+          need: 'blessings < 3',
+          needText: {
+            if: 'gold < 3',
+            text: 'Needs 3 crowns',
+            else: 'Your deck holds no more Blessings'
+          },
+          text: `You leave your spare socks. It takes you longer to write the note than to take off
+                 the pack. **+1 Blessing card.**`,
           effect: { card: 'blessing' },
           go: '@after' },
 
-        { id: 'walk-on',
-          title: 'Walk on',
+        { id: 'read-the-notes',
+          title: 'Read all the notes',
+          text: `The mitten: *I lost the other one, sorry.* The candle: *It is only half, but it is
+                 the good half.* The bun: *Do not eat this. I only wanted to join in.*`,
+          xp: 1,
           go: '@after' }
       ]
     },
@@ -261,48 +283,87 @@ STORY({
     },
 
     wv_rd_wolves: {
-      title: 'Road Event: Hungry Wolves',
+      title: 'Road Event: Small Footprints',
       art: 'scene_icewood',
       deck: 'road',
-      text: 'Grey shapes trot along beside the road, keeping pace. Waiting for you to slip.',
+      text: [
+        `There are fresh footprints in front of you, going your way. Small ones, with a hole in the
+         left boot. On both sides of them runs a second kind of print, and a third. Wolves. They
+         are not following you. They are following whoever is up ahead.`
+      ],
       choices: [
-        { id: 'fight',
-          title: 'Fight',
-          fight: 'road_wolves_w' },
-
-        { id: 'keep-fire-burning',
-          title: 'Keep a fire burning and walk on',
-          check: { skill: 'survival', level: 3 },
+        { id: 'run-and-shout',
+          title: 'Run, swing your lantern and shout',
+          check: { skill: 'intimidation', level: 3 },
           success: {
-            text: 'The wolves follow you to the edge of their land, then let you go.',
+            text: `You come round the bend like the end of the world. The wolves look at you, and
+                   at each other, and remember something they had to do. A salt girl of fourteen
+                   stands in the road with a stick. "I had it in hand," she says. She walks very
+                   close to you all the way to the next milestone.`,
+            xp: 2,
             go: '@after'
           },
-          failure: { text: 'They do not care about your fire.', fight: 'road_wolves_w' } }
+          failure: {
+            text: `Your voice breaks in the middle of the shout. The wolves turn round. At least
+                   they have forgotten about the footprints.`,
+            fight: 'road_wolves_w'
+          } },
+
+        { id: 'fight',
+          title: 'Go straight at the wolves',
+          fight: 'road_wolves_w' },
+
+        { id: 'walk-slower',
+          title: 'Walk a little slower',
+          text: `After a mile the small prints and the large ones leave the road. You do not. In the
+                 next town nobody asks you anything. **+1 Curse card.**`,
+          effect: { card: 'curse' },
+          go: '@after' }
       ]
     },
 
     // ---------- In the snow ----------
 
     wv_sn_tracks: {
-      title: 'Road Event: Strange Tracks',
+      title: 'Road Event: Round the Fir',
       art: 'scene_icewood',
       deck: 'snow',
-      text: 'Huge paw prints cross the road, each one as wide as a shield.',
+      text: [
+        `Paw prints as wide as a shield go round the big fir tree. They go round once, and twice,
+         and three times. The edges of the last round are still crumbling. You work it out slowly.
+         You are standing next to the fir. You are in the middle.`
+      ],
       choices: [
-        { id: 'follow-tracks',
-          title: 'Follow them',
-          check: { skill: 'survival', level: 3 },
+        { id: 'stand-still',
+          title: 'Stand very still',
+          check: { skill: 'stealth', level: 3 },
           success: {
-            text: `They lead to a cave, and a sleeping white bear. You back away very, very
-                   quietly. At least now you know where it lives.`,
+            text: `Something white, as high as a door, comes past close enough to touch. You feel
+                   its breath on your neck. It smells of fish. Then there is only snow, and you
+                   are more alive than you were this morning. You feel **Inspired**.`,
+            effect: { condition: 'inspired' },
             xp: 2,
             go: '@after'
           },
-          failure: { text: 'You lose them in fresh snow.', go: '@after' } },
+          failure: {
+            text: `You sneeze. A paw puts you on your back, without any anger, the way you would
+                   move a chair. A nose goes over all of you. Then the bear sighs and leaves. **−2
+                   health.**`,
+            effect: { damage: 2 },
+            go: '@after'
+          } },
 
-        { id: 'take-the-long-way',
-          title: 'Take the long way round',
-          text: 'You lose a few hours, and keep all your limbs.',
+        { id: 'put-down-food',
+          title: 'Put down some fish and look the other way ({price} crowns of food)',
+          price: 3,
+          text: `You look at a very interesting tree. Behind you something eats with surprisingly
+                 good manners. When you turn round, the snow has been licked clean.`,
+          go: '@after' },
+
+        { id: 'climb-the-fir',
+          title: 'Climb the fir and wait',
+          text: `You sit on a branch for some hours. So does an owl. Neither of you says anything
+                 about it.`,
           effect: { time: 1 },
           go: '@after' }
       ]

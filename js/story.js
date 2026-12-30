@@ -301,6 +301,10 @@
     // late: true = heroes who are already on their way get these events too.
     // Events: a scene with deck: 'road' is drawn when you travel. The open world shuffles its decks again (decks), chapter 1 deals each event once (deal).
     for (const id in def.scenes || {}) { const d = def.scenes[id].deck; if (d) for (const one of list(d)) { const D = C.decks || (C.deal = C.deal || {}); (D[one] = D[one] || []).push(id); if (def.late) (C.late[one] = C.late[one] || []).push(id); } }
+    // openWorld: ['road'] = an event of chapter 1 that comes in the open world too, in those decks: the same scene, made for that chapter.
+    const again = Object.keys(def.scenes || {}).filter(id => def.scenes[id].openWorld); if (again.length) { const O = CHAPTER = window.CHAPTERS.world;
+      for (const id of again) { O.scenes[id] = at(id, () => scene(def.scenes[id], open(def.scenes[id].choices, def))); for (const one of list(def.scenes[id].openWorld)) { O.decks[one].push(id); (O.shared[one] = O.shared[one] || []).push(id); } }
+      for (const id in def.fights || {}) if (JSON.stringify(again.map(k => def.scenes[k])).includes(`"fight":"${id}"`)) O.encounters[id] = fight(def.fights[id], O); }
   });
   window.STORIES = stories;
   window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, fight, within, isOne, additions, open, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), SLOT: Object.keys(SLOT), WORD: Object.keys(WORD), FACT: Object.keys(FACT), EFFECT: Object.keys(EFFECT), SAME };

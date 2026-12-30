@@ -7,7 +7,7 @@ window.NEWS = [
       'Loose materials cost a little more, and a market has only so much of each. What you buy is gone until it refills, a few every day.',
       'The news of a town moves them too. When ice closes the harbour of Ysmund, there is no cod for sale. When the whalers bring in a giant, oil is cheap and plentiful.',
       'Opening a crate and selling the pieces loose no longer pays more than the crate itself.',
-      'A crate of salted fish takes more cod now, and you pack three crates instead of two.'
+      'A crate of salted fish takes more cod now: eight fish, two salt and some kelp for two crates.'
     ] },
   { v: 'caravan-v2', version: '0.1.4', date: '2026-12-30', title: 'One cart, two holds',
     items: [

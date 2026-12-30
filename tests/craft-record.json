@@ -2206,7 +2206,7 @@
     },
     "crafted": 1,
     "goods": {
-     "salted_fish": 3
+     "salted_fish": 2
     },
     "items": {
      "healing_draught": 1
@@ -2225,7 +2225,7 @@
     },
     "crafted": 1,
     "goods": {
-     "salted_fish": 3
+     "salted_fish": 2
     },
     "items": {
      "healing_draught": 1
@@ -2244,7 +2244,7 @@
     },
     "crafted": 1,
     "goods": {
-     "salted_fish": 3
+     "salted_fish": 2
     },
     "items": {
      "healing_draught": 1
@@ -4280,9 +4280,9 @@
     "crate": "salted_fish",
     "dc": 2,
     "how": "Ysmund harbour salts its catch by the barrel. Help out on the quay and watch.",
-    "n": 3,
+    "n": 2,
     "needs": {
-     "cod": 6,
+     "cod": 8,
      "kelp": 1,
      "salt": 2
     }

@@ -60,9 +60,9 @@ RECIPES({
         hint: 'Fish and fat, and something from under the snow to make it last a shift.' } },
 
     salted_crate: {
-      needs: { cod: 6, salt: 2, kelp: 1 },
+      needs: { cod: 8, salt: 2, kelp: 1 },
       test: 2,
-      makes: { crate: 'salted_fish', count: 3 },
+      makes: { crate: 'salted_fish', count: 2 },
       learn: {
         how: 'Ysmund harbour salts its catch by the barrel. Help out on the quay and watch.',
         hint: 'A lot of fish, a lot of salt, and something from the sea to pack it in.' } },

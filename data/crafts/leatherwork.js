@@ -9,14 +9,17 @@ RECIPES({
     cart_harness: {
       needs: { hide: 3, whale_fat: 1 },
       test: 3,
+      unlock: ['story', 'experiment'],
       makes: { effect: 'harness' },
       learn: {
+        where: 'ysmund',
         how: 'Hallvard the wainwright in Ysmund teaches it, for a price.',
         hint: 'More leather, and something to make it supple.' } },
 
     hunters_snare: {
       needs: { hide: 1, pine_resin: 1 },
       test: 2,
+      unlock: ['start', 'story', 'apart', 'experiment'],
       makes: 1,
       item: {
         name: 'Hunter\'s Snare',
@@ -26,23 +29,28 @@ RECIPES({
       known: ['hunter', 'ranger'],
       takeApart: 'hunters_snare',
       learn: {
+        where: 'camp',
         how: 'Hunters know it. So do the hunters at Hvitmark, if you sit at their fire.',
         hint: 'One hide, and something sticky.' } },
 
     resin_bandage: {
       needs: { hide: 1, pine_resin: 1, frostcap: 1 },
       test: 2,
+      unlock: ['story', 'experiment'],
       makes: { item: 'resin_bandage', count: 2 },
       sell: { value: 5, likes: ['camp'] },
       learn: {
+        where: 'camp',
         how: 'The hunters at Hvitmark bind their wounds with strips of hide and pine resin. Ask them.',
         hint: 'A strip of something tough, something sticky from a tree, and a herb that soothes.' } },
 
     fur_bundle: {
       needs: { hide: 3 },
       test: 2,
+      unlock: ['story', 'experiment'],
       makes: { crate: 'furs' },
       learn: {
+        where: 'saltmere',
         how: 'The fur dealer on Saltmere market packs crates for the ships going south. Lend a hand.',
         hint: 'Only hides. More of them.' } },
 
@@ -50,6 +58,7 @@ RECIPES({
       level: 3,
       needs: { hide: 2, pine_resin: 1, whale_fat: 1 },
       test: 4,
+      unlock: ['story', 'experiment', 'level'],
       makes: 1,
       item: {
         name: 'Rimeborn Fur Cloak',
@@ -57,6 +66,7 @@ RECIPES({
         kind: 'gear', slot: 'body', armour: 1, skills: { survival: 1 } },
       sell: { value: 30, likes: ['greyhold', 'saltmere'] },
       learn: {
+        where: 'camp',
         how: 'Elder Siv\'s people wear them on the long hunts. Become a true friend of the clans and ask her.',
         hint: 'Hide, made supple, and sealed against the wet.' } },
 
@@ -64,6 +74,7 @@ RECIPES({
       level: 2,
       needs: { hide: 2, whale_oil: 1 },
       test: 3,
+      unlock: ['story', 'experiment', 'level'],
       makes: 1,
       item: {
         name: 'Oilskin Coat',
@@ -79,6 +90,7 @@ RECIPES({
       class: 'rogue',
       needs: { hide: 1, iron_ore: 1 },
       test: 3,
+      unlock: ['class', 'rogue'],
       makes: 1,
       item: {
         name: 'Knife Harness',
@@ -92,6 +104,7 @@ RECIPES({
       level: 3,
       needs: { hide: 2, coal: 1, pearl: 1 },
       test: 5,
+      unlock: ['class', 'rogue'],
       makes: 1,
       item: {
         name: 'Night Cloak',
@@ -104,6 +117,7 @@ RECIPES({
       class: 'ranger',
       needs: { hide: 2, pine_resin: 1, iron_ore: 1 },
       test: 3,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Fletched Quiver',
@@ -116,6 +130,7 @@ RECIPES({
       level: 3,
       needs: { hide: 1, pine_resin: 2, frost_crystal: 1 },
       test: 5,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Storm Bow',

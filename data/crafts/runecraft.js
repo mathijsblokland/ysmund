@@ -9,6 +9,7 @@ RECIPES({
     frostward_charm: {
       needs: { frost_crystal: 1, silver: 1 },
       test: 4,
+      unlock: ['story', 'experiment'],
       makes: 1,
       item: {
         name: 'Frostward Charm',
@@ -22,6 +23,7 @@ RECIPES({
     rune_of_light: {
       needs: { frost_crystal: 1, pearl: 1 },
       test: 4,
+      unlock: ['experiment', 'level'],
       makes: 1,
       item: {
         name: 'Rune of Light',
@@ -36,6 +38,7 @@ RECIPES({
       level: 2,
       needs: { pearl: 1, silver: 1 },
       test: 4,
+      unlock: ['story', 'experiment', 'level'],
       makes: 1,
       item: {
         name: 'Tide Amulet',
@@ -43,12 +46,14 @@ RECIPES({
         kind: 'gear', slot: 'neck', skills: { persuasion: 1, lore: 1 } },
       sell: { value: 36, likes: ['saltmere'] },
       learn: {
+        where: 'saltmere',
         how: 'Sister Ada has seen one in the abbey\'s oldest book. Or try it at a runestone: the sea and a metal that holds a rune.',
         hint: 'The sea\'s own gem, set in a metal that holds a rune.' } },
 
     clear_lens: {
       needs: { sea_glass: 2, silver: 1 },
       test: 4,
+      unlock: ['story', 'experiment'],
       makes: 1,
       item: {
         name: 'Clear Lens',
@@ -64,6 +69,7 @@ RECIPES({
       class: 'mage',
       needs: { coal: 1, silver: 1 },
       test: 3,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Ember Rune',
@@ -76,6 +82,7 @@ RECIPES({
       level: 3,
       needs: { frost_crystal: 2, sea_glass: 1 },
       test: 5,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Frostglass Staff',

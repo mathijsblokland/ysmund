@@ -9,6 +9,7 @@ RECIPES({
     lockpicks: {
       needs: { iron_ore: 1, coal: 1 },
       test: 3,
+      unlock: ['start', 'rogue', 'story', 'apart', 'experiment'],
       makes: 1,
       item: {
         name: 'Iron Lockpicks',
@@ -19,20 +20,23 @@ RECIPES({
       takeApart: 'lockpicks',
       rogue: true,
       learn: {
+        where: 'greyhold',
         how: 'The Greyhold Guild sells the blueprint. Thieves are born knowing it.',
         hint: 'The iron needs a fire hot enough to shape it.' } },
 
     iron_spikes: {
       needs: { iron_ore: 2, hide: 1 },
       test: 3,
+      unlock: ['story', 'apart', 'experiment'],
       makes: 1,
       item: {
         name: 'Iron Spikes',
         text: 'Strapped to your boots, they bite into ice and wet rock. You cross the Spire causeway safely.',
         kind: 'key' },
-      sell: { value: 11, likes: ['ysmund', 'camp'] },
+      sell: { value: 14, likes: ['ysmund', 'camp'] },
       takeApart: 'iron_spikes',
       learn: {
+        where: 'greyhold',
         how: 'The smith in Greyhold might show you, if you work her bellows.',
         hint: 'Iron, yes, but something to strap it to your boots.' } },
 
@@ -40,6 +44,7 @@ RECIPES({
       level: 3,
       needs: { iron_ore: 2, coal: 1, silver: 1 },
       test: 4,
+      unlock: ['story', 'experiment', 'level'],
       makes: 1,
       item: {
         name: 'Silver Blade',
@@ -47,14 +52,17 @@ RECIPES({
         kind: 'gear', slot: 'main', weaponDmg: 2, silenceDmg: 2 },
       sell: { value: 42, likes: ['ysmund'] },
       learn: {
+        where: 'greyhold',
         how: 'The smith in Greyhold forges them for those the Guild trusts. Silver bites the hollowed.',
         hint: 'Good iron and a good fire, and a metal the dark does not like.' } },
 
     tools_crate: {
       needs: { iron_ore: 2, coal: 1, pine_resin: 1 },
       test: 3,
+      unlock: ['story', 'experiment'],
       makes: { crate: 'tools' },
       learn: {
+        where: 'greyhold',
         how: 'The Guild forge in Greyhold turns out tools by the crate. Work a shift at the anvil.',
         hint: 'Ore from the mountain, something black to heat it with, and something sticky for the handles.' } },
 
@@ -63,6 +71,7 @@ RECIPES({
       class: 'fighter',
       needs: { iron_ore: 2, hide: 1, coal: 1 },
       test: 3,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Spiked Shield',
@@ -75,6 +84,7 @@ RECIPES({
       level: 3,
       needs: { iron_ore: 3, silver: 1, frost_crystal: 1 },
       test: 5,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Oathblade',

@@ -22,21 +22,21 @@ test('every recipe of a craft has its own set of ingredients, so experimenting c
 
 test('a crate of salted fish goes on your cart, and sells at a market', () => {
   const g = inWorld();
-  H(g).learn(g.S, 'salted_crate'); H(g).giveMat(g.S, 'cod', 3); H(g).giveMat(g.S, 'salt', 2); H(g).giveMat(g.S, 'kelp', 1);
+  H(g).learn(g.S, 'salted_crate'); H(g).giveMat(g.S, 'cod', 8); H(g).giveMat(g.S, 'salt', 2); H(g).giveMat(g.S, 'kelp', 1);
   g.pick('Cook and craft'); g.make('salted_crate'); g.nextCards('+1'); g.q('#crgo').click(); g.settle();
   assert.equal(g.S.cart.goods.salted_fish, 2);
   assert.match(main(g), /You pack 2 crates of Salted fish/);
   assert.ok(g.S.cart.cost.salted_fish > 0, 'it is worth what it would have cost to buy');
-  g.q('#crbook').click(); g.q('[data-bk=cooking]').click(); assert.match(main(g), /A crate of Salted fish ×2\s*3 Cod · 2 Salt · 1 Kelp/);
+  g.q('#crbook').click(); g.q('[data-bk=cooking]').click(); assert.match(main(g), /A crate of Salted fish ×2\s*8 Cod · 2 Salt · 1 Kelp/);
   g.q('[data-br=salted_crate]').click(); assert.match(g.q('.csheet').textContent, /Salted fish for your cart/); assert.doesNotMatch(g.q('#app').textContent, /fxd_/);
 });
 
 test('no crate when the cart is full', () => {
   const g = inWorld();
   g.S.cart.goods = { whale_oil: 5 };   // one place left, and you would pack two
-  H(g).learn(g.S, 'salted_crate'); H(g).giveMat(g.S, 'cod', 3); H(g).giveMat(g.S, 'salt', 2); H(g).giveMat(g.S, 'kelp', 1);
+  H(g).learn(g.S, 'salted_crate'); H(g).giveMat(g.S, 'cod', 8); H(g).giveMat(g.S, 'salt', 2); H(g).giveMat(g.S, 'kelp', 1);
   g.pick('Cook and craft'); g.make('salted_crate'); g.q('#crgo').click(); g.settle();
-  assert.match(main(g), /no room on your cart/); assert.equal(g.S.mats.cod, 3);
+  assert.match(main(g), /no room on your cart/); assert.equal(g.S.mats.cod, 8);
 });
 
 test('the bar is a shop of its own: buy above, sell your Pack below; wanted things pay more, the price drops and recovers', () => {
@@ -164,4 +164,21 @@ test('the market warns when you pile up one good, and spices and iron ore have b
   for (let i = 0; i < 4; i++) g.q('.mplus[data-mq="salted_fish"]').click();
   assert.match(main(g), /costs 6% more than the one before/);
   const M = g.w.TRADE.markets; assert.ok(Object.values(M).some(m => m.wants.includes('spices'))); assert.ok(Object.values(M).some(m => m.wants.includes('iron_ore')));
+});
+
+// Craften v3: a recipe can make a material (makes { mat }), such as an iron bar for other recipes. None does yet,
+// so this test writes one into the game: boiling kelp into salt.
+test('a recipe that makes a material puts it in your supplies, and only when there is room', () => {
+  const g = inWorld(); const C = g.w.CRAFT;
+  C.recipes.boil_salt = { craft: 'cooking', needs: { kelp: 2 }, dc: 1, mat: 'salt', n: 3, how: 'Boil it.' }; C.hints.boil_salt = 'Kelp and a pot.';
+  H(g).learn(g.S, 'boil_salt'); H(g).giveMat(g.S, 'kelp', 2);
+  g.pick('Cook and craft'); g.q('[data-st=campfire]').click();
+  assert.match(main(g), /Salt ×3/, 'the recipe is called after the material');
+  g.make('boil_salt'); g.nextCards('+1'); g.q('#crgo').click(); g.settle();
+  assert.deepEqual({ salt: H(g).mat(g.S, 'salt'), kelp: H(g).mat(g.S, 'kelp') }, { salt: 3, kelp: 0 });
+  // Supplies full of other things: no room for the salt, and the kelp stays.
+  // 13 kelp is two stacks; after the pot takes 2, eleven still fill two, so all 12 places stay full.
+  g.S.mats = { kelp: 13 }; for (const m of ['cod', 'hide', 'coal', 'iron_ore', 'pine_resin', 'whale_fat', 'snowberries', 'frostcap', 'bog_herb', 'wine']) H(g).giveMat(g.S, m, 10);
+  g.at('w_ysmund'); g.pick('Cook and craft'); g.q('[data-st=campfire]').click(); g.make('boil_salt'); g.q('#crgo').click();
+  assert.match(main(g), /No room in your supplies/); assert.equal(H(g).mat(g.S, 'kelp'), 13);
 });

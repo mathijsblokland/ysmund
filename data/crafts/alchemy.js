@@ -9,25 +9,30 @@ RECIPES({
     healing_draught: {
       needs: { bog_herb: 1, snowberries: 1 },
       test: 2,
+      unlock: ['start', 'story', 'experiment'],
       makes: { item: 'healing_draught' },
       sell: { value: 9, likes: ['camp'] },
       known: ['alchemist'],
       learn: {
+        where: 'saltmere',
         how: 'Alchemists know it. The Salt Exchange sells the recipe.',
         hint: 'The herb wants something sweet from the snow.' } },
 
     antidote: {
       needs: { frostcap: 1, bog_herb: 1 },
       test: 3,
+      unlock: ['story', 'experiment'],
       makes: { item: 'antidote' },
       sell: { value: 9 },
       learn: {
+        where: 'saltmere',
         how: 'The sisters of Saltmere Abbey keep the old herbals.',
         hint: 'A cold mushroom would bind it.' } },
 
     firepot: {
       needs: { whale_oil: 1, coal: 1 },
       test: 3,
+      unlock: ['start', 'story', 'apart', 'experiment'],
       makes: { item: 'firepot' },
       sell: { value: 11, likes: ['greyhold'] },
       known: ['alchemist'],
@@ -39,26 +44,31 @@ RECIPES({
     frost_salve: {
       needs: { whale_fat: 1, frostcap: 1 },
       test: 3,
+      unlock: ['story', 'experiment'],
       makes: { item: 'frost_salve', count: 2 },
       sell: { value: 9, likes: ['camp'] },
       learn: {
+        where: 'ysmund',
         how: 'Commander Hedda\'s patrols carry it in tins. Earn the Watch\'s trust and ask at the Watchtower.',
         hint: 'Fat that keeps the cold out, and something from under the snow that heals.' } },
 
     smokebomb: {
       needs: { coal: 1, pine_resin: 1, salt: 1 },
       test: 3,
+      unlock: ['rogue', 'story', 'apart', 'experiment'],
       makes: { item: 'smokebomb' },
       sell: { value: 9 },
       takeApart: 'smokebomb',
       rogue: true,
       learn: {
+        where: 'ysmund',
         how: 'Smugglers on Ysmund harbour sell the trick at night. Or take a smokebomb apart.',
         hint: 'Fuel, something sticky that smokes, and a pinch of something white.' } },
 
     signal_flare: {
       needs: { whale_oil: 1, spices: 1 },
       test: 3,
+      unlock: ['story', 'experiment'],
       makes: 2,
       item: {
         name: 'Signal Flare',
@@ -74,6 +84,7 @@ RECIPES({
       class: 'alchemist',
       needs: { iron_ore: 1, coal: 1, pine_resin: 1 },
       test: 3,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Vial Launcher',
@@ -86,6 +97,7 @@ RECIPES({
       level: 3,
       needs: { silver: 1, hide: 2, frostcap: 1 },
       test: 5,
+      unlock: ['class'],
       makes: 1,
       item: {
         name: 'Quicksilver Coat',

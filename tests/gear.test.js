@@ -63,7 +63,9 @@ test('loose materials can be sold back at a market, for half what they are worth
 test('a road event comes first; the travel log follows once you are in town', () => {
   const g = inWorld({ cls: 'fighter' }); g.w.Math.random = () => 0.01;
   g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click(); g.q('#mapgo').click();
-  assert.match(g.S.scene, /^(wv_|ev_)/, 'straight into the road event'); assert.ok(g.S.arrival, 'the travel log waits');
+  // A road event of the open world (wv_) or one of Chapter 1 that can happen on the road too (ev_): which one depends
+  // on the dice of the hero's start, so the test only asks that it is a road event.
+  assert.match(g.S.scene, /^(wv|ev)_/, 'straight into the road event'); assert.ok(g.S.arrival, 'the travel log waits');
   g.S.scene = 'w_camp'; g.q('[data-nav=hero]').click(); g.q('[data-nav=story]').click();
   assert.match(g.q('#app').textContent, /Ysmund|Hvitmark/); assert.equal(g.S.arrival, null);
 });

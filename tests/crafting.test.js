@@ -63,7 +63,7 @@ test('the market sells loose supplies under Buy, and they go in your supplies', 
   assert.match(main(g), /Supplies · 0 \+ 2 \/ 12 stacks/);
   const gold = g.S.gold; g.q('#mktok').click();
   assert.deepEqual({ ...g.S.mats }, { cod: 2, salt: 1 });
-  assert.equal(g.S.gold, gold - 6);
+  assert.equal(g.S.gold, gold - 9, 'cod and salt cost 3 each in Ysmund');
   assert.equal(g.S.cart.goods.cod, undefined, 'not on the cart');
 });
 
@@ -120,12 +120,12 @@ test('experimenting discovers a recipe, or gives a hint', () => {
   assert.equal(g.S.mats.whale_fat, 1, 'experiments cost time, not materials');
 });
 
-test('recipe book: known recipes with ingredients, unknown ones with how to learn them', () => {
+test('recipe book: known recipes with ingredients, unknown ones only as rumours', () => {
   const g = inWorld({ cls: 'alchemist' });
   openCraft(g); g.q('#crbook').click();
   assert.equal(g.all('.bsec.on').length, 0, 'every craft starts closed'); assert.equal(g.all('.bsechead').length, 5);
   assert.doesNotMatch(main(g), /Unknown recipe|Healing Draught/);
-  g.q('[data-bk=cooking]').click(); assert.match(main(g), /Unknown recipe\s*Greta at the Frozen Kettle/);
+  g.q('[data-bk=cooking]').click(); assert.match(main(g), /Hearty Fish Stew\s*Someone in Ysmund knows how to make this\.\s*Rumour/, 'a rumour, not how to learn it'); assert.doesNotMatch(main(g), /Greta|Frozen Kettle/); assert.match(main(g), /more you have not heard of yet/);
   g.q('[data-bk=alchemy]').click();
   assert.match(main(g), /Alchemy\s*none ready\s*Level 1\s*4 of 8 known/, 'alchemists start with two, and their own class work');
   assert.match(main(g), /Healing Draught\s*1 Bog herb · 1 Snowberries/);
@@ -280,4 +280,64 @@ test('the recipe book from your bag: Go to the campfire where you can cook, and 
   g.q('#crleave').click(); g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); g.q('#openbook').click();
   g.q('[data-bk=runecraft]').click(); g.q('[data-br=rune_of_light]').click();
   assert.equal(g.q('#crgoto'), null); assert.match(g.q('.csheet').textContent, /Make it at: The Drowned Spire, Saltmere/);
+});
+
+test('loose materials follow the news of the market: ice in the harbour, no cod; and the stock runs out', () => {
+  const g = inWorld({ cls: 'fighter' }); g.S.gold = 200;
+  g.pick('Trade at the harbour market');
+  assert.match(main(g), /Cod\s*0 in your supplies · 20 for sale/);
+  for (let i = 0; i < 3; i++) g.q('[data-mq="m:cod"][data-d="1"]').click();
+  g.q('#mktok').click();
+  assert.match(main(g), /Cod\s*3 in your supplies · 17 for sale/, 'what you buy is gone until it refills');
+  g.S.markets.ysmund.ev = { id: 'harbour_ice', until: g.S.markets.ysmund.day + 4 };
+  g.q('[data-mtab=buy]').click();
+  assert.match(main(g), /Cod\s*None for sale today/);
+  assert.equal(g.q('.mplus[data-mq="m:cod"]').disabled, true);
+});
+
+test('a crate opened into loose pieces never sells back for more than the crate', () => {
+  const g = inWorld({ cls: 'fighter' }, 0);
+  const T = g.w.TRADE;
+  H(g).giveMat(g.S, 'wine', 10);
+  g.pick('Trade at the harbour market'); g.q('[data-mtab=sell]').click();
+  for (let i = 0; i < 10; i++) g.q('.mplus[data-mq="m:wine"]').click();
+  const gold = g.S.gold; g.q('#mktok').click();
+  assert.ok(g.S.gold - gold <= T.goods.wine.base * T.made, `ten loose wine sold for ${g.S.gold - gold}`);
+});
+
+// Rumours (craften v3): the Recipe Book shows what you heard, not where to learn what you never heard of.
+test('rumours: a thing you can take apart, an experiment that came close, and a town you know', () => {
+  const g = inWorld({ cls: 'fighter' });
+  assert.equal(H(g).heard(g.S, 'iron_spikes'), null);
+  H(g).give(g.S, 'iron_spikes');
+  assert.deepEqual(Object.keys(H(g).heard(g.S, 'iron_spikes')), ['apart']);
+  assert.match(H(g).rumourLines('iron_spikes').map(l => l.text).join(' '), /You have come across Iron Spikes\. Taking one apart/);
+  // Greyhold teaches the miner's pie: far away it is "a mountain town", once you have been there it is Greyhold.
+  g.S.visited = { ysmund: 1 }; H(g).hear(g.S, 'miners_pie', 'story', 'greyhold');
+  assert.match(H(g).rumourLines('miners_pie')[0].text, /someone in a mountain town/);
+  g.S.visited.greyhold = 1; g.S.craftXp = { cooking: 7 };
+  assert.match(H(g).rumourLines('miners_pie')[0].text, /Someone in Greyhold/);
+  g.S.craftXp = {};
+  assert.match(H(g).rumourLines('miners_pie')[0].text, /a mountain town/, 'too hard yet: the hint stays vague');
+  openCraft(g); g.q('#crbook').click(); g.q('[data-bk=cooking]').click();
+  assert.match(main(g), /Miner's Pie[\s\S]*Too hard for you yet · craft level 2/);
+  g.q('[data-rm=miners_pie]').click();
+  assert.match(g.q('.csheet').textContent, /Rumour · Cooking[\s\S]*You need craft level 2/);
+  assert.match(g.q('.csheet').textContent, /There may be other ways/);
+});
+
+test('a craft level up: pick one of two recipes, the other becomes a rumour', () => {
+  const g = inWorld({ cls: 'fighter' });
+  const C = g.w.CRAFT.recipes; C.fish_stew.unlock = ['level']; C.spiced_chowder.unlock = ['level']; C.miners_pie.unlock = ['story'];   // two to choose from
+  H(g).learn(g.S, 'smoked_whale'); g.S.mats = { whale_fat: 1, pine_resin: 1 }; g.S.craftXp = { cooking: 2 };
+  openCraft(g); g.q('[data-st=campfire]').click(); g.make('smoked_whale'); g.nextCards('x2'); g.q('#crgo').click(); g.settle();
+  assert.ok(g.S.craftChoice, 'level 2 in cooking brings a choice');
+  assert.deepEqual([...g.S.craftChoice.opts].sort(), ['fish_stew', 'spiced_chowder']);
+  g.q('#crlist').click();
+  assert.match(main(g), /Your hands learn something new/);
+  g.q('[data-pick=fish_stew]').click();
+  assert.equal(H(g).knows(g.S, 'fish_stew'), true); assert.equal(g.S.craftChoice, undefined);
+  assert.deepEqual({ ...H(g).heard(g.S, 'spiced_chowder') }, { level: 2 });
+  assert.match(main(g), /The Spiced Chowder is in your Recipe Book as a rumour/);
+  g.q('#chback').click(); assert.ok(g.q('[data-rc=fish_stew]'), 'back at the fire, with the new recipe');
 });

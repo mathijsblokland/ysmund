@@ -79,7 +79,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>Every crate of the same good costs a little more to buy and fetches a little less to sell. A mixed load pays better.</li>
 <li>Prices settle back over a few days. The map remembers what you saw at each market.</li>
 <li><b>Orders</b> ask you to deliver something somewhere, for crowns and reputation.</li>
-<li>Under Buy, <b>Loose</b> materials for cooking and crafting go in your supplies. Under Sell, the market buys them back for half.</li>
+<li>Under Buy, <b>Loose</b> materials for cooking and crafting go in your supplies. A market has only so much of each, and it refills every day. The news moves them too: when ice closes the harbour, there is no cod. Under Sell, the market buys them back for half; loose pieces from a crate fetch a tenth of the crate.</li>
 <li>Some crates open into 10 loose ones (salt, wine, spices, iron ore, whale oil), and 10 loose ones pack into a crate. Tap a crate or a stack in the Caravan tab.</li>
 <li>Hallvard the wainwright in Ysmund sells bigger carts: more crates, more stacks of supplies, more crew. From a mule cart on, he can also build a <b>workshop</b> on the back: a forge, an alchemist's chest or a workbench. It takes crate room, and lets you craft on the road. Cooking you can always do at your cart.</li></ul>` },
     { id: 'crew', icon: 'party', title: 'Crew',
@@ -93,10 +93,10 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
       body: `<p>Under <b>Cook &amp; Craft</b> you make food, remedies, gear and trade goods from <b>materials</b>.</p>
 <ul><li>The tabs at the top are the workplaces here, and <b>Experiment</b>. A workplace shows the recipes you know for it, the ones you can make now first. Tap one for its card: what it does, what it needs, what it is worth. <b>Cook it</b> puts the ingredients in the pot, and a card from your Fate Deck decides.</li>
 <li>You need a <b>recipe</b>. Learn them from people (look for "teach", "ask how"), buy them, take an item apart, or <b>experiment</b>: put two or three materials in the pot and taste. It only costs time, and a wrong guess gives a hint.</li>
-<li>The <b>Recipe Book</b> holds every craft: open one to see your level, what you know and how to learn the rest.</li>
+<li>The <b>Recipe Book</b> holds every craft: open one to see your level and what you know. Recipes you have only heard of are <b>rumours</b>, with a vague hint for each way you came across them: talk in a town, a thing you could take apart, an experiment that came close. What you have never heard of is only counted.</li>
 <li>Each craft needs a workplace: the campfire is everywhere; forges, workbenches, the alchemy table and the rune stones are in certain towns.</li>
 <li>Making something is a test with that craft's ability. A very good card (×2, or 3 above the difficulty) makes one extra. If it fails, the materials are lost, but your next try gets +1 (up to +3).</li>
-<li>The more you make, the better you get: each craft has its own level, and some recipes need a higher one.</li>
+<li>The more you make, the better you get: each craft has its own level, and some recipes need a higher one. At a new level you may choose one of two recipes; the other becomes a rumour you can still find.</li>
 <li><b>Your class's own craft</b> is tested with your class's ability: Fighter, Smithing with Arms; Mage, Runecraft with Arcana; Ranger, Leatherwork with Survival; Alchemist, Alchemy with Craft; Rogue, a few recipes with Stealth. Everyone can do every craft, but each class also makes <b>two pieces of gear</b> that no other class can. The Recipe Book shows them.</li>
 <li>Materials come from gathering, the road, the market and search parties. In the open world they are the supplies on your cart. You gather at the harbour in Ysmund, the hunters' fire at Hvitmark, the mine in Greyhold and the salt flats at Saltmere: half a day, three tries a week at each place, and a failed try finds nothing.</li></ul>` },
     { id: 'search', icon: 'compass', title: 'Search parties',

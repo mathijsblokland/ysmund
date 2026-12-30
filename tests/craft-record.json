@@ -2948,7 +2948,7 @@
     }
    },
    "market": {
-    "saltmere": 3
+    "saltmere": 4
    },
    "mat": {
     "icon": "leaf",
@@ -2971,7 +2971,7 @@
     }
    },
    "market": {
-    "greyhold": 2
+    "greyhold": 3
    },
    "mat": {
     "icon": "diamondgem",
@@ -2994,7 +2994,7 @@
     }
    },
    "market": {
-    "ysmund": 2
+    "ysmund": 3
    },
    "mat": {
     "icon": "fish",
@@ -3054,7 +3054,7 @@
     }
    },
    "market": {
-    "camp": 4
+    "camp": 5
    },
    "mat": {
     "icon": "hood",
@@ -3077,7 +3077,7 @@
     }
    },
    "market": {
-    "greyhold": 3
+    "greyhold": 4
    },
    "mat": {
     "icon": "gem",
@@ -3171,8 +3171,8 @@
     }
    },
    "market": {
-    "saltmere": 1,
-    "ysmund": 2
+    "saltmere": 2,
+    "ysmund": 3
    },
    "mat": {
     "icon": "drop",
@@ -3254,7 +3254,7 @@
   "spices": {
    "gather": {},
    "market": {
-    "saltmere": 5
+    "saltmere": 6
    },
    "mat": {
     "icon": "leaf",
@@ -3275,7 +3275,7 @@
     }
    },
    "market": {
-    "camp": 3
+    "camp": 4
    },
    "mat": {
     "icon": "lantern",
@@ -3291,7 +3291,7 @@
   "whale_oil": {
    "gather": {},
    "market": {
-    "ysmund": 3
+    "ysmund": 4
    },
    "mat": {
     "icon": "lantern",
@@ -3307,7 +3307,7 @@
   "wine": {
    "gather": {},
    "market": {
-    "saltmere": 4
+    "saltmere": 5
    },
    "mat": {
     "icon": "flask",
@@ -3383,7 +3383,7 @@
    "fur_cloak": 18,
    "healing_draught": 8,
    "hunters_snare": 4,
-   "iron_spikes": 10,
+   "iron_spikes": 13,
    "knife_harness": 18,
    "lockpicks": 5,
    "miners_pie": 5,
@@ -3417,7 +3417,7 @@
    "fur_cloak": 27,
    "healing_draught": 5,
    "hunters_snare": 4,
-   "iron_spikes": 7,
+   "iron_spikes": 8,
    "knife_harness": 18,
    "lockpicks": 5,
    "miners_pie": 7,
@@ -3451,7 +3451,7 @@
    "fur_cloak": 27,
    "healing_draught": 5,
    "hunters_snare": 4,
-   "iron_spikes": 7,
+   "iron_spikes": 8,
    "knife_harness": 18,
    "lockpicks": 8,
    "miners_pie": 5,
@@ -3485,7 +3485,7 @@
    "fur_cloak": 18,
    "healing_draught": 5,
    "hunters_snare": 4,
-   "iron_spikes": 10,
+   "iron_spikes": 13,
    "knife_harness": 18,
    "lockpicks": 5,
    "miners_pie": 5,
@@ -3526,7 +3526,12 @@
     "needs": {
      "bog_herb": 1,
      "frostcap": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ],
+    "where": "saltmere"
    },
    "takeApart": [],
    "value": 9,
@@ -3549,7 +3554,12 @@
     "needs": {
      "hide": 3,
      "whale_fat": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ],
+    "where": "ysmund"
    },
    "takeApart": [],
    "value": null,
@@ -3578,7 +3588,11 @@
     "needs": {
      "sea_glass": 2,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 32,
@@ -3607,7 +3621,10 @@
     "needs": {
      "coal": 1,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 32,
@@ -3640,7 +3657,13 @@
     "needs": {
      "coal": 1,
      "whale_oil": 1
-    }
+    },
+    "unlock": [
+     "start",
+     "story",
+     "apart",
+     "experiment"
+    ]
    },
    "takeApart": [
     "firepot"
@@ -3673,7 +3696,12 @@
     "needs": {
      "cod": 2,
      "salt": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ],
+    "where": "ysmund"
    },
    "takeApart": [],
    "value": 5,
@@ -3703,7 +3731,10 @@
      "hide": 2,
      "iron_ore": 1,
      "pine_resin": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 28,
@@ -3734,7 +3765,12 @@
     "needs": {
      "frostcap": 1,
      "whale_fat": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ],
+    "where": "ysmund"
    },
    "takeApart": [],
    "value": 9,
@@ -3767,7 +3803,10 @@
     "needs": {
      "frost_crystal": 2,
      "sea_glass": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 60,
@@ -3798,7 +3837,11 @@
     "needs": {
      "frost_crystal": 1,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 30,
@@ -3820,7 +3863,12 @@
     "n": 1,
     "needs": {
      "hide": 3
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ],
+    "where": "saltmere"
    },
    "takeApart": [],
    "value": null,
@@ -3852,7 +3900,13 @@
      "hide": 2,
      "pine_resin": 1,
      "whale_fat": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment",
+     "level"
+    ],
+    "where": "camp"
    },
    "takeApart": [],
    "value": 30,
@@ -3883,7 +3937,13 @@
     "needs": {
      "bog_herb": 1,
      "snowberries": 1
-    }
+    },
+    "unlock": [
+     "start",
+     "story",
+     "experiment"
+    ],
+    "where": "saltmere"
    },
    "takeApart": [],
    "value": 9,
@@ -3911,7 +3971,14 @@
     "needs": {
      "hide": 1,
      "pine_resin": 1
-    }
+    },
+    "unlock": [
+     "start",
+     "story",
+     "apart",
+     "experiment"
+    ],
+    "where": "camp"
    },
    "takeApart": [
     "hunters_snare"
@@ -3941,12 +4008,18 @@
     "needs": {
      "hide": 1,
      "iron_ore": 2
-    }
+    },
+    "unlock": [
+     "story",
+     "apart",
+     "experiment"
+    ],
+    "where": "greyhold"
    },
    "takeApart": [
     "iron_spikes"
    ],
-   "value": 11,
+   "value": 14,
    "words": [
     "Iron Spikes",
     "Strapped to your boots, they bite into ice and wet rock. You cross the Spire causeway safely."
@@ -3972,7 +4045,11 @@
     "needs": {
      "hide": 1,
      "iron_ore": 1
-    }
+    },
+    "unlock": [
+     "class",
+     "rogue"
+    ]
    },
    "takeApart": [],
    "value": 30,
@@ -4001,7 +4078,15 @@
     "needs": {
      "coal": 1,
      "iron_ore": 1
-    }
+    },
+    "unlock": [
+     "start",
+     "rogue",
+     "story",
+     "apart",
+     "experiment"
+    ],
+    "where": "greyhold"
    },
    "takeApart": [
     "lockpicks"
@@ -4037,7 +4122,13 @@
      "cod": 1,
      "frostcap": 1,
      "whale_fat": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment",
+     "level"
+    ],
+    "where": "greyhold"
    },
    "takeApart": [],
    "value": 8,
@@ -4068,7 +4159,12 @@
      "snowberries": 1,
      "spices": 1,
      "wine": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ],
+    "where": "saltmere"
    },
    "takeApart": [],
    "value": 7,
@@ -4101,7 +4197,11 @@
      "coal": 1,
      "hide": 2,
      "pearl": 1
-    }
+    },
+    "unlock": [
+     "class",
+     "rogue"
+    ]
    },
    "takeApart": [],
    "value": 55,
@@ -4133,7 +4233,10 @@
      "frost_crystal": 1,
      "iron_ore": 3,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 60,
@@ -4167,7 +4270,12 @@
     "needs": {
      "hide": 2,
      "whale_oil": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment",
+     "level"
+    ]
    },
    "takeApart": [],
    "value": 24,
@@ -4200,7 +4308,10 @@
      "frostcap": 1,
      "hide": 2,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 55,
@@ -4231,7 +4342,12 @@
      "frostcap": 1,
      "hide": 1,
      "pine_resin": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ],
+    "where": "camp"
    },
    "takeApart": [],
    "value": 5,
@@ -4261,7 +4377,11 @@
     "needs": {
      "frost_crystal": 1,
      "pearl": 1
-    }
+    },
+    "unlock": [
+     "experiment",
+     "level"
+    ]
    },
    "takeApart": [],
    "value": 26,
@@ -4282,10 +4402,15 @@
     "how": "Ysmund harbour salts its catch by the barrel. Help out on the quay and watch.",
     "n": 2,
     "needs": {
-     "cod": 3,
+     "cod": 8,
      "kelp": 1,
      "salt": 2
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ],
+    "where": "ysmund"
    },
    "takeApart": [],
    "value": null,
@@ -4310,7 +4435,11 @@
     "needs": {
      "spices": 1,
      "whale_oil": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 8,
@@ -4342,7 +4471,13 @@
      "coal": 1,
      "iron_ore": 2,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment",
+     "level"
+    ],
+    "where": "greyhold"
    },
    "takeApart": [],
    "value": 42,
@@ -4370,7 +4505,14 @@
      "coal": 1,
      "pine_resin": 1,
      "salt": 1
-    }
+    },
+    "unlock": [
+     "rogue",
+     "story",
+     "apart",
+     "experiment"
+    ],
+    "where": "ysmund"
    },
    "takeApart": [
     "smokebomb"
@@ -4405,7 +4547,12 @@
     "needs": {
      "pine_resin": 1,
      "whale_fat": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ],
+    "where": "camp"
    },
    "takeApart": [],
    "value": 7,
@@ -4438,7 +4585,11 @@
      "cod": 1,
      "kelp": 1,
      "spices": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 6,
@@ -4469,7 +4620,10 @@
      "coal": 1,
      "hide": 1,
      "iron_ore": 2
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 32,
@@ -4503,7 +4657,10 @@
      "frost_crystal": 1,
      "hide": 1,
      "pine_resin": 2
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 58,
@@ -4536,7 +4693,13 @@
     "needs": {
      "pearl": 1,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment",
+     "level"
+    ],
+    "where": "saltmere"
    },
    "takeApart": [],
    "value": 36,
@@ -4560,7 +4723,12 @@
      "coal": 1,
      "iron_ore": 2,
      "pine_resin": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ],
+    "where": "greyhold"
    },
    "takeApart": [],
    "value": null,
@@ -4591,7 +4759,10 @@
      "coal": 1,
      "iron_ore": 1,
      "pine_resin": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 34,
@@ -4622,6 +4793,17 @@
    "smithing": {
     "skill": "craft"
    }
+  },
+  "follows": {
+   "coal": "iron_ore",
+   "cod": "salted_fish",
+   "hide": "furs",
+   "iron_ore": "iron_ore",
+   "salt": "salt",
+   "spices": "spices",
+   "whale_fat": "furs",
+   "whale_oil": "whale_oil",
+   "wine": "wine"
   },
   "gatherOrder": {
    "camp": {
@@ -4720,6 +4902,11 @@
    "extraChance": 0.25,
    "extraFrom": 4,
    "xpFirst": 2
+  },
+  "loose": {
+   "refill": 5,
+   "scarce": 1.4,
+   "start": 20
   },
   "matSale": {
    "other": 2,

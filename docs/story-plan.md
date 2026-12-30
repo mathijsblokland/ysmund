@@ -37,7 +37,10 @@ In `data/story/` staat alleen tekst, getallen, lijsten en `{ ... }`. Staat er to
 |---|---|
 | `js/story.js` | Maakt van een verhaalbestand scènes en keuzes |
 | `js/scenes.js` | Het verloop: welke scène, welke keuzes je ziet, wat een keuze brengt, welke gebeurtenis er komt en wat de held onthoudt |
-| `js/engine.js` | De regels, de gevechten en alle schermen |
+| `js/fights.js` | De gevechten, met hun scherm en verslag |
+| `js/trade.js` | Winkels en markten |
+| `js/map.js` | De kaart, reizen en dreigingen |
+| `js/engine.js` | De andere regels en schermen. Start de delen hierboven en leent ze wat ze nodig hebben |
 
 ## Vaste namen voor keuzes
 Het spel onthoudt een keuze op zijn naam (`id: 'ask-rurik'`), niet meer op zijn Engelse zin. Een tekst verbeteren of een keuze ertussen zetten kan dus zonder dat een held een keuze opnieuw krijgt.

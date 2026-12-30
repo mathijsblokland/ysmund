@@ -22,17 +22,17 @@ test('every try that fails makes the next one easier', () => {
   const g = fight({ cls: 'fighter' }); g.S.skills.stealth = 0; g.S.skills.survival = 0;
   g.S.fight.enemies.forEach(e => { e.dc = 9; });
   const a = { id: 'flee', skill: 'stealth' };
-  assert.equal(g.w.eval('actionDc')(a), 1);
-  g.S.fight.fleeTries = 1; assert.equal(g.w.eval('actionDc')(a), 0);
-  g.S.fight.fleeTries = 5; assert.equal(g.w.eval('actionDc')(a), 0, 'never below 0');
+  assert.equal(g.w.__ysmund.part.actionDc(a), 1);
+  g.S.fight.fleeTries = 1; assert.equal(g.w.__ysmund.part.actionDc(a), 0);
+  g.S.fight.fleeTries = 5; assert.equal(g.w.__ysmund.part.actionDc(a), 0, 'never below 0');
 });
 
 test('an attack is never harder than your skill +2', () => {
   const g = fight({ cls: 'fighter' }); g.S.skills.arms = 1;
   g.S.fight.enemies.forEach(e => { e.dc = 8; });
-  assert.equal(g.w.eval('actionDc')({ id: 'attack', skill: 'arms' }), g.w.eval('skill')(g.S, 'arms', true) + 2);
+  assert.equal(g.w.__ysmund.part.actionDc({ id: 'attack', skill: 'arms' }), g.w.eval('skill')(g.S, 'arms', true) + 2);
   g.S.fight.enemies.forEach(e => { e.dc = 2; });
-  assert.equal(g.w.eval('actionDc')({ id: 'attack', skill: 'arms' }), 2, 'an easy enemy stays easy');
+  assert.equal(g.w.__ysmund.part.actionDc({ id: 'attack', skill: 'arms' }), 2, 'an easy enemy stays easy');
 });
 
 test('a test in the story is never above your skill +2, and the choice shows that', () => {

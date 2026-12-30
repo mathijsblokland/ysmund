@@ -14,5 +14,9 @@
   "intro_silence": {"use":"pilot","spoiler":0},
   "scene_lantern_night": {"use":"pilot","spoiler":0},
   "scene_sunken_quay": {"use":"pilot","spoiler":0},
-  "card_back": {"use":"pilot","spoiler":0}
+  "card_back": {"use":"pilot","spoiler":0},
+  "event_tracks": {"use":"pilot","spoiler":0},
+  "event_snared_hunter": {"use":"pilot","spoiler":0},
+  "event_cold_snap": {"use":"pilot","spoiler":0},
+  "event_shadowing_wolves": {"use":"pilot","spoiler":0}
 }

@@ -4,6 +4,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ysmund · Campagneatelier</title>
 <style>
+@font-face{font-family:Fell;src:url(/im-fell-english.woff2)}
+@font-face{font-family:Book;src:url(/alegreya.woff2)}
+h1,h2{font-family:Fell,Georgia,serif!important}
+#choices{width:auto;display:inline}
+main canvas{height:310px;width:100%;object-fit:contain;background:#101b22}
 *{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:4vw;background:#102229;color:#f6ebd6;font:16px/1.5 system-ui}
 header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 b,small{color:#ecc888;letter-spacing:.11em;text-transform:uppercase;font-size:12px}
@@ -53,6 +58,7 @@ canvas{display:block;max-height:52vh;max-width:100%;margin:auto;border-radius:6p
 <header><h2 id="heading">Bericht bewerken</h2><button type="button" id="close">Sluiten</button></header>
 <div class="columns"><div>
 <label>Illustratie<select id="art"></select></label>
+<label hidden id="choiceLabel"><input type="checkbox" id="choices" checked> Toon keuzes op de kaart</label>
 <label>Titel op de afbeelding<input id="headline" required maxlength="52" pattern=".*\S.*"></label>
 <div class="pair">
 <label>Publicatiedatum<input type="date" id="publish" required></label>
@@ -127,6 +133,9 @@ const now = new Date()
 start.value = localStorage.getItem('yma:start') || new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
 const studio = el('#studio'), art = el('#art'), headline = el('#headline')
 const publish = el('#publish'), format = el('#format'), copy = el('#copy'), note = el('#note')
+const choicesToggle=el('#choices')
+choicesToggle.onchange=preview
+const typography = document.fonts ? Promise.all([document.fonts.load('42px Book'),document.fonts.load('66px Fell')]) : Promise.resolve()
 const seeds = new Map(original.map(p=>[p.id,p]))
 const allowed = catalog.filter(a=>!a.reason && !seeds.get(a.id)?.reason)
 const options = new Map(allowed.map(a=>[a.id,a]))
@@ -155,6 +164,7 @@ function fields(item) {
   headline.value=item.title
   publish.value=iso(item.day)
   format.value=item.format
+  choicesToggle.checked=item.showChoices!==false
   copy.value=item.caption
   preview()
 }
@@ -186,11 +196,12 @@ el('#draft').onsubmit=e=>{
   e.preventDefault()
   const day=1+Math.round((Date.parse(publish.value)-Date.parse(start.value))/86400000)
   const data={id:art.value,title:headline.value.trim(),caption:copy.value.trim(),day,format:format.value}
+  if (options.get(data.id)?.event && !choicesToggle.checked) data.showChoices=false
   if (!data.title || !data.caption || !options.has(data.id) || !(day>=1 && day<=30)) {
     note.textContent='Controleer het beeld, de datum, titel en tekst.'
     return
   }
-  if (editing && Object.keys(data).every(k=>editing[k]===data[k])) return studio.close()
+  if (editing && editing.showChoices===data.showChoices && Object.keys(data).every(k=>editing[k]===data[k])) return studio.close()
   const uid=editing?.uid || crypto.randomUUID()
   const history=records[uid] || (editing?[editing]:[])
   const next={...records,[uid]:[...history,{...data,revision:crypto.randomUUID(),saved:new Date().toLocaleString('nl-NL')}].slice(-20)}
@@ -215,6 +226,9 @@ el('#suggest').onclick=()=>{
   note.textContent='Lokaal voorstel op basis van de campagne. Controleer de tekst voor je opslaat.'
 }
 art.onchange=()=>{
+  const seed = seeds.get(art.value)
+  if (seed && (!headline.value || [...seeds.values()].some(s=>s.title===headline.value))) headline.value=seed.title
+  if (seed && (!copy.value || [...seeds.values()].some(s=>s.caption===copy.value))) copy.value=seed.caption
   note.textContent='Controleer of titel en tekst bij het nieuwe beeld passen.'
   preview()
 }
@@ -222,14 +236,18 @@ headline.oninput=format.onchange=preview
 const canvas=el('canvas')
 async function preview() {
   const token=++sequence, asset=options.get(art.value)
+  el('#choiceLabel').hidden=!asset?.event
   el('#png').disabled=true
   if (!asset || !canvas.getContext || !window.CanvasRenderingContext2D) return
   const img=new Image()
   img.src='/'+asset.preview
-  try { await img.decode() } catch { if(token===sequence) note.textContent='Beeld laden mislukt.'; return }
+  try { await Promise.all([img.decode(),typography]) } catch { if(token===sequence) note.textContent='Beeld laden mislukt.'; return }
   if(token!==sequence) return
   const h=canvas.height=format.value==='story'?1920:1350
   const ctx=canvas.getContext('2d')
+  if (asset.face || asset.event) {
+    window.paintYsmund(ctx,img,asset,headline.value.trim(),choicesToggle.checked)
+  } else {
   ctx.fillStyle='#102229'
   ctx.fillRect(0,0,1080,h)
   const scale=Math.min(1080/img.width,(h-(h===1920?600:430))/img.height)
@@ -252,6 +270,7 @@ async function preview() {
   ctx.fillStyle='#eed19a'
   ctx.font='32px Georgia, serif'
   ctx.fillText('ysmund.app',540,h-100)
+  }
   el('#dimensions').textContent='1080 × '+h+' px · '+asset.id
   el('#png').disabled=!headline.value.trim()
 }
@@ -315,7 +334,20 @@ function render() {
       const img = new Image()
       img.alt = p.title
       img.src = '/'+p.file
-      card.prepend(img)
+      const asset=options.get(p.id)
+      if (window.paintYsmund && (asset?.face || asset?.event)) {
+        const thumb=document.createElement('canvas')
+        thumb.width=432
+        thumb.height=p.format==='story'?768:540
+        thumb.setAttribute('aria-label',p.title)
+        card.prepend(thumb)
+        Promise.all([img.decode(),typography]).then(()=>{
+          if (!thumb.isConnected) return
+          const ctx=thumb.getContext('2d')
+          ctx.scale(.4,.4)
+          window.paintYsmund(ctx,img,asset,p.title,p.showChoices!==false,thumb.height/.4)
+        }).catch(()=>thumb.replaceWith(img))
+      } else card.prepend(img)
       const editButton=document.createElement('button')
       editButton.textContent='Bewerk & exporteer'
       editButton.onclick=()=>edit(p)
@@ -348,4 +380,5 @@ el('#run').onclick = () => {
 }
 render()
 </script>
+<script src="/design.js"></script>
 </html>

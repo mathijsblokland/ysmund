@@ -7,7 +7,7 @@ const root = new URL('../',pathToFileURL(__filename))
 test('marketing: trial calendar has unique dates and never includes the finale', async () => {
   const {campaign} = await import('../marketing/campaign.mjs')
   const {posts} = campaign(root)
-  assert.equal(new Set(posts.map(p=>p.day)).size,16)
+  assert.equal(new Set(posts.map(p=>p.day)).size,20)
   assert.equal(posts.at(-1).day,30)
   assert.ok(posts.every(p=>p.id!=='scene_beacon_dark'))
   for (const p of posts) assert.equal(Boolean(p.file),!p.reason)
@@ -42,7 +42,7 @@ test('marketing: simulation respects review decisions and campaign dates', async
   const doc = window.document
   const load = () => window.eval('(async()=>{'+doc.querySelector('script').textContent+'})()')
   await load()
-  assert.equal(doc.querySelectorAll('article').length,16)
+  assert.equal(doc.querySelectorAll('article').length,20)
   doc.querySelector('footer button').click()
   doc.querySelectorAll('footer button')[4].click()
   await load()
@@ -91,7 +91,7 @@ test('marketing: saved revisions reset approval and retain the previous text', a
   q('#headline').value='Test voyage'
   q('#copy').value='First caption'
   q('#draft').requestSubmit()
-  assert.equal(window.document.querySelectorAll('main article').length,17)
+  assert.equal(window.document.querySelectorAll('main article').length,21)
   const card = '#'+q('.changed').id
   q(card+' footer button').click()
   q('#run').click()
@@ -118,4 +118,17 @@ test('marketing: optional local model uses only the curated caption and rejects 
   })
   assert.equal(result,'Will you stay?')
   await assert.rejects(suggest('test',seed,async()=>Response.json({response:' '})))
+})
+
+test('marketing: game portrait crops and road cards only expose the prompt and choices', async () => {
+  const {campaign} = await import('../marketing/campaign.mjs')
+  const {posts,catalog} = campaign(root)
+  assert.equal(catalog.filter(a=>a.face).length,5)
+  assert.equal(catalog.find(a=>a.id==='race_drakkin').face.y,-2)
+  const events = posts.filter(p=>p.layout?.event)
+  assert.deepEqual(events.map(p=>p.day),[2,9,16,24])
+  const wolves=events.at(-1).layout.event
+  assert.deepEqual(wolves.choices,['Throw them food from your pack','Calm them','Turn and fight'])
+  assert.deepEqual(Object.keys(wolves).sort(),['choices','intro','number','title'])
+  assert.doesNotMatch(JSON.stringify(events),/Cheap at the price|pale crystal/)
 })

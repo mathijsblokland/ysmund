@@ -1,6 +1,6 @@
 # Ysmund · Campagneatelier
 
-Start vanuit de projectmap met `npm run marketing`. Open de URL uit de terminal en kies de eerste dag. De server probeert vanaf 4178 maximaal 21 opeenvolgende poorten. Kies zelf een beginpoort met `MARKETING_PORT=4280 npm run marketing`. Gebruik steeds dezelfde poort om eerder opgeslagen browserbesluiten terug te zien. Bekijk de 16 Engelse concepten, keur er een goed en klik op **Simuleer 30 dagen**. Alleen goedgekeurde berichten verschijnen in het overzicht. Met **Herstel** zet je een beslissing terug naar concept. Stop met Ctrl+C.
+Start vanuit de projectmap met `npm run marketing`. Open de URL uit de terminal en kies de eerste dag. De server probeert vanaf 4178 maximaal 21 opeenvolgende poorten. Kies zelf een beginpoort met `MARKETING_PORT=4280 npm run marketing`. Gebruik steeds dezelfde poort om eerder opgeslagen browserbesluiten terug te zien. Bekijk de 20 Engelse concepten, keur er een goed en klik op **Simuleer 30 dagen**. Alleen goedgekeurde berichten verschijnen in het overzicht. Met **Herstel** zet je een beslissing terug naar concept. Stop met Ctrl+C.
 
 De lokale server leest bij het starten het beeldregister en controleert de selectie uit campaign.mjs tegen de basislijst, alle nieuwe-beelden-*.md, rights.json, open herzieningen, de bestanden en bij gekoppelde scènes de art-verwijzingen in hoofdstuk 1. Herstart na bronwijzigingen en ververs de pagina. Nieuwe beelden komen pas in aanmerking na handmatige selectie en controle van de tekst op spoilers. De technische controle beoordeelt geen verhaalinhoud of beeldkwaliteit.
 
@@ -34,7 +34,7 @@ Beheer de selectie in `marketing/rights.json` per beeld-ID. Een ontbrekende rege
 {"intro_beacon": {"use":"pilot","spoiler":0}}
 ```
 
-Gebruik `pilot` voor de interne campagne en reserveer `public` voor uitdrukkelijk vrijgegeven beelden. Alleen niveau 0 (geen spoilers) komt in aanmerking. Ontbrekende en hogere niveaus blokkeren de selectie. De 16 voorbeelden hebben alleen proefstatus. Een bruikbaar beeld wordt nooit automatisch aan de kalender toegevoegd. Ook bij `public` blijft de applicatie een lokale simulatie. Herstart de server en ververs de pagina na wijzigingen.
+Gebruik `pilot` voor de interne campagne en reserveer `public` voor uitdrukkelijk vrijgegeven beelden. Alleen niveau 0 (geen spoilers) komt in aanmerking. Ontbrekende en hogere niveaus blokkeren de selectie. De 20 voorbeelden hebben alleen proefstatus. Een bruikbaar beeld wordt nooit automatisch aan de kalender toegevoegd. Ook bij `public` blijft de applicatie een lokale simulatie. Herstart de server en ververs de pagina na wijzigingen.
 
 ## YMA-03 t/m 05 · Test de editor
 
@@ -46,4 +46,10 @@ Gebruik `pilot` voor de interne campagne en reserveer `public` voor uitdrukkelij
 
 ### Optionele tekstvariant via Ollama
 
-Wie al een lokaal model in Ollama heeft kan op macOS starten met `MARKETING_MODEL=naam-van-je-lokale-model npm run marketing`. Gebruik de geïnstalleerde modelnaam. De knop **Lokale AI** stuurt uitsluitend de oorspronkelijke campagnetekst bij het beeld naar de lokale dienst op 127.0.0.1:11434. Alleen de 16 bronberichten hebben zo’n tekst. Eén aanvraag tegelijk, maximaal 60 seconden. Er is geen betaalde API of automatische terugval naar een cloudmodel ingebouwd. Bij fouten blijft de tekst staan. Controleer gegenereerde inhoud altijd zelf.
+Wie al een lokaal model in Ollama heeft kan op macOS starten met `MARKETING_MODEL=naam-van-je-lokale-model npm run marketing`. Gebruik de geïnstalleerde modelnaam. De knop **Lokale AI** stuurt uitsluitend de oorspronkelijke campagnetekst bij het beeld naar de lokale dienst op 127.0.0.1:11434. Alleen de 20 bronberichten hebben zo’n tekst. Eén aanvraag tegelijk, maximaal 60 seconden. Er is geen betaalde API of automatische terugval naar een cloudmodel ingebouwd. Bij fouten blijft de tekst staan. Controleer gegenereerde inhoud altijd zelf.
+
+## Volksportretten en Road Events
+
+De vijf volksportretten gebruiken de uitsnede uit window.FACES. De eerste vier Road Events uit hoofdstuk 1 staan op dag 2, 9, 16 en 24. Het getal in de cirkel is het volgnummer binnen deze serie. De kaart toont de opening en optioneel de oorspronkelijke keuzetitels. Beschikbaarheid, kosten en uitkomsten hangen af van de spelsituatie en blijven buiten beeld. De schakelaar wijzigt alleen de illustratie. Pas de losse caption zelf aan als je daar ook keuzes wilt weglaten.
+
+De browser laadt de lokale spellettertypen IM Fell English en Alegreya. De voorvertoningen en beide exportformaten gebruiken dezelfde tekenfunctie. Gebruik npm ci als de projectafhankelijkheden (waaronder acorn) nog ontbreken.

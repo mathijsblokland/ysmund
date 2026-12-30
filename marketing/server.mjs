@@ -16,6 +16,8 @@ if (process.argv.includes('--simulate')) {
   plan.localAI = Boolean(model)
   let busy = false
   const routes = new Map([
+    ['/design.js',['text/javascript',readFileSync(new URL('design.js',import.meta.url))]],
+    ...['im-fell-english','alegreya'].map(name=>['/'+name+'.woff2',['font/woff2',readFileSync(new URL('fonts/'+name+'-latin-400-normal.woff2',root))]]),
     ['/', ['text/html; charset=utf-8', readFileSync(new URL('index.html',import.meta.url))]],
     ['/plan',['application/json',JSON.stringify(plan)]],
     ...ready.map(p => ['/'+p.file,['image/webp',readFileSync(new URL(p.file,root))]])

@@ -1,3 +1,4 @@
+import { artwork, roadFile, roadDays } from './art.mjs'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 
@@ -27,6 +28,7 @@ const schedule = [
 export function campaign(root, read = path => readFileSync(new URL(path, root), path.endsWith('.webp') ? null : 'utf8'),
                          exists = path => existsSync(new URL(path, root))) {
   const registry = read('data/images.js')
+  const styles = artwork(registry,read(roadFile))
   const images = new Map(Array.from(registry.matchAll(/^\s*(\w+):\s*['"](images\/[\w.-]+\.webp)['"]/gm),
     ([,id,file]) => [id,file]))
   const rows = path => read(path).split('\n').map(line => line.split('|').map(s => s.trim().replaceAll('`','')))
@@ -54,17 +56,25 @@ export function campaign(root, read = path => readFileSync(new URL(path, root), 
       : asset.state !== 'In de game' ? 'Controleer productiestatus'
       : !preview ? 'Beeld ontbreekt'
       : !['pilot','public'].includes(use) ? 'Geen toestemming'
+      : id.startsWith('event_') && !styles[id]?.event ? 'Geen gecontroleerde eventkaart'
+      : id.startsWith('race_') && !styles[id]?.face ? 'Portretpositie ontbreekt'
       : spoiler !== 0 ? 'Spoilercontrole vereist' : ''
     const digest = !reason ? createHash('sha256').update(read(preview)).digest('hex') : undefined
-    return {id,...asset,use,spoiler,preview,reason,digest}
+    return {id,...asset,...styles[id],use,spoiler,preview,reason,digest}
   }).sort((a,b)=>Number(a.number ?? Infinity)-Number(b.number ?? Infinity))
   const byId = new Map(catalog.map(asset=>[asset.id,asset]))
-  const posts = schedule.map(([day,id,title,caption,story]) => {
+  const events = Object.entries(roadDays).map(([id,day])=>{
+    const event=styles[id]?.event
+    return [day,id,event?.title || id,event ? event.intro+'\n\nWhat would you do?\n'+
+      event.choices.map((choice,i)=>'ABC'[i]+' · '+choice).join('\n') : '',roadFile]
+  })
+  const posts = [...schedule,...events].sort((a,b)=>a[0]-b[0]).map(([day,id,title,caption,story]) => {
     const asset = byId.get(id)
     const file = asset?.preview
     const reason = (asset?.reason ?? 'Onbekend beeld') ||
-      (story && !new RegExp("art:\\s*['\"]"+id+"['\"]").test(read(story)) ? 'Scène gewijzigd' : '')
+      (story && story!==roadFile && !new RegExp("art:\\s*['\"]"+id+"['\"]").test(read(story)) ? 'Scène gewijzigd' : '')
     const post = {day,id,title,caption,story,reason,kind:asset?.kind,number:asset?.number}
+    if(asset?.face || asset?.event) post.layout = {face:asset.face,event:asset.event}
     if (!reason) {
       post.file = file
       post.version = createHash('sha256').update(JSON.stringify(post))

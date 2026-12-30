@@ -17,6 +17,7 @@ RECIPES({
         kind: 'use', food: true, heal: 4, cond: 'well_fed', days: 3 },
       sell: { value: 5, likes: ['ysmund'] },
       learn: {
+        where: 'ysmund',
         how: 'Greta at the Frozen Kettle knows the best fish stew in the north.',
         hint: 'It smells like the harbour. Something to keep it needs to go in.' } },
 
@@ -31,6 +32,7 @@ RECIPES({
         kind: 'use', food: true, heal: 2, cond: 'warm', days: 3, cures: 'frostbitten' },
       sell: { value: 7, likes: ['greyhold', 'saltmere'] },
       learn: {
+        where: 'camp',
         how: 'A Rimeborn recipe. Eat with the hunters at Hvitmark, or earn Elder Siv\'s trust.',
         hint: 'Fat alone is not enough. Smoke needs something that burns slowly.' } },
 
@@ -45,6 +47,7 @@ RECIPES({
         kind: 'use', food: true, heal: 2, cond: 'inspired' },
       sell: { value: 7, likes: ['camp'] },
       learn: {
+        where: 'saltmere',
         how: 'Sold in Saltmere, where they drink it every winter.',
         hint: 'Something warm and sweet is still missing.' } },
 
@@ -52,7 +55,7 @@ RECIPES({
       level: 2,
       needs: { cod: 1, whale_fat: 1, frostcap: 1 },
       test: 3,
-      unlock: ['story', 'experiment'],
+      unlock: ['story', 'experiment', 'level'],
       makes: 2,
       item: {
         name: 'Miner\'s Pie',
@@ -60,6 +63,7 @@ RECIPES({
         kind: 'use', food: true, heal: 6, cond: 'well_fed', days: 3, crewMood: 2 },
       sell: { value: 8, likes: ['greyhold'] },
       learn: {
+        where: 'greyhold',
         how: 'The cook at the Lamp and Pick in Greyhold bakes them for the night shift. Taste one.',
         hint: 'Fish and fat, and something from under the snow to make it last a shift.' } },
 
@@ -69,6 +73,7 @@ RECIPES({
       unlock: ['story', 'experiment'],
       makes: { crate: 'salted_fish', count: 2 },
       learn: {
+        where: 'ysmund',
         how: 'Ysmund harbour salts its catch by the barrel. Help out on the quay and watch.',
         hint: 'A lot of fish, a lot of salt, and something from the sea to pack it in.' } },
 

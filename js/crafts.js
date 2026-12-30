@@ -26,7 +26,8 @@
   //   takeApart  'firepot': take this thing apart and you learn the recipe
   //   rogue      true: one of the Rogue's tricks, done with quick fingers (Stealth)
   //   sell       { value: 5, likes: ['ysmund'] }: what it is worth, and the towns that pay more for it
-  //   learn      { how: 'shown in the Recipe Book while you do not know it', hint: 'when an experiment comes close' }
+  //   learn      { how: 'for the story writer: where you learn it', hint: 'when an experiment comes close', where: 'greyhold' (the town
+  //              that teaches it, for rumours), rumour: { story: 'a rumour in words of its own' } }
   // An item: name and text (the language file), id (when it is not the recipe's own name), and the rest goes to
   // data/rules.js as it is: kind ('use', 'gear', 'key'), food, heal, cond, days, cures, slot, armour, skills...
   const UNLOCK = ['start', 'class', 'rogue', 'story', 'master', 'level', 'apart', 'blueprint', 'experiment'];
@@ -56,6 +57,8 @@
     else wrong(at, 'makes: a number, or { item }, { crate }, { mat } or { effect }');
     if (r.unlock) { (r.unlock || []).forEach(u => { if (!UNLOCK.includes(u)) wrong(at, `unlock: "${u}" is not a way to learn a recipe (${UNLOCK.join(', ')})`); }); out.unlock = r.unlock.slice(); }
     if (r.learn && r.learn.how) out.how = r.learn.how;
+    if (r.learn && r.learn.where) out.where = r.learn.where;      // the town whose story teaches it: rumours name it
+    if (r.learn && r.learn.rumour) out.rumour = r.learn.rumour;   // { story: '…', master: '…' }: a rumour of your own, instead of the usual words
     C.recipes[id] = out;
     if (r.learn && r.learn.hint) C.hints[id] = r.learn.hint;
     if (r.item) {

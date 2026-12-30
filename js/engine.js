@@ -492,7 +492,7 @@ function learn(S, id) { const c = canLearn(S, id); if (!c.ok) return false; S.ta
 // ---------- helpers for story files ----------
 const H = window.H = {
   esc, maxhp,
-  give(S, item, n = 1) { S.items[item] = (S.items[item] || 0) + n; },
+  give(S, item, n = 1) { S.items[item] = (S.items[item] || 0) + n; const r = window.CRAFT && CR().dismantle[item]; if (r) hearOf(S, r, 'apart', item); },   // a thing you could take apart: a rumour of its recipe
   take(S, item, n = 1) { S.items[item] = Math.max(0, (S.items[item] || 0) - n); if (!S.items[item]) delete S.items[item]; },
   addCard, addXp, blessings,
   addCondition(S, c) { if (immuneTo(S, c)) return; if (!S.conditions[c]) { S.condFrom = S.condFrom || {}; S.condFrom[c] = nowDayOf(S); } S.conditions[c] = true; reconcile(S); },
@@ -1670,6 +1670,42 @@ const listMats = got => got.map(([m, n]) => `${n} ${mname(m)}`).join(', ');
 function addMats(S_, picks) { const got = {}; picks.forEach(m => { if (giveMat(S_, m, 1)) got[m] = (got[m] || 0) + 1; }); return Object.entries(got); }
 H.giveMat = giveMat; H.takeMat = takeMat; H.mat = (S_, m) => (ensureCraft(S_).mats[m] || 0);
 H.knows = knows; H.learn = learnRecipe; H.recipeName = r => recipeName(r);
+// ---------- rumours (craften v3, docs/crafting-plan.md) ----------
+// The Recipe Book does not tell you where to learn what you have never heard of. A recipe is unheard (only counted),
+// a rumour (S.heard[r] = { way: what you heard }) or known. Each way you came across it gives one vague hint; the
+// others stay hidden. Ways: story (a town's story teaches it: you hear talk there), apart (you hold a thing you could
+// take apart), experiment (a try came close), level (the card you did not pick at a level up), and the recipe's own.
+const heardOf = (S_, r) => (S_.heard || {})[r] || null;
+function hearOf(S_, r, way, from) {
+  const R_ = CR().recipes[r]; if (!R_ || R_.cls || knows(S_, r)) return false;
+  S_.heard = S_.heard || {}; const h = S_.heard[r] = S_.heard[r] || {};
+  if (h[way]) return false; h[way] = from || 1; return true;
+}
+// In a town whose story teaches a recipe, people talk about it: being there once is enough.
+function hearTowns(S_) { const v = S_.visited || {}; for (const r in CR().recipes) { const w = CR().recipes[r].where; if (w && v[w]) hearOf(S_, r, 'story', w); } }
+// What you heard, in words: vague, unless you know the place and are good enough to make it.
+function rumourLines(r) {
+  const R_ = CR().recipes[r], h = heardOf(S, r) || {}, hard = (R_.level || 1) > craftLevel(R_.craft), own = R_.rumour || {};
+  const P = W().places, near = p => !hard && p && (S.visited || {})[p] && P[p];
+  const item = Object.keys(CR().dismantle).find(k => CR().dismantle[k] === r);
+  const say = {
+    story: () => own.story || (near(R_.where) ? ui('rumStoryNear', { p: P[R_.where].name }) : R_.where ? ui('rumStoryFar', { w: ui('rumWhere_' + R_.where) }) : ui('rumStorySomeone')),
+    apart: () => own.apart || ui('rumApart', { i: iname(item || R_.makes || '') }),
+    experiment: () => ui('rumExperiment', { h: CR().hints[r] || '' }),
+    level: () => ui('rumLevel', { c: ui('craft_' + R_.craft), n: h.level }),
+    master: () => own.master || ui('rumStorySomeone'),
+    blueprint: () => own.blueprint || ui('rumBlueprint')
+  };
+  return Object.keys(h).filter(w => say[w]).map(w => ({ way: w, text: say[w]() }));
+}
+H.hear = hearOf; H.heard = heardOf; H.rumourLines = r => rumourLines(r);
+// A level up in a craft: two recipes of that craft you do not know yet, up to your level, that a level can teach
+// (unlock: 'level'). You learn one; the other becomes a rumour. One left: that one.
+function craftChoices(craft, lv) {
+  const can = Object.keys(CR().recipes).filter(r => { const R_ = CR().recipes[r]; return R_.craft === craft && !R_.cls && !knows(S, r) && (R_.unlock || []).includes('level') && (R_.level || 1) <= lv; });
+  const fresh = can.filter(r => !(heardOf(S, r) || {}).level);
+  return shuffle((fresh.length >= 2 ? fresh : can).slice()).slice(0, 2);
+}
 H.unknownRecipe = (S_, list) => { const u = list.filter(r => !knows(S_, r)); return u.length ? pickOne(u) : null; };
 // Gathering on purpose: ok gives three of the usual and a chance of something rare; a miss still gives one.
 H.gather = (S_, place, ok) => {
@@ -1846,6 +1882,25 @@ function bindSheet(close) {
   card.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; card.style.transition = 'transform 0.2s ease';
     if (dy > 90) { card.style.transform = 'translateY(100%)'; setTimeout(close, 180); } else card.style.transform = ''; });
 }
+// A craft level up with recipes a level can teach (craftChoices): pick one, the other becomes a rumour.
+let CR_CHOSE = null;   // { r, other }: what you just picked, shown once
+function choiceView() {
+  SCREEN = 'craftchoice'; VIEW = 'craft';
+  const c = S.craftChoice, done = CR_CHOSE, opts = c ? c.opts : [done.r].concat(done.other ? [done.other] : []), craft = CR().recipes[opts[0]].craft;
+  const cards = opts.map(r => { const R_ = CR().recipes[r], on = done && done.r === r, off = done && done.r !== r;
+    return `<div class="chcard ${on ? 'on' : ''} ${off ? 'off' : ''}"><div style="display:flex;align-items:center;gap:12px"><span class="cslot cbig">${madePic(R_, 26)}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(ui('craft_' + craft))}</span><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#231A12">${esc(recipeName(r))}</span><span style="font-size:13px;color:#5A4632">${esc(needsLine(R_))}</span></span></div>
+      <span style="font-size:14.5px;line-height:1.4;color:#3D2F22">${esc(madeEffect(R_))}</span>
+      ${done ? `<span class="lab chstate">${esc(on ? ui('chLearned') : ui('chRumour'))}</span>` : `<button type="button" class="btn-gold" data-pick="${r}" style="min-height:46px">${ico('book', 16, '#1B1208')}${ui('chLearn')}</button>`}</div>`; }).join('');
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(ui('craft_' + craft) + ' · ' + ui('levelN', { n: c ? c.lv : done.lv }))}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${ui('chTitle')}</h1><span style="font-size:14px;line-height:1.4;color:#B9C6CF">${esc(ui(opts.length > 1 ? 'chSub' : 'chSubOne'))}</span></div>
+      ${cards}
+      ${done ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(done.other ? ui('chDone', { r: recipeName(done.r), o: recipeName(done.other) }) : ui('chDoneOne', { r: recipeName(done.r) }))}</span></div>
+        <button class="btn-dark" id="chback" style="width:100%;min-height:46px">${ico('goback', 16, '#B9C6CF')}${ui('backToRecipes')}</button>` : ''}</main>${nav()}`, 'radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%)');
+  document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { const r = b.dataset.pick, other = c.opts.find(x => x !== r) || null;
+    learnRecipe(S, r); if (other) hearOf(S, other, 'level', c.lv); delete S.craftChoice; CR_CHOSE = { r, other, lv: c.lv }; save(); choiceView(); });
+  const bk = $('#chback'); if (bk) bk.onclick = () => { CR_CHOSE = null; craftView(); };
+  bindChrome();
+}
 function craftView() {
   ensureCraft(S); SCREEN = 'craft'; VIEW = 'craft';
   const sts = stationsHere(); if (CR_ST !== 'exp' && !sts.includes(CR_ST)) CR_ST = sts[0];
@@ -1853,6 +1908,7 @@ function craftView() {
   const craft = CR().stations[CR_ST].craft;
   if (CR_MAKE && (CR().recipes[CR_MAKE] || {}).craft !== craft) CR_MAKE = null;
   if (CR_MAKE) return makeView(CR_MAKE);
+  if (S.craftChoice || CR_CHOSE) return choiceView();
   const order = { ready: 0, missing: 1, fitted: 2, level: 3 };
   const known = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === craft && knows(S, r)).map(r => [r, recipeState(r)]).sort((a, b) => order[a[1].key] - order[b[1].key]);
   const ready = known.filter(([, s]) => s.key === 'ready').length;
@@ -2005,7 +2061,8 @@ function cooked(r, lvBefore, ok, res) {
     S.stats.crafted = (S.stats.crafted || 0) + 1; if (!S.made[r]) addXp(S, 1); S.made[r] = (S.made[r] || 0) + 1; if (R_.craft === 'cooking') S.flags.craft_cooked = true;
     msg = esc(R_.crate ? ui(n > 1 ? 'madeCrates' : 'madeCrate', { n, g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes || R_.mat ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
     if (skilled) msg += ' ' + esc(ui('skilledExtra'));
-    const lvNow = craftLevel(R_.craft); if (lvNow > lvBefore) msg += ' ' + esc(ui('craftLevelUp', { c: ui('craft_' + R_.craft), n: lvNow }));
+    const lvNow = craftLevel(R_.craft); if (lvNow > lvBefore) { msg += ' ' + esc(ui('craftLevelUp', { c: ui('craft_' + R_.craft), n: lvNow }));
+      const opts = craftChoices(R_.craft, lvNow); if (opts.length) S.craftChoice = { craft: R_.craft, lv: lvNow, opts }; }
   } else { S.craftBonus = Math.min(3, (S.craftBonus || 0) + 1); msg = esc(ui('craftFailed', { n: S.craftBonus })); }
   const qd = craftQuestCheck(S); if (qd) msg += ' ' + qd;
   CR_MAKE = r; CR_RES = { r, ok, fine, msg, xp: craftXp(R_.craft) - xpBefore, check: res ? { k: craftSkill(r), base: res.base, bonus: res.bonus, card: res.card, total: res.total, dc: R_.dc, sure: res.sure } : null }; CR_MSG = ''; CR_SHEET = null;
@@ -2025,6 +2082,7 @@ function experiment() {
   if (hit) { learnRecipe(S, hit); addXp(S, 2); x = { kind: 'new', r: hit, q: craftQuestCheck(S) || '' }; }
   else if (knownHit) x = { kind: 'known', text: ui('expKnown', { r: recipeName(knownHit) }) };
   else { const close = unknown.find(r => Object.keys(CR().recipes[r].needs).some(m => pick.split(',').includes(m)));
+    if (close) hearOf(S, close, 'experiment');
     x = close ? { kind: 'close', text: ui('almost', { h: CR().hints[close] }) } : { kind: 'none', text: ui('nothingCame') }; }
   const what = CR_EXP.map(mname).join(' + '), ink = { new: '#A9D6D2', known: '#B9C6CF', close: '#F2C46E', none: '#7D8C97' }[x.kind];
   CR_TRIES[S.place] = [{ what, kind: x.kind, ink }].concat((CR_TRIES[S.place] || []).filter(t => t.what !== what)).slice(0, 4);
@@ -2038,8 +2096,22 @@ const craftAtHand = () => !!(S.world && S.flags.craft_open && !S.fight && S.scen
 // ---------- recipe book ----------
 // One section per craft that opens and closes, with your level, how many you know and how many are ready.
 // A known recipe opens the same card as in the workshop.
+// The card of a rumour: a vague picture, what you heard and from where, and that there may be other ways.
+let CR_RUMOUR = null;
+const RUM_ICON = { story: 'talk', apart: 'hammer', experiment: 'flask', level: 'star', master: 'eye', blueprint: 'scroll' };
+function rumourSheet(r) {
+  const R_ = CR().recipes[r], hard = (R_.level || 1) > craftLevel(R_.craft), lines = rumourLines(r);
+  return `<div class="csheet" role="dialog" aria-label="${esc(recipeName(r))}"><button type="button" class="csheetbg" id="shclose" aria-label="${ui('close')}"></button>
+    <div class="csheetin"><span class="cgrip"></span>
+      <div style="display:flex;align-items:center;gap:12px"><span class="cslot cbig rumpic">${madePic(R_, 30)}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(ui('rumourW') + ' · ' + ui('craft_' + R_.craft))}</span><span style="font-family:var(--fell);font-size:24px;line-height:1.05;color:#231A12">${esc(recipeName(r))}</span><span style="font-size:13px;color:#6A5440">${esc(ui('rumourSub'))}</span></span></div>
+      ${hard ? `<span class="rumhard">${esc(ui('rumHardLong', { n: R_.level }))}</span>` : ''}
+      <span class="lab" style="font-size:11px;color:#8A5A1A">${esc(ui(lines.length > 1 ? 'rumHeardN' : 'rumHeardOne', { n: lines.length }))}</span>
+      ${lines.map(l => `<div class="rumway"><span class="rumico">${ico(RUM_ICON[l.way] || 'help', 16, '#F2C46E')}</span><span style="display:flex;flex-direction:column;gap:3px"><span class="lab" style="font-size:11px;color:#5A4632">${esc(ui('rumWay_' + l.way))}</span><span style="font-size:14.5px;line-height:1.35;color:#231A12">${esc(l.text)}</span></span></div>`).join('')}
+      <span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(ui('rumOther'))}</span>
+      <button type="button" class="btn-dark" id="rmclose" style="min-height:46px">${ui('close')}</button></div></div>`;
+}
 function recipesView() {
-  ensureCraft(S); SCREEN = 'recipes'; VIEW = 'recipes';
+  ensureCraft(S); hearTowns(S); SCREEN = 'recipes'; VIEW = 'recipes';
   const here = CR_FROM === 'craft' ? stationsHere() : [];
   if (!BOOK_OPEN) BOOK_OPEN = {};   // every craft closed at first, so you see them all; tap one to open it
   const all = Object.keys(CR().recipes).filter(r => !CR().recipes[r].cls || CR().recipes[r].cls === S.cls), learned = all.filter(r => knows(S, r)).length;
@@ -2047,23 +2119,30 @@ function recipesView() {
   const groups = Object.keys(CR().crafts).map(cr => {
     const rs = Object.keys(CR().recipes).filter(r => CR().recipes[r].craft === cr), open = !!BOOK_OPEN[cr], sta = stationOf(cr);
     const known = rs.filter(r => knows(S, r)).map(r => [r, recipeState(r)]).sort((a, b) => order[a[1].key] - order[b[1].key]);
+    const unheard = rs.filter(r => !knows(S, r) && !CR().recipes[r].cls && !heardOf(S, r)).length, rumours = rs.filter(r => !knows(S, r) && !CR().recipes[r].cls && heardOf(S, r)).length;
     const n = known.length, total = rs.filter(r => !CR().recipes[r].cls || CR().recipes[r].cls === S.cls).length, ready = known.filter(([, s]) => s.key === 'ready').length;
     const rows = known.map(([r, s]) => { const R_ = CR().recipes[r];
       return `<button type="button" class="brow" data-br="${r}"><span class="cslot sm">${madePic(R_, 20)}</span><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(recipeName(r))}${R_.n > 1 ? ' ×' + R_.n : ''}</span><span style="font-size:13px;line-height:1.35;color:#5A4632">${esc(needsLine(R_))}</span><span class="lab" style="font-size:11px;letter-spacing:0.04em;color:${STATE_INK[s.key][1]}">${esc(s.text)}</span></span>${ico('chev', 16, '#8A7F72')}</button>`; })
-      .concat(rs.filter(r => !knows(S, r)).map(r => { const R_ = CR().recipes[r];
-        return `<div class="brow unknown"><span class="cslot sm q">${ico(R_.cls ? 'lock' : 'help', 18, '#8A7F72')}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:17px;color:#6A5440">${R_.cls ? esc(recipeName(r)) : ui('unknownRecipe')}</span><span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(R_.cls ? ui('classWork', { c: (L().classes[R_.cls] || {}).name || R_.cls }) : R_.how)}</span></span></div>`; })).join('');
+      // Rumours: the name, a vague picture and what you heard. Recipes you never heard of are only counted below.
+      .concat(rs.filter(r => !knows(S, r) && !CR().recipes[r].cls && heardOf(S, r)).map(r => { const R_ = CR().recipes[r], hard = (R_.level || 1) > craftLevel(cr), lines = rumourLines(r);
+        return `<button type="button" class="brow rumour" data-rm="${r}"><span class="cslot sm rumpic">${madePic(R_, 20)}</span><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#5A4632">${esc(recipeName(r))}</span><span style="font-size:13px;line-height:1.3;color:#5A4632;font-style:italic">${esc((lines[0] || {}).text || '')}</span><span class="lab" style="font-size:11px;letter-spacing:0.04em;color:${hard ? '#8E3524' : '#8A5A1A'}">${esc(hard ? ui('rumTooHard', { n: R_.level }) : lines.length > 1 ? ui('rumourWays', { n: lines.length }) : ui('rumourW'))}</span></span></button>`; }))
+      .concat(rs.filter(r => !knows(S, r) && CR().recipes[r].cls).map(r => { const R_ = CR().recipes[r];
+        return `<div class="brow unknown"><span class="cslot sm q">${ico('lock', 18, '#8A7F72')}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:17px;color:#6A5440">${esc(recipeName(r))}</span><span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(ui('classWork', { c: (L().classes[R_.cls] || {}).name || R_.cls }))}</span></span></div>`; }))
+      .concat(unheard ? [`<div class="brow unknown"><span class="cslot sm q">${ico('help', 18, '#B9A47C')}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#6A5440;font-style:italic">${esc(ui(unheard > 1 ? 'unheardN' : 'unheardOne', { n: unheard }))}</span><span style="font-size:12.5px;color:#8A7F72">${esc(ui('unheardHow'))}</span></span></div>`] : []).join('');
     return `<div class="bsec ${open ? 'on' : ''}"><button type="button" class="bsechead" data-bk="${cr}" aria-expanded="${open}"><span class="bsecico">${ico(CR().stations[sta].icon, 20, '#F2C46E')}</span>
         <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:5px"><span style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="font-family:var(--fell);font-size:19px;line-height:1.1;color:#F3EBDA">${ui('craft_' + cr)}</span><span class="lab" style="font-size:11px;color:${ready ? '#A9D6D2' : '#7D8C97'}">${esc(ready ? ui('bookReady', { n: ready }) : n ? ui('bookNoneReady') : ui('bookNothing'))}</span></span>
-        <span style="display:flex;align-items:center;gap:8px"><span class="lab" style="font-size:11px;color:#C9A56A;white-space:nowrap">${esc(ui('levelN', { n: craftLevel(cr) }))}</span><span class="crbar" style="height:5px"><span style="width:${levelPct(cr)}%"></span></span><span style="font-size:12px;color:#9FB0BC;white-space:nowrap">${esc(ui('bookKnown', { a: n, b: total }))}</span></span></span>${ico(open ? 'up' : 'down', 18, '#9FB0BC')}</button>
+        <span style="display:flex;align-items:center;gap:8px"><span class="lab" style="font-size:11px;color:#C9A56A;white-space:nowrap">${esc(ui('levelN', { n: craftLevel(cr) }))}</span><span class="crbar" style="height:5px"><span style="width:${levelPct(cr)}%"></span></span><span style="font-size:12px;color:#9FB0BC;white-space:nowrap">${esc(ui('bookKnown', { a: n, b: total }) + (rumours ? ' · ' + ui(rumours > 1 ? 'rumoursN' : 'rumourOne', { n: rumours }) : ''))}</span></span></span>${ico(open ? 'up' : 'down', 18, '#9FB0BC')}</button>
       ${open ? `<div class="bsecbody"><span style="font-size:13px;line-height:1.35;color:#B9C6CF">${esc(ui('stationFor_' + cr) + ' · ' + ui('testsSkill', { s: sname(CR().crafts[cr].skill) }))}</span>${parchment(`<div style="position:relative;display:flex;flex-direction:column">${rows}</div>`, 'padding:2px 12px')}</div>` : ''}</div>`;
   }).join('');
-  const sheet = CR_SHEET && knows(S, CR_SHEET) ? (() => { const cr = CR().recipes[CR_SHEET].craft, sta = stationOf(cr);
+  const sheet = CR_RUMOUR ? rumourSheet(CR_RUMOUR) : CR_SHEET && knows(S, CR_SHEET) ? (() => { const cr = CR().recipes[CR_SHEET].craft, sta = stationOf(cr);
     return recipeSheet(CR_SHEET, here.includes(sta) ? 'cook' : craftAtHand() && stationsHere().includes(sta) ? 'go' : 'away'); })() : '';
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px"><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(ui('bookLearned', { a: learned, b: all.length }))}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${ui('recipeBook')}</h1></div><span class="crbar" style="max-width:110px;margin-bottom:8px"><span style="width:${Math.round(learned / Math.max(1, all.length) * 100)}%"></span></span></div>
       ${groups}<button class="btn-dark" id="bkback" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui(CR_FROM === 'craft' ? 'backToCraft' : 'backToHero')}</button></main>${sheet}${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
   document.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { BOOK_OPEN[b.dataset.bk] = !BOOK_OPEN[b.dataset.bk]; recipesView(); });
   document.querySelectorAll('[data-br]').forEach(b => b.onclick = () => { CR_SHEET = b.dataset.br; recipesView(); });
-  bindSheet(() => { CR_SHEET = null; recipesView(); });
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { CR_RUMOUR = b.dataset.rm; recipesView(); });
+  bindSheet(() => { CR_SHEET = null; CR_RUMOUR = null; recipesView(); });
+  const rc = $('#rmclose'); if (rc) rc.onclick = () => { CR_RUMOUR = null; recipesView(); };
   const mk = $('#crmake'); if (mk) mk.onclick = () => { const r = CR_SHEET; CR_SHEET = null; CR_ST = stationOf(CR().recipes[r].craft); CR_MAKE = r; CR_RES = null; CR_MSG = ''; VIEW = 'craft'; craftView(); };
   const gt = $('#crgoto'); if (gt) gt.onclick = () => { const r = CR_SHEET; CR_SHEET = null; CR_ST = stationOf(CR().recipes[r].craft); openCraft(); };
   $('#bkback').onclick = () => { CR_SHEET = null; if (CR_FROM === 'craft') { VIEW = 'craft'; craftView(); } else { heroTab = 'mats'; openView('hero'); } };

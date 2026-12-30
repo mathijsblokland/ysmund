@@ -120,12 +120,12 @@ test('experimenting discovers a recipe, or gives a hint', () => {
   assert.equal(g.S.mats.whale_fat, 1, 'experiments cost time, not materials');
 });
 
-test('recipe book: known recipes with ingredients, unknown ones with how to learn them', () => {
+test('recipe book: known recipes with ingredients, unknown ones only as rumours', () => {
   const g = inWorld({ cls: 'alchemist' });
   openCraft(g); g.q('#crbook').click();
   assert.equal(g.all('.bsec.on').length, 0, 'every craft starts closed'); assert.equal(g.all('.bsechead').length, 5);
   assert.doesNotMatch(main(g), /Unknown recipe|Healing Draught/);
-  g.q('[data-bk=cooking]').click(); assert.match(main(g), /Unknown recipe\s*Greta at the Frozen Kettle/);
+  g.q('[data-bk=cooking]').click(); assert.match(main(g), /Hearty Fish Stew\s*Someone in Ysmund knows how to make this\.\s*Rumour/, 'a rumour, not how to learn it'); assert.doesNotMatch(main(g), /Greta|Frozen Kettle/); assert.match(main(g), /more you have not heard of yet/);
   g.q('[data-bk=alchemy]').click();
   assert.match(main(g), /Alchemy\s*none ready\s*Level 1\s*4 of 8 known/, 'alchemists start with two, and their own class work');
   assert.match(main(g), /Healing Draught\s*1 Bog herb · 1 Snowberries/);
@@ -303,4 +303,41 @@ test('a crate opened into loose pieces never sells back for more than the crate'
   for (let i = 0; i < 10; i++) g.q('.mplus[data-mq="m:wine"]').click();
   const gold = g.S.gold; g.q('#mktok').click();
   assert.ok(g.S.gold - gold <= T.goods.wine.base * T.made, `ten loose wine sold for ${g.S.gold - gold}`);
+});
+
+// Rumours (craften v3): the Recipe Book shows what you heard, not where to learn what you never heard of.
+test('rumours: a thing you can take apart, an experiment that came close, and a town you know', () => {
+  const g = inWorld({ cls: 'fighter' });
+  assert.equal(H(g).heard(g.S, 'iron_spikes'), null);
+  H(g).give(g.S, 'iron_spikes');
+  assert.deepEqual(Object.keys(H(g).heard(g.S, 'iron_spikes')), ['apart']);
+  assert.match(H(g).rumourLines('iron_spikes').map(l => l.text).join(' '), /You have come across Iron Spikes\. Taking one apart/);
+  // Greyhold teaches the miner's pie: far away it is "a mountain town", once you have been there it is Greyhold.
+  g.S.visited = { ysmund: 1 }; H(g).hear(g.S, 'miners_pie', 'story', 'greyhold');
+  assert.match(H(g).rumourLines('miners_pie')[0].text, /someone in a mountain town/);
+  g.S.visited.greyhold = 1; g.S.craftXp = { cooking: 7 };
+  assert.match(H(g).rumourLines('miners_pie')[0].text, /Someone in Greyhold/);
+  g.S.craftXp = {};
+  assert.match(H(g).rumourLines('miners_pie')[0].text, /a mountain town/, 'too hard yet: the hint stays vague');
+  openCraft(g); g.q('#crbook').click(); g.q('[data-bk=cooking]').click();
+  assert.match(main(g), /Miner's Pie[\s\S]*Too hard for you yet · craft level 2/);
+  g.q('[data-rm=miners_pie]').click();
+  assert.match(g.q('.csheet').textContent, /Rumour · Cooking[\s\S]*You need craft level 2/);
+  assert.match(g.q('.csheet').textContent, /There may be other ways/);
+});
+
+test('a craft level up: pick one of two recipes, the other becomes a rumour', () => {
+  const g = inWorld({ cls: 'fighter' });
+  const C = g.w.CRAFT.recipes; C.fish_stew.unlock = ['level']; C.spiced_chowder.unlock = ['level']; C.miners_pie.unlock = ['story'];   // two to choose from
+  H(g).learn(g.S, 'smoked_whale'); g.S.mats = { whale_fat: 1, pine_resin: 1 }; g.S.craftXp = { cooking: 2 };
+  openCraft(g); g.q('[data-st=campfire]').click(); g.make('smoked_whale'); g.nextCards('x2'); g.q('#crgo').click(); g.settle();
+  assert.ok(g.S.craftChoice, 'level 2 in cooking brings a choice');
+  assert.deepEqual([...g.S.craftChoice.opts].sort(), ['fish_stew', 'spiced_chowder']);
+  g.q('#crlist').click();
+  assert.match(main(g), /Your hands learn something new/);
+  g.q('[data-pick=fish_stew]').click();
+  assert.equal(H(g).knows(g.S, 'fish_stew'), true); assert.equal(g.S.craftChoice, undefined);
+  assert.deepEqual({ ...H(g).heard(g.S, 'spiced_chowder') }, { level: 2 });
+  assert.match(main(g), /The Spiced Chowder is in your Recipe Book as a rumour/);
+  g.q('#chback').click(); assert.ok(g.q('[data-rc=fish_stew]'), 'back at the fire, with the new recipe');
 });

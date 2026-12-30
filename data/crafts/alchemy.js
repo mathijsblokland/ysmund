@@ -14,6 +14,7 @@ RECIPES({
       sell: { value: 9, likes: ['camp'] },
       known: ['alchemist'],
       learn: {
+        where: 'saltmere',
         how: 'Alchemists know it. The Salt Exchange sells the recipe.',
         hint: 'The herb wants something sweet from the snow.' } },
 
@@ -24,6 +25,7 @@ RECIPES({
       makes: { item: 'antidote' },
       sell: { value: 9 },
       learn: {
+        where: 'saltmere',
         how: 'The sisters of Saltmere Abbey keep the old herbals.',
         hint: 'A cold mushroom would bind it.' } },
 
@@ -46,6 +48,7 @@ RECIPES({
       makes: { item: 'frost_salve', count: 2 },
       sell: { value: 9, likes: ['camp'] },
       learn: {
+        where: 'ysmund',
         how: 'Commander Hedda\'s patrols carry it in tins. Earn the Watch\'s trust and ask at the Watchtower.',
         hint: 'Fat that keeps the cold out, and something from under the snow that heals.' } },
 
@@ -58,6 +61,7 @@ RECIPES({
       takeApart: 'smokebomb',
       rogue: true,
       learn: {
+        where: 'ysmund',
         how: 'Smugglers on Ysmund harbour sell the trick at night. Or take a smokebomb apart.',
         hint: 'Fuel, something sticky that smokes, and a pinch of something white.' } },
 

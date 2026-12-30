@@ -73,8 +73,11 @@ function memory(o, snapshot) {
           ].map((weights) => ({ weights, scores: [] }));
         }
       } else {
-        let future = 0;
+        let future = 0,
+          chapter;
         for (const x of [...r.log].reverse()) {
+          if (chapter !== x.intent?.chapter) future = 0;
+          chapter = x.intent?.chapter;
           future = (x.reward || 0) + 0.87 * future;
           if (x.failureState) {
             const failed = (state.q[x.failureState] ??= { n: 0, value: 0 });

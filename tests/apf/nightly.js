@@ -357,6 +357,16 @@ async function main(args) {
     save();
     console.log(id, stop, status.completed, 'sessies');
     if (status.errors.length) process.exitCode = 1;
+    if (['Tijdslimiet', 'Voltooid'].includes(stop) && !status.errors.length) {
+      clearInterval(heartbeat);
+      workersPool.close();
+      const checks = await require('./reproduce').reproduce(id, 3);
+      if (checks.length) {
+        status.verification = checks;
+        console.table(checks);
+        save();
+      }
+    }
   } finally {
     clearInterval(heartbeat);
     workersPool?.close();

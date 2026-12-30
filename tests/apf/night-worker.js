@@ -45,7 +45,22 @@ async function execute({ root, stage, previous, task, manifest, benchmark }) {
   const r = await play({ ...o, seed: agent.seed }, null, { ...agent.config, onStep });
   if (benchmark)
     return { steps: r.log.length, stop: r.stop, peakMB: Math.ceil(process.resourceUsage().maxRSS / 1024) };
+  const incumbent = state.best || { weights: {} };
   const changed = agent.finish(r);
+  if (changed && o.mode === 'evolve' && changed.generation > r.training.generation) {
+    // Generation starts at offset 2000 + 8*g. Validation occupies 3000 + 8*g.
+    const seed = (o.seed - 7 + 1000) >>> 0;
+    r.training.validation = await require('./evidence').validate(
+      changed,
+      incumbent,
+      seed,
+      async (seed, weights) => {
+        const check = await play({ ...o, mode: 'baseline', seed }, null, { weights });
+        if (['fout', 'onderbroken'].includes(check.stop)) throw Error('Validatie mislukt: ' + seed);
+        return check;
+      },
+    );
+  }
   const after = changed ? Buffer.from(JSON.stringify(changed)) : before;
   if (changed) fs.writeFileSync(path.join(stage, 'profile.gz'), z.gzipSync(after));
   r.provenance = {

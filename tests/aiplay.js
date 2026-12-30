@@ -52,7 +52,7 @@ const hash = (s) => crypto.createHash('sha256').update(JSON.stringify(s)).digest
 async function play(input = {}, replay, config = {}) {
   const o = options(input),
     rng = random(o.seed ^ 0xbadcafe),
-    brain = player(o.persona, rng, config);
+    brain = player(o.persona, rng, { ...config, seed: o.seed });
   if (!replay && !o.browser && o.fate == null) o.fate = (o.seed ^ 0x73ae91bc) >>> 0;
   if (replay && !replay.options.realStart) o.realStart = false;
   const run = {
@@ -121,6 +121,7 @@ async function play(input = {}, replay, config = {}) {
         screen: s.body.slice(0, 200),
         i,
         action: a.label,
+        actionId: [s.place, a.ref ?? i, a.label].join('|'),
         nav: a.nav,
         kind: a.kind,
         choices: s.actions.length,
@@ -151,6 +152,16 @@ async function play(input = {}, replay, config = {}) {
       inspect(driver.snapshot, entry);
       config.onStep?.(entry.step, driver.snapshot);
       evaluate(driver.snapshot, entry);
+      if (entry.step === 750)
+        run.audit.at750 = {
+          gold: s.gold,
+          xp: driver.snapshot.xp,
+          missions: driver.missions.length,
+          h1: !!run.research.milestones['H1 door'],
+          h2: !!run.audit.h2End,
+          h3: !!run.audit.h3End,
+          objective: entry.intent?.objective,
+        };
       if (
         prior.world !== s.world ||
         run.journey.end?.step === entry.step ||
@@ -193,6 +204,7 @@ async function play(input = {}, replay, config = {}) {
     run.end = end;
     require('./apf/outcomes').diagnose(run);
     require('./apf/research').advise(run);
+    require('./apf/evidence').annotate(run);
     run.finalScreen = body.slice(0, 400);
   } catch (e) {
     if (replay) throw e;

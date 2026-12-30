@@ -2,7 +2,7 @@
 const fs = require('node:fs'),
   z = require('node:zlib');
 const { play } = require('../aiplay');
-const { data, trace } = require('./health');
+
 function candidates(rows) {
   const priority = (row) =>
     row.notes.some((x) => x.type === 'fout')
@@ -21,14 +21,22 @@ function candidates(rows) {
 }
 async function reproduce(id, limit = 5) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 1000) throw Error('Limiet 1–1000');
+  const { data, trace } = require('./health');
   const results = [];
   for (const row of candidates(data(id).rows).slice(0, limit)) {
     try {
       const r = JSON.parse(z.gunzipSync(fs.readFileSync(trace(id, row.task))));
+      if (r.metrics.build !== require('./metrics').build || r.metrics.policy !== require('./metrics').policy)
+        throw Error('Andere game- of spelerversie');
       if (!r.log.length || r.log.some((x) => !x.after)) throw Error('Onvolledige trace');
       const check = await play({ ...r.options, out: null, steps: r.log.length }, r);
       if (check.stop !== r.stop || check.log.length !== r.log.length) throw Error('Afwijkend einde');
-      results.push({ task: row.task, steps: r.log.length, result: 'Schermen en checkpoints bevestigd' });
+      results.push({
+        task: row.task,
+        verified: true,
+        steps: r.log.length,
+        result: 'Schermen en checkpoints bevestigd',
+      });
     } catch (e) {
       results.push({ task: row.task, result: e.message });
       process.exitCode = 1;
@@ -43,4 +51,4 @@ if (require.main === module)
       console.error(e);
       process.exitCode = 1;
     });
-module.exports = { candidates };
+module.exports = { candidates, reproduce };

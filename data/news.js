@@ -6,6 +6,11 @@ window.NEWS = [
     items: [
       'The ship\'s bell at the auction in Saltmere now brings you 4 crowns, as the story says. It used to cost you 4.'
     ] },
+  { v: 'days-go-on', version: '0.1.4', date: '2026-12-30', title: 'The days go on',
+    items: [
+      'After Chapter 1 the days keep counting: you reach Greyhold two days after your last day in Ysmund, not on day 3.',
+      'The Watch Badge among the rewards of Chapter 1 now shows its picture.'
+    ] },
   { v: 'three-in-the-lift', version: '0.1.4', date: '2026-12-30', title: 'Three in the Lift',
     items: [
       'A new small story in Greyhold, for heroes who have begun chapter 2. By day, two people stand in the lift of the mine with their backs to each other. They need a witness. It takes ten minutes, they say.'

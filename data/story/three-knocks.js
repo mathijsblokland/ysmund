@@ -26,44 +26,40 @@ STORY({
 
   // ---------- Where the story starts and comes back: additions to other scenes ----------
   addTo: { w_gh_mine: [
-    { before: 'ask-about-seam',
-      choices: [
-        { id: 'ask-knocking',
-          title: 'Ask Brann about the knocking',
-          show: 'quest.q_mine is not started',
-          starts: 'q_mine',
-          text: `"So you heard." He sighs. "Three knocks, every night, from a shaft that caved in
-                 forty years ago. My men won't go down. Will you?" **New task.** "Only at night.
-                 That's when it knocks."`,
-          effect: { quest: { q_mine: 'active' } },
-          xp: 1,
-          go: 'w_gh_mine' },
+    { id: 'ask-knocking',
+      title: 'Ask Brann about the knocking',
+      show: 'quest.q_mine is not started',
+      starts: 'q_mine',
+      text: `"So you heard." He sighs. "Three knocks, every night, from a shaft that caved in
+             forty years ago. My men won't go down. Will you?" **New task.** "Only at night.
+             That's when it knocks."`,
+      effect: { quest: { q_mine: 'active' } },
+      xp: 1,
+      go: 'w_gh_mine' },
 
-        { id: 'down-the-old-shaft',
-          title: 'Go down the old shaft',
-          show: 'quest.q_mine is active and not flag.mine_done',
-          need: 'night', needText: 'Only at night',
-          go: 'w_gh_deep' },
+    { id: 'down-the-old-shaft',
+      title: 'Go down the old shaft',
+      show: 'quest.q_mine is active and not flag.mine_done',
+      need: 'night', needText: 'Only at night',
+      go: 'w_gh_deep' },
 
-        { id: 'wait-for-night',
-          title: 'Wait at the mine until nightfall',
-          show: 'quest.q_mine is active and not night',
-          repeat: true,
-          text: `You sit on an ore cart and watch the shifts change. When it is dark, Brann hands
-                 you a lantern.`,
-          effect: { time: 'night' },
-          go: 'w_gh_mine' }
-      ] },
-    { choices: [
-        { id: 'tell-what-you-found',
-          title: 'Tell Brann what you found',
-          show: 'quest.q_mine is active and flag.mine_done',
-          text: `Brann listens, then laughs until he coughs. "Old Ottar! Forty years down there,
-                 and still too stubborn to die." He pays you double. **+25 crowns.**`,
-          effect: { quest: { q_mine: 'done' }, gold: 25 },
-          xp: 5,
-          go: 'w_gh_mine' }
-      ] }
+    { id: 'wait-for-night',
+      title: 'Wait at the mine until nightfall',
+      show: 'quest.q_mine is active and not night',
+      repeat: true,
+      text: `You sit on an ore cart and watch the shifts change. When it is dark, Brann hands
+             you a lantern.`,
+      effect: { time: 'night' },
+      go: 'w_gh_mine' },
+
+    { id: 'tell-what-you-found',
+      title: 'Tell Brann what you found',
+      show: 'quest.q_mine is active and flag.mine_done',
+      text: `Brann listens, then laughs until he coughs. "Old Ottar! Forty years down there,
+             and still too stubborn to die." He pays you double. **+25 crowns.**`,
+      effect: { quest: { q_mine: 'done' }, gold: 25 },
+      xp: 5,
+      go: 'w_gh_mine' }
   ] },
 
   // ---------- Fights ----------

@@ -89,11 +89,7 @@
       text: S => { const X = window.EXPED, site = X.sites[S.exSite];
         return `<p><b>${H.siteName(S.exSite)}.</b> ${H.siteDesc(S.exSite)}</p><p>The search takes ${site.days} ${site.days === 1 ? 'day' : 'days'} there and back. It needs ${({ survival: 'Survival', arms: 'Arms', lore: 'Lore' })[site.skill] || site.skill}. A ${site.roles.map(r => H.roleName(r).toLowerCase()).join(' or ')} helps, and so does every extra pair of hands. While they are gone, they do not help you on the road.</p>`; },
       choices: [0, 1, 2].map(i => partyChoice(S => { const p = H.present(S)[i]; return p ? [p] : []; }))
-        .concat([partyChoice(S => H.present(S).length > 1 ? H.present(S) : []), { t: 'Back', go: 'w_exped' }]) },
-    w_gh_seam: { art: 'scene_greyhold_mine', title: 'The New Seam',
-      enter: S => { S.flags.ch2_hook = true; },
-      text: () => '<p>Brann wipes his hands on his apron and lowers his voice. "You will hear it soon enough. Three days ago the night shift broke into a new seam. Blue crystal, the same as that stone of yours in Ysmund."</p><p>He looks at the dark mouth of the mine. "Since then there is a sound down there. Not knocking. Breathing. The Guild wants to dig on. The old clan wants it sealed. And two of my lads did not come up this morning."</p><p class="ch2note"><b>Chapter 2, The Hollow Below, begins here.</b> It is still being written. Until then the Rimewild is yours: trade, explore, and finish what you started.</p>',
-      choices: [{ t: 'Back to the mine', go: 'w_gh_mine' }] }
+        .concat([partyChoice(S => H.present(S).length > 1 ? H.present(S) : []), { t: 'Back', go: 'w_exped' }]) }
   };
 
   // Choosing your skills again: one place on the coast, the Still Pool under Saltmere Abbey. First the story, then

@@ -34,11 +34,12 @@
   const COMPARE = { '>': (a, b) => a > b, '<': (a, b) => a < b, '>=': (a, b) => a >= b, '<=': (a, b) => a <= b };
 
   // The chapter and the scene that are being built.
-  let CHAPTER = null, HERE = '', ART = '';
+  let CHAPTER = null, HERE = '', ART = '', FACTS = {};      // FACTS: conditions with a name of their own, for one story
   const read = {};
   // Gives a function of the hero. names: every name the condition uses, for the check ({ kind, name, value }).
   function condition(text) {
     if (typeof text !== 'string' || !text.trim()) throw wrong('no-condition', String(text));
+    if (Object.keys(FACTS).some(k => new RegExp(`\\b${k}\\b`).test(text))) return parse(text);
     const key = text.includes('tries.') ? HERE + ' ' + text : text; return read[key] || (read[key] = parse(text));
   }
   function parse(text) {
@@ -75,6 +76,7 @@
       if (next() === 'can' && tokens[i + 1] === 'join') { i += 2; names.push({ kind: 'crew', name: t }); return S => window.H.canRejoin(S, t); }
       if (next() === 'fell') { i++; names.push({ kind: 'crew', name: t }); return S => (S.flags.parted || {})[t] === 'fell'; }
       if (FACT[t]) return S => !!FACT[t](S);
+      if (Object.prototype.hasOwnProperty.call(FACTS, t)) { const own = FACTS[t], was = FACTS; FACTS = {}; try { const f = condition(own); names.push(...f.names); return f; } finally { FACTS = was; } }
       const x = term(t); if (!x) throw wrong('word', t);
       if (COMPARE[next()]) { if (['quest', 'learned'].includes(x.kind) || WORD[x.kind]) throw wrong('no-number', t); return compare(x.get, take(), t === 'time'); }
       if (next() === 'is') {
@@ -117,11 +119,15 @@
   // {price}, {name}, {crew.scout} and {flag.stake} are filled in. **bold** and *italic*. Line breaks in the file do not count.
   // A story can give names of its own to pieces of text that come back often: names: { seeker: { if: '...', text: 'Runa', else: 'Doran' } }.
   let NAMES = {};
-  const within = (names, f) => { const was = NAMES; NAMES = names || {}; try { return f(); } finally { NAMES = was; } };
+  // facts: { clan_trusts: 'flag.clan >= 2 or learned.clan_oath' } does the same for a condition: then you write show: 'clan_trusts'.
+  const within = (def, f) => { const was = NAMES, had = FACTS; NAMES = (def || {}).names || {}; FACTS = (def || {}).facts || {}; try { return f(); } finally { NAMES = was; FACTS = had; } };
+  const present = S => (S.crew || []).filter(m => !m.away), holder = S => present(S).find(m => m.role === 'guard') || present(S)[0];
   const SLOT = { price: () => null, name: S => window.H.esc(S.name), open_tasks: S => openTasks(S).join(', '),
-    bed_time: S => window.H.bedTime(S), still_unwell: S => window.H.stillUnwell(S).trim(), found: S => S.lastFind };      // until when you sleep · what still ails you after it · what you found just now
+    bed_time: S => window.H.bedTime(S), still_unwell: S => window.H.stillUnwell(S).trim(), found: S => S.lastFind,
+    // the first of your crew that is with you · who would stand and fight for you: a guard, or else that first one · who fell just now
+    companion: S => (present(S)[0] || {}).name, holder: S => (holder(S) || {}).name, fallen: S => S.lastFell };      // until when you sleep · what still ails you after it · what you found just now
   function slot(t) {
-    if (Object.prototype.hasOwnProperty.call(NAMES, t)) { const x = NAMES[t]; return within({}, () => line(x)); }
+    if (Object.prototype.hasOwnProperty.call(NAMES, t)) { const x = NAMES[t], was = NAMES; NAMES = {}; try { return line(x); } finally { NAMES = was; } }
     if (SLOT[t]) return t === 'price' ? (S, price) => String(price(S)) : SLOT[t];
     if (NUMBER[t]) return S => String(NUMBER[t](S));
     if (/^crew\.\w+$/.test(t)) return S => window.H.crewName(S, t.slice(5));
@@ -167,7 +173,7 @@
     xp: x => { const n = amount(x); return S => window.H.addXp(S, n(S)); },
     // 'a' · ['a', 'b'] · { a: 'up' } · { a: false } takes it away · { a: { add: 1 } } counts · { a: { inDays: 2 } } remembers a day
     flag: x => { if (typeof x === 'string' || Array.isArray(x)) return each(x, (S, k) => { S.flags[k] = true; });
-      const l = Object.keys(x).map(k => { const v = x[k]; if (v === false) return S => { delete S.flags[k]; }; if (v && typeof v === 'object' && 'inDays' in v) return S => { S.flags[k] = S.time.day + v.inDays; }; if (v && typeof v === 'object' && 'add' in v) { const n = amount(v.add); return S => { S.flags[k] = (S.flags[k] || 0) + n(S); }; } if (v && typeof v === 'object') { const f = pick(v, 'is', y => () => y); return S => { const y = f(S); if (y != null) S.flags[k] = y; }; } return S => { S.flags[k] = v; }; }); return S => l.forEach(f => f(S)); },
+      const l = Object.keys(x).map(k => { const v = x[k]; if (v === false) return S => { delete S.flags[k]; }; if (v && typeof v === 'object' && 'sameAs' in v) return S => { S.flags[k] = S.flags[v.sameAs]; }; if (v && typeof v === 'object' && 'inDays' in v) return S => { S.flags[k] = S.time.day + v.inDays; }; if (v && typeof v === 'object' && 'add' in v) { const n = amount(v.add); return S => { S.flags[k] = (S.flags[k] || 0) + n(S); }; } if (v && typeof v === 'object') { const f = pick(v, 'is', y => () => y); return S => { const y = f(S); if (y != null) S.flags[k] = y; }; } return S => { S.flags[k] = v; }; }); return S => l.forEach(f => f(S)); },
     quest: x => { const l = Object.keys(x); l.forEach(k => { if (!/^[a-z_]+$/.test(x[k])) throw wrong('quest-state', String(x[k])); }); return S => l.forEach(k => window.H.quest(S, k, x[k])); },
     item: x => counted(x, (S, k, n) => n < 0 ? window.H.take(S, k, -n) : n && window.H.give(S, k, n)),
     material: x => counted(x, (S, k, n) => window.H.giveMat(S, k, n)),
@@ -185,6 +191,10 @@
     cart: x => x === 'repaired' ? S => window.H.repairCart(S) : x === 'damaged' ? S => { S.flags.lost_more = window.H.damageCart(S); } : S => window.H.buyCart(S, x),
     loseCargo: x => { const n = amount(x); return S => { S.flags.lost_cargo = window.H.loseCargo(S, n(S)); }; },
     strain: x => each(x, (S, k) => { S.sore = S.sore || {}; S.sore[k] = (S.sore[k] || 0) + 1; }),
+    // falls: 'holder' · that one of your crew dies here. {fallen} is the name, and this flag keeps it.
+    falls: x => { if (!x || !x.who || !x.flag) throw wrong('effect-value', 'falls'); return S => { const m = x.who === 'holder' ? holder(S) : S.crew.find(c => c.id === x.who); S.lastFell = m.name; S.crew = S.crew.filter(c => c.id !== m.id); S.flags.parted = S.flags.parted || {}; S.flags.parted[m.id] = 'fell'; S.flags[x.flag] = m.name; }; },
+    // A chapter in the open world is done: { number: 2, title: '...', ending: 'outcome2', stars: { 'The Sealed Deep': 3 } }
+    chapterDone: x => { if (!x || !x.number || !x.ending || !x.stars) throw wrong('effect-value', 'chapterDone'); const n = Object.fromEntries(Object.entries(x.stars).map(([k, v]) => [k, amount(v)])); return S => { const e = S.flags[x.ending]; window.H.snapChapter(S, x.number, x.title, e, (n[e] ? n[e](S) : 0) || 2); }; },
     rest: x => { if (x !== true) throw wrong('effect-value', 'rest'); return S => window.H.rest(S); },
     // The way out for what has no words: a function with a name in js/story-code.js.
     do: x => { const l = list(x).map(k => { const f = (window.STORY_CODE || {})[k]; if (!f) throw wrong('do', k); return f; }); return S => l.forEach(f => f(S)); }
@@ -242,7 +252,7 @@
     // event: 'city' · when a new day has begun, something can happen before you see this scene
     if (x.event) { const id = HERE, next = s.redirect; s.redirect = tell(S => { if (S.pendingCity) { S.pendingCity = false; const e = window.H.drawEvent(S, x.event, id); if (e) return e; } return typeof next === 'function' ? next(S) : next; }, 'go', x.redirect); }
     if (x.town) window.asTown(s, x.town);   // the middle of a town: data/world.js
-    for (const k of ['end', 'passed', 'next', 'fatal']) if (x[k]) s[k] = x[k]; if (x.starts) s.starts = true; return s;
+    for (const k of ['end', 'passed', 'next', 'fatal', 'chapterNo', 'chapterTitle']) if (x[k]) s[k] = x[k]; if (x.starts) s.starts = true; return s;
   }
   function quest(x) {
     const q = { title: x.title, type: x.type, where: x.where, glyph: x.glyph, colour: x.colour, text: tell(words(x.text), 'text', x.text) }; told.set(q, x);
@@ -263,11 +273,14 @@
   // { use: 'free-lies' } stands for the choices with that name in shared: the same ones in more than one scene.
   const open = (l, def) => (l || []).flatMap(c => { if (!c.use) return [c]; const s = (def.shared || {})[c.use]; if (!s) throw wrong('use', c.use); return s; });
   const additions = x => !Array.isArray(x) ? [x] : x.some(y => y.choices) ? x : [{ choices: x }];
-  window.STORY = def => within(def.names, () => {
+  window.STORY = def => within(def, () => {
     const C = CHAPTER = window.CHAPTERS[def.chapter || 'world'], at = (id, f) => { HERE = id; try { return f(); } finally { HERE = ''; } }; stories.push(def);
     if (def.quest) { C.quests = C.quests || {}; C.quests[def.quest.id] = quest(def.quest); }
     // The chapter itself: its own page in the journal, the clues, and what is told at the end.
-    if (def.main) C.main = quest(def.main); if (def.clues) { C.clues = C.clues || []; C.clues.push(...def.clues); if (def.quest) { C.clueQuest = C.clueQuest || {}; def.clues.forEach(k => { C.clueQuest[k] = def.quest.id; }); } }
+    if (def.main) C.main = quest(def.main); if (def.clues) { C.clues = C.clues || []; C.clues.push(...def.clues.map(k => k.main || k));   // { main: 'false_light' }: a clue of the main task
+      if (def.quest) { C.clueQuest = C.clueQuest || {}; def.clues.forEach(k => { if (!k.main) C.clueQuest[k] = def.quest.id; }); } }
+    // Between two chapters the main card in the journal points the way: the first one whose when fits. card: false means none, the task of the chapter shows.
+    if (def.stages) (C.mainStages = C.mainStages || []).push(...def.stages.map(s => ({ when: tell(yes(s.when), 'condition', s.when), quest: s.card ? quest(s.card) : null })));
     if (def.echoes) C.echoes = [...(C.echoes || []), ...def.echoes.map(e => ({ when: tell(yes(e.if), 'condition', e.if), text: words(e.text) }))];
     for (const id in def.scenes || {}) C.scenes[id] = at(id, () => scene(def.scenes[id], open(def.scenes[id].choices, def)));
     // Extra choices in scenes of others: before the way out, which always stands last. Or at: 'first', at: 'last', before: 'the-id-of-a-choice'.
@@ -283,5 +296,5 @@
     for (const id in def.scenes || {}) { const d = def.scenes[id].deck; if (d) for (const one of list(d)) { const D = C.decks || (C.deal = C.deal || {}); (D[one] = D[one] || []).push(id); } }
   });
   window.STORIES = stories;
-  window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, fight, within, isOne, additions, open, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), WORD: Object.keys(WORD), FACT: Object.keys(FACT), EFFECT: Object.keys(EFFECT), SAME };
+  window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, fight, within, isOne, additions, open, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), SLOT: Object.keys(SLOT), WORD: Object.keys(WORD), FACT: Object.keys(FACT), EFFECT: Object.keys(EFFECT), SAME };
 })();

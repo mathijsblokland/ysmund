@@ -21,13 +21,12 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/world.js`: how the Rimewild works, the open world after chapter 1: the map, day and night, gathering, hiring and search parties. Its towns, tasks and events are in `data/story`.
 - `data/peace.js`: the puzzle that opens a market that shut you out, new every time, with one right order
 - `data/tavern.js`: games at the inns, played with the Fate Deck: the drinking contest (Ysmund), Goblin's Eye (Greyhold), Dragon's Dice (Saltmere) and arm wrestling (Hvitmark).
-- `data/story/*.js`: the stories in their new form, one file each, without code (docs/story-language.md). `js/story.js` turns them into scenes. All of chapter 1 (`dark-beacon.js`, `ysmund-*.js` and its five side quests) the open world (`town-*.js`, `rimewild-*-events.js` and its tasks) and all the small stories are here; chapters 2 and 3 follow (docs/story-plan.md).
+- `data/story/*.js`: the stories in their new form, one file each, without code (docs/story-language.md). `js/story.js` turns them into scenes. All of chapter 1 (`dark-beacon.js`, `ysmund-*.js` and its five side quests), the open world (`town-*.js`, `rimewild-*-events.js` and its tasks) chapter 2 (`hollow-below.js`) and all the small stories are here; chapter 3 follows (docs/story-plan.md).
 - `data/mapterrain.js` and `js/mapart.js`: the map of the Rimewild, drawn by code instead of one big picture: coast, land, ice, names, little drawings and fog. Change the land in `data/mapterrain.js`; each place gets a round picture (`place_<id>`, a full square: the game cuts the circle and draws the rim) above its pin. Never scale the map at rest: Safari blurs a scaled layer, so everything gets its real size (`--s`).
 - `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.
 - `data/crafting.js`: gathering, cooking and crafting: materials, where you find them, stations, recipes and how you learn them.
 - `data/caravan.js`: carts, crew roles, wages and moods, named crew with their life mottos, and people for hire at the inns.
 - `data/expeditions.js`: search parties: the sites your crew can search, how hard they are, what they find and how long a site needs to grow back.
-- `data/chapter2.js`: chapter 2, The Hollow Below: the scenes under Greyhold, its fights, its quest and its endings.
 - `supabase/`: the database for accounts and the online copy of heroes, with a guide to set it up.
 - `data/online.js`, `js/online.js`: which database the game uses (none while the address is empty), and signing in.
 - `js/tally.js`: numbers about heroes of players without an account, after the game told them so, with a switch in the menu.

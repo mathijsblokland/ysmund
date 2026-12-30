@@ -130,12 +130,6 @@ STORY({
           closed: 'Your back has had enough of the spoil heaps',
           bonus: { if: 'flag.supper_end is kept', add: 1 } },
 
-        { id: 'ask-about-seam',
-          title: 'Ask Brann about the new seam',
-          show: `visited.camp and visited.greyhold and visited.saltmere and visited.ruin and not
-                 flag.ch2_hook`,
-          go: 'w_gh_seam' },
-
         { id: 'back-to-street',
           title: 'Back to the street',
           go: 'w_greyhold' }

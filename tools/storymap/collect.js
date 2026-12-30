@@ -11,7 +11,7 @@ function collect() {
   const L = w.STORY_LANGUAGE, say = require('./words')(L), story = {}, storyAt = (file, word, from = 0) => { const s = story[file].src, i = s.indexOf(word, from); return { file, line: lineOf(s, Math.max(0, i)) }; };
   // The names a story gives to its own pieces of text: only for the texts of that story.
   const inside = (x, y) => x === y || (x && typeof x === 'object' && Object.values(x).some(z => inside(z, y)));
-  const namesOf = t => { if (!w.STORIES.some(d => d.names)) return null; const d = w.STORIES.find(s => s.names && inside(s, t.x)); return d && d.names; };
+  const namesOf = t => w.STORIES.find(s => (s.names || s.facts) && inside(s, t.x));
   for (const def of w.STORIES) { const file = `data/story/${def.id}.js`; story[file] = { def, src: fs.readFileSync(path.join(root, file), 'utf8') }; }
   const engine = {}; for (const f of fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js'))) engine['js/' + f] = fs.readFileSync(path.join(root, 'js', f), 'utf8');
   const lineOf = (t, i) => t.slice(0, i).split('\n').length, tidy = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -22,11 +22,11 @@ function collect() {
   const heads = (file, re, make) => { const list = sections[file] = [], lines = files[file].split('\n'); lines.forEach((l, i) => { const m = l.match(re); if (!m) return; const intro = []; for (let j = i + 1; /^\s*\/\/ /.test(lines[j]); j++) intro.push(lines[j].replace(/^\s*\/\/ /, '')); const id = make(m, intro.join(' ')); if (id) list.push([i + 1, id]); }); };
   const nice = s => s.toLowerCase().replace(/(^|\s|-)(\w)/g, (_, a, b) => a + b.toUpperCase());
   // The towns and the events of the open world have no task of their own.
-  const PART = { 1: 'Hoofdstuk 1' }, partOf = def => PART[def.chapter] || (/^(town-|rimewild-)/.test(def.id) || ['first-fire', 'lost-hunters', 'three-knocks', 'living-off-the-land', 'compass-for-rurik', 'letter-for-the-keeper'].includes(def.id) ? 'Open wereld' : 'Kleine verhalen'), storyGroups = one => { for (const file in story) { if (partOf(story[file].def) !== one) continue; const { def, src } = story[file], head = src.split('\n').filter((l, i, a) => l.startsWith('//') && a.slice(0, i).every(x => x.startsWith('//'))).map(l => l.slice(3));
-    story[file].group = group('st-' + tidy(def.title || (def.quest ? def.quest.title : def.id)), def.title || (def.quest ? def.quest.title : def.id), partOf(def), head.slice(1).join(' ')).id; } };
+  const PART = { 1: 'Hoofdstuk 1' }, partOf = def => PART[def.chapter] || (def.stages ? 'Hoofdstuk 2' : '') || (/^(town-|rimewild-)/.test(def.id) || ['first-fire', 'lost-hunters', 'three-knocks', 'living-off-the-land', 'compass-for-rurik', 'letter-for-the-keeper'].includes(def.id) ? 'Open wereld' : 'Kleine verhalen'), storyGroups = one => { for (const file in story) { if (partOf(story[file].def) !== one) continue; const { def, src } = story[file], head = src.split('\n').filter((l, i, a) => l.startsWith('//') && a.slice(0, i).every(x => x.startsWith('//'))).map(l => l.slice(3));
+    story[file].group = group('st-' + tidy(def.title || (def.quest ? def.quest.title : def.id)), def.title || (def.quest ? def.quest.title : def.id), partOf(def), head.slice(1).join(' ') + (def.facts ? ' Voorwaarden met een eigen naam: ' + Object.entries(def.facts).map(([k, v]) => `${k} = ${v}`).join('; ') + '.' : '')).id; } };
   storyGroups('Hoofdstuk 1'); storyGroups('Open wereld');
   group('world-events', 'Gebeurtenissen van hoofdstuk 3', 'Open wereld'); group('world', 'Regels van de open wereld', 'Open wereld'); sections['data/world.js'] = [[1, 'world']];
-  sections['data/chapter2.js'] = [[1, group('ch2', 'The Hollow Below', 'Hoofdstuk 2').id]];
+  storyGroups('Hoofdstuk 2');
   group('ch3', "The Crown's Bargain", 'Hoofdstuk 3'); sections['data/chapter3.js'] = [[1, 'ch3']];
   { const at = files['data/chapter3.js'].split('\n').findIndex(l => /-{6,} new events/.test(l)); if (at > -1) sections['data/chapter3.js'].push([at + 1, 'world-events']); }
 
@@ -37,7 +37,7 @@ function collect() {
   // ---------- one scene ----------
   const scenes = {}, flags = {}, stats = { functions: 0, words: 0, code: 0 };
   const flag = (kind, name, at) => { const f = flags[name] = flags[name] || { set: [], read: [] }; const s = JSON.stringify(at); if (!f[kind].some(x => JSON.stringify(x) === s)) f[kind].push(at); };
-  const ask = (kind, f, at) => { if (typeof f !== 'function') return f; const t = L.told(f), r = t ? say(t, was => (t.kind === 'also' ? effect(was, at) : text(was, at)) || [], namesOf(t)) : R[kind](f); stats.functions++; if (r.raw || r.value === null) stats.code++; else stats.words++; r.reads.forEach(x => flag('read', x, at)); r.sets.forEach(x => flag('set', x, at)); return r.value; };
+  const ask = (kind, f, at) => { if (typeof f !== 'function') return f; const t = L.told(f), r = t ? L.within(namesOf(t), () => say(t, was => (t.kind === 'also' ? effect(was, at) : text(was, at)) || [], (namesOf(t) || {}).names)) : R[kind](f); stats.functions++; if (r.raw || r.value === null) stats.code++; else stats.words++; r.reads.forEach(x => flag('read', x, at)); r.sets.forEach(x => flag('set', x, at)); return r.value; };
   const text = (f, at) => { const v = ask('text', f, at); return v == null || v === '' ? null : Array.isArray(v) ? v : [String(v)]; };
   const effect = (f, at) => f ? ask('effect', f, at) || [] : [];
   const allScenes = {}, keyOf = (ch, id) => ch !== '1' && w.CHAPTERS['1'].scenes[id] ? `${id}@${ch}` : id; let now = '1';   // two scenes can share a name (ko)
@@ -103,7 +103,7 @@ function collect() {
   // ---------- to the groups ----------
   for (const id in scenes) group(scenes[id].group).scenes.push(id);
   for (const id in scenes) scenes[id].choices.forEach((c, i) => { if (c.from) group(c.from).hooks.push({ scene: id, choice: i }); });
-  for (const k in quests) { const q = quests[k], n = {}; { const own = Object.values(story).find(({ def }) => def.quest && def.quest.id === q.id && String(def.chapter || 'world') === q.ch); if (own) q.group = own.group; else if (q.id === 'q_hollow') q.group = 'ch2'; else if (q.id === 'q_crown') q.group = 'ch3'; else { for (const id in scenes) if ((scenes[id].ch === '1') === (q.ch === '1')) scenes[id].choices.forEach(c => { if (JSON.stringify(c).includes(`"starts":"${q.id}"`) || JSON.stringify(c).includes(`quest.${q.id} →`)) n[scenes[id].group] = (n[scenes[id].group] || 0) + 1; }); q.group = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || (q.ch === '1' ? 'st-thedarkbeacon' : 'world'); } } group(q.group).quests.push(k); }
+  for (const k in quests) { const q = quests[k], n = {}; { const own = Object.values(story).find(({ def }) => def.quest && def.quest.id === q.id && String(def.chapter || 'world') === q.ch); if (own) q.group = own.group; else if (q.id === 'q_crown') q.group = 'ch3'; else { for (const id in scenes) if ((scenes[id].ch === '1') === (q.ch === '1')) scenes[id].choices.forEach(c => { if (JSON.stringify(c).includes(`"starts":"${q.id}"`) || JSON.stringify(c).includes(`quest.${q.id} →`)) n[scenes[id].group] = (n[scenes[id].group] || 0) + 1; }); q.group = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || (q.ch === '1' ? 'st-thedarkbeacon' : 'world'); } } group(q.group).quests.push(k); }
   // The order of the file is the order in which the story was written. How far a scene is from the start of its story: for the drawing.
   for (const g of groups) { const own = new Set(g.scenes);
     const order = { 'data/chapter1-more.js': 1, 'data/chapter1.js': 0 }; g.scenes.sort((a, b) => { const x = scenes[a], y = scenes[b]; return x.file === y.file ? x.line - y.line : (order[x.file] ?? 2) - (order[y.file] ?? 2) || x.file.localeCompare(y.file); });

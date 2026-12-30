@@ -59,10 +59,13 @@ function stage() {
       if (k !== 'flags' || (v[x] !== false && v[x] !== 0)) o[k + '.' + x] = w.JSON.stringify(v[x]); } else o[k] = w.JSON.stringify(k === 'gold' && v < 0 ? 0 : v); } return o; };
   return { g, w, S, put, fields, errors };
 }
+// Scenes you only reach in one way: a hero who cannot be there is not recorded.
+const NEEDS = { c2_sacrifice: S => (S.crew || []).some(m => !m.away) };
 // Asks and does everything in one part of the story. view(S): what the story gets to see (the maker of the recording listens in).
 function play(st, part, json, view = S => S) {
   const { w, S, put, fields } = st, out = [];
-  put(json); const before = fields(); let dirty = false;
+  put(json); if (NEEDS[part.scene] && !NEEDS[part.scene](S)) return out;
+  const before = fields(); let dirty = false;
   const call = (f, does, at) => {
     if (dirty) { put(json); dirty = false; }
     w.Math.random = seeded(7); let r;
@@ -78,6 +81,7 @@ function play(st, part, json, view = S => S) {
   };
   const walk = (x, at, key) => {
     if (typeof x === 'function') return walk(call(x, DOES.has(key), at), at, key + '()');
+    if (typeof x === 'string' && x === part.scene && /(^|\.)go$/.test(at)) return;   // staying here is the same as going nowhere
     if (typeof x === 'string') return x && out.push([at, tidy(x)]);   // an empty text is the same as no text
     if (x === null || x === undefined || x === false || typeof x !== 'object') { if (x || x === 0) out.push([at, x]); return; }
     if (typeof x.nodeType === 'number') return;

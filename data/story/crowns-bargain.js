@@ -835,16 +835,14 @@ STORY({
 
     c3_end_bargain: {
       title: `The Crown's Bargain`,
-      art: { if: 'crystal_stirs', art: 'ending_mist_south', else: 'ending_crowns_bargain' },
+      art: { if: 'flag.mist_south', art: 'ending_mist_south', else: 'ending_crowns_bargain' },
       enter: [
         { if: 'chapter 4 exists and not flag.outcome3', quest: { q_crown: 'done' } },
-        // The mist follows the ship every time, also when nothing stirred before: the second text
-        // below never shows. An old mistake, to be repaired on its own (docs/story-plan.md).
+        // The mist only follows the ship when it was awake already. So look first: after this the
+        // Silence stirs in any case.
+        { if: 'crystal_stirs and not flag.outcome3', flag: 'mist_south' },
         { if: 'not flag.outcome3',
-          flag: {
-            outcome3: `The Crown's Bargain`,
-            silence_stirs: true, crown_charter: true, mist_south: true
-          },
+          flag: { outcome3: `The Crown's Bargain`, silence_stirs: true, crown_charter: true },
           gold: 120, rep: { merchants: 3, watch: -2, quay: -1 }, xp: 8 }
       ],
       text: {

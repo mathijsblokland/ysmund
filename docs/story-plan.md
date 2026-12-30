@@ -67,7 +67,6 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 | `recipe_fish_stew`, `recipe_smoked_whale`, `ruin_known` | Restjes: het recept en de kaart worden al op een andere manier onthouden |
 
 ### Fouten voor een eigen PR, gevonden op 30 december 2026
-- **The Crown's Bargain** (`c3_end_bargain`): de mist gaat altijd mee naar het zuiden. Het was de bedoeling dat dat alleen gebeurt als er eerder al iets was wakker gemaakt. Daardoor ziet niemand de rustige tekst en het beeld `ending_crowns_bargain`, en krijgt dit einde altijd 1 ster in plaats van soms 2.
 - **De aanwijzing `c3_ledger`** staat in het dagboek bij de hoofdkaart, en de andere vier bij de taak van hoofdstuk 3.
 
 ## De opname

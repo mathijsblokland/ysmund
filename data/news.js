@@ -2,6 +2,10 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'crowns-bargain', version: '0.1.4', date: '2026-12-30', title: 'A bargain can end two ways',
+    items: [
+      'In The Crown\'s Bargain, one of the endings now looks back at what you did in Greyhold. Heroes who left the deep in peace see a different page.'
+    ] },
   { v: 'go-on', version: '0.1.2', date: '2026-12-27', title: 'Where were we?',
     items: [
       'Close the game whenever you like, even in the middle of a test or a fight. You go on where you were, with the same card.',

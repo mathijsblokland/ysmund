@@ -1,6 +1,6 @@
 # Ysmund · Campagneatelier
 
-Start vanuit de projectmap met `npm run marketing`. Open http://127.0.0.1:4178 en kies de eerste dag. Bekijk de 16 Engelse concepten, keur er een goed en klik op **Simuleer 30 dagen**. Alleen goedgekeurde berichten verschijnen in het overzicht. Met **Herstel** zet je een beslissing terug naar concept. Stop met Ctrl+C.
+Start vanuit de projectmap met `npm run marketing`. Open de URL uit de terminal en kies de eerste dag. De server probeert vanaf 4178 maximaal 21 opeenvolgende poorten. Kies zelf een beginpoort met `MARKETING_PORT=4280 npm run marketing`. Gebruik steeds dezelfde poort om eerder opgeslagen browserbesluiten terug te zien. Bekijk de 16 Engelse concepten, keur er een goed en klik op **Simuleer 30 dagen**. Alleen goedgekeurde berichten verschijnen in het overzicht. Met **Herstel** zet je een beslissing terug naar concept. Stop met Ctrl+C.
 
 De lokale server leest bij het starten het beeldregister en controleert de selectie uit campaign.mjs tegen de basislijst, open herzieningen, de bestanden en bij gekoppelde scènes de art-verwijzingen in hoofdstuk 1. Herstart na bronwijzigingen en ververs de pagina. Nieuwe beelden komen pas in aanmerking na handmatige selectie en controle van de tekst op spoilers. De technische controle beoordeelt geen verhaalinhoud of beeldkwaliteit.
 

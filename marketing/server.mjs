@@ -15,14 +15,26 @@ if (process.argv.includes('--simulate')) {
     ['/plan',['application/json',JSON.stringify(plan)]],
     ...ready.map(p => ['/'+p.file,['image/webp',readFileSync(new URL(p.file,root))]])
   ])
-  createServer((req,res) => {
+  let port = Number(process.env.MARKETING_PORT ?? 4178)
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('Gebruik voor MARKETING_PORT een poort van 1 tot 65535.')
+  }
+  const last = Math.min(port + 20, 65535)
+  const server = createServer((req,res) => {
     const route = routes.get(req.url)
-    if (!route || req.headers.host !== '127.0.0.1:4178' || req.method !== 'GET') {
+    if (!route || req.headers.host !== '127.0.0.1:'+port || req.method !== 'GET') {
       res.writeHead(404).end()
       return
     }
     res.writeHead(200, {'Content-Type':route[0], 'Cache-Control':'no-store',
       'Cross-Origin-Resource-Policy':'same-origin','X-Frame-Options':'DENY'})
     res.end(route[1])
-  }).listen(4178,'127.0.0.1',()=>console.log('http://127.0.0.1:4178 • Alleen simulatie'))
+  })
+  server.on('error', error => {
+    if (error.code !== 'EADDRINUSE' || port >= last) throw error
+    console.log('Poort', port, 'bezet, probeer', port + 1)
+    server.listen(++port, '127.0.0.1')
+  })
+  server.on('listening', () => console.log('http://127.0.0.1:'+port+' • Alleen simulatie'))
+  server.listen(port, '127.0.0.1')
 }

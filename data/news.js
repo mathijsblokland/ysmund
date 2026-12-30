@@ -2,10 +2,6 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
-  { v: 'somebodys-egg', version: '0.1.4', date: '2026-12-30', title: "Somebody's Egg",
-    items: [
-      'A new small story. The children of Hvitmark Camp are sitting on something, and they cannot sit still. Go and see them by day, once you have been on the road for a while.'
-    ] },
   { v: 'go-on', version: '0.1.2', date: '2026-12-27', title: 'Where were we?',
     items: [
       'Close the game whenever you like, even in the middle of a test or a fight. You go on where you were, with the same card.',

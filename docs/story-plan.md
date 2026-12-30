@@ -19,7 +19,7 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [x] PR 10: hoofdstuk 2
 - [x] PR 11: hoofdstuk 3
 - [x] PR 12: opruimen
-- [x] PR 13: handleiding, `npm run nieuw-verhaal` en één nieuw verhaal (Somebody's Egg)
+- [x] PR 13: handleiding en `npm run nieuw-verhaal`. Het nieuwe verhaal (Somebody's Egg) is klaar maar geparkeerd: tak `parked/somebodys-egg`
 
 **Over in de nieuwe vorm:** 214 van de 218 scènes, 4 nooduitgangen (`js/story-code.js`). De vier andere blijven code: zie "Wat code blijft".
 

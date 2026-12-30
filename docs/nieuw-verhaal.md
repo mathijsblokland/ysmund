@@ -22,7 +22,7 @@ Een nieuw verhaal is één nieuw bestand. Aan de motor hoeft niets te veranderen
 
 | Wat | Hoe |
 |---|---|
-| Namen | Scènes beginnen met `st_`, taken met `q_`. Alle vlaggen van één verhaal beginnen met hetzelfde woord: `auk_day`, `auk_name`, `auk_end` |
+| Namen | Scènes beginnen met `st_`, taken met `q_`. Alle vlaggen van één verhaal beginnen met hetzelfde woord: `coffin_open`, `coffin_told`, `coffin_end` |
 | `id` van een keuze | Kort, met streepjes, en daarna nooit meer veranderen: helden onthouden hem |
 | Begin van een taak | Zet `starts: 'q_...'` bij de keuze: dan krijgt hij het gouden teken |
 | Uitgang | In elke scène is er altijd een keuze om weg te gaan, als laatste |
@@ -34,9 +34,9 @@ Een nieuw verhaal is één nieuw bestand. Aan de motor hoeft niets te veranderen
 - Het verhaal en de regel in `index.html`.
 - Een regel in `data/news.js` (What's new).
 - Een nieuwe opname: kijk eerst met `npm run story-diff -- develop` of alleen jouw verhaal anders is, en draai dan `npm run story-record` (± 4 minuten).
-- Een test die elk einde een keer speelt. Voorbeeld: `tests/somebodys-egg.test.js`.
+- Een test die elk einde een keer speelt. Voorbeeld: `tests/stories2.test.js`.
 - `npm run check`, `npm run verhaalcontrole`, `npm test` en `npm run playtest` zonder fouten.
 
 ## Een voorbeeld
 
-`data/story/somebodys-egg.js` is het eerste verhaal dat meteen in deze vorm is geschreven. Het gebruikt een teller van dagen, een naam die de speler kiest, een keuze die in vier steden staat (`shared`), een test met een bonus en drie eindes.
+`data/story/wrong-coffin.js` heeft bijna alles wat een klein verhaal nodig kan hebben: tekst die verandert, een prijs, een test met een bonus, keuzes in twee andere plaatsen en meer dan één einde.

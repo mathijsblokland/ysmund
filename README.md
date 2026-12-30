@@ -5,6 +5,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 ## Structure
 - `index.html`: the page, including all styles. The UI follows the Ysmund UI design study exactly.
 - `js/engine.js`: the rules and screens (saving, Fate Deck, fights, levelling, rendering).
+- `js/scenes.js`: the course of the story: which choices you see, what they bring, events, and what the hero remembers.
 - `app/`: the game as an app for iPhone and Android (Capacitor), with its own README (in Dutch).
 - `tools/build.mjs`: builds the game that players download, with small pictures; GitHub Pages runs it. `npm run build -- <folder>`. The files in `images/` stay as they are.
 - `fonts/`: the fonts of the game (SIL Open Font License).
@@ -21,7 +22,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/world.js`: how the Rimewild works, the open world after chapter 1: the map, day and night, gathering, hiring and search parties. Its towns, tasks and events are in `data/story`.
 - `data/peace.js`: the puzzle that opens a market that shut you out, new every time, with one right order
 - `data/tavern.js`: games at the inns, played with the Fate Deck: the drinking contest (Ysmund), Goblin's Eye (Greyhold), Dragon's Dice (Saltmere) and arm wrestling (Hvitmark).
-- `data/story/*.js`: the stories in their new form, one file each, without code (docs/story-language.md). `js/story.js` turns them into scenes. All of chapter 1 (`dark-beacon.js`, `ysmund-*.js` and its five side quests), the open world (`town-*.js`, `rimewild-*-events.js` and its tasks) chapter 2 (`hollow-below.js`), chapter 3 (`crowns-bargain.js`) and all the small stories are here (docs/story-plan.md).
+- `data/story/*.js`: all the stories, one file each, without code (docs/story-language.md). `js/story.js` turns them into scenes. All of chapter 1 (`dark-beacon.js`, `ysmund-*.js` and its five side quests), the open world (`town-*.js`, `rimewild-*-events.js` and its tasks), chapter 2 (`hollow-below.js`), chapter 3 (`crowns-bargain.js`) and all the small stories are here.
 - `data/mapterrain.js` and `js/mapart.js`: the map of the Rimewild, drawn by code instead of one big picture: coast, land, ice, names, little drawings and fog. Change the land in `data/mapterrain.js`; each place gets a round picture (`place_<id>`, a full square: the game cuts the circle and draws the rim) above its pin. Never scale the map at rest: Safari blurs a scaled layer, so everything gets its real size (`--s`).
 - `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.
 - `data/crafting.js`: gathering, cooking and crafting: materials, where you find them, stations, recipes and how you learn them.

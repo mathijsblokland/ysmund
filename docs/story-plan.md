@@ -18,10 +18,10 @@ Doel: elk verhaal in één eigen bestand zonder code (`data/story/`), zodat verh
 - [x] PR 9: open wereld
 - [x] PR 10: hoofdstuk 2
 - [x] PR 11: hoofdstuk 3
+- [x] PR 12: opruimen
 
 **Over in de nieuwe vorm:** 214 van de 218 scènes, 4 nooduitgangen (`js/story-code.js`). De vier andere blijven code: zie "Wat code blijft".
 
-- [ ] PR 12: opruimen
 - [ ] PR 13: handleiding, `npm run nieuw-verhaal` en één nieuw verhaal
 
 ## De taal en de controle
@@ -29,8 +29,15 @@ Hoe je een verhaal schrijft, staat in [story-language.md](story-language.md). `j
 
 Wat geen woorden heeft, krijgt een naam in `js/story-code.js` (`do: 'naam'`). Zijn dat er na de ombouw meer dan 40, dan is de taal te klein.
 
-### Ombouwen met hulp
-`node tools/storyconvert/convert.js st-theemptychair empty-chair` maakt van een groep op de verhaalkaart een eerste versie van een verhaalbestand. Wat hij niet in woorden kan zetten, meldt hij als TODO. Daarna lees je het na en maak je het met de hand af. Dit gereedschap gaat weg in PR 12.
+### Geen code in een verhaal
+In `data/story/` staat alleen tekst, getallen, lijsten en `{ ... }`. Staat er toch code, dan is dat een fout in `npm run verhaalcontrole` en in `npm test`. Een scène, taak of gevecht buiten `data/story/` mag ook niet meer, behalve wat een spelregel is (winkels, kroegspellen, dreigingen en wat hieronder staat).
+
+## Hoe de motor verdeeld is
+| Bestand | Wat erin staat |
+|---|---|
+| `js/story.js` | Maakt van een verhaalbestand scènes en keuzes |
+| `js/scenes.js` | Het verloop: welke scène, welke keuzes je ziet, wat een keuze brengt, welke gebeurtenis er komt en wat de held onthoudt |
+| `js/engine.js` | De regels, de gevechten en alle schermen |
 
 ## Vaste namen voor keuzes
 Het spel onthoudt een keuze op zijn naam (`id: 'ask-rurik'`), niet meer op zijn Engelse zin. Een tekst verbeteren of een keuze ertussen zetten kan dus zonder dat een held een keuze opnieuw krijgt.

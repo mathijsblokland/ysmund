@@ -167,6 +167,22 @@ test('the check: the words of a chapter in the open world', () => {
     assert.ok(COAT.includes(a), a); const r = among(file, COAT.replace(a, () => b)); assert.ok(r.errors.some(e => text.test(e.text)), `${b}\n${show(r.errors) || 'no error at all'}`); }
 });
 
+test('the check: a story is only data, never code', () => {
+  const file = 'data/story/warm-coat.js', put = (a, b) => { assert.ok(COAT.includes(a), a); return among(file, COAT.replace(a, () => b)).errors; };
+  for (const [a, b] of [["number: 2,", "number: 1 + 1,"], ["'The Coat'", "'The Coat'.trim()"], ["text: 'A cold wind.'", "text: ['A cold', 'wind'].join(' ')"], ["text: 'A cold wind.'", "text: `A ${'cold'} wind.`"], ["['frost_wolf']", "[...['frost_wolf']]"], ["repeat: true, text:", "['repeat']: true, text:"], ['STORY({', 'const x = 5;\nSTORY({']]) {
+    const e = put(a, b); assert.ok(e.some(x => /Hier staat code/.test(x.text) && x.line === COAT.slice(0, COAT.indexOf(a)).split('\n').length), `${b}\n${show(e) || 'no error at all'}`); }
+  assert.ok(put("text: 'A cold wind.'", "text: S => 'Wind'").some(e => /geen code zijn|Hier staat code/.test(e.text)));
+});
+
+test('the whole story stands in story files: what is left in code are the rules of the game', () => {
+  const w = game().w, own = new Set(w.STORIES.flatMap(s => Object.keys(s.scenes || {}).map(k => `${s.chapter || 'world'}/${k}`)));
+  const RULES = /^(1\/(kettle_shop|store_a1_shop)|world\/(w_travel|ko|w_hire|w_exped|w_exped_site|w_pool|w_pool_sure|w_game_end|w_peace|\w+_shop|w_(th|drink|eye|dice|arm)(_\w+)?))$/;
+  for (const ch in w.CHAPTERS) { const C = w.CHAPTERS[ch];
+    for (const id in C.scenes) assert.ok(own.has(`${ch}/${id}`) || RULES.test(`${ch}/${id}`), `${id} belongs in data/story`);
+    for (const id in C.quests) assert.ok(w.STORIES.some(s => s.quest && s.quest.id === id), `${id} belongs in data/story`);
+    for (const id in C.encounters) assert.ok(/^th_/.test(id) || w.STORIES.some(s => (s.fights || {})[id]), `${id} belongs in data/story`); }
+});
+
 test('the check: loose ends are a hint, not a mistake', () => {
   const r = run(change("effect: { gold: 2, flag: { glove_end: 'sold' }", "effect: { gold: 2, flag: { glove_end: 'sold', glove_shame: true }")); assert.equal(r.errors.length, 0); assert.match(show(r.hints), /"glove_shame" wordt onthouden, maar niets kijkt ernaar/);
   assert.match(show(run(change("go: 'sx_glove' }\n    ]", "go: 'w_ys_kettle' }\n    ]").replace(/go: 'sx_glove'/g, "go: 'w_ysmund'")).hints), /Geen enkele keuze leidt naar deze scène/);

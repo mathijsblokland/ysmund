@@ -91,8 +91,8 @@
         { t: 'Back to the bar', show: S => !S.drink, go: D.inn }
       ] };
 
-  // You blacked out: the screen goes black, and you wake up in the morning.
-  sc.w_drink_out = { art: D.art, title: 'Darkness', dark: true,
+  // You blacked out: the screen goes black, a picture fills the whole page, and you wake up in the morning.
+  sc.w_drink_out = { art: D.art, title: 'Darkness', dark: 'scene_blackout',
     text: () => `<p>…</p>`,
     choices: [{ t: 'Wake up', go: 'w_drink_morning' }] };
   sc.w_drink_morning = { art: 'scene_frozen_kettle', title: 'The Morning After', enter: S => { S.drinkPulls = null; },

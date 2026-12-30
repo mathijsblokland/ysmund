@@ -2,6 +2,10 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'wake-up', version: '0.1.4', date: '2026-12-30', title: 'You can wake up again',
+    items: [
+      'After a third drinking contest, \'Wake up\' did nothing if there was news waiting, such as the wages of your crew. Now you always wake up, and the news comes in the morning.'
+    ] },
   { v: 'more-events', version: '0.1.4', date: '2026-12-30', title: 'More on the road, more in the streets',
     items: [
       'Twenty events of Chapter 1 can now also happen in the open world, in the towns and on the roads. What you have not seen yet comes first.',

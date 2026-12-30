@@ -137,10 +137,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 @keyframes drunksway{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,2px)}75%{transform:translate(-4px,-1px)}}
 .fx-hangover .fxrim::before{box-shadow:inset 0 0 40px 10px rgba(120,110,90,0.45)}
 .blackout{position:absolute;inset:0;z-index:70;background:#000;display:flex;align-items:flex-end;justify-content:center;padding:0 24px 64px;animation:blackin 2.4s ease-in both}
-.blackout #wake{justify-content:center;text-align:center;color:#E9DCC0;background:transparent;border:1px solid rgba(233,220,192,.35);opacity:0;animation:wakein 1.2s 2.6s ease forwards;max-width:320px}
+.blackout .darkart{position:absolute;inset:0;opacity:0;animation:wakein 1.8s 1.8s ease forwards}.blackout .darkart img{width:100%;height:100%;object-fit:cover;display:block}
+.blackout .darkart::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.82))}.nopic[data-pic=scene_blackout]{visibility:hidden}
+.blackout #wake{position:relative;justify-content:center;text-align:center;color:#E9DCC0;background:rgba(0,0,0,.45);border:1px solid rgba(233,220,192,.35);opacity:0;animation:wakein 1.2s 2.6s ease forwards;max-width:320px}
 @keyframes blackin{from{background:rgba(0,0,0,0)}to{background:#000}}
 @keyframes wakein{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.sway .drunkrim,.drunkrim b{animation:none}.blackout,.blackout #wake{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sway .drunkrim,.drunkrim b{animation:none}.blackout,.blackout #wake,.blackout .darkart{animation:none;opacity:1}}
 .fxrim::before,.fxrim::after{content:'';position:absolute;inset:0;border-radius:inherit}
 .fx-frost .fxrim{box-shadow:inset 0 0 0 3px rgba(230,248,255,0.85),inset 0 0 22px 10px rgba(185,228,245,0.75),inset 0 0 70px 18px rgba(140,200,225,0.35);background:radial-gradient(circle at 0 0,rgba(240,252,255,0.8) 0,rgba(240,252,255,0) 90px),radial-gradient(circle at 100% 0,rgba(240,252,255,0.75) 0,rgba(240,252,255,0) 80px),radial-gradient(circle at 0 100%,rgba(240,252,255,0.7) 0,rgba(240,252,255,0) 100px),radial-gradient(circle at 100% 100%,rgba(240,252,255,0.75) 0,rgba(240,252,255,0) 90px)}
 .fx-poison .fxrim::after{animation:poisonpulse 2.4s ease-in-out infinite}

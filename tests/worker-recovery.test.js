@@ -44,7 +44,7 @@ function fixture(t) {
   return (fault, resume) => {
     const args = resume ? ['--resume', resume] :
       ['--rounds','2','--workers','1','--train','1','--generations','1','--pairs','1','--audit','--seed','63000'];
-    const r = spawnSync(process.execPath, [path.join(dir, 'nightly.js'), ...args],
+    const r = spawnSync(process.execPath, ['-e', "require('./apf/nightly').main(process.argv.slice(1)).catch(e=>{console.error(e);process.exitCode=1})", '--', ...args],
       {cwd:root,env:{...process.env,FAULT:fault},encoding:'utf8',timeout:30000});
     assert.equal(r.error,undefined,r.stderr);
     const id = fs.readdirSync(path.join(root,'nights'))[0];

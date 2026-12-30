@@ -27,9 +27,25 @@ The score rewards XP, quests, level gains, discovery, trade profit and crafting 
 
 Optional browser and local model setup are in the root README. Run `node --test tests/aiplay.test.js` for focused checks.
 
+## Isolated CLI runs
+
+Run npm ci once in the checkout where you want results. Both npm run aiplay and npm run playtest:nightly start from a detached worktree under the system temporary directory. Git must be available. Wait for the night ID or the snapshot manifest before editing or switching branches. Later workers, retries, automatic replays and audit tests load the same source files.
+
+The recorded commit is HEAD at launch. A private Git index captures the current on-disk contents, including staged and unstaged edits, deletions and non-ignored untracked files. This stores local Git objects without committing, stashing or changing your index. Keep secrets ignored. The snapshot links the checkout's node_modules, so avoid reinstalling packages while running. Allow enough space for another checkout including artwork.
+
+Outputs stay under playtests/ai in the launching checkout. An explicit aiplay --out still overrides the results directory. Nightly metadata lives in nights/<id>/manifest.json. Standalone and benchmark invocations use snapshots/<uuid>/manifest.json. Each records snapshot, commit, snapshotTree, build, policy and Node version. The original nights/<id>/pause file and dashboard still use the same paths.
+
+A pause, interruption or crash retains the snapshot. Resume reuses it and checks the recorded fingerprints. If the temporary checkout disappeared, the runner recreates it from the saved commit and local tree object, including uncommitted content. If Git has pruned those objects or verification fails, the experiment stops. Keep the original repository and avoid pruning unreachable objects during an experiment. A JSON export alone cannot restore the snapshot.
+
+If the checked-out branch has no APF npm scripts, run the launcher saved in the original checkout from its root:
+
+    node playtests/ai/resume.cjs --resume night-1234567890 --hours 1 --workers auto --performance max
+
+A successful standalone run, completed schedule or clean deadline removes its worktree after any final checks. The manifest remains for reference. On subsequent launches the runner cleans up its own abandoned worktrees without a live owner or manifest, checking archived nights too. The launcher and manifests are local and ignored by Git.
+
 ## Nightly experiments on macOS
 
-Use a dedicated worktree on a fixed commit. These runs use jsdom and local utility scoring. They have their own results and fresh profiles per experiment, under `playtests/ai/nights`. Leave the Mac on power with the lid open.
+These runs use jsdom and local utility scoring. They have their own results and fresh profiles per experiment, under `playtests/ai/nights`. Leave the Mac on power with the lid open.
 
 ```sh
 npm run playtest:nightly -- --benchmark
@@ -40,15 +56,15 @@ Run the benchmark separately on an otherwise idle machine. It warms each pool an
 
 Default concurrency is two. Use `--workers 1` through `--workers 8` or `--workers auto` (normal by default). A preset alone enables auto. `--performance battery`, `normal` and `max` cap concurrency at 2, 6 and 8 respectively. These are scheduling limits, not OS power modes. Auto also respects available CPU parallelism, reserving one core outside max. It starts at up to two workers, probes an extra worker after at least 20 seconds and enough completed games, and rolls back gains below 3% with a 90-second cooldown. Windows use completed steps excluding errors and interrupted sessions. Uneven game lengths can skew short windows. Even fixed counts back off on low estimated available memory or increased macOS swap-outs. Active games finish before workers retire.
 
-Each process runs one game at a time with fresh game state and the assigned personality's saved profile. Workers retire after 16 games or above 512 MiB RSS. The 768 MiB V8 old-space limit does not bound total memory. Game Health shows system CPU, estimated available RAM, worker RSS and throughput since startup or resume. Peak RSS is a process lifetime high-water mark. Compare similar workloads on the same machine. Scheduling stops below 3 GiB free disk. A deadline stops new sessions while active games finish. Finish the run before changing branches or pulling code. Use the actual ID printed on startup:
+Each process runs one game at a time with fresh game state and the assigned personality's saved profile. Workers retire after 16 games or above 512 MiB RSS. The 768 MiB V8 old-space limit does not bound total memory. Game Health shows system CPU, estimated available RAM, worker RSS and throughput since startup or resume. Peak RSS is a process lifetime high-water mark. Compare similar workloads on the same machine. Scheduling stops below 3 GiB free disk. A deadline stops new sessions while active games finish. Once the experiment ID appears, switching branches is safe. Use the actual ID printed on startup:
 
 ```sh
 npm run playtest:nightly -- --resume night-1234567890 --hours 4 --workers 2
 ```
 
-Resume gives a new time allowance and uses the original seed, rounds and training settings. Keep Node, game and player versions unchanged. Complete session directories are atomic. Worker crashes leave partial directories excluded from analysis. A logged game error during training blocks that personality to avoid training on corrupt state. Review the error and start a fresh experiment after fixing the game.
+Resume gives a new time allowance and uses the original seed, rounds and training settings. Use the same Node version and dependencies. Complete session directories are atomic. Worker crashes leave partial directories excluded from analysis. A logged game error during training blocks that personality to avoid training on corrupt state. Review the error and start a fresh experiment after fixing the game.
 
-Use --start new (default) for a continuous adventure, --start chapter1 to stop at the chapter boundary or --start world for explicit sandbox testing. Full runs start at hero creation through the intro and preserve the character. The step budget is a ceiling. Reaching it before the end is inconclusive. Terminal endings stop the session instead of restarting. Replays recorded using the old behavior retain their original steps. Prior nightly profiles require the original checkout to resume. Game Health groups new results by persona and mode. The sandbox is excluded from chapter metrics. World day milestones record the first observed state on or beyond each relative day (1, 5, 10, 25, 50, 100, 250 and 500). Compare the actual elapsed day in the export when travel skips days.
+Use --start new (default) for a continuous adventure, --start chapter1 to stop at the chapter boundary or --start world for explicit sandbox testing. Full runs start at hero creation through the intro and preserve the character. The step budget is a ceiling. Reaching it before the end is inconclusive. Terminal endings stop the session instead of restarting. Replays recorded using the old behavior retain their original steps. Runs created before snapshot support require the original runner. Game Health groups new results by persona and mode. The sandbox is excluded from chapter metrics. World day milestones record the first observed state on or beyond each relative day (1, 5, 10, 25, 50, 100, 250 and 500). Compare the actual elapsed day in the export when travel skips days.
 
 Each round uses eight personalities, including Farmer and Exploiter. Per personality the defaults are 8 training runs, 2 generations of 8 runs and 20 held-out triples (baseline, veteran, champion). That is 672 sessions per round. Rounds continue until the deadline or the round cap. Use `--rounds 1` for one round. The default seed is 42000. Use the same seed and step budget across builds for regression comparisons. Use a different seed range to replicate findings. Each personality runs sequentially against its own immutable prior profile. Training, evolutionary evaluation and held-out comparisons use separate ranges.
 
@@ -89,7 +105,7 @@ node tests/aiplay.js --replay TRACE.json --fork 5 --index 1
 
 ## APF-43 through APF-52 · Shared dashboard
 
-Finish active experiments before updating the checkout. Restart the dashboard after pulling.
+The runner survives a checkout update. Restart the dashboard after changing dashboard code.
 The log and stats read completed ordinary and nightly runs in this worktree, including older
 traces. No import is needed. The first statistics load decompresses historical traces. Subsequent
 updates request only missing sessions. The experiment/task key disambiguates nightly sessions.
@@ -144,7 +160,7 @@ A seeded motivation changes exploration preferences without forcing an ending. A
 
 Nightly evolution selects a challenger on training games. A different challenger plays the incumbent on two fresh seeds starting at round offset 3000 + 8 times the generation index. A promotion requires no chapter completion count to fall and a gain in completion or aggregate score. These extra simulations are summarized in training.validation and excluded from session counts. Two seeds screen candidates only. Use the independent evaluation triples at offset 5000 for learning claims. No validation gate applies to standalone evolution.
 
-After normal completion or deadline, up to three flagged traces are replayed without training. Wait for CLI exit before switching versions. Matching screens and checkpoints show repeatability only. Review status.verification and the analysis tables in Game Health.
+After normal completion or deadline, up to three flagged traces are replayed without training. Wait for CLI exit before replacing dependencies. Matching screens and checkpoints show repeatability only. Review status.verification and the analysis tables in Game Health.
 
 ### Dashboard overview
 
@@ -182,7 +198,7 @@ An unexpected worker exit, transport failure or timeout gets up to two retries o
 
 A failed training dependency blocks that persona. An exhausted evaluation remains missing and other evaluations may proceed. Two consecutive exhausted tasks stop the lane. If there are completed sessions, the runner still verifies up to three candidate traces after a normal deadline or worker failures. A partial failure sets a nonzero exit code. Manual pauses, interrupts and low disk stops skip verification.
 
-Inspect worker-errors.jsonl in the night folder for per-attempt diagnostics. The analysis export includes the latest 20 incidents and recovery counters across resumes. The stderr tail may contain local paths. Resume a run made with this runner using the same game, policy and Node version. Start a new night after upgrading from an earlier runner.
+Inspect worker-errors.jsonl in the night folder for per-attempt diagnostics. The analysis export includes the latest 20 incidents and recovery counters across resumes. The stderr tail may contain local paths. Resume uses the recorded game and policy. Experiments predating snapshot support must use their original runner.
 
 ## Release review (APF 121–124 and 129–132)
 

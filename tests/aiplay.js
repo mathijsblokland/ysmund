@@ -1,3 +1,7 @@
+if (require.main === module) {
+  require('./apf/snapshot').start(false);
+  return;
+}
 const { tracker } = require('./apf/metrics');
 const { memory, modes } = require('./apf/learning');
 const { open } = require('./apf/driver');
@@ -7,7 +11,7 @@ const fs = require('node:fs'),
   path = require('node:path'),
   crypto = require('node:crypto');
 const { setTimeout: pause } = require('node:timers/promises');
-const base = path.resolve(__dirname, '../playtests/ai');
+const base = process.env.APF_RESULTS || path.resolve(__dirname, '../playtests/ai');
 function options(input = {}) {
   const o = {
     mode: 'baseline',
@@ -224,7 +228,7 @@ async function play(input = {}, replay, config = {}) {
   }
   return run;
 }
-module.exports = { play, options, base };
+module.exports = { play, options, base, main };
 async function main(args) {
   const input = {};
   for (let i = 0; i < args.length; i++) {
@@ -330,8 +334,3 @@ async function main(args) {
     }
   }
 }
-if (require.main === module)
-  main(process.argv.slice(2)).catch((e) => {
-    console.error(e.message);
-    process.exitCode = 1;
-  });

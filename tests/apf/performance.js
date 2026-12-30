@@ -121,6 +121,7 @@ function pool(onProgress = () => {}) {
   }
   function create() {
     const child = fork(path.join(__dirname, 'night-worker.js'), [], {
+      cwd: path.resolve(__dirname, '../..'),
       execArgv: ['--max-old-space-size=768'],
       stdio: ['ignore', 'inherit', 'pipe', 'ipc'],
     });

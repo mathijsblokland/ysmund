@@ -1,8 +1,11 @@
+if (require.main === module) {
+  require('./snapshot').start(true);
+  return;
+}
 const fs = require('node:fs'),
   path = require('node:path'),
   os = require('node:os');
 const { pool, controller, sampler, profiles: presets, ceiling, best } = require('./performance');
-const { spawnSync } = require('node:child_process');
 const { profiles } = require('./player');
 const { base } = require('../aiplay');
 const { build, policy } = require('./metrics');
@@ -182,7 +185,7 @@ function parse(args) {
   o.performance ??= o.workers === 'auto' ? 'normal' : 'max';
   return o;
 }
-async function main(args) {
+async function main(args, snapshot) {
   const o = parse(args);
   fs.mkdirSync(folder, { recursive: true });
   if (o.benchmark) return benchmark(o.workers === 'auto' ? presets[o.performance] : ceiling(o));
@@ -203,7 +206,7 @@ async function main(args) {
         arch: process.arch,
         created: new Date().toISOString(),
         catalog: catalog(),
-        commit: spawnSync('git', ['rev-parse', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).stdout?.trim(),
+        ...snapshot,
       };
   if (manifest.build !== build || manifest.policy !== policy || manifest.node !== process.version)
     throw Error('Herstel eerst de oorspronkelijke game-, speler- en Node-versie');
@@ -221,7 +224,8 @@ async function main(args) {
   fs.writeFileSync(lock, String(process.pid), { flag: 'wx' });
   let heartbeat, workersPool;
   try {
-    if (!o.resume) write(file('manifest.json'), manifest);
+    if (!o.resume || snapshot?.snapshot !== manifest.snapshot)
+      write(file('manifest.json'), { ...manifest, ...snapshot });
     if (o.resume && fs.existsSync(file('pause'))) fs.unlinkSync(file('pause'));
     const deadline = Date.now() + o.hours * 3600000;
     const auto = o.workers === 'auto',
@@ -320,7 +324,9 @@ async function main(args) {
           const stage = fs.mkdtempSync(file('.partial-'));
           try {
             result = await workersPool.run(
-              { ...job, stage }, Math.max(120000, manifest.steps * 1000), attempt > 1,
+              { ...job, stage },
+              Math.max(120000, manifest.steps * 1000),
+              attempt > 1,
             );
             // Commit a complete task once. The next profile always comes from a committed task.
             fs.renameSync(stage, target);
@@ -329,9 +335,17 @@ async function main(args) {
           } catch (e) {
             const retry = !!e.retryable && attempt < 3 && !limit();
             const incident = {
-              at: new Date().toISOString(), task: task.id, seed: task.seed, mode: task.mode,
-              attempt, retry, previous: lane.previous, progress: status.active[task.id],
-              message: e.message, stack: e.stack, ...e.worker,
+              at: new Date().toISOString(),
+              task: task.id,
+              seed: task.seed,
+              mode: task.mode,
+              attempt,
+              retry,
+              previous: lane.previous,
+              progress: status.active[task.id],
+              message: e.message,
+              stack: e.stack,
+              ...e.worker,
             };
             fs.appendFileSync(file('worker-errors.jsonl'), JSON.stringify(incident) + '\n');
             status.incidents.push(incident);
@@ -424,15 +438,11 @@ async function main(args) {
       }
       save();
     }
+    return stop;
   } finally {
     clearInterval(heartbeat);
     workersPool?.close();
     fs.unlinkSync(lock);
   }
 }
-if (require.main === module)
-  main(process.argv.slice(2)).catch((e) => {
-    console.error(e);
-    process.exitCode = 1;
-  });
-module.exports = { schedule, parse, folder, read };
+module.exports = { schedule, parse, folder, read, main };

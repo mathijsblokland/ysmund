@@ -80,6 +80,12 @@ function observe(w = window) {
       chapters: S?.chapters?.map((c) => c.n),
       scene: S?.scene,
       passed: S?.passed?.title,
+      passedChapter: S?.passed?.chapter,
+      side: Object.keys(S?.quests || {}).filter(
+        (id) =>
+          S.quests[id] === 'done' &&
+          Object.values(w.CHAPTERS || {}).some((c) => /^Side quest/i.test(c.quests?.[id]?.type || '')),
+      ),
       outcome: S?.flags?.outcome,
       race: S?.race,
       bg: S?.bg,

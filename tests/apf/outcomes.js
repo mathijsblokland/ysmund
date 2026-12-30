@@ -29,6 +29,30 @@ function outcomes(run, first) {
   return (s, e) => {
     const { step, intent } = e,
       p = run.options.persona;
+    const control = run.options.mode === 'reference';
+    a.sideQuests ??= [];
+    const completed = (s.side || []).filter(
+      (id) => !(first.side || []).includes(id) && !a.sideQuests.includes(id),
+    );
+    a.sideQuests.push(...completed);
+    if (s.passed && !a.terminal) {
+      const cause =
+        run.log
+          .slice(-10)
+          .reverse()
+          .find((x) => !x.nav && !['advance', 'return', 'menu'].includes(x.kind)) || e;
+      a.terminal = {
+        chapter: s.passedChapter || (s.city ? (a.h3Start ? 3 : 2) : 1),
+        title: s.passed,
+        step,
+        choice: cause.step,
+        action: cause.action,
+      };
+      if (!control && s.city && p !== 'exploiter' && p !== 'explorer') {
+        cause.failureState = cause.state;
+        e.reward -= p === 'strategist' ? 80 : 30;
+      }
+    }
     if (s.city) {
       if (s.quests?.q_hollow) a.h2Start ??= step;
       if (s.quests?.q_crown) a.h3Start ??= step;
@@ -36,8 +60,13 @@ function outcomes(run, first) {
       if (s.chapters?.includes(3)) a.h3End ??= step;
       a.worldStop = s.passed ? 'Definitief einde' : s.scene;
     }
-    for (const [key, bonus] of Object.entries({ h2Start: 35, h2End: 210, h3Start: 50, h3End: 250 }))
-      if (a[key] === step) e.reward += bonus;
+    if (a.h2End === step) a.h2Continued = !s.passed;
+    if (a.h3End === step) a.h3Continued = !s.passed;
+    const incentives = control
+      ? { h2Start: 35, h2End: 210, h3Start: 50, h3End: 250 }
+      : { h2Start: 35, h2End: s.passed ? 0 : 55, h3Start: 120, h3End: s.passed ? 0 : 95 };
+    if (!control && completed.length) e.reward += p === 'explorer' ? 48 : 18;
+    for (const [key, bonus] of Object.entries(incentives)) if (a[key] === step) e.reward += bonus;
     if (intent?.looping && e.prior >= 2 && e.kind !== 'advance') e.reward -= 3;
     if (intent) {
       a.phases[intent.phase] ??= step;
@@ -149,7 +178,9 @@ function diagnose(r) {
           : a.h2Start
             ? 'H2 actief'
             : 'Voor H2';
-    a.exit = chapter + ' · ' + r.stop;
+    a.exit = a.terminal
+      ? 'H' + a.terminal.chapter + ' definitief · ' + a.terminal.title
+      : chapter + ' · ' + r.stop;
   }
   for (const n of r.notes) {
     n.category = ['fout', 'uitvoering'].includes(n.type)

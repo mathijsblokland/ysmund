@@ -68,8 +68,18 @@ function monitor(base, register) {
             story: m.start !== 'world' && !!research?.milestones,
             tracked: !!audit,
             h1: !!research?.milestones?.['H1 door'],
-            h2: !!audit?.h2End,
-            h3: !!audit?.h3End,
+            h2:
+              audit?.h2Continued ??
+              (!!audit?.h2End && !(audit?.worldStop === 'Definitief einde' && !audit.h3Start)),
+            terminal:
+              audit?.terminal?.chapter === 2 ||
+              (!audit?.terminal &&
+                !!audit?.h2End &&
+                audit?.worldStop === 'Definitief einde' &&
+                !audit.h3Start),
+            side: audit?.sideQuests?.length,
+            craft: !!(recipes?.length || raw.metrics?.ledger?.crafted),
+            h3: audit?.h3Continued ?? !!audit?.h3End,
             trade: !!research?.milestones?.Handel,
             notes: (notes || raw.notes || []).map((n) => ({
               type: n.type,

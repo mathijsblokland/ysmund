@@ -82,6 +82,7 @@ function draw() {
         x.changes ?? '–',
       ]),
   );
+  drawAudit(data.benchmark);
   drawBenchmark(rows, s);
   drawJourney(rows, m);
   drawResearch(rows);
@@ -674,7 +675,7 @@ function drawBenchmark(rows, status) {
   const count = (list, key) => list.filter((r) => r.audit[key]).length;
   table(
     'routeBench',
-    ['Motivatie', 'H1-einde', 'Sessies', 'H2 voltooid', 'H3 voltooid'],
+    ['Motivatie', 'H1-einde', 'Sessies', 'H2 geregistreerd', 'H3 geregistreerd'],
     groups(valid, (r) => r.audit.route + ' · ' + (r.journey.outcome || 'Geen einde')).map(([name, list]) => [
       ...name.split(' · '),
       list.length,
@@ -711,8 +712,12 @@ function drawBenchmark(rows, status) {
         mode,
         pairs.length,
         gain((r) => !!r.research.milestones['H1 door']),
-        gain((r) => !!r.audit.h2End),
-        gain((r) => !!r.audit.h3End),
+        gain(
+          (r) =>
+            r.audit.h2Continued ??
+            (!!r.audit.h2End && !(r.audit.worldStop === 'Definitief einde' && !r.audit.h3Start)),
+        ),
+        gain((r) => r.audit.h3Continued ?? !!r.audit.h3End),
       ]);
     }
   }
@@ -750,5 +755,67 @@ function drawBenchmark(rows, status) {
     'replayBench',
     ['Herhaalde sessie', 'Resultaat'],
     (status.verification || []).map((x) => [x.task, x.result]),
+  );
+}
+function drawAudit(b) {
+  el('auditBox').hidden = !b?.profiles.length;
+  if (!b?.profiles.length) return;
+  table(
+    'pursuits',
+    [
+      'Reeks · speler',
+      'Totaal',
+      'Fout',
+      'Handel',
+      'Winstverkoop',
+      'Zijmissie',
+      'Crafting',
+      'Unieke scènes',
+      'Farmmelding',
+      'H2 door',
+      'H2 definitief',
+      'H3 gestart',
+      'H3 door',
+    ],
+    b.profiles.map((p) => [
+      p.id,
+      p.n,
+      p.failed,
+      p.trade,
+      p.sale,
+      p.side,
+      p.craft,
+      p.scenes,
+      p.farms,
+      p.h2,
+      p.ended,
+      p.h3,
+      p.finish,
+    ]),
+  );
+  table(
+    'endAudit',
+    ['Groep · hoofdstuk · einde · vermoedelijke keuze', 'Aantal', 'Taak', 'Stap'],
+    b.terminals.map((x) => [x.name, x.n, x.task, x.step]),
+  );
+  table(
+    'stallAudit',
+    ['Groep · doel', 'Sessies', 'Seeds', 'Taak', 'Stap'],
+    b.stalls.map((x) => [x.name, x.n, x.seeds, x.task, x.step]),
+  );
+  const ci = (x) => fmt(100 * x.avg) + ' [' + fmt(100 * x.low) + ' … ' + fmt(100 * x.high) + ']';
+  table(
+    'auditPairs',
+    [
+      'Speler · reeks · verschil',
+      'Paren',
+      'H1 door',
+      'H2 door',
+      'H3 gestart',
+      'Handel',
+      'Zijmissie',
+      'Crafting',
+    ],
+    b.pairs.map((x) => [x.name, x.h1.n, ...[x.h1, x.h2, x.h3, x.trade, x.side, x.craft].map(ci)]),
   );
 }

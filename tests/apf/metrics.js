@@ -26,6 +26,7 @@ const policy = fingerprint([
   'tests/apf/performance.js',
   ...[
     'strategy',
+    'motives',
     'evidence',
     'outcomes',
     'planner',

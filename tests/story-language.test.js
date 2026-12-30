@@ -3,6 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { game } = require('./game'), { check, show } = require('../tools/storycheck/check'), { world, storyFiles } = require('../tools/storycheck/world');
 const NAME = 'data/story/lost-glove.js', SOURCE = fs.readFileSync(path.join(__dirname, 'story-examples', 'lost-glove.js'), 'utf8'), copy = o => JSON.parse(JSON.stringify(o));
 const BUN = fs.readFileSync(path.join(__dirname, 'story-examples', 'warm-bun.js'), 'utf8');
+const COAT = fs.readFileSync(path.join(__dirname, 'story-examples', 'warm-coat.js'), 'utf8');
 const HAT = fs.readFileSync(path.join(__dirname, 'story-examples', 'warm-hat.js'), 'utf8');
 const SCARF = fs.readFileSync(path.join(__dirname, 'story-examples', 'warm-scarf.js'), 'utf8');
 // A hero in the open world, in a game that has the example story in it.
@@ -95,6 +96,16 @@ test('the open world: a town, hiring, gathering, the cart, the crew and a task t
   assert.equal(C.clueQuest.hat_smell, 'q_hat'); const gold = S.gold; C.quests.q_hat.done(S); assert.equal(S.gold, gold + 4); assert.equal(C.quests.q_hat.doneText, 'You have a hat.'); C.scenes.w_ys_watch.enter(S); assert.equal(S.flags.hat_seen, true); assert.deepEqual(g.errors, []);
 });
 
+test('a chapter in the open world: conditions with a name, the main card, somebody who does not come back', () => {
+  const g = hero(S => { S.crew = [{ id: 'lies', role: 'trader', name: 'Lies' }, { id: 'rurik', role: 'guard', name: 'Rurik' }]; }), w = g.w, S = g.S; w.eval(COAT); const C = w.CHAPTERS.world, s = C.scenes.sk_coat, page = () => g.q('#app').textContent;
+  assert.throws(() => w.STORY_LANGUAGE.condition('coat_fits'), e => e.code === 'word', 'a fact belongs to its own story'); assert.equal(C.quests.q_coat.steps[0][1](S), false);
+  g.at('sk_coat'); assert.match(page(), /Rurik cheers\. Lies laughs\./); assert.doesNotMatch(page(), /It fits/); assert.equal(g.choices().filter(t => /Try it/.test(t)).length, 1);
+  g.pick('Try it'); assert.match(page(), /It fits/); assert.equal(C.quests.q_coat.steps[0][1](S), true); const mine = C.mainStages.slice(-2); assert.equal(mine[0].when(S), true); assert.equal(mine[0].quest.title, 'Find a coat'); assert.equal(mine[1].quest, null);
+  s.choices[0].fx(S); assert.equal(S.flags.old_coat, 2); assert.equal(C.clueQuest.coat_smell, 'q_coat'); assert.equal(C.clueQuest.coat_label, undefined); assert.ok(C.clues.includes('coat_label'));
+  assert.ok(g.has('Let Rurik hold it, not Lies')); g.pick('Let Rurik'); assert.deepEqual(S.crew.map(m => m.id), ['lies']); assert.equal(S.flags.parted.rurik, 'fell'); assert.equal(S.flags.coat_lost, 'Rurik'); assert.equal(s.choices[2].txt(S), 'Rurik is gone.');
+  S.flags.coat_end = 'Warm'; g.pick('Finish'); const done = S.chapters.find(c => c.title === 'The Coat'); assert.equal(done.stars, 4); assert.equal(done.outcome, 'Warm'); assert.deepEqual(g.errors, []);
+});
+
 // ---------- the check ----------
 const W = world(), among = (name, src) => { const r = check(Object.assign({}, storyFiles(), { [name]: src }), W), mine = l => l.filter(e => e.file === name); return { errors: mine(r.errors), hints: mine(r.hints), stories: r.stories }; }, run = src => among(NAME, src), change = (a, b) => { assert.ok(SOURCE.includes(a), a); return SOURCE.replace(a, () => b); };
 test('the check: the example is right, and so is every story in the game', () => { const r = run(SOURCE); assert.equal(show(r.errors), ''); assert.equal(r.stories, Object.keys(storyFiles()).length + 1); const all = check(storyFiles(), W); assert.equal(show(all.errors), '', 'npm run verhaalcontrole'); });
@@ -146,6 +157,12 @@ test('the check: the words of the open world', () => {
   const file = 'data/story/warm-hat.js', run4 = src => check(Object.assign({}, storyFiles(), { [file]: src }), W); assert.equal(show(run4(HAT).errors), '');
   for (const [a, b, text] of [["service: 'hire'", "service: 'hier'", /De dienst "hier" bestaat niet\. Bedoelde je "hire"/], ["town: 'camp'", "town: 'camq'", /De plaats "camq" bestaat niet/], ["'market.camp'", "'market.kamp'", /De plaats "kamp" bestaat niet/], ["cart: 'mule_cart'", "cart: 'mule'", /Bij cart kan/], ["found: 'A hat tree!', ", '', /"found" mist/],
     ["skill: 'survival'", "skill: 'survivel'", /De ability "survivel"/], ["id: 'gather_camp'", "id: 'pick-hats'", /gather_ en de plaats/], ["'A blue one'", "'A *blue one'", /sterretjes/]]) { assert.ok(HAT.includes(a), a); const r = run4(HAT.replace(a, () => b)); assert.ok(r.errors.some(e => text.test(e.text)), `${b}\n${show(r.errors) || 'no error at all'}`); }
+});
+
+test('the check: the words of a chapter in the open world', () => {
+  const file = 'data/story/warm-coat.js'; assert.equal(show(among(file, COAT).errors), '');
+  for (const [a, b, text] of [["show: 'coat_ok'", "show: 'coat_okk'", /Het woord "coat_okk" ken ik niet\. Bedoelde je "coat_ok"/], ["coat_ok: 'flag.coat >= 1'", "coat_ok: 'flag.coat >> 1'", /coat|>/], ["card: false", "card: true", /"title" mist/], ["title: 'Try it', show: 'not coat_ok'", "title: 'Try again', show: 'not coat_ok'", /staat twee keer/], ["{cheer}", "{cheers}", /cheers/]]) {
+    assert.ok(COAT.includes(a), a); const r = among(file, COAT.replace(a, () => b)); assert.ok(r.errors.some(e => text.test(e.text)), `${b}\n${show(r.errors) || 'no error at all'}`); }
 });
 
 test('the check: loose ends are a hint, not a mistake', () => {

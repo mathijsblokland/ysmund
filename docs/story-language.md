@@ -12,11 +12,13 @@ Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, re
 | `quest` | De taak in het dagboek: `id`, `title`, `type`, `where`, `glyph`, `colour`, `text`, `steps`, `choices`, `reward` |
 | `addTo` | Keuzes in een scène die al bestaat, zoals `w_ysmund`. Ze komen vóór de uitgang. Met `{ text: [...], choices: [...] }` komt er ook een regel onder de tekst van die scène: iets in de stad dat anders blijft. `enter` voegt een effect toe. Een andere plek kan ook: `at: 'first'`, `at: 'last'` of `before: 'id-van-een-keuze'`. Meer plekken in dezelfde scène? Dan een lijst: `[ { at: 'first', choices: [...] }, { choices: [...] } ]` |
 | `names` | Stukjes tekst die vaak terugkomen: `names: { seeker: { if: '...', text: 'Runa', else: 'Doran' } }`. In de tekst schrijf je dan `{seeker}` |
+| `facts` | Voorwaarden die vaak terugkomen: `facts: { clan_trusts: 'flag.clan >= 2 or ...' }`. Daarna schrijf je `show: 'clan_trusts'`. Een naam heeft altijd een `_` |
 | `fights` | Eigen gevechten: `fights: { st_porters: { enemies: ['lampwarden'], win: { go: 'st_letter', effect: { ... } }, lose: { ... } } }`. Een baas krijgt `boss: true`, en vrienden helpen met `help: [ { if: '...', damage: 3, text: '...' } ]` |
 | `scenes` | De scènes: `title`, `art`, `text`, `choices`, en soms `enter` (een effect bij binnenkomst), `when` en `redirect` |
 | `shared` | Keuzes die in meer scènes staan: `shared: { 'free-lies': [ ... ] }`. In een scène schrijf je dan `{ use: 'free-lies' }`. Met `go: '@here'` blijf je waar je bent |
 | `main`, `clues`, `echoes` | Alleen voor het hoofdverhaal van een hoofdstuk: de hoofdtaak in het dagboek, de vlaggen die een aanwijzing zijn, en de zinnen aan het einde |
 | `quest.finish` | Een taak die vanzelf klaar is als alle stappen klaar zijn: `finish: { effect: { gold: 10 }, text: 'Quest done...' }` |
+| `stages` | Voor een hoofdstuk in de open wereld: de hoofdkaart in het dagboek die de weg wijst. `stages: [ { when: '...', card: { title, type, text, steps } }, { when: '...', card: false } ]`. Bij `false` staat alleen de taak van het hoofdstuk er |
 | `chapter` | Alleen voor hoofdstuk 1: `chapter: 1`. Zonder dit speelt het verhaal in de open wereld |
 | `title` | De naam op de verhaalkaart, als er geen taak is |
 
@@ -31,7 +33,7 @@ Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, re
 | `'@after'` | waar je heen ging, voordat een gebeurtenis je ophield |
 | `'@map'`, `'@market'`, `'@craft'` | de kaart, de markt, de werkbank |
 
-Een scène kan ook zelf doorsturen met `redirect`: `redirect: { if: 'flag.wolves_cleared', go: 'shrine' }`. Dan zijn `text` en `choices` niet nodig als er altijd iets past. Met `event: 'city'` kan er bij binnenkomst eerst een gebeurtenis zijn, als er een nieuwe dag is begonnen. Een laatste scène krijgt `end: true`, met `next: 'world'` of `passed: { how: '...', why: '...' }`.
+Een scène kan ook zelf doorsturen met `redirect`: `redirect: { if: 'flag.wolves_cleared', go: 'shrine' }`. Dan zijn `text` en `choices` niet nodig als er altijd iets past. Met `event: 'city'` kan er bij binnenkomst eerst een gebeurtenis zijn, als er een nieuwe dag is begonnen. Staat er in een scène een keuze die alles kan beëindigen, zet er dan `fatal: true` bij: dan waarschuwt het spel. Een laatste scène krijgt `end: true`, met `next: 'world'` of `passed: { how: '...', why: '...' }`.
 
 Het midden van een stad krijgt `town: 'camp'`: dan weet het spel dat je er bent geweest en kan er later iets op straat gebeuren. `art: '@town'` is het beeld van de stad waar je bent.
 
@@ -72,6 +74,7 @@ Zonder `once`, `repeat` of `cooldown` onthoudt het spel een keuze met tekst of e
 - `{ if: 'flag.coffin_open', text: '...', else: '...' }` staat er alleen soms. In een scène kunnen `text` en `else` ook een lijst met alinea's zijn.
 - `{ first: [ { if: '...', text: '...' }, '...' ] }` neemt het eerste stuk dat past. Een gewone lijst neemt **alles** wat past.
 - `{ list: ['...', '...'] }` in een scène zijn punten onder elkaar.
+- `{companion}` is de eerste van je crew die bij je is, `{holder}` wie voor je zou blijven staan (je guard, of anders die eerste) en `{fallen}` wie er net viel.
 - `{bed_time}` is tot wanneer je slaapt, `{still_unwell}` wat je daarna nog mankeert, `{found}` wat je net vond.
 - `{open_tasks}` zijn de taken die nog niet klaar zijn, met een komma ertussen. Een taak met `later: '...'` telt niet mee als dat waar is: die kan later nog. Elk getal van de held kan ook: `{nights_left}`, `{gold}`.
 - `{name}` is de naam van de held, `{crew.scout}` de naam van je scout, `{flag.stake}` wat er in een vlag staat.
@@ -109,13 +112,15 @@ Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 | `health: -4` · `health: 3` · `health: 'full'` | gezondheid; je gaat er nooit van neer |
 | `damage: 2` | schade waar je wel van neer kunt gaan |
 | `xp: 5` | ervaring als deel van het effect. De speler merkt geen verschil met `xp` bij de keuze zelf; gebruik dat laatste, tenzij een effect alleen soms gebeurt |
-| `flag: 'a'` · `flag: ['a', 'b']` · `flag: { end: 'up', a: false, n: { add: 1 }, wed_day: { inDays: 2 } }` | aan, een waarde, uit, tellen, een dag onthouden |
+| `flag: 'a'` · `flag: ['a', 'b']` · `flag: { end: 'up', a: false, n: { add: 1 }, wed_day: { inDays: 2 }, was: { sameAs: 'end' } }` | aan, een waarde, uit, tellen, een dag onthouden, hetzelfde als een andere vlag |
 | `quest: { q_coffin: 'active' }` | een taak begint of is klaar (`'done'`) |
 | `item: 'firepot'` · `item: { firepot: 2, rope: -1 }` · `material: { salt: 1 }` · `rep: { watch: 1 }` | erbij of eraf |
 | `recipe: 'fish_stew'` · `card: 'blessing'` · `condition: 'wounded'` · `condition: { well_fed: 3 }` (dagen) · `cure: 'wounded'` · `known: 'ruin'` · `join: 'rurik'` | |
 | `deck: { city: 'ev_oskar' }` | de gebeurtenis gaat terug in de stapel, zodat hij nog eens kan komen |
 | `time: 'next morning'` · `time: 'sleep'` · `time: 'night'` · `time: 1` · `rest: true` | tijd en rust |
 | `cart: 'repaired'` · `cart: 'damaged'` · `cart: 'mule_cart'` · `loseCargo: 1` | je kar; `{flag.lost_cargo}` is wat er van de kar viel |
+| `falls: { who: 'holder', flag: 'c2_fell' }` | iemand van je crew sterft hier; de vlag onthoudt de naam |
+| `chapterDone: { number: 2, title, ending: 'outcome2', stars: { 'The Sealed Deep': 3 } }` | een hoofdstuk in de open wereld is klaar |
 | `strain: 'spire'` | je wordt er moe van, tot je rust |
 | `act: 2` · `nights: 0` · `nights: { add: 1 }` · `day: { add: 1 }` · `cityEvent: true` | de tijd in hoofdstuk 1; bij `cityEvent` kan er iets gebeuren als je weer in de stad komt |
 | `do: 'naam'` | de nooduitgang: code met een naam in `js/story-code.js` |

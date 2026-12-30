@@ -12,7 +12,7 @@ Dit bestand houdt bij wat besloten is en hoe ver we zijn. Werk de stand bij in d
 - [ ] PR 1: prijzen en kratten. Losse grondstoffen iets duurder, met prijs en voorraad die meebewegen met de markt. Losse grondstoffen uit een krat verkoop je niet met winst terug. De krat gezouten vis vraagt meer kabeljauw.
 - [ ] PR 2: de vorm in de data. Recepten krijgen `unlock` (level, master, story, apart, blueprint, experiment). Bewerkte materialen en onderdelen worden materialen met `made: true`. De receptcontrole controleert dat elk materiaal te krijgen is.
 - [ ] PR 3: bewerkte materialen (iron bar, cured leather, tallow, glass vial, rune chalk, silver blank). Bestaande recepten gaan ze vragen.
-- [ ] PR 4: levelkeuze. Bij elk craftlevel kies je één van twee recepten die je nog niet kent. Het Recipe Book toont per vak je pad van level 1 tot 25.
+- [ ] PR 4: levelkeuze en geruchten. Bij elk craftlevel kies je één van twee recepten die je nog niet kent; de ander wordt een gerucht. Het Recipe Book toont geen onbekende recepten meer met hoe je ze leert, maar drie stappen: nog nooit van gehoord (alleen geteld), gerucht (naam en per manier die je kent één vage hint) en bekend. Ontwerp: pagina "Recepten: geruchten" op het canvas (R1, R2).
 - [ ] PR 5: uit elkaar halen, versie 2. Elk wapen en harnas kan het, met een onderdeel als opbrengst. Blauwdrukken als vondst.
 - [ ] PR 6: kwaliteit (common tot epic) op wapens, gear, sieraden en gereedschap. Hier ligt het meeste risico voor saves: `npm run alles`.
 - [ ] PR 7: vijanden en plekken. Elke vijand laat iets vallen; voorraad per plek die bijvult. De 26 nieuwe grondstoffen.
@@ -29,9 +29,12 @@ Dit bestand houdt bij wat besloten is en hoe ver we zijn. Werk de stand bij in d
 | 30-12-2026 | Een seizoen voegt recepten, grondstoffen, plekken en meesters toe, geen sterkere voorwerpen. Legend is niet sterker dan epic | Alles groeit mee met je heldenlevel. Zo blijft het binnen de regel tegen pay to win |
 | 30-12-2026 | Basisgrondstoffen blijven los te koop, iets duurder. Prijs en voorraad volgen wat er in de stad speelt (geen vis als de haven dicht ligt) | Nooit vastlopen, en zelf zoeken loont toch |
 | 30-12-2026 | Een krat opent tot 10 losse | Eén getal dat je kunt onthouden |
+| 30-12-2026 | Het Recipe Book verraadt niet meer waar je een recept leert. Een recept is onbekend (alleen geteld), een gerucht (vage hint per manier die je tegenkwam) of bekend. De hint wordt concreter als je de plek kent; te hoog level geeft "Too hard for you yet" | Ontdekken moet ontdekken blijven, ook als er meerdere manieren zijn |
 | 30-12-2026 | Crew die voor je craft komt later | Eerst de recepten. Het idee staat in het plan |
 
 ## Hoe je recepten leert
+Het Recipe Book toont alleen recepten waarvan je hebt gehoord. Elke manier hieronder kan een gerucht geven (je ziet het voorwerp, iemand noemt het, het was de andere kaart bij een levelkeuze); het boek toont dan alleen de hint van die manier.
+
 1. **Levelkeuze:** bij elk nieuw craftlevel twee recepten, je kiest er één.
 2. **Een meester** in de stad: crowns voor eenvoudige recepten, een gunst of quest voor zware.
 3. **Uit elkaar halen** bij de juiste werkplek: je leert het recept en houdt een onderdeel over.

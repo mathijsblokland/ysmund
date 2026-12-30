@@ -11,13 +11,23 @@ h1,h2{font:normal clamp(30px,5vw,60px)/1.1 Georgia;margin:20px 0}h2{font-size:30
 nav{border-block:1px solid #426069;padding:18px 0;margin:24px 0}
 input,button,select{font:inherit;background:#203941;color:inherit;padding:9px 12px;border:1px solid #57717a;border-radius:6px;max-width:100%}
 button,select{cursor:pointer}button:hover,button[aria-pressed=true],.gold{background:#ebc687;color:#15262c}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}
+[hidden]{display:none!important}#library{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}#library img{height:160px}#library h2{font-size:21px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}
 article{background:#1b333b;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;max-width:510px}
 img{width:100%;height:230px;object-fit:contain;background:radial-gradient(#466069,#14272e)}
 section{padding:20px;flex:1;overflow-wrap:anywhere}footer{padding:0 20px 20px;justify-content:start}
 aside,output{color:#b4cbd0;font-size:14px;overflow-wrap:anywhere}output:not(:empty){display:block;padding:18px;border:1px solid #ecc888;margin-bottom:20px;white-space:pre-line}
 </style>
 <header><b>Ysmund &nbsp; / &nbsp; Campagneatelier</b><small>Lokale proef · Instagram offline</small></header>
+<nav aria-label="Werkruimte"><button id="calendar" aria-pressed="true">Campagne</button><button id="browse" aria-pressed="false">Beeldbibliotheek</button></nav>
+<div id="assets" hidden>
+<h1>Beeldbibliotheek</h1>
+<aside>Interne voorvertoningen kunnen spoilers bevatten. Alleen beelden zonder blokkade mogen in de simulatie.</aside>
+<nav><input id="query" type="search" aria-label="Zoek beeld" placeholder="Nummer, naam of bron">
+<select id="kind" aria-label="Soort"><option value="">Alle soorten</option></select>
+<select id="gate" aria-label="Gebruik"><option value="">Alle beelden</option><option value="ready">Bruikbaar in proef</option><option value="blocked">Geblokkeerd</option></select></nav>
+<p id="count" aria-live="polite"></p><div id="library"></div>
+</div>
+<div id="planner">
 <h1>Welcome to Ysmund</h1>
 <p id="summary" aria-live="polite"></p>
 <aside>Beslissingen blijven in deze browser. De simulatie toont alleen goedgekeurde berichten en verstuurt niets.</aside>
@@ -26,11 +36,51 @@ aside,output{color:#b4cbd0;font-size:14px;overflow-wrap:anywhere}output:not(:emp
 <select id="filter" aria-label="Status"><option>Alle berichten</option><option>Concept</option><option>Goedgekeurd</option><option>Afgewezen</option><option>Geblokkeerd</option></select>
 <button class="gold" id="run">Simuleer 30 dagen</button>
 </nav>
-<output></output><main></main>
+<output></output><main></main></div>
 <script type="module">
 const el = selector => document.querySelector(selector)
 const start = el('#start'), filter = el('#filter'), report = el('output')
-const {posts,total} = await fetch('/plan').then(r=>r.json())
+const {posts,total,catalog} = await fetch('/plan').then(r=>r.json())
+for (const kind of [...new Set(catalog.map(a=>a.kind).filter(Boolean))].sort()) {
+  el('#kind').add(new Option(kind,kind))
+}
+function library() {
+  const query = el('#query').value.trim().toLowerCase()
+  const gate = el('#gate').value
+  const kind = el('#kind').value
+  const matches = catalog.filter(a=>
+    (!kind || kind===a.kind) && (!gate || (a.reason?'blocked':'ready')===gate) &&
+    [a.id,a.number,a.source,a.reason,a.state].some(v=>v?.toLowerCase().includes(query)))
+  el('#count').textContent = matches.length+' van '+catalog.length+' beelden'
+  el('#library').replaceChildren(...matches.map(a=>{
+    const card = document.createElement('article')
+    card.innerHTML = '<section><small></small><h2></h2><aside></aside><p></p><aside></aside></section>'
+    if (a.preview) {
+      const img = new Image()
+      img.loading = 'lazy'
+      img.alt = a.id
+      img.src = '/'+a.preview
+      card.prepend(img)
+    }
+    const usage = a.use==='public'?'Publiek':a.use==='pilot'?'Alleen proef':'Geen toestemming'
+    card.querySelector('small').textContent = [a.number,a.kind,a.ratio].filter(Boolean).join(' · ')
+    card.querySelector('h2').textContent = a.id
+    card.querySelector('aside').textContent = usage+' · Spoilerniveau '+(a.spoiler ?? 'onbekend')
+    card.querySelector('p').textContent = a.reason || 'Bruikbaar in proef'
+    card.querySelector('aside:last-child').textContent = [a.state,a.source].filter(Boolean).join(' · ')
+    return card
+  }))
+}
+for (const input of document.querySelectorAll('#assets input,#assets select')) input.oninput = library
+function switchView(browse) {
+  el('#assets').hidden = !browse
+  el('#planner').hidden = browse
+  el('#browse').setAttribute('aria-pressed',browse)
+  el('#calendar').setAttribute('aria-pressed',!browse)
+  if (browse) library()
+}
+el('#browse').onclick = () => switchView(true)
+el('#calendar').onclick = () => switchView(false)
 const now = new Date()
 start.value = localStorage.getItem('yma:start') || new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
 const key = p => 'yma:'+start.value+':'+p.version

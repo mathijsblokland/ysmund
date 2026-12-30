@@ -53,5 +53,26 @@ test('marketing: simulation respects review decisions and campaign dates', async
   start.onchange()
   doc.querySelector('#run').click()
   assert.match(doc.querySelector('output').textContent,/0 ingepland/)
+  doc.querySelector('#browse').click()
+  assert.equal(doc.querySelectorAll('#library article').length,plan.catalog.length)
+  const query = doc.querySelector('#query')
+  query.value = 'portrait_edda'
+  query.dispatchEvent(new window.Event('input'))
+  assert.equal(doc.querySelector('#library h2').textContent,'portrait_edda')
+  doc.querySelector('#calendar').click()
+  assert.equal(doc.querySelector('#planner').hidden,false)
   window.close()
+})
+
+test('marketing: additional lists, missing rights and spoilers', async () => {
+  const {campaign} = await import('../marketing/campaign.mjs')
+  const read = path => path==='marketing/rights.json'
+    ? JSON.stringify({intro_beacon:{use:'public',spoiler:1}})
+    : readFileSync(new URL(path,root),path.endsWith('.webp') ? null : 'utf8')
+  const {catalog,posts} = campaign(root,read,()=>true)
+  const edda = catalog.find(a=>a.id==='portrait_edda')
+  assert.equal(edda.source,'nieuwe-beelden-b1.md')
+  assert.equal(edda.reason,'Geen toestemming')
+  assert.equal(posts[0].reason,'Spoilercontrole vereist')
+  assert.ok(posts.every(p=>p.reason && !p.version))
 })

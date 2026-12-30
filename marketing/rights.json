@@ -1,0 +1,18 @@
+{
+  "intro_beacon": {"use":"pilot","spoiler":0},
+  "intro_frostsea": {"use":"pilot","spoiler":0},
+  "intro_late_gull": {"use":"pilot","spoiler":0},
+  "scene_arrival": {"use":"pilot","spoiler":0},
+  "race_human": {"use":"pilot","spoiler":0},
+  "race_rimeborn": {"use":"pilot","spoiler":0},
+  "race_felari": {"use":"pilot","spoiler":0},
+  "race_frogfolk": {"use":"pilot","spoiler":0},
+  "race_drakkin": {"use":"pilot","spoiler":0},
+  "class_alchemist": {"use":"pilot","spoiler":0},
+  "cart_handcart": {"use":"pilot","spoiler":0},
+  "scene_harbour": {"use":"pilot","spoiler":0},
+  "intro_silence": {"use":"pilot","spoiler":0},
+  "scene_lantern_night": {"use":"pilot","spoiler":0},
+  "scene_sunken_quay": {"use":"pilot","spoiler":0},
+  "card_back": {"use":"pilot","spoiler":0}
+}

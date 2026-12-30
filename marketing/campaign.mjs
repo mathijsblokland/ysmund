@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 
 const arrival = 'data/story/chapter-1/ysmund-arrival.js'
@@ -30,18 +30,40 @@ export function campaign(root, read = path => readFileSync(new URL(path, root), 
   const images = new Map(Array.from(registry.matchAll(/^\s*(\w+):\s*['"](images\/[\w.-]+\.webp)['"]/gm),
     ([,id,file]) => [id,file]))
   const rows = path => read(path).split('\n').map(line => line.split('|').map(s => s.trim().replaceAll('`','')))
-  const assets = new Map(rows('artwork/beeldproductie.md').filter(r => r[3]?.endsWith('.png'))
-    .map(r => [r[3].slice(0,-4),r]))
+  const sources = ['beeldproductie.md', ...readdirSync(new URL('artwork/',root))
+    .filter(name => /^nieuwe-beelden-[\w.-]+\.md$/.test(name)).sort()]
+  const assets = new Map()
+  for (const source of sources) {
+    for (const [,number,priority,name,kind,ratio,state] of rows('artwork/'+source)) {
+      if (!/^P\d+$/.test(priority) || !/^\w+\.png$/.test(name)) continue
+      const id = name.slice(0,-4)
+      if (assets.has(id)) throw new Error('Dubbele beeld-ID: '+id)
+      assets.set(id,{number,kind,ratio,state,source})
+    }
+  }
+  const rights = JSON.parse(read('marketing/rights.json'))
   const pending = new Set(rows('artwork/herzieningen.md')
     .filter(r => r[1]?.match(/^\d{4}-/) && !/^\d{4}-\d{2}-\d{2}$/.test(r[5])).map(r => r[2]))
-  const posts = schedule.map(([day,id,title,caption,story]) => {
-    const row = assets.get(id)
+  const catalog = Array.from(new Set([...assets.keys(),...images.keys()]), id => {
+    const asset = assets.get(id)
     const file = images.get(id)
+    const {use='unknown',spoiler=null} = rights[id] ?? {}
+    const preview = file && exists(file) ? file : undefined
     const reason = pending.has(id) ? 'Openstaande herziening'
-      : row?.[6] !== 'In de game' ? 'Controleer productiestatus'
-      : !file || !exists(file) ? 'Beeld ontbreekt'
-      : story && !new RegExp("art:\\s*['\"]"+id+"['\"]").test(read(story)) ? 'Scène gewijzigd' : ''
-    const post = {day,id,title,caption,story,reason,kind:row?.[4],number:row?.[1]}
+      : !asset ? 'Geen productieregel'
+      : asset.state !== 'In de game' ? 'Controleer productiestatus'
+      : !preview ? 'Beeld ontbreekt'
+      : !['pilot','public'].includes(use) ? 'Geen toestemming'
+      : spoiler !== 0 ? 'Spoilercontrole vereist' : ''
+    return {id,...asset,use,spoiler,preview,reason}
+  }).sort((a,b)=>Number(a.number ?? Infinity)-Number(b.number ?? Infinity))
+  const byId = new Map(catalog.map(asset=>[asset.id,asset]))
+  const posts = schedule.map(([day,id,title,caption,story]) => {
+    const asset = byId.get(id)
+    const file = asset?.preview
+    const reason = (asset?.reason ?? 'Onbekend beeld') ||
+      (story && !new RegExp("art:\\s*['\"]"+id+"['\"]").test(read(story)) ? 'Scène gewijzigd' : '')
+    const post = {day,id,title,caption,story,reason,kind:asset?.kind,number:asset?.number}
     if (!reason) {
       post.file = file
       post.version = createHash('sha256').update(JSON.stringify(post))
@@ -49,5 +71,5 @@ export function campaign(root, read = path => readFileSync(new URL(path, root), 
     }
     return post
   })
-  return {total:images.size,posts}
+  return {total:images.size,posts,catalog}
 }

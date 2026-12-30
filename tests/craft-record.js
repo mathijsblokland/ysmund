@@ -39,6 +39,10 @@ function record() {
   const { recipes, mats, hints, start, dismantle, gather, roads, supplies, ...rest } = C;
   out.rules = copy(rest);
   out.rules.gatherSkill = Object.fromEntries(Object.entries(gather).map(([p, G]) => [p, G.skill]));
+  // The order of what you find counts too: a roll picks a place in the list, so another order means another find
+  // for the same roll (the story recording saw this at the Saltmere flats).
+  out.rules.gatherOrder = Object.fromEntries(Object.entries(gather).map(([p, G]) => [p, { common: G.common, rare: G.rare }]));
+  out.rules.roadOrder = copy(roads);
   out.rules.otherSaleValues = Object.fromEntries(Object.entries(C.sell.value).filter(([k]) => !Object.values(recipes).some(r => r.makes === k)));
   delete out.rules.sell.value; delete out.rules.sell.likes;
   // The game only asks whether a recipe is a Rogue trick, so the order of that list does not count.

@@ -9,6 +9,7 @@
     "snel": "node tests/quick.mjs",
     "alles": "npm run check && npm run verhaalcontrole && npm test && npm run playtest",
     "verhaalcontrole": "node tools/storycheck/index.js",
+    "receptcontrole": "node tools/craftcheck/index.js",
     "nieuw-verhaal": "node tools/newstory.mjs",
     "verhaalkaart": "node tools/storymap/index.js",
     "story-record": "node tests/story-tools.js record",

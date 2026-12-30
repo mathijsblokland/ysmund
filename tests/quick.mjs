@@ -26,6 +26,7 @@ const start = Date.now();
 const run = (cmd, args) => { if (spawnSync(cmd, args, { stdio: 'inherit' }).status) { console.error('\nNot right yet: see above.'); process.exit(1); } };
 run('npm', ['run', '--silent', 'check']);
 if (changed.some(f => f.startsWith('data/story/'))) run('npm', ['run', '--silent', 'verhaalcontrole']);
+if (changed.some(f => f.startsWith('data/crafts/') || ['data/crafting.js', 'js/crafts.js'].includes(f))) run('npm', ['run', '--silent', 'receptcontrole']);
 if (pick.length) {
   console.log('Tests: ' + pick.map(f => f.replace('.test.js', '')).join(', '));
   run(process.execPath, ['--test', '--test-reporter=dot', ...pick.map(f => 'tests/' + f)]);

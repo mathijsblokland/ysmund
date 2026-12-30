@@ -1749,7 +1749,7 @@ function craftXp(craft) { S.craftXp = S.craftXp || {}; return S.craftXp[craft] |
 function craftLevel(craft, xp) { const at = CR().levels.at; xp = xp != null ? xp : craftXp(craft); let l = 1; at.forEach((n, i) => { if (xp >= n) l = i + 1; }); return l; }
 const craftBonusOf = craft => CR().levels.bonusAt.filter(l => craftLevel(craft) >= l).length;
 const levelLocked = r => (CR().recipes[r].level || 0) > craftLevel(CR().recipes[r].craft);
-H.craftLevel = (S_, c) => craftLevel(c); H.craftXp = (S_, c) => craftXp(c);
+H.craftLevel = (S_, c) => craftLevel(c, ((S_ || S).craftXp || {})[c] || 0); H.craftXp = (S_, c) => craftXp(c);
 function missingFor(r) { const R_ = CR().recipes[r]; return Object.keys(R_.needs).filter(m => H.mat(S, m) < R_.needs[m]).map(m => [m, R_.needs[m] - H.mat(S, m)]); }
 function whereToGet(m) {
   const P = W().places, out = [];

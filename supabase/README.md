@@ -138,6 +138,7 @@ Goed om te weten:
 
 - Hetzelfde e-mailadres is hetzelfde account, of je nu met een code of met Apple inlogt.
 - Verbergt een speler zijn adres bij Apple, dan komt hij alleen in de iPhone-app bij zijn account. Voor het web en Android moet er nog een knop komen om een eigen adres toe te voegen.
+- Na een wijziging in `supabase/functions/` zet je de functie opnieuw online met de opdracht van stap 8. `git pull` alleen doet dat niet.
 - Kan de functie Apple niet bereiken, dan wordt het account toch verwijderd. De speler leest dan hoe hij Ysmund zelf bij Apple weghaalt.
 - Voor het echte project herhaal je stap 6 tot en met 8. Dezelfde sleutel kan.
 

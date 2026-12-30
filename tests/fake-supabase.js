@@ -31,7 +31,7 @@ async function supabase({ until: stop } = {}) {
       const t = JSON.parse(body.id_token); if (s.noApple || body.provider !== 'apple' || !body.nonce || t.nonce !== body.nonce) return say(400, { msg: 'bad id_token' });
       return say(200, s.session({ ...(await db.query('insert into auth.users (email) values ($1) on conflict (email) do update set email = excluded.email returning *', [t.email])).rows[0], app_metadata: { providers: ['apple'] } }));
     }
-    if (u.pathname === '/functions/v1/apple-revoke') { if (!who) return say(401, {}); if (s.appleDown) return say(502, { error: 'apple' }); (s.revoked = s.revoked || []).push(body.code); return say(200, { revoked: true }); }
+    if (u.pathname === '/functions/v1/apple-revoke') { if (!who) return say(401, {}); if (s.appleDown) return say(502, { error: 'apple' }); if (body.code) return say(200, { token: 'key-' + body.code }); (s.revoked = s.revoked || []).push(body.token); return say(200, { revoked: true }); }
     if (u.pathname === '/auth/v1/token') { const user = s.refresh.get(body.refresh_token); if (!user) return say(400, { msg: 'refresh_token_not_found' }); s.refresh.delete(body.refresh_token); return say(200, s.session(user)); }
     if (u.pathname === '/auth/v1/logout') { return who ? say(204) : say(401, {}); }
     try {

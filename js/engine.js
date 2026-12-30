@@ -883,7 +883,7 @@ function renderAccount() {
     accDo(() => SYNC.goBack(b), () => { a.step = 'in'; notice(ui('synDoneT', { d: b.day }), ui('synDone', { h: b.name })); })); });
   press('accout', () => askSure(ui('accOutT'), ui('accOutText'), ui('accYes'), ui('accNo'), () => { let left = []; const out = () => { a.step = 'email'; a.agree = false; };
     accDo(async () => { left = await SYNC.ready(); if (!left.length) await SYNC.leave(); }, () => { if (!left.length) return out(); askSure(ui('accStillT'), ui('accStill', { h: left.join(', ') }), ui('accStillYes'), ui('accNo'), () => accDo(() => SYNC.leave(), out)); }); }));
-  press('accdel', () => { let left = false; askSure(ui('accDeleteT'), ui('accDeleteText') + (NET.apple && DEVICE.canApple ? ui('accDeleteApple') : ''), ui('accDeleteYes'), ui('no'), () => accDo(async () => { left = await NET.remove(); }, () => { a.step = 'email'; a.email = ''; a.agree = false; notice(ui('accGoneT'), ui('accGone') + (left ? ui('accGoneApple') : '')); })); });
+  press('accdel', () => { let left = false; askSure(ui('accDeleteT'), ui('accDeleteText'), ui('accDeleteYes'), ui('no'), () => accDo(async () => { left = await NET.remove(); }, () => { a.step = 'email'; a.email = ''; a.agree = false; notice(ui('accGoneT'), ui('accGone') + (left ? ui('accGoneApple') : '')); })); });
 }
 // The first time you see a screen: one short card with a tip, and "More" for the full page.
 function coach(key) {

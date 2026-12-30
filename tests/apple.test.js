@@ -30,11 +30,15 @@ test('an address that Apple hides is not shown', async () => {
   g.q('#accout').click(); g.q('#sureyes').click(); await until(() => g.q('#accmail')); assert.equal(g.q('#accmail').value, ''); assert.deepEqual(g.errors, []);
 });
 
-test('deleting the account: Apple hears it, stopping deletes nothing, and a problem at Apple does not keep the account alive', async () => {
-  const there = async m => (await s.db.query('select 1 from auth.users where email = $1', [m])).rows.length, del = g => { g.q('#accdel').click(); const t = over(g); g.q('#sureyes').click(); return t; };
-  const p = { email: 'weg1@example.com' }, g = app(p); await inside(g); p.stop = true; assert.match(del(g), /Apple asks you to confirm/); await calm(g); assert.equal(await there('weg1@example.com'), 1); assert.ok(g.q('#accout'));
-  p.stop = false; del(g); await until(() => /is gone/.test(over(g))); assert.deepEqual(s.revoked, ['code3']); assert.equal(await there('weg1@example.com'), 0); assert.doesNotMatch(over(g), /list at Apple/);
-  const q = { email: 'weg2@example.com' }, h = app(q); await inside(h); s.appleDown = true; del(h); await until(() => /is gone/.test(over(h))); s.appleDown = false; assert.equal(await there('weg2@example.com'), 0); assert.match(over(h), /list at Apple/); assert.deepEqual(h.errors, []);
+test('deleting the account does not ask Apple again: Apple hears it with what the phone kept, and a problem there does not keep the account alive', async () => {
+  const there = async m => (await s.db.query('select 1 from auth.users where email = $1', [m])).rows.length, del = g => { g.q('#accdel').click(); g.q('#sureyes').click(); }, key = g => g.w.ONLINE_API.read().appleKey;
+  const p = { email: 'weg1@example.com' }, g = app(p); await inside(g); await until(() => key(g)); del(g); await until(() => /is gone/.test(over(g)));
+  assert.equal(p.asked, 1, 'only while signing in'); assert.deepEqual(s.revoked, ['key-code1']); assert.equal(await there('weg1@example.com'), 0); assert.doesNotMatch(over(g), /list at Apple/); assert.equal(key(g), undefined);
+  const q = { email: 'weg2@example.com' }, h = app(q); await inside(h); await until(() => key(h)); s.appleDown = true; del(h); await until(() => /is gone/.test(over(h))); assert.equal(await there('weg2@example.com'), 0); assert.match(over(h), /list at Apple/);
+  // The server could not be reached while signing in: signing in works, and deleting tells how to do it by hand.
+  const o = { email: 'weg3@example.com' }, i = app(o); await inside(i); s.appleDown = false; assert.equal(key(i), undefined); del(i); await until(() => /is gone/.test(over(i))); assert.equal(o.asked, 1); assert.equal(await there('weg3@example.com'), 0); assert.match(over(i), /list at Apple/);
+  // Signing out forgets it.
+  const u = app({ email: 'uit@example.com' }); await inside(u); await until(() => key(u)); u.q('#accout').click(); u.q('#sureyes').click(); await until(() => u.q('#accmail')); assert.equal(key(u), undefined); assert.deepEqual([g, h, i, u].flatMap(x => x.errors), []);
 });
 
 test('the server signs its request the way Apple wants it, and stops when Apple says no', async () => {
@@ -42,6 +46,6 @@ test('the server signs its request the way Apple wants it, and stops when Apple 
   const pem = privateKey.export({ type: 'pkcs8', format: 'pem' }), keys = { team: 'TEAM123456', key: 'KEY1234567', secret: pem, app: 'app.ysmund.beacon' }, read = x => JSON.parse(Buffer.from(x, 'base64url'));
   for (const secret of [pem, pem.replace(/\n/g, '\\n'), pem.replace(/\n/g, ' ')]) { const [h, b, sig] = (await A.clientSecret({ ...keys, secret }, 1.8e12)).split('.'); assert.deepEqual(read(h), { alg: 'ES256', kid: 'KEY1234567' }); assert.deepEqual(read(b), { iss: 'TEAM123456', iat: 1.8e9, exp: 1.8e9 + 300, aud: 'https://appleid.apple.com', sub: 'app.ysmund.beacon' }); assert.ok(crypto.verify('sha256', Buffer.from(h + '.' + b), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url'))); }
   const seen = [], send = async (u, o) => { const b = new URLSearchParams(o.body); seen.push([u.split('/').pop(), b.get('code') || b.get('token'), b.get('client_id')]); return { ok: true, json: async () => ({ refresh_token: 'R1' }) }; };
-  await A.revoke('C1', keys, send); assert.deepEqual(seen, [['token', 'C1', 'app.ysmund.beacon'], ['revoke', 'R1', 'app.ysmund.beacon']]);
-  await assert.rejects(A.revoke('C1', keys, async () => ({ ok: false, status: 400, json: async () => ({ error: 'invalid_grant' }) })), /apple token 400 invalid_grant/);
+  assert.equal(await A.keep('C1', keys, send), 'R1'); await A.revoke('R1', keys, send); assert.deepEqual(seen, [['token', 'C1', 'app.ysmund.beacon'], ['revoke', 'R1', 'app.ysmund.beacon']]);
+  await assert.rejects(A.keep('C1', keys, async () => ({ ok: false, status: 400, json: async () => ({ error: 'invalid_grant' }) })), /apple token 400 invalid_grant/);
 });

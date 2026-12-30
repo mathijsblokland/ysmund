@@ -1,0 +1,304 @@
+const fs = require('node:fs'),
+  path = require('node:path'),
+  os = require('node:os');
+const { fork, spawnSync } = require('node:child_process');
+const { profiles } = require('./player');
+const { base } = require('../aiplay');
+const { build, policy } = require('./metrics');
+const folder = path.join(base, 'nights');
+const personas = Object.keys(profiles);
+const read = (file) => JSON.parse(fs.readFileSync(file));
+function write(file, obj) {
+  fs.writeFileSync(file + '.tmp', JSON.stringify(obj));
+  fs.renameSync(file + '.tmp', file);
+}
+function catalog() {
+  const g = require('../game').game();
+  try {
+    const c = Object.values(g.w.CHAPTERS);
+    const ids = (k) => [...new Set(c.flatMap((x) => Object.keys(x[k] || {})))];
+    return {
+      visited: ids('scenes'),
+      quests: ids('quests'),
+      fights: ids('encounters'),
+      recipes: Object.keys(g.w.CRAFT.recipes),
+      items: Object.keys(g.w.RULES.items || {}),
+      locations: Object.keys(g.w.WORLD.places),
+    };
+  } finally {
+    g.w.close();
+  }
+}
+function schedule(m, round, persona) {
+  const tasks = [];
+  const start = ['merchant', 'crafter', 'explorer', 'farmer', 'exploiter'].includes(persona)
+    ? 'world'
+    : 'new';
+  const add = (mode, offset) =>
+    tasks.push({
+      id: [persona, round, tasks.length].join('-'),
+      mode,
+      start,
+      persona,
+      round,
+      seed: (m.seed + round * 10000 + offset) >>> 0,
+    });
+  for (let i = 0; i < m.train; i++) add('train', i);
+  for (let i = 0; i < 8 * m.generations; i++) add('evolve', 2000 + i);
+  for (let i = 0; i < m.pairs; i++)
+    for (const mode of ['baseline', 'veteran', 'champion']) add(mode, 5000 + i);
+  return tasks;
+}
+function runChild(job, timeout) {
+  return new Promise((resolve, reject) => {
+    const child = fork(path.join(__dirname, 'night-worker.js'), [], {
+      execArgv: ['--max-old-space-size=768'],
+    });
+    const timer = setTimeout(() => child.kill('SIGKILL'), timeout);
+    child.once('error', reject);
+    child.once('exit', (code, signal) => {
+      clearTimeout(timer);
+      if (code === 0) resolve();
+      else reject(Error('Worker ' + job.task.id + ' ' + (signal || code)));
+    });
+    child.send(job);
+  });
+}
+function freeGB() {
+  const s = fs.statfsSync(folder);
+  return (s.bavail * s.bsize) / 2 ** 30;
+}
+async function benchmark(workers) {
+  const temp = fs.mkdtempSync(path.join(folder, '.bench-'));
+  try {
+    const results = [];
+    for (const n of Array.from({ length: workers }, (_, i) => i + 1)) {
+      const t = Date.now(),
+        jobs = Array.from({ length: workers * 2 }, (_, i) => i),
+        samples = [];
+      await Promise.all(
+        Array.from({ length: n }, async () => {
+          while (jobs.length) {
+            const i = jobs.shift(),
+              stage = path.join(temp, n + '-' + i);
+            fs.mkdirSync(stage);
+            await runChild(
+              {
+                stage,
+                task: { persona: 'merchant', start: 'world', seed: 700 + i, mode: 'baseline' },
+                manifest: { build, policy, steps: 40 },
+              },
+              120000,
+            );
+            samples.push(read(path.join(stage, 'summary.json')));
+          }
+        }),
+      );
+      const rate = (samples.reduce((n, r) => n + r.steps, 0) * 1000) / (Date.now() - t);
+      results.push({
+        workers: n,
+        stepsPerSecond: +rate.toFixed(2),
+        peakMBPerWorker: Math.max(...samples.map((x) => x.peakMB)),
+      });
+      console.log(results.at(-1));
+    }
+    return results;
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+}
+function parse(args) {
+  const o = {
+    workers: 2,
+    steps: 300,
+    hours: 8,
+    seed: 42000,
+    train: 8,
+    generations: 2,
+    pairs: 20,
+    rounds: 1000,
+  };
+  const limits = {
+    workers: [1, 4],
+    steps: [1, 10000],
+    hours: [0.001, 48],
+    seed: [0, 4294967295],
+    train: [1, 1000],
+    generations: [1, 100],
+    pairs: [1, 500],
+    rounds: [1, 1000],
+  };
+  for (let i = 0; i < args.length; i++) {
+    const k = args[i].slice(2);
+    if (!args[i].startsWith('--')) throw Error('Onbekend argument');
+    if (k === 'benchmark') {
+      o.benchmark = true;
+      continue;
+    }
+    if (k === 'resume') {
+      o.resume = args[++i];
+      if (!/^night-\d+$/.test(o.resume)) throw Error('Geef de naam van de nachtrun');
+      continue;
+    }
+    const x = Number(args[++i]);
+    if (
+      !Object.hasOwn(limits, k) ||
+      !Number.isFinite(x) ||
+      x < limits[k][0] ||
+      x > limits[k][1] ||
+      (k !== 'hours' && !Number.isInteger(x))
+    )
+      throw Error('Ongeldige optie ' + k);
+    o[k] = x;
+  }
+  return o;
+}
+async function main(args) {
+  const o = parse(args);
+  fs.mkdirSync(folder, { recursive: true });
+  if (o.benchmark) return benchmark(o.workers);
+  const id = o.resume || 'night-' + Date.now();
+  const root = path.join(folder, id),
+    file = (name) => path.join(root, name);
+  if (!o.resume) fs.mkdirSync(root);
+  const manifest = o.resume
+    ? read(file('manifest.json'))
+    : {
+        ...o,
+        id,
+        build,
+        policy,
+        node: process.version,
+        platform: process.platform,
+        arch: process.arch,
+        created: new Date().toISOString(),
+        catalog: catalog(),
+        commit: spawnSync('git', ['rev-parse', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).stdout?.trim(),
+      };
+  if (manifest.build !== build || manifest.policy !== policy || manifest.node !== process.version)
+    throw Error('Herstel eerst de oorspronkelijke game-, speler- en Node-versie');
+  const lock = file('pid');
+  if (fs.existsSync(lock)) {
+    const pid = Number(fs.readFileSync(lock));
+    try {
+      process.kill(pid, 0);
+      throw Error('Deze nachtrun draait al');
+    } catch (e) {
+      if (e.code !== 'ESRCH') throw e;
+    }
+    fs.unlinkSync(lock);
+  }
+  fs.writeFileSync(lock, String(process.pid), { flag: 'wx' });
+  try {
+    if (!o.resume) write(file('manifest.json'), manifest);
+    if (o.resume && fs.existsSync(file('pause'))) fs.unlinkSync(file('pause'));
+    const deadline = Date.now() + o.hours * 3600000;
+    const status = {
+      id,
+      deadline,
+      workers: o.workers,
+      completed: 0,
+      running: [],
+      errors: [],
+      started: Date.now(),
+      peakMB: 0,
+      cpuMs: 0,
+      steps: 0,
+    };
+    let stop = '';
+    const save = () =>
+      write(file('status.json'), {
+        ...status,
+        updated: Date.now(),
+        freeGB: +freeGB().toFixed(2),
+        load: os.loadavg()[0],
+        freeMB: Math.floor(os.freemem() / 2 ** 20),
+        stop,
+      });
+    const cancel = () => {
+      stop = 'Onderbroken';
+    };
+    process.on('SIGINT', cancel);
+    process.on('SIGTERM', cancel);
+    console.log(id, ' · hervatten met npm run playtest:nightly -- --resume ' + id);
+    const lanes = personas.map((persona) => ({ persona, previous: null, blocked: false }));
+    const collect = (r) => {
+      status.completed++;
+      status.steps += r.steps;
+      status.cpuMs += r.cpuMs;
+      status.peakMB = Math.max(status.peakMB, r.peakMB);
+    };
+
+    function limit() {
+      if (Date.now() >= deadline) stop = 'Tijdslimiet';
+      if (freeGB() < 3) stop = 'Minder dan 3 GB vrije opslag';
+      if (fs.existsSync(file('pause'))) stop = 'Gepauzeerd';
+      return stop;
+    }
+    async function advance(lane) {
+      const task = lane.queue.shift(),
+        target = file(task.id);
+      if (fs.existsSync(target)) {
+        const r = read(path.join(target, 'summary.json'));
+        collect(r);
+        if (r.trained) lane.previous = task.id;
+        else if (['train', 'evolve'].includes(task.mode)) {
+          lane.blocked = true;
+          status.errors.push(task.id + ' training mislukt');
+        }
+        return;
+      }
+      const stage = fs.mkdtempSync(file('.partial-'));
+      status.running.push(task.id);
+      save();
+      try {
+        await runChild(
+          { stage, task, root, manifest, previous: lane.previous },
+          Math.max(120000, manifest.steps * 1000),
+        );
+        const result = read(path.join(stage, 'summary.json'));
+        if (!result.trained && ['train', 'evolve'].includes(task.mode)) {
+          lane.blocked = true;
+          status.errors.push(task.id + ' training mislukt');
+        }
+        fs.renameSync(stage, target);
+        if (result.trained) lane.previous = task.id;
+        collect(result);
+        console.log(status.completed, task.id, result.stop, result.steps, 'stappen', result.peakMB + ' MB');
+      } catch (e) {
+        lane.blocked = true;
+        status.errors.push(e.message);
+        console.error(e.message);
+      } finally {
+        status.running = status.running.filter((x) => x !== task.id);
+        save();
+      }
+    }
+    save();
+    for (let round = 0; round < manifest.rounds && !limit(); round++) {
+      for (const lane of lanes) lane.queue = schedule(manifest, round, lane.persona);
+      const pending = lanes.filter((l) => !l.blocked);
+      if (!pending.length) break;
+      async function worker() {
+        while (!limit() && pending.length) {
+          const lane = pending.shift();
+          await advance(lane);
+          if (lane.queue.length && !lane.blocked) pending.push(lane);
+        }
+      }
+      await Promise.all(Array.from({ length: o.workers }, worker));
+    }
+    stop ||= status.errors.length ? 'Controle nodig' : 'Voltooid';
+    save();
+    console.log(id, stop, status.completed, 'sessies');
+    if (status.errors.length) process.exitCode = 1;
+  } finally {
+    fs.unlinkSync(lock);
+  }
+}
+if (require.main === module)
+  main(process.argv.slice(2)).catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
+module.exports = { schedule, parse, folder, read };

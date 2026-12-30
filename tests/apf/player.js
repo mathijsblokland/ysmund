@@ -1,4 +1,6 @@
 const profiles = {
+  farmer: { combat: 10, trade: 8, craft: 8, noise: 4 },
+  exploiter: { trade: 16, discover: 10, combat: 10, noise: 7 },
   newcomer: { story: 5, heal: 5, noise: 10 },
   explorer: { discover: 15, story: 7, noise: 5 },
   strategist: { trade: 12, heal: 6, combat: 5, noise: 3 },
@@ -49,9 +51,10 @@ function player(persona, rng, config = {}) {
   const p = profiles[persona],
     counts = new Map(),
     failures = new Map();
+  const yields = new Map();
   let peak = 0;
   return {
-    choose(s) {
+    choose(s, avoid) {
       peak = Math.max(peak, s.hp || 0);
       const weak = s.hp != null && s.hp < peak * 0.45;
       const has = (id) => s.actions.some((x) => x.id === id);
@@ -121,10 +124,28 @@ function player(persona, rng, config = {}) {
             )
               score -= 150;
           }
+          const returns = yields.get(key) || 0;
+          if (persona === 'farmer' && returns > 0) score += Math.min(65, 20 + returns * 3);
+          if (persona === 'exploiter') {
+            if (/sell|buy|reward|claim|collect|repeat|again|wager|bet|trade|gather/i.test(a.label))
+              score += 14;
+            score += Math.min(38, returns * 2) + (visits === 0 ? 6 : 0);
+          }
+          if (avoid?.has(a.label)) score -= 250;
           return { i, key, state, learned, score, visits, goal };
         })
         .sort((a, b) => b.score - a.score);
-      return ranked[0];
+      return {
+        ...ranked[0],
+        alternatives: ranked.map((x) => ({
+          index: x.i,
+          label: s.actions[x.i].label,
+          kind: s.actions[x.i].kind,
+          score: +x.score.toFixed(2),
+          learned: +x.learned.toFixed(2),
+          visits: x.visits,
+        })),
+      };
     },
     remember(key, unchanged, a, s, entry) {
       stuck = entry && s.place === entry.place && entry.gold === s.gold && entry.hp === s.hp ? stuck + 1 : 0;
@@ -142,6 +163,11 @@ function player(persona, rng, config = {}) {
         if (a.id === 'mktleave' && plan !== 'travel') plan = 'travel';
         if (a.label === 'Buy') sold = 0;
       }
+      if (entry && s.gold >= entry.gold)
+        yields.set(
+          key,
+          Math.max(0, (yields.get(key) || 0) * 0.8 + (s.gold - entry.gold) + Math.max(0, entry.reward || 0)),
+        );
       counts.set(key, (counts.get(key) || 0) + 1);
       failures.set(key, unchanged ? (failures.get(key) || 0) + 1 : 0);
     },

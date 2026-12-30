@@ -9,12 +9,15 @@ function mutate(weights, rng) {
     traits.map((k) => [k, Math.max(-15, Math.min(15, (weights[k] || 0) + Math.round(rng() * 12 - 6)))]),
   );
 }
-function memory(o) {
+function memory(o, snapshot) {
   const key = [build, policy, o.persona, o.start, o.steps, o.browser ? 'browser' : 'dom'].join('-');
   const file = path.join(o.out, 'agents', key + '.json');
-  const state = fs.existsSync(file)
-    ? JSON.parse(fs.readFileSync(file))
-    : { key, q: {}, trained: 0, generation: 0, pool: [], history: [] };
+  const state =
+    snapshot !== undefined
+      ? snapshot
+      : fs.existsSync(file)
+        ? JSON.parse(fs.readFileSync(file))
+        : { key, q: {}, trained: 0, generation: 0, pool: [], history: [] };
   const mode = o.mode;
   if (mode === 'veteran' && !state.trained)
     throw Error('Train eerst met dezelfde speler, build, start, staplimiet en weergave');
@@ -78,6 +81,7 @@ function memory(o) {
         }
         state.trained++;
       }
+      if (snapshot !== undefined) return state;
       fs.mkdirSync(path.dirname(file), { recursive: true });
       const tmp = file + '.' + process.pid + '.tmp';
       fs.writeFileSync(tmp, JSON.stringify(state));

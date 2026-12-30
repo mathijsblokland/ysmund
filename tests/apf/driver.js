@@ -100,6 +100,10 @@ async function open(o) {
       get snapshot() {
         return telemetry;
       },
+      async checkpoint() {
+        const snapshot = () => JSON.parse(JSON.stringify(window.__ysmund.S ?? null));
+        return page ? await page.evaluate(snapshot) : JSON.parse(JSON.stringify(g.S ?? null));
+      },
       errors: g?.errors || errors,
       async read() {
         let s;

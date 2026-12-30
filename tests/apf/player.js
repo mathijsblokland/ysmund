@@ -29,7 +29,23 @@ function classify({ id, label, nav, choice }) {
   if (/^(continue|next|begin|start|confirm|accept|go on)\b/i.test(label)) return 'advance';
   return choice ? 'story' : 'other';
 }
-function player(persona, rng) {
+function player(persona, rng, config = {}) {
+  let plan = 'buy',
+    marketTurns = 0,
+    stuck = 0,
+    lastCity = '',
+    bought = 0,
+    sold = 0;
+  const cities = {
+    ysmund: 'Ysmund',
+    camp: 'Hvitmark Camp',
+    saltmere: 'Saltmere',
+    greyhold: 'Greyhold',
+    ruin: 'The Drowned Spire',
+  };
+  const merchant = persona === 'merchant',
+    craft = persona === 'crafter';
+  const destinations = new Map();
   const p = profiles[persona],
     counts = new Map(),
     failures = new Map();
@@ -38,7 +54,19 @@ function player(persona, rng) {
     choose(s) {
       peak = Math.max(peak, s.hp || 0);
       const weak = s.hp != null && s.hp < peak * 0.45;
-      const goal = weak ? 'heal' : Object.keys(p)[0];
+      const has = (id) => s.actions.some((x) => x.id === id);
+      const market = has('mktleave'),
+        city = cities[(s.place || '').replace(/^w_/, '')];
+      if (city && lastCity !== city) {
+        lastCity = city;
+        destinations.set(city, (destinations.get(city) || 0) + 1);
+        if (plan === 'travel') plan = bought ? 'sell' : 'buy';
+        marketTurns = 0;
+      }
+      if (!market) marketTurns = 0;
+      if (market && ++marketTurns > 12) plan = 'travel';
+      const goal = weak ? 'heal' : merchant ? plan : craft ? 'craft' : Object.keys(p)[0];
+      const diversion = config.explore && rng() < 0.1 ? Math.floor(rng() * s.actions.length) : -1;
       const ranked = s.actions
         .map((a, i) => {
           const key = [s.place, a.id === 'cnext' ? s.body.slice(0, 90) : a.id, a.label].join('|'),
@@ -55,12 +83,65 @@ function player(persona, rng) {
           if (a.id === 'mktleave') score += 12;
           if (a.id === 'cnext' && !visits && rng() < 0.55) score -= 32;
           score += rng() * p.noise - Math.min(visits, 5) * 4 - 30 * (failures.get(key) || 0);
-          return { i, key, score, visits, goal };
+          const state = [s.place, weak ? 'low' : 'ok', goal, a.id, a.label.replace(/\d+/g, '#')].join('|');
+          const q = config.q?.[state];
+          const learned = q ? Math.max(-12, Math.min(12, q.value * Math.min(1, q.n / 4))) : 0;
+          score += learned + (config.weights?.[a.kind] || 0) + (diversion === i ? 45 : 0);
+          if (a.nav && a.nav !== 'story') score -= 35;
+          if (
+            a.nav === 'story' &&
+            stuck > 8 &&
+            !s.actions.some((x) => x.choice || x.kind === 'advance' || x.id === 'mapgo')
+          )
+            score += 55;
+          if (a.kind === 'return' && stuck > 10) score += 26;
+          if (a.id === 'mapgo' && /^Travel/.test(a.label)) score += 100;
+          if (Object.values(cities).includes(a.label) && a.label !== lastCity)
+            score += 48 - Math.min(30, 8 * (destinations.get(a.label) || 0));
+          if (a.id === 'crgo') score += 70;
+          if (craft && /gather|collect|forage|search for|mine |harbour|salt flats/i.test(a.label))
+            score += 23;
+          if (a.kind === 'menu') score -= 30;
+          if (a.id === 'crbook') score -= 40;
+          if (a.id === 'crleave' && !has('crgo')) score += 34;
+          if ((merchant || persona === 'explorer') && /^TravelTake/.test(a.label))
+            score += merchant ? (plan === 'travel' ? 85 : -18) : 12;
+          if (merchant && /^TradeTrade/.test(a.label) && plan !== 'travel') score += 65;
+          if (merchant && market) {
+            if (plan === 'travel') score += a.id === 'mktleave' ? 120 : -60;
+            else if (a.id === 'mktok' && a.label.toLowerCase().startsWith(plan)) score += 95;
+            else if (plan === 'sell' && /^Sell/.test(a.label) && !sold) score += visits ? 0 : 55;
+            else if (plan === 'buy' && /^Buy$/.test(a.label) && sold) score += 68;
+            else if (a.kind === 'quantity') score += 44;
+            if (
+              plan === 'buy' &&
+              a.id === 'mktok' &&
+              bought &&
+              s.gold - Number(a.label.match(/\d+/)?.[0] || 0) < 4
+            )
+              score -= 150;
+          }
+          return { i, key, state, learned, score, visits, goal };
         })
         .sort((a, b) => b.score - a.score);
       return ranked[0];
     },
-    remember(key, unchanged) {
+    remember(key, unchanged, a, s, entry) {
+      stuck = entry && s.place === entry.place && entry.gold === s.gold && entry.hp === s.hp ? stuck + 1 : 0;
+      if (merchant && entry) {
+        if (a.id === 'mktok' && s.gold < entry.gold) {
+          bought++;
+          sold = 0;
+          if (bought >= 2 || s.gold <= 8) plan = 'travel';
+        }
+        if (a.id === 'mktok' && s.gold > entry.gold) {
+          sold++;
+          bought = Math.max(0, bought - 1);
+          if (!bought) plan = 'buy';
+        }
+        if (a.id === 'mktleave' && plan !== 'travel') plan = 'travel';
+        if (a.label === 'Buy') sold = 0;
+      }
       counts.set(key, (counts.get(key) || 0) + 1);
       failures.set(key, unchanged ? (failures.get(key) || 0) + 1 : 0);
     },

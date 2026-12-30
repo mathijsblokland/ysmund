@@ -9,7 +9,7 @@ const mean = (rows, k) => {
   const values = rows.map((r) => r[k]).filter(Number.isFinite);
   return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 };
-const keys = ['persona', 'start', 'engine', 'driver', 'budget'];
+const keys = ['build', 'policy', 'mode', 'persona', 'start', 'engine', 'driver', 'budget'];
 const day = (d) => new Date(d).toLocaleDateString('sv-SE');
 let rows = [],
   selected = [],
@@ -54,7 +54,14 @@ function render() {
       (!el('until').value || day(r.date) <= el('until').value),
   );
   findings = selected.flatMap((r) =>
-    r.findings.map((f) => ({ ...f, id: r.id, seed: r.seed, persona: r.persona, date: r.date })),
+    r.findings.map((f) => ({
+      ...f,
+      id: r.id,
+      seed: r.seed,
+      persona: r.persona,
+      build: r.build,
+      date: r.date,
+    })),
   );
   el('status').textContent =
     selected.length +
@@ -77,7 +84,9 @@ function render() {
   ]) {
     const card = node('article');
     const n = selected.filter((r) => Number.isFinite(r[k])).length;
-    const bad = selected.filter((r) => r.findings.some((f) => f.type !== 'controle')).length;
+    const bad = selected.filter((r) =>
+      r.findings.some((f) => ['fout', 'uitvoering', 'screenshot'].includes(f.type)),
+    ).length;
     card.append(
       node('span', name),
       node('strong', k ? fmt(mean(selected, k)) : bad + ' / ' + selected.length),
@@ -125,6 +134,7 @@ function render() {
     'type',
     findings.map((f) => f.type),
   );
+  insights();
   showIssues();
 }
 function showIssues() {
@@ -169,13 +179,28 @@ function showIssues() {
       ' · ',
       file,
     );
+    if (f.type === 'farm')
+      item.append(
+        node(
+          'p',
+          'Sinds stap ' + f.from + ' · +' + f.gold + ' goud · +' + f.xp + ' XP · ' + f.days + ' dagen',
+        ),
+      );
     box.append(item);
   }
 }
 el('download').onclick = () => {
   const link = node('a');
   link.href = URL.createObjectURL(
-    new Blob([JSON.stringify({ sessions: selected })], { type: 'application/json' }),
+    new Blob(
+      [
+        JSON.stringify({
+          sessions: selected,
+          issues: Object.fromEntries(findings.map((f) => [f.issue, states[f.issue] || { status: 'Open' }])),
+        }),
+      ],
+      { type: 'application/json' },
+    ),
   );
   link.download = 'ysmund-analyse.json';
   link.click();
@@ -188,6 +213,7 @@ el('search').onsubmit = (e) => e.preventDefault();
 fetch('/analytics')
   .then((r) => r.json())
   .then((data) => {
+    states = data.states;
     rows = data.rows;
     for (const k of keys)
       options(

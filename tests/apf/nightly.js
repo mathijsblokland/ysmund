@@ -227,6 +227,7 @@ async function main(args) {
     const auto = o.workers === 'auto',
       tuner = controller(auto, ceiling(o)),
       sample = sampler();
+    const priorStatus = o.resume && fs.existsSync(file('status.json')) ? read(file('status.json')) : {};
     const status = {
       performance: o.performance,
       auto,
@@ -241,6 +242,9 @@ async function main(args) {
       sessionCompleted: 0,
       running: [],
       errors: [],
+      retries: priorStatus.retries ?? 0,
+      recovered: priorStatus.recovered ?? 0,
+      incidents: priorStatus.incidents ?? [],
       started: Date.now(),
       peakMB: 0,
       cpuMs: 0,
@@ -303,30 +307,48 @@ async function main(args) {
         }
         return;
       }
-      const stage = fs.mkdtempSync(file('.partial-'));
       status.running.push(task.id);
       try {
-        const result = await workersPool.run(
-          {
-            stage,
-            task,
-            root,
-            manifest: {
-              id: manifest.id,
-              steps: manifest.steps,
-              build: manifest.build,
-              policy: manifest.policy,
-            },
-            previous: lane.previous,
-          },
-          Math.max(120000, manifest.steps * 1000),
-        );
-
+        const job = {
+          task,
+          root,
+          previous: lane.previous,
+          manifest: { id: manifest.id, steps: manifest.steps, build, policy },
+        };
+        let result;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          const stage = fs.mkdtempSync(file('.partial-'));
+          try {
+            result = await workersPool.run(
+              { ...job, stage }, Math.max(120000, manifest.steps * 1000), attempt > 1,
+            );
+            // Commit a complete task once. The next profile always comes from a committed task.
+            fs.renameSync(stage, target);
+            if (attempt > 1 && !['fout', 'onderbroken'].includes(result.stop)) status.recovered++;
+            break;
+          } catch (e) {
+            const retry = !!e.retryable && attempt < 3 && !limit();
+            const incident = {
+              at: new Date().toISOString(), task: task.id, seed: task.seed, mode: task.mode,
+              attempt, retry, previous: lane.previous, progress: status.active[task.id],
+              message: e.message, stack: e.stack, ...e.worker,
+            };
+            fs.appendFileSync(file('worker-errors.jsonl'), JSON.stringify(incident) + '\n');
+            status.incidents.push(incident);
+            if (status.incidents.length > 20) status.incidents.shift();
+            fs.rmSync(stage, { recursive: true, force: true });
+            if (!retry) throw e;
+            delete status.active[task.id];
+            status.retries++;
+            console.warn(e.message, '· nieuwe worker, poging', attempt + 1);
+            save();
+          }
+        }
+        lane.failures = 0;
         if (!result.trained && ['train', 'evolve'].includes(task.mode)) {
           lane.blocked = true;
           status.errors.push(task.id + ' training mislukt');
         }
-        fs.renameSync(stage, target);
         if (result.trained) lane.previous = task.id;
         collect(result);
         status.sessionCompleted++;
@@ -337,7 +359,9 @@ async function main(args) {
         }
         console.log(status.completed, task.id, result.stop, result.steps, 'stappen', result.peakMB + ' MB');
       } catch (e) {
-        lane.blocked = true;
+        // Never skip a profile dependency. An absent evaluation can be filled on resume.
+        lane.failures = (lane.failures || 0) + 1;
+        lane.blocked = ['train', 'evolve'].includes(task.mode) || !e.retryable || lane.failures >= 2;
         status.errors.push(e.message);
         console.error(e.message);
       } finally {
@@ -370,15 +394,21 @@ async function main(args) {
     save();
     console.log(id, stop, status.completed, 'sessies');
     if (status.errors.length) process.exitCode = 1;
-    if (['Tijdslimiet', 'Voltooid'].includes(stop) && !status.errors.length) {
+    if (status.completed && ['Tijdslimiet', 'Voltooid', 'Controle nodig'].includes(stop)) {
       clearInterval(heartbeat);
       workersPool.close();
-      const checks = await require('./reproduce').reproduce(id, 3);
-      if (checks.length) {
-        status.verification = checks;
-        console.table(checks);
-        save();
+      try {
+        status.verification = await require('./reproduce').reproduce(id, 3);
+        if (status.verification.length) console.table(status.verification);
+        if (status.verification.some((x) => !x.verified || x.farms !== x.matched))
+          throw Error('Niet alle replays of farmvensters bevestigd');
+      } catch (e) {
+        status.errors.push('Eindcontrole · ' + e.message);
+        console.error(e);
+        process.exitCode = 1;
       }
+      if (status.errors.length) stop = 'Controle nodig';
+      save();
     }
   } finally {
     clearInterval(heartbeat);

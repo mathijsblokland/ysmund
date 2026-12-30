@@ -175,3 +175,11 @@ Use a local run containing trace.json.gz, not just the exported JSON. The build 
 The trace records observed changes on each click. A preceding choice on an automatic draw is context, not proof of cause. The summary keeps five example sources, full totals and gross costs. Wealth means cash plus caravan goods at recorded average purchase cost. Missing costs give unknown value. Equipment and materials are tracked separately where available and are not priced. Changes in flags, recipes, locations or quests downgrade evidence. Repeated gains do not establish an unlimited exploit. Activity uses recent detours with observed changes as a proxy for free play. It cannot measure enjoyment.
 
 Use a new night after updating instrumentation. The manifest separates the decision fingerprint from the full runner fingerprint. The frozen regression scenarios in tests/farms.test.js use choices recorded on 6e87374 and game 808d96b6e954. Review changes independently before updating fixtures. Compare audit reference and baseline on common seeds, report held-out seeds separately and retain failures.
+
+## Worker recovery (APF 125–128)
+
+An unexpected worker exit, transport failure or timeout gets up to two retries on fresh processes, within the time and disk limits. Each attempt starts from the same committed profile and scheduled seed. Only completed task directories are published. Game failures remain visible. Explicit worker exceptions (including a changed build or incompatible profile) are never retried automatically.
+
+A failed training dependency blocks that persona. An exhausted evaluation remains missing and other evaluations may proceed. Two consecutive exhausted tasks stop the lane. If there are completed sessions, the runner still verifies up to three candidate traces after a normal deadline or worker failures. A partial failure sets a nonzero exit code. Manual pauses, interrupts and low disk stops skip verification.
+
+Inspect worker-errors.jsonl in the night folder for per-attempt diagnostics. The analysis export includes the latest 20 incidents and recovery counters across resumes. The stderr tail may contain local paths. Resume a run made with this runner using the same game, policy and Node version. Start a new night after upgrading from an earlier runner.

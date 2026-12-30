@@ -122,20 +122,33 @@ function pool(onProgress = () => {}) {
   function create() {
     const child = fork(path.join(__dirname, 'night-worker.js'), [], {
       execArgv: ['--max-old-space-size=768'],
+      stdio: ['ignore', 'inherit', 'pipe', 'ipc'],
     });
-    const slot = { child, jobs: 0, rss: 0 };
+    const slot = { child, jobs: 0, rss: 0, stderr: '' };
     members.add(slot);
-    function fail(e) {
+    child.stderr.on('data', (data) => {
+      slot.stderr = (slot.stderr + data).slice(-8192);
+    });
+    function fail(e, retryable = true, details = {}) {
       members.delete(slot);
       if (slot.task) {
         clearTimeout(slot.timer);
-        slot.reject(Error('Worker ' + slot.task + ' · ' + e.message));
+        const error = Error('Worker ' + slot.task + ' · ' + e.message);
+        error.retryable = retryable;
+        error.worker = { pid: child.pid, rss: slot.rss, stderr: slot.stderr, stack: e.stack, ...details };
+        slot.reject(error);
         slot.task = null;
       }
       if (child.connected) child.kill('SIGKILL');
     }
-    child.on('error', fail);
-    child.on('exit', (code, signal) => fail(Error(String(signal || code))));
+    slot.fail = fail;
+    child.on('error', (e) => fail(e));
+    // close follows exit and drains the last stderr bytes before reporting the crash.
+    child.on('exit', () => members.delete(slot));
+    child.on('close', (code, signal) =>
+      fail(Error(slot.timeout ? 'Tijdslimiet worker' : String(signal || ('exit ' + code))), true,
+        { code, signal, timeout: slot.timeout }),
+    );
     child.on('message', (msg) => {
       if (!slot.task || slot.task !== msg.task) return;
       slot.rss = msg.rss;
@@ -143,7 +156,7 @@ function pool(onProgress = () => {}) {
         onProgress(msg.progress);
         return;
       }
-      if (msg.error) return fail(Error(msg.error));
+      if (msg.error) return fail(Error(msg.error), false, { stack: msg.stack });
       clearTimeout(slot.timer);
       slot.task = null;
       if (++slot.jobs >= 16 || slot.rss > 512) retire(slot);
@@ -151,12 +164,21 @@ function pool(onProgress = () => {}) {
     });
     return slot;
   }
-  function run(job, timeout = 120000) {
-    const slot = [...members].find((s) => !s.task && s.child.connected) || create();
+  function run(job, timeout = 120000, fresh = false) {
+    const slot = (!fresh && [...members].find((s) => !s.task && s.child.connected)) || create();
     return new Promise((resolve, reject) => {
-      Object.assign(slot, { resolve, reject, task: job.task.id });
-      slot.timer = setTimeout(() => slot.child.kill('SIGKILL'), timeout);
-      slot.child.send(job);
+      Object.assign(slot, { resolve, reject, task: job.task.id, stderr: '', timeout: false });
+      slot.timer = setTimeout(() => {
+        slot.timeout = true;
+        slot.child.kill('SIGKILL');
+      }, timeout);
+      try {
+        slot.child.send(job, (e) => {
+          if (e && slot.reject === reject) slot.fail(e);
+        });
+      } catch (e) {
+        slot.fail(e);
+      }
     });
   }
   function trim(n) {

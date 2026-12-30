@@ -113,7 +113,7 @@ process.on('message', async (job) => {
     const result = await execute(job);
     process.send({ task: job.task.id, result, rss: rss() });
   } catch (e) {
-    process.send({ task: job.task.id, error: e.message, rss: rss() });
+    process.send({ task: job.task.id, error: e.message || String(e), stack: e.stack, rss: rss() });
   }
 });
 process.on('disconnect', () => process.exit(0));

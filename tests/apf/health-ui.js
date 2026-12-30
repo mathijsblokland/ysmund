@@ -33,6 +33,8 @@ function draw() {
   el('message').textContent = [
     m.id,
     'Game ' + m.build,
+    'Seed ' + m.seed,
+    ...(s.retries ? [s.retries + ' herkansingen · ' + s.recovered + ' taken hersteld'] : []),
     'Speler ' + m.policy,
     m.steps + ' stappen',
     s.stop || 'Actief · ' + s.running.join(', '),
@@ -45,7 +47,8 @@ function draw() {
       'Groep',
       'Paren',
       'H1 door Δ pp',
-      'Vast vóór H1 Δ pp',
+      'Staplimiet in H1 Δ pp',
+      'Mogelijke stagnatie in H1 Δ pp',
       'Winstgevende verkoop Δ pp',
       'Beoordeling',
     ],
@@ -53,7 +56,7 @@ function draw() {
       c.persona,
       c.mode,
       c.metrics.cleared?.n ?? 0,
-      ...['cleared', 'stalled', 'tradeWin'].map((k) => fmt(c.metrics[k]?.avg * 100)),
+      ...['cleared', 'limitH1', 'stalled', 'tradeWin'].map((k) => fmt(c.metrics[k]?.avg * 100)),
       c.assessment,
     ]),
   );
@@ -131,9 +134,9 @@ function draw() {
     el('issues').append(d);
   }
   el('caution').textContent =
-    (data.previous ? 'Referentie ' + data.previous + ' · ' : '') +
+    (data.previous ? 'Referentie ' + data.previous + ' · ' : 'Geen passende referentierun. ') +
     (data.policyChanged
-      ? 'Ook de speler is gewijzigd. Verschillen zijn niet uitsluitend aan de game toe te schrijven. '
+      ? 'De versie van de testsoftware verschilt. Verschillen zijn niet uitsluitend aan de game toe te schrijven. '
       : '') +
     'Δ is het gemiddelde verschil per paar. SE is de standaardfout van het scoreverschil. Kleine steekproeven geven alleen een eerste indicatie.';
   table(

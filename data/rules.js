@@ -262,20 +262,15 @@ window.RULES = {
     firepot: { kind: 'use', dmg: 4, aoe: true, fire: true, price: 12 },
     antidote: { kind: 'use', cures: 'poisoned', price: 10 },
     // made by cooking and crafting (data/crafting.js)
-    fish_stew: { kind: 'use', food: true, heal: 4, cond: 'well_fed', days: 3 },
-    smoked_whale: { kind: 'use', food: true, heal: 2, cond: 'warm', days: 3, cures: 'frostbitten' },
-    mulled_wine: { kind: 'use', food: true, heal: 2, cond: 'inspired' },
     good_wine: { kind: 'use', food: true, heal: 1, cond: 'inspired' },   // from Jorik's bag: drink it, or sell it
     rune_of_light: { kind: 'use', dmg: 3, aoe: true, fire: true },
     lockpicks: { kind: 'key' }, iron_spikes: { kind: 'key' }, hunters_snare: { kind: 'key' },
     frostward_charm: { kind: 'key', immune: ['frostbitten'] },
-    miners_pie: { kind: 'use', food: true, heal: 6, cond: 'well_fed', days: 3, crewMood: 2 },
     frost_salve: { kind: 'use', heal: 3, cures: 'frostbitten', cond: 'warm', days: 4 },
     silver_blade: { kind: 'gear', slot: 'main', weaponDmg: 2, silenceDmg: 2 },
     fur_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { survival: 1 } },
     tide_amulet: { kind: 'gear', slot: 'neck', skills: { persuasion: 1, lore: 1 } },
     // chapter 3: recipes of the coast
-    spiced_chowder: { kind: 'use', food: true, heal: 5, cures: 'exhausted', cond: 'well_fed', days: 2 },
     signal_flare: { kind: 'use', dmg: 1, stun: true, aoe: true },
     resin_bandage: { kind: 'use', heal: 2, cures: 'wounded', price: 6 },
     oilskin_coat: { kind: 'gear', slot: 'body', armour: 0, skills: { survival: 1, stealth: 1 } },

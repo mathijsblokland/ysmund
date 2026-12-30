@@ -1,4 +1,4 @@
-package app.ysmund.game;
+package app.ysmund.beacon;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

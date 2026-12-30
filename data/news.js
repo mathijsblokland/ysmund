@@ -2,6 +2,11 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'days-go-on', version: '0.1.4', date: '2026-12-30', title: 'The days go on',
+    items: [
+      'After Chapter 1 the days keep counting: you reach Greyhold two days after your last day in Ysmund, not on day 3.',
+      'The Watch Badge among the rewards of Chapter 1 now shows its picture.'
+    ] },
   { v: 'three-in-the-lift', version: '0.1.4', date: '2026-12-30', title: 'Three in the Lift',
     items: [
       'A new small story in Greyhold, for heroes who have begun chapter 2. By day, two people stand in the lift of the mine with their backs to each other. They need a witness. It takes ten minutes, they say.'

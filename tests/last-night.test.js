@@ -31,7 +31,7 @@ test('you may also stay down', () => {
 
 test('a Brush with Death from the last night goes on in the Rimewild for as long as it had left', () => {
   const g = game(undefined, { realStart: true }).start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.day = 8; g_near(S); });
-  g.q('#toworld').click(); g.settle(); assert.equal(g.S.time.day, 3); assert.equal(g.S.condUntil.near_death, 4); assert.ok(g.S.conditions.near_death);
+  g.q('#toworld').click(); g.settle(); assert.equal(g.S.time.day, 10, 'day 8 of chapter 1, then two days over the pass'); assert.equal(g.S.condUntil.near_death, 11); assert.ok(g.S.conditions.near_death);
 });
 const g_near = S => { S.conditions.near_death = true; S.condUntil = { near_death: 11 }; };
 

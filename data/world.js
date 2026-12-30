@@ -20,6 +20,7 @@
   window.WORLD = {
     startKnown: { ysmund: 1, camp: 1, greyhold: 1, saltmere: 1 },
     // Where the open world begins after chapter 1: you set out for Greyhold, so you arrive there, two days later.
+    // day: 1 is the last day of chapter 1, so day 3 is two days after it; the count of chapter 1 goes on (js/engine.js enterWorld).
     start: { place: 'greyhold', day: 3, text: 'Two days over the pass. The beacon of Ysmund stays behind you for a long time: a gold spark, then a glow, then only a feeling between your shoulders. On the second evening you sleep in a shepherd\'s hut that smells of sheep. On the third morning you see smoke, a great deal of it, and under the smoke lies <b>Greyhold</b>.' },
     // x, y: position on the map (390 × 400 area). colour: the pin.
     places: {

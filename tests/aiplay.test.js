@@ -218,3 +218,63 @@ test('chapter boundary, arrival, days and first deal remain separate', () => {
   assert.equal(sandbox.journey.end, undefined);
   assert.equal(sandbox.journey.sandbox, true);
 });
+
+test('research separates alternate finale routes, recovery and same-day stock gains', () => {
+  const { research, advise } = require('./apf/research');
+  const r = { journey: {}, log: [], notes: [], metrics: { events: [] } };
+  const initial = { cls: 'mage', gold: 1, hp: 3, xp: 1, level: 1, day: 1, scene: 'finale', rune: true };
+  const update = research(r, initial);
+  for (let step = 1; step <= 500; step++) {
+    const e = { step, action: 'Claim', after: 'same', choices: 2 };
+    r.log.push(e);
+    update({ ...initial, hp: 7, gold: 12, items: { ore: step } }, e);
+  }
+  advise(r);
+  assert.equal(r.research.milestones.Sparkrune, 0);
+  assert.equal(r.research.milestones['Silence verslagen'], undefined);
+  assert.deepEqual(
+    r.research.episodes.map((x) => x.to),
+    [1, 1],
+  );
+  assert.equal(r.notes.length, 1);
+  assert.equal(r.research.advice[0].step, 4);
+  assert.deepEqual(
+    r.research.windows.filter((w) => !w.from).map((w) => w.span),
+    [50, 100, 500],
+  );
+});
+test('Fate shuffles do not consume the world stream', () => {
+  const { game } = require('./game');
+  function deck(seed) {
+    let calls = 0;
+    const g = game(null, {
+      random: () => {
+        calls++;
+        return 0.4;
+      },
+      fate: random(seed),
+    });
+    try {
+      g.start({ name: 'Ylva' });
+      return { calls, pile: JSON.stringify(g.S.pile) };
+    } finally {
+      g.w.close();
+    }
+  }
+  const a = deck(1),
+    b = deck(2);
+  assert.equal(a.calls, b.calls);
+  assert.notEqual(a.pile, b.pile);
+  assert.deepEqual(a, deck(1));
+  assert.throws(() => options({ browser: true, fate: 42 }));
+});
+test('fork verifies the common prefix and yields a replayable alternative', async () => {
+  const r = await play({ steps: 18, seed: 92002, persona: 'strategist' });
+  const alt = await play(r.options, r, { fork: { step: 5, index: 1 } });
+  assert.deepEqual(
+    alt.log.slice(0, 4).map((x) => x.after),
+    r.log.slice(0, 4).map((x) => x.after),
+  );
+  assert.notEqual(alt.log[4].action, r.log[4].action);
+  assert.equal((await play(alt.options, alt)).log.at(-1).after, alt.log.at(-1).after);
+});

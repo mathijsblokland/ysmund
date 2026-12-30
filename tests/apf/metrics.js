@@ -23,7 +23,7 @@ const policy = fingerprint([
   'tests/apf/journey.js',
   'tests/apf/night-worker.js',
   'tests/apf/nightly.js',
-  ...['metrics', 'driver', 'player', 'learning'].map((x) => 'tests/apf/' + x + '.js'),
+  ...['research', 'metrics', 'driver', 'player', 'learning'].map((x) => 'tests/apf/' + x + '.js'),
 ]);
 const diff = (a, b) =>
   Object.fromEntries(
@@ -163,6 +163,11 @@ function tracker(run, first) {
     const key = JSON.stringify([
       place,
       action.replace(/\d+/g, '#'),
+      b.fight,
+      b.enemies,
+      b.rep,
+      b.gear,
+      b.conditions,
       b.city,
       b.goods,
       b.items,

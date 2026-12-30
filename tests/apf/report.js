@@ -10,6 +10,8 @@ function summary(r) {
     score: r.score,
     missions: r.missions?.length,
     journey: r.journey,
+    research: r.research ? { ...r.research, windows: undefined } : undefined,
+    fate: o.fate,
     earned: volume(1),
     spent: volume(-1),
     branching: log.filter((x) => x.choices > 1).length,

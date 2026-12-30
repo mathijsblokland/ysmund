@@ -51,3 +51,34 @@ Each round uses eight personalities, including Farmer and Exploiter. Per persona
 Start `npm run dashboard` in the same worktree and visit http://127.0.0.1:4178/health. Refresh for updates. Check failed sessions separately. The learning curve shows training performance. Only compare evaluation results on matched seeds and inspect progress, repetition and profit alongside score. Automatic regression compares matched fixed-player observations from the previous night with the same step budget. A changed player version can confound results. Coverage counts registered identifiers and only observed interactions. Some content can be mutually exclusive or unreachable.
 
 Use the JSON analysis for chat. The full tar.gz archive includes profiles and recorded traces. Export after completion for a consistent snapshot. Replay starts from the original start and verifies screen hashes and sampled save-state digests, excluding wall-clock fields. Checkpoints are inspection data, not resumable UI snapshots. Restore the original code separately when replaying an older build. New ordinary runs also store utility alternatives and checkpoints. Raw nightly traces can be checked with `node tests/aiplay.js --replay path/to/trace.json.gz`.
+
+## APF-33 through APF-42 · Research
+
+Use /health after a fresh nightly run. Select a mode under “Routes, builds en beslissingen”.
+Scores and tips are diagnostics, not proof of game balance. Do not mix sandbox data with story runs.
+
+- APF-33 and 35 count independent route milestones and observed hero combinations by persona.
+  Compare builds on matched seeds and vary a single creation choice with the fork command.
+  The Sparkrune can bypass combat. A terminal ending differs from a timeout.
+- APF-34 isolates Fate pile shuffles in the DOM harness. The default Fate seed is the world
+  seed XOR 0x73ae91bc. Chromium and legacy traces use the original shared RNG.
+  Vary only --fate to study the deck. Different paths can consume different numbers of draws.
+- APF-36 and 37 measure recovery episodes, repeated observations within twelve actions,
+  unchanged observations and stalls. These can include intentional visits or automatic healing.
+- APF-38 flags repeated gains and same-day gains with no observed loss of stock, reputation,
+  HP, XP or gold. Inspect the event ledger for costs, quest flags and time before declaring an exploit.
+- APF-39 branches an untrained utility baseline at a one-based step and zero-based alternative
+  index. Replay verifies the prefix, then the agent chooses freely. Use a matching game and policy.
+- APF-40 records equipment, inventory outflows, learned perks, combat bonuses and recipes.
+  Compare usage with completion cautiously. Later unlocks naturally favour longer runs.
+- APF-41 samples changes after 50, 100 and 500 actions from creation, world arrival
+  and every tenth completed step preceding a choice. Use a budget above 500.
+  Only full windows appear in the selected trace. A fork compares both continuations.
+- APF-42 links rule-based investigation tips to the relevant action. No external service is used.
+
+```sh
+node tests/aiplay.js --persona strategist --steps 600 --seed 92002 --fate 11
+node tests/aiplay.js --persona strategist --steps 600 --seed 92002 --fate 12
+# Replace TRACE.json with a baseline trace from playtests/ai. Check log[4].alternatives first.
+node tests/aiplay.js --replay TRACE.json --fork 5 --index 1
+```

@@ -123,10 +123,15 @@
   const decks = { city_ysmund: [], city_camp: [], city_greyhold: [], city_saltmere: [], road: [], snow: [], pass: [], night: [], coast: [] };
   // Events that were added later (late: true in a story file). Old heroes get them in their decks, once.
   const late = {};
+  // Events of chapter 1 that come here too (openWorld in a story file), per deck. What you met in chapter 1 goes to the bottom of
+  // the deck: first you see what is new. S.decks.city and S.decks.road are what was left of chapter 1's own decks.
+  const shared = {};
+  const metBefore = (S, id) => { const D = (window.CHAPTERS[1] || {}).deal || {}; return Object.keys(S.mem || {}).some(k => k.startsWith(id + '#')) || (D.city || []).includes(id) && !!S.decks.city && !S.decks.city.includes(id); };
+  const metLast = (S, deck, met) => { const d = S.decks[deck], old = d.filter(id => met.includes(id)); S.decks[deck] = [...old, ...d.filter(id => !met.includes(id))]; };
   window.CHAPTERS.world = {
     id: 'world', title: 'The Rimewild', place: 'the Rimewild', start: 'w_ysmund',
     hub: S => window.WORLD.places[S.place || 'ysmund'].hub,
-    scenes, encounters: {}, quests: {}, decks, late,
+    scenes, encounters: {}, quests: {}, decks, late, shared,
     // The main quest card in the journal. Between two chapters it points the way to the next one (each chapter
     // file adds a stage to mainStages: when it applies, and the card, or null while the chapter's own quest runs).
     // When no stage applies, this card shows: you have played all there is, and the Rimewild is yours.
@@ -136,10 +141,13 @@
     mainStages: [],
     clues: [], clueQuest: {},      // which quest a clue belongs to in the journal (the rest go with the main quest)
     echoes: [],
-    init: S => { S.decks = S.decks || {}; for (const k in decks) S.decks[k] = shuffle(decks[k].slice()); S.visited = { ysmund: 1 }; S.lateIn = S.lateIn || {}; for (const k in late) late[k].forEach(id => { S.lateIn[id] = 1; }); },
+    init: S => { S.decks = S.decks || {}; const road = S.decks.road, all = Object.values(shared).flat(), met = all.filter(id => metBefore(S, id) || ((window.CHAPTERS[1].deal || {}).road || []).includes(id) && !!road && !road.includes(id));
+      for (const k in decks) { S.decks[k] = shuffle(decks[k].slice()); metLast(S, k, met); } S.sharedEv = 1; S.visited = { ysmund: 1 }; S.lateIn = S.lateIn || {}; for (const k in late) late[k].forEach(id => { S.lateIn[id] = 1; }); },
     migrate: [S => {
       S.lateIn = S.lateIn || {}; S.decks = S.decks || {};
       for (const k in late) late[k].forEach(id => { if (S.lateIn[id]) return; S.lateIn[id] = 1; S.decks[k] = S.decks[k] || []; if (!S.decks[k].includes(id)) S.decks[k].splice(Math.floor(Math.random() * (S.decks[k].length + 1)), 0, id); });
+      // The events of chapter 1 came here later (openWorld). A hero who was already on his way gets them once: new ones anywhere, old ones last.
+      if (S.world && !S.sharedEv) { S.sharedEv = 1; for (const k in shared) shared[k].forEach(id => { const d = S.decks[k] = S.decks[k] || []; if (!d.includes(id)) d.splice(metBefore(S, id) ? 0 : Math.floor(Math.random() * (d.length + 1)), 0, id); }); }
       // Saves from before chapter 3: the task of chapter 2 stayed open then. Now it is done.
       if (S.flags && S.flags.outcome2 && (S.quests || {}).q_hollow === 'active') S.quests.q_hollow = 'done';
     }]

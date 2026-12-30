@@ -90,7 +90,7 @@ function collect() {
   const missing = [];
   const out = (o, from, scene) => { if (!o) return; for (const g of o.go) if (g.to) { if (!allScenes[g.to] && !/^@/.test(g.to)) missing.push({ scene, choice: from.choice, to: g.to }); lead(g.to, from); } if (o.fight && fights[o.fight]) for (const how of ['win', 'lose']) for (const g of fights[o.fight][how]) if (g.to) lead(g.to, Object.assign({ fight: o.fight, how }, from)); };
   for (const id in scenes) { const s = scenes[id]; s.choices.forEach((c, i) => { const from = { scene: id, choice: i }; out(c.out, from, id); out(c.ok, from, id); out(c.fail, from, id); }); for (const g of [...(s.redirect || []), ...(s.next || [])]) if (g.to) lead(g.to, { scene: id }); }
-  for (const ch in w.CHAPTERS) { const D = w.CHAPTERS[ch].decks || w.CHAPTERS[ch].deal || {}; for (const d in D) if (Array.isArray(D[d])) D[d].forEach(id => lead(id, { deck: d })); }
+  for (const ch in w.CHAPTERS) { const D = w.CHAPTERS[ch].decks || w.CHAPTERS[ch].deal || {}; for (const d in D) if (Array.isArray(D[d])) D[d].forEach(id => lead(keyOf(ch, id), { deck: d })); }
   const everything = Object.assign({}, files, engine);   // not the story files: what they say about a flag is known already
   const places = (word, list = everything) => { const hits = []; for (const f in list) list[f].split('\n').forEach((l, i) => { if (new RegExp(`(^|[^\\w])${word}(?!\\w)`).test(l.replace(/\s\/\/ .*$/, '').replace(/^\s*\/\/.*/, ''))) hits.push({ file: f, line: i + 1, text: l }); }); return hits; };
 

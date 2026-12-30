@@ -20,3 +20,26 @@ test("the Watch badge opens the toll gate in Greyhold", () => {
   const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle(); g.S.place = 'greyhold'; g.S.after = 'w_greyhold'; g.at('wv_gh_toll'); assert.equal(g.has('Show him your Watch badge'), false);
   g.S.items.watch_badge = 1; const n = g.S.gold; g.at('wv_gh_toll'); g.pick('Show him your Watch badge'); assert.equal(g.S.gold, n);
 });
+
+test('events of chapter 1 come in the open world too: what you met before stands at the bottom of the deck', () => {
+  const g = game().start(), S = g.S, w = g.w, deal = w.CHAPTERS[1].deal, met = ['ev_snowball', 'ev_raven', 'ev_storm'];
+  S.decks = { city: deal.city.filter(id => !met.includes(id)), road: deal.road.filter(id => !met.includes(id)) };
+  g.at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  const C = w.CHAPTERS.world, D = S.decks, last = (deck, ids) => assert.deepEqual([...D[deck]].slice(0, ids.length).sort(), ids, deck);
+  assert.equal(D.city_ysmund.length, C.decks.city_ysmund.length); last('city_ysmund', ['ev_snowball', 'ev_storm']); last('road', ['ev_raven']); last('city_camp', ['ev_snowball']);
+  for (const id of ['ev_oskar', 'ev_drunk_guard', 'ev_hollowed_edge', 'ev_hollowed_road']) assert.ok(!C.scenes[id], `${id} belongs to chapter 1`);
+  for (const deck in C.shared) for (const id of C.shared[deck]) { assert.ok(C.scenes[id] && C.decks[deck].includes(id), id); for (const c of C.scenes[id].choices) for (const f of [c.fight, c.ok && c.ok.fight, c.fail && c.fail.fight]) if (f) assert.ok(C.encounters[f], f); }
+  // It plays: you go on to where you were going.
+  g.at('ev_raven', S => { S.after = 'w_ysmund'; S.gold = 5; }); g.pick('Shoo it away'); assert.equal(S.scene, 'w_ysmund');
+  g.at('ev_lantern_maker', S => { S.after = 'w_ysmund'; }); assert.match(g.q('#app').textContent, /folding again/);
+  // A hero who was already on his way gets them once, and keeps what he has.
+  const old = JSON.parse(JSON.stringify(S)); delete old.sharedEv; old.mem = { 'ev_peddler#haggle-for-fun': 1 }; old.decks = { city: [], road: ['wv_rd_storm'], city_camp: ['wv_cp_race'] };
+  for (let i = 0; i < 2; i++) C.migrate.forEach(f => f(old)); assert.equal(old.decks.road.length, 1 + C.shared.road.length); assert.ok(old.decks.road.includes('wv_rd_storm')); assert.ok(['ev_snowball', 'ev_peddler'].includes(old.decks.city_camp[0])); assert.equal(old.decks.city_camp.length, 3); assert.deepEqual(g.errors, []);
+});
+test('on a road with a deck of its own you also meet what can happen on every road', () => {
+  const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  const S = g.S, seen = { coast: 0, road: 0 }; Object.assign(S, { hp: 40, baseHp: 40 }); S.known.saltmere = 1;
+  // Which deck lost a card? (An empty deck is shuffled again first: then it is longer.)
+  for (let i = 0; i < 120; i++) { S.place = i % 2 ? 'saltmere' : 'ysmund'; S.time.phase = 0; S.fight = null; S.inter = null; S.hp = 40; S.conditions = {}; const before = { coast: S.decks.coast.length, road: S.decks.road.length }; g.w.__ysmund.part.travel(i % 2 ? 'ysmund' : 'saltmere'); for (const d in seen) if (S.decks[d].length !== before[d]) seen[d]++; }
+  assert.ok(seen.road > seen.coast && seen.coast > 0, JSON.stringify(seen));
+});

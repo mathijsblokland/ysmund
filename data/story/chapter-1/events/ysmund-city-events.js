@@ -1,6 +1,6 @@
 // CITY EVENTS IN YSMUND
 // Chapter 1. Drawn when a new day begins in town. Each one comes once. '@after' is the place where
-// you were going.
+// you were going. openWorld: the decks of the open world where it comes too, after chapter 1.
 
 STORY({
   id: 'ysmund-city-events',
@@ -49,6 +49,7 @@ STORY({
       title: 'City Event: Ambush',
       art: 'scene_ysmund_square',
       deck: 'city',
+      openWorld: ['city_ysmund', 'city_camp', 'city_greyhold'],
       text: [
         `A snowball hits the back of your head. Then another. A gang of children shrieks with
          delight behind a sled.`
@@ -81,6 +82,7 @@ STORY({
       title: 'City Event: A Light Touch',
       art: 'scene_ysmund_square',
       deck: 'city',
+      openWorld: 'city_ysmund',
       text: [
         `Someone bumps into you in the crowd. "Sorry, sorry!" A small figure hurries away. Your
          purse feels lighter.`
@@ -114,6 +116,7 @@ STORY({
       title: 'City Event: The Felari Peddler',
       art: 'scene_ysmund_square',
       deck: 'city',
+      openWorld: ['city_ysmund', 'city_camp', 'city_greyhold', 'city_saltmere'],
       text: [
         `A Felari peddler with a tray of curiosities purrs at you. "Charms, cures, and a cure for
          charms. All honest. Mostly."`
@@ -122,7 +125,11 @@ STORY({
         { id: 'buy-healing-draught',
           title: 'Buy a healing draught ({price} crowns)',
           price: 6,
-          text: '"Cheaper than the quartermaster, and twice as red." **+1 Healing Draught.**',
+          text: {
+            if: 'act is 4',
+            text: `"Cheaper than any apothecary, and twice as red." **+1 Healing Draught.**`,
+            else: `"Cheaper than the quartermaster, and twice as red." **+1 Healing Draught.**`
+          },
           effect: { item: 'healing_draught' },
           go: '@after' },
 
@@ -161,6 +168,8 @@ STORY({
       title: 'City Event: The Bell',
       art: 'scene_ysmund_square',
       deck: 'city',
+      openWorld: 'city_ysmund',
+      when: 'not flag.outcome2 is "The Light Returned"',
       text: [
         `In the middle of the night, the old harbour bell rings. Once. Twice. There is nobody in
          the bell tower.`
@@ -195,6 +204,7 @@ STORY({
       title: 'City Event: The Frozen Well',
       art: 'scene_ysmund_square',
       deck: 'city',
+      openWorld: 'city_ysmund',
       text: [
         `A queue of grumbling townsfolk with buckets stands at the well. It has frozen solid
          overnight.`
@@ -233,6 +243,7 @@ STORY({
       title: 'City Event: The Hearth Priest',
       art: 'scene_frozen_kettle',
       deck: 'city',
+      openWorld: ['city_ysmund', 'city_greyhold', 'city_saltmere'],
       text: [
         `A priest of the Hearthmother rattles a tin cup. "For the eternal flame, friend. Even a
          copper keeps it burning."`
@@ -268,6 +279,7 @@ STORY({
       title: 'City Event: Fists Outside the Kettle',
       art: 'scene_frozen_kettle',
       deck: 'city',
+      openWorld: 'city_ysmund',
       text: [
         `Two sailors are trying to knock each other's teeth out in the snow. A crowd is already
          taking bets.`
@@ -336,6 +348,7 @@ STORY({
       title: 'City Event: "Thief!"',
       art: 'scene_harbour',
       deck: 'city',
+      openWorld: ['city_ysmund', 'city_saltmere'],
       text: [
         `A fishwife has a Rimeborn boy by the ear. "Stole a herring! I saw him!" It is a long ear,
          and a good handle. The boy says nothing. The frost on his cheeks has gone dull with
@@ -376,18 +389,27 @@ STORY({
       title: 'City Event: The Lantern Maker',
       art: 'scene_ysmund_square',
       deck: 'city',
-      text: {
-        if: 'act is 1',
-        text: `An old man is folding paper lanterns for Lantern Night, hundreds of them, with hands
-               that shake. "Help an old fool? My eyes aren't what they were."`,
-        else: `The old lantern maker sits among unlit paper lanterns. "Nobody wants them now. Not
-               with the mist coming." He holds one up to you. "Take one. For luck."`
-      },
+      openWorld: 'city_ysmund',
+      text: { first: [
+        { if: 'act is 1',
+          text: `An old man is folding paper lanterns for Lantern Night, hundreds of them, with hands
+                 that shake. "Help an old fool? My eyes aren't what they were."` },
+        { if: 'act is 4',
+          text: `The old lantern maker is folding again, hundreds of them, months too early. "They
+                 want twice as many next year," he says. "Because of the last one. And my hands have
+                 not got any faster."` },
+        `The old lantern maker sits among unlit paper lanterns. "Nobody wants them now. Not
+         with the mist coming." He holds one up to you. "Take one. For luck."`
+      ] },
       choices: [
         { id: 'fold-lanterns',
-          title: { if: 'act is 1', text: 'Help him fold lanterns', else: 'Take the lantern' },
+          title: {
+            if: 'act is 1 or act is 4',
+            text: 'Help him fold lanterns',
+            else: 'Take the lantern'
+          },
           text: {
-            if: 'act is 1',
+            if: 'act is 1 or act is 4',
             text: `You fold until your fingers ache. He gives you the last one, painted with a
                    little gull. You feel **Inspired**.`,
             else: `You carry the paper lantern through the grey streets. People look up when they
@@ -407,6 +429,7 @@ STORY({
       title: 'City Event: Blizzard',
       art: 'scene_pale_silence',
       deck: 'city',
+      openWorld: 'city_ysmund',
       text: [
         `A blizzard roars in off the sea. Shutters bang. Someone's roof is coming loose with a
          horrible groan.`
@@ -463,6 +486,7 @@ STORY({
       title: 'City Event: Whispers at the Kettle',
       art: 'scene_frozen_kettle',
       deck: 'city',
+      openWorld: 'city_ysmund',
       text: [
         `Two old fishermen at the next table are arguing in low voices. "My grandmother said the
          Beacons were built to keep something *in*, not out."`

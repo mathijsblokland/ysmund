@@ -81,30 +81,38 @@ STORY({
     },
 
     wv_ys_ice: {
-      title: 'City Event: Thin Ice',
+      title: 'City Event: The Dog Knows',
       art: 'scene_harbour',
       deck: 'city_ysmund',
-      text: 'A dog has wandered out onto the harbour ice. The ice is groaning.',
+      text: [
+        `A dog walks out over the harbour ice, this way and that way, as if it were drunk. An old
+         ice fisher watches it. "That one knows where it holds," he says. "Never put a foot wrong
+         in nine winters." Far out, where she is going, the corner of a crate sticks up out of the
+         ice.`
+      ],
       choices: [
-        { id: 'go-after-it',
-          title: 'Go out after it',
+        { id: 'follow-the-dog',
+          title: 'Follow the dog, step for step',
           check: { skill: 'survival', level: 3 },
           success: {
-            text: `You crawl out flat on your belly and drag the dog back. Its owner, a fisherman,
-                   presses coins into your hand. **+4 crowns.**`,
-            effect: { gold: 4 },
+            text: `Left where she goes left. A jump where she jumps. You feel like a fool, and the
+                   ice sings under you, and it holds. It is a crate of lamp glass, not one pane
+                   broken. The dog gets half your lunch. **+5 crowns.**`,
+            effect: { gold: 5 },
+            xp: 1,
             go: '@after'
           },
           failure: {
-            text: `The ice cracks under you. You get the dog, and a soaking. You are
-                   **Frostbitten**.`,
+            text: `You take one step of your own, a very small one, to save time. The dog looks
+                   back at the hole you have made, and at you in it. You are **Frostbitten**.`,
             effect: { condition: 'frostbitten' },
             go: '@after'
           } },
 
-        { id: 'call-it-back',
-          title: 'Call it back',
-          text: 'It ignores you, then trots back on its own when it gets bored. Dogs.',
+        { id: 'watch-the-dog',
+          title: 'Watch her from the quay',
+          text: `She sniffs at the crate, sits down on it, and looks out over the sea for a while.
+                 "She does that every day," says the fisher. "I think it is hers."`,
           go: '@after' }
       ]
     },
@@ -353,25 +361,42 @@ STORY({
     },
 
     wv_sm_cutpurse: {
-      title: 'City Event: Quick Fingers',
+      title: 'City Event: A Heavier Purse',
       art: 'scene_saltmere',
       deck: 'city_saltmere',
-      text: 'In the crowd you feel a hand slide into your coat.',
+      text: [
+        `In the crowd a hand slides into your coat, and out again. You clap your own hand to your
+         purse. It is not lighter. It is *heavier*. Between your coins lies a gold ring with a
+         merchant's seal. At the end of the quay two House guards are looking into people's bags,
+         one by one. A grey hood is walking away, not too fast.`
+      ],
       choices: [
-        { id: 'grab-wrist',
-          title: 'Grab the wrist',
+        { id: 'slip-it-back',
+          title: 'Catch up, and put it back where it came from',
           check: { skill: 'stealth', level: 3, bonus: { if: 'background is thief', add: 2 } },
           success: {
-            text: `A Felari girl yelps and drops your purse. You let her go with a warning and two
-                   crowns. She stares at you, then grins.`,
-            effect: { gold: -2 },
+            text: `The grey hood does not notice. A little later there is a shout behind you, and
+                   somebody turns out her pockets, and stares at what is in them. She looks round,
+                   and finds you, and bows. That evening six crowns lie on your windowsill. **+6
+                   crowns, +1 Sunken Quay.**`,
+            effect: { gold: 6, rep: { quay: 1 } },
+            xp: 1,
             go: '@after'
           },
           failure: {
-            text: 'Gone. **−6 crowns.**',
+            text: `"Is this yours?" says a guard, very politely, about your own hand. It takes six
+                   crowns before he believes that you found it. **−6 crowns.**`,
             effect: { gold: -6 },
             go: '@after'
-          } }
+          } },
+
+        { id: 'give-to-guards',
+          title: 'Walk up to the guards and hand it over',
+          text: `They look at the ring, and at you, and are almost sorry that it is so simple.
+                 "Which way did they go?" You point. It is not quite the right way. **+1 Saltmere
+                 Merchants.**`,
+          effect: { rep: { merchants: 1 } },
+          go: '@after' }
       ]
     }
   }

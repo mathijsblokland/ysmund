@@ -2,6 +2,12 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'more-events', version: '0.1.4', date: '2026-12-30', title: 'More on the road, more in the streets',
+    items: [
+      'Twenty events of Chapter 1 can now also happen in the open world, in the towns and on the roads. What you have not seen yet comes first.',
+      'Five events that looked too much like others have a new story of their own.',
+      'On a road with events of its own, such as the coast, you now also meet what can happen on every road.'
+    ] },
   { v: 'crowns-in-text', version: '0.1.4', date: '2026-12-30', title: 'The bell pays',
     items: [
       'The ship\'s bell at the auction in Saltmere now brings you 4 crowns, as the story says. It used to cost you 4.'

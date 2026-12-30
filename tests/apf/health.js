@@ -123,6 +123,10 @@ function data(id, ref) {
   const dir = location(id),
     manifest = read(path.join(dir, 'manifest.json'));
   const rows = rowsFor(id);
+  const checks = fs
+    .readdirSync(dir)
+    .filter((x) => /^farm-[a-z]+-\d+-\d+-\d+\.json$/.test(x))
+    .map((x) => read(path.join(dir, x)));
   const candidates = fs
     .readdirSync(folder)
     .filter((x) => /^night-\d+$/.test(x) && x < id && fs.existsSync(path.join(folder, x, 'status.json')))
@@ -141,6 +145,7 @@ function data(id, ref) {
     manifest,
     status: read(path.join(dir, 'status.json')),
     rows,
+    checks,
     previous: prev?.id,
     previousStatus: prev && read(path.join(location(ref), 'status.json')),
     policyChanged: prev && prev.policy !== manifest.policy,

@@ -87,6 +87,7 @@ async function play(input = {}, replay, config = {}) {
     const progress = require('./apf/journey').journey(run, driver.snapshot);
     const inspect = require('./apf/research').research(run, driver.snapshot);
     const evaluate = require('./apf/outcomes').outcomes(run, driver.snapshot);
+    const flows = require('./apf/farms').observe(driver.snapshot);
     const track = tracker(run, driver.snapshot);
     run.score = 0;
     run.initial = hash(s);
@@ -149,6 +150,7 @@ async function play(input = {}, replay, config = {}) {
       const ending = progress(driver.snapshot, entry.step);
       entry.reward = track(entry, driver.snapshot, before === entry.after);
       entry.same = before === entry.after;
+      flows(driver.snapshot, entry);
       inspect(driver.snapshot, entry);
       config.onStep?.(entry.step, driver.snapshot);
       evaluate(driver.snapshot, entry);
@@ -208,6 +210,7 @@ async function play(input = {}, replay, config = {}) {
     require('./apf/outcomes').diagnose(run);
     require('./apf/research').advise(run);
     require('./apf/evidence').annotate(run);
+    require('./apf/farms').annotate(run);
     run.finalScreen = body.slice(0, 400);
   } catch (e) {
     if (replay) throw e;

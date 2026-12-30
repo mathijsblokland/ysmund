@@ -197,6 +197,7 @@ async function main(args) {
         id,
         build,
         policy,
+        decisions: require('./metrics').decisions,
         node: process.version,
         platform: process.platform,
         arch: process.arch,

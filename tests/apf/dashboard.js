@@ -67,10 +67,10 @@ function read(id) {
   if (!/^[a-f0-9-]{36}$/.test(id)) throw Error('Onbekende sessie');
   return JSON.parse(fs.readFileSync(path.join(base, id + '.json')));
 }
-function start(args) {
+function start(args, script = require.resolve('../aiplay')) {
   if (job) throw Error('Er draait al een sessie');
   status = 'Bezig…';
-  job = spawn(process.execPath, [require.resolve('../aiplay'), ...args], {
+  job = spawn(process.execPath, [script, ...args], {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let error = '';
@@ -117,7 +117,11 @@ http
           if (!Array.isArray(o.ids)) throw Error('Sessies verwacht');
           return send({ states: issues(), ...(await monitor.analytics(new Set(o.ids))) });
         }
-        if (url === '/nightReplay') {
+        if (url === '/repeatFarm') {
+          require('./health').trace(o.id, o.task);
+          if (!Number.isSafeInteger(o.index) || o.index < 0) throw Error('Onbekende melding');
+          start([o.id, o.task, String(o.index)], require.resolve('./repeat'));
+        } else if (url === '/nightReplay') {
           start(['--replay', require('./health').trace(o.id, o.task)]);
         } else if (url === '/restore') {
           if (job || !require('./learning').validProfile(o))

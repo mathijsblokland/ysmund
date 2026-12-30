@@ -25,6 +25,7 @@ const policy = fingerprint([
   'tests/apf/nightly.js',
   'tests/apf/performance.js',
   ...[
+    'farms',
     'strategy',
     'motives',
     'evidence',
@@ -221,4 +222,8 @@ function tracker(run, first) {
     return Math.max(-50, Math.min(50, reward));
   };
 }
-module.exports = { tracker, build, policy };
+const decisions = fingerprint([
+  'tests/personas.js',
+  ...['strategy', 'motives', 'planner', 'player', 'learning'].map((x) => 'tests/apf/' + x + '.js'),
+]);
+module.exports = { tracker, build, policy, decisions };

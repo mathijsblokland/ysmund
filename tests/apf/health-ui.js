@@ -82,6 +82,7 @@ function draw() {
         x.changes ?? '–',
       ]),
   );
+  drawFarms(rows);
   drawAudit(data.benchmark);
   drawBenchmark(rows, s);
   drawJourney(rows, m);
@@ -295,6 +296,7 @@ function show(step) {
   el('snapshot').textContent = JSON.stringify(
     {
       checkpoint,
+      flow: x.flow,
       actions: run.log.slice(checkpoint.step, n).map((t) => [t.step, t.action]),
       event: run.metrics.events.find((e) => e.step === n),
     },
@@ -337,6 +339,10 @@ async function refresh(auto = false) {
   const rev = [id, ref, next.status.updated, next.rows.length, next.previous].join('/');
   if (auto === true && rev === revision) return;
   revision = rev;
+  if (data?.manifest.id !== id) {
+    el('rounds').replaceChildren();
+    el('farmStatus').textContent = '';
+  }
   data = next;
   draw();
   document.querySelector('main').hidden = false;
@@ -818,4 +824,135 @@ function drawAudit(b) {
     ],
     b.pairs.map((x) => [x.name, x.h1.n, ...[x.h1, x.h2, x.h3, x.trade, x.side, x.craft].map(ci)]),
   );
+}
+
+function drawFarms(rows) {
+  const groups = new Map(),
+    activity = {},
+    checks = new Map((data.checks || []).map((c) => [c.task + '/' + c.index, c]));
+  for (const r of rows) {
+    const k = r.audit?.activity || 'Geen meting';
+    activity[k] = (activity[k] || 0) + 1;
+    r.notes
+      .filter((n) => n.type === 'farm')
+      .forEach((n, index) => {
+        const check = checks.get(r.task + '/' + index),
+          d = n.evidence;
+        const src = d?.sources.find((x) => x.xp > 0 || x.gold > 0);
+        const action = src?.priorChoice || src?.action || n.cause || n.text;
+        const grade = check?.grade || d?.grade || 'Oude meting';
+        const scene = n.source?.scene || n.scene || '–';
+        const key = JSON.stringify([scene, action, grade]);
+        if (!groups.has(key))
+          groups.set(key, {
+            scene,
+            action,
+            grade,
+            d,
+            task: r.task,
+            index,
+            n,
+            check,
+            seeds: new Set(),
+            count: 0,
+          });
+        const g = groups.get(key);
+        g.count++;
+        g.seeds.add(r.seed);
+      });
+  }
+  el('activity').textContent = Object.entries(activity)
+    .map(([k, v]) => k + ' ' + v)
+    .join(' · ');
+  const top = [...groups.values()]
+    .sort((a, b) => Number(!!b.check) - Number(!!a.check) || b.count - a.count)
+    .slice(0, 30);
+  table(
+    'farms',
+    [
+      'Locatie',
+      'Voorbeeldactie',
+      'Bewijs',
+      'Meldingen',
+      'Seeds',
+      'Δ vermogen',
+      'Δ XP',
+      'Fases',
+      'Voorbeeld',
+      'Controle',
+    ],
+    top.map((g) => [
+      g.scene,
+      g.action,
+      g.grade,
+      g.count,
+      g.seeds.size,
+      fmt(g.d?.wealth),
+      fmt(g.d?.net.xp ?? (g.d ? 0 : null)),
+      fmt(g.d?.phases),
+      g.task,
+      '',
+    ]),
+  );
+  el('farms')
+    .querySelectorAll('tr:not(:first-child)')
+    .forEach((tr, i) => {
+      const g = top[i],
+        button = node('button', '5× testen'),
+        view = node('button', 'Bekijken');
+      tr.lastChild.append(view, button);
+      view.onclick = () => {
+        el('sessions').value = g.task;
+        inspect(g.n.step);
+        el('farmStatus').textContent =
+          g.task + ' · ' + (g.n.from + 1) + '–' + g.n.step + ' · ' + (g.check?.grade || g.grade);
+        table(
+          'rounds',
+          ['Ronde', 'Δ goud', 'Δ XP', 'Δ HP', 'Δ vermogen', 'Fases', 'Verbruik', 'Bronnen'],
+          [g.d, ...(g.check?.rounds || [])].map((d, j) => [
+            j || 'Origineel',
+            d ? d.net.gold || 0 : '–',
+            d ? d.net.xp || 0 : '–',
+            d ? d.net.hp || 0 : '–',
+            fmt(d?.wealth),
+            fmt(d?.phases),
+            JSON.stringify(d?.spent),
+            d?.sources
+              .map(
+                (x) =>
+                  x.step +
+                  ' ' +
+                  (x.priorChoice ? x.priorChoice + ' → ' : '') +
+                  x.action +
+                  ' (' +
+                  x.gold +
+                  ' goud, ' +
+                  x.xp +
+                  ' XP)',
+              )
+              .join(' · '),
+          ]),
+        );
+      };
+      button.onclick = async () => {
+        const id = data.manifest.id;
+        try {
+          await get('/repeatFarm', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, task: g.task, index: g.index }),
+          });
+          let s;
+          do {
+            await new Promise((resolve) => setTimeout(resolve, 900));
+            s = await get('/job');
+            if (data?.manifest.id !== id) return;
+            el('farmStatus').textContent = g.task + ' · ' + s.status;
+          } while (s.busy);
+          await refresh();
+        } catch (e) {
+          el('farmStatus').textContent = e.message;
+        }
+      };
+    });
 }

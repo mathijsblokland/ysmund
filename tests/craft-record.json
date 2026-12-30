@@ -745,7 +745,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "clear_lens": 2,
+     "clear_lens~rare": 1,
      "healing_draught": 1
     },
     "made": {
@@ -763,7 +763,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "clear_lens": 2,
+     "clear_lens": 1,
      "healing_draught": 1
     },
     "made": {
@@ -878,7 +878,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "ember_rune": 2,
+     "ember_rune~rare": 1,
      "healing_draught": 1
     },
     "made": {
@@ -896,7 +896,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "ember_rune": 2,
+     "ember_rune": 1,
      "healing_draught": 1
     },
     "made": {
@@ -1082,7 +1082,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "fletched_quiver": 2,
+     "fletched_quiver~rare": 1,
      "healing_draught": 1
     },
     "made": {
@@ -1100,7 +1100,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "fletched_quiver": 2,
+     "fletched_quiver": 1,
      "healing_draught": 1
     },
     "made": {
@@ -1218,7 +1218,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "frostglass_staff": 2,
+     "frostglass_staff~rare": 1,
      "healing_draught": 1
     },
     "made": {
@@ -1236,7 +1236,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "frostglass_staff": 2,
+     "frostglass_staff": 1,
      "healing_draught": 1
     },
     "made": {
@@ -1425,7 +1425,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "fur_cloak": 2,
+     "fur_cloak~rare": 1,
      "healing_draught": 1
     },
     "made": {
@@ -1443,7 +1443,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "fur_cloak": 2,
+     "fur_cloak": 1,
      "healing_draught": 1
     },
     "made": {
@@ -1825,7 +1825,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "knife_harness": 2
+     "knife_harness~rare": 1
     },
     "made": {
      "knife_harness": 1
@@ -1843,7 +1843,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "knife_harness": 2
+     "knife_harness": 1
     },
     "made": {
      "knife_harness": 1
@@ -2097,7 +2097,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "night_cloak": 2
+     "night_cloak~rare": 1
     },
     "made": {
      "night_cloak": 1
@@ -2115,7 +2115,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "night_cloak": 2
+     "night_cloak": 1
     },
     "made": {
      "night_cloak": 1
@@ -2165,7 +2165,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "oathblade": 2
+     "oathblade~rare": 1
     },
     "made": {
      "oathblade": 1
@@ -2183,7 +2183,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "oathblade": 2
+     "oathblade": 1
     },
     "made": {
      "oathblade": 1
@@ -2233,7 +2233,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "oilskin_coat": 2
+     "oilskin_coat~rare": 1
     },
     "made": {
      "oilskin_coat": 1
@@ -2251,7 +2251,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "oilskin_coat": 2
+     "oilskin_coat": 1
     },
     "made": {
      "oilskin_coat": 1
@@ -2301,7 +2301,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "quicksilver_coat": 2
+     "quicksilver_coat~rare": 1
     },
     "made": {
      "quicksilver_coat": 1
@@ -2319,7 +2319,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "quicksilver_coat": 2
+     "quicksilver_coat": 1
     },
     "made": {
      "quicksilver_coat": 1
@@ -2709,7 +2709,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "silver_blade": 2
+     "silver_blade~rare": 1
     },
     "made": {
      "silver_blade": 1
@@ -2727,7 +2727,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "silver_blade": 2
+     "silver_blade": 1
     },
     "made": {
      "silver_blade": 1
@@ -3046,7 +3046,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "spiked_shield": 2
+     "spiked_shield~rare": 1
     },
     "made": {
      "spiked_shield": 1
@@ -3064,7 +3064,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "spiked_shield": 2
+     "spiked_shield": 1
     },
     "made": {
      "spiked_shield": 1
@@ -3114,7 +3114,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "storm_bow": 2
+     "storm_bow~rare": 1
     },
     "made": {
      "storm_bow": 1
@@ -3132,7 +3132,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "storm_bow": 2
+     "storm_bow": 1
     },
     "made": {
      "storm_bow": 1
@@ -3247,7 +3247,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "tide_amulet": 2
+     "tide_amulet~rare": 1
     },
     "made": {
      "tide_amulet": 1
@@ -3265,7 +3265,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "tide_amulet": 2
+     "tide_amulet": 1
     },
     "made": {
      "tide_amulet": 1
@@ -3386,7 +3386,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "vial_launcher": 2
+     "vial_launcher~rare": 1
     },
     "made": {
      "vial_launcher": 1
@@ -3404,7 +3404,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "vial_launcher": 2
+     "vial_launcher": 1
     },
     "made": {
      "vial_launcher": 1
@@ -4172,6 +4172,7 @@
      "sea_glass": 2,
      "silver_blank": 1
     },
+    "quality": true,
     "unlock": [
      "story",
      "experiment"
@@ -4231,6 +4232,7 @@
      "rune_chalk": 1,
      "silver_blank": 1
     },
+    "quality": true,
     "unlock": [
      "class"
     ]
@@ -4341,6 +4343,7 @@
      "iron_bar": 1,
      "pine_resin": 1
     },
+    "quality": true,
     "unlock": [
      "class"
     ]
@@ -4414,6 +4417,7 @@
      "rune_chalk": 1,
      "sea_glass": 1
     },
+    "quality": true,
     "unlock": [
      "class"
     ]
@@ -4513,6 +4517,7 @@
      "hide": 1,
      "tallow": 1
     },
+    "quality": true,
     "unlock": [
      "story",
      "experiment",
@@ -4708,6 +4713,7 @@
      "cured_leather": 1,
      "iron_bar": 1
     },
+    "quality": true,
     "unlock": [
      "class",
      "rogue"
@@ -4859,6 +4865,7 @@
      "cured_leather": 2,
      "pearl": 1
     },
+    "quality": true,
     "unlock": [
      "class",
      "rogue"
@@ -4895,6 +4902,7 @@
      "iron_bar": 3,
      "silver_blank": 1
     },
+    "quality": true,
     "unlock": [
      "class"
     ]
@@ -4933,6 +4941,7 @@
      "cured_leather": 2,
      "whale_oil": 1
     },
+    "quality": true,
     "unlock": [
      "story",
      "experiment",
@@ -4972,6 +4981,7 @@
      "frostcap": 1,
      "silver_blank": 1
     },
+    "quality": true,
     "unlock": [
      "class"
     ]
@@ -5162,6 +5172,7 @@
      "iron_bar": 2,
      "silver_blank": 1
     },
+    "quality": true,
     "unlock": [
      "story",
      "experiment",
@@ -5336,6 +5347,7 @@
      "cured_leather": 1,
      "iron_bar": 2
     },
+    "quality": true,
     "unlock": [
      "class"
     ]
@@ -5373,6 +5385,7 @@
      "hide": 1,
      "pine_resin": 2
     },
+    "quality": true,
     "unlock": [
      "class"
     ]
@@ -5433,6 +5446,7 @@
      "pearl": 1,
      "silver_blank": 1
     },
+    "quality": true,
     "unlock": [
      "story",
      "experiment",
@@ -5499,6 +5513,7 @@
      "iron_bar": 1,
      "pine_resin": 1
     },
+    "quality": true,
     "unlock": [
      "class"
     ]
@@ -5684,13 +5699,79 @@
   },
   "otherLikes": {
    "camp": [],
-   "greyhold": [],
-   "saltmere": [],
-   "ysmund": []
+   "greyhold": [
+    "fur_cloak~epic",
+    "fur_cloak~rare",
+    "fur_cloak~uncommon"
+   ],
+   "saltmere": [
+    "clear_lens~epic",
+    "clear_lens~rare",
+    "clear_lens~uncommon",
+    "fur_cloak~epic",
+    "fur_cloak~rare",
+    "fur_cloak~uncommon",
+    "tide_amulet~epic",
+    "tide_amulet~rare",
+    "tide_amulet~uncommon"
+   ],
+   "ysmund": [
+    "oilskin_coat~epic",
+    "oilskin_coat~rare",
+    "oilskin_coat~uncommon",
+    "silver_blade~epic",
+    "silver_blade~rare",
+    "silver_blade~uncommon"
+   ]
   },
   "otherSaleValues": {
+   "clear_lens~epic": 128,
+   "clear_lens~rare": 80,
+   "clear_lens~uncommon": 48,
+   "ember_rune~epic": 128,
+   "ember_rune~rare": 80,
+   "ember_rune~uncommon": 48,
+   "fletched_quiver~epic": 112,
+   "fletched_quiver~rare": 70,
+   "fletched_quiver~uncommon": 42,
+   "frostglass_staff~epic": 240,
+   "frostglass_staff~rare": 150,
+   "frostglass_staff~uncommon": 90,
+   "fur_cloak~epic": 120,
+   "fur_cloak~rare": 75,
+   "fur_cloak~uncommon": 45,
    "good_wine": 8,
-   "ship_ticket": 12
+   "knife_harness~epic": 120,
+   "knife_harness~rare": 75,
+   "knife_harness~uncommon": 45,
+   "night_cloak~epic": 220,
+   "night_cloak~rare": 138,
+   "night_cloak~uncommon": 83,
+   "oathblade~epic": 240,
+   "oathblade~rare": 150,
+   "oathblade~uncommon": 90,
+   "oilskin_coat~epic": 96,
+   "oilskin_coat~rare": 60,
+   "oilskin_coat~uncommon": 36,
+   "quicksilver_coat~epic": 220,
+   "quicksilver_coat~rare": 138,
+   "quicksilver_coat~uncommon": 83,
+   "ship_ticket": 12,
+   "silver_blade~epic": 168,
+   "silver_blade~rare": 105,
+   "silver_blade~uncommon": 63,
+   "spiked_shield~epic": 128,
+   "spiked_shield~rare": 80,
+   "spiked_shield~uncommon": 48,
+   "storm_bow~epic": 232,
+   "storm_bow~rare": 145,
+   "storm_bow~uncommon": 87,
+   "tide_amulet~epic": 144,
+   "tide_amulet~rare": 90,
+   "tide_amulet~uncommon": 54,
+   "vial_launcher~epic": 136,
+   "vial_launcher~rare": 85,
+   "vial_launcher~uncommon": 51
   },
   "placeStations": {
    "camp": [
@@ -5716,6 +5797,38 @@
     "workbench",
     "alchemy"
    ]
+  },
+  "quality": {
+   "colour": {
+    "epic": "#A070D0",
+    "rare": "#5B8FD6",
+    "uncommon": "#6FAF7A"
+   },
+   "epic": {
+    "level": 15
+   },
+   "price": {
+    "epic": 4,
+    "rare": 2.5,
+    "uncommon": 1.5
+   },
+   "rare": {
+    "margin": 4,
+    "x2Level": 8
+   },
+   "text": {
+    "epic": "Epic: +2, and +1 on a skill.",
+    "rare": "Rare: +1, and +1 on a skill.",
+    "uncommon": "Uncommon: +1."
+   },
+   "tiers": [
+    "uncommon",
+    "rare",
+    "epic"
+   ],
+   "uncommon": {
+    "margin": 2
+   }
   },
   "roadOrder": {
    "coast": [

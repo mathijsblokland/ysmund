@@ -28,7 +28,7 @@ test('a fighter forges a spiked shield with Arms, and Steady Hand helps', () => 
   const n = () => +g.q('#crgo').textContent.match(/Arms (\d+) vs 3/)[1], a = n();
   assert.match(g.q('main').textContent, /own work: you use Arms/);
   g.S.perks.push('steady_hand'); g.q('#crlist').click(); g.make('spiked_shield'); assert.equal(n(), a + 1);
-  g.nextCards('0'); g.q('#crgo').click(); g.settle(); assert.equal(g.S.items.spiked_shield, 1);
+  g.nextCards('0'); g.q('#crgo').click(); g.settle(); assert.equal(Object.keys(g.S.items).filter(k => k.split('~')[0] === 'spiked_shield').length, 1, 'one shield, of whatever quality');
 });
 
 test('the Recipe Book shows the work of other classes as theirs', () => {

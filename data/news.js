@@ -2,6 +2,12 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'quality', version: '0.1.4', date: '2026-12-30', title: 'Uncommon, rare and epic',
+    items: [
+      'Weapons, armour, jewellery and tools you make now come in a quality. Beat the test by 2, or draw a ×2: uncommon, +1. By 4, or a ×2 from craft level 8: rare, +1 and +1 on a skill.',
+      'Epic: rare work from craft level 15, with silver, a frost crystal, a pearl or sea glass in it. +2, and +1 on a skill.',
+      'Each quality has its own colour in your Pack, and sells for more: half again for uncommon, two and a half times for rare, four times for epic.'
+    ] },
   { v: 'take-apart-2', version: '0.1.4', date: '2026-12-30', title: 'Take it apart',
     items: [
       'Any weapon or armour in your Pack can now be taken apart, and most things you can make too. You see what you would get first: a sword gives an iron bar and cured leather.',

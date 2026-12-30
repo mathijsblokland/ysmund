@@ -83,6 +83,16 @@
         rune_band: { silver_blank: 1 }, brass_goggles: { glass_vial: 1 }
       }
     },
+    // Quality of the gear you make (craften v3, step 6): uncommon when the test beats the difficulty by `margin` or
+    // more, or with a ×2; rare by 4, or a ×2 from craft level 8; epic as rare, from craft level 15, with a rare
+    // material in it (silver, a frost crystal, a pearl, sea glass). Legendary comes only from a story.
+    quality: {
+      tiers: ['uncommon', 'rare', 'epic'],
+      uncommon: { margin: 2 }, rare: { margin: 4, x2Level: 8 }, epic: { level: 15 },
+      price: { uncommon: 1.5, rare: 2.5, epic: 4 },
+      text: { uncommon: 'Uncommon: +1.', rare: 'Rare: +1, and +1 on a skill.', epic: 'Epic: +2, and +1 on a skill.' },
+      colour: { uncommon: '#6FAF7A', rare: '#5B8FD6', epic: '#A070D0' }
+    },
     // Blueprints: a recipe with unlock 'blueprint' has a sheet of notes (item bp_<recipe>) you can find. Reading it is a
     // Lore test; the sheet stays until you understand it. Search parties find them on a great search.
     blueprint: { skill: 'lore', dc: 2 },

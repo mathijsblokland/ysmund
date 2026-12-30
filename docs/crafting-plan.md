@@ -14,7 +14,7 @@ Dit bestand houdt bij wat besloten is en hoe ver we zijn. Werk de stand bij in d
 - [x] PR 3: bewerkte materialen (iron bar, cured leather, tallow, glass vial, rune chalk, silver blank). Bestaande recepten gaan ze vragen.
 - [x] PR 4: levelkeuze en geruchten. Geruchten en de levelkeuze zijn klaar (#185); de levels tot 25 en het pad per vak zijn klaar (4b). Bij elk craftlevel kies je één van twee recepten die je nog niet kent; de ander wordt een gerucht. Het Recipe Book toont geen onbekende recepten meer met hoe je ze leert, maar drie stappen: nog nooit van gehoord (alleen geteld), gerucht (naam en per manier die je kent één vage hint) en bekend. Ontwerp: pagina "Recepten: geruchten" op het canvas (R1, R2).
 - [x] PR 5: uit elkaar halen, versie 2. Elk wapen en harnas kan het, met een onderdeel als opbrengst. Blauwdrukken als vondst.
-- [ ] PR 6: kwaliteit (common tot epic) op wapens, gear, sieraden en gereedschap. Hier ligt het meeste risico voor saves: `npm run alles`.
+- [x] PR 6: kwaliteit (common tot epic) op wapens, gear, sieraden en gereedschap. Hier ligt het meeste risico voor saves: `npm run alles`.
 - [ ] PR 7: vijanden en plekken. Elke vijand laat iets vallen; voorraad per plek die bijvult. De 26 nieuwe grondstoffen.
 - [ ] PR 8 en verder: de vakken vullen, per vak een PR, met de verhalen die ze leren en de meesters.
 

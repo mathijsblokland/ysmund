@@ -221,3 +221,21 @@ test('a blueprint gives a rumour, and reading it (Lore) teaches the recipe', () 
   assert.equal(H(g).knows(g.S, 'silver_blade'), true); assert.equal(g.S.items.bp_silver_blade, undefined);
   assert.match(g.q('main').textContent, /You can now make the Silver Blade/);
 });
+
+// Craften v3, step 6: quality of the gear you make.
+test('gear you make has a quality: uncommon, rare or epic, by the test, your level and a rare material', () => {
+  const g = inWorld({ cls: 'fighter' }), R = g.w.RULES.items, C = g.w.CRAFT;
+  assert.equal(R['silver_blade~rare'].weaponDmg, R.silver_blade.weaponDmg + 1); assert.equal(R['silver_blade~epic'].weaponDmg, R.silver_blade.weaponDmg + 2);
+  assert.equal(R['fur_cloak~rare'].skills.survival, R.fur_cloak.skills.survival + 1, 'rare: +1 and +1 on a skill');
+  assert.equal(C.sell.value['silver_blade~epic'], C.sell.value.silver_blade * 4);
+  const B = C.recipes.silver_blade, Q = (total, card, lv) => H(g).qualityOf(B, { total, card }, lv);
+  assert.equal(Q(B.dc, '0', 1), 'common'); assert.equal(Q(B.dc + 2, '+2', 1), 'uncommon'); assert.equal(Q(B.dc, 'x2', 1), 'uncommon');
+  assert.equal(Q(B.dc + 4, '+2', 1), 'rare'); assert.equal(Q(B.dc, 'x2', 8), 'rare'); assert.equal(Q(B.dc + 4, '+2', 15), 'epic', 'a silver blank is rare enough');
+  assert.equal(H(g).qualityOf(C.recipes.fur_cloak, { total: 9, card: '+2' }, 20), 'rare', 'no rare material: no epic');
+  // On the screen: a well-made blade goes in your Pack as a rare one, in its own colour.
+  H(g).learn(g.S, 'silver_blade'); g.S.mats = { iron_bar: 2, silver_blank: 1 }; g.S.craftXp = { smithing: 30 }; g.S.skills.craft = 6;
+  g.pick('Cook and craft'); g.q('[data-st=forge]').click(); g.make('silver_blade'); g.nextCards('+2'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.items['silver_blade~rare'], 1); assert.match(g.q('main').textContent, /You made a Rare Silver Blade/);
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:silver_blade~rare"]').click();
+  assert.match(g.q('main').textContent, /Rare Gear/);
+});

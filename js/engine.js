@@ -1221,14 +1221,15 @@ function section(label, inner, extra) { return `<section style="display:flex;fle
 let heroTab = 'gear', packFilter = 'all';
 const GEAR_SLOTS = { left: [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['hands', 'glove']], right: [['neck', 'amulet'], ['trinket', 'gem'], ['off', 'shield'], ['feet', 'boot']] };
 const ITEM_ICON = { miners_pie: 'flame', frost_salve: 'flask', silver_blade: 'sword', fur_cloak: 'hood', tide_amulet: 'amulet', wreckers_ledger: 'scroll', blue_shard: 'diamondgem', fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
-function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[k] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'gear' ? ({ body: 'armour', head: 'hood', hands: 'glove', feet: 'boot', off: 'shield', neck: 'amulet', trinket: 'gem' }[it.slot] || (it.bow ? 'eye' : 'sword')) : 'scroll'); }
+function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[String(k).split('~')[0]] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'gear' ? ({ body: 'armour', head: 'hood', hands: 'glove', feet: 'boot', off: 'shield', neck: 'amulet', trinket: 'gem' }[it.slot] || (it.bow ? 'eye' : 'sword')) : 'scroll'); }
 // The picture of an item, a material or a trade good; as long as it has none, its icon. Every screen uses these.
-const refPic = ref => { const [t, k] = ref.split(':'); return (window.IMAGES || {})[t === 'item' ? 'item_' + k : t === 'mat' ? (CR().mats[k] || {}).img : (T().goods[k] || {}).img]; };
+const baseOf = k => String(k).split('~')[0];   // an item's quality variant ('silver_blade~rare') has the picture of the thing itself
+const refPic = ref => { const [t, k] = ref.split(':'); return (window.IMAGES || {})[t === 'item' ? 'item_' + baseOf(k) : t === 'mat' ? (CR().mats[k] || {}).img : (T().goods[k] || {}).img]; };
 const picImg = (src, pct) => `<img src="${esc(src)}" alt="" style="width:${pct || 80}%;height:${pct || 80}%;object-fit:contain;display:block">`;
 const itemPic = (k, size, col, pct) => { const src = refPic('item:' + k); return src ? picImg(src, pct) : ico(itemIcon(k), size || 24, col || '#EDE3CC'); };
 const matPic = (m, size, pct) => { const src = refPic('mat:' + m); return src ? picImg(src, pct || 86) : ico(CR().mats[m].icon, size || 26, '#EDE3CC'); };
-function itemColour(k) { const it = R.items[k] || {}; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; }
-const itemKind = k => ui('kind_' + ((R.items[k] || {}).kind || 'key'));
+function itemColour(k) { const it = R.items[k] || {}; if (it.quality && window.CRAFT) return CR().quality.colour[it.quality]; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; }
+const itemKind = k => { const it = R.items[k] || {}; return (it.quality ? ui('q_' + it.quality) + ' ' : '') + ui('kind_' + (it.kind || 'key')); };
 function heroView() {
   if (S.world && heroTab === 'mats') heroTab = 'caravan';   // in the open world your materials are the supplies on your cart
   SCREEN = 'hero:' + heroTab;
@@ -1351,6 +1352,7 @@ function repaired(ok) { const n = CV().repair.self; for (const m in n) takeMat(S
 // What a thing comes apart into (craften v3, crafting.js: scrap): a weapon or armour from the list, or about half of
 // what its recipe needs.
 function scrapOf(k) {
+  k = String(k).split('~')[0];   // a rare sword comes apart like a sword
   const G = (CR().scrap || {}).gear || {}; if (G[k]) return Object.assign({}, G[k]);
   const r = Object.keys(CR().recipes).find(x => CR().recipes[x].makes === k); if (!r) return {};
   const out = {}, needs = CR().recipes[r].needs; Object.keys(needs).forEach((m, i) => { const n = Math.floor(needs[m] / 2) || (i === 0 ? 1 : 0); if (n) out[m] = n; });
@@ -1384,7 +1386,7 @@ function packTab() {
   const grid = Array.from({ length: cells }, (_, i) => { const k = shown[i];
     if (!k) return `<span class="pcell empty" aria-hidden="true"></span>`;
     const key = 'pack:' + k, sel = SEL === key, c = itemColour(k);
-    const img = (window.IMAGES || {})['item_' + k];
+    const img = (window.IMAGES || {})['item_' + baseOf(k)];
     return `<button class="pcell" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${S.items[k] > 1 ? ' ×' + S.items[k] : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${S.items[k] > 1 ? `<span class="pqty">${S.items[k]}</span>` : ''}</button>`; }).join('');
   let tip = '';
   if (SEL && SEL.startsWith('pack:')) { const k = SEL.slice(5), it = R.items[k] || {};
@@ -2070,6 +2072,16 @@ function makeRecipe(r) {
   save();
   showCheck({ k: sk, dc: R_.dc, bonus: (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft) + homeBonus(r), practice: !!S.made[r], label: recipeName(r), what: 'craft', p: { r, lv: craftLevel(R_.craft) } });
 }
+function qualityOf(R_, res, lv) {
+  const Q = CR().quality, margin = res ? res.total - R_.dc : 0, x2 = !!(res && res.card === 'x2');
+  const rareMat = Object.keys(R_.needs).some(m => (CR().mats[m] || {}).rare || m === 'silver_blank');
+  const rare = margin >= Q.rare.margin || (x2 && lv >= Q.rare.x2Level);
+  if (rare && lv >= Q.epic.level && rareMat) return 'epic';
+  if (rare) return 'rare';
+  if (margin >= Q.uncommon.margin || x2) return 'uncommon';
+  return 'common';
+}
+H.qualityOf = (R_, res, lv) => qualityOf(R_, res, lv);
 function cooked(r, lvBefore, ok, res) {
   const R_ = CR().recipes[r], xpBefore = craftXp(R_.craft);
   let msg, fine = false;
@@ -2077,15 +2089,17 @@ function cooked(r, lvBefore, ok, res) {
     S.craftBonus = 0;
     S.craftXp = S.craftXp || {}; S.craftXp[R_.craft] = craftXp(R_.craft) + (S.made[r] ? 1 : CR().levels.xpFirst);
     fine = !!(res && (res.card === 'x2' || res.total - R_.dc >= 3 - (passive(S, 'refine') || 0)) && (R_.makes || R_.mat));
-    const skilled = (R_.makes || R_.mat) && lvBefore >= CR().levels.extraFrom && Math.random() < CR().levels.extraChance;
+    const skilled = !R_.quality && (R_.makes || R_.mat) && lvBefore >= CR().levels.extraFrom && Math.random() < CR().levels.extraChance;
+    // Gear gets a quality instead of an extra piece (craften v3): how well the test went, your level, a rare material.
+    const q = R_.quality ? qualityOf(R_, res, lvBefore) : null; if (q) fine = false;
     const n = R_.n + (fine ? 1 : 0) + (skilled ? 1 : 0) + (r === 'healing_draught' ? passive(S, 'brewMore') || 0 : 0);
-    if (R_.makes) H.give(S, R_.makes, n);
+    if (R_.makes) H.give(S, q && q !== 'common' ? R_.makes + '~' + q : R_.makes, n);
     if (R_.mat) giveMat(S, R_.mat, n);   // what does not fit is lost; makeRecipe checked the room for the plain count
     if (R_.crate) { const c = ensureTrade(S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
       c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
     if (R_.fx === 'harness') { ensureTrade(S); S.cart.cap += CR().harnessBonus; S.cart.harness = true; }
     S.stats.crafted = (S.stats.crafted || 0) + 1; if (!S.made[r]) addXp(S, 1); S.made[r] = (S.made[r] || 0) + 1; if (R_.craft === 'cooking') S.flags.craft_cooked = true;
-    msg = esc(R_.crate ? ui(n > 1 ? 'madeCrates' : 'madeCrate', { n, g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : R_.makes || R_.mat ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
+    msg = esc(R_.crate ? ui(n > 1 ? 'madeCrates' : 'madeCrate', { n, g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : q && q !== 'common' ? ui('madeQuality', { r: recipeName(r), q: ui('q_' + q) }) : R_.makes || R_.mat ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
     if (skilled) msg += ' ' + esc(ui('skilledExtra'));
     const lvNow = craftLevel(R_.craft); if (lvNow > lvBefore) { msg += ' ' + esc(ui('craftLevelUp', { c: ui('craft_' + R_.craft), n: lvNow }));
       const opts = craftChoices(R_.craft, lvNow); if (opts.length) S.craftChoice = { craft: R_.craft, lv: lvNow, opts }; }

@@ -80,7 +80,7 @@ test('with Turnstile on, a code is only asked for with a fresh proof that you ar
     how = 'human'; g.q('#accsend').click(); await calm(g); assert.match(text(g), /ad blocker/); assert.equal(sent.length, 0, 'nothing sent');
     how = 'stopped'; g.q('#accsend').click(); await calm(g); assert.equal(g.q('[role=alert]'), null, 'you stopped it yourself: no complaint'); assert.ok(g.q('#accmail'));
     how = 'token'; g.q('#accsend').click(); await until(() => g.q('#acccode')); g.q('#accagain').click(); await calm(g); assert.deepEqual(sent.map(x => x.captcha_token), ['proof1', 'proof2']);
-    g.q('#accagain').click(); await calm(g); assert.match(text(g), /ad blocker/, 'the database did not believe it: not a wrong address'); assert.deepEqual(g.errors, []);
+    g.q('#accagain').click(); await calm(g); assert.match(text(g), /ad blocker.*\(not-believed\)/, 'the database did not believe it: not a wrong address'); assert.deepEqual(g.errors, []);
   } finally { s.fetch = real; }
 });
 

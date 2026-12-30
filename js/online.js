@@ -55,7 +55,8 @@
     if (!read().ready) change(m => { delete m.session; });   // a sign-in that stopped halfway, perhaps with another address
     // With a key for Turnstile the database only sends a code to a person (js/human.js). The proof works once, so every code needs a new one.
     const token = P.human && P.check ? await window.HUMAN.check(P.check, words || { title: 'One moment. Are you a person?', stop: 'Cancel' }) : null;
-    try { await call('/auth/v1/otp', { body: { email, create_user: true, ...(token ? { gotrue_meta_security: { captcha_token: token } } : {}) } }); } catch (e) { if (e.why === 'captcha_failed') throw trouble('human', e.message); throw e.kind === 'other' && (e.status === 400 || e.status === 422) ? trouble('email', e.message) : ours(e); }
+    try { await call('/auth/v1/otp', { body: { email, create_user: true, ...(token ? { gotrue_meta_security: { captcha_token: token } } : {}) } }); } catch (e) { if (e.why === 'captcha_failed') throw Object.assign(trouble('human', e.message), { code: token ? 'not-believed' : 'no-proof' });   // no-proof: this build has no site key
+      throw e.kind === 'other' && (e.status === 400 || e.status === 422) ? trouble('email', e.message) : ours(e); }
   }
   // over16: the player said so, together with agreeing to what we keep.
   async function enter(email, code, over16) {

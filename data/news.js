@@ -2,6 +2,10 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'three-in-the-lift', version: '0.1.4', date: '2026-12-30', title: 'Three in the Lift',
+    items: [
+      'A new small story in Greyhold, for heroes who have begun chapter 2. By day, two people stand in the lift of the mine with their backs to each other. They need a witness. It takes ten minutes, they say.'
+    ] },
   { v: 'crowns-bargain', version: '0.1.4', date: '2026-12-30', title: 'A bargain can end two ways',
     items: [
       'In The Crown\'s Bargain, one of the endings now looks back at what you did in Greyhold. Heroes who left the deep in peace see a different page.'

@@ -14,6 +14,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `js/gestures.js`: makes the page behave like an app: no zooming, selecting or dragging outside the map and the skill tree.
 - `js/icons.js`: icons and ornaments taken from the design (dividers, corners, shields, seals).
 - `docs/ui-colours.md`: which colour belongs to which skill and kind of choice.
+- `docs/sound-plan.md`: the plan for sound effects, ambience and reading aloud, with the production list in `soundwork/` (in Dutch).
 - `docs/release-plan.md`: the plan and decision log for releasing the game as an app (in Dutch).
 - `data/rules.js`: folk, backgrounds, classes, skills, talents, items and enemies.
 - `data/lang-en.js`: all English text. To add another language, copy this file.

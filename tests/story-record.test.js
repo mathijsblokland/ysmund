@@ -25,3 +25,9 @@ for (const chapter of Object.keys(st.w.CHAPTERS)) {
     assert.equal(list.length, 0, `${list.length} scenes changed:\n${list.slice(0, 12).join('\n')}\n\n${HELP}`);
   });
 }
+
+test('nothing is shuffled by sorting with a random answer: that goes differently on another phone or another version of Node', () => {
+  const path = require('path'), root = path.join(__dirname, '..');
+  const bad = ['js', 'data'].flatMap(d => fs.readdirSync(path.join(root, d), { recursive: true }).filter(f => String(f).endsWith('.js')).map(f => path.join(d, String(f)))).filter(f => /\.sort\(\s*\(?[\w, ]*\)?\s*=>\s*Math\.random/.test(fs.readFileSync(path.join(root, f), 'utf8')));
+  assert.deepEqual(bad, [], 'use shuffle(list.slice())');
+});

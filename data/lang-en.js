@@ -511,17 +511,7 @@ window.LANG.en = {
     jorik: 'Jorik Flint, knife drawn', road_reaver: 'Road Reaver', drowned_thug: 'Tunnel Smuggler', hollowed: 'Hollowed', barrow_shade: 'Barrow Shade', pale_silence: 'The Pale Silence',
     ice_bear: 'Great White Bear', deepcrawler: 'Deepcrawler', hollow_miner: 'Hollowed Miner', lampwarden: 'Lampwarden', lamplighter: 'The Lamplighter'
   },
-  mats: {
-    cod: ['Cod', 'Fresh from the harbour. It will not stay fresh long.'], kelp: ['Kelp', 'Dark, salty seaweed. Good for ash, broth and not much else.'],
-    salt: ['Salt', 'A pouch of grey sea salt.'], pearl: ['Pearl', 'A pale pearl from a northern oyster. Rare.'],
-    hide: ['Hide', 'A cured seal or reindeer hide.'], whale_fat: ['Whale fat', 'White blubber, wrapped in a hide. Burns and feeds.'],
-    snowberries: ['Snowberries', 'Tart little berries that grow under the snow.'], frost_crystal: ['Frost crystal', 'A shard of blue ice that never melts. Rare.'],
-    pine_resin: ['Pine resin', 'Sticky, golden and smells of the forest.'], frostcap: ['Frostcap', 'A pale blue mushroom from the icewood.'],
-    iron_ore: ['Iron ore', 'A heavy lump of Greyhold ore.'], coal: ['Coal', 'Black and dusty. It burns hot.'],
-    silver: ['Silver', 'A small nugget of silver from deep in the mountain. Rare.'], bog_herb: ['Bog herb', 'Bitter green leaves from the salt marsh.'],
-    whale_oil: ['Whale oil', 'A small jar of lamp oil.'], wine: ['Wine', 'A flask of southern red.'], spices: ['Spices', 'A twist of pepper and clove.'],
-    sea_glass: ['Sea glass', 'Green and blue glass worn smooth by the sea. Old wrecks give it up. Rare.']
-  },
+  // mats: the names of materials stand with the materials themselves (data/crafts/materials.js).
   conditions: {
     tipsy: ['Tipsy', 'Everyone is your friend: +1 Persuasion, −1 Stealth. The lamps have soft edges. Gone in the morning.'], drunk: ['Drunk', '−1 on every check, and the edges of the world swim. Only time helps: a day or two.'],
     hungover: ['Hangover', '−1 on every check. Only time helps: it lasts today and tomorrow.'],

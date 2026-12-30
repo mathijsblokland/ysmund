@@ -7,7 +7,7 @@ Doel: elk vak in één eigen bestand (`data/crafts/`), met elk recept als één 
 ## Stand
 - [x] PR 1: opname van het craften
 - [x] PR 2: de vorm (`RECIPES()`, `MATERIALS()`) en `npm run receptcontrole`
-- [ ] PR 3: materialen naar `data/crafts/materials.js`
+- [x] PR 3: materialen naar `data/crafts/materials.js`
 - [ ] PR 4: koken
 - [ ] PR 5: alchemie
 - [ ] PR 6: smeden en leerbewerking

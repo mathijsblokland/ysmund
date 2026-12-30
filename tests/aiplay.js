@@ -75,6 +75,9 @@ async function play(input = {}, replay, config = {}) {
   try {
     let s = await driver.read();
     const checkpoints = (run.checkpoints = []);
+    // Only retain exact window starts in the trace. Bound transient memory on long runs.
+    const saves = new Map();
+    let units = 0;
     async function checkpoint(step, screen) {
       const state = await driver.checkpoint();
       const stable = JSON.stringify(state, (key, value) =>
@@ -116,6 +119,16 @@ async function play(input = {}, replay, config = {}) {
       else if (o.engine === 'local') i = await require('./apf/model')(personas[o.persona], s, log);
       const a = s.actions[i];
       if (!a) throw Error('Ongeldige keuze op stap ' + (n + 1));
+      if (!o.browser && !replay) {
+        const save = driver.serialize();
+        saves.set(n, save);
+        units += save.length;
+        while (units > 16 * 1024 * 1024) {
+          const first = saves.keys().next().value;
+          units -= saves.get(first).length;
+          saves.delete(first);
+        }
+      }
       const entry = {
         step: n + 1,
         place: s.place,
@@ -216,6 +229,10 @@ async function play(input = {}, replay, config = {}) {
     require('./apf/research').advise(run);
     require('./apf/evidence').annotate(run);
     require('./apf/farms').annotate(run);
+    for (const n of notes) {
+      if (n.type !== 'farm' || !saves.has(n.from)) continue;
+      (run.farmStarts ??= {})[n.from] = JSON.parse(saves.get(n.from));
+    }
     run.finalScreen = body.slice(0, 400);
   } catch (e) {
     if (replay) throw e;

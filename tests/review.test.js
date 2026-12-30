@@ -121,3 +121,52 @@ test('APF 132 do not pair unrelated seeds, personas, or failed sessions', () => 
     0,
   );
 });
+test('Training stays serial and evaluation assignments remain balanced across profiles', () => {
+  const { schedule, nextLane } = require('./apf/nightly');
+  const m = { train: 1, generations: 0, pairs: 2, audit: true, seed: 1 };
+  const lanes = ['farmer', 'merchant', 'newcomer'].map((p) => ({ queue: schedule(m, 0, p) }));
+  for (const lane of lanes) {
+    assert.equal(nextLane(lanes), lane);
+    lane.queue.shift();
+    lane.training = true;
+  }
+  assert.equal(nextLane(lanes), undefined);
+  for (const l of lanes) l.training = false;
+  const ids = new Set();
+  for (let i = 0; i < 24; i++) {
+    ids.add(nextLane(lanes).queue.shift().id);
+    const sizes = lanes.map((l) => l.queue.length);
+    assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1);
+  }
+  assert.equal(ids.size, 24);
+  assert.equal(nextLane(lanes), undefined);
+});
+test('Partial rounds count successful sessions and include missing profiles', () => {
+  const { coverage } = require('./apf/review');
+  const m = { personas: ['farmer', 'merchant'], train: 0, generations: 0, pairs: 1, audit: true };
+  const rows = m.personas.flatMap((persona) =>
+    ['baseline', 'reference', 'veteran', 'champion'].map((mode) => row({ persona, mode })),
+  );
+  assert.equal(coverage(rows, m)[0].complete, true);
+  const partial = coverage(rows.slice(0, 4), m)[0];
+  assert.equal(partial.complete, false);
+  assert.equal(partial.evaluations.merchant, 0);
+  rows[0].stop = 'fout';
+  assert.equal(coverage(rows, m)[0].usable, 7);
+});
+test('No deltas for disjoint samples, and no unmatched gold in the average', () => {
+  const other = row({ seed: 2, gold: 1000 });
+  assert.deepEqual(comparison([other], [row()], {}, {}).metrics, {});
+  assert.deepEqual(comparison([other, row({ gold: 6 })], [row()], {}, {}).metrics.Eindgoud, [3, 6, 3]);
+});
+test('Productive detours preserve a stall and repeated locks take precedence', () => {
+  const e = { intent: { detour: true }, flow: { net: { 'goods.fish': 1, gold: -2 }, progress: [] } };
+  const r = { stop: 'limiet', audit: { stall: { objective: 'Find a route' } }, log: [e, e, e] };
+  activity(r);
+  assert.equal(r.audit.activity, 'Vrij spel met stagnatiesignaal');
+  assert.ok(r.audit.stall);
+  e.intent.blocked = 'Need key';
+  activity(r);
+  assert.equal(r.audit.activity, 'Mogelijke stagnatie');
+  assert.equal(r.audit.activityEvidence.repeatedLock, true);
+});

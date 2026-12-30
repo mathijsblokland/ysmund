@@ -707,13 +707,14 @@ function drawBenchmark(rows, status) {
     valid.filter((r) => ['baseline', 'veteran', 'champion'].includes(r.mode)),
     (r) => r.training.generation,
   );
+  const pairKey = (r) => JSON.stringify([r.persona, r.seed, r.fate, r.start, r.round, r.audit.series]);
   const results = [];
   for (const [gen, list] of cohorts.sort(([a], [b]) => a - b)) {
-    const base = new Map(list.filter((r) => r.mode === 'baseline').map((r) => [r.persona + '|' + r.seed, r]));
+    const base = new Map(list.filter((r) => r.mode === 'baseline').map((r) => [pairKey(r), r]));
     for (const mode of ['veteran', 'champion']) {
       const pairs = list
-        .filter((r) => r.mode === mode && base.has(r.persona + '|' + r.seed))
-        .map((r) => [base.get(r.persona + '|' + r.seed), r]);
+        .filter((r) => r.mode === mode && base.has(pairKey(r)))
+        .map((r) => [base.get(pairKey(r)), r]);
       if (!pairs.length) continue;
       const gain = (fn) =>
         fmt((100 * pairs.reduce((s, [x, y]) => s + Number(fn(y)) - Number(fn(x)), 0)) / pairs.length);
@@ -919,6 +920,28 @@ function drawFarms(rows) {
         inspect(g.n.step);
         el('farmStatus').textContent =
           g.task + ' · ' + (g.n.from + 1) + '–' + g.n.step + ' · ' + (g.check?.grade || g.grade);
+        const cp = g.check?.checkpoint;
+        if (cp)
+          el('farmStatus').textContent +=
+            ' · stap ' +
+            cp.step +
+            (cp.restored ? ' via dagboek' : ' via aanloop') +
+            (cp.fallback ? ' · ' + cp.fallback : '');
+        const dev = g.check?.deviation;
+        if (dev)
+          el('farmStatus').textContent +=
+            ' · ' +
+            [
+              dev.phase,
+              'ronde ' + dev.round,
+              'stap ' + g.check.at,
+              dev.reason,
+              'verwacht ' + dev.expected,
+              'gevonden ' + dev.actual,
+              dev.available?.length ? 'beschikbaar ' + dev.available.join(', ') : dev.screen,
+            ]
+              .filter(Boolean)
+              .join(' · ');
         table(
           'rounds',
           ['Ronde', 'Δ goud', 'Δ XP', 'Δ HP', 'Δ vermogen', 'Fases', 'Verbruik', 'Bronnen'],
@@ -971,6 +994,28 @@ function drawFarms(rows) {
 }
 
 function drawReview({ review, status }) {
+  const coverage = review?.coverage || [];
+  const partial = coverage.filter((r) => !r.complete);
+  el('roundStatus').textContent = coverage.length
+    ? [
+        coverage.length - partial.length + ' van ' + coverage.length + ' rondes volledig',
+        ...partial.slice(-3).map(
+          (r) =>
+            'Ronde ' +
+            (r.round + 1) +
+            ' onvolledig · ' +
+            r.usable +
+            '/' +
+            r.expected +
+            ' bruikbaar · evaluaties per profiel (doel ' +
+            r.per +
+            ') · ' +
+            Object.entries(r.evaluations)
+              .map(([p, n]) => p + ' ' + n)
+              .join(', '),
+        ),
+      ].join(' · ')
+    : 'Nog geen afgeronde sessies';
   const v = review?.version;
   el('buildInfo').textContent = v
     ? [
@@ -978,7 +1023,7 @@ function drawReview({ review, status }) {
         v.before + ' → ' + v.after,
         v.paired
           ? v.paired + ' gekoppelde baselineparen'
-          : 'Verschillende steekproeven, alleen beschrijvend (' + v.counts.join(' / ') + ')',
+          : 'Geen gedeelde sessies, geen verschil berekend (' + v.counts.join(' / ') + ')',
         'Seeds ' + v.priorSeed + ' / ' + v.seed,
         v.decisionsComparable ? 'Zelfde beslisversie' : 'Beslisversie verschilt of onbekend',
       ].join(' · ')
@@ -1025,6 +1070,7 @@ function drawReview({ review, status }) {
       'Doel',
       'Plaats',
       'Stap',
+      'Activiteit',
       'Zichtbare voorwaarde',
       'Aantal',
       'Hoofdstuk gehaald door',
@@ -1037,6 +1083,7 @@ function drawReview({ review, status }) {
       b.objective || '–',
       b.place,
       b.step,
+      b.activity || 'Onbekend',
       b.lock || 'Onbekend',
       b.count || '–',
       b.peer || '–',

@@ -186,7 +186,9 @@ Open /health, load the extended view and use Farmonderzoek. The table shows 30 g
 
     node tests/apf/repeat.js night-1798332811280 merchant-0-28 0 10
 
-Use a local run containing trace.json.gz, not just the exported JSON. The build must match. The replay verifies the original screen hashes through the end of the window, then checks each action identity. A changed route is inconclusive. Results go into farm-TASK-INDEX.json beside the manifest and appear in the next analysis export. Running the same check replaces its previous result. No training or profile updates occur.
+Use a local run containing trace.json.gz, not just the exported JSON. The build must match. DOM traces store the save and random stream positions immediately before each detected window (step from, before action from + 1). The transient buffer holds up to 16 million UTF-16 units per worker. Only relevant saves go into the trace. The checker loads the journal and restores both streams, accepting it only when the screen hash and normalized save match. Temporary dialogues, older traces and evicted saves can require replaying the recorded prefix from seed. A stored save mismatch after that replay stops verification.
+
+The checker verifies every screen in the original window and attempts five consecutive passes without resetting costs or progress. A moved control must still have a unique identical action ID in a menu of the same size. In Game Health, choose Bekijken for the checkpoint method, phase, round, step, expected and actual action or hash, and available choices on a menu mismatch. A changed route is inconclusive. Results go into farm-TASK-INDEX.json beside the manifest and appear in the next analysis export. Running the same check replaces its previous result. No training or profile updates occur.
 
 The trace records observed changes on each click. A preceding choice on an automatic draw is context, not proof of cause. The summary keeps five example sources, full totals and gross costs. Wealth means cash plus caravan goods at recorded average purchase cost. Missing costs give unknown value. Equipment and materials are tracked separately where available and are not priced. Changes in flags, recipes, locations or quests downgrade evidence. Repeated gains do not establish an unlimited exploit. Activity uses recent detours with observed changes as a proxy for free play. It cannot measure enjoyment.
 
@@ -208,7 +210,7 @@ Use --audit on a fresh nightly run. After the play budget expires, let the proce
 - Up to three distinct farm patterns are tried five more times in isolated games. Same seed, Fate, scene, action, evidence grade and changed resource keys count once across modes. Reward size alone does not establish a new pattern. A changed route is inconclusive. Use the dashboard for individual follow-ups. An identical original trace is distinct from repeating a loop successfully.
 - Economy uses the final observed cash and cost-basis caravan value for each observed chapter/day. Positive and negative click deltas give inflow and expenditure. The world starts in the H2 bucket, q_crown opens H3. Averages include only valid evaluations reaching that day. Earlier runs have no daily ledger.
 - The last 100 actions provide evidence of detours, trading, gathering, crafting and visible locks. Stagnation takes precedence. A peer on the same seed, mode, start, Fate, series and round may have visited other places or completed other quests. These differences describe whole runs, not prerequisites or proof of enjoyment.
-- Automatic version comparison uses a different game build with matching start, step budget and audit mode. Matching seeds are preferred. Only baseline players are compared across versions. With no common pairs both samples are shown descriptively. Changing the runner can change measurement even when decisions are unchanged.
+- Automatic comparison prefers a different game build with matching seed, start, step budget and audit mode, then a matching run on the same build. Only shared baseline sessions with identical persona, seed, Fate, start, round and series contribute. Without matches no delta is displayed. Changing the runner can change measurement even when decisions are unchanged.
 
 ### Storage
 
@@ -221,3 +223,10 @@ Run these from the repository root. Replace the example ID with a local night.
     npm run playtest:archive -- restore night-1798496144832
 
 The list reports logical file sizes. The retention preview keeps the five most recent active-folder entries and skips locked, incomplete and failed runs. Only --apply moves eligible nights. Move and restore rename whole directories between nights and nights/.archive on the same volume. This removes old runs from dashboard scans without deleting anything or freeing disk space. Restore before comparing, replaying or resuming. Keep the comparison reference active. The dashboard bundle link can save a portable copy on another volume.
+
+
+## Reading short benchmarks
+
+Training runs serially within each profile. After all available profiles have finished training, workers share read-only evaluations, dispatching the profile with the most tasks left first. A deadline can still interrupt a set of four modes. Game Health shows usable versus planned sessions per incomplete round and evaluation counts including absent profiles. For eight profiles, eight training sessions, two generations and twenty audit pairs, expect 832 sessions including 80 evaluations per profile.
+
+The activity label uses the last 100 actions. Two productive non-looping detours are evidence of free play. Three sightings of the same blocked condition on one objective take precedence. Mixed activity retains the original stall evidence and remains visible in route comparisons. These observations cannot establish enjoyment or a broken quest.

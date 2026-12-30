@@ -59,6 +59,15 @@ function schedule(m, round, persona) {
   }
   return tasks;
 }
+// Training mutates a profile. Evaluations only read the last committed profile,
+// so multiple workers may evaluate it concurrently once training has drained.
+function nextLane(lanes) {
+  const available = lanes.filter((l) => !l.blocked && l.queue.length);
+  const training = available.filter((l) => ['train', 'evolve'].includes(l.queue[0].mode));
+  const eligible =
+    training.length || lanes.some((l) => l.training) ? training.filter((l) => !l.training) : available;
+  return eligible.sort((a, b) => b.queue.length - a.queue.length)[0];
+}
 function freeGB() {
   const s = fs.statfsSync(folder);
   return (s.bavail * s.bsize) / 2 ** 30;
@@ -206,6 +215,7 @@ async function main(args, snapshot) {
         arch: process.arch,
         created: new Date().toISOString(),
         catalog: catalog(),
+        personas,
         ...snapshot,
       };
   if (manifest.build !== build || manifest.policy !== policy || manifest.node !== process.version)
@@ -388,15 +398,16 @@ async function main(args, snapshot) {
     heartbeat = setInterval(tick, 2000);
     for (let round = 0; round < manifest.rounds && !limit(); round++) {
       for (const lane of lanes) lane.queue = schedule(manifest, round, lane.persona);
-      const pending = lanes.filter((l) => !l.blocked);
-      if (!pending.length) break;
+      if (lanes.every((l) => l.blocked)) break;
       const active = new Set();
-      while (active.size || pending.length) {
-        while (pending.length && active.size < tuner.state.target && !limit()) {
-          const lane = pending.shift();
-          const job = advance(lane).then(() => {
+      while (true) {
+        while (active.size < tuner.state.target && !limit()) {
+          const lane = nextLane(lanes);
+          if (!lane) break;
+          lane.training = ['train', 'evolve'].includes(lane.queue[0].mode);
+          const job = advance(lane).finally(() => {
             active.delete(job);
-            if (lane.queue.length && !lane.blocked) pending.push(lane);
+            lane.training = false;
           });
           active.add(job);
         }
@@ -445,4 +456,4 @@ async function main(args, snapshot) {
     fs.unlinkSync(lock);
   }
 }
-module.exports = { schedule, parse, folder, read, main };
+module.exports = { schedule, parse, folder, read, main, nextLane };

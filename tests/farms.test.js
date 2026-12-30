@@ -55,7 +55,15 @@ test('APF 120 freeze pre-instrumentation decisions and repeat a genuine UI loop'
   const check = await repeat(r, { from: 0, step: 2 });
   assert.equal(check.rounds.length, 5);
   assert.equal(check.grade, 'Geen consistente winst');
-  assert.equal((await repeat(r, { from: 0, step: 1 })).grade, 'Route wijkt af');
+  const drift = await repeat(r, { from: 0, step: 1 });
+  assert.equal(drift.grade, 'Route wijkt af');
+  assert.equal(drift.deviation.reason, 'Ander keuzemenu');
+  assert.equal(drift.deviation.round, 1);
+  assert.equal(drift.deviation.expected, r.log[0].actionId);
+  assert.equal(check.checkpoint.recorded, true);
+  const mismatch = await repeat({ ...r, farmStarts: { 0: { state: { gold: 999 } } } }, { from: 0, step: 2 });
+  assert.equal(mismatch.deviation.reason, 'Spelstatus');
+  assert.equal(mismatch.rounds.length, 0);
   await assert.rejects(repeat(r, { from: 0, step: 2 }, 4));
   const ref = await play({ ...o, mode: 'reference' });
   assert.deepEqual(
@@ -80,4 +88,42 @@ test('flight XP survives a level change while remaining an unverified signal', (
   assert.equal(r.notes.length, 1);
   assert.equal(r.notes[0].evidence.net.xp, 2);
   assert.equal(r.notes[0].evidence.grade, 'Ongeverifieerd');
+});
+test('A saved journal restores a real menu loop without replaying its prefix', async () => {
+  const { open } = require('./apf/driver');
+  const hash = (x) =>
+    require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 24);
+  const options = { start: 'world', seed: 123, fate: 456, realStart: true };
+  const initial = await open(options);
+  const save = JSON.parse(initial.serialize());
+  await initial.close();
+  const driver = await open(options, save);
+  try {
+    let screen = await driver.read();
+    const log = [{ after: hash(screen) }];
+    const start = JSON.parse(driver.serialize());
+    for (const id of ['quests', 'story']) {
+      const i = screen.actions.findIndex((a) => a.ref === id);
+      const a = screen.actions[i];
+      const e = {
+        step: log.length + 1,
+        place: screen.place,
+        i,
+        choices: screen.actions.length,
+        action: a.label,
+        actionId: [screen.place, a.ref, a.label].join('|'),
+      };
+      await driver.click(i);
+      screen = await driver.read();
+      log.push({ ...e, after: hash(screen) });
+    }
+    const result = await repeat(
+      { options, metrics: require('./apf/metrics'), farmStarts: { 1: start }, log },
+      { from: 1, step: 3 },
+    );
+    assert.equal(result.checkpoint?.restored, true);
+    assert.equal(result.rounds.length, 5);
+  } finally {
+    await driver.close();
+  }
 });

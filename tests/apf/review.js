@@ -57,14 +57,21 @@ function activity(run) {
   a.locks = [...locks.values()].sort((a, b) => b.count - a.count).slice(0, 5);
   a.activities = [...kinds];
   if (!['limiet', 'herhaling'].includes(run.stop)) return;
+  const repeatedLock = a.locks.some((x) => x.count >= 3);
+  const voluntary = outside >= 2 && !repeatedLock;
+  a.activityEvidence = { detours: outside, repeatedLock, window: last.length };
+  // Preserve the original stall signal even when the last actions were productive.
+  if (a.stall && voluntary && a.stall.objective) {
+    a.activity = 'Vrij spel met stagnatiesignaal';
+    return;
+  }
   if (a.stall) {
     a.activity = 'Mogelijke stagnatie';
     return;
   }
-  if (outside >= 2) a.activity = 'Actief vrij spel';
+  if (repeatedLock) a.activity = 'Herhaalde voorwaarde';
+  else if (voluntary) a.activity = 'Actief vrij spel';
   else if (kinds.size && a.activity === 'Onbeslist') a.activity = 'Economisch actief · doel onbekend';
-  else if (a.locks.some((x) => x.count >= 3) && a.activity === 'Onbeslist')
-    a.activity = 'Herhaalde voorwaarde';
 }
 function candidates(rows, checks = []) {
   const seen = new Set(checks.map((c) => c.task + '/' + c.index));
@@ -119,7 +126,7 @@ function comparison(rows, previous, manifest, prev) {
     b = baseline(rows);
   const lookup = new Map(a.map((r) => [JSON.stringify([key(r), r.persona]), r]));
   const pairs = b.map((r) => [lookup.get(JSON.stringify([key(r), r.persona])), r]).filter(([x]) => x);
-  const sets = pairs.length ? [pairs.map((p) => p[0]), pairs.map((p) => p[1])] : [a, b];
+  const sets = [pairs.map((p) => p[0]), pairs.map((p) => p[1])];
   const metrics = {};
   const fields = {
     'H2 gestart (%)': (r) => 100 * !!r.audit.h2Start,
@@ -132,7 +139,7 @@ function comparison(rows, previous, manifest, prev) {
     Eindgoud: (r) => r.gold,
     Stappen: (r) => r.steps,
   };
-  for (const [name, get] of Object.entries(fields)) {
+  for (const [name, get] of Object.entries(pairs.length ? fields : {})) {
     const values = sets.map((rs) => (rs.length ? rs.reduce((sum, r) => sum + get(r), 0) / rs.length : null));
     metrics[name] = [...values, values.every(Number.isFinite) ? values[1] - values[0] : null];
   }
@@ -142,10 +149,35 @@ function comparison(rows, previous, manifest, prev) {
     priorSeed: prev.seed,
     seed: manifest.seed,
     paired: pairs.length,
-    counts: sets.map((x) => x.length),
+    counts: [a.length, b.length],
     metrics,
     decisionsComparable: !!manifest.decisions && manifest.decisions === prev.decisions,
   };
+}
+function coverage(rows, manifest) {
+  const personas = manifest.personas || Object.keys(require('./player').profiles);
+  const per = manifest.pairs * (manifest.audit ? 4 : 3);
+  const expected = personas.length * (manifest.train + 8 * manifest.generations + per);
+  const rounds = new Map();
+  for (const r of rows) {
+    if (!rounds.has(r.round))
+      rounds.set(r.round, {
+        round: r.round,
+        expected,
+        per,
+        usable: 0,
+        evaluations: Object.fromEntries(personas.map((p) => [p, 0])),
+      });
+    const row = rounds.get(r.round);
+    if (valid(r)) row.usable++;
+    if (evaluation(r) && Object.hasOwn(row.evaluations, r.persona)) row.evaluations[r.persona]++;
+  }
+  return [...rounds.values()]
+    .map((r) => ({
+      ...r,
+      complete: r.usable === expected && Object.values(r.evaluations).every((n) => n === per),
+    }))
+    .sort((a, b) => a.round - b.round);
 }
 function summarize(rows) {
   const groups = new Map(),
@@ -197,6 +229,7 @@ function summarize(rows) {
         mode: r.mode,
         chapter,
         objective,
+        activity: a.activity,
         lock: lock?.text,
         count: lock?.count,
         step: a.stall?.step || lock?.step,
@@ -211,4 +244,4 @@ function summarize(rows) {
     blocks: blocks.sort((a, b) => Number(!!b.peer) - Number(!!a.peer)),
   };
 }
-module.exports = { activity, economy, candidates, select, comparison, summarize };
+module.exports = { coverage, activity, economy, candidates, select, comparison, summarize };

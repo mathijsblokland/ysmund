@@ -25,7 +25,7 @@ function review(rows) {
   for (const r of rows) {
     const a = r.audit;
     if (!a?.series) continue;
-    const key = [r.persona, r.start, r.seed, r.fate, r.round].join('/');
+    const key = [r.persona, r.start, r.seed, r.fate, r.round, a.series].join('/');
     if (!groups.has(key)) groups.set(key, {});
     groups.get(key)[r.mode] = r;
     const id = a.series + ' · ' + r.mode;

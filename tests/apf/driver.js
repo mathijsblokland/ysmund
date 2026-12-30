@@ -133,7 +133,25 @@ function observe(w = window) {
     taps,
   };
 }
-async function open(o) {
+function stream(seed) {
+  let draw = random(seed),
+    count = 0;
+  const next = () => {
+    count++;
+    return draw();
+  };
+  next.count = () => count;
+  next.seek = (n) => {
+    if (!Number.isSafeInteger(n) || n < 0 || n > 10000000) throw Error('Ongeldige RNG-positie');
+    draw = random(seed);
+    count = 0;
+    while (count < n) next();
+  };
+  return next;
+}
+async function open(o, restore) {
+  const draws = stream(o.seed),
+    fate = o.fate == null ? null : stream(o.fate);
   let g, browser, page;
   const errors = [];
   try {
@@ -157,12 +175,18 @@ async function open(o) {
       await page.goto(pathToFileURL(path.resolve(__dirname, '../../index.html')).href);
       await page.locator('[data-new]').first().click({ timeout: 4000 });
     } else {
-      g = require('../game').game(null, {
-        random: random(o.seed),
-        fate: o.fate == null ? null : random(o.fate),
+      g = require('../game').game(restore ? { 0: restore.state } : null, {
+        random: draws,
+        fate,
         realStart: o.realStart,
       });
-      if (o.start === 'world') {
+      if (restore) {
+        const load = g.q('[data-load="0"]');
+        if (!load) throw Error('Geen hervatbaar dagboek');
+        load.click();
+        draws.seek(restore.draws);
+        fate?.seek(restore.fate);
+      } else if (o.start === 'world') {
         g.start({ name: 'Ylva' }).at('chapter_end', (s) => (s.flags.outcome = 'The True Light'));
         g.q('#toworld').click();
         g.settle();
@@ -174,6 +198,9 @@ async function open(o) {
       missions,
       get snapshot() {
         return telemetry;
+      },
+      serialize() {
+        return JSON.stringify({ state: g.S ?? null, draws: draws.count(), fate: fate?.count() });
       },
       async checkpoint() {
         const snapshot = () => JSON.parse(JSON.stringify(window.__ysmund.S ?? null));

@@ -19,36 +19,124 @@ async function repeat(r, n, count = 5) {
   if (!Number.isInteger(count) || count < 5 || count > 10) throw Error('Kies 5–10 rondes');
   if (!Number.isInteger(n.from) || n.from < 0 || n.step <= n.from || n.step > r.log.length)
     throw Error('Geen geldig venster');
-  const driver = await open({ ...r.options, browser: false });
+  let driver;
   const rounds = [];
+  let phase = 'Aanloop',
+    round = 0,
+    at = 0,
+    checkpoint;
+  const fail = (reason, expected, actual, extra = {}) => ({
+    grade: 'Route wijkt af',
+    at,
+    rounds,
+    checkpoint,
+    deviation: { phase, round, reason, expected, actual, ...extra },
+  });
+  const digest = (state) =>
+    hash(
+      JSON.stringify(state, (key, value) =>
+        ['played', 'sessionStart', 'savedAt', 'saved'].includes(key) ? undefined : value,
+      ),
+    );
   try {
-    let s = await driver.read();
-    if (hash(s) !== r.initial) throw Error('Afwijkende start');
+    let s, fallback;
+    const start = r.farmStarts?.[n.from];
+    const saved = start ? start.state : r.checkpoints?.find((c) => c.step === n.from)?.state;
+    if (start?.state?.cls) {
+      try {
+        driver = await open(r.options, start);
+        s = await driver.read();
+        if (
+          driver.errors.length ||
+          hash(s) !== (n.from ? r.log[n.from - 1].after : r.initial) ||
+          digest(await driver.checkpoint()) !== digest(saved)
+        )
+          throw Error('Dagboek herstelt scherm of spelstatus niet exact');
+      } catch (e) {
+        fallback = e.message;
+        await driver?.close();
+        driver = null;
+      }
+    }
+    const restored = !!driver;
+    if (!restored) {
+      driver = await open(r.options);
+      s = await driver.read();
+      if (hash(s) !== r.initial) return fail('Startscherm', r.initial, hash(s));
+    }
     const click = async (e, original) => {
-      const a = s.actions[e.i];
-      if (!a || [s.place, a.ref ?? e.i, a.label].join('|') !== e.actionId) return false;
+      at = e.step;
+      const ids = s.actions.map((a, i) => [s.place, a.ref ?? i, a.label].join('|'));
+      let i = e.i;
+      if (ids[i] !== e.actionId) {
+        const match = ids.indexOf(e.actionId);
+        // Only tolerate a moved, uniquely identified control during an extra pass.
+        if (original || ids.length !== e.choices || match < 0 || match !== ids.lastIndexOf(e.actionId)) {
+          const reason =
+            s.place !== e.place
+              ? 'Andere scène'
+              : ids.length !== e.choices
+                ? 'Ander keuzemenu'
+                : match < 0
+                  ? 'Keuze ontbreekt of is gewijzigd'
+                  : match !== ids.lastIndexOf(e.actionId)
+                    ? 'Dubbelzinnige keuze'
+                    : 'Andere positie';
+          return fail(reason, e.actionId, ids[i] ?? s.place, {
+            index: i,
+            expectedCount: e.choices,
+            actualCount: ids.length,
+            available: ids.slice(0, 15),
+            screen: s.body.slice(0, 240),
+          });
+        }
+        i = match;
+      }
       const before = driver.snapshot;
-      await driver.click(e.i);
+      await driver.click(i);
       s = await driver.read();
       if (driver.errors.length) throw Error(driver.errors[0]);
-      if (original && hash(s) !== e.after) throw Error('Afwijkend scherm bij stap ' + e.step);
-      return change(before, driver.snapshot);
+      if (original && hash(s) !== e.after)
+        return fail('Scherm na keuze', e.after, hash(s), {
+          action: e.actionId,
+          screen: s.body.slice(0, 240),
+        });
+      return { step: e.step, action: e.action, flow: change(before, driver.snapshot) };
     };
-    for (const e of r.log.slice(0, n.step))
-      if (!(await click(e, true))) throw Error('Afwijkende keuze bij stap ' + e.step);
+    // Rehydrate the live DOM, event handlers and both RNG streams via the recorded prefix.
+    // Loading a journal alone loses transient card and dialogue state.
+    if (!restored)
+      for (const e of r.log.slice(0, n.from)) {
+        const result = await click(e, true);
+        if (result.deviation) return result;
+      }
+    phase = 'Controlepunt';
+    const state = await driver.checkpoint();
+    at = n.from;
+    checkpoint = { restored, fallback, step: n.from, digest: digest(state), recorded: saved !== undefined };
+    if (saved !== undefined && digest(saved) !== checkpoint.digest)
+      return fail('Spelstatus', digest(saved), checkpoint.digest);
+    if (start && !restored) {
+      const current = JSON.parse(driver.serialize());
+      for (const key of ['draws', 'fate']) {
+        if (start[key] !== current[key]) return fail('Randomreeks ' + key, start[key], current[key]);
+      }
+    }
     const loop = r.log.slice(n.from, n.step);
-    for (let i = 0; i < count; i++) {
+    // Verify the original pass, then test consecutive returns without refunding costs.
+    for (round = 0; round <= count; round++) {
+      phase = round ? 'Herhaling' : 'Origineel';
       const events = [];
       for (const e of loop) {
-        const flow = await click(e, false);
-        if (!flow) return { grade: 'Route wijkt af', at: e.step, rounds };
-        events.push({ step: e.step, action: e.action, flow });
+        const result = await click(e, !round);
+        if (result.deviation) return { ...result, partial: events.length ? windowReport(events) : null };
+        events.push(result);
       }
-      rounds.push(windowReport(events));
+      if (round) rounds.push(windowReport(events));
     }
-    return { grade: verdict(rounds), rounds };
+    return { grade: verdict(rounds), rounds, checkpoint };
   } finally {
-    await driver.close();
+    await driver?.close();
   }
 }
 async function main(id, task, index, count) {

@@ -15,7 +15,7 @@ function trace(id, task) {
   if (!task) throw Error('Taak ontbreekt');
   return path.join(location(id, task), 'trace.json.gz');
 }
-const roundKey = (r) => [r.persona, r.start, r.seed, r.fate ?? 'shared', r.round].join('/');
+const roundKey = (r) => [r.persona, r.start, r.seed, r.fate ?? 'shared', r.round, r.audit?.series].join('/');
 function compare(a, b) {
   const outcomes = (r) => ({
     ...r,
@@ -144,9 +144,10 @@ function data(id, ref) {
     .filter(
       (x) => x.steps === manifest.steps && x.start === manifest.start && !!x.audit === !!manifest.audit,
     );
-  const version =
-    priorRuns.find((x) => x.build !== manifest.build && compatible(x, manifest)) ||
-    priorRuns.find((x) => x.build !== manifest.build);
+  const version = ref
+    ? priorRuns.find((x) => x.id === ref)
+    : priorRuns.find((x) => x.build !== manifest.build && compatible(x, manifest)) ||
+      priorRuns.find((x) => compatible(x, manifest));
   if (!ref) ref = priorRuns.find((x) => compatible(x, manifest))?.id;
   const prev = ref && read(path.join(location(ref), 'manifest.json'));
   if (prev && prev.start !== manifest.start) throw Error('Kies dezelfde startmodus');
@@ -158,6 +159,7 @@ function data(id, ref) {
   return {
     review: {
       ...review.summarize(rows),
+      coverage: review.coverage(rows, manifest),
       version: version && { id: version.id, ...review.comparison(rows, before, manifest, version) },
       signals: signals.map((x) => [x.task, x.index, x.priority]),
     },

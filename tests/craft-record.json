@@ -3526,7 +3526,11 @@
     "needs": {
      "bog_herb": 1,
      "frostcap": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 9,
@@ -3549,7 +3553,11 @@
     "needs": {
      "hide": 3,
      "whale_fat": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": null,
@@ -3578,7 +3586,11 @@
     "needs": {
      "sea_glass": 2,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 32,
@@ -3607,7 +3619,10 @@
     "needs": {
      "coal": 1,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 32,
@@ -3640,7 +3655,13 @@
     "needs": {
      "coal": 1,
      "whale_oil": 1
-    }
+    },
+    "unlock": [
+     "start",
+     "story",
+     "apart",
+     "experiment"
+    ]
    },
    "takeApart": [
     "firepot"
@@ -3673,7 +3694,11 @@
     "needs": {
      "cod": 2,
      "salt": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 5,
@@ -3703,7 +3728,10 @@
      "hide": 2,
      "iron_ore": 1,
      "pine_resin": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 28,
@@ -3734,7 +3762,11 @@
     "needs": {
      "frostcap": 1,
      "whale_fat": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 9,
@@ -3767,7 +3799,10 @@
     "needs": {
      "frost_crystal": 2,
      "sea_glass": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 60,
@@ -3798,7 +3833,11 @@
     "needs": {
      "frost_crystal": 1,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 30,
@@ -3820,7 +3859,11 @@
     "n": 1,
     "needs": {
      "hide": 3
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": null,
@@ -3852,7 +3895,11 @@
      "hide": 2,
      "pine_resin": 1,
      "whale_fat": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 30,
@@ -3883,7 +3930,12 @@
     "needs": {
      "bog_herb": 1,
      "snowberries": 1
-    }
+    },
+    "unlock": [
+     "start",
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 9,
@@ -3911,7 +3963,13 @@
     "needs": {
      "hide": 1,
      "pine_resin": 1
-    }
+    },
+    "unlock": [
+     "start",
+     "story",
+     "apart",
+     "experiment"
+    ]
    },
    "takeApart": [
     "hunters_snare"
@@ -3941,7 +3999,12 @@
     "needs": {
      "hide": 1,
      "iron_ore": 2
-    }
+    },
+    "unlock": [
+     "story",
+     "apart",
+     "experiment"
+    ]
    },
    "takeApart": [
     "iron_spikes"
@@ -3972,7 +4035,11 @@
     "needs": {
      "hide": 1,
      "iron_ore": 1
-    }
+    },
+    "unlock": [
+     "class",
+     "rogue"
+    ]
    },
    "takeApart": [],
    "value": 30,
@@ -4001,7 +4068,14 @@
     "needs": {
      "coal": 1,
      "iron_ore": 1
-    }
+    },
+    "unlock": [
+     "start",
+     "rogue",
+     "story",
+     "apart",
+     "experiment"
+    ]
    },
    "takeApart": [
     "lockpicks"
@@ -4037,7 +4111,11 @@
      "cod": 1,
      "frostcap": 1,
      "whale_fat": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 8,
@@ -4068,7 +4146,11 @@
      "snowberries": 1,
      "spices": 1,
      "wine": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 7,
@@ -4101,7 +4183,11 @@
      "coal": 1,
      "hide": 2,
      "pearl": 1
-    }
+    },
+    "unlock": [
+     "class",
+     "rogue"
+    ]
    },
    "takeApart": [],
    "value": 55,
@@ -4133,7 +4219,10 @@
      "frost_crystal": 1,
      "iron_ore": 3,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 60,
@@ -4167,7 +4256,11 @@
     "needs": {
      "hide": 2,
      "whale_oil": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 24,
@@ -4200,7 +4293,10 @@
      "frostcap": 1,
      "hide": 2,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 55,
@@ -4231,7 +4327,11 @@
      "frostcap": 1,
      "hide": 1,
      "pine_resin": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 5,
@@ -4261,7 +4361,10 @@
     "needs": {
      "frost_crystal": 1,
      "pearl": 1
-    }
+    },
+    "unlock": [
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 26,
@@ -4285,7 +4388,11 @@
      "cod": 8,
      "kelp": 1,
      "salt": 2
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": null,
@@ -4310,7 +4417,11 @@
     "needs": {
      "spices": 1,
      "whale_oil": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 8,
@@ -4342,7 +4453,11 @@
      "coal": 1,
      "iron_ore": 2,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 42,
@@ -4370,7 +4485,13 @@
      "coal": 1,
      "pine_resin": 1,
      "salt": 1
-    }
+    },
+    "unlock": [
+     "rogue",
+     "story",
+     "apart",
+     "experiment"
+    ]
    },
    "takeApart": [
     "smokebomb"
@@ -4405,7 +4526,11 @@
     "needs": {
      "pine_resin": 1,
      "whale_fat": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 7,
@@ -4438,7 +4563,11 @@
      "cod": 1,
      "kelp": 1,
      "spices": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 6,
@@ -4469,7 +4598,10 @@
      "coal": 1,
      "hide": 1,
      "iron_ore": 2
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 32,
@@ -4503,7 +4635,10 @@
      "frost_crystal": 1,
      "hide": 1,
      "pine_resin": 2
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 58,
@@ -4536,7 +4671,11 @@
     "needs": {
      "pearl": 1,
      "silver": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": 36,
@@ -4560,7 +4699,11 @@
      "coal": 1,
      "iron_ore": 2,
      "pine_resin": 1
-    }
+    },
+    "unlock": [
+     "story",
+     "experiment"
+    ]
    },
    "takeApart": [],
    "value": null,
@@ -4591,7 +4734,10 @@
      "coal": 1,
      "iron_ore": 1,
      "pine_resin": 1
-    }
+    },
+    "unlock": [
+     "class"
+    ]
    },
    "takeApart": [],
    "value": 34,

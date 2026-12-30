@@ -9,6 +9,7 @@ RECIPES({
     fish_stew: {
       needs: { cod: 2, salt: 1 },
       test: 2,
+      unlock: ['story', 'experiment'],
       makes: 2,
       item: {
         name: 'Hearty Fish Stew',
@@ -22,6 +23,7 @@ RECIPES({
     smoked_whale: {
       needs: { whale_fat: 1, pine_resin: 1 },
       test: 3,
+      unlock: ['story', 'experiment'],
       makes: 2,
       item: {
         name: 'Smoked Whale',
@@ -35,6 +37,7 @@ RECIPES({
     mulled_wine: {
       needs: { wine: 1, spices: 1, snowberries: 1 },
       test: 2,
+      unlock: ['story', 'experiment'],
       makes: 2,
       item: {
         name: 'Mulled Spiced Wine',
@@ -49,6 +52,7 @@ RECIPES({
       level: 2,
       needs: { cod: 1, whale_fat: 1, frostcap: 1 },
       test: 3,
+      unlock: ['story', 'experiment'],
       makes: 2,
       item: {
         name: 'Miner\'s Pie',
@@ -62,6 +66,7 @@ RECIPES({
     salted_crate: {
       needs: { cod: 8, salt: 2, kelp: 1 },
       test: 2,
+      unlock: ['story', 'experiment'],
       makes: { crate: 'salted_fish', count: 2 },
       learn: {
         how: 'Ysmund harbour salts its catch by the barrel. Help out on the quay and watch.',
@@ -70,6 +75,7 @@ RECIPES({
     spiced_chowder: {
       needs: { cod: 1, kelp: 1, spices: 1 },
       test: 3,
+      unlock: ['story', 'experiment'],
       makes: 2,
       item: {
         name: 'Spiced Chowder',

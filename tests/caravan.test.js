@@ -142,7 +142,7 @@ test('a cook cooks with their own skill', () => {
   H(g).joinNamed(g.S, 'rurik'); g.S.crew = [];
   g.S.crew.push({ id: 'c1', name: 'Halla', role: 'cook', lv: 3, wage: 4, mood: 6, motto: '', goal: { type: 'days', n: 99 }, goalTxt: '', prog: {} });
   H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 2); H(g).giveMat(g.S, 'salt', 1);
-  g.at('w_ysmund'); g.pick('Cook and craft');
+  g.at('w_ysmund'); g.pick('Cook and craft'); g.make('fish_stew');
   assert.match(g.q('#crgo').textContent, /Survival 4 vs 2/);
 });
 
@@ -166,4 +166,83 @@ test('on the road the crew eat your raw food; hungry days cost mood; a cook make
   toPlace(g, 'camp'); assert.equal(g.S.crew[0].mood, 6, 'one hungry day');
   g = inWorld(100); H(g).joinNamed(g.S, 'rurik'); g.S.crew[0].role = 'cook'; H(g).giveMat(g.S, 'kelp', 2);
   toPlace(g, 'camp'); assert.equal(g.S.crew[0].mood, 8, 'a cook along: they ate well'); assert.equal(H(g).mat(g.S, 'kelp'), 1);
+});
+
+// Karavaan v2: one cart, two holds. Cargo is crates for the market, supplies are loose materials for crafting.
+test('a crate opens into 10 loose in your supplies, and 10 loose pack into a crate', () => {
+  const g = inWorld(); g.S.flags.craft_open = true;
+  g.S.cart.goods = { salt: 2, furs: 1 }; g.S.cart.cost = { salt: 6 };
+  let t = caravan(g);
+  assert.match(t, /Cargo · 3\/6/); assert.match(t, /Supplies · 0\/12/);
+  g.q('[data-sel="cargo:salt"]').click();
+  assert.match(g.q('.csheet').textContent, /Open it and you have 10 salt in your supplies/);
+  g.q('#kvopen').click();
+  assert.deepEqual({ crates: g.S.cart.goods.salt, salt: H(g).mat(g.S, 'salt') }, { crates: 1, salt: 10 });
+  assert.match(g.q('main').textContent, /10 salt go into your supplies/);
+  g.q('[data-sel="cargo:furs"]').click();
+  assert.equal(g.q('#kvopen'), null, 'furs are for selling, not for opening');
+  assert.match(g.q('.csheet').textContent, /cannot be opened/);
+  g.q('#shclose').click(); assert.equal(g.q('.csheet'), null, 'tap outside closes the card');
+  g.q('[data-sel="mat:salt"]').click(); g.q('#kvpack').click();
+  assert.deepEqual({ crates: g.S.cart.goods.salt, salt: H(g).mat(g.S, 'salt') }, { crates: 2, salt: 0 });
+  H(g).giveMat(g.S, 'salt', 4); caravan(g); g.q('[data-sel="mat:salt"]').click();
+  assert.match(g.q('.csheet').textContent, /You need 10 to fill a crate \(you have 4\)/);
+});
+
+test('the supplies grow with the cart: 12, 18 and 24 stacks', () => {
+  const g = inWorld();
+  assert.equal(H(g).supplyCap(g.S), 12);
+  H(g).buyCart(g.S, 'mule_cart'); assert.equal(H(g).supplyCap(g.S), 18);
+  assert.equal(H(g).giveMat(g.S, 'salt', 200), 180);
+  H(g).buyCart(g.S, 'covered_wagon'); assert.equal(H(g).supplyCap(g.S), 24);
+});
+
+test('a workshop on your cart: crafting on the road, at the cost of crate room', () => {
+  const g = inWorld(); g.S.flags.craft_open = true;
+  assert.equal(H(g).fitCart(g.S, 'forge'), false, 'not on a handcart');
+  H(g).buyCart(g.S, 'mule_cart'); g.S.cart.goods = { furs: 9 };
+  assert.equal(H(g).fitCart(g.S, 'forge'), false, 'the load must fit');
+  g.S.cart.goods = { furs: 4 };
+  assert.equal(H(g).fitCart(g.S, 'forge'), true);
+  let t = caravan(g);
+  assert.match(t, /Cargo · 4\/8/); assert.match(t, /Your Travelling forge lets you do Smithing at your cart/);
+  toPlace(g, 'camp'); caravan(g); g.q('#kvcraft').click();
+  assert.deepEqual(g.all('[data-st]').map(b => b.dataset.st), ['campfire', 'forge', 'exp'], 'a fire and the forge on your cart');
+  assert.match(g.q('[data-st=forge]').textContent, /Cart/);
+  assert.match(g.q('main').textContent, /At your cart/);
+  g.q('#crleave').click();
+  assert.equal(g.q('[data-htab=caravan]').getAttribute('aria-selected'), 'true', 'back to your caravan');
+});
+
+test('the cart wears on the road: more by danger, night and load; the map warns before you go, without numbers', () => {
+  const g = inWorld(100), S = g.S, road = (days, danger, night) => H(g).cartRoad(S, { days, danger }, night);
+  H(g).trade.ensure(); H(g).repairCart(S); S.place = 'ysmund'; S.time.phase = 0;
+  assert.equal(road(3, 0).cost, 3); assert.equal(road(2, 2).cost, 6); assert.equal(road(2, 2, true).cost, 7);
+  S.cart.goods.salt = 4; assert.equal(road(2, 2).cost, 9, 'heavy'); assert.equal(road(2, 2).risk, 0, 'a sound cart never breaks');
+  g.q('[data-nav=map]').click(); g.q('[data-sel="place:saltmere"]').click();
+  assert.equal(g.q('.cartnote'), null, 'a sound cart: nothing to say');
+  g.q('#mapgo').click(); g.settle(); assert.equal(S.cart.hp, 27); assert.equal(S.cart.goods.salt, 4);
+  // A rickety cart: the map gives the risk. Grease helps a little, a repair makes it sound again.
+  S.cart.hp = 10; g.q('[data-nav=map]').click(); g.q('[data-sel="place:ysmund"]').click(); assert.match(g.q('.cartnote').textContent, /may break down on your next journey/); assert.doesNotMatch(g.q('.cartnote').textContent, /\d/);
+  H(g).giveMat(S, 'whale_fat', 1); assert.match(caravan(g), /Rickety/); g.q('#cvgrease').click(); assert.equal(S.cart.hp, 14); assert.equal(H(g).mat(S, 'whale_fat'), 0);
+  assert.ok(g.q('#cvgrease').disabled);
+});
+
+test('a worn-out cart breaks down: be ready, be handy, or lose part of the load', () => {
+  const g = inWorld(100), S = g.S;
+  const crash = () => { S.inter = null; S.arrival = null; S.pendingCity = false; S.place = 'ysmund'; S.time.phase = 0; Object.assign(S.cart, { cond: 'intact', hp: 1, goods: { salt: 5 }, cost: {} }); S.mats = { iron_ore: 1, pine_resin: 1, kelp: 9 }; g.at('w_ysmund'); toPlace(g, 'saltmere'); assert.equal(S.scene, 'wv_rd_breakdown'); };
+  crash(); g.pick('Mend it with what you brought');
+  assert.deepEqual([S.cart.cond, S.cart.hp, S.cart.goods.salt, H(g).mat(S, 'iron_ore')], ['intact', 15, 5, 0]);
+  crash(); g.nextCards('miss').pick('Jump in and prop it up');
+  assert.equal(S.cart.cond, 'damaged'); assert.equal(S.cart.goods.salt, 3, 'one crate, and what no longer fits'); assert.equal(Object.values(S.mats).reduce((a, b) => a + b, 0), 6);
+  assert.match(S.flags.lost_all, /Salt/);
+  // Dragging a broken cart along: now and then something falls off.
+  g.w.Math.random = () => 0; S.inter = null; S.arrival = null; const before = S.cart.goods.salt; g.w.__ysmund.part.travel(S.place === 'saltmere' ? 'ysmund' : 'saltmere'); assert.equal(S.cart.goods.salt, before - 1);
+});
+
+test('Hallvard and the smith of Greyhold mend a worn cart for less; an old save begins with a sound cart', () => {
+  const g = inWorld(100), S = g.S; delete S.cart.hp; const r = g.reload(); caravan(r); assert.equal(r.S.cart.hp, 30);
+  r.S.cart.hp = 12; r.at('w_ys_wright'); r.pick('Have Hallvard tighten your worn cart'); assert.equal(r.S.cart.hp, 30); assert.equal(r.S.gold, 96);
+  assert.ok(!r.choices().some(c => /tighten|repair your cart/.test(c)));
+  H(r).damageCart(r.S); r.S.place = 'greyhold'; r.at('w_gh_forge'); r.pick('Have the smith repair your broken cart'); assert.deepEqual([r.S.cart.cond, r.S.cart.hp, r.S.gold], ['intact', 30, 84]);
 });

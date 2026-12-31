@@ -70,3 +70,23 @@ test('heroes as files: only for the makers, once the game knows who you are', as
   await A.signOut(); g.q('#titleacc').click(); g.q('#accback').click(); assert.equal(g.q('#fromfile'), null); assert.equal(menu(), false); assert.deepEqual(g.errors, []);
   assert.ok(game().q('#fromfile'), 'without accounts it is the only copy');
 });
+
+test('with Turnstile on, a code is only asked for with a fresh proof that you are a person', async () => {
+  const opts = { ...s.opts, online: { test: { ...s.opts.online.test, check: 'https://check.test/check', human: 'site-key' } } }, g = game({}, opts), sent = [], real = s.fetch; let how = 'token', n = 0;
+  assert.equal(typeof g.w.HUMAN.check, 'function'); g.w.HUMAN.check = async (page, words) => { assert.equal(page, 'https://check.test/check'); assert.match(words.title, /person/); if (how !== 'token') throw Object.assign(new Error(how), { kind: how }); return 'proof' + ++n; };
+  s.fetch = (u, o) => { if (/otp/.test(u)) { const b = JSON.parse(o.body); sent.push(b.gotrue_meta_security); if (how === 'token' && n === 3) return Promise.resolve({ ok: false, status: 400, text: async () => JSON.stringify({ code: 400, error_code: 'captcha_failed', msg: 'captcha protection: request disallowed' }) }); } return real(u, o); };
+  try {
+    g.q('#titleacc').click(); set(g, '#accmail', 'mens@example.com'); g.q('#accagree').click();
+    how = 'human'; g.q('#accsend').click(); await calm(g); assert.match(text(g), /ad blocker/); assert.equal(sent.length, 0, 'nothing sent');
+    how = 'stopped'; g.q('#accsend').click(); await calm(g); assert.equal(g.q('[role=alert]'), null, 'you stopped it yourself: no complaint'); assert.ok(g.q('#accmail'));
+    how = 'token'; g.q('#accsend').click(); await until(() => g.q('#acccode')); g.q('#accagain').click(); await calm(g); assert.deepEqual(sent.map(x => x.captcha_token), ['proof1', 'proof2']);
+    g.q('#accagain').click(); await calm(g); assert.match(text(g), /ad blocker.*\(not-believed\)/, 'the database did not believe it: not a wrong address'); assert.deepEqual(g.errors, []);
+  } finally { s.fetch = real; }
+});
+
+test('the check stands on our own site, and only answers our own game', () => {
+  const root = path.join(__dirname, '..'), js = fs.readFileSync(path.join(root, 'js/check.js'), 'utf8'), ours = new RegExp(js.match(/OURS = \/(.*)\/;/)[1]);
+  for (const o of ['https://play.ysmund.app', 'https://test.ysmund.app', 'capacitor://localhost', 'https://localhost', 'http://localhost:8080', 'https://mathijsblokland.github.io']) assert.ok(ours.test(o), o);
+  for (const o of ['https://evil.com', 'https://play.ysmund.app.evil.com', 'https://xplay.ysmund.app', 'http://play.ysmund.app', 'null']) assert.ok(!ours.test(o), o);
+  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8'); assert.doesNotMatch(page, /challenges\.cloudflare/, 'their script never runs inside the game');
+});

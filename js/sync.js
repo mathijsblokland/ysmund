@@ -52,6 +52,8 @@
   async function settle(id, online, opts) {
     const l = here(id); if (!l) return; const b = book(id) || {}, s = sum(l.hero), theirs = online.save ? sum(online.save) : '';
     if (theirs && theirs === s) { note(id, { rev: online.rev, sum: s }); return answered(id); }
+    // The number online never goes down, unless a backup was put back (tools/database.mjs). Then this phone knows more: its save goes online, and the older one is kept as an earlier save.
+    if (theirs && !online.deleted && b.rev > online.rev) return void await send(l, online.rev, opts);
     if (theirs && (b.sent || []).includes(theirs)) { note(id, { rev: online.rev, sum: theirs }); await send(l, null, opts); return; }   // our own save; only the answer got lost
     ask({ id, rev: online.rev, deleted: !!online.deleted, saved_at: online.saved_at, phone: brief(l.hero), online: online.save ? brief(online.save) : null });
   }
@@ -94,7 +96,7 @@
       }
       if (older(r.game_version)) { state.problem = 'update'; return; }
       const o = await fetchOne(id); if (!o || !o.save) return;
-      if (b && !mine) take(id, o, b.sum); else await settle(id, { ...o, saved_at: r.saved_at });
+      if (b && !mine && o.rev > b.rev) take(id, o, b.sum); else await settle(id, { ...o, saved_at: r.saved_at });
     });
     // An account has places for its heroes (supabase: my_places). Who has none rests: safe online, not on a phone.
     let rest = new Set(); try { const p = await NET.run('my_places'); rest = new Set(p.resting); NET.change(m => { m.places = p.places; }); } catch (e) { if (e.kind !== 'other') throw e; }   // a database that is behind knows no places

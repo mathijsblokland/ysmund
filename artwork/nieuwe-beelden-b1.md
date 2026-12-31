@@ -40,7 +40,7 @@ De opdrachten hieronder volgen al de vorm van [beeldproductie.md](beeldproductie
 | 99 | P4 | `scene_greyhold_inn.png` | Scène | 16:9 | In de game | 10, 61 |
 | 100 | P4 | `scene_greyhold_forge.png` | Scène | 16:9 | In de game | 17, 61 |
 | 101 | P4 | `scene_saltmere_abbey.png` | Scène | 16:9 | In de game | 63, 95 |
-| 102 | P4 | `scene_saltmere_tavern.png` | Scène | 16:9 | Te herzien | 10, 63 |
+| 102 | P4 | `scene_saltmere_tavern.png` | Scène | 16:9 | In de game | 10, 63 |
 | 103 | P4 | `scene_spire_stairs.png` | Scène | 16:9 | In de game | 65 |
 | 104 | P4 | `scene_spire_top.png` | Scène | 16:9 | In de game | 30, 65, 103 |
 | 105 | P4 | `item_keepers_lantern.png` | Voorwerp | 1:1 | In de game | 80, 104 |

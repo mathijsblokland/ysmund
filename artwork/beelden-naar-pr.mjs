@@ -150,18 +150,21 @@ run(process.execPath, ['artwork/sync.mjs', '--check']);
 
 // Waar wordt elk beeld gebruikt? (voor de testinstructies)
 const dataFiles = readdirSync(at('data')).filter((f) => f.endsWith('.js') && f !== 'images.js');
+const storyFiles = existsSync(at('data', 'story')) ? readdirSync(at('data', 'story'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')) : [];   // a story in a file of its own
 for (const d of done) {
   d.used = [];
   for (const f of dataFiles) {
     const src = readFileSync(at('data', f), 'utf8');
     for (const m of src.matchAll(new RegExp("(\\w+): \\{[^\\n]*?'" + d.id + "'", 'g'))) d.used.push(m[1]);
   }
+  for (const f of storyFiles) for (const m of readFileSync(at('data', 'story', f), 'utf8').matchAll(new RegExp("(\\w+): \\{\\s*(?:title: [^\\n]*\\n\\s*)?art: '" + d.id + "'", 'g'))) d.used.push(m[1]);
 }
 
 // ---------- 6. controleren ----------
 const checks = [];
 let broken = [];   // tests die falen; de beelden gaan dan toch mee, in een concept-PR
 for (const dir of ['js', 'data']) for (const f of readdirSync(at(dir)).filter((x) => x.endsWith('.js'))) run(process.execPath, ['--check', join(dir, f)]);
+for (const f of storyFiles) run(process.execPath, ['--check', join('data', 'story', f)]);
 checks.push('- [x] Alle JS-bestanden zijn geldig');
 checks.push('- [x] `node artwork/sync.mjs --check`');
 if (existsSync(at('node_modules', 'jsdom'))) {

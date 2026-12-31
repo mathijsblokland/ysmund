@@ -31,7 +31,7 @@ test('files that are not a hero, damaged or too new are refused with a reason', 
   const F = game().w.SAVEFILE, good = plain(world().S), pack = h => JSON.stringify({ game: 'ysmund', format: 1, hero: h });
   assert.ok(F.read(pack(good)).hero);
   for (const t of ['', 'hello', '[]', '{}', '{"game":"other","hero":{}}', 'null']) assert.equal(F.read(t).error, 'notours', t);
-  assert.equal(F.read(JSON.stringify({ game: 'ysmund', format: 2, hero: good })).error, 'newer'); assert.equal(F.read(pack({ ...good, v: 4 })).error, 'newer');
+  assert.equal(F.read(JSON.stringify({ game: 'ysmund', format: 2, hero: good })).error, 'newer'); assert.equal(F.read(pack({ ...good, v: 5 })).error, 'newer');
   for (const bad of [{ race: 'orc' }, { race: 'toString' }, { cls: null }, { level: 'x' }, { level: 99 }, { gold: null }, { scene: 'nowhere' }, { perks: ['nope'] }, { items: 3 }, { name: '' }, { pile: null }]) assert.equal(F.read(pack({ ...good, ...bad })).error, 'broken', JSON.stringify(bad));
 });
 
@@ -47,7 +47,7 @@ test('a file cannot bring code into the game', async () => {
 });
 
 test('a journal of a newer version is never thrown away by an older game, and its place is not given to a new hero', () => {
-  const a = plain(game().start({ name: 'Nieuw' }).S), g = game({ 0: { ...a, v: 4 }, 1: { ...a, v: 2 } });
+  const a = plain(game().start({ name: 'Nieuw' }).S), g = game({ 0: { ...a, v: 5 }, 1: { ...a, v: 2 } });
   assert.equal(store(g, 0).name, 'Nieuw', 'kept'); assert.equal(g.w.localStorage.getItem('ysmund_slot_1'), null, 'too old to read: removed, as before');
   assert.equal(g.q('[data-new]').dataset.new, '1'); assert.match(g.q('#app').textContent, /made by a newer version/);
 });

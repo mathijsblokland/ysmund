@@ -262,32 +262,21 @@ window.RULES = {
     firepot: { kind: 'use', dmg: 4, aoe: true, fire: true, price: 12 },
     antidote: { kind: 'use', cures: 'poisoned', price: 10 },
     // made by cooking and crafting (data/crafting.js)
-    fish_stew: { kind: 'use', food: true, heal: 4, cond: 'well_fed', days: 3 },
-    smoked_whale: { kind: 'use', food: true, heal: 2, cond: 'warm', days: 3, cures: 'frostbitten' },
-    mulled_wine: { kind: 'use', food: true, heal: 2, cond: 'inspired' },
-    rune_of_light: { kind: 'use', dmg: 3, aoe: true, fire: true },
-    lockpicks: { kind: 'key' }, iron_spikes: { kind: 'key' }, hunters_snare: { kind: 'key' },
-    frostward_charm: { kind: 'key', immune: ['frostbitten'] },
-    miners_pie: { kind: 'use', food: true, heal: 6, cond: 'well_fed', days: 3, crewMood: 2 },
+    good_wine: { kind: 'use', food: true, heal: 1, cond: 'inspired' },   // from Jorik's bag: drink it, or sell it
     frost_salve: { kind: 'use', heal: 3, cures: 'frostbitten', cond: 'warm', days: 4 },
-    silver_blade: { kind: 'gear', slot: 'main', weaponDmg: 2, silenceDmg: 2 },
-    fur_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { survival: 1 } },
-    tide_amulet: { kind: 'gear', slot: 'neck', skills: { persuasion: 1, lore: 1 } },
     // chapter 3: recipes of the coast
-    spiced_chowder: { kind: 'use', food: true, heal: 5, cures: 'exhausted', cond: 'well_fed', days: 2 },
-    signal_flare: { kind: 'use', dmg: 1, stun: true, aoe: true },
     resin_bandage: { kind: 'use', heal: 2, cures: 'wounded', price: 6 },
-    oilskin_coat: { kind: 'gear', slot: 'body', armour: 0, skills: { survival: 1, stealth: 1 } },
-    clear_lens: { kind: 'gear', slot: 'neck', skills: { lore: 1, arcana: 1 } },
     // Gear. slot: where it goes (head, body, main, hands, neck, trinket, off, feet). weaponDmg: on weapon attacks.
     // armour: off every blow, never more than half of it (combat.armourCap). skillDmg: on attacks with that skill.
     // skills: on tests. twoHanded: no shield with it. price: in the shops (data/shops.js).
+    // Starting gear that no shop sells has a price here, so you can sell it once you buy better (sword, dagger and
+    // leather armour take theirs from the shops).
     sword: { kind: 'gear', slot: 'main', weaponDmg: 1 },
-    axe: { kind: 'gear', slot: 'main', weaponDmg: 2 },
-    spear: { kind: 'gear', slot: 'main', weaponDmg: 1 },
+    axe: { kind: 'gear', slot: 'main', weaponDmg: 2, price: 18 },
+    spear: { kind: 'gear', slot: 'main', weaponDmg: 1, price: 12 },
     dagger: { kind: 'gear', slot: 'main', weaponDmg: 0 },
-    bow: { kind: 'gear', slot: 'main', weaponDmg: 1, bow: true, twoHanded: true },
-    staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1, twoHanded: true },
+    bow: { kind: 'gear', slot: 'main', weaponDmg: 1, bow: true, twoHanded: true, price: 15 },
+    staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1, twoHanded: true, price: 12 },
     // Bought gear (data/shops.js), a step up from what you start with.
     steel_sword: { kind: 'gear', slot: 'main', weaponDmg: 2 },
     war_axe: { kind: 'gear', slot: 'main', weaponDmg: 3, twoHanded: true, stealth: -1 },
@@ -307,25 +296,15 @@ window.RULES = {
     soft_boots: { kind: 'gear', slot: 'feet', skills: { stealth: 1 } },
     vial_bandolier: { kind: 'gear', slot: 'trinket', skillDmg: { craft: 1 } },
     lucky_charm: { kind: 'gear', slot: 'trinket', skills: { persuasion: 1 } },
-    wool_robes: { kind: 'gear', slot: 'body', armour: 0 },
+    wool_robes: { kind: 'gear', slot: 'body', armour: 0, price: 8 },
     leather_armour: { kind: 'gear', slot: 'body', armour: 0 },
-    chain_mail: { kind: 'gear', slot: 'body', armour: 1, stealth: -1, skills: { arcana: -1 } },
+    chain_mail: { kind: 'gear', slot: 'body', armour: 1, stealth: -1, skills: { arcana: -1 }, price: 20 },
     // Anyone can wear anything; heavy metal costs a little Stealth and Arcana.
     ash_wand: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 1 },                     // one hand free for a shield
     rune_band: { kind: 'gear', slot: 'hands', skillDmg: { arcana: 1 } },
     brass_goggles: { kind: 'gear', slot: 'head', skills: { craft: 1 } },
     pestle_mace: { kind: 'gear', slot: 'main', weaponDmg: 1, skillDmg: { craft: 1 } },
     // Class work: two pieces a class, made by that class only (data/crafting.js: recipes with cls). Anyone can wear them.
-    spiked_shield: { kind: 'gear', slot: 'off', armour: 1, skillDmg: { arms: 1 } },
-    oathblade: { kind: 'gear', slot: 'main', weaponDmg: 3, skills: { intimidation: 1 } },
-    ember_rune: { kind: 'gear', slot: 'trinket', skillDmg: { arcana: 1 } },
-    frostglass_staff: { kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 2, skillDmg: { arcana: 1 }, twoHanded: true },
-    knife_harness: { kind: 'gear', slot: 'trinket', skillDmg: { stealth: 1 } },
-    night_cloak: { kind: 'gear', slot: 'body', armour: 1, skills: { stealth: 1, deceit: 1 } },
-    fletched_quiver: { kind: 'gear', slot: 'trinket', skills: { arms: 1 } },
-    storm_bow: { kind: 'gear', slot: 'main', weaponDmg: 3, bow: true, twoHanded: true, skills: { arms: 1 } },
-    vial_launcher: { kind: 'gear', slot: 'main', weaponDmg: 0, skillDmg: { craft: 1 }, skills: { craft: 1 } },
-    quicksilver_coat: { kind: 'gear', slot: 'body', armour: 1, skills: { craft: 1, lore: 1 } },
     signet_ring: { kind: 'key' },
     black_shell: { kind: 'key' },
     ice_feather: { kind: 'key' },
@@ -333,6 +312,7 @@ window.RULES = {
     spark_shard: { kind: 'key', keep: true },
     keepers_lantern: { kind: 'key', keep: true }, sealed_letter: { kind: 'key' }, keeper_reply: { kind: 'key' }, sea_chart: { kind: 'key' }, wreckers_ledger: { kind: 'key', keep: true }, blue_shard: { kind: 'key', keep: true },
     cloudberry_cask: { kind: 'key' },
+    ship_ticket: { kind: 'key' },   // Jorik's passage to Saltmere: worth something to a buyer (crafting.js, sell.value)
     brass_compass: { kind: 'key' },
     watch_badge: { kind: 'key', keep: true }
   },
@@ -356,47 +336,35 @@ window.RULES = {
   packSize: 24,         // World Bible: a Pack holds 24
   maxBlessings: 3,      // a deck never holds more; a good night's sleep only gives one when you have none left
 
-  enemies: {
-    frost_wolf:  { type: 'beast', hp: 4, dmg: 2, dc: 3 },
-    quay_thug:   { type: 'human', hp: 7, dmg: 2, dc: 3 },
-    mira_crew:   { type: 'human', hp: 6, dmg: 2, dc: 3 },
-    rimeborn_spear: { type: 'human', hp: 6, dmg: 3, dc: 4 },
-    jorik:       { type: 'human', hp: 6, dmg: 2, dc: 2 },
-    road_reaver: { type: 'human', hp: 7, dmg: 2, dc: 3 },
-    drowned_thug:{ type: 'human', hp: 6, dmg: 2, dc: 3 },
-    hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
-    pale_silence:{ type: 'silence', hp: 30, dmg: 3, dc: 3, boss: true, hit: 'frostbitten', phase: { at: 0.5, heal: 5, dmg: 1 } },
-    ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
-    deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' },
-    barrow_shade:{ type: 'silence', hp: 8, dmg: 3, dc: 3, hit: 'frostbitten' },   // the Restless Barrow: a hollowed that is easier to hit, for the first threat near Ysmund
-    hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' },
-    // chapter 3: House Corvane's men on Skerry Point, and the keeper of the black lamp
-    lampwarden:  { type: 'human', hp: 6, dmg: 2, dc: 3 },
-    lamplighter: { type: 'human', hp: 20, dmg: 3, dc: 3, boss: true, phase: { at: 0.5, heal: 4, dmg: 1 } }
-  },
-
-  // Variants: enemies of the same kind are not all alike. Each ordinary enemy has a chance to be a variant
-  // of its type (never a boss or a named enemy); two of the same kind in one fight are never the same variant.
-  // hp: part of its health added or taken (0.3 = +30%), dmg and dc: added. Bosses and named enemies: unique.
-  variantChance: 0.5,
-  unique: ['jorik', 'pale_silence', 'lamplighter'],
-  variants: {
-    beast:   { young: { hp: -0.3, dmg: -1 }, scarred: { hp: 0.3 }, savage: { dmg: 1 }, alpha: { hp: 0.2, dmg: 1, dc: 1, rare: true } },
-    human:   { green: { hp: -0.3, dc: -1 }, veteran: { hp: 0.3, dc: 1 }, brutal: { dmg: 1 } },
-    silence: { faded: { hp: -0.3 }, deep: { hp: 0.2, dmg: 1 } }
-  },
+  // enemies, unique and variants: every enemy stands as one block in data/enemies.js.
+  variantChance: 0.5,   // how often an ordinary enemy is a variant (young, scarred, veteran...)
 
   // Health lost on each new day with this condition: day 1, day 2, day 3, and from day 4 on.
   condTicks: { frostbitten: [1, 2, 4, 6], poisoned: [1, 2, 4, 6] },
 
+  // good: helps you, so it shows in green where it begins (What changed).
   conditions: {
     wounded: { maxhp: -2 },
     frostbitten: { skills: { arms: -1, stealth: -1 } },
     poisoned: { tick: 1 },
     exhausted: { all: -1 },
-    inspired: { next: 1 },
-    well_fed: { maxhp: 3 },
-    warm: { immune: ['frostbitten'] },
+    inspired: { next: 1, good: true },
+    well_fed: { maxhp: 3, good: true },
+    warm: { immune: ['frostbitten'], good: true },
+    // From draughts, runes and dishes (craften v3). passive works like a talent's (js/engine.js: gearFx).
+    stoneskin: { passive: { dmgReduce: 2 }, good: true },
+    battle_fury: { skills: { arms: 2 }, good: true },
+    fortune: { passive: { twoCards: true }, good: true },
+    shadowed: { skills: { stealth: 2 }, passive: { snowGhost: true }, good: true },
+    poison_ward: { immune: ['poisoned'], good: true },
+    night_eyes: { passive: { nightRoad: true }, good: true },
+    quiet_road: { passive: { roadSafe: 1 }, good: true },
+    phoenix: { passive: { phoenix: true }, good: true },
+    clear_mind: { skills: { lore: 1, arcana: 1 }, good: true },
+    silver_tongue: { skills: { persuasion: 2, deceit: 1 }, good: true },
+    hardy: { maxhp: 5, good: true },
+    swift: { passive: { quick: 2, evasion: 1 }, good: true },
+    warded: { passive: { ward: true }, immune: ['frostbitten', 'poisoned'], good: true },
     // After you fall: nothing cures it, not rest, not a remedy. It passes after `death.days` days.
     near_death: { maxhp: -4, all: -1, lasting: true },
     // Drink (data/tavern.js): tipsy after one game, drunk after two, a hangover if you slept it off. Only time helps.

@@ -34,9 +34,9 @@ test('a move in a fight waits for you: the same card, the same enemy, and it cou
 });
 
 test('away from a fight and on the road: you arrive', () => {
-  let g = hero({ cls: 'fighter' }); g.S.scene = 'c2_deep'; g.w.H.startFight('c2_shades'); g.settle(); g.nextCards('+2'); const i = g.w.eval('fightActions')().findIndex(a => a.id === 'flee'); g.q(`[data-f="${i}"]`).click(); flip(g); next(g);
+  let g = hero({ cls: 'fighter' }); g.S.scene = 'c2_deep'; g.w.H.startFight('c2_shades'); g.settle(); g.nextCards('+2'); const i = g.w.__ysmund.part.fightActions().findIndex(a => a.id === 'flee'); g.q(`[data-f="${i}"]`).click(); flip(g); next(g);
   g = reopen(g); assert.ok(g.q('#cont')); on(g); g.settle(); assert.equal(g.S.scene, 'w_greyhold');
-  g = hero(); g.at('w_greyhold'); g.w.Math.random = () => 0.99; g.w.eval('travel')('ysmund'); assert.equal(g.S.scene, 'w_travel'); g = reopen(g); assert.ok(g.q('#cont')); on(g); assert.equal(g.S.scene, 'w_ysmund'); assert.ok(g.choices().length);
+  g = hero(); g.at('w_greyhold'); g.w.Math.random = () => 0.99; g.w.__ysmund.part.travel('ysmund'); assert.equal(g.S.scene, 'w_travel'); g = reopen(g); assert.ok(g.q('#cont')); on(g); assert.equal(g.S.scene, 'w_ysmund'); assert.ok(g.choices().length);
 });
 
 test('a journal that was stuck on the road by an older version is put back in town', () => {
@@ -52,14 +52,15 @@ test('opening a journal is not arriving again: no gold, no experience, no second
 });
 
 test('crafting: the ingredients are in the pot, and the stew is there when you come back', () => {
-  let g = hero(); g.S.place = 'ysmund'; g.S.flags.craft_open = true; g.S.skills.survival = 3; g.at('w_ysmund'); g.w.H.learn(g.S, 'fish_stew'); g.w.H.giveMat(g.S, 'cod', 4); g.w.H.giveMat(g.S, 'salt', 2); g.pick('Cook and craft');
-  const had = g.S.items.fish_stew || 0, xp = g.S.xp; g.nextCards('+2'); g.q('#crgo').click(); const cod = JSON.stringify(g.S.mats); g = reopen(g); flip(g); next(g); g.settle();
+  let g = hero(); g.S.place = 'ysmund'; g.S.flags.craft_open = true; g.S.skills.survival = 3; g.at('w_ysmund'); g.w.H.learn(g.S, 'fish_stew'); g.w.H.giveMat(g.S, 'cod', 4); g.w.H.giveMat(g.S, 'salt', 2); g.pick('Cook and craft'); g.make('fish_stew');
+  const had = g.S.items.fish_stew || 0, xp = g.S.xp; g.nextCards('+2'); g.q('#crgo').click(); const cod = JSON.stringify(g.S.mats); g = reopen(g); flip(g); g.settle();
   assert.ok(g.S.items.fish_stew > had); assert.equal(JSON.stringify(g.S.mats), cod); assert.equal(g.S.xp, xp + 3); assert.deepEqual(g.errors, []);
 });
 
-test('looking in your pack in the middle of a test, and taking something apart there, loses neither test', () => {
+test('looking in your pack in the middle of a test, taking something apart and repairing your cart there, loses neither test', () => {
   const g = hero(); g.w.H.giveMat(g.S, 'cod', 1); g.at('c2_deep'); g.nextCards('+2'); click(g, /Call Pell/);
-  g.q('[data-nav=hero]').click(); g.S.items.lockpicks = 1; g.w.eval('takeApart')('lockpicks'); assert.equal(g.S.tests.length, 2); flip(g); next(g); assert.equal(g.S.tests.length, 1);
+  g.q('[data-nav=hero]').click(); g.S.items.lockpicks = 1; g.w.eval('takeApart')('lockpicks'); assert.ok(!g.S.items.lockpicks); assert.equal(g.S.tests.length, 1, 'taking apart is no test: the one of the story waits');
+  const H = g.w.H; H.damageCart(g.S); H.giveMat(g.S, 'iron_ore', 1); H.giveMat(g.S, 'pine_resin', 1); g.q('[data-htab=caravan]').click(); g.q('#cvrepair').click(); assert.equal(g.S.tests.length, 2); flip(g); next(g); assert.equal(g.S.tests.length, 1);
   g.q('[data-nav=story]').click(); assert.ok(g.q('#flipcard')); flip(g); next(g); assert.equal(g.S.flags.pell_saved, true);
 });
 
@@ -75,6 +76,6 @@ test('a new level waits too, and an update that takes a choice away does not tra
 
 test('people for hire, market news and delivery jobs stay the same: opening the game again is no new roll', () => {
   const g = hero(), H = g.w.H; g.S.place = 'ysmund'; g.at('w_ysmund'); g.S.known = { ysmund: 1, greyhold: 1, camp: 1 }; g.w.eval('save')();
-  const names = H.hires(g.S, 'ysmund').map(m => m.name + m.role).join(), m = JSON.stringify(g.w.eval('market')('ysmund')), job = JSON.stringify(g.w.eval('offerAt')('ysmund')); assert.ok(names.length && job !== 'null');
-  for (let i = 0; i < 3; i++) { const h = reopen(g); assert.equal(h.w.H.hires(h.S, 'ysmund').map(x => x.name + x.role).join(), names); assert.equal(JSON.stringify(h.w.eval('market')('ysmund')), m); assert.equal(JSON.stringify(h.w.eval('offerAt')('ysmund')), job); }
+  const names = H.hires(g.S, 'ysmund').map(m => m.name + m.role).join(), m = JSON.stringify(g.w.H.trade.market('ysmund')), job = JSON.stringify(g.w.H.trade.offerAt('ysmund')); assert.ok(names.length && job !== 'null');
+  for (let i = 0; i < 3; i++) { const h = reopen(g); assert.equal(h.w.H.hires(h.S, 'ysmund').map(x => x.name + x.role).join(), names); assert.equal(JSON.stringify(h.w.H.trade.market('ysmund')), m); assert.equal(JSON.stringify(h.w.H.trade.offerAt('ysmund')), job); }
 });

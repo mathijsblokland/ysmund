@@ -1,0 +1,219 @@
+// GREYHOLD
+// The mining town: the inn, the mine and the forge.
+
+STORY({
+  id: 'town-greyhold',
+  title: 'Greyhold',
+
+  // ---------- The scenes ----------
+  scenes: {
+
+    w_greyhold: {
+      title: 'Greyhold',
+      art: 'scene_greyhold',
+      town: 'greyhold',
+      text: [
+        `Greyhold clings to the mountain like a goat. Smoke rises from a hundred chimneys and the
+         forges never sleep.`,
+        { if: 'night',
+          text: `The night shift trudges up to the mine with lanterns. Down in the valley,
+                 everything else is dark.`,
+          else: 'Carts of grey ore rumble down the steep street.' }
+      ],
+      choices: [
+        { id: 'to-inn',
+          title: 'Go to the Lamp and Pick',
+          go: 'w_gh_inn' },
+
+        { id: 'to-mine',
+          title: 'Go to the mine',
+          go: 'w_gh_mine' },
+
+        { id: 'to-forge',
+          title: 'Visit the forge',
+          day: true,
+          go: 'w_gh_forge' },
+
+        { id: 'send-out-search', service: 'search' },
+
+        { id: 'market',
+          title: 'Trade at the Guild market',
+          need: 'market.greyhold', needText: 'The Guild no longer trusts you',
+          day: true,
+          go: '@market' },
+
+        { id: 'take-the-road',
+          title: 'Take the road',
+          go: '@map' }
+      ]
+    },
+
+    w_gh_inn: {
+      title: 'The Lamp and Pick',
+      art: 'scene_greyhold_inn',
+      text: `A low inn that smells of coal dust and onion soup. Miners sleep at the tables between
+             shifts.`,
+      choices: [
+        { id: 'look-for-people', service: 'hire' },
+
+        { id: 'buy-lockpick-blueprint',
+          title: 'Buy a lockpick blueprint from the Guild clerk ({price} crowns)',
+          show: 'not recipe.lockpicks',
+          price: 12,
+          text: `The clerk looks left, looks right, and slides a folded paper across the table.
+                 "For opening your own chests, of course." **New recipe: Iron Lockpicks.**`,
+          effect: { recipe: 'lockpicks' },
+          go: 'w_gh_inn' },
+
+        { id: 'sleep',
+          title: 'Take a room {bed_time} ({price} crowns)',
+          repeat: true,
+          price: 6,
+          text: `The bed is hard and the walls shake every time a cart goes by. You sleep anyway.
+                 {still_unwell}`,
+          effect: { time: 'sleep' },
+          go: 'w_gh_inn' },
+
+        { id: 'work-for-a-bed',
+          title: 'Carry coal for a bed {bed_time}',
+          show: 'gold < 6',
+          repeat: true,
+          text: `Forty sacks, up from the yard and down to the cellar. The innkeeper counts every
+                 one. Then you may sleep. {still_unwell}`,
+          effect: { time: 'sleep' },
+          go: 'w_gh_inn' },
+
+        { id: 'listen-miners',
+          title: 'Listen to the miners',
+          time: 1,
+          text: `"There's knocking in the old shaft," a miner mutters. "Every night. Three knocks,
+                 then nothing. Foreman Brann won't let anyone near it." The others shush him.`,
+          effect: { flag: 'heard_knocking' },
+          go: 'w_gh_inn' },
+
+        { id: 'eat-miners-pie',
+          title: `Eat a miner's pie (4 crowns)`,
+          show: 'not recipe.miners_pie',
+          need: 'gold >= 4', needText: 'Needs 4 crowns',
+          repeat: true,
+          check: { skill: 'survival', level: 3 },
+          success: {
+            text: `Cod, whale fat and something earthy under a crust as thick as a boot. Frostcap,
+                   you realise: it keeps for days. **+4 health. New recipe: Miner's Pie.**`,
+            effect: { gold: -4, health: 4, recipe: 'miners_pie' },
+            go: 'w_gh_inn'
+          },
+          failure: {
+            text: `It is good, and it is gone, and you have no idea how they made it. **+4
+                   health.**`,
+            effect: { gold: -4, health: 4 },
+            go: 'w_gh_inn'
+          } },
+
+        { id: 'back-to-street',
+          title: 'Back to the street',
+          go: 'w_greyhold' }
+      ]
+    },
+
+    w_gh_mine: {
+      title: 'The Mine',
+      art: 'scene_greyhold_mine',
+      text: `Foreman Brann, a Drakkin with soot in his scales, blocks the entrance to the old shaft
+             with his arms crossed.`,
+      choices: [
+        { id: 'gather_greyhold',
+          title: 'Dig through the spoil heaps',
+          gather: { place: 'greyhold', skill: 'arms' },
+          found: 'The miners throw away more than you would think.',
+          nothing: 'Mostly you find rock. Grey rock.',
+          closed: 'Your back has had enough of the spoil heaps',
+          bonus: { if: 'flag.supper_end is kept', add: 1 } },
+
+        { id: 'back-to-street',
+          title: 'Back to the street',
+          go: 'w_greyhold' }
+      ]
+    },
+
+    w_gh_forge: {
+      title: 'The Forge',
+      art: 'scene_greyhold_forge',
+      text: `The smith works with her back to you, hammering a glowing bar. "If you want something
+             made, wait. If you want to work, take a hammer."`,
+      choices: [
+        { id: 'work-bellows',
+          title: 'Work the bellows for a day',
+          time: 2,
+          check: { skill: 'craft', level: 2 },
+          success: {
+            text: [
+              `By evening your arms are on fire and the smith nods at you once. That is a lot, from
+               her. **+8 crowns.**`,
+              { if: 'flag.spikes_taught',
+                text: `She shows you how she makes iron spikes for the ice. **New recipe: Iron
+                       Spikes.**` }
+            ],
+            effect: {
+              gold: 8,
+              flag: { spikes_taught: { if: 'not recipe.iron_spikes', is: true, else: false } },
+              recipe: 'iron_spikes'
+            },
+            go: 'w_gh_forge'
+          },
+          failure: {
+            text: 'You burn your sleeve and nearly the smith. She sends you away without a coin.',
+            go: 'w_gh_forge'
+          } },
+
+        { id: 'mend-worn-cart',
+          title: 'Have the smith mend your worn cart ({price} crowns)',
+          show: 'cart_worn',
+          repeat: true, time: 1,
+          price: 5,
+          text: `She bends an iron band around each wheel without looking up. **Your cart is as
+                 good as new.**`,
+          effect: { cart: 'repaired' },
+          go: 'w_gh_forge' },
+
+        { id: 'repair-cart',
+          title: 'Have the smith repair your broken cart ({price} crowns)',
+          show: 'cart_damaged',
+          repeat: true, time: 1,
+          price: 12,
+          text: `"This was a cart?" she says. Then she repairs it. **Repaired.**`,
+          effect: { cart: 'repaired' },
+          go: 'w_gh_forge' },
+
+        { id: 'learn-silver-blade',
+          title: 'Ask the smith to teach you a silver blade (25 crowns)',
+          show: 'not recipe.silver_blade',
+          need: 'gold >= 25 and rep.guild >= 1',
+          needText: {
+            if: 'rep.guild < 1',
+            text: 'Only for friends of the Guild',
+            else: 'Needs 25 crowns'
+          },
+          text: `"Silver on the edge, iron in the heart," the smith says. "The hollowed hate it. Do
+                 not ask me how I know." **New recipe: Silver Blade.**`,
+          effect: { gold: -25, recipe: 'silver_blade' },
+          go: 'w_gh_forge' },
+
+        { id: 'work-guild-shift',
+          title: 'Work a shift at the Guild anvil',
+          show: 'flag.craft_open and not recipe.tools_crate',
+          day: true, time: 2,
+          text: `Two pigs of ore, a shovel of coal, resin to glue the grips, and the foreman
+                 counting every blow. By evening there is a crate of picks and chisels, and you
+                 know how it is done. **+3 crowns. New recipe: a crate of tools.**`,
+          effect: { gold: 3, recipe: 'tools_crate' },
+          xp: 1,
+          go: 'w_gh_forge' },
+
+        { id: 'back-to-street',
+          title: 'Back to the street',
+          go: 'w_greyhold' }
+      ]
+    }
+  }
+});

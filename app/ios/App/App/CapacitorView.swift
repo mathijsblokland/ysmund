@@ -1,6 +1,8 @@
 import AudioToolbox
+import AuthenticationServices
 import Capacitor
 import CoreHaptics
+import CryptoKit
 import SwiftUI
 
 public struct CapacitorView: UIViewControllerRepresentable {
@@ -11,10 +13,11 @@ public struct CapacitorView: UIViewControllerRepresentable {
     public func updateUIViewController(_ vc: CAPBridgeViewController, context: Context) {}
 }
 
-// The screen with the game in it, with our own small addition to the phone functions (below).
+// The screen with the game in it, with our own small additions to the phone functions (below).
 class GameViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TapsPlugin())
+        bridge?.registerPluginInstance(ApplePlugin())
     }
 }
 
@@ -80,5 +83,53 @@ public class TapsPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         if !ok && call.methodName == "play" { way = "buzz"; AudioServicesPlaySystemSound(kSystemSoundID_Vibrate) }
         call.resolve(["ok": ok, "way": way, "hardware": hardware, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled, "error": problem])
+    }
+}
+
+// Sign in with Apple, asked for by js/device.js as "Apple".
+//   signIn({ nonce })  shows Apple's own window; answers { token, code }
+// Only the email address is asked, never the name. Apple gets the SHA-256 of the nonce and the database gets the nonce
+// itself, so that a token of another moment is worth nothing. Stopped by the player: rejects with code "stopped".
+@objc(ApplePlugin)
+public class ApplePlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
+    public let identifier = "ApplePlugin"
+    public let jsName = "Apple"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "signIn", returnType: CAPPluginReturnPromise)
+    ]
+    private var waiting: CAPPluginCall?
+
+    @objc public func signIn(_ call: CAPPluginCall) {
+        guard let nonce = call.getString("nonce"), !nonce.isEmpty else { call.reject("no nonce", "failed"); return }
+        DispatchQueue.main.async {
+            if self.waiting != nil { call.reject("already asking", "failed"); return }
+            self.waiting = call
+            let request = ASAuthorizationAppleIDProvider().createRequest()
+            request.requestedScopes = [.email]
+            request.nonce = SHA256.hash(data: Data(nonce.utf8)).map { String(format: "%02x", $0) }.joined()
+            let window = ASAuthorizationController(authorizationRequests: [request])
+            window.delegate = self
+            window.presentationContextProvider = self
+            window.performRequests()
+        }
+    }
+
+    public func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        bridge?.viewController?.view.window ?? ASPresentationAnchor()
+    }
+
+    public func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        let call = waiting
+        waiting = nil
+        guard let who = authorization.credential as? ASAuthorizationAppleIDCredential,
+              let token = who.identityToken.flatMap({ String(data: $0, encoding: .utf8) }) else { call?.reject("no token", "failed"); return }
+        call?.resolve(["token": token, "code": who.authorizationCode.flatMap { String(data: $0, encoding: .utf8) } ?? ""])
+    }
+
+    public func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        let call = waiting
+        waiting = nil
+        let stopped = (error as? ASAuthorizationError)?.code == .canceled
+        call?.reject(error.localizedDescription, stopped ? "stopped" : "failed")
     }
 }

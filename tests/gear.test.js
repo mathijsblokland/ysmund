@@ -53,9 +53,9 @@ test('a runed staff adds to Arcana attacks; a crowd of three ordinary enemies is
 
 test('loose materials can be sold back at a market, for half what they are worth', () => {
   const g = inWorld({ cls: 'fighter' }, 0); g.w.H.giveMat(g.S, 'cod', 3); g.w.H.giveMat(g.S, 'pearl', 1);
-  g.pick('Trade at the harbour market'); g.q('[data-mtab=supplies]').click(); g.q('[data-supside=sell]').click();
+  g.pick('Trade at the harbour market'); g.q('[data-mtab=sell]').click();
   assert.match(text(g), /half of what they are worth/);
-  g.q('.mplus[data-mq="cod"]').click(); g.q('.mplus[data-mq="cod"]').click(); g.q('.mplus[data-mq="pearl"]').click();
+  g.q('.mplus[data-mq="m:cod"]').click(); g.q('.mplus[data-mq="m:cod"]').click(); g.q('.mplus[data-mq="m:pearl"]').click();
   g.q('#mktok').click();
   assert.equal(g.w.H.mat(g.S, 'cod'), 1); assert.equal(g.w.H.mat(g.S, 'pearl'), 0); assert.equal(g.S.gold, 1 + 1 + 6);
 });
@@ -63,7 +63,9 @@ test('loose materials can be sold back at a market, for half what they are worth
 test('a road event comes first; the travel log follows once you are in town', () => {
   const g = inWorld({ cls: 'fighter' }); g.w.Math.random = () => 0.01;
   g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click(); g.q('#mapgo').click();
-  assert.match(g.S.scene, /^wv_/, 'straight into the road event'); assert.ok(g.S.arrival, 'the travel log waits');
+  // A road event of the open world (wv_) or one of Chapter 1 that can happen on the road too (ev_): which one depends
+  // on the dice of the hero's start, so the test only asks that it is a road event.
+  assert.match(g.S.scene, /^(wv|ev)_/, 'straight into the road event'); assert.ok(g.S.arrival, 'the travel log waits');
   g.S.scene = 'w_camp'; g.q('[data-nav=hero]').click(); g.q('[data-nav=story]').click();
   assert.match(g.q('#app').textContent, /Ysmund|Hvitmark/); assert.equal(g.S.arrival, null);
 });

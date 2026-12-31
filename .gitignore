@@ -12,3 +12,6 @@ built-test/
 .wrangler/
 supabase/.temp/
 supabase/.branches/
+*.ysb
+verhaalkaart.html
+receptenkaart.html

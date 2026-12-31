@@ -131,6 +131,16 @@ test("the Crown's Bargain changes the Saltmere market for good, and the mist fol
   assert.ok(T.includes('frost_crystals') && T.includes('spices'));
 });
 
+test("the Crown's Bargain after a quiet end of chapter 2: the mist watches, and stays", () => {
+  for (const [outcome2, before, south] of [['The Sealed Deep', false, false], ['The Light Returned', false, false], ['The Blue Rush', true, true], ['The Hollow Wakes', true, true], ['The Hollow Wakes', false, true]]) {
+    const g = toSkerry(after2(S => { S.flags.outcome2 = outcome2; if (before) S.flags.silence_stirs = true; })); winBoss(g);
+    g.pick("Take Ismay's hand"); const sc = g.w.CHAPTERS.world.scenes.c3_end_bargain;
+    assert.equal(!!g.S.flags.mist_south, south, outcome2); assert.match(text(g), south ? /learned the way south/ : /It does not follow\. Not yet/);
+    assert.equal(typeof sc.art === 'function' ? sc.art(g.S) : sc.art, south ? 'ending_mist_south' : 'ending_crowns_bargain'); assert.equal(g.S.flags.silence_stirs, true);
+    g.pick('Row home'); const done = g.S.chapters.find(c => c.outcome === "The Crown's Bargain"); assert.equal(done.stars, south ? 1 : 2, outcome2); assert.deepEqual(g.errors, []);
+  }
+});
+
 test('while the chapter runs, House Corvane pushes up the price of blue crystal in Saltmere, and the market says why', () => {
   const g = after2(); g.pick('Ask at the Salt Exchange'); g.pick('Back to the harbour');
   g.pick('Trade at the Salt Exchange');

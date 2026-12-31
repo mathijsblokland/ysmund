@@ -27,12 +27,8 @@
 
 ## Controle
 ### Automatisch
-- [ ] `npm run check`: alle JS-bestanden zijn geldig
-- [ ] `npm run playtest`: geen fouten, alle playthroughs komen bij een einde
-
-```
-<!-- plak hier de uitvoer van npm run playtest -->
-```
+- [ ] `npm run snel` (met de tests die erbij horen, bijvoorbeeld `npm run snel -- gear`): geen fouten
+- [ ] Alleen bij een release of een riskante wijziging (saves, sync, gevechten, engine): `npm run alles`, draait Mathijs op zijn MacBook
 
 ### Handmatig (mobiel formaat, ±390 px breed)
 - [ ] Het scherm volgt de UI design study (kleuren, lettertypes, afstanden)

@@ -33,7 +33,7 @@ test('every quest in the game has a marked start, except the surprises', () => {
   for (const C of Object.values(g.w.CHAPTERS)) for (const sc of Object.values(C.scenes)) for (const c of sc.choices || []) {
     if (c.starts) { assert.ok(known.has(c.starts), c.starts + ' does not exist'); marked.add(c.starts); }
     for (const fx of [c.fx, c.ok && c.ok.fx, c.fail && c.fail.fx]) {
-      const m = /H\.quest\(S, '(\w+)', 'active'\)/.exec(String(fx || ''));
+      const said = fx && g.w.STORY_LANGUAGE.told(fx), m = said && /"quest":\{[^}]*"(\w+)":"active"/.exec(JSON.stringify(said.x) || '');
       if (m && !SURPRISE.includes(m[1])) assert.equal(c.starts, m[1], String(c.t));
     }
   }

@@ -6,7 +6,7 @@ De vier kleine verhalen (The Empty Chair, Honest Smugglers, Supper's Cold en A M
 
 ```text
 | 279 | P3 | `scene_empty_chair.png` | Scène | 16:9 | In de game | 10 |
-| 280 | P3 | `scene_signe_kitchen.png` | Scène | 16:9 | Te herzien | 102 |
+| 280 | P3 | `scene_signe_kitchen.png` | Scène | 16:9 | In de game | 102 |
 | 281 | P3 | `scene_pell_attic.png` | Scène | 16:9 | In de game | 99 |
 | 282 | P3 | `scene_reading_room.png` | Scène | 16:9 | In de game | — |
 ```

@@ -10,7 +10,7 @@ function hero(o = { cls: 'fighter' }, setup) {
   const S = g.S; S.pendingCity = false; S.place = 'greyhold'; S.quests.q_hollow = 'active'; S.baseHp = S.hp = 500; if (setup) setup(S); return g;
 }
 const start = (g, scene, key) => { g.S.scene = scene; g.w.H.startFight(key); g.settle(); };
-const move = (g, id, ...cards) => { if (cards.length) g.nextCards(...cards); const i = g.w.eval('fightActions')().findIndex(a => a.id === id); assert.ok(i > -1, id); g.q(`[data-f="${i}"]`).click(); for (const b of ['#flipcard', '#ckgo']) if (g.q(b)) g.q(b).click(); };
+const move = (g, id, ...cards) => { if (cards.length) g.nextCards(...cards); const i = g.w.__ysmund.part.fightActions().findIndex(a => a.id === id); assert.ok(i > -1, id); g.q(`[data-f="${i}"]`).click(); for (const b of ['#flipcard', '#ckgo']) if (g.q(b)) g.q(b).click(); };
 const gained = (g, f) => { const x = g.S.xp; f(); return g.S.xp - x; };
 const run = g => { for (let i = 0; i < 9 && g.S.fight; i++) move(g, 'flee', '+2'); g.settle(); };
 

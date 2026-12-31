@@ -20,7 +20,7 @@ test('the menu opens from the top bar: how to play, settings, what is new; back 
   const g = inWorld(); g.pick('Trade at the harbour market');
   g.q('#hMenu').click(); assert.match(text(g), /How to play/); assert.match(text(g), /Settings/); assert.match(text(g), /What's new/);
   assert.equal(g.q('[data-topic]'), null, 'the pages have a screen of their own'); g.q('#menuhow').click(); assert.equal(g.all('[data-topic]').length, g.w.HELP.topics.length);
-  g.q('[data-topic="crew"]').click(); assert.match(text(g), /eat one raw food a day/);
+  g.q('[data-topic="crew"]').click(); assert.match(text(g), /eat one food a day/);
   g.q('#helpdone').click(); assert.ok(g.q('[data-topic="crew"]'), 'back at the list'); g.q('#howdone').click(); assert.match(text(g), /Settings/);
   g.q('#menudone').click(); assert.ok(g.q('#mktleave'), 'back at the market');
 });

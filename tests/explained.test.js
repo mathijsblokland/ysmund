@@ -50,7 +50,9 @@ test('your materials are supplies on your cart: no text of the open world calls 
 test('How to play tells the rules of today: taking apart, wages, the cart, the workplaces', () => {
   const craft = topic('craft'); assert.match(craft, /what you keep is luck/); assert.doesNotMatch(craft, /good Craft test gives back/);
   assert.match(topic('crew'), /Wages are paid every day/); assert.match(U.hireDone, /every day/);
-  assert.match(craft, new RegExp(`up to ${C.levels.max || 25}\\b`)); assert.match(craft, /\+1 on the test, and more at levels 6, 12 and 20/); assert.deepEqual([...C.levels.bonusAt], [3, 6, 12, 20]);
+  // How to play shows how things work, not the numbers behind them (31 December).
+  assert.match(craft, /each craft has its own level/); assert.match(craft, /As you grow, the tests get easier/);
+  assert.doesNotMatch(w.HELP.topics.map(t => topic(t.id)).join(' '), /[+−-]\d|\d+%|levels? \d|\bxp\b \d/, 'no numbers behind the rules');
   const at = st => Object.keys(C.placeStations).filter(p => C.placeStations[p].includes(st)).sort().join(' ');
   assert.equal(at('forge'), 'greyhold ysmund'); assert.equal(at('workbench'), 'camp ysmund'); assert.equal(at('alchemy'), 'saltmere ysmund'); assert.equal(at('runestone'), 'ruin saltmere');
 });

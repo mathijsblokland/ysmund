@@ -239,7 +239,7 @@ Elke stap is een eigen PR.
 | 7h | Cijfers over helden zonder account, met een melding en een uitknop | Gebouwd; de nieuwe tabel nog naar Supabase sturen |
 | 7i | Anonieme cijfers bewaren, heldcode om te helpen, en populaire namen | Gebouwd; de wijziging nog naar Supabase sturen |
 | 7e | *Log in met Apple* in de iPhone-app | Gebouwd; nog te doen: testen op een iPhone, en een eigen e-mailadres kunnen toevoegen |
-| 7f | Privacyverklaring met naam en contactadres | Nodig voordat andere mensen een account maken |
+| 7f | Privacyverklaring met naam en contactadres | Gebouwd: `data/privacy-en.js`, in het menu en op `/privacy`. Verandert wat het spel bewaart, pas die tekst dan ook aan |
 | 8 | Live updates in de app | Wacht op de keuze van een dienst |
 | 9 | Pushberichten | Later, na het Apple-account |
 

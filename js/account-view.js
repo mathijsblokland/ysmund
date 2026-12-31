@@ -13,6 +13,9 @@
   const accRow = (id, icon, label, sub) => `<button class="menurow" id="${id}">${ico(icon, 18, '#F2C46E')}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(label)}</span>${sub ? `<span style="font-size:12px;color:#7D8C97;overflow-wrap:anywhere">${esc(sub)}</span>` : ''}</span>${ico('chev', 16, '#7D8C97')}</button>`;
   const accWho = () => NET.email ? ui('accountIn', { e: NET.email }) : ui('accInApple');
   const accLine = () => NET.user ? accWho() : ui('accountSub');
+  // The privacy statement (data/privacy-en.js), here and in the menu; privacy.html shows the same on the web.
+  const privacyText = () => { const P = window.PRIVACY, p = t => `<p style="margin:0;font-size:15px;line-height:1.5;overflow-wrap:anywhere">${t}</p>`;
+    return parchment(`<span class="lab" style="color:#8A5A1A">${ui('privacyDate', { d: P.date })}</span>${p(P.intro)}`, 'padding:14px 16px 16px') + P.parts.map(x => parchment(`<h2 style="margin:0;font-family:var(--fell);font-weight:400;font-size:20px;line-height:1.15;color:#2B2118">${x.title}</h2>${x.items.map(p).join('')}`, 'padding:14px 16px 16px')).join(''); };
   // A question on top of the screen. The safe answer comes last, as everywhere.
   function askSure(head, text, yes, no, then) {
     const ov = $('#overlay'), close = () => { ov.classList.remove('on'); ov.innerHTML = ''; };
@@ -28,7 +31,7 @@
   }
   function renderAccount() {
     E.SCREEN = 'account'; const a = E.ACC, leave = () => { E.ACC = null; if (a.from !== 'menu' || !E.S) return title(); if (a.reopen == null) return renderMenu(); const h = load(a.reopen); h && (!h.passed || h.roams) ? openJournal(a.reopen) : title(); };
-    const back = a.step === 'keep' || a.step === 'earlier' ? () => { a.step = NET.user ? 'in' : 'email'; renderAccount(); } : leave;
+    const back = a.step === 'privacy' ? () => { a.step = 'keep'; renderAccount(); } : a.step === 'keep' || a.step === 'earlier' ? () => { a.step = NET.user ? 'in' : 'email'; renderAccount(); } : leave;
     const err = a.err ? `<p role="alert" style="margin:0;font-size:14.5px;line-height:1.45;color:#F0A592">${ui('accErr_' + a.err)}${a.code ? ` (${esc(a.code)})` : ''}</p>` : '', para = t => `<p style="margin:0;font-size:15.5px;line-height:1.5;color:#D7DEE3">${t}</p>`, go = (label, id) => goldBtn(a.busy ? ui('accBusy') : label, id);
     const field = `<label class="lab" for="accmail" style="color:#C9A56A">${ui('accEmail')}</label><input class="field" id="accmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(a.email)}">`,
       agree = `<button class="menurow" id="accagree" role="switch" aria-checked="${a.agree}"><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('accAgree')}</span><span style="font-size:12px;color:#7D8C97">${ui('accAgreeSub')}</span></span><span class="toggle ${a.agree ? 'on' : ''}"><span></span></span></button>`,
@@ -44,10 +47,11 @@
       ${SYNC.state.waiting.length ? section(ui('synWaiting'), `<div style="display:flex;flex-direction:column;gap:6px">${SYNC.state.waiting.map((w, i) => accRow('bring' + i, 'hero', `${w.name} · ${ui('lv')} ${w.level}`, ui('synW_' + w.why))).join('')}</div>`) : ''}
       ${section(ui('accSettings'), `<div style="display:flex;flex-direction:column;gap:6px">${accRow('acckeep', 'scroll', ui('accKeep'))}${accRow('accout', 'goback', ui('accOut'))}${accRow('accdel', 'close', ui('accDelete'))}</div>`)}`,
       earlier: () => `${err}${!a.list ? para(ui('accBusy')) : !a.list.length ? para(ui('synNone')) : `<div style="display:flex;flex-direction:column;gap:6px">${a.list.map((b, i) => `<button class="menurow" data-earlier="${i}"><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(b.name)} · ${ui('synBrief', { l: b.level, d: b.day })}</span><span style="font-size:12px;color:#7D8C97">${when(b.created_at)} · ${ui(b.reason === 'daily' ? 'synDaily' : 'synChoice')}</span></span>${ico('chev', 16, '#7D8C97')}</button>`).join('')}</div>`}`,
-      keep: () => parchment(ui_('accKeepText').map(t => `<p style="margin:0;font-size:15px;line-height:1.5">${t}</p>`).join(''), 'padding:14px 16px 16px')
+      keep: () => parchment(ui_('accKeepText').map(t => `<p style="margin:0;font-size:15px;line-height:1.5">${t}</p>`).join(''), 'padding:14px 16px 16px') + accRow('accprivacy', 'scroll', ui('privacy'), ui('privacySub')),
+      privacy: privacyText
     }[a.step]();
     $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
-    <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="accback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui(a.step === 'keep' ? 'accKeep' : a.step === 'earlier' ? 'synEarlier' : 'account')}</h1></div>
+    <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="accback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui(a.step === 'keep' ? 'accKeep' : a.step === 'privacy' ? 'privacy' : a.step === 'earlier' ? 'synEarlier' : 'account')}</h1></div>
     ${body}<button class="btn-dark" id="accdone" style="margin-top:auto">${ui('back')}</button></main>`);
     $('#accback').onclick = back; $('#accdone').onclick = back;
     const press = (id, f) => { const b = $('#' + id); if (b) { b.onclick = f; if (a.busy) b.disabled = true; } };
@@ -60,7 +64,7 @@
     const code = $('#acccode'), enter = () => { const c = code.value; accDo(() => NET.enter(a.email, c, a.agree), inside); };
     if (code) code.onkeydown = e => { if (e.key === 'Enter') enter(); };
     press('accenter', enter); press('accother', () => { a.step = 'email'; a.err = ''; renderAccount(); });
-    press('acckeep', () => { a.step = 'keep'; a.err = ''; renderAccount(); });
+    press('acckeep', () => { a.step = 'keep'; a.err = ''; renderAccount(); }); press('accprivacy', () => { a.step = 'privacy'; renderAccount(); });
     if (a.step === 'in') SYNC.state.waiting.forEach((w, i) => press('bring' + i, () => { let ok = false; accDo(async () => { ok = await SYNC.bring(w.id); }, () => { if (!ok) notice(ui('bringNoT', { h: w.name }), ui(SYNC.state.problem === 'offline' ? 'accErr_offline' : w.why === 'away' ? 'synW_room' : 'synW_' + w.why) + '.'.repeat(SYNC.state.problem === 'offline' ? 0 : 1)); }); }));
     press('synnow', () => SYNC.push().then(() => SYNC.sync(true))); press('synask', () => { SYNC.question(true); tell(); });
     const list = () => accDo(async () => { a.list = await SYNC.earlier(); }, () => {});
@@ -73,6 +77,6 @@
   }
 
   return {
-    renderAccount, askSure, accRow, accLine, openAccount
+    renderAccount, privacyText, askSure, accRow, accLine, openAccount
   };
 };

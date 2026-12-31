@@ -19,8 +19,8 @@ test('without a database the game says nothing about accounts', () => {
 
 test('sign in with a code, look what is kept, sign out', async () => {
   const g = await signIn(game({}, s.opts), 'mirre@example.com'); assert.match(text(g), /Signed in as mirre@example\.com/); assert.deepEqual(await users(), ['mirre@example.com']);
-  assert.equal((await s.db.query('select privacy_version v from public.profiles')).rows[0].v, '2026-12-29');
-  g.q('#acckeep').click(); assert.match(text(g), /European Union/); assert.equal(g.q('#accback').getAttribute('aria-label'), 'Back'); g.q('#accdone').click(); assert.ok(g.q('#accout'));
+  assert.equal((await s.db.query('select privacy_version v from public.profiles')).rows[0].v, g.w.PRIVACY.version);
+  g.q('#acckeep').click(); assert.match(text(g), /European Union/); assert.equal(g.q('#accback').getAttribute('aria-label'), 'Back'); g.q('#accprivacy').click(); assert.match(text(g), /M\.S\. Blokland/); g.q('#accback').click(); assert.ok(g.q('#accprivacy'), 'back at what we keep'); g.q('#accdone').click(); assert.ok(g.q('#accout'));
   g.q('#accdone').click(); assert.match(g.q('#titleacc').textContent, /mirre@example\.com/);
   g.q('#titleacc').click(); g.q('#accout').click(); g.q('#sureno').click(); assert.ok(g.q('#accout'), 'stay'); g.q('#accout').click(); g.q('#sureyes').click(); await until(() => g.q('#accmail'));
   g.q('#accback').click(); assert.doesNotMatch(g.q('#titleacc').textContent, /mirre/); assert.equal(g.w.ONLINE_API.user, null); assert.deepEqual(g.errors, []);

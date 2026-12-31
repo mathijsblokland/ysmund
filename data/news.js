@@ -2,6 +2,10 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'privacy', version: '0.1.5', date: '2026-12-31', title: 'Your data, in plain words',
+    items: [
+      'The menu now has a privacy statement: what the game keeps, why, for how long, and what you can ask us.'
+    ] },
   { v: 'explained', version: '0.1.4', date: '2026-12-31', title: 'What it says is what it does',
     items: [
       'How to play, tips and recipe cards are checked against the game. Your materials are the supplies on your cart: Hero, Caravan.',

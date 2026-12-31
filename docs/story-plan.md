@@ -37,6 +37,7 @@ In `data/story/` staat alleen tekst, getallen, lijsten en `{ ... }`. Staat er to
 |---|---|
 | `js/story.js` | Maakt van een verhaalbestand scènes en keuzes |
 | `js/scenes.js` | Het verloop: welke scène, welke keuzes je ziet, wat een keuze brengt, welke gebeurtenis er komt en wat de held onthoudt |
+| `js/craft-rules.js`, `js/craft-view.js` | Craften: de regels en de schermen (zie [motor-plan.md](motor-plan.md)) |
 | `js/fights.js` | De gevechten, met hun scherm en verslag |
 | `js/trade.js` | Winkels en markten |
 | `js/map.js` | De kaart, reizen en dreigingen |

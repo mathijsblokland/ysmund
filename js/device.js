@@ -96,6 +96,10 @@
   function remind(text) { const N = plugin('LocalNotifications'); if (N && text) quiet(N.schedule({ notifications: [{ id: REMIND, title: text.title, body: text.body, schedule: { at: new Date(Date.now() + DAYS * 864e5) } }] })); }
   function forget() { const N = plugin('LocalNotifications'); if (N) quiet(N.cancel({ notifications: [{ id: REMIND }] })); }
 
+  // Sign in with Apple: our own plugin (app/ios/App/App/CapacitorView.swift), so only in the iPhone app. Answers { token, code }.
+  const canApple = () => !!plugin('Apple');
+  const apple = nonce => plugin('Apple').signIn({ nonce });
+
   // A file to keep (js/savefile.js). In the app: write it down, then open the share sheet. Null: not the app.
   async function shareFile(name, text) {
     const F = plugin('Filesystem'), Sh = plugin('Share'); if (!F || !Sh) return null;
@@ -120,5 +124,5 @@
   }
   async function dropPictures() { round++; const c = await pictures(); await Promise.all((await c.keys()).filter(r => /\/images\//.test(new URL(r.url).pathname)).map(r => c.delete(r))); }
 
-  window.DEVICE = { canKeep, keepPictures, dropPictures, get native() { return native(); }, store, ready, readyToBuzz, buzz, sound, openSound: open, askReminder, remind, forget, shareFile, listenBack, SOUNDS };
+  window.DEVICE = { get canApple() { return canApple(); }, apple, canKeep, keepPictures, dropPictures, get native() { return native(); }, store, ready, readyToBuzz, buzz, sound, openSound: open, askReminder, remind, forget, shareFile, listenBack, SOUNDS };
 })();

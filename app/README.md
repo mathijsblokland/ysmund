@@ -18,11 +18,14 @@ In Xcode:
 1. Klik links op **App**, dan **Signing & Capabilities**, en kies bij **Team** je eigen naam.
 2. Sluit je iPhone aan en kies hem bovenin.
 3. Zet op je iPhone de ontwikkelaarsmodus aan: Instellingen > Privacy en beveiliging > Ontwikkelaarsmodus. De optie verschijnt pas als hij met Xcode verbonden is geweest.
+   Kies het team van het **betaalde** Apple-account (`apple@ysmund.app`), niet *Personal Team*: inloggen met Apple werkt alleen daarmee. Staat het er niet bij, voeg het account dan toe onder *Xcode → Settings → Accounts*. Je iPhone zelf hoeft niet met dat account ingelogd te zijn.
 4. Druk op de afspeelknop. De eerste keer vraagt je iPhone om de ontwikkelaar te vertrouwen: Instellingen > Algemeen > VPN en apparaatbeheer.
 
-Met een gratis Apple ID werkt de app zeven dagen. Daarna druk je opnieuw op de afspeelknop. Je saves blijven staan.
+Een app die met een ander team is gemaakt, wil iOS soms niet vervangen. Verwijder hem dan eerst. **Log vooraf in**, want met de app verdwijnen ook de saves die niet online staan.
 
-Zegt Xcode dat `app.ysmund.game` niet beschikbaar is, kies dan bij **Bundle Identifier** tijdelijk een andere naam.
+Kies altijd **eerst** het betaalde team en bouw dan pas. Bouw je een keer met *Personal Team*, dan legt Xcode de naam daar vast en kan het betaalde team hem niet meer gebruiken. Zo is `app.ysmund.game` verloren gegaan; daarom heet de app nu `app.ysmund.beacon`.
+
+Staat de oude app (`app.ysmund.game`) nog op je iPhone? Log daar in, zodat je helden online staan. Verwijder hem pas als je ze in de nieuwe app ziet.
 
 ### Simulator en meldingen in Xcode
 
@@ -52,13 +55,14 @@ Het versienummer van de app is dat van het spel; `npm run next` past beide aan.
 | Trillen | Haptics |
 | Een herinnering na drie dagen, als de speler dat wil | Local Notifications |
 | Een held delen als bestand | Filesystem, Share |
+| Inloggen met Apple, alleen op de iPhone | Eigen plugin in `CapacitorView.swift` |
 | De terugknop van Android | App |
 
 Geluid zit in de game zelf en heeft geen plugin nodig. Alles loopt via `js/device.js`.
 
 ## Voor de eerste release in een winkel
 
-- [ ] Het app-ID nog een keer bevestigen: `app.ysmund.game`, van het domein `ysmund.app`; na de eerste upload kan het nooit meer veranderen. Het staat in `capacitor.config.json`, het Xcode-project, `android/app/build.gradle` en `strings.xml`.
+- [ ] Het app-ID nog een keer bevestigen: `app.ysmund.beacon`, van het domein `ysmund.app`; na de eerste upload kan het nooit meer veranderen. Het staat in `capacitor.config.json`, het Xcode-project, `android/app/build.gradle` en `strings.xml`.
 - [ ] Een dienst voor live updates kiezen en de plugin inbouwen. Dat kan niet meer met een live update zelf.
 - [ ] Het icoon opnieuw maken uit het origineel van 1024 pixels: `node pictures.mjs pad/naar/app_icon.png`. Nu is het vergroot uit 512.
 - [ ] De live database aanmaken, invullen in `data/online.js`, en bouwen met `--app --live`. Nu gebruikt de app de testdatabase.

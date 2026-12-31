@@ -17,7 +17,7 @@ window.NEWS = [
       'Seventeen new events in the towns and on the road. A smith\'s boy, a whaler\'s widow, the abbey kitchen, a bowyer at the herders\' fire, a trapper\'s camp, a cold forge in the pass: some teach you a recipe, some tell you of one.',
       'Others bring you something to take apart: a potion belt, a seeing stone, crampons under the snow, fishhooks on the beach.',
       'Taking a thing apart is no longer a test, but luck. If it comes apart well, you keep some of its parts, and you may see how it was made. If not, one piece is all you keep. More Craft helps. What you did not learn stays a rumour in your Recipe Book.',
-      'Events come less often: on a journey 15% on a safe road, 25% on a moderate one and 40% on a dangerous one, 10% more at night. In a town, 20%.'
+      'Events come less often, on the road and in town. A dangerous road and the night still bring more.'
     ] },
   { v: 'craft-answers', version: '0.1.4', date: '2026-12-31', title: 'Fine-tuning the workshop',
     items: [

@@ -214,16 +214,16 @@ test('a workshop on your cart: crafting on the road, at the cost of crate room',
   assert.equal(g.q('[data-htab=caravan]').getAttribute('aria-selected'), 'true', 'back to your caravan');
 });
 
-test('the cart wears on the road: more by danger, night and load; the map says so before you go', () => {
+test('the cart wears on the road: more by danger, night and load; the map warns before you go, without numbers', () => {
   const g = inWorld(100), S = g.S, road = (days, danger, night) => H(g).cartRoad(S, { days, danger }, night);
   H(g).trade.ensure(); H(g).repairCart(S); S.place = 'ysmund'; S.time.phase = 0;
   assert.equal(road(3, 0).cost, 3); assert.equal(road(2, 2).cost, 6); assert.equal(road(2, 2, true).cost, 7);
   S.cart.goods.salt = 4; assert.equal(road(2, 2).cost, 9, 'heavy'); assert.equal(road(2, 2).risk, 0, 'a sound cart never breaks');
   g.q('[data-nav=map]').click(); g.q('[data-sel="place:saltmere"]').click();
-  assert.match(g.q('.cartnote').textContent, /30 → 27 of 30/); assert.doesNotMatch(g.q('.cartnote').textContent, /chance/);
+  assert.equal(g.q('.cartnote'), null, 'a sound cart: nothing to say');
   g.q('#mapgo').click(); g.settle(); assert.equal(S.cart.hp, 27); assert.equal(S.cart.goods.salt, 4);
   // A rickety cart: the map gives the risk. Grease helps a little, a repair makes it sound again.
-  S.cart.hp = 10; g.q('[data-nav=map]').click(); g.q('[data-sel="place:ysmund"]').click(); assert.match(g.q('.cartnote').textContent, /10 → 7 of 30.*33% chance/);
+  S.cart.hp = 10; g.q('[data-nav=map]').click(); g.q('[data-sel="place:ysmund"]').click(); assert.match(g.q('.cartnote').textContent, /may break down on your next journey/); assert.doesNotMatch(g.q('.cartnote').textContent, /\d/);
   H(g).giveMat(S, 'whale_fat', 1); assert.match(caravan(g), /Rickety/); g.q('#cvgrease').click(); assert.equal(S.cart.hp, 14); assert.equal(H(g).mat(S, 'whale_fat'), 0);
   assert.ok(g.q('#cvgrease').disabled);
 });

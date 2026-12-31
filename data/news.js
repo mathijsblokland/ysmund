@@ -4,7 +4,7 @@
 window.NEWS = [
   { v: 'cart-wear', version: '0.1.4', date: '2026-12-31', title: 'Look after your cart',
     items: [
-      'Your cart now wears on every journey: more on a dangerous road, at night, and with a heavy load. The map shows it before you leave.',
+      'Your cart now wears on every journey: more on a dangerous road, at night, and with a heavy load. The Caravan tab shows its condition, and the map warns you when it may not last the journey.',
       'A rickety cart can break down on the way. Then you may lose crates and supplies, so mend it in time.',
       'Grease the wheels with whale fat in the Caravan tab, repair the cart yourself, or go to Hallvard in Ysmund or the smith in Greyhold. Bigger carts last longer.',
       'Your cart starts as good as new.'

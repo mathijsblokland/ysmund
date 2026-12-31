@@ -21,7 +21,7 @@
     // Repairs: at Hallvard's in Ysmund for crowns, or yourself (Craft test) with materials.
     repair: { price: 10, self: { iron_ore: 1, pine_resin: 1 }, dc: 3 },
     // Wear: every journey costs the cart condition, `day` per day by the danger of the road (low, moderate, high), `night` more
-    // when you set off in the dark, times `heavy` when it is loaded for `heavyFrom` of its room or more. The map says so first.
+    // when you set off in the dark, times `heavy` when it is loaded for `heavyFrom` of its room or more. The map warns first, without numbers.
     // Under `risk` of its toughness it may break down on the road: the emptier, the more likely, and at 0 for certain.
     // grease: a little work with a little fat, no test. A damaged cart that you drag along anyway loses something now and then.
     wear: { day: [1, 2, 3], night: 1, heavy: 1.5, heavyFrom: 0.66, risk: 0.4, most: 0.8, worn: 0.75, patched: 0.5, grease: { needs: { whale_fat: 1 }, gives: 4 }, drag: { chance: 0.35, supplies: 4 }, crash: { crates: 1, supplies: 5 } },

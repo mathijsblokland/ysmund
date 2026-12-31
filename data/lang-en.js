@@ -531,12 +531,7 @@ window.LANG.en = {
     signet_ring: ['Signet Ring', 'The crest of a house that disowned you.'], black_shell: ['Black Shell', 'Opens the door of the Sunken Quay.'],
     ice_feather: ['Ice Feather', 'A sign of peace from the Seer.'], sea_chart: ['Sea Chart', 'Sister Ada\'s chart of the northern coast, with a small flame on a sea stack north of Ysmund. +1 on Lore tests in the Drowned Spire.'], keepers_lantern: ["The Keeper's Lantern", 'A small brass lantern from the Drowned Spire, made by the Vael. It glows gold near the Silence.'], sealed_letter: ['Sealed Letter', 'From Sister Ada of Saltmere Abbey, for the beacon keeper of Ysmund.'], keeper_reply: ["The Keeper's Reply", 'Edda\'s answer, sealed with soot. For Sister Ada.'], sparkstone: ['The Sparkstone', 'The blue heart of the Beacon.'], spark_shard: ['Sparkstone Shard', 'A warm splinter of blue crystal. Helps with the Sparkrune.'], cloudberry_cask: ['Cask of Cloudberry Wine', "Greta's good one."], brass_compass: ['Brass Compass', "Rurik's brother's compass. It still points north."], watch_badge: ['Watch Badge', 'The iron crest of the Ysmund Watch. Opens doors along the coast.']
   },
-  variants: { young: 'Young', scarred: 'Scarred', savage: 'Savage', alpha: 'Alpha', green: 'Green', veteran: 'Veteran', brutal: 'Brutal', faded: 'Faded', deep: 'Deep-frozen' },
-  enemies: {
-    frost_wolf: 'Frost Wolf', quay_thug: 'The Doorman', mira_crew: "Mira's Crew", rimeborn_spear: 'Rimeborn Spear',
-    jorik: 'Jorik Flint, knife drawn', road_reaver: 'Road Reaver', drowned_thug: 'Tunnel Smuggler', hollowed: 'Hollowed', barrow_shade: 'Barrow Shade', pale_silence: 'The Pale Silence',
-    ice_bear: 'Great White Bear', deepcrawler: 'Deepcrawler', hollow_miner: 'Hollowed Miner', lampwarden: 'Lampwarden', lamplighter: 'The Lamplighter'
-  },
+  // enemies, variants: their names stand with the enemies themselves (data/enemies.js).
   // mats: the names of materials stand with the materials themselves (data/crafts/materials.js).
   conditions: {
     tipsy: ['Tipsy', 'Everyone is your friend: +1 Persuasion, −1 Stealth. The lamps have soft edges. Gone in the morning.'], drunk: ['Drunk', '−1 on every check, and the edges of the world swim. Only time helps: a day or two.'],

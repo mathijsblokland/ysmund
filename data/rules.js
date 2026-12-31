@@ -336,35 +336,8 @@ window.RULES = {
   packSize: 24,         // World Bible: a Pack holds 24
   maxBlessings: 3,      // a deck never holds more; a good night's sleep only gives one when you have none left
 
-  enemies: {
-    frost_wolf:  { type: 'beast', hp: 4, dmg: 2, dc: 3 },
-    quay_thug:   { type: 'human', hp: 7, dmg: 2, dc: 3 },
-    mira_crew:   { type: 'human', hp: 6, dmg: 2, dc: 3 },
-    rimeborn_spear: { type: 'human', hp: 6, dmg: 3, dc: 4 },
-    jorik:       { type: 'human', hp: 6, dmg: 2, dc: 2 },
-    road_reaver: { type: 'human', hp: 7, dmg: 2, dc: 3 },
-    drowned_thug:{ type: 'human', hp: 6, dmg: 2, dc: 3 },
-    hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
-    pale_silence:{ type: 'silence', hp: 30, dmg: 3, dc: 3, boss: true, hit: 'frostbitten', phase: { at: 0.5, heal: 5, dmg: 1 } },
-    ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
-    deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' },
-    barrow_shade:{ type: 'silence', hp: 8, dmg: 3, dc: 3, hit: 'frostbitten' },   // the Restless Barrow: a hollowed that is easier to hit, for the first threat near Ysmund
-    hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' },
-    // chapter 3: House Corvane's men on Skerry Point, and the keeper of the black lamp
-    lampwarden:  { type: 'human', hp: 6, dmg: 2, dc: 3 },
-    lamplighter: { type: 'human', hp: 20, dmg: 3, dc: 3, boss: true, phase: { at: 0.5, heal: 4, dmg: 1 } }
-  },
-
-  // Variants: enemies of the same kind are not all alike. Each ordinary enemy has a chance to be a variant
-  // of its type (never a boss or a named enemy); two of the same kind in one fight are never the same variant.
-  // hp: part of its health added or taken (0.3 = +30%), dmg and dc: added. Bosses and named enemies: unique.
-  variantChance: 0.5,
-  unique: ['jorik', 'pale_silence', 'lamplighter'],
-  variants: {
-    beast:   { young: { hp: -0.3, dmg: -1 }, scarred: { hp: 0.3 }, savage: { dmg: 1 }, alpha: { hp: 0.2, dmg: 1, dc: 1, rare: true } },
-    human:   { green: { hp: -0.3, dc: -1 }, veteran: { hp: 0.3, dc: 1 }, brutal: { dmg: 1 } },
-    silence: { faded: { hp: -0.3 }, deep: { hp: 0.2, dmg: 1 } }
-  },
+  // enemies, unique and variants: every enemy stands as one block in data/enemies.js.
+  variantChance: 0.5,   // how often an ordinary enemy is a variant (young, scarred, veteran...)
 
   // Health lost on each new day with this condition: day 1, day 2, day 3, and from day 4 on.
   condTicks: { frostbitten: [1, 2, 4, 6], poisoned: [1, 2, 4, 6] },

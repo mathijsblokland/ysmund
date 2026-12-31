@@ -30,7 +30,7 @@ Besluiten van 31 december:
 - Later: echte eigenschappen (passives) bij rare en epic, in plaats van +1 op een skill.
 - Later: voorwerpen die in een verhaal iets openen (Watch Seal, Spirit Rune, Gate Key).
 - Eerst mergen en spelen; daarna verhalen die recepten leren of er een gerucht over geven, en de meesters.
-- [x] PR 14: verhalen met recepten (31 december). 17 city- en road events: 9 leren een recept, 9 geven een gerucht, 6 brengen iets om uit elkaar te halen. Slopen is geen toets meer: je krijgt altijd de materialen. Het recept leer je met een kans: 35% + 5% per punt Craft, hoogstens 60% (`scrap` in data/crafting.js); anders blijft het een gerucht. Minder events: onderweg 15 / 25 / 40% (+10% 's nachts, `roadEvent` in data/world.js), in de stad 20%.
+- [x] PR 14: verhalen met recepten (31 december). 17 city- en road events: 9 leren een recept, 9 geven een gerucht, 6 brengen iets om uit elkaar te halen. Slopen is geen toets meer, en de game toont de kansen niet (`scrap` in data/crafting.js). Het lukt met 65% (+5% per punt Craft, hoogstens 90%): dan houd je elk onderdeel met 70% kans (minstens één), en leer je het recept met 35% (+5% per Craft, hoogstens 60%). Mislukt het, dan houd je één onderdeel. Wat je niet leerde, blijft een gerucht. Minder events: onderweg 15 / 25 / 40% (+10% 's nachts, `roadEvent` in data/world.js), in de stad 20%.
 - [ ] Daarna: de legendes (H4), de meesters en de verhalen die recepten leren of er een gerucht over geven (`rumour`). alchemie, smeden, leerwerk en runen vullen, met de verhalen die ze leren en de meesters.
 
 ## Besluiten

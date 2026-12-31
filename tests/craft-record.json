@@ -33575,9 +33575,12 @@
      "cured_leather": 1
     }
    },
+   "keep": 0.7,
    "learn": 0.35,
-   "most": 0.6,
-   "perCraft": 0.05
+   "learnMost": 0.6,
+   "perCraft": 0.05,
+   "works": 0.65,
+   "worksMost": 0.9
   },
   "sell": {
    "drop": 0.12,

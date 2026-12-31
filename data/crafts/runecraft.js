@@ -123,14 +123,14 @@ RECIPES({
       level: 2,
       needs: { rune_stone: 1, parchment: 1 },
       test: 1,
-      unlock: ['level'],
+      unlock: ['level', 'story'],
       makes: 1,
       item: {
         name: 'Reading Rune',
         text: 'Faded writing comes back while you hold it. +1 Lore.',
         kind: 'gear', slot: 'trinket', skills: { lore: 1 } },
       sell: { value: 20 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'A rune stone and something to read.' } },
+      learn: { how: 'It may come to you as your craft grows, or somebody on the road may show you.', hint: 'A rune stone and something to read.' } },
 
     homing_rune: {
       level: 3,
@@ -230,14 +230,15 @@ RECIPES({
       level: 7,
       needs: { rune_stone: 1, sea_glass: 1, silver_blank: 1 },
       test: 3,
-      unlock: ['level'],
+      unlock: ['level', 'apart'],
+      takeApart: 'seeing_stone',
       makes: 1,
       item: {
         name: 'Seeing Stone',
         text: 'Look through it before you choose. In your Pack: on a check you may look at the next card first.',
         kind: 'tool', passive: { foresight: true } },
       sell: { value: 40 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'A rune, glass and silver.' } },
+      learn: { how: 'It may come to you as your craft grows, or you may see it when you take one apart.', hint: 'A rune, glass and silver.' } },
 
     rune_chisel: {
       level: 8,

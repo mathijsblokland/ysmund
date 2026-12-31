@@ -297,6 +297,222 @@ STORY({
       ]
     },
 
+    // Craften v3, stories that teach a recipe or tell you of one (31 December). Some only bring a thing to take apart.
+    wv_rd_peddler: {
+      title: 'Road Event: The Stuck Peddler',
+      art: 'scene_road_coast',
+      deck: 'road',
+      text: `A peddler\'s cart sits up to its axles in half-frozen mud. The peddler pushes, the mule
+             watches, and nothing moves.`,
+      choices: [
+        { id: 'push',
+          title: 'Put your shoulder to it',
+          check: { skill: 'arms', level: 3 },
+          success: {
+            text: `The cart comes free with a sound like a cork. The peddler shows you the nets he ties
+                   to the sides of his cart, "for everything that will not fit".
+                   **You learn Cargo Netting.**`,
+            effect: { recipe: 'cargo_netting' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: `You slip, and now you are in the mud as well. The peddler laughs so hard that he
+                   gives you a battered old knife for your trouble. **A Quick Knife is in your Pack.**`,
+            effect: { item: 'quick_knife' },
+            go: '@after'
+          } },
+
+        { id: 'pass-by',
+          title: 'Wish him luck and go on',
+          go: '@after' }
+      ]
+    },
+
+    wv_rd_milestone: {
+      title: 'Road Event: The Marked Milestone',
+      art: 'scene_road_pass',
+      deck: 'road',
+      text: `An old milestone stands by the road, older than the road. Under the moss, a rune is cut
+             into it, and the rune seems to point.`,
+      choices: [
+        { id: 'read-it',
+          title: 'Study the rune',
+          check: { skill: 'arcana', level: 3 },
+          success: {
+            text: `It is a way-rune: carved by someone who wanted travellers to find the short road.
+                   You trace it with your finger until you know its shape. **You hear of the Wayfinder Rune.**`,
+            effect: { rumour: 'wayfinder_rune' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: 'It is a very old stone with a scratch on it.',
+            go: '@after'
+          } },
+
+        { id: 'go-on',
+          title: 'Go on',
+          go: '@after' }
+      ]
+    },
+
+    wv_sn_trapper: {
+      title: 'Road Event: The Trapper\'s Camp',
+      art: 'scene_icewood',
+      deck: 'snow',
+      text: `A lean-to in the snow, and under it a trapper\'s gear, neatly packed, as if he meant to
+             come back. He did not. On top lies a notebook, and a pair of fur mittens.`,
+      choices: [
+        { id: 'read-the-notebook',
+          title: 'Read his notebook',
+          text: `Snares, weights, the trails of foxes. And on the last pages, how he made his mittens,
+                 and the thin gloves he wore under them for setting traps.
+                 **You learn Fur Mittens, and hear of Trapper\'s Gloves.**`,
+          effect: { recipe: 'fur_mittens', rumour: 'trappers_gloves' },
+          xp: 1,
+          go: '@after' },
+
+        { id: 'take-the-pelts',
+          title: 'Take his pelts and leave the rest',
+          text: 'The pelts are good. You do not look at the notebook.',
+          effect: { material: { wolf_pelt: 2 } },
+          go: '@after' }
+      ]
+    },
+
+    wv_sn_crampons: {
+      title: 'Road Event: Under the Snow',
+      art: 'scene_icewood',
+      deck: 'snow',
+      text: 'Your boot hits something hard under the snow: a pack, frozen stiff, with iron teeth sticking out of it.',
+      choices: [
+        { id: 'dig-it-out',
+          title: 'Dig it out',
+          text: `A pair of crampons, rusted but whole. Whoever lost them was in a hurry.
+                 **Crampons are in your Pack.**`,
+          effect: { item: 'crampons' },
+          go: '@after' },
+
+        { id: 'leave-it',
+          title: 'Leave it',
+          go: '@after' }
+      ]
+    },
+
+    wv_ps_forge: {
+      title: 'Road Event: The Cold Forge',
+      art: 'scene_road_pass',
+      deck: 'pass',
+      text: `In a fold of the pass stands an abandoned forge, its roof half gone. The anvil is still
+             there. So is the slag, in heaps, and a smith\'s tally cut into the door post.`,
+      choices: [
+        { id: 'search',
+          title: 'Search the forge',
+          check: { skill: 'survival', level: 3 },
+          success: {
+            text: `Under the slag you find a good bar of folded steel, and on the door post, cut deep,
+                   the smith\'s notes: how much coal for steel, and how he shod his mules for the ice.
+                   **You hear of Steel Bar and the Ice Shoes for the Mule.**`,
+            effect: { rumour: ['steel_bar', 'mule_shoes'], material: { iron_bar: 1 } },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: 'Slag, ash and a dead crow. You leave with black hands.',
+            go: '@after'
+          } },
+
+        { id: 'rest',
+          title: 'Rest out of the wind for an hour',
+          text: 'The walls still hold a little warmth. **You are Warm inside.**',
+          effect: { condition: { warm: 1 } },
+          go: '@after' }
+      ]
+    },
+
+    wv_cs_saltpans: {
+      title: 'Road Event: The Salt Pans',
+      art: 'scene_road_coast',
+      deck: 'coast',
+      text: `Along the shore, people rake salt out of shallow pans. Behind them, cod hang on racks
+             over smoking fires.`,
+      choices: [
+        { id: 'lend-a-hand',
+          title: 'Lend a hand for an afternoon',
+          text: `They show you how they smoke the cod dry over pine, so it keeps for weeks, and tell you
+                 of a man in Ysmund who packs fish around frost crystals.
+                 **You learn Smoked Cod, and hear of Ice-packed Fish.**`,
+          effect: { recipe: 'smoked_cod', rumour: 'ice_cellar_fish', material: { salt: 2 } },
+          xp: 1,
+          go: '@after' },
+
+        { id: 'buy-salt',
+          title: 'Buy a sack of salt (2 crowns)',
+          need: 'gold >= 2', needText: 'Needs 2 crowns',
+          effect: { gold: -2, material: { salt: 4 } },
+          text: 'Heavy, white and cheap.',
+          go: '@after' }
+      ]
+    },
+
+    wv_cs_driftwood: {
+      title: 'Road Event: Driftwood and Hooks',
+      art: 'scene_road_coast',
+      deck: 'coast',
+      text: 'The tide has left a line of driftwood, rope and broken crates along the beach.',
+      choices: [
+        { id: 'comb-the-beach',
+          title: 'Comb the beach',
+          check: { skill: 'survival', level: 2 },
+          success: {
+            text: `Among the wrack you find a roll of fishhooks in oiled leather, hardly rusted.
+                   **A Fishhook Set is in your Pack.**`,
+            effect: { item: 'fishhook_set', material: { wood: 2 } },
+            go: '@after'
+          },
+          failure: {
+            text: 'Wet wood and a crab that does not want to be found.',
+            effect: { material: { wood: 1 } },
+            go: '@after'
+          } },
+
+        { id: 'walk-on',
+          title: 'Walk on',
+          go: '@after' }
+      ]
+    },
+
+    wv_nt_boglights: {
+      title: 'Road Event: Lights in the Bog',
+      art: 'scene_road_coast',
+      deck: 'night',
+      text: `Small green lights move over the bog beside the road, slowly, as if someone were
+             carrying them.`,
+      choices: [
+        { id: 'follow',
+          title: 'Follow the lights',
+          check: { skill: 'survival', level: 3 },
+          success: {
+            text: `They are lanterns, and the woman carrying them is gathering frostcap by night.
+                   "Easier to see when it glows," she says, and shows you the draught she drinks so
+                   she can see it at all. **You learn Night Eyes.**`,
+            effect: { recipe: 'night_eyes_draught' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: 'The bog takes one of your boots up to the knee. The lights go out.',
+            effect: { condition: 'exhausted' },
+            go: '@after'
+          } },
+
+        { id: 'stay-on-the-road',
+          title: 'Stay on the road',
+          go: '@after' }
+      ]
+    },
+
     wv_rd_scrap: {
       title: 'Road Event: A Burnt-out Camp',
       art: 'scene_road_coast',

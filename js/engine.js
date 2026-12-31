@@ -331,13 +331,23 @@ function wipe(i) { try { DEVICE.store.remove(slotKey(i)); } catch (e) {} }
 
 // ---------- derived stats ----------
 function perkFx(S) { return S.perks.map(p => (R.perks[p] || {}).fx || {}); }
-// The names of the skills that give a passive, to show what gave you the edge.
-function passiveFrom(S, k) { return S.perks.filter(p => (((R.perks[p] || {}).fx || {}).passive || {})[k] != null).map(pname); }
+// Edges that do not come from a talent (craften v3): what you wear, the tools in your Pack, a condition you are in
+// (a potion), and the work done on your cart. Each is [its name, { passive }], like a talent's fx.
+function gearFx(S_) {
+  const out = [], add = (name, p) => { if (p) out.push([name, p]); };
+  for (const slot in S_.gear || {}) { const k = S_.gear[slot], it = R.items[k]; if (it && it.passive) add(iname(k), it.passive); }
+  for (const k in S_.items || {}) { const it = R.items[k]; if (S_.items[k] > 0 && it && it.kind === 'tool' && it.passive) add(iname(k), it.passive); }
+  for (const c in S_.conditions || {}) { const C = R.conditions[c]; if (C && C.passive) add((L().conditions[c] || [c])[0], C.passive); }
+  const W_ = (S_.cart || {}).works; if (W_ && window.CRAFT) for (const r in W_) { const c = (CR().recipes[r] || {}).cart; if (c && c.passive) add(recipeName(r), c.passive); }
+  return out;
+}
+// The names of the skills (and things) that give a passive, to show what gave you the edge.
+function passiveFrom(S, k) { return S.perks.filter(p => (((R.perks[p] || {}).fx || {}).passive || {})[k] != null).map(pname).concat(gearFx(S).filter(([, p]) => p[k] != null).map(([n]) => n)); }
 // Remember in this fight which of your edges did something (shown in the battle report).
 function edge(name) { if (S.fight) { S.fight.perks = S.fight.perks || {}; S.fight.perks[name] = 1; } }
 function passive(S, k) {
   let v = 0, any = false;
-  perkFx(S).forEach(fx => { if (fx.passive && fx.passive[k] != null) { any = true; v = typeof fx.passive[k] === 'number' ? v + fx.passive[k] : true; } });
+  perkFx(S).concat(gearFx(S).map(([, p]) => ({ passive: p }))).forEach(fx => { if (fx.passive && fx.passive[k] != null) { any = true; v = typeof fx.passive[k] === 'number' ? v + fx.passive[k] : true; } });
   return any ? v : 0;
 }
 const nowDayOf = S_ => S_.time ? S_.time.day : (S_.day || 1);
@@ -424,7 +434,10 @@ function doCheck(S, k, dc, bonus, inFight) {
   let insp = 0; if (S.conditions.inspired) { insp = 1; delete S.conditions.inspired; }
   if (S.marked) { insp += passive(S, 'markedCards') || 0; S.marked = false; }
   const base = skill(S, k, inFight) + (bonus || 0) + insp;
-  const card = draw(S); if (card === 'miss' && passive(S, 'markedCards')) S.marked = true; const total = cardTotal(card, base); const ok = total !== null && total >= dc;
+  let card = draw(S); if (card === 'miss' && passive(S, 'markedCards')) S.marked = true; let total = cardTotal(card, base);
+  // Two cards, the better one counts (craften v3: a Fortune draught, a seeing rune): the other goes back under the pile.
+  if (passive(S, 'twoCards')) { const ns = S.needShuffle; S.needShuffle = false; const c2 = draw(S); S.needShuffle = S.needShuffle || ns; const t2 = cardTotal(c2, base); if (t2 !== null && (total === null || t2 > total)) { S.pile.unshift(card); card = c2; total = t2; } else S.pile.unshift(c2); passiveFrom(S, 'twoCards').forEach(edge); }
+  const ok = total !== null && total >= dc;
   return { card, total, ok, base, bonus: (bonus || 0) + insp };
 }
 
@@ -560,7 +573,7 @@ const SKILL_STYLE = {
 };
 const FIGHT_COLOUR = '#5E1F1A';   // dark maroon: a choice that starts a fight
 const PLAIN_COLOUR = '#2B2118';   // ink: a choice without a test
-const COND_STYLE = { tipsy: ['#E9C46A', 'mug'], drunk: ['#F0A04B', 'mug'], hungover: ['#C9A55A', 'drop'], near_death: ['#B9A6D6', 'moon'], well_fed: ['#8FB56A', 'leaf'], warm: ['#E0A040', 'flame'], wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'] };
+const COND_STYLE = { tipsy: ['#E9C46A', 'mug'], drunk: ['#F0A04B', 'mug'], hungover: ['#C9A55A', 'drop'], near_death: ['#B9A6D6', 'moon'], well_fed: ['#8FB56A', 'leaf'], warm: ['#E0A040', 'flame'], wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'], stoneskin: ['#9FB0BC', 'shield'], battle_fury: ['#E0806A', 'swords'], fortune: ['#F2C46E', 'dice'], shadowed: ['#B9A6D6', 'mask'], poison_ward: ['#8FB56A', 'drop'], night_eyes: ['#A9B6E0', 'eye'], quiet_road: ['#7FC0C1', 'compass'], phoenix: ['#F0A04B', 'flame'], clear_mind: ['#A9D6D2', 'book'], silver_tongue: ['#E9C46A', 'talk'], hardy: ['#8FB56A', 'heart'], swift: ['#7FC0C1', 'run'], warded: ['#A9D6D2', 'diamondgem'] };
 
 // ---------- pictures: real image, or its description in a placeholder ----------
 // below: the picture starts under the top bar, so the bar does not hide the top of it (faces). placeArt puts it
@@ -1228,14 +1241,14 @@ function section(label, inner, extra) { return `<section style="display:flex;fle
 let heroTab = 'gear', packFilter = 'all';
 const GEAR_SLOTS = { left: [['head', 'hood'], ['body', 'armour'], ['main', 'sword'], ['hands', 'glove']], right: [['neck', 'amulet'], ['trinket', 'gem'], ['off', 'shield'], ['feet', 'boot']] };
 const ITEM_ICON = { miners_pie: 'flame', frost_salve: 'flask', silver_blade: 'sword', fur_cloak: 'hood', tide_amulet: 'amulet', wreckers_ledger: 'scroll', blue_shard: 'diamondgem', fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
-function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[String(k).split('~')[0]] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'gear' ? ({ body: 'armour', head: 'hood', hands: 'glove', feet: 'boot', off: 'shield', neck: 'amulet', trinket: 'gem' }[it.slot] || (it.bow ? 'eye' : 'sword')) : 'scroll'); }
+function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[String(k).split('~')[0]] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'tool' ? 'hammer' : it.kind === 'gear' ? ({ body: 'armour', head: 'hood', hands: 'glove', feet: 'boot', off: 'shield', neck: 'amulet', trinket: 'gem' }[it.slot] || (it.bow ? 'eye' : 'sword')) : 'scroll'); }
 // The picture of an item, a material or a trade good; as long as it has none, its icon. Every screen uses these.
 const baseOf = k => String(k).split('~')[0];   // an item's quality variant ('silver_blade~rare') has the picture of the thing itself
 const refPic = ref => { const [t, k] = ref.split(':'); return (window.IMAGES || {})[t === 'item' ? 'item_' + baseOf(k) : t === 'mat' ? (CR().mats[k] || {}).img : (T().goods[k] || {}).img]; };
 const picImg = (src, pct) => `<img src="${esc(src)}" alt="" style="width:${pct || 80}%;height:${pct || 80}%;object-fit:contain;display:block">`;
 const itemPic = (k, size, col, pct) => { const src = refPic('item:' + k); return src ? picImg(src, pct) : ico(itemIcon(k), size || 24, col || '#EDE3CC'); };
 const matPic = (m, size, pct) => { const src = refPic('mat:' + m); return src ? picImg(src, pct || 86) : ico(CR().mats[m].icon, size || 26, '#EDE3CC'); };
-function itemColour(k) { const it = R.items[k] || {}; if (it.quality && window.CRAFT) return CR().quality.colour[it.quality]; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' ? '#7D8C97' : '#8C7BB8'; }
+function itemColour(k) { const it = R.items[k] || {}; if (it.quality && window.CRAFT) return CR().quality.colour[it.quality]; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' || it.kind === 'tool' ? '#7D8C97' : '#8C7BB8'; }
 const itemKind = k => { const it = R.items[k] || {}; return (it.quality ? ui('q_' + it.quality) + ' ' : '') + ui('kind_' + (it.kind || 'key')); };
 function heroView() {
   if (S.world && heroTab === 'mats') heroTab = 'caravan';   // in the open world your materials are the supplies on your cart
@@ -1386,7 +1399,7 @@ function readDone(k, ok) {
 }
 function packTab() {
   const inv = Object.keys(S.items).filter(k => S.items[k] > 0);
-  const cat = k => { const kind = (R.items[k] || {}).kind; return kind === 'gear' ? 'gear' : kind === 'use' ? 'use' : 'keep'; };
+  const cat = k => { const kind = (R.items[k] || {}).kind; return kind === 'gear' || kind === 'tool' ? 'gear' : kind === 'use' ? 'use' : 'keep'; };
   const shown = inv.filter(k => packFilter === 'all' || cat(k) === packFilter);
   const used = inv.reduce((n, k) => n + S.items[k], 0), cap = packCap();
   const cells = Math.max(cap, Math.ceil(shown.length / 6) * 6);   // as many places as the Pack holds
@@ -1750,6 +1763,8 @@ H.gather = (S_, place, ok) => {
   if (ok && (S_.items.hunters_snare || 0) > 0) picks.push(pickOne(G.common));
   if (ok && (S_.crew || []).some(m => m.role === 'gatherer')) picks.push(pickOne(G.common));
   if (ok && S_.perks && passive(S_, 'forage')) picks.push(pickOne(G.common));
+  // Tools in your Pack (craften v3): { gather: { hvitmark: 1 } } or { gather: { all: 1 } }, one more find each.
+  for (const k in S_.items) { const g = S_.items[k] > 0 && ((R.items[k] || {}).kind === 'tool') && R.items[k].gather; if (ok && g) for (let i = 0; i < (g[place] || 0) + (g.all || 0); i++) picks.push(pickOne(G.common)); }
   if (ok && Math.random() < 0.3) picks.push(pickOne(G.rare));
   const got = addMats(S_, picks);
   if (got.length) S_.flags.craft_gathered = true;
@@ -1777,10 +1792,11 @@ H.addTimed = (S_, c, days) => { if (immuneTo(S_, c)) return; ensureCraft(S_); S_
 function useItem(k) {
   const it = R.items[k] || {}; H.take(S, k);
   if (it.heal) drinkUp(k);
-  if (it.cures) delete S.conditions[it.cures];
+  if (it.cures) [].concat(it.cures).forEach(c => { delete S.conditions[c]; });
   if (it.cond) { if (it.days) H.addTimed(S, it.cond, it.days); else H.addCondition(S, it.cond); }
   if (it.cures && it.cond === 'warm') delete S.conditions.frostbitten;
   if (it.food) { S.flags.craft_ate = true; if (S.crew) moodAll(CV().mood.meal + (it.crewMood || 0)); }
+  else if (it.crewMood && S.crew && S.crew.length) moodAll(it.crewMood);   // a tonic you pass round (craften v3)
   reconcile(S);
   PACKMSG = craftQuestCheck(S) || PACKMSG;
 }
@@ -1804,6 +1820,7 @@ function makePrice(place, k, extra = 0) { const SL = CR().sell, v = itemValue(k)
   return Math.max(1, Math.min(Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p)), ...asks.map(n => n - 1))); }
 H.iname = k => iname(k);
 H.skill = (S_, k) => skill(S_, k);
+H.passive = (S_, k) => passive(S_, k); H.doCheck = (S_, k, dc) => doCheck(S_, k, dc, 0);   // (for the tests)
 H.coreFit = () => CORE_FIT;   // (for the tests)
 H.kindNames = () => Object.assign({ '@back': 1 }, ACTION_BADGE, KIND_BADGE);
 H.classTalentsOf = S_ => S_.perks.filter(id => classTalents(S_.cls).includes(id));
@@ -1838,6 +1855,10 @@ const stationOf = craft => Object.keys(CR().stations).find(st => CR().stations[s
 function craftXp(craft) { S.craftXp = S.craftXp || {}; return S.craftXp[craft] || 0; }
 function craftLevel(craft, xp) { const at = CR().levels.at; xp = xp != null ? xp : craftXp(craft); let l = 1; at.forEach((n, i) => { if (xp >= n) l = i + 1; }); return l; }
 const craftBonusOf = craft => CR().levels.bonusAt.filter(l => craftLevel(craft) >= l).length;
+// Tools in your Pack (craften v3): { craft: { smithing: 1 } } or { craft: { all: 1 } } helps with that craft's tests.
+const toolsFor = craft => Object.keys(S.items).filter(k => S.items[k] > 0 && (R.items[k] || {}).kind === 'tool' && R.items[k].craft && (R.items[k].craft[craft] || R.items[k].craft.all));
+const toolBonus = craft => toolsFor(craft).reduce((n, k) => n + (R.items[k].craft[craft] || 0) + (R.items[k].craft.all || 0), 0);
+H.toolBonus = toolBonus;
 const levelLocked = r => (CR().recipes[r].level || 0) > craftLevel(CR().recipes[r].craft);
 H.craftLevel = (S_, c) => craftLevel(c, ((S_ || S).craftXp || {})[c] || 0); H.craftXp = (S_, c) => craftXp(c);
 function missingFor(r) { const R_ = CR().recipes[r]; return Object.keys(R_.needs).filter(m => H.mat(S, m) < R_.needs[m]).map(m => [m, R_.needs[m] - H.mat(S, m)]); }
@@ -1853,7 +1874,7 @@ function whereToGet(m) {
 function levelPct(c) { const l = craftLevel(c), at = CR().levels.at, next = at[l]; return next == null ? 100 : Math.round((craftXp(c) - at[l - 1]) / (next - at[l - 1]) * 100); }
 // Your skill in the test of a recipe, with everything that counts: the bonus after a miss, a cook in your crew,
 // your craft level and your class's own work.
-const craftBase = r => { const R_ = CR().recipes[r]; return skill(S, craftSkill(r)) + (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft) + homeBonus(r); };
+const craftBase = r => { const R_ = CR().recipes[r]; return skill(S, craftSkill(r)) + (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft) + toolBonus(R_.craft) + homeBonus(r); };
 // How often a test comes off, counted over your own Fate Deck.
 function oddsText(base, dc) {
   const deck = baseDeck(S).concat(S.extra || []), n = deck.filter(c => { const t = cardTotal(c, base); return t !== null && t >= dc; }).length;
@@ -1864,6 +1885,7 @@ function oddsText(base, dc) {
 function recipeState(r) {
   const R_ = CR().recipes[r];
   if (R_.fx === 'harness' && S.cart && S.cart.harness) return { key: 'fitted', text: ui('alreadyFitted') };
+  if (R_.cart && S.cart && (S.cart.works || {})[r]) return { key: 'fitted', text: ui('alreadyFitted') };
   if (levelLocked(r)) return { key: 'level', text: ui('craftLevelN', { c: ui('craft_' + R_.craft), n: R_.level }) };
   const miss = missingFor(r);
   if (miss.length) return { key: 'missing', text: ui('craftNeedShort', { g: miss.map(([m, n]) => `${n} ${mname(m)}`).join(', ') }), miss };
@@ -2078,13 +2100,13 @@ function makeRecipe(r) {
   for (const m in R_.needs) takeMat(S, m, R_.needs[m]);
   if (S.world) passTime(S, 1);
   save();
-  showCheck({ k: sk, dc: R_.dc, bonus: (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft) + homeBonus(r), practice: !!S.made[r], label: recipeName(r), what: 'craft', p: { r, lv: craftLevel(R_.craft) } });
+  showCheck({ k: sk, dc: R_.dc, bonus: (S.craftBonus || 0) + cookHelp(R_) + craftBonusOf(R_.craft) + toolBonus(R_.craft) + homeBonus(r), practice: !!S.made[r], label: recipeName(r), what: 'craft', p: { r, lv: craftLevel(R_.craft) } });
 }
 function qualityOf(R_, res, lv) {
   const Q = CR().quality, margin = res ? res.total - R_.dc : 0, x2 = !!(res && res.card === 'x2');
   const rareMat = Object.keys(R_.needs).some(m => (CR().mats[m] || {}).rare || m === 'silver_blank');
   const rare = margin >= Q.rare.margin || (x2 && lv >= Q.rare.x2Level);
-  if (rare && lv >= Q.epic.level && rareMat) return 'epic';
+  if (rare && lv >= Q.epic.level && (rareMat || toolsFor(R_.craft).some(k => (R.items[k].epic || []).includes(R_.craft)))) return 'epic';   // a master's tool: epic without a rare material
   if (rare) return 'rare';
   if (margin >= Q.uncommon.margin || x2) return 'uncommon';
   return 'common';
@@ -2106,6 +2128,7 @@ function cooked(r, lvBefore, ok, res) {
     if (R_.crate) { const c = ensureTrade(S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
       c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
     if (R_.fx === 'harness') { ensureTrade(S); S.cart.cap += CR().harnessBonus; S.cart.harness = true; }
+    if (R_.cart) { ensureTrade(S); S.cart.works = S.cart.works || {}; S.cart.works[r] = 1; }   // work on your cart (craften v3), for any cart you own
     S.stats.crafted = (S.stats.crafted || 0) + 1; if (!S.made[r]) addXp(S, 1); S.made[r] = (S.made[r] || 0) + 1; if (R_.craft === 'cooking') S.flags.craft_cooked = true;
     msg = esc(R_.crate ? ui(n > 1 ? 'madeCrates' : 'madeCrate', { n, g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : q && q !== 'common' ? ui('madeQuality', { r: recipeName(r), q: ui('q_' + q) }) : R_.makes || R_.mat ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
     if (skilled) msg += ' ' + esc(ui('skilledExtra'));
@@ -2245,7 +2268,7 @@ const breakRisk = (hp, tough) => { const W_ = CV().wear, p = hp / tough; return 
 // What a journey does to the cart, before you go: how much it costs, what is left, and the risk (0 to 1) that it breaks down.
 function cartRoad(S_, route, night) {
   const c = ensureCaravan(S_).cart, W_ = CV().wear, tough = toughOf(c), dmg = c.cond === 'damaged';
-  if (dmg || (H.cartSturdy && H.cartSturdy(S_))) return { dmg, cost: 0, hp: c.hp, left: c.hp, tough, risk: 0, heavy: false };
+  if (dmg || H.cartSturdy(S_)) return { dmg, cost: 0, hp: c.hp, left: c.hp, tough, risk: 0, heavy: false };
   const heavy = cartUsed() >= capNow(S_) * W_.heavyFrom;
   const cost = Math.ceil((route.days * W_.day[route.danger] + (night ? W_.night : 0)) * (heavy ? W_.heavy : 1)), left = Math.max(0, c.hp - cost);
   return { dmg, cost, hp: c.hp, left, tough, risk: breakRisk(left, tough), heavy };
@@ -2312,9 +2335,10 @@ H.crewWith = (S_, role) => crewWith(S_, role);
 H.crewName = (S_, role) => (crewWith(S_, role) || {}).name || '';
 H.seatFree = S_ => ensureCaravan(S_).crew.length < seats(S_);
 // A damaged cart carries half; crates that no longer fit fall off and are lost. Returns what was lost ('' if nothing).
-H.damageCart = S_ => { const c = ensureCaravan(S_).cart; c.cond = 'damaged'; c.hp = 0; const over = cartUsed() - capNow(); return over > 0 ? H.loseCargo(S_, over) : ''; };
+H.damageCart = S_ => { if (H.cartSturdy(S_)) return ''; const c = ensureCaravan(S_).cart; c.cond = 'damaged'; c.hp = 0; const over = cartUsed() - capNow(); return over > 0 ? H.loseCargo(S_, over) : ''; };
 // One thing after another: 'crashed' takes the losses of a breakdown (caravan.js: wear.crash).
 H.breakCart = S_ => H.crashCart(S_, CV().wear.crash.crates, CV().wear.crash.supplies);
+H.cartSturdy = S_ => Object.keys(ensureCaravan(S_).cart.works || {}).some(r => ((CR().recipes[r] || {}).cart || {}).sturdy);   // iron-bound: nothing on the road breaks it (craften v3)
 H.repairCart = S_ => { const c = ensureCaravan(S_).cart; c.cond = 'intact'; c.hp = toughOf(c); };
 H.cartDamaged = S_ => ensureCaravan(S_).cart.cond === 'damaged';
 H.covered = S_ => !!(CV().carts[ensureCaravan(S_).cart.kind] || {}).covered;
@@ -2415,7 +2439,7 @@ function caravanTab() {
   const repairNeeds = CV().repair.self, canMats = Object.keys(repairNeeds).every(m => H.mat(S, m) >= repairNeeds[m]);
   const cartCard = `<div class="cvcard"><div style="display:flex;align-items:center;gap:12px"><span class="cvicon">${ico('cart', 28, '#EDE3CC')}</span>
       <div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-family:var(--fell);font-size:20px;color:#F3EBDA">${ui('cart_' + c.kind)}</span>
-        <span style="font-size:13.5px;line-height:1.35;color:#B9C6CF">${esc(ui('cartDesc_' + c.kind))}${c.harness ? ' ' + esc(ui('withHarness')) : ''}</span></div>
+        <span style="font-size:13.5px;line-height:1.35;color:#B9C6CF">${esc(ui('cartDesc_' + c.kind))}${c.harness ? ' ' + esc(ui('withHarness')) : ''}${Object.keys(c.works || {}).map(r => ' ' + esc(recipeName(r)) + '.').join('')}</span></div>
       <span style="flex-shrink:0;white-space:nowrap">${darkChip(ui(dmg ? 'damaged' : 'cart_' + state), stCol, 'rgba(14,19,26,0.6)', stLine, state === 'sound' ? 'check' : 'bolt', 11)}</span></div>
     <div style="display:flex;align-items:center;gap:8px" role="img" aria-label="${esc(ui('cartCond', { a: c.hp, b: tough }))}">${ico('hammer', 13, stCol)}<span class="bar" style="height:7px"><span style="width:${part * 100}%;background:${stLine}"></span></span><span class="lab" style="font-size:12px;letter-spacing:0;color:${stCol}">${c.hp}/${tough}</span></div>
     ${dmg || state !== 'sound' ? `<div class="chint">${ico('bolt', 16, stCol)}<span>${esc(dmg ? ui('damagedHelp', { n: capNow(), m: c.cap }) : ui(state === 'rickety' ? 'ricketyHelp' : 'wornHelp'))}</span></div>` : ''}

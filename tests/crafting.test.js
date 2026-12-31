@@ -127,7 +127,7 @@ test('recipe book: known recipes with ingredients, unknown ones only as rumours'
   assert.doesNotMatch(main(g), /Unknown recipe|Healing Draught/);
   g.q('[data-bk=cooking]').click(); assert.match(main(g), /Hearty Fish Stew\s*Someone in Ysmund knows how to make this\.\s*Rumour/, 'a rumour, not how to learn it'); assert.doesNotMatch(main(g), /Greta|Frozen Kettle/); assert.match(main(g), /more you have not heard of yet/);
   g.q('[data-bk=alchemy]').click();
-  assert.match(main(g), /Alchemy\s*none ready\s*Level 1\s*5 of 9 known/, 'alchemists start with two, their own class work, and glass vials like every crafter');
+  assert.match(main(g), /Alchemy\s*none ready\s*Level 1\s*6 of 49 known/, 'alchemists start with two, their own class work, and glass vials and spirit like every crafter');
   assert.match(main(g), /Healing Draught\s*1 Bog herb · 1 Snowberries/);
   g.q('[data-br=healing_draught]').click(); assert.match(g.q('.csheet').textContent, /Not enough materials/);
   H(g).giveMat(g.S, 'bog_herb', 1); H(g).giveMat(g.S, 'snowberries', 1); g.q('[data-br=healing_draught]').click();

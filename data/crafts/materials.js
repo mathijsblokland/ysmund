@@ -360,6 +360,101 @@ MATERIALS({
     text: 'A bundle of road food for one day. Your crew can eat it on the road.',
     icon: 'pack', made: true },
 
+  distilled_spirit: {
+    name: 'Distilled spirit',
+    text: 'Wine boiled down to its fire. Most strong draughts start here.',
+    icon: 'flask', made: true },
+
+  lamp_oil: {
+    name: 'Lamp oil',
+    text: 'Clear oil that burns long and clean. For lanterns, firepots and oil.',
+    icon: 'flame', made: true },
+
+  sulphur_powder: {
+    name: 'Sulphur powder',
+    text: 'Yellow powder that wants to burn. For bombs and acids.',
+    icon: 'flame', made: true },
+
+  rivets: {
+    name: 'Rivets',
+    text: 'Small copper rivets. Smiths use them for everything.',
+    icon: 'hammer', made: true },
+
+  blade_blank: {
+    name: 'Blade blank',
+    text: 'A rough blade, still without an edge or a grip.',
+    icon: 'sword', made: true },
+
+  shield_boss: {
+    name: 'Shield boss',
+    text: 'A round of iron for the middle of a shield.',
+    icon: 'shield', made: true },
+
+  steel_bar: {
+    name: 'Steel bar',
+    text: 'Iron folded with coal until it rings. Stronger than iron.',
+    icon: 'hammer', made: true },
+
+  mail_rings: {
+    name: 'Mail rings',
+    text: 'Steel rings, riveted shut, for mail.',
+    icon: 'armour', made: true },
+
+  copper_wire: {
+    name: 'Copper wire',
+    text: 'Copper drawn thin, for rings, hooks and runes.',
+    icon: 'gem', made: true },
+
+  frost_steel: {
+    name: 'Frost steel',
+    text: 'Steel quenched with a frost crystal. It loves the cold.',
+    icon: 'frost', made: true },
+
+  leather_straps: {
+    name: 'Leather straps',
+    text: 'Straps for belts, grips and harness.',
+    icon: 'belt', made: true },
+
+  bowstring: {
+    name: 'Bowstring',
+    text: 'Twisted sinew, greased. For bows.',
+    icon: 'target', made: true },
+
+  waxed_cord: {
+    name: 'Waxed cord',
+    text: 'Strong cord that does not rot. For nets, traps and climbing.',
+    icon: 'pack', made: true },
+
+  parchment: {
+    name: 'Parchment',
+    text: 'Thin hide, scraped and salted. For scrolls and maps.',
+    icon: 'scroll', made: true },
+
+  hard_leather: {
+    name: 'Hard leather',
+    text: 'Leather boiled in fat until it is nearly wood. Stronger than cured leather.',
+    icon: 'armour', made: true },
+
+  rune_stone: {
+    name: 'Rune stone',
+    text: 'A flat stone with a rune cut into it. Most runes start here.',
+    icon: 'star', made: true },
+
+  rune_inlay: {
+    name: 'Rune inlay',
+    text: 'A rune laid in silver, ready to set into a thing.',
+    icon: 'gem', made: true },
+
+  rune_paper: {
+    name: 'Rune paper',
+    text: 'Runes written on parchment, folded small.',
+    icon: 'scroll', made: true },
+
+  spell_glass: {
+    name: 'Spell glass',
+    text: 'Sea glass with running silver inside. It holds a spell.',
+    icon: 'diamondgem', made: true },
+
   rune_chalk: {
     name: 'Rune chalk',
     text: 'Salt and kelp ash pressed into a white stick. Every rune starts with a line of it.',

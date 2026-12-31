@@ -251,3 +251,26 @@ test('tasting a dish makes a rumour with a hint, and a story word can tell you o
   g.at('wv_ct_cookstall'); g.nextCards('+2'); g.pick('Ask the cook'); g.settle();
   assert.ok(H(g).heard(g.S, 'saltmere_pie').story, 'the cook told you of it'); assert.equal(H(g).knows(g.S, 'saltmere_pie'), false);
 });
+
+// Craften v3, step 8b: new effects for what you make. Gear, tools, conditions and cart work give edges like talents.
+test('gear, tools, draughts and cart work give edges: two cards, a craft bonus, a stronger cart', () => {
+  const g = inWorld({ cls: 'fighter' }), R = g.w.RULES, S = g.S;
+  R.items.t_blade = { kind: 'gear', slot: 'main', weaponDmg: 1, passive: { riposte: 1 } };
+  R.items.t_tongs = { kind: 'tool', craft: { smithing: 1 }, gather: { all: 1 }, passive: { haggle: 0.1 } };
+  assert.equal(H(g).passive(S, 'riposte'), 0);
+  S.gear.main = 't_blade'; assert.equal(H(g).passive(S, 'riposte'), 1, 'worn gear gives its edge');
+  H(g).give(S, 't_tongs'); assert.equal(H(g).passive(S, 'haggle'), 0.1, 'a tool works from the Pack');
+  assert.equal(H(g).toolBonus('smithing'), 1); assert.equal(H(g).toolBonus('cooking'), 0);
+  const finds = () => { S.mats = {}; H(g).gather(S, 'ysmund', true); return Object.values(S.mats).reduce((a, b) => a + b, 0); };
+  assert.equal(finds(), 4, 'three, and one more for the tool'); H(g).take(S, 't_tongs'); assert.equal(finds(), 3);
+  // Fortune: two cards, the better one counts
+  H(g).addTimed(S, 'fortune', 1); g.nextCards('miss', '+1');
+  const r = H(g).doCheck(S, 'arms', 1); assert.equal(r.card, '+1'); assert.ok(r.ok);
+  delete S.conditions.fortune; g.nextCards('miss', '+1'); assert.equal(H(g).doCheck(S, 'arms', 1).card, 'miss');
+  H(g).addTimed(S, 'warded', 1); H(g).addCondition(S, 'poisoned'); assert.equal(S.conditions.poisoned, undefined, 'warded: no poison');
+  // Cart work: room on the cart and nothing breaks it
+  g.w.CRAFT.recipes.t_cart = { craft: 'smithing', needs: {}, dc: 1, fx: 't_cart', n: 1, cart: { passive: { cartRoom: 2 }, sturdy: true } };
+  g.w.H.buyCart(S, 'handcart'); S.cart.works = { t_cart: 1 };
+  assert.equal(H(g).passive(S, 'cartRoom'), 2); assert.equal(H(g).cartSturdy(S), true);
+  H(g).damageCart(S); assert.equal(H(g).cartDamaged(S), false);
+});

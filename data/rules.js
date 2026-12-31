@@ -378,6 +378,20 @@ window.RULES = {
     inspired: { next: 1, good: true },
     well_fed: { maxhp: 3, good: true },
     warm: { immune: ['frostbitten'], good: true },
+    // From draughts, runes and dishes (craften v3). passive works like a talent's (js/engine.js: gearFx).
+    stoneskin: { passive: { dmgReduce: 2 }, good: true },
+    battle_fury: { skills: { arms: 2 }, good: true },
+    fortune: { passive: { twoCards: true }, good: true },
+    shadowed: { skills: { stealth: 2 }, passive: { snowGhost: true }, good: true },
+    poison_ward: { immune: ['poisoned'], good: true },
+    night_eyes: { passive: { nightRoad: true }, good: true },
+    quiet_road: { passive: { roadSafe: 1 }, good: true },
+    phoenix: { passive: { phoenix: true }, good: true },
+    clear_mind: { skills: { lore: 1, arcana: 1 }, good: true },
+    silver_tongue: { skills: { persuasion: 2, deceit: 1 }, good: true },
+    hardy: { maxhp: 5, good: true },
+    swift: { passive: { quick: 2, evasion: 1 }, good: true },
+    warded: { passive: { ward: true }, immune: ['frostbitten', 'poisoned'], good: true },
     // After you fall: nothing cures it, not rest, not a remedy. It passes after `death.days` days.
     near_death: { maxhp: -4, all: -1, lasting: true },
     // Drink (data/tavern.js): tipsy after one game, drunk after two, a hangover if you slept it off. Only time helps.

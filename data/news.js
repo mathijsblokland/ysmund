@@ -9,6 +9,44 @@ window.NEWS = [
       'Grease the wheels with whale fat in the Caravan tab, repair the cart yourself, or go to Hallvard in Ysmund or the smith in Greyhold. Bigger carts last longer.',
       'Your cart starts as good as new.'
     ] },
+  { v: 'runecraft-50', version: '0.1.4', date: '2026-12-31', title: 'Every rune',
+    items: [
+      'Runecraft now has 54 recipes. Rune stones, silver inlay, rune paper and spell glass go into the rest.',
+      'Runes to read aloud: warmth, light, silence, a shield of slate or steel, fortune, a storm.',
+      'Staffs of frost, flame, tide and light for the Mage, a runed dagger, a frostbrand sword and runed mail.',
+      'Charms with a knack: draw your card again, see the next card first, a spirit that fights with you, a mirror that strikes back.',
+      'A wayfinder rune and the gate key make every journey a day shorter. Runes on your cart keep it whole and keep the road quiet.'
+    ] },
+  { v: 'leatherwork-50', version: '0.1.4', date: '2026-12-31', title: 'A full workbench',
+    items: [
+      'Leatherwork now has 54 recipes. Straps, bowstrings, waxed cord, parchment and hard leather go into the rest.',
+      'Bows that strike first or hunt beasts, a sling, boots and hoods for the quiet way, coats of bear and seal and white bear.',
+      'Gear with a knack: a potion belt (your first draught in a fight costs no turn), a battle harness (you always act first), a hound that bites when you hit.',
+      'A traveller\'s pack with 4 more places, a fur bedroll, and work on your cart: a canopy, netting, a fur blanket for the mule (every journey a day shorter), a tarp.'
+    ] },
+  { v: 'smithing-50', version: '0.1.4', date: '2026-12-31', title: 'A full forge',
+    items: [
+      'Smithing now has 49 recipes. Rivets, blade blanks, steel, mail rings, copper wire and frost steel go into everything else.',
+      'Weapons with a character: a quick knife that lets you act first, a spear that strikes first, a hammer for men in armour, a glaive that hits the next one too, a silver mace for the dead.',
+      'Armour up to 3, with shields that take the edge off every blow. Heavy plate makes you slower.',
+      'Tools: an axe, a pick and fishhooks for one more find, an anvil and a master\'s toolkit for your tests.',
+      'Work on your cart: ice shoes for the mule, iron-bound wheels that never break, storm ironwork.'
+    ] },
+  { v: 'alchemy-50', version: '0.1.4', date: '2026-12-31', title: 'A full laboratory',
+    items: [
+      'Alchemy now has 49 recipes. Run a still for spirit, cook lamp oil and sulphur powder, and work your way up to Dragon\'s Breath and the Phoenix Draught.',
+      'Bombs from 3 to 10 damage, flasks of ice and storm that freeze your enemies, and draughts that make you Swift, Stoneskin, Shadowed or Hardy for a day.',
+      'Fortune: an Elixir of Fate lets you draw two cards on every check, and keep the better one.',
+      'Tools for the alchemist: a retort, an alembic, a lantern for the mines. They work from your Pack.'
+    ] },
+  { v: 'craft-effects', version: '0.1.4', date: '2026-12-31', title: 'Things that make a difference',
+    items: [
+      'Gear you make can carry an edge, like a skill: a blade that strikes back, a coat that helps you act first.',
+      'Tools: they work from your Pack. +1 on the tests of their craft, one more find when you gather.',
+      'New draughts and dishes can make you Stoneskin, Swift, Shadowed or Hardy for a day. Fortune lets you draw two cards and keep the better one. Phoenix fire gets you up again once.',
+      'A draught that does something to you now works in a fight too.',
+      'Work on your cart, once: more room, or iron that does not break.'
+    ] },
   { v: 'cooking-50', version: '0.1.4', date: '2026-12-30', title: 'A full kitchen',
     items: [
       'Cooking now has 48 recipes. Grind barley into flour, bake trail bread, smoke cod and venison, stew bear, brew ale and mead, and set a captain\'s table.',

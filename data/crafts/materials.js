@@ -360,6 +360,21 @@ MATERIALS({
     text: 'A bundle of road food for one day. Your crew can eat it on the road.',
     icon: 'pack', made: true },
 
+  distilled_spirit: {
+    name: 'Distilled spirit',
+    text: 'Wine boiled down to its fire. Most strong draughts start here.',
+    icon: 'flask', made: true },
+
+  lamp_oil: {
+    name: 'Lamp oil',
+    text: 'Clear oil that burns long and clean. For lanterns, firepots and oil.',
+    icon: 'flame', made: true },
+
+  sulphur_powder: {
+    name: 'Sulphur powder',
+    text: 'Yellow powder that wants to burn. For bombs and acids.',
+    icon: 'flame', made: true },
+
   rune_chalk: {
     name: 'Rune chalk',
     text: 'Salt and kelp ash pressed into a white stick. Every rune starts with a line of it.',

@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'alchemy-50', version: '0.1.4', date: '2026-12-31', title: 'A full laboratory',
+    items: [
+      'Alchemy now has 49 recipes. Run a still for spirit, cook lamp oil and sulphur powder, and work your way up to Dragon\'s Breath and the Phoenix Draught.',
+      'Bombs from 3 to 10 damage, flasks of ice and storm that freeze your enemies, and draughts that make you Swift, Stoneskin, Shadowed or Hardy for a day.',
+      'Fortune: an Elixir of Fate lets you draw two cards on every check, and keep the better one.',
+      'Tools for the alchemist: a retort, an alembic, a lantern for the mines. They work from your Pack.'
+    ] },
   { v: 'craft-effects', version: '0.1.4', date: '2026-12-31', title: 'Things that make a difference',
     items: [
       'Gear you make can carry an edge, like a skill: a blade that strikes back, a coat that helps you act first.',

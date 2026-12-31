@@ -18,7 +18,8 @@ Dit bestand houdt bij wat besloten is en hoe ver we zijn. Werk de stand bij in d
 - [x] PR 7: vijanden en plekken. Elke vijand laat iets vallen; voorraad per plek die bijvult. De 26 nieuwe grondstoffen.
 - [x] PR 8: Koken gevuld (48 recepten, reisvoedsel voor de crew), proeven (stalletje, herders, pelgrims) en het verhaalwoord `rumour`.
 - [x] PR 8b: nieuwe effecten. Uitrusting, gereedschap in je Pack, condities en werk aan je kar geven `passive` zoals een talent; `vs` (meer schade tegen beesten, mensen of de Stilte); gereedschap (`kind: 'tool'`: +1 op een vak, één vondst meer, epic zonder zeldzaam materiaal); 13 nieuwe condities (stoneskin, fortune, phoenix…); nieuwe passives `twoCards`, `cleave`, `phoenix`; een drankje met een conditie werkt ook in een gevecht; kar-werk (`makes: { cart }`).
-- [ ] PR 9 en verder: alchemie, smeden, leerwerk en runen vullen, met de verhalen die ze leren en de meesters.
+- [x] PR 9: Alchemie gevuld (49 recepten): distilled spirit, lamp oil en sulphur powder als bewerkt materiaal; bommen, ijs- en stormflessen, drankjes met de nieuwe condities, en drie gereedschappen.
+- [ ] PR 10 en verder: alchemie, smeden, leerwerk en runen vullen, met de verhalen die ze leren en de meesters.
 
 ## Besluiten
 

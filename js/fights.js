@@ -93,7 +93,7 @@
     if (!isBoss()) add('flee', { auto: !!passive(S, 'fleeAuto'), skill: fleeSkill() });
     // Anything in your Pack that heals, hurts or gets you out, but not food.
     Object.keys(S.items).filter(k => S.items[k] > 0).forEach(k => { const it = R.items[k] || {};
-      if (it.kind !== 'use' || it.food || !(it.heal || it.dmg || it.escape || it.stun) || (it.escape && isBoss())) return;
+      if (it.kind !== 'use' || it.food || !(it.heal || it.dmg || it.escape || it.stun || it.cond || it.cures) || (it.escape && isBoss())) return;
       acts.push({ id: 'item_' + k, item: k, auto: true }); });
     return acts.filter(a => {
       if (a.needs === 'bow' && !(R.items[S.gear.main] || {}).bow) return false;
@@ -136,6 +136,7 @@
     if (a.weapon) d += ((R.items[(S.gear || {}).main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0);
     if (a.skill) for (const sl in S.gear || {}) d += ((R.items[S.gear[sl]] || {}).skillDmg || {})[a.skill] || 0;
     if (t && R.enemies[t.id].type === 'silence') { if (a.fire) d += 2; if (a.weapon) d += (R.items[S.gear.main] || {}).silenceDmg || 0; }
+    if (t && a.weapon) d += ((R.items[(S.gear || {}).main] || {}).vs || {})[R.enemies[t.id].type] || 0;   // vs: { beast: 1 } (craften v3)
     return d + talentDmg(a, t).reduce((n, x) => n + x[1], 0);
   }
   const isSpell = a => a.skill === 'arcana' && !!a.dmg;             // Fuel the Fire, Wildfire and the like
@@ -238,6 +239,8 @@
     if (a.item) {
       H.take(S, a.item); const it = R.items[a.item];
       if (it.heal) { log(ui('healed', { n: drinkUp(a.item) }), 'good'); if (passive(S, 'quickSip') && !F.sip) { F.sip = true; passiveFrom(S, 'quickSip').forEach(edge); clamp(); save(); return render(); } }
+      if (it.cures) [].concat(it.cures).forEach(c => { if (S.conditions[c]) { delete S.conditions[c]; log(ui('curedOf', { c: (L().conditions[c] || [c])[0] }), 'good'); } });
+      if (it.cond) { if (it.days) H.addTimed(S, it.cond, it.days); else H.addCondition(S, it.cond); log(ui('nowCond', { c: (L().conditions[it.cond] || [it.cond])[0] }), 'good'); }   // a draught in the fight (craften v3)
       if (it.escape) return flee();
       if (it.dmg) living().forEach(e => damage(e, it.dmg + (it.fire && R.enemies[e.id].type === 'silence' ? 2 : 0)));
       if (it.stun) living().forEach(e => { if (!R.enemies[e.id].boss && e.hp > 0) stunFoe(e); });   // a flash: every ordinary enemy loses a turn
@@ -295,6 +298,8 @@
       }
       if ((a.stun || (twice && isSpell(a) && passive(S, 'deepCold'))) && t.hp > 0) stunFoe(t);
     });
+    // A wide blade (craften v3, passive cleave): the swing goes on into the next one.
+    if (a.weapon && first && passive(S, 'cleave')) { const next = living().find(e => e !== first); if (next) { passiveFrom(S, 'cleave').forEach(edge); damage(next, passive(S, 'cleave')); } }
     if (raged) F.rage = living().length < F.enemies.length && first.hp <= 0;   // spent, unless this blow felled another
     if (isSpell(a) && passive(S, 'rimeShell')) F.shell = true;
     [...new Set(used)].filter(Boolean).forEach(k => passiveFrom(S, k).forEach(edge));
@@ -321,6 +326,8 @@
     if (S.conditions.poisoned) { S.hp -= 1; }
     if (S.hp <= 0 && passive(S, 'secondWind') && !F.wind) { const k = Object.keys(S.items).find(x => S.items[x] > 0 && (R.items[x] || {}).heal && !R.items[x].food);
       if (k) { F.wind = true; H.take(S, k); S.hp = Math.max(0, S.hp); log(ui('healed', { n: drinkUp(k) }), 'good'); passiveFrom(S, 'secondWind').forEach(edge); } }
+    // A phoenix draught (craften v3): you fall, and get up again with half your health, once.
+    if (S.hp <= 0 && passive(S, 'phoenix') && !F.phoenix) { F.phoenix = true; S.hp = Math.ceil(maxhp(S) / 2); log(ui('phoenixRise'), 'good'); passiveFrom(S, 'phoenix').forEach(edge); delete S.conditions.phoenix; }
     if (S.hp <= 0 && passive(S, 'lastStand') && !F.lastStand) { F.lastStand = true; S.hp = 1; log(ui('lastStand'), 'bad'); passiveFrom(S, 'lastStand').forEach(edge); }
     clamp(); save();
     if (S.hp <= 0) return lose();

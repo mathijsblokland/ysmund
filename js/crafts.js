@@ -16,7 +16,8 @@
   //   test       how hard the test is (the craft's own skill)
   //   makes      2 (this many of its own item, written in `item`), or { item: 'firepot', count: 1 } (a thing in
   //              data/rules.js), { crate: 'salted_fish', count: 2 } (trade goods for your cart), { effect: 'harness' },
-  //              { mat: 'iron_bar', count: 1 } (a material for your supplies, one with made: true)
+  //              { mat: 'iron_bar', count: 1 } (a material for your supplies, one with made: true),
+//              { cart: { name, text, passive: { cartRoom: 2 }, sturdy: true } } (work on your cart, once)
   //   item       the thing it makes: { name, text, kind, ...what it does, as in data/rules.js (heal, cond, days...) }
   //   level      the craft level you need
   //   unlock     how you can learn it: ['story', 'apart'] (craften v3, docs/crafting-plan.md). Words: start, class,
@@ -29,7 +30,13 @@
   //   learn      { how: 'for the story writer: where you learn it', hint: 'when an experiment comes close', where: 'greyhold' (the town
   //              that teaches it, for rumours), rumour: { story: 'a rumour in words of its own' } }
   // An item: name and text (the language file), id (when it is not the recipe's own name), and the rest goes to
-  // data/rules.js as it is: kind ('use', 'gear', 'key'), food, heal, cond, days, cures, slot, armour, skills...
+  // data/rules.js as it is: kind ('use', 'gear', 'key', 'tool'), food, heal, cond, days, cures, slot, armour, skills...
+  // Craften v3 adds (js/engine.js gearFx, js/fights.js):
+  //   passive   { riposte: 1 } on gear you wear, a tool in your Pack or a condition: works like a talent's passive
+  //   vs        { beast: 1 } more weapon damage against that kind of enemy (beast, human, silence)
+  //   kind 'tool' works from the Pack: craft { smithing: 1 } (+1 on its tests; all: every craft), gather { all: 1 }
+  //             (one more find), epic ['smithing'] (epic work without a rare material)
+  //   cond      on a draught (not food) also works in a fight; new conditions in data/rules.js: stoneskin, fortune...
   const UNLOCK = ['start', 'class', 'rogue', 'story', 'master', 'level', 'apart', 'blueprint', 'experiment'];
   const MATERIAL = ['name', 'text', 'icon', 'picture', 'rare', 'made', 'gather', 'road', 'market', 'follows', 'sellsFor'];
   //   gather     { ysmund: 2 } (how often it turns up when you gather there), { greyhold: 'rare' } (only a fine find)
@@ -54,7 +61,10 @@
     else if (m.crate) { out.crate = m.crate; out.n = m.count || 1; }
     else if (m.effect) { out.fx = m.effect; out.n = 1; }
     else if (m.mat) { out.mat = m.mat; out.n = m.count || 1; }
-    else wrong(at, 'makes: a number, or { item }, { crate }, { mat } or { effect }');
+    // Work on your cart (craften v3): { cart: { name, text, passive: { cartRoom: 2 }, sturdy: true } }, done once
+    else if (m.cart) { const { name, text, ...rest } = m.cart; if (!name || !text) wrong(at, 'cart work needs a name and a text');
+      out.fx = id; out.cart = rest; out.n = 1; L.ui['fx_' + id] = name; L.ui['fxd_' + id] = text; }
+    else wrong(at, 'makes: a number, or { item }, { crate }, { mat }, { cart } or { effect }');
     if (r.unlock) { (r.unlock || []).forEach(u => { if (!UNLOCK.includes(u)) wrong(at, `unlock: "${u}" is not a way to learn a recipe (${UNLOCK.join(', ')})`); }); out.unlock = r.unlock.slice(); }
     if (r.learn && r.learn.how) out.how = r.learn.how;
     if (r.learn && r.learn.where) out.where = r.learn.where;      // the town whose story teaches it: rumours name it

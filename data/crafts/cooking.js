@@ -131,9 +131,9 @@ RECIPES({
       level: 2,
       needs: { cod: 2, pine_resin: 1 },
       test: 1,
-      unlock: ['level', 'experiment'],
+      unlock: ['level', 'experiment', 'story'],
       makes: { mat: 'smoked_cod', count: 2 },
-      learn: { how: 'It may come to you as your cooking grows.', hint: 'Fish over a smoky fire.' } },
+      learn: { how: 'It may come to you as your cooking grows, or somebody on the road may show you.', hint: 'Fish over a smoky fire.' } },
 
     honey_cakes: {
       level: 2,
@@ -395,14 +395,14 @@ RECIPES({
       level: 13,
       needs: { whale_fat: 2, barley: 1, cod: 1 },
       test: 4,
-      unlock: ['level'],
+      unlock: ['level', 'story'],
       makes: 2,
       item: {
         name: 'Whaler\'s Supper',
         text: 'What the whalers eat after a hunt. Heals 8, and your crew is happier (+1 mood).',
         kind: 'use', food: true, heal: 8, crewMood: 1 },
       sell: { value: 16, likes: ['ysmund'] },
-      learn: { how: 'It may come to you as your cooking grows.', hint: 'Fat, grain and fish: a whaler\'s meal.' } },
+      learn: { how: 'It may come to you as your cooking grows, or somebody on the road may show you.', hint: 'Fat, grain and fish: a whaler\'s meal.' } },
 
     mushroom_ragout: {
       level: 13,
@@ -460,14 +460,14 @@ RECIPES({
       level: 15,
       needs: { reindeer_milk: 3, salt: 1 },
       test: 4,
-      unlock: ['level'],
+      unlock: ['level', 'story'],
       makes: 2,
       item: {
         name: 'Abbey Cheese',
         text: 'Pale and sharp, made the way the abbey makes it. Heals 4 and makes you Well-fed for 1 day. Saltmere pays well for it.',
         kind: 'use', food: true, heal: 4, cond: 'well_fed', days: 1 },
       sell: { value: 16, likes: ['saltmere'] },
-      learn: { how: 'It may come to you as your cooking grows.', hint: 'Milk, left to sour with salt.' } },
+      learn: { how: 'It may come to you as your cooking grows, or somebody on the road may show you.', hint: 'Milk, left to sour with salt.' } },
 
     golden_broth: {
       level: 16,

@@ -220,14 +220,14 @@ RECIPES({
       level: 6,
       needs: { frostcap: 1, seal_oil: 1, glass_vial: 1 },
       test: 3,
-      unlock: ['level'],
+      unlock: ['level', 'story'],
       makes: 2,
       item: {
         name: 'Night Eyes',
         text: 'Your pupils open wide and stay that way. Night eyes for 2 days: the dark is no worse than the day on the road.',
         kind: 'use', cond: 'night_eyes', days: 2 },
       sell: { value: 10 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Frostcap and seal oil.' } },
+      learn: { how: 'It may come to you as your craft grows, or somebody on the road may show you.', hint: 'Frostcap and seal oil.' } },
 
     ice_flask: {
       level: 7,

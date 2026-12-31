@@ -44,3 +44,14 @@ test('on a road with a deck of its own you also meet what can happen on every ro
     const before = { coast: S.decks.coast.length, road: S.decks.road.length }; g.w.__ysmund.part.travel(i % 2 ? 'ysmund' : 'saltmere'); for (const d in seen) if (S.decks[d].length !== before[d]) seen[d]++; }
   assert.ok(seen.road > seen.coast && seen.coast > 0, JSON.stringify(seen));
 });
+
+// Craften v3, 31 December: stories that teach a recipe and tell you of another, or bring a thing to take apart.
+test('the smith\'s boy teaches the Quick Knife and tells of iron wheels; the stuck peddler can give you a knife to take apart', () => {
+  const g = game().start({ cls: 'fighter' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  const H = g.w.H, S = g.S;
+  g.at('wv_ct_spilled'); g.pick('Help him pick them up'); g.settle();
+  assert.equal(H.knows(S, 'quick_knife'), true); assert.ok(H.heard(S, 'iron_bound_wheels').story); assert.equal(H.knows(S, 'iron_bound_wheels'), false);
+  g.at('wv_rd_peddler'); g.nextCards('miss'); g.pick('Put your shoulder to it'); g.settle();
+  assert.equal(S.items.quick_knife, 1);
+  assert.ok(['wv_ct_spilled', 'wv_ct_widow'].every(id => g.w.CHAPTERS.world.decks.city_ysmund.includes(id)));
+});

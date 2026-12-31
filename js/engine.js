@@ -25,6 +25,7 @@ const sname = k => L().skills[k];
 let S = null;            // the hero being played
 let CH = null;           // current chapter
 let RESUME = null;       // a screen the story is waiting on (test, outcome, level up)
+let ACC = null;   // signing in: { from, step: 'email' | 'code' | 'in' | 'keep' | 'earlier', email, agree, busy, err }
 let KVSHEET = '';   // the card of a crate or a stack: drawn over the whole screen, outside the scrolling page
 let CR_FROM = 'craft', BOOK_OPEN = null;   // the Recipe Book: opened from the workshop or your Pack, and the craft that is open
 // The screen on show. When the same screen is drawn again (you picked a folk, flipped a card,
@@ -801,70 +802,6 @@ function renderAllNews() {
     <button class="btn-dark" id="newsdone">${ui('backToMenu')}</button></main>`);
   $('#newsback').onclick = renderMenu; $('#newsdone').onclick = renderMenu;
 }
-// ---------- your account (js/online.js) ----------
-// Only there when the game knows a database (data/online.js). From the first screen or from the menu, and back there.
-let ACC = null;   // { from, step: 'email' | 'code' | 'in' | 'keep' | 'earlier', email, agree, busy, err }
-const accRow = (id, icon, label, sub) => `<button class="menurow" id="${id}">${ico(icon, 18, '#F2C46E')}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(label)}</span>${sub ? `<span style="font-size:12px;color:#7D8C97;overflow-wrap:anywhere">${esc(sub)}</span>` : ''}</span>${ico('chev', 16, '#7D8C97')}</button>`;
-const accWho = () => NET.email ? ui('accountIn', { e: NET.email }) : ui('accInApple');
-const accLine = () => NET.user ? accWho() : ui('accountSub');
-// A question on top of the screen. The safe answer comes last, as everywhere.
-function askSure(head, text, yes, no, then) {
-  const ov = $('#overlay'), close = () => { ov.classList.remove('on'); ov.innerHTML = ''; };
-  ov.innerHTML = `<div class="dialog" role="alertdialog" aria-label="${esc(head)}">${parchment(`<span style="font-family:var(--fell);font-size:21px;line-height:1.15;color:#231A12">${esc(head)}</span><p style="margin:0;font-size:15px;line-height:1.5">${esc(text)}</p><div style="display:flex;gap:8px;margin-top:6px"><button class="btn-paper" id="sureyes">${esc(yes)}</button><button class="btn-dark" id="sureno" style="flex:1">${esc(no)}</button></div>`, 'padding:16px')}</div>`;
-  ov.classList.add('on'); $('#sureno').onclick = close; $('#sureyes').onclick = () => { close(); then(); };
-}
-function openAccount(from) { ACC = { from, step: NET.user ? 'in' : 'email', email: NET.email, agree: false, busy: false, err: '' }; renderAccount(); }
-// Does something online and shows how it went; the player may have left the page in the meantime.
-async function accDo(work, then) {
-  const a = ACC; if (a.busy) return; a.busy = true; a.err = a.code = ''; renderAccount();
-  try { await work(); a.busy = false; then(a); } catch (e) { a.busy = false; a.err = e.kind === 'stopped' ? '' : e.kind || 'other'; a.code = e.kind === 'human' && e.code || ''; if (a.err === 'ended') a.step = 'email'; }
-  if (ACC === a && SCREEN === 'account') renderAccount();
-}
-function renderAccount() {
-  SCREEN = 'account'; const a = ACC, leave = () => { ACC = null; if (a.from !== 'menu' || !S) return title(); if (a.reopen == null) return renderMenu(); const h = load(a.reopen); h && (!h.passed || h.roams) ? openJournal(a.reopen) : title(); };
-  const back = a.step === 'keep' || a.step === 'earlier' ? () => { a.step = NET.user ? 'in' : 'email'; renderAccount(); } : leave;
-  const err = a.err ? `<p role="alert" style="margin:0;font-size:14.5px;line-height:1.45;color:#F0A592">${ui('accErr_' + a.err)}${a.code ? ` (${esc(a.code)})` : ''}</p>` : '', para = t => `<p style="margin:0;font-size:15.5px;line-height:1.5;color:#D7DEE3">${t}</p>`, go = (label, id) => goldBtn(a.busy ? ui('accBusy') : label, id);
-  const field = `<label class="lab" for="accmail" style="color:#C9A56A">${ui('accEmail')}</label><input class="field" id="accmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(a.email)}">`,
-    agree = `<button class="menurow" id="accagree" role="switch" aria-checked="${a.agree}"><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('accAgree')}</span><span style="font-size:12px;color:#7D8C97">${ui('accAgreeSub')}</span></span><span class="toggle ${a.agree ? 'on' : ''}"><span></span></span></button>`,
-    keep = accRow('acckeep', 'scroll', ui('accKeep'));
-  const body = {
-    email: () => `${NET.ended ? para(ui('accEnded')) : ''}${parchment(`<span style="font-size:15.5px;line-height:1.5">${ui('accWhy')}</span>`, 'padding:14px 16px')}
-      ${DEVICE.canApple ? `${agree}${keep}<button id="accapple" style="min-height:50px;border:0;border-radius:10px;background:#fff;color:#000;font:600 19px -apple-system,system-ui,sans-serif;cursor:pointer"><span aria-hidden="true">\uF8FF</span> ${ui('accApple')}</button><p style="margin:0;font-size:13.5px;text-align:center;color:#9FB0BC">${ui('accOr')}</p>${field}` : field + agree + keep}
-      ${err}${go(ui('accSend'), 'accsend')}<p style="margin:0;font-size:13.5px;line-height:1.45;color:#9FB0BC">${ui('accYoung')}</p>`,
-    code: () => `${para(ui('accCodeSent', { e: esc(a.email) }))}<label class="lab" for="acccode" style="color:#C9A56A">${ui('accCode')}</label><input class="field" id="acccode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="font-size:24px;letter-spacing:6px;text-align:center">
-      ${err}${go(ui('accGo'), 'accenter')}<button class="btn-line" id="accagain">${ui('accAgain')}</button><button class="btn-line" id="accother">${ui('accOther')}</button>`,
-    in: () => `${para(NET.email ? ui('accountIn', { e: `<b>${esc(NET.email)}</b>` }) : ui('accInApple'))}${parchment(`<span role="status" style="font-size:15px;line-height:1.45">${esc(syncLine())}</span>`, 'padding:12px 16px')}${err}
-      <div style="display:flex;flex-direction:column;gap:6px">${SYNC.state.asks.length ? accRow('synask', 'dice', ui('synAsk')) : ''}${accRow('synnow', 'check', ui('synNow'))}${accRow('synearlier', 'clock', ui('synEarlier'), ui('synEarlierSub'))}</div>
-      ${SYNC.state.waiting.length ? section(ui('synWaiting'), `<div style="display:flex;flex-direction:column;gap:6px">${SYNC.state.waiting.map((w, i) => accRow('bring' + i, 'hero', `${w.name} · ${ui('lv')} ${w.level}`, ui('synW_' + w.why))).join('')}</div>`) : ''}
-      ${section(ui('accSettings'), `<div style="display:flex;flex-direction:column;gap:6px">${accRow('acckeep', 'scroll', ui('accKeep'))}${accRow('accout', 'goback', ui('accOut'))}${accRow('accdel', 'close', ui('accDelete'))}</div>`)}`,
-    earlier: () => `${err}${!a.list ? para(ui('accBusy')) : !a.list.length ? para(ui('synNone')) : `<div style="display:flex;flex-direction:column;gap:6px">${a.list.map((b, i) => `<button class="menurow" data-earlier="${i}"><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(b.name)} · ${ui('synBrief', { l: b.level, d: b.day })}</span><span style="font-size:12px;color:#7D8C97">${when(b.created_at)} · ${ui(b.reason === 'daily' ? 'synDaily' : 'synChoice')}</span></span>${ico('chev', 16, '#7D8C97')}</button>`).join('')}</div>`}`,
-    keep: () => parchment(ui_('accKeepText').map(t => `<p style="margin:0;font-size:15px;line-height:1.5">${t}</p>`).join(''), 'padding:14px 16px 16px')
-  }[a.step]();
-  $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
-    <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="accback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui(a.step === 'keep' ? 'accKeep' : a.step === 'earlier' ? 'synEarlier' : 'account')}</h1></div>
-    ${body}<button class="btn-dark" id="accdone" style="margin-top:auto">${ui('back')}</button></main>`);
-  $('#accback').onclick = back; $('#accdone').onclick = back;
-  const press = (id, f) => { const b = $('#' + id); if (b) { b.onclick = f; if (a.busy) b.disabled = true; } };
-  const send = () => { if (!a.agree) { a.err = 'agree'; return renderAccount(); } accDo(() => NET.sendCode(a.email, { title: ui('accHuman'), stop: ui('accHumanStop') }), () => { a.step = 'code'; }); };
-  const inside = () => { a.step = 'in'; SYNC.sync(true).then(() => TALLY.send()); };
-  const mail = $('#accmail'); if (mail) { mail.oninput = () => { a.email = mail.value.trim(); }; mail.onkeydown = e => { if (e.key === 'Enter') send(); }; }
-  press('accagree', () => { a.agree = !a.agree; if (a.err === 'agree') a.err = ''; renderAccount(); });
-  press('accapple', () => { if (!a.agree) { a.err = 'agree'; return renderAccount(); } accDo(() => NET.enterApple(a.agree), inside); });
-  press('accsend', send); press('accagain', send);
-  const code = $('#acccode'), enter = () => { const c = code.value; accDo(() => NET.enter(a.email, c, a.agree), inside); };
-  if (code) code.onkeydown = e => { if (e.key === 'Enter') enter(); };
-  press('accenter', enter); press('accother', () => { a.step = 'email'; a.err = ''; renderAccount(); });
-  press('acckeep', () => { a.step = 'keep'; a.err = ''; renderAccount(); });
-  if (a.step === 'in') SYNC.state.waiting.forEach((w, i) => press('bring' + i, () => { let ok = false; accDo(async () => { ok = await SYNC.bring(w.id); }, () => { if (!ok) notice(ui('bringNoT', { h: w.name }), ui(SYNC.state.problem === 'offline' ? 'accErr_offline' : w.why === 'away' ? 'synW_room' : 'synW_' + w.why) + '.'.repeat(SYNC.state.problem === 'offline' ? 0 : 1)); }); }));
-  press('synnow', () => SYNC.push().then(() => SYNC.sync(true))); press('synask', () => { SYNC.question(true); tell(); });
-  const list = () => accDo(async () => { a.list = await SYNC.earlier(); }, () => {});
-  press('synearlier', () => { a.step = 'earlier'; a.list = null; a.err = ''; list(); });
-  document.querySelectorAll('[data-earlier]').forEach(el => { const b = a.list[+el.dataset.earlier]; el.disabled = a.busy; el.onclick = () => askSure(ui('synGoT'), ui('synGo', { h: b.name, l: b.level, d: b.day }), ui('synGoYes'), ui('no'), () =>
-    accDo(() => SYNC.goBack(b), () => { a.step = 'in'; notice(ui('synDoneT', { d: b.day }), ui('synDone', { h: b.name })); })); });
-  press('accout', () => askSure(ui('accOutT'), ui('accOutText'), ui('accYes'), ui('accNo'), () => { let left = []; const out = () => { a.step = 'email'; a.agree = false; };
-    accDo(async () => { left = await SYNC.ready(); if (!left.length) await SYNC.leave(); }, () => { if (!left.length) return out(); askSure(ui('accStillT'), ui('accStill', { h: left.join(', ') }), ui('accStillYes'), ui('accNo'), () => accDo(() => SYNC.leave(), out)); }); }));
-  press('accdel', () => { let left = false; askSure(ui('accDeleteT'), ui('accDeleteText'), ui('accDeleteYes'), ui('no'), () => accDo(async () => { left = await NET.remove(); }, () => { a.step = 'email'; a.email = ''; a.agree = false; notice(ui('accGoneT'), ui('accGone') + (left ? ui('accGoneApple') : '')); })); });
-}
 // The first time you see a screen: one short card with a tip, and "More" for the full page.
 function coach(key) {
   const T = ((window.HELP || {}).tips || {})[key];
@@ -1513,136 +1450,6 @@ function questCard(id, q, isDone) {
   return open ? `<article class="qcard open">${grain()}${corners()}${inner}</article>` : `<article class="qcard">${inner}</article>`;
 }
 
-// ---------- skill tree ----------
-// Your class in the middle, three paths outwards (design study, boards 08b). Every step of a path is a fork: choose
-// one of two, and both lines meet again in the diamond before the next step. Your folk's own path runs straight down,
-// with your origin skill at its end. Drag, pinch or use the buttons to move; tap a talent to see its fork from close
-// by and choose. All measures are those of the design (a 390 × 655 board) and grow or shrink with the screen.
-const TREE = { rad: [112, 214, 316, 424], joint: [0, 163, 265, 370], off: 52, ang: [-90, 45, 135].map(a => a * Math.PI / 180), folkY: i => 186 + i * 76, w: 390, h: 655, fit: { x: 195, y: 338, z: 0.53 }, min: 0.45, max: 1.5, near: 0.8 };
-const CLASS_ICON = { fighter: 'swords', mage: 'flame', rogue: 'mask', ranger: 'target', alchemist: 'flask' };
-const anA = w => (/^[AEIOU]/.test(w) ? 'an ' : 'a ') + w;
-let TREEV = null, TREELAST = null, TREEFOR = null;      // where you look (null: the whole tree), where you looked before, and whose tree it is
-const n1 = n => Math.round(n * 10) / 10;
-const treeAt = (p, s, o) => { const a = TREE.ang[p], u = [Math.cos(a), Math.sin(a)], side = (o ? 1 : -1) * (p === 1 ? -1 : 1) * TREE.off; return [u[0] * TREE.rad[s] - u[1] * side, u[1] * TREE.rad[s] + u[0] * side]; };
-const treeJoint = (p, s) => [Math.cos(TREE.ang[p]) * TREE.joint[s], Math.sin(TREE.ang[p]) * TREE.joint[s]];
-const talentState = id => { if (S.perks.includes(id)) return 'own'; const c = canLearn(S, id); return c.ok ? 'can' : c.closed ? 'closed' : 'lock'; };
-// Where a talent sits in the tree, to look at its fork from close by.
-function treeSpot(id) {
-  const src = perkSource(S, id), p = src && src.kind === 'class' ? R.classes[S.cls].branches.indexOf(src.branch) : -1;
-  if (p >= 0) { const a = treeAt(p, src.tier - 1, 0), b = treeAt(p, src.tier - 1, 1); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
-  const i = R.races[S.race].branch.indexOf(id); return [0, TREE.folkY(i < 0 ? R.races[S.race].branch.length : i)];
-}
-function treeBox() { const e = $('#treepan'), w = (e && e.clientWidth) || TREE.w, h = (e && e.clientHeight) || TREE.h; return { w, h, k: Math.min(w / TREE.w, h / TREE.h) }; }
-function treeLook(x, y, z, sy) { const b = treeBox(), s = z * b.k; return { z: s, x: b.w / 2 - x * s, y: sy * b.h / TREE.h - y * s }; }
-const treeFit = () => { const b = treeBox(), z = TREE.fit.z * b.k; return { z, x: b.w * TREE.fit.x / TREE.w, y: b.h * TREE.fit.y / TREE.h }; };
-function treeShow(v, glide) {
-  const w = $('#treeworld'), m = $('#treemain'); if (!w) return; const b = treeBox();
-  w.style.transition = glide ? '' : 'none'; w.style.transform = `translate(${n1(v.x)}px, ${n1(v.y)}px) scale(${Math.round(v.z * 1000) / 1000})`;
-  w.style.setProperty('--inv', Math.round(1000 * b.k / Math.max(v.z, TREE.min * b.k)) / 1000); m.classList.toggle('near', v.z >= TREE.near * b.k); TREELAST = v;
-}
-function treeView() {
-  VIEW = 'skills';
-  SCREEN = 'skills';
-  const who = S.slot + S.cls + S.name; if (TREEFOR !== who) { TREEFOR = who; TREEV = TREELAST = null; }
-  const paths = R.classes[S.cls].branches, folk = R.races[S.race].branch, originId = R.backgrounds[S.bg].perk;
-  const sel = SEL && /^(perk|origin):/.test(SEL) ? SEL.split(':')[1] : null, selFork = sel && perkSource(S, sel) ? [sel, perkSource(S, sel).other] : [sel];
-  const lines = { own: '', can: '', dim: '', off: '', folk: '', folkDim: '', gem: '', gemDim: '' };
-  const seg = (A, B) => `M${n1(A[0])} ${n1(A[1])}L${n1(B[0])} ${n1(B[1])}`, dia = (x, y, r) => `M${n1(x)} ${n1(y - r)}L${n1(x + r)} ${n1(y)}L${n1(x)} ${n1(y + r)}L${n1(x - r)} ${n1(y)}Z`;
-  const node = (id, at, w, state, tint, o = {}) => { const shift = o.shift || [0, 0], my = n1(at[1] + (shift[1] ? -1 : 1) * (w / 2 + (o.mastery ? 15 : 7)));
-    const word = { own: ui('learned'), can: ui('canLearn'), lock: ui('lockedW'), closed: ui('closedW') }[state];
-    return `<button class="tn ${state} ${o.mastery ? 'mastery' : ''} ${selFork.includes(id) ? 'sel' : ''}" data-sel="${o.icon ? 'origin' : 'perk'}:${id}" aria-label="${esc(pname(id))}, ${esc(word)}" style="left:${n1(at[0])}px;top:${n1(at[1])}px;width:${w}px;height:${w}px;margin:${-w / 2}px 0 0 ${-w / 2}px;--t:${tint}"><span class="tnb"></span>${ico(o.icon || perkIcon(id), o.mastery ? 27 : w > 45 ? 24 : 20, { own: '#141A22', can: '#F3EBDA', lock: '#8FA3B0', closed: '#4A5966' }[state], 1.7)}</button>
-      <span class="tnl ${state}" style="left:${n1(at[0] + shift[0])}px;top:${my}px;transform:translateY(${shift[1] ? '-100%' : '0'})">${esc(pname(id))}</span>`; };
-  const nodes = paths.map((b, p) => R.branches[b].map((fork, s) => {
-    const pick = pickAt(S, b, s + 1), J = treeJoint(p, s), K = s < 3 ? treeJoint(p, s + 1) : null;
-    if (s) lines[pickAt(S, b, s) ? 'gem' : 'gemDim'] += dia(J[0], J[1], 8);
-    return fork.map((id, o) => { const N = treeAt(p, s, o), st = talentState(id), kind = st === 'own' ? 'own' : st === 'closed' ? 'off' : st === 'can' ? 'can' : 'dim';
-      lines[kind] += seg(J, N); if (K) lines[kind === 'can' ? 'dim' : kind] += seg(N, K);
-      // The name goes where no line runs: outwards on the upper path, above the outer talent of the lower ones.
-      const shift = p === 0 ? [o ? 14 : -14, 0] : Math.abs(N[0]) > Math.abs(N[1]) ? [0, 1] : [s ? 0 : Math.sign(N[0]) * 8, 0];
-      return node(id, N, s === 3 ? 50 : 52, st, '#E0A040', { mastery: s === 3, shift }); }).join('');
-  }).join('')).join('')
-    + folk.map((id, i) => { const y = TREE.folkY(i); lines[S.perks.includes(id) ? 'folk' : 'folkDim'] += `M0 ${i ? y - 55 : 48}V${y - 21}`; return node(id, [0, y], 42, talentState(id), '#5E9A9B'); }).join('')
-    + node(originId, [0, TREE.folkY(folk.length)], 42, 'own', '#8C7BB8', { icon: 'map' });
-  const line = (d, attrs) => d ? `<path d="${d}" fill="none" ${attrs}></path>` : '';
-  const rings = TREE.rad.map((q, i) => { const x = 26 + Math.sqrt(q * q / 2 - 676); return `<span class="tring" style="left:${n1(x)}px;top:${n1(52 - x)}px">${ui('lv')} ${R.tiers[i + 1].level}</span>`; }).join('');
-  const titles = paths.map((b, p) => `<button class="tpath ${p ? 'low' : ''}" data-path="${p}" style="left:${[0, 255, -255][p]}px"><span>${esc(L().branches[b])}</span><small>${esc(L().masteries[b])}</small></button>`).join('');
-  const zbtn = (id, label, icon) => `<button class="tzoom" id="${id}" aria-label="${esc(label)}">${ico(icon, 20, '#F2C46E')}</button>`;
-  const legend = [['deck', 'deck'], ['swords', 'attack'], ['shield', 'body'], ['compass', 'story']].map(([i, k]) => `<span>${ico(i, 14, '#C9A56A')}${esc(ui('kind_' + k))}</span>`).join('');
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main treemain" id="treemain">
-    <div class="treepan" id="treepan"><div class="treeworld" id="treeworld">
-      <span class="tstars" aria-hidden="true" style="box-shadow:${treeStars(S.cls)}"></span>
-      <svg aria-hidden="true" width="1200" height="1200" viewBox="-600 -600 1200 1200" class="tlines">
-        <g fill="none" stroke="#C99A4A" stroke-opacity="0.2"><circle r="112" stroke-width="1.4"></circle><circle r="214" stroke-width="1.4"></circle><circle r="316" stroke-width="1.4"></circle><circle r="424" stroke-width="1.6"></circle><circle r="432" stroke-width="1" stroke-dasharray="2 9"></circle></g>
-        ${line(lines.off, 'stroke="#2C3844" stroke-width="2"')}${line(lines.dim, 'stroke="#465666" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"')}${line(lines.can, 'stroke="#C99A4A" stroke-width="3" stroke-linecap="round"')}${line(lines.own, 'stroke="#E0A040" stroke-opacity="0.28" stroke-width="13" stroke-linecap="round"')}${line(lines.own, 'stroke="#F2C46E" stroke-width="4.5" stroke-linecap="round"')}${line(lines.folkDim, 'stroke="#465666" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"')}${line(lines.folk, 'stroke="#5E9A9B" stroke-width="4.5" stroke-linecap="round"')}
-        ${lines.gemDim ? `<path d="${lines.gemDim}" fill="#141A22" stroke="#465666" stroke-width="2"></path>` : ''}${lines.gem ? `<path d="${lines.gem}" fill="#F2C46E" stroke="#7A4A10" stroke-width="1.5"></path>` : ''}</svg>
-      ${rings}${treeCore()}${nodes}${titles}</div></div>
-    <div class="tscrim" aria-hidden="true"></div>
-    <div class="thead"><span>${ui('classTreeW')}</span><h1 class="h1">${esc(L().classes[S.cls].name)}</h1></div>
-    <span class="ptspill treepts"><span></span>${S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: S.talentPts })}</span>
-    ${sel ? treeSheet(sel) : `<div class="tzooms">${zbtn('tzin', ui('zoomIn'), 'plus')}${zbtn('tzout', ui('zoomOut'), 'minus')}${zbtn('tzfit', ui('wholeTree'), 'fit')}</div>${S.treeNews ? `<section class="tsheet" id="treenews"><p>${esc(ui('treeNews', { n: S.talentPts }))}</p><button class="btn-dark" id="treeok">${ui('treeNewsOk')}</button></section>` : ''}<div class="tlegend">${legend}</div>`}</main>${nav()}`);
-  bindTree(sel); bindChrome();
-}
-// The middle of the tree: the picture of your class on a dark stone; as long as it has none, its icon on a gold one.
-// CORE_FIT: how wide each picture is (in % of the middle), so that it stays inside the stone with room around it.
-// A round one can be larger than one that runs from corner to corner. Measured in tests/quest-start.test.js.
-const CORE_FIT = { fighter: 57, mage: 77, ranger: 48, rogue: 53, alchemist: 71 };
-function treeCore() {
-  const src = (window.IMAGES || {})['class_' + S.cls];
-  return `<div class="tcore ${src ? 'pic' : ''}"><span></span>${src ? picImg(src, CORE_FIT[S.cls]) : ico(CLASS_ICON[S.cls], 46, '#141A22', 1.6)}</div>`;
-}
-// The stars behind the tree: always the same ones for a class.
-const TSTARS = {};
-function treeStars(cls) {
-  if (TSTARS[cls]) return TSTARS[cls]; let q = [...cls].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 2147483647; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647;
-  return TSTARS[cls] = Array.from({ length: 150 }, () => `${Math.round(rnd() * 1040 - 520)}px ${Math.round(rnd() * 1080 - 560)}px 0 ${rnd() > 0.67 ? 0.6 : 0}px rgba(231,236,239,${[0.18, 0.3, 0.5][Math.floor(rnd() * 3)]})`).join(',');
-}
-// The parchment at the bottom: the two talents of a fork side by side, or one of your folk or origin.
-function treeSheet(id) {
-  const src = perkSource(S, id), race = src && src.kind === 'race', cost = src ? perkCost(src) : 0, ptsW = cost === 1 ? ui('pointOne') : ui('pointsN', { n: cost });
-  const kindW = { deck: 'deck', swords: 'attack', shield: 'body', compass: 'story', star: 'body' };
-  const card = x => { const st = talentState(x), c = canLearn(S, x), icon = src ? perkIcon(x) : 'map';
-    return `<div class="tcard ${st}" data-card="${x}"><span class="tkind">${ico(icon, 14, '#7A4A10', 1.8)}${esc(src ? ui('kind_' + (kindW[icon] || 'body')) : ui('origin'))}</span><span class="tname">${esc(pname(x))}</span><span class="ttext">${esc(pdesc(x))}</span><span style="flex-grow:1"></span>${st === 'can' ? `<button class="tlearn" ${x === id ? 'id="learn"' : ''} data-learn="${x}">${ui(cost === 1 ? 'learnCost' : 'learnCosts', { n: cost })}</button>` : `<span class="tstat">${st === 'own' ? ui('learned') : esc(c.why)}</span>`}</div>`; };
-  const fork = src && src.kind === 'class' ? R.branches[src.branch][src.tier - 1] : [id], pick = fork.length > 1 && fork.some(x => S.perks.includes(x));
-  const where = !src ? `${ui('origin')} · ${L().backgrounds[S.bg].name}` : race ? `${ui('race2')} · ${ptsW}` : `${L().branches[src.branch]} · ${src.tier === 4 ? ui('masteryW') : ui('stepN', { n: src.tier })} · ${ui('lv')} ${R.tiers[src.tier].level} · ${ptsW}`;
-  const head = !src ? ui('originSkill') : race ? L().races[S.race].name.replace(' (Northfolk)', '') : src.tier === 4 ? ui('becomeA', { m: anA(L().masteries[src.branch]) }) : ui('chooseOne');
-  const note = !src ? ui('originNote') : race ? ui('folkNote') : pick ? ui('madeChoice') : src.tier === 4 ? ui('oneMastery') : ui('otherCloses');
-  return `<section class="tsheet" id="pop" aria-label="${esc(pname(id))}">${corners()}<div class="tshead"><div><span>${esc(where)}</span><b>${esc(head)}</b></div><button id="popclose" aria-label="${ui('close')}">${ico('close', 20, '#5A4632', 1.9)}</button></div>
-    <div class="tcards">${fork.map(card).join('')}${fork.length > 1 ? `<span class="tor" aria-hidden="true">${ui('orW')}</span>` : ''}</div><p>${esc(note)}</p></section>`;
-}
-function bindTree(sel) {
-  const pan = $('#treepan'), zmin = () => TREE.min * treeBox().k, zmax = () => TREE.max * treeBox().k;
-  // Glide from where you looked to where you look now: the page was drawn again, so start from the old spot.
-  const from = TREELAST, to = sel ? treeLook(...treeSpot(sel), 1.05, 178) : TREEV || treeFit();
-  if (from && (from.x !== to.x || from.y !== to.y || from.z !== to.z)) { treeShow(from); void pan.offsetWidth; treeShow(to, true); } else treeShow(to);
-  let v = to, moved = 0, pts = new Map(), last = null;
-  const set = (nv, glide) => { v = nv; TREEV = nv; treeShow(nv, glide); };
-  const zoom = (f, cx, cy, glide) => { const z = Math.max(zmin(), Math.min(zmax(), v.z * f)), q = z / v.z; set({ z, x: cx - (cx - v.x) * q, y: cy - (cy - v.y) * q }, glide); };
-  const choose_ = key => { SEL = key; if (!key) TREEV = null; treeView(); };
-  document.querySelectorAll('.tn').forEach(b => b.onclick = () => choose_(b.dataset.sel));
-  document.querySelectorAll('[data-path]').forEach(b => b.onclick = () => { const a = TREE.ang[+b.dataset.path]; if (SEL) { SEL = null; TREEV = treeLook(Math.cos(a) * 240, Math.sin(a) * 240, 0.95, 320); return treeView(); } set(treeLook(Math.cos(a) * 240, Math.sin(a) * 240, 0.95, 320), true); });
-  document.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { S.treeNews = false; learn(S, b.dataset.learn); treeView(); });
-  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; }, mid = f => () => { const b = treeBox(); zoom(f, b.w / 2, b.h / 2, true); };
-  on('#popclose', () => choose_(null)); on('#tzin', mid(1.35)); on('#tzout', mid(1 / 1.35)); on('#tzfit', () => { set(treeFit(), true); TREEV = null; });
-  on('#treeok', () => { S.treeNews = false; save(); treeView(); });
-  const where = () => { const a = [...pts.values()], r = pan.getBoundingClientRect(), x = a.reduce((n, p) => n + p.x, 0) / a.length - r.left, y = a.reduce((n, p) => n + p.y, 0) / a.length - r.top; return { x, y, d: a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; };
-  pan.onpointerdown = e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; last = where(); };
-  pan.onpointermove = e => {
-    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const now = where();
-    moved += Math.hypot(now.x - last.x, now.y - last.y) + Math.abs(now.d - last.d); if (moved < 6) { last = now; return; }
-    if (!pan.hasPointerCapture(e.pointerId)) try { pan.setPointerCapture(e.pointerId); } catch (err) { /* the pointer is gone */ }
-    if (now.d && last.d) zoom(now.d / last.d, now.x, now.y);
-    const b = treeBox(), lim = (n, a, c) => Math.max(a, Math.min(c, n)), far = 440 * v.z;      // the tree never leaves the screen
-    set({ z: v.z, x: lim(v.x + now.x - last.x, -far + b.w * 0.2, far + b.w * 0.8), y: lim(v.y + now.y - last.y, -far + b.h * 0.2, far + b.h * 0.8) }); last = now;
-  };
-  const up = e => { pts.delete(e.pointerId); if (pts.size) last = where(); };
-  pan.onpointerup = up; pan.onpointercancel = up;
-  if (pan.__click) { pan.removeEventListener('click', pan.__click, true); pan.removeEventListener('wheel', pan.__wheel); }   // the page is reused
-  pan.__click = e => { if (moved >= 6) { moved = 0; e.stopPropagation(); e.preventDefault(); } };
-  pan.addEventListener('click', pan.__click, true);
-  pan.__wheel = e => { e.preventDefault(); const r = pan.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * 0.002), e.clientX - r.left, e.clientY - r.top); };
-  pan.addEventListener('wheel', pan.__wheel, { passive: false });
-}
-
 // ---------- falling, conditions that last a while, and using what is in your Pack ----------
 // You fell (health 0). Wherever you wake up: patched up to full health, rid of what the fight did to you, with a
 // Brush with Death that nothing cures, and less liked by the faction of that place (rules: death). Counted.
@@ -1910,14 +1717,22 @@ const PART = {
   get BOOK_OPEN() { return BOOK_OPEN; }, set BOOK_OPEN(v) { BOOK_OPEN = v; },
   get PACKMSG() { return PACKMSG; }, set PACKMSG(v) { PACKMSG = v; },
   get KVSHEET() { return KVSHEET; }, set KVSHEET(v) { KVSHEET = v; },
-  blessings, reshuffle, classTalents, forgetTalents, reconcile,
-  R, addXp, chapter, ui, passive, foeName, save, levelGate, render, skill, iname, pname, L, sname, maxhp, passiveFrom,
-  edge, H, clamp, showCheck, isClassCard, val, W, parchment, esc, chip, goldBtn, $, go, screen, hud, nav, bindChrome,
-  tryAgain, backToStep, ename, darkChip, slot, itemIcon, refPic, coach, buzz, itemColour, tipCard, tipLab, itemKind,
-  tipName, tipText, idesc, matPic, section, repLabel, metFactions, tabs, bindSel, deadlyRoad, condLossAhead,
-  renderInter, passTime, drawEvent, PHASES, meetEvent, openView, shuffle, baseDeck, cardTotal, itemPic, cardSign,
-  cardFaceBig, SKILL_STYLE, feel, hear, testDone, hub, infoText, heroView, picImg
+  get ACC() { return ACC; }, set ACC(v) { ACC = v; },
+  blessings, reshuffle, classTalents, forgetTalents, reconcile, R, addXp, chapter, ui, passive, foeName, save,
+  levelGate, render, skill, iname, pname, L, sname, maxhp, passiveFrom, edge, H, clamp, showCheck, isClassCard, val, W,
+  parchment, esc, chip, goldBtn, $, go, screen, hud, nav, bindChrome, tryAgain, backToStep, ename, darkChip, slot,
+  itemIcon, refPic, coach, buzz, itemColour, tipCard, tipLab, itemKind, tipName, tipText, idesc, matPic, section,
+  repLabel, metFactions, tabs, bindSel, deadlyRoad, condLossAhead, renderInter, passTime, drawEvent, PHASES, meetEvent,
+  openView, shuffle, baseDeck, cardTotal, itemPic, cardSign, cardFaceBig, SKILL_STYLE, feel, hear, testDone, hub,
+  infoText, heroView, picImg, canLearn, perkSource, perkIcon, pickAt, perkCost, pdesc, learn, NET, title, renderMenu,
+  load, openJournal, syncLine, SYNC, when, ui_, TALLY, notice, tell
 };
+const {
+  treeView, CORE_FIT
+} = Object.assign(PART, window.PARTS.treeView(PART));
+const {
+  renderAccount, askSure, accRow, accLine, openAccount
+} = Object.assign(PART, window.PARTS.accountView(PART));
 const { fixup, freshMarks } = Object.assign(PART, window.PARTS.oldSaves(PART));
 const {
   choiceBonus, crewWith, settleWages, returnParties, moodAll, CV

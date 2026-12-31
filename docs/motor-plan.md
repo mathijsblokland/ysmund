@@ -9,7 +9,7 @@
 - [x] Stap 2: craften (`js/craft-rules.js`, `js/craft-view.js`)
 - [x] Stap 3: karavaan, crew en zoektochten (`js/caravan-rules.js`, `js/caravan-view.js`)
 - [x] Stap 4: reparaties van oude saves (`js/old-saves.js`)
-- [ ] Stap 5: skill tree en account
+- [x] Stap 5: skillpagina en account (`js/tree-view.js`, `js/account-view.js`). De motor is nu 196 kB.
 - [ ] Later: de teksten van de taveerne en `data/world.js`, vijanden als één blok, opmaak uit de code
 
 ## Hoe een deel werkt

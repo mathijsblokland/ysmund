@@ -16,7 +16,13 @@
     // 1. what you find when you take things apart
     [['city_ysmund', 'wv_ct_strongbox'], ['city_greyhold', 'wv_ct_strongbox'], ['city_saltmere', 'wv_ct_strongbox'], ['road', 'wv_rd_sledge']],
     // 2. Craften v3: somebody shares a dish with you (a rumour you tasted)
-    [['city_ysmund', 'wv_ct_cookstall'], ['city_greyhold', 'wv_ct_cookstall'], ['city_saltmere', 'wv_ct_cookstall'], ['city_camp', 'wv_cp_supper'], ['road', 'wv_rd_shared']]
+    [['city_ysmund', 'wv_ct_cookstall'], ['city_greyhold', 'wv_ct_cookstall'], ['city_saltmere', 'wv_ct_cookstall'], ['city_camp', 'wv_cp_supper'], ['road', 'wv_rd_shared']],
+    // 3. Craften v3: stories that teach a recipe or bring a thing to take apart
+    [['city_ysmund', 'wv_ct_spilled'], ['city_ysmund', 'wv_ct_widow'], ['city_greyhold', 'wv_gh_assayer'],
+     ['city_greyhold', 'wv_gh_belt'], ['city_saltmere', 'wv_sm_kitchen'], ['city_saltmere', 'wv_sm_vellum'],
+     ['city_saltmere', 'wv_sm_pawn'], ['city_camp', 'wv_cp_bowyer'], ['city_camp', 'wv_cp_tales'],
+     ['road', 'wv_rd_peddler'], ['road', 'wv_rd_milestone'], ['snow', 'wv_sn_trapper'], ['snow', 'wv_sn_crampons'],
+     ['pass', 'wv_ps_forge'], ['coast', 'wv_cs_saltpans'], ['coast', 'wv_cs_driftwood'], ['night', 'wv_nt_boglights']]
   ];
 
   // In this order. A name, and what it does with the hero (s).

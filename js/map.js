@@ -52,7 +52,7 @@
     S.stats = S.stats || {}; S.stats.journeys = (S.stats.journeys || 0) + 1; S.stats.roadDays = (S.stats.roadDays || 0) + route.days;
     ensureCaravan(S);
     const less = Object.keys(CV().eventLess).reduce((n, r) => n + (crewWith(S, r) ? CV().eventLess[r] : 0), 0);
-    const chance = [0.35, 0.6, 0.85][route.danger] + (night && !crewWith(S, 'scout') && !passive(S, 'nightRoad') ? 0.25 : 0) - less - (passive(S, 'roadSafe') || 0);
+    const RE = W().roadEvent, chance = RE.danger[route.danger] + (night && !crewWith(S, 'scout') && !passive(S, 'nightRoad') ? RE.night : 0) - less - (passive(S, 'roadSafe') || 0);
     // At night the deck of the night comes first. Then the deck of this road or the one of every road: the one with more events has
     // more chance, so that you see both.
     const size = d => ((chapter().decks || {})[d] || []).length, own = [...new Set([...route.legs.map(l => l.deck).filter(Boolean), 'road'])].map(d => [Math.random() ** (1 / Math.max(1, size(d))), d]).sort((a, b) => b[0] - a[0]).map(x => x[1]);

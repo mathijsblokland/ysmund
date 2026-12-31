@@ -179,47 +179,9 @@ function keepScrollOnRedraw(app) {
     }
   });
 }
-function fixup(s) {
-  if (!window.SAVEFILE.isId(s.uid)) s.uid = window.SAVEFILE.newId();   // heroes from before 0.1.3 had no number of their own
-  // Sleeping used to add a Blessing every night, without end. Decks from then go back to the limit.
-  if (blessings(s) > R.maxBlessings) { let n = 0; s.extra = s.extra.filter(c => c !== 'blessing' || ++n <= R.maxBlessings); reshuffle(s); }
-  if (!s.world) ((window.CHAPTERS[s.chapter] || {}).migrate || []).forEach(f => f(s));
-  // Chapters can bring their own repairs for old saves (chapter.migrate: functions of the save).
-  if (s.world) ((window.CHAPTERS.world || {}).migrate || []).forEach(f => f(s));
-  if (s.abilityPts == null) s.abilityPts = s.skillPts || 0;
-  // Players who already travelled know the map: no 'New' mark for them.
-  // Saves already in the open world get the end page of chapter 1 for the journal (as far as it is known).
-  if (s.world && !s.chapters && s.flags && s.flags.outcome) s.chapters = [{ n: 1, title: (window.CHAPTERS[1] || {}).title || 'The Dark Beacon', outcome: s.flags.outcome, stars: { 'The True Light': 4, 'Light Without Answers': 3, 'A Bitter Flame': 2 }[s.flags.outcome] || 2, level: s.level, day: s.day || 1, tests: (s.stats || {}).tests || 0, passed: (s.stats || {}).passed || 0, clues: ((window.CHAPTERS[1] || {}).clues || []).filter(k => s.flags[k]).length, quests: 0, rep: Object.assign({}, s.rep) }];
-  if (s.flags && Object.keys(s.visited || {}).length > 1) s.flags.map_seen = true;
-  // Skills that cure something do so once, when learned. Saves from before a cure existed get it now, once.
-  s.cured = s.cured || [];
-  // Saves from before every choice had a name of its own (data/choice-names.js). A choice used to be remembered by its
-  // place in the scene, and later by its text. What the save said is kept in s.memOld for a few versions.
-  if (s.memV !== 3) nameChoices(s);
-  s.v = SAVE_V;
-  // Talents from before the tree of choices: back to points, once, to spend again.
-// New events also reach a world that is already being played: once, on top of the decks it has.
-  if (s.world && s.decks && (s.evV || 0) < 1) { s.evV = 1; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_strongbox'], ['city_greyhold', 'wv_ct_strongbox'], ['city_saltmere', 'wv_ct_strongbox'], ['road', 'wv_rd_sledge']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
-  // Craften v3: somebody shares a dish with you (a rumour you tasted)
-  if (s.world && s.decks && (s.evV || 0) < 2) { s.evV = 2; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_cookstall'], ['city_greyhold', 'wv_ct_cookstall'], ['city_saltmere', 'wv_ct_cookstall'], ['city_camp', 'wv_cp_supper'], ['road', 'wv_rd_shared']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
-  if (s.treeV !== 2) { if (s.perks.some(id => classTalents(s.cls).includes(id))) { forgetTalents(s); s.treeNews = true; } s.treeV = 2; }
-  if (s.perks.includes('adaptable') && s.adapted !== 2) { s.talentPts = (s.talentPts || 0) + 1; s.adapted = 2; }   // it used to give back only what it cost
-  s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
-  return reconcile(s);
-}
 
 // Saves of version 3 and 4 are ours; a higher number comes from a newer game.
 const SAVE_V = window.SAVEFILE.SAVE_V, ours = s => !!s && s.v >= 3 && s.v <= SAVE_V;
-function nameChoices(s) {
-  const old = window.OLD_CHOICES, name = k => { const i = String(k).indexOf('#'), n = i > 0 && (old[k.slice(0, i)] || {})[k.slice(i + 1)]; return n ? k.slice(0, i + 1) + n : k; };
-  const all = o => { const m = {}; for (const k in o) m[name(k)] = o[k]; return m; };
-  if (Object.keys(s.mem || {}).length) s.memOld = s.mem;
-  s.mem = all(s.mem || {}); if (s.tried) s.tried = all(s.tried);
-  if (s.lastTry) s.lastTry = name(s.lastTry);
-  // A test or an outcome that was still on the screen.
-  for (const at of [s.step && s.step.at, ...(s.tests || []).map(t => t && t.p && t.p.at)]) if (at && at.key) at.key = name(at.key);
-  s.memV = 3;
-}
 
 // ---------- saving ----------
 // '0.1.0', and in the test version also which build it is: '0.1.0 test 1a2b3c4' (tools/build.mjs).
@@ -523,7 +485,7 @@ function newHero(slot, name, race, bg, cls, extra) {
   const add = o => { for (const k in o) sk[k] += o[k]; };
   add(R.classes[cls].skills); add(R.races[race].skills); add(R.backgrounds[bg].skills); add(extra);
   const hp = R.classes[cls].hp + (R.races[race].hp || 0);
-  const s = { v: SAVE_V, memV: 3, treeV: 2, evV: 2, uid: window.SAVEFILE.newId(), slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
+  const s = { v: SAVE_V, ...freshMarks(), uid: window.SAVEFILE.newId(), slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
     xp: 0, level: 1, abilityPts: 0, talentPts: 1 + (R.races[race].treePoints || 0), pendingLevel: 0,
     perks: [R.backgrounds[bg].perk], items: {}, gear: Object.assign({}, R.classes[cls].gear), conditions: {}, flags: {},
     rep: { watch: 0, quay: 0, rimeborn: 0 }, nights: 0, pile: [], extra: [], needShuffle: false, fight: null, inter: null };
@@ -1941,6 +1903,7 @@ const PART = {
   get BOOK_OPEN() { return BOOK_OPEN; }, set BOOK_OPEN(v) { BOOK_OPEN = v; },
   get PACKMSG() { return PACKMSG; }, set PACKMSG(v) { PACKMSG = v; },
   get KVSHEET() { return KVSHEET; }, set KVSHEET(v) { KVSHEET = v; },
+  blessings, reshuffle, classTalents, forgetTalents, reconcile,
   R, addXp, chapter, ui, passive, foeName, save, levelGate, render, skill, iname, pname, L, sname, maxhp, passiveFrom,
   edge, H, clamp, showCheck, isClassCard, val, W, parchment, esc, chip, goldBtn, $, go, screen, hud, nav, bindChrome,
   tryAgain, backToStep, ename, darkChip, slot, itemIcon, refPic, coach, buzz, itemColour, tipCard, tipLab, itemKind,
@@ -1948,6 +1911,7 @@ const PART = {
   renderInter, passTime, drawEvent, PHASES, meetEvent, openView, shuffle, baseDeck, cardTotal, itemPic, cardSign,
   cardFaceBig, SKILL_STYLE, feel, hear, testDone, hub, infoText, heroView, picImg
 };
+const { fixup, freshMarks } = Object.assign(PART, window.PARTS.oldSaves(PART));
 const {
   choiceBonus, crewWith, settleWages, returnParties, moodAll, CV
 } = Object.assign(PART, window.PARTS.caravanRules(PART));

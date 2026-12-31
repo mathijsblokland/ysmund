@@ -9,14 +9,15 @@ Craften moet een reden zijn om te reizen, te zoeken en te leren, en niet iets wa
 Dit bestand houdt bij wat besloten is en hoe ver we zijn. Werk de stand bij in dezelfde PR als de stap zelf.
 
 ## Stand
-- [ ] PR 1: prijzen en kratten. Losse grondstoffen iets duurder, met prijs en voorraad die meebewegen met de markt. Losse grondstoffen uit een krat verkoop je niet met winst terug. De krat gezouten vis vraagt meer kabeljauw.
-- [ ] PR 2: de vorm in de data. Recepten krijgen `unlock` (level, master, story, apart, blueprint, experiment). Bewerkte materialen en onderdelen worden materialen met `made: true`. De receptcontrole controleert dat elk materiaal te krijgen is.
-- [ ] PR 3: bewerkte materialen (iron bar, cured leather, tallow, glass vial, rune chalk, silver blank). Bestaande recepten gaan ze vragen.
-- [ ] PR 4: levelkeuze en geruchten. Bij elk craftlevel kies je één van twee recepten die je nog niet kent; de ander wordt een gerucht. Het Recipe Book toont geen onbekende recepten meer met hoe je ze leert, maar drie stappen: nog nooit van gehoord (alleen geteld), gerucht (naam en per manier die je kent één vage hint) en bekend. Ontwerp: pagina "Recepten: geruchten" op het canvas (R1, R2).
-- [ ] PR 5: uit elkaar halen, versie 2. Elk wapen en harnas kan het, met een onderdeel als opbrengst. Blauwdrukken als vondst.
-- [ ] PR 6: kwaliteit (common tot epic) op wapens, gear, sieraden en gereedschap. Hier ligt het meeste risico voor saves: `npm run alles`.
-- [ ] PR 7: vijanden en plekken. Elke vijand laat iets vallen; voorraad per plek die bijvult. De 26 nieuwe grondstoffen.
-- [ ] PR 8 en verder: de vakken vullen, per vak een PR, met de verhalen die ze leren en de meesters.
+- [x] PR 1 (#181): prijzen en kratten. Losse grondstoffen iets duurder, met prijs en voorraad die meebewegen met de markt. Losse grondstoffen uit een krat verkoop je niet met winst terug. De krat gezouten vis vraagt meer kabeljauw.
+- [x] PR 2 (#184): de vorm in de data. Recepten krijgen `unlock` (level, master, story, apart, blueprint, experiment). Bewerkte materialen en onderdelen worden materialen met `made: true`. De receptcontrole controleert dat elk materiaal te krijgen is.
+- [x] PR 3: bewerkte materialen (iron bar, cured leather, tallow, glass vial, rune chalk, silver blank). Bestaande recepten gaan ze vragen.
+- [x] PR 4: levelkeuze en geruchten. Geruchten en de levelkeuze zijn klaar (#185); de levels tot 25 en het pad per vak zijn klaar (4b). Bij elk craftlevel kies je één van twee recepten die je nog niet kent; de ander wordt een gerucht. Het Recipe Book toont geen onbekende recepten meer met hoe je ze leert, maar drie stappen: nog nooit van gehoord (alleen geteld), gerucht (naam en per manier die je kent één vage hint) en bekend. Ontwerp: pagina "Recepten: geruchten" op het canvas (R1, R2).
+- [x] PR 5: uit elkaar halen, versie 2. Elk wapen en harnas kan het, met een onderdeel als opbrengst. Blauwdrukken als vondst.
+- [x] PR 6: kwaliteit (common tot epic) op wapens, gear, sieraden en gereedschap. Hier ligt het meeste risico voor saves: `npm run alles`.
+- [x] PR 7: vijanden en plekken. Elke vijand laat iets vallen; voorraad per plek die bijvult. De 26 nieuwe grondstoffen.
+- [x] PR 8: Koken gevuld (48 recepten, reisvoedsel voor de crew), proeven (stalletje, herders, pelgrims) en het verhaalwoord `rumour`.
+- [ ] PR 9 en verder: alchemie, smeden, leerwerk en runen vullen, met de verhalen die ze leren en de meesters.
 
 ## Besluiten
 

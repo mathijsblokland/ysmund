@@ -184,7 +184,9 @@
     item: x => counted(x, (S, k, n) => n < 0 ? window.H.take(S, k, -n) : n && window.H.give(S, k, n)),
     material: x => counted(x, (S, k, n) => n < 0 ? window.H.takeMat(S, k, -n) : window.H.giveMat(S, k, n)),
     rep: x => { if (typeof x !== 'object') throw wrong('effect-value', 'rep'); return counted(x, (S, k, n) => { S.rep[k] = (S.rep[k] || 0) + n; }); },
-    recipe: x => each(x, (S, k) => window.H.learn(S, k)), card: x => each(x, (S, k) => window.H.addCard(S, k)),
+    recipe: x => each(x, (S, k) => window.H.learn(S, k)),
+    // rumour: 'oathblade' · a story only tells you of a recipe: it shows up in the Recipe Book with a vague hint (craften v3)
+    rumour: x => each(x, (S, k) => window.H.hear(S, k, 'story', S.place || 1)), card: x => each(x, (S, k) => window.H.addCard(S, k)),
     // { city: 'ev_oskar' } an event goes back between the others, so you can meet it again
     deck: x => { if (!x || typeof x !== 'object' || Array.isArray(x)) throw wrong('effect-value', 'deck'); return S => Object.keys(x).forEach(k => list(x[k]).forEach(id => window.H.deckAdd(S, k, id))); },
     // 'wounded' · { well_fed: 3 } for so many days

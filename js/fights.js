@@ -347,10 +347,22 @@
     if (!it.food && passive(S, 'panacea')) { for (const c in S.conditions) if (!(R.conditions[c] || {}).lasting && c !== 'inspired' && c !== 'well_fed' && c !== 'warm') delete S.conditions[c]; S.extra = (S.extra || []).filter(c => c !== 'curse'); S.pile = S.pile.filter(c => c !== 'curse'); }
     return h;
   }
+  // What the fallen leave behind (craften v3, data/crafting.js: drops), in the open world: materials for your supplies,
+  // and now and then a blueprint from someone who carried one. Returns the words for the report.
+  function spoils(ids) {
+    const S = E.S, C = window.CRAFT; if (!S.world || !C || !C.drops) return '';
+    const got = {}, take = (m, n) => { const g = H.giveMat(S, m, n); if (g) got[m] = (got[m] || 0) + g; };
+    ids.forEach(id => (C.drops[id.split('~')[0]] || []).forEach(([m, n, p]) => { if (Math.random() < p) take(m, n); }));
+    const words = Object.keys(got).map(m => `${got[m]} ${(L().mats[m] || [m])[0]}`);
+    const human = ids.some(id => (R.enemies[id] || {}).type === 'human'), bps = Object.keys(C.recipes).map(r => C.recipes[r].blueprint).filter(b => b && !H.knows(S, R.items[b].blueprint) && !S.items[b]);
+    if (human && bps.length && Math.random() < C.blueprintChance) { const b = bps[Math.floor(Math.random() * bps.length)]; H.give(S, b); words.push(iname(b)); }
+    return words.join(', ');
+  }
   function win() { const S = E.S; if (S.fight.over) return; if (S.lessons) delete S.lessons[lessonKey()]; const enc = chapter().encounters[S.fight.key]; if (enc.winFx) enc.winFx(S); { const road = /^wv_/.test(S.scene || ''); (S.crew || []).filter(m => !m.away).forEach(m => { m.prog.wins = (m.prog.wins || 0) + 1; if (road) m.prog.roadWins = (m.prog.roadWins || 0) + 1; }); } if (S.crew) checkGoals(); addXp(S, 3); S.stats = S.stats || {}; S.stats.fights = (S.stats.fights || 0) + 1; if (enc.boss) S.stats.bosses = (S.stats.bosses || 0) + 1;
     // A battle report before the story goes on: who fell, what it cost, what you earned.
     const F = S.fight, dest = val(enc.win, S);
-    S.report = { foes: F.enemies.map(e => e.id), rounds: F.round, lost: Math.max(0, (F.hp0 != null ? F.hp0 : S.hp) - S.hp), xp: 3, boss: !!enc.boss,
+    const loot = spoils(F.enemies.map(e => e.id));
+    S.report = { loot, foes: F.enemies.map(e => e.id), rounds: F.round, lost: Math.max(0, (F.hp0 != null ? F.hp0 : S.hp) - S.hp), xp: 3, boss: !!enc.boss,
       perks: Object.keys(F.perks || {}), crew: (S.crew || []).filter(m => !m.away).map(m => m.name), dest };
     // The fight stays on screen: the fallen, the whole log, and the victory where your moves were.
     F.over = true; save(); render(); }
@@ -364,7 +376,7 @@
     // Compact, so the way on is on screen at once. Who fell is still to be seen above it.
     return `<div id="victory" class="victory" style="display:flex;flex-direction:column;gap:10px">
       ${parchment(`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center"><span class="lab" style="font-size:10px;color:#8A5A1A">${ui(r.boss ? 'reportBoss' : 'reportW')}</span><h1 class="h1" style="font-size:25px;color:#231A12">${ui('victory')}</h1></div>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${tile('+' + r.xp, ui('xpW'))}${tile(r.rounds, ui('roundsW'))}${tile(r.lost ? '−' + r.lost : '0', ui('healthW'))}</div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${tile('+' + r.xp, ui('xpW'))}${tile(r.rounds, ui('roundsW'))}${tile(r.lost ? '−' + r.lost : '0', ui('healthW'))}</div>${r.loot ? `<span style="font-size:13.5px;line-height:1.35;color:#5A4632;text-align:center">${esc(ui('reportLoot', { m: r.loot }))}</span>` : ''}
         ${r.perks.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center" aria-label="${esc(ui('edgesW'))}">${r.perks.map(p => chip(p, 'reward', 'star')).join('')}</div>` : ''}
         ${r.crew.length ? `<span style="font-size:14px;line-height:1.35;text-align:center">${ui('foughtW')}: ${esc(r.crew.join(', '))}</span>` : ''}`, 'padding:10px 14px 12px')}
       ${goldBtn(into, 'repgo', place && r.dest === place.hub ? 'map' : 'arrow')}</div>`;

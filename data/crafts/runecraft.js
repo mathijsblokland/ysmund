@@ -7,9 +7,9 @@ RECIPES({
   craft: 'runecraft',
   recipes: {
     frostward_charm: {
-      needs: { frost_crystal: 1, silver: 1 },
+      needs: { frost_crystal: 1, silver_blank: 1 },
       test: 4,
-      unlock: ['story', 'experiment'],
+      unlock: ['story', 'experiment', 'blueprint'],
       makes: 1,
       item: {
         name: 'Frostward Charm',
@@ -21,7 +21,7 @@ RECIPES({
         hint: 'The crystal wants a metal that holds a rune.' } },
 
     rune_of_light: {
-      needs: { frost_crystal: 1, pearl: 1 },
+      needs: { rune_chalk: 1, frost_crystal: 1, pearl: 1 },
       test: 4,
       unlock: ['experiment', 'level'],
       makes: 1,
@@ -36,7 +36,7 @@ RECIPES({
 
     tide_amulet: {
       level: 2,
-      needs: { pearl: 1, silver: 1 },
+      needs: { pearl: 1, silver_blank: 1 },
       test: 4,
       unlock: ['story', 'experiment', 'level'],
       makes: 1,
@@ -51,7 +51,7 @@ RECIPES({
         hint: 'The sea\'s own gem, set in a metal that holds a rune.' } },
 
     clear_lens: {
-      needs: { sea_glass: 2, silver: 1 },
+      needs: { sea_glass: 2, silver_blank: 1 },
       test: 4,
       unlock: ['story', 'experiment'],
       makes: 1,
@@ -67,7 +67,7 @@ RECIPES({
     // Class work: only this class can make it, and knows how from the start. What you make, anyone can wear.
     ember_rune: {
       class: 'mage',
-      needs: { coal: 1, silver: 1 },
+      needs: { rune_chalk: 1, coal: 1, silver_blank: 1 },
       test: 3,
       unlock: ['class'],
       makes: 1,
@@ -80,7 +80,7 @@ RECIPES({
     frostglass_staff: {
       class: 'mage',
       level: 3,
-      needs: { frost_crystal: 2, sea_glass: 1 },
+      needs: { rune_chalk: 1, frost_crystal: 2, sea_glass: 1 },
       test: 5,
       unlock: ['class'],
       makes: 1,
@@ -88,6 +88,14 @@ RECIPES({
         name: 'Frostglass Staff',
         text: 'Needs both hands. +2 Arcana in a fight, and +1 damage on Arcana attacks.',
         kind: 'gear', slot: 'main', weaponDmg: 0, arcana: 2, skillDmg: { arcana: 1 }, twoHanded: true },
-      sell: { value: 60 } }
+      sell: { value: 60 } },
+    // Made materials (craften v3): every crafter knows these, and the work above needs them.
+    rune_chalk: {
+      needs: { salt: 1, kelp: 1 },
+      test: 1,
+      unlock: ['start'],
+      known: ['all'],
+      makes: { mat: 'rune_chalk', count: 2 },
+      learn: { how: 'Every rune carver starts by making chalk.', hint: 'Something white from the sea, pressed hard.' } }
   }
 });

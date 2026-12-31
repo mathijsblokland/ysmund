@@ -138,11 +138,11 @@ test('where you learn the new recipes', () => {
 
 test('the cart harness and the hunter\'s snare can both be found by experimenting', () => {
   const g = inWorld(); g.S.place = 'ysmund'; g.at('w_ysmund');
-  H(g).giveMat(g.S, 'hide', 3); H(g).giveMat(g.S, 'pine_resin', 1); H(g).giveMat(g.S, 'whale_fat', 1);
+  H(g).giveMat(g.S, 'hide', 3); H(g).giveMat(g.S, 'pine_resin', 1); H(g).giveMat(g.S, 'cured_leather', 2); H(g).giveMat(g.S, 'tallow', 1);
   g.pick('Cook and craft'); g.q('[data-st=workbench]').click();
   g.tryMats('hide', 'pine_resin');
   assert.ok(H(g).knows(g.S, 'hunters_snare'));
-  g.tryMats('hide', 'whale_fat');
+  g.tryMats('cured_leather', 'tallow');
   assert.ok(H(g).knows(g.S, 'cart_harness'));
 });
 
@@ -181,4 +181,73 @@ test('a recipe that makes a material puts it in your supplies, and only when the
   g.S.mats = { kelp: 13 }; for (const m of ['cod', 'hide', 'coal', 'iron_ore', 'pine_resin', 'whale_fat', 'snowberries', 'frostcap', 'bog_herb', 'wine']) H(g).giveMat(g.S, m, 10);
   g.at('w_ysmund'); g.pick('Cook and craft'); g.q('[data-st=campfire]').click(); g.make('boil_salt'); g.q('#crgo').click();
   assert.match(main(g), /No room in your supplies/); assert.equal(H(g).mat(g.S, 'kelp'), 13);
+});
+
+// Craften v3, step 3: made materials. Every crafter knows them, also in a save from before they existed.
+test('made materials: everyone knows them, and an iron bar goes into iron spikes', () => {
+  const g = inWorld({ cls: 'mage' });
+  for (const r of ['iron_bar', 'silver_blank', 'cured_leather', 'tallow', 'glass_vial', 'rune_chalk']) assert.ok(H(g).knows(g.S, r), r);
+  delete g.S.recipes.iron_bar; assert.ok(H(g).knows(g.S, 'iron_bar'), 'an old save learns them at once');
+  H(g).learn(g.S, 'iron_spikes'); g.S.mats = { iron_ore: 2, coal: 1, hide: 1 }; g.S.skills.craft = 3;   // a mage with some craft
+  g.pick('Cook and craft'); g.q('[data-st=forge]').click();
+  g.S.skills.craft = 1; g.make('iron_bar'); g.nextCards('0'); g.q('#crgo').click(); g.settle(); g.S.skills.craft = 3;
+  assert.equal(H(g).mat(g.S, 'iron_bar'), 2, 'two bars from two ore and a coal');
+  g.q('#crlist').click(); g.make('iron_spikes'); g.nextCards('x2'); g.q('#crgo').click(); g.settle();
+  assert.ok(g.S.items.iron_spikes >= 1); assert.equal(H(g).mat(g.S, 'iron_bar'), 1);
+});
+
+// Craften v3, step 5: taking things apart, version 2, and blueprints.
+test('any weapon comes apart into materials: all of them on a good test, half on a bad one', () => {
+  const g = inWorld({ cls: 'fighter' }); g.S.mats = {}; g.S.skills.craft = 2;
+  g.S.items.sword = 1; g.S.items.chain_mail = 1;
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:sword"]').click();
+  assert.match(g.q('#tipapart').textContent, /Take apart: 1 Iron bar, 1 Cured leather/);
+  g.nextCards('+2'); g.q('#tipapart').click(); g.settle();
+  assert.equal(g.S.items.sword, undefined); assert.deepEqual({ ...g.S.mats }, { iron_bar: 1, cured_leather: 1 });
+  assert.match(g.q('main').textContent, /You keep 1 Iron bar, 1 Cured leather/);
+  g.S.mats = {}; g.q('[data-sel="pack:chain_mail"]').click(); g.nextCards('miss'); g.q('#tipapart').click(); g.settle();
+  assert.deepEqual({ ...g.S.mats }, { iron_bar: 1 }, 'half of 2 iron bars and 1 leather, rounded down');
+});
+
+test('a blueprint gives a rumour, and reading it (Lore) teaches the recipe', () => {
+  const g = inWorld({ cls: 'fighter' }); g.S.skills.lore = 1;
+  H(g).give(g.S, 'bp_silver_blade');
+  assert.ok(H(g).heard(g.S, 'silver_blade').blueprint, 'holding it is a rumour');
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:bp_silver_blade"]').click();
+  assert.equal(g.q('#tipapart'), null, 'a blueprint is not taken apart');
+  g.nextCards('miss'); g.q('#tipread').click(); g.settle();
+  assert.equal(H(g).knows(g.S, 'silver_blade'), false); assert.equal(g.S.items.bp_silver_blade, 1, 'you keep it and try again');
+  g.q('[data-sel="pack:bp_silver_blade"]').click(); g.nextCards('+2'); g.q('#tipread').click(); g.settle();
+  assert.equal(H(g).knows(g.S, 'silver_blade'), true); assert.equal(g.S.items.bp_silver_blade, undefined);
+  assert.match(g.q('main').textContent, /You can now make the Silver Blade/);
+});
+
+// Craften v3, step 6: quality of the gear you make.
+test('gear you make has a quality: uncommon, rare or epic, by the test, your level and a rare material', () => {
+  const g = inWorld({ cls: 'fighter' }), R = g.w.RULES.items, C = g.w.CRAFT;
+  assert.equal(R['silver_blade~rare'].weaponDmg, R.silver_blade.weaponDmg + 1); assert.equal(R['silver_blade~epic'].weaponDmg, R.silver_blade.weaponDmg + 2);
+  assert.equal(R['fur_cloak~rare'].skills.survival, R.fur_cloak.skills.survival + 1, 'rare: +1 and +1 on a skill');
+  assert.equal(C.sell.value['silver_blade~epic'], C.sell.value.silver_blade * 4);
+  const B = C.recipes.silver_blade, Q = (total, card, lv) => H(g).qualityOf(B, { total, card }, lv);
+  assert.equal(Q(B.dc, '0', 1), 'common'); assert.equal(Q(B.dc + 2, '+2', 1), 'uncommon'); assert.equal(Q(B.dc, 'x2', 1), 'uncommon');
+  assert.equal(Q(B.dc + 4, '+2', 1), 'rare'); assert.equal(Q(B.dc, 'x2', 8), 'rare'); assert.equal(Q(B.dc + 4, '+2', 15), 'epic', 'a silver blank is rare enough');
+  assert.equal(H(g).qualityOf(C.recipes.fur_cloak, { total: 9, card: '+2' }, 20), 'rare', 'no rare material: no epic');
+  // On the screen: a well-made blade goes in your Pack as a rare one, in its own colour.
+  H(g).learn(g.S, 'silver_blade'); g.S.mats = { iron_bar: 2, silver_blank: 1 }; g.S.craftXp = { smithing: 30 }; g.S.skills.craft = 6;
+  g.pick('Cook and craft'); g.q('[data-st=forge]').click(); g.make('silver_blade'); g.nextCards('+2'); g.q('#crgo').click(); g.settle();
+  assert.equal(g.S.items['silver_blade~rare'], 1); assert.match(g.q('main').textContent, /You made a Rare Silver Blade/);
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:silver_blade~rare"]').click();
+  assert.match(g.q('main').textContent, /Rare Gear/);
+});
+
+// Craften v3, step 8: somebody shares a dish (a rumour you tasted), and a story can tell you of a recipe.
+test('tasting a dish makes a rumour with a hint, and a story word can tell you of a recipe', () => {
+  const g = inWorld({ cls: 'ranger' });
+  g.at('wv_ct_cookstall'); g.pick('Pay and taste it'); g.settle();
+  const tasted = Object.keys(g.S.heard || {}).filter(r => g.S.heard[r].taste);
+  assert.equal(tasted.length, 1, 'one dish tasted'); assert.equal(g.w.CRAFT.recipes[tasted[0]].craft, 'cooking');
+  assert.equal(g.S.gold, 58); assert.match(g.S.lastFind, /A rumour in your Recipe Book/);
+  assert.match(H(g).rumourLines(tasted[0])[0].text, /You ate it in Ysmund/);
+  g.at('wv_ct_cookstall'); g.nextCards('+2'); g.pick('Ask the cook'); g.settle();
+  assert.ok(H(g).heard(g.S, 'saltmere_pie').story, 'the cook told you of it'); assert.equal(H(g).knows(g.S, 'saltmere_pie'), false);
 });

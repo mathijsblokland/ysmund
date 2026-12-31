@@ -2,6 +2,44 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'cooking-50', version: '0.1.4', date: '2026-12-30', title: 'A full kitchen',
+    items: [
+      'Cooking now has 48 recipes. Grind barley into flour, bake trail bread, smoke cod and venison, stew bear, brew ale and mead, and set a captain\'s table.',
+      'Road food: trail bread, smoked cod, pemmican, ship biscuit, spiced sausage, ice-packed fish and the wayfarer ration. Your crew eat it on the road before the raw food.',
+      'Most new recipes come as a choice at a cooking level up. A few you find as a blueprint.',
+      'Tasting: a cook\'s stall in the towns, supper with the herders, bread with pilgrims on the road. Eat with them and a dish you do not know becomes a rumour in your Recipe Book.'
+    ] },
+  { v: 'new-materials', version: '0.1.4', date: '2026-12-30', title: 'New things to find',
+    items: [
+      'Twenty-five new materials: wood and venison at Hvitmark, copper ore, lead and sulphur in Greyhold, barley and honey in Saltmere, eel and seabird eggs on the coast, bone and nightshade in the ruins, and more.',
+      'Beaten enemies leave things behind in the open world. Wolves give a pelt and bone, the great white bear meat, hide and sometimes its heart, robbers an iron bar or cured leather. The battle report tells you what you took.',
+      'Search parties can bring back rarer things now: quicksilver from the Seventh Shaft, gold leaf from the Salt Shoals, a white bear pelt from the Ice Barrows.',
+      'Most of these are for recipes still to come.'
+    ] },
+  { v: 'quality', version: '0.1.4', date: '2026-12-30', title: 'Uncommon, rare and epic',
+    items: [
+      'Weapons, armour, jewellery and tools you make now come in a quality. Beat the test by 2, or draw a ×2: uncommon, +1. By 4, or a ×2 from craft level 8: rare, +1 and +1 on a skill.',
+      'Epic: rare work from craft level 15, with silver, a frost crystal, a pearl or sea glass in it. +2, and +1 on a skill.',
+      'Each quality has its own colour in your Pack, and sells for more: half again for uncommon, two and a half times for rare, four times for epic.'
+    ] },
+  { v: 'take-apart-2', version: '0.1.4', date: '2026-12-30', title: 'Take it apart',
+    items: [
+      'Any weapon or armour in your Pack can now be taken apart, and most things you can make too. You see what you would get first: a sword gives an iron bar and cured leather.',
+      'A good Craft test gives back everything, a bad one half. Some things still teach you their recipe when you take them apart.',
+      'Blueprints: a great search can bring back the notes of a recipe you do not know. Read them in your Pack with a Lore test. A blueprint you carry is also a rumour in your Recipe Book.'
+    ] },
+  { v: 'craft-levels-25', version: '0.1.4', date: '2026-12-30', title: 'Craft levels up to 25',
+    items: [
+      'Every craft now goes up to level 25. Each level takes a little longer than the one before.',
+      'You get +1 on the test from level 3, +2 from 6, +3 from 12 and +4 from 20.',
+      'Open a craft in the Recipe Book to see your path: how far to the next level, and how many recipes up to your level you know, have heard of, or have still to find.'
+    ] },
+  { v: 'made-materials', version: '0.1.4', date: '2026-12-30', title: 'Materials you make',
+    items: [
+      'Every crafter now knows how to make six materials: iron bars and silver blanks at a forge, cured leather at a workbench, tallow at a campfire, glass vials at an alchemy table and rune chalk at a rune stone.',
+      'Finer work needs them. The silver blade wants iron bars and a silver blank, the fur cloak cured leather and tallow, a firepot a glass vial. The crafts need each other now.',
+      'From the Hero page, the Recipe Book takes you back to your caravan.'
+    ] },
   { v: 'rumours', version: '0.1.4', date: '2026-12-30', title: 'Rumours in the Recipe Book',
     items: [
       'The Recipe Book no longer tells you where to learn what you have never heard of. Those recipes are only counted.',

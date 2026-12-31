@@ -19,18 +19,18 @@ RECIPES({
         hint: 'The herb wants something sweet from the snow.' } },
 
     antidote: {
-      needs: { frostcap: 1, bog_herb: 1 },
+      needs: { frostcap: 1, bog_herb: 1, glass_vial: 1 },
       test: 3,
       unlock: ['story', 'experiment'],
       makes: { item: 'antidote' },
-      sell: { value: 9 },
+      sell: { value: 11 },
       learn: {
         where: 'saltmere',
         how: 'The sisters of Saltmere Abbey keep the old herbals.',
         hint: 'A cold mushroom would bind it.' } },
 
     firepot: {
-      needs: { whale_oil: 1, coal: 1 },
+      needs: { whale_oil: 1, glass_vial: 1 },
       test: 3,
       unlock: ['start', 'story', 'apart', 'experiment'],
       makes: { item: 'firepot' },
@@ -42,7 +42,7 @@ RECIPES({
         hint: 'It needs fuel and something that burns hot.' } },
 
     frost_salve: {
-      needs: { whale_fat: 1, frostcap: 1 },
+      needs: { tallow: 1, frostcap: 1 },
       test: 3,
       unlock: ['story', 'experiment'],
       makes: { item: 'frost_salve', count: 2 },
@@ -66,7 +66,7 @@ RECIPES({
         hint: 'Fuel, something sticky that smokes, and a pinch of something white.' } },
 
     signal_flare: {
-      needs: { whale_oil: 1, spices: 1 },
+      needs: { whale_oil: 1, spices: 1, glass_vial: 1 },
       test: 3,
       unlock: ['story', 'experiment'],
       makes: 2,
@@ -82,7 +82,7 @@ RECIPES({
     // Class work: only this class can make it, and knows how from the start. What you make, anyone can wear.
     vial_launcher: {
       class: 'alchemist',
-      needs: { iron_ore: 1, coal: 1, pine_resin: 1 },
+      needs: { iron_bar: 1, pine_resin: 1, glass_vial: 1 },
       test: 3,
       unlock: ['class'],
       makes: 1,
@@ -95,7 +95,7 @@ RECIPES({
     quicksilver_coat: {
       class: 'alchemist',
       level: 3,
-      needs: { silver: 1, hide: 2, frostcap: 1 },
+      needs: { silver_blank: 1, cured_leather: 1, frostcap: 1 },
       test: 5,
       unlock: ['class'],
       makes: 1,
@@ -103,6 +103,14 @@ RECIPES({
         name: 'Quicksilver Coat',
         text: 'Hide treated until it shines like water. Armour 1, +1 Craft and +1 Lore.',
         kind: 'gear', slot: 'body', armour: 1, skills: { craft: 1, lore: 1 } },
-      sell: { value: 55 } }
+      sell: { value: 55 } },
+    // Made materials (craften v3): every crafter knows these, and the work above needs them.
+    glass_vial: {
+      needs: { kelp: 1, coal: 1 },
+      test: 1,
+      unlock: ['start'],
+      known: ['all'],
+      makes: { mat: 'glass_vial', count: 2 },
+      learn: { how: 'Every alchemist starts by blowing glass.', hint: 'Burn the weed of the sea, very hot.' } }
   }
 });

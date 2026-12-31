@@ -37,7 +37,8 @@
     mood: { start: 7, paid: 0, unpaid: -3, meal: 1, lostFight: -1, leaves: 2, max: 10 },
     // On the road the crew eat from your stores: one raw food a day for the whole crew, in this order.
     // A hungry day costs every crew member mood. With a cook along, they eat well: mood up once a journey.
-    rations: { food: ['cod', 'kelp', 'snowberries', 'whale_fat'], hungry: -1, cookCheer: 1 },
+    rations: { food: ['wayfarer_ration', 'trail_bread', 'smoked_cod', 'pemmican', 'ship_biscuit', 'spiced_sausage', 'ice_cellar_fish', 'cod', 'kelp', 'snowberries', 'whale_fat'],   // cooked road food first (craften v3)
+      hungry: -1, cookCheer: 1 },
     // Nobody says goodbye before they have been with you this many days, even when their goal is reached.
     minDays: 20,
 

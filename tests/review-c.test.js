@@ -193,3 +193,12 @@ test('what is new: once after an update, for players who already have a journal'
   assert.equal(g.w.localStorage.getItem('ysmund_news'), g.w.NEWS[0].v);
   const fresh = game({}, { news: null }); assert.equal(fresh.q('#newsgo'), null, 'a new player starts at the title');
 });
+
+test('the fallen leave something behind: materials for your supplies, in the battle report (craften v3)', () => {
+  const g = inWorld(100); g.S.time.phase = 3; g.at('wv_nt_hollowed'); g.pick('Fight'); g.S.mats = {};
+  g.S.fight.enemies.forEach(e => { e.hp = 1; }); g.S.skills.arms = 6; g.w.Math.random = () => 0.01;   // every drop falls
+  const through = () => { for (let k = 0; k < 6; k++) { const b = g.q('#flipcard:not(.done)') && !g.q('#ckgo') ? g.q('#flipcard') : g.q('#ckgo') || g.q('#cont'); if (!b) break; b.click(); } };
+  for (let i = 0; i < 10 && !(g.S.report); i++) { g.nextCards('+2'); const a = g.q('#app [data-f]'); if (!a) break; a.click(); through(); }
+  assert.ok(g.S.mats.bone >= 1, 'a hollowed leaves bone'); assert.match(g.S.report.loot, /Bone/);
+  assert.match(g.q('#app').textContent.replace(/\s+/g, ' '), /You take from the fallen: \d+ Bone/);
+});

@@ -68,10 +68,58 @@
     dismantle: {},
     harnessBonus: 2,
 
-    // Craft levels: every thing you make well gives craft experience in that craft. Levels at these totals.
-    // From level 3: +1 on the test (from 6: +2); from level 4: a chance of one extra piece;
-    // some recipes need a level (recipes: level).
-    levels: { at: [0, 3, 7, 12, 18, 25], bonusAt: [3, 6], extraFrom: 4, extraChance: 0.25, xpFirst: 2 },
+    // Taking things apart, version 2 (craften v3, step 5). Any weapon or armour comes apart into materials, and a thing
+    // a recipe makes gives back about half of what went in. A good test gives it all (and the recipe, where one is
+    // learned by taking it apart: takeApart); a bad one half. The thing is gone either way.
+    scrap: {
+      dc: 3,
+      gear: {
+        sword: { iron_bar: 1, cured_leather: 1 }, axe: { iron_bar: 2 }, spear: { iron_bar: 1, pine_resin: 1 }, dagger: { iron_bar: 1 },
+        steel_sword: { iron_bar: 2, cured_leather: 1 }, war_axe: { iron_bar: 3 }, stiletto: { iron_bar: 1 },
+        bow: { pine_resin: 1, hide: 1 }, longbow: { pine_resin: 2, hide: 1 }, staff: { pine_resin: 1 }, runed_staff: { pine_resin: 1, rune_chalk: 1 }, ash_wand: { pine_resin: 1 },
+        leather_armour: { cured_leather: 2 }, studded_leather: { cured_leather: 2, iron_bar: 1 }, chain_mail: { iron_bar: 2, cured_leather: 1 }, scale_mail: { iron_bar: 3, cured_leather: 1 },
+        round_shield: { iron_bar: 1, pine_resin: 1 }, iron_helm: { iron_bar: 1 }, fur_hat: { hide: 1 }, dark_hood: { cured_leather: 1 },
+        work_gloves: { cured_leather: 1 }, archers_bracer: { cured_leather: 1 }, sea_boots: { cured_leather: 1 }, soft_boots: { cured_leather: 1 },
+        rune_band: { silver_blank: 1 }, brass_goggles: { glass_vial: 1 }
+      }
+    },
+    // What beaten enemies leave behind (craften v3, step 7), only in the open world: [material, how many, chance].
+    // People sometimes carry a blueprint (blueprintChance).
+    drops: {
+      frost_wolf: [['wolf_pelt', 1, 0.7], ['bone', 1, 0.4], ['sinew', 1, 0.4]],
+      ice_bear: [['bear_meat', 2, 1], ['bear_hide', 1, 0.6], ['ice_bear_pelt', 1, 0.25], ['bear_heart', 1, 0.3]],
+      deepcrawler: [['snake_venom', 1, 0.6], ['bone', 1, 0.3]],
+      hollowed: [['bone', 1, 0.5], ['frost_crystal', 1, 0.1]],
+      barrow_shade: [['bone', 1, 0.6], ['gold_leaf', 1, 0.05]],
+      hollow_miner: [['bone', 1, 0.4], ['copper_ore', 1, 0.3], ['lead', 1, 0.2]],
+      quay_thug: [['iron_bar', 1, 0.3], ['cured_leather', 1, 0.3]],
+      mira_crew: [['iron_bar', 1, 0.3], ['cured_leather', 1, 0.3]],
+      rimeborn_spear: [['iron_bar', 1, 0.3], ['wolf_pelt', 1, 0.3]],
+      road_reaver: [['iron_bar', 1, 0.4], ['cured_leather', 1, 0.4]],
+      drowned_thug: [['cured_leather', 1, 0.3], ['seal_oil', 1, 0.3]],
+      lampwarden: [['iron_bar', 1, 0.3], ['seal_oil', 1, 0.4]]
+    },
+    blueprintChance: 0.06,
+
+    // Quality of the gear you make (craften v3, step 6): uncommon when the test beats the difficulty by `margin` or
+    // more, or with a ×2; rare by 4, or a ×2 from craft level 8; epic as rare, from craft level 15, with a rare
+    // material in it (silver, a frost crystal, a pearl, sea glass). Legendary comes only from a story.
+    quality: {
+      tiers: ['uncommon', 'rare', 'epic'],
+      uncommon: { margin: 2 }, rare: { margin: 4, x2Level: 8 }, epic: { level: 15 },
+      price: { uncommon: 1.5, rare: 2.5, epic: 4 },
+      text: { uncommon: 'Uncommon: +1.', rare: 'Rare: +1, and +1 on a skill.', epic: 'Epic: +2, and +1 on a skill.' },
+      colour: { uncommon: '#6FAF7A', rare: '#5B8FD6', epic: '#A070D0' }
+    },
+    // Blueprints: a recipe with unlock 'blueprint' has a sheet of notes (item bp_<recipe>) you can find. Reading it is a
+    // Lore test; the sheet stays until you understand it. Search parties find them on a great search.
+    blueprint: { skill: 'lore', dc: 2 },
+
+    // Craft levels 1 to 25 (craften v3): every thing you make well gives craft experience in that craft, 2 the first
+    // time, 1 after that. Level n+1 comes n+2 experience after level n. +1 on the test from level 3, +2 from 6, +3 from
+    // 12, +4 from 20; from level 4 a chance of one extra piece. Recipes need a level (recipes: level), and at a new
+    // level you may choose one of two recipes that a level can teach (unlock: 'level').
+    levels: { at: [0, 3, 7, 12, 18, 25, 33, 42, 52, 63, 75, 88, 102, 117, 133, 150, 168, 187, 207, 228, 250, 273, 297, 322, 348], bonusAt: [3, 6, 12, 20], extraFrom: 4, extraChance: 0.25, xpFirst: 2 },
 
     // Selling what you made, at the 'Sell what you made' stall in every town.
     // value: a fair price. Towns that like a thing pay more (likes). Both stand with each recipe (sell), and here only

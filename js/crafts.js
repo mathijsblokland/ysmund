@@ -22,7 +22,7 @@
   //   unlock     how you can learn it: ['story', 'apart'] (craften v3, docs/crafting-plan.md). Words: start, class,
   //              rogue, story, master, level, apart, blueprint, experiment. npm run receptcontrole checks that it is true
   //   class      only this class can make it, and knows it from the start
-  //   known      ['alchemist', 'hunter']: classes or backgrounds that know it from the start
+  //   known      ['alchemist', 'hunter']: classes or backgrounds that know it from the start; ['all']: everyone
   //   takeApart  'firepot': take this thing apart and you learn the recipe
   //   rogue      true: one of the Rogue's tricks, done with quick fingers (Stealth)
   //   sell       { value: 5, likes: ['ysmund'] }: what it is worth, and the towns that pay more for it
@@ -72,6 +72,36 @@
     (r.known || []).forEach(who => { (C.start[who] = C.start[who] || []).push(id); });
     if (r.takeApart) C.dismantle[r.takeApart] = id;
     if (r.rogue) C.home.rogue.recipes.push(id);
+    // A blueprint you can find: a sheet of notes (bp_<recipe>) in your Pack.
+    if ((r.unlock || []).includes('blueprint')) { const bp = 'bp_' + id, what = r.item ? r.item.name : id.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+      R.items[bp] = { kind: 'key', blueprint: id }; L.items[bp] = ['Blueprint: ' + what, 'A sheet of notes and a drawing. Read it to learn how it is made (a Lore test).']; out.blueprint = bp; }
+  }
+
+  // Quality (craften v3, step 6): gear a recipe makes comes as common (the thing itself) or uncommon, rare and epic
+  // variants, item ids like 'silver_blade~rare'. A variant is an item of its own, so everything that reads items works
+  // with it: +1 on its main number (uncommon), +1 and a trait (rare), +2 and a trait (epic). The trait is +1 on a skill.
+  function addQualities(C, R, L) {
+    const Q = C.quality; if (!Q) return;
+    const trait = { main: 'arms', off: 'survival', body: 'survival', neck: 'lore', trinket: 'lore', head: 'survival', hands: 'craft', feet: 'survival' };
+    for (const r of Object.values(C.recipes)) {
+      const k = r.makes, it = k && R.items[k]; if (!it || it.kind !== 'gear' || k.includes('~')) continue;
+      r.quality = true;
+      for (const q of Q.tiers) {
+        const v = JSON.parse(JSON.stringify(it)), up = q === 'epic' ? 2 : 1;
+        if (v.weaponDmg > 0) v.weaponDmg += up;
+        else if (v.armour > 0) v.armour += up;
+        else if (v.skillDmg) { const s = Object.keys(v.skillDmg)[0]; v.skillDmg[s] += up; }
+        else if (v.arcana) v.arcana += up;
+        else if (v.skills) { const s = Object.keys(v.skills)[0]; v.skills[s] += up; }
+        if (q !== 'uncommon') { const s = (v.skills && Object.keys(v.skills)[0]) || trait[v.slot] || 'arms'; v.skills = Object.assign({}, v.skills); v.skills[s] = (v.skills[s] || 0) + 1; }
+        v.quality = q; v.base = k;
+        const id = k + '~' + q; R.items[id] = v;
+        L.items[id] = [L.items[k][0], L.items[k][1] + ' ' + Q.text[q]];
+        if (C.sell.value[k] != null) C.sell.value[id] = Math.round(C.sell.value[k] * Q.price[q]);
+        for (const t in C.sell.likes) if (C.sell.likes[t].includes(k)) C.sell.likes[t].push(id);
+        if (C.dismantle[k]) C.dismantle[id] = C.dismantle[k];
+      }
+    }
   }
 
   function addMaterial(C, L, id, m) {
@@ -99,6 +129,7 @@
         if (!C.crafts[def.craft]) wrong(def.craft, 'this craft is not in data/crafting.js (crafts)');
         for (const [id, r] of Object.entries(def.recipes || {})) addRecipe(C, R, L, def.craft, id, r);
       }
+      addQualities(C, R, L);
     }
   };
 })();

@@ -127,7 +127,7 @@ test('recipe book: known recipes with ingredients, unknown ones only as rumours'
   assert.doesNotMatch(main(g), /Unknown recipe|Healing Draught/);
   g.q('[data-bk=cooking]').click(); assert.match(main(g), /Hearty Fish Stew\s*Someone in Ysmund knows how to make this\.\s*Rumour/, 'a rumour, not how to learn it'); assert.doesNotMatch(main(g), /Greta|Frozen Kettle/); assert.match(main(g), /more you have not heard of yet/);
   g.q('[data-bk=alchemy]').click();
-  assert.match(main(g), /Alchemy\s*none ready\s*Level 1\s*4 of 8 known/, 'alchemists start with two, and their own class work');
+  assert.match(main(g), /Alchemy\s*none ready\s*Level 1\s*5 of 9 known/, 'alchemists start with two, their own class work, and glass vials like every crafter');
   assert.match(main(g), /Healing Draught\s*1 Bog herb · 1 Snowberries/);
   g.q('[data-br=healing_draught]').click(); assert.match(g.q('.csheet').textContent, /Not enough materials/);
   H(g).giveMat(g.S, 'bog_herb', 1); H(g).giveMat(g.S, 'snowberries', 1); g.q('[data-br=healing_draught]').click();
@@ -177,7 +177,7 @@ test('crafted items open story choices: spikes on the causeway, lockpicks on the
 
 test('a cart harness gives two more crates', () => {
   const g = inWorld({ cls: 'fighter' });
-  g.S.skills.craft = 2; H(g).learn(g.S, 'cart_harness'); H(g).giveMat(g.S, 'hide', 3); H(g).giveMat(g.S, 'whale_fat', 1);
+  g.S.skills.craft = 2; H(g).learn(g.S, 'cart_harness'); H(g).giveMat(g.S, 'cured_leather', 2); H(g).giveMat(g.S, 'tallow', 1);
   openCraft(g); g.q('[data-st=workbench]').click(); g.make('cart_harness'); g.nextCards('+2'); g.q('#crgo').click(); g.settle();
   assert.equal(g.S.cart.cap, 8);
   assert.match(main(g), /already has a harness/);
@@ -340,4 +340,13 @@ test('a craft level up: pick one of two recipes, the other becomes a rumour', ()
   assert.deepEqual({ ...H(g).heard(g.S, 'spiced_chowder') }, { level: 2 });
   assert.match(main(g), /The Spiced Chowder is in your Recipe Book as a rumour/);
   g.q('#chback').click(); assert.ok(g.q('[data-rc=fish_stew]'), 'back at the fire, with the new recipe');
+});
+
+test('craft levels go to 25, and the Recipe Book shows your path in each craft', () => {
+  const g = inWorld({ cls: 'fighter' }), C = g.w.CRAFT;
+  assert.equal(C.levels.at.length, 25);
+  g.S.craftXp = { cooking: 348 }; openCraft(g); g.q('#crbook').click(); g.q('[data-bk=cooking]').click();
+  assert.match(main(g), /Level 25/); assert.match(main(g), /Level 25: the highest there is for now/); assert.match(main(g), /\+4 on every test/);
+  g.S.craftXp = { cooking: 5 }; g.q('[data-bk=cooking]').click(); g.q('[data-bk=cooking]').click();
+  assert.match(main(g), /2 more good makes to level 3/); assert.match(main(g), /Up to level 2: \d+ known · \d+ rumours · \d+ still to find/); assert.match(main(g), /\+1 from level 3/);
 });

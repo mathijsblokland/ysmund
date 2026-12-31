@@ -56,6 +56,63 @@ STORY({
       ]
     },
 
+    wv_ct_cookstall: {
+      title: 'City Event: The Cook\'s Stall',
+      art: '@town',
+      deck: ['city_ysmund', 'city_greyhold', 'city_saltmere'],
+      text: `Steam rolls out of a stall at the edge of the market. The cook ladles something brown
+             and fragrant into a wooden bowl and holds it up. "Two crowns. You will not find it
+             anywhere else."`,
+      choices: [
+        { id: 'taste-it',
+          title: 'Pay and taste it (2 crowns)',
+          need: 'gold >= 2', needText: 'Needs 2 crowns',
+          text: '{found}',
+          effect: { gold: -2, do: 'taste-a-dish' },
+          go: '@after' },
+
+        { id: 'ask-the-cook',
+          title: 'Ask the cook what is in it',
+          check: { skill: 'persuasion', level: 3 },
+          success: {
+            text: `The cook laughs. "Not this one. But I will tell you of a pie they make in
+                   Saltmere, with pork and fat in a pastry crust." **A rumour in your Recipe Book.**`,
+            effect: { rumour: 'saltmere_pie' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: '"Ask my mother," says the cook. "She has been dead for nine years."',
+            go: '@after'
+          } },
+
+        { id: 'walk-on',
+          title: 'Walk on',
+          text: 'The smell follows you for two streets.',
+          go: '@after' }
+      ]
+    },
+
+    wv_cp_supper: {
+      title: 'City Event: Supper with the Herders',
+      art: 'scene_hvitmark',
+      deck: 'city_camp',
+      text: `A herding family waves you over to their fire. A pot hangs over it, and the old woman
+             has already filled a bowl for you.`,
+      choices: [
+        { id: 'eat-with-them',
+          title: 'Sit down and eat',
+          text: '{found}',
+          effect: { do: 'taste-a-dish', rep: { rimeborn: 1 } },
+          go: '@after' },
+
+        { id: 'thank-them',
+          title: 'Thank them and move on',
+          text: 'The old woman shrugs and eats your bowl herself.',
+          go: '@after' }
+      ]
+    },
+
     wv_ys_song: {
       title: 'City Event: A New Song',
       art: 'scene_ysmund_square',

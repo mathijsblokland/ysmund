@@ -19,6 +19,9 @@ function check() {
   for (const [k, list] of Object.entries(C.roads)) list.forEach(m => add(m, `onderweg (${k})`));
   for (const [p, s] of Object.entries(C.supplies)) Object.keys(s).forEach(m => add(m, `markt in ${p}`));
   for (const [id, r] of Object.entries(C.recipes)) if (r.mat) add(r.mat, `gemaakt met ${id}`);
+  for (const [e, list] of Object.entries(C.drops || {})) list.forEach(([m]) => add(m, `van ${e}`));
+  for (const [id, site] of Object.entries((w.EXPED || {}).sites || {})) [...site.common, ...site.rare].forEach(m => add(m, `zoektocht ${id}`));
+  for (const [e, list] of Object.entries(C.drops || {})) { if (!R.enemies[e]) errors.push({ where: 'crafting.js, drops', text: `"${e}" is geen vijand.` }); list.forEach(([m]) => { if (!C.mats[m]) errors.push({ where: 'crafting.js, drops', text: `"${m}" (${e}) is geen materiaal.` }); }); }
   for (const m of Object.keys(from)) if (!C.mats[m]) errors.push({ where: 'materialen', text: `"${m}" is te vinden, maar het materiaal bestaat niet.` });
   for (const [m, M] of Object.entries(C.mats)) {
     if (!from[m]) hints.push({ where: `materialen  ${m}`, text: 'Dit materiaal is nergens te vinden of te koop.' });
@@ -61,7 +64,7 @@ function check() {
     const ways = { start: start.has(id), class: !!r.cls, rogue: (C.home.rogue.recipes || []).includes(id), story: taught.has(id), apart: apart.has(id) };
     if (!r.unlock) look(r, id, 'Het recept zegt niet hoe je het leert (unlock).');
     else for (const u of r.unlock) if (ways[u] === false) bad(r, id, `unlock zegt "${u}", maar dat klopt niet: ${({ start: 'niemand kent het bij de start', class: 'het hoort bij geen klasse', rogue: 'het is geen truc van de Rogue', story: 'geen verhaal leert het', apart: 'geen voorwerp geeft het als je het uit elkaar haalt' })[u]}.`);
-    const learned = r.cls || start.has(id) || apart.has(id) || taught.has(id) || (C.home.rogue.recipes || []).includes(id);
+    const learned = r.cls || start.has(id) || apart.has(id) || taught.has(id) || (C.home.rogue.recipes || []).includes(id) || (r.unlock || []).some(u => ['level', 'blueprint'].includes(u));   // a level up or a blueprint teaches it too (craften v3)
     if (!learned) look(r, id, 'Geen verhaal leert dit recept. Je vindt het alleen door te experimenteren, of als geschenk van je crew.');
     if (!r.cls && !C.hints[id]) look(r, id, 'Geen hint als een experiment in de buurt komt.');
     if (!r.cls && !r.how) look(r, id, 'Het Recipe Book zegt niet waar je het leert (learn.how).');

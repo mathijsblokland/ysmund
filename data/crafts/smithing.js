@@ -7,7 +7,7 @@ RECIPES({
   craft: 'smithing',
   recipes: {
     lockpicks: {
-      needs: { iron_ore: 1, coal: 1 },
+      needs: { iron_bar: 1 },
       test: 3,
       unlock: ['start', 'rogue', 'story', 'apart', 'experiment'],
       makes: 1,
@@ -25,7 +25,7 @@ RECIPES({
         hint: 'The iron needs a fire hot enough to shape it.' } },
 
     iron_spikes: {
-      needs: { iron_ore: 2, hide: 1 },
+      needs: { iron_bar: 1, hide: 1 },
       test: 3,
       unlock: ['story', 'apart', 'experiment'],
       makes: 1,
@@ -42,9 +42,9 @@ RECIPES({
 
     silver_blade: {
       level: 3,
-      needs: { iron_ore: 2, coal: 1, silver: 1 },
+      needs: { iron_bar: 2, silver_blank: 1 },
       test: 4,
-      unlock: ['story', 'experiment', 'level'],
+      unlock: ['story', 'experiment', 'level', 'blueprint'],
       makes: 1,
       item: {
         name: 'Silver Blade',
@@ -69,7 +69,7 @@ RECIPES({
     // Class work: only this class can make it, and knows how from the start. What you make, anyone can wear.
     spiked_shield: {
       class: 'fighter',
-      needs: { iron_ore: 2, hide: 1, coal: 1 },
+      needs: { iron_bar: 2, cured_leather: 1 },
       test: 3,
       unlock: ['class'],
       makes: 1,
@@ -82,7 +82,7 @@ RECIPES({
     oathblade: {
       class: 'fighter',
       level: 3,
-      needs: { iron_ore: 3, silver: 1, frost_crystal: 1 },
+      needs: { iron_bar: 3, silver_blank: 1, frost_crystal: 1 },
       test: 5,
       unlock: ['class'],
       makes: 1,
@@ -90,6 +90,22 @@ RECIPES({
         name: 'Oathblade',
         text: 'You forged it, and it knows. +3 damage on weapon attacks and +1 Intimidation.',
         kind: 'gear', slot: 'main', weaponDmg: 3, skills: { intimidation: 1 } },
-      sell: { value: 60 } }
+      sell: { value: 60 } },
+    // Made materials (craften v3): every crafter knows these, and the work above needs them.
+    iron_bar: {
+      needs: { iron_ore: 2, coal: 1 },
+      test: 1,
+      unlock: ['start'],
+      known: ['all'],
+      makes: { mat: 'iron_bar', count: 2 },
+      learn: { how: 'Every smith starts here.', hint: 'Ore and coal, in a fire hot enough.' } },
+
+    silver_blank: {
+      needs: { silver: 1, coal: 1 },
+      test: 2,
+      unlock: ['start'],
+      known: ['all'],
+      makes: { mat: 'silver_blank', count: 1 },
+      learn: { how: 'Every smith starts here.', hint: 'Silver, melted clean.' } }
   }
 });

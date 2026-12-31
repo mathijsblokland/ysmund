@@ -1,5 +1,5 @@
 // A recording of all crafting: every recipe, material and rule, and what making each recipe does to a hero.
-// While crafting moves out of data/crafting.js into data/crafts/ (docs/craft-plan.md), nothing of this may change.
+// While crafting moves out of data/crafting.js into data/crafts/ (docs/crafting-plan.md), nothing of this may change.
 //
 //   npm run craft-record      make the recording again, after a change to crafting that you wanted
 //   npm test                  plays the recording against the game (tests/craft-record.test.js)

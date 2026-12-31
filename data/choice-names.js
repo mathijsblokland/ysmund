@@ -1,5 +1,5 @@
 // How the game remembered a choice before every choice had a name (id) of its own: first by its place in the scene (0, 1, 2),
-// later by its text. Only for opening saves from version 0.1.3 and older (nameChoices in js/engine.js).
+// later by its text. Only for opening saves from version 0.1.3 and older (nameChoices in js/old-saves.js).
 // This list never changes, also when a text or a story does.
 window.OLD_CHOICES = {
   intro: { 0: "help-with-anchor", 1: "chat-with-passenger", 2: "study-ice-patterns", "Help the crew break the frozen anchor free": "help-with-anchor", "Chat with the hooded passenger": "chat-with-passenger", "Study the strange patterns in the ice": "study-ice-patterns" },

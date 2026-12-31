@@ -37,6 +37,7 @@ In `data/story/` staat alleen tekst, getallen, lijsten en `{ ... }`. Staat er to
 |---|---|
 | `js/story.js` | Maakt van een verhaalbestand scènes en keuzes |
 | `js/scenes.js` | Het verloop: welke scène, welke keuzes je ziet, wat een keuze brengt, welke gebeurtenis er komt en wat de held onthoudt |
+| `js/old-saves.js` | Oude helden herstellen als je ze opent, en nieuwe gebeurtenissen in lopende werelden |
 | `js/caravan-rules.js`, `js/caravan-view.js` | Kar, voorraad, crew en zoektochten: de regels en de schermen |
 | `js/craft-rules.js`, `js/craft-view.js` | Craften: de regels en de schermen (zie [motor-plan.md](motor-plan.md)) |
 | `js/fights.js` | De gevechten, met hun scherm en verslag |
@@ -49,7 +50,7 @@ Het spel onthoudt een keuze op zijn naam (`id: 'ask-rurik'`), niet meer op zijn 
 
 - Een naam is kort, in het Engels, met streepjes, en maar één keer gebruikt in een scène.
 - Verander een naam nooit meer: opgeslagen helden kennen hem.
-- Oude helden gaan over zodra je ze opent (`nameChoices` in `js/engine.js`, met de lijst in `data/choice-names.js`). Die lijst verandert niet meer. Wat er eerst stond, blijft nog een paar versies bewaard in `memOld`.
+- Oude helden gaan over zodra je ze opent (`nameChoices` in `js/old-saves.js`, met de lijst in `data/choice-names.js`). Die lijst verandert niet meer. Wat er eerst stond, blijft nog een paar versies bewaard in `memOld`.
 - De save heeft nu versie 4. Een ouder spel laat zo'n held staan en zegt dat er een update nodig is.
 
 ## De verhaalkaart

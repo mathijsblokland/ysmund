@@ -197,16 +197,17 @@ test('made materials: everyone knows them, and an iron bar goes into iron spikes
 });
 
 // Craften v3, step 5: taking things apart, version 2, and blueprints.
-test('any weapon comes apart into materials: all of them on a good test, half on a bad one', () => {
+test('taking apart is luck, not a test: some parts if it goes well, one part if not (31 December)', () => {
   const g = inWorld({ cls: 'fighter' }); g.S.mats = {}; g.S.skills.craft = 2;
-  g.S.items.sword = 1; g.S.items.chain_mail = 1;
+  g.S.items.sword = 1; g.S.items.chain_mail = 2;
   g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:sword"]').click();
-  assert.match(g.q('#tipapart').textContent, /Take apart: 1 Iron bar, 1 Cured leather/);
-  g.nextCards('+2'); g.q('#tipapart').click(); g.settle();
+  assert.match(g.q('#tipapart').textContent, /Take apart: up to 1 Iron bar, 1 Cured leather/); assert.doesNotMatch(g.q('#tipapart').textContent, /%/, 'no odds shown');
+  g.w.Math.random = () => 0.1; g.q('#tipapart').click(); g.settle();   // it goes well, and every part is kept
   assert.equal(g.S.items.sword, undefined); assert.deepEqual({ ...g.S.mats }, { iron_bar: 1, cured_leather: 1 });
   assert.match(g.q('main').textContent, /You keep 1 Iron bar, 1 Cured leather/);
-  g.S.mats = {}; g.q('[data-sel="pack:chain_mail"]').click(); g.nextCards('miss'); g.q('#tipapart').click(); g.settle();
-  assert.deepEqual({ ...g.S.mats }, { iron_bar: 1 }, 'half of 2 iron bars and 1 leather, rounded down');
+  g.S.mats = {}; g.w.Math.random = () => 0.99; g.q('[data-sel="pack:chain_mail"]').click(); g.q('#tipapart').click(); g.settle();
+  assert.equal(Object.values(g.S.mats).reduce((a, b) => a + b, 0), 1, 'it went badly: one part');
+  assert.match(g.q('main').textContent, /Only one piece was worth keeping/);
 });
 
 test('a blueprint gives a rumour, and reading it (Lore) teaches the recipe', () => {

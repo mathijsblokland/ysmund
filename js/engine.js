@@ -1796,6 +1796,7 @@ function useItem(k) {
   if (it.cond) { if (it.days) H.addTimed(S, it.cond, it.days); else H.addCondition(S, it.cond); }
   if (it.cures && it.cond === 'warm') delete S.conditions.frostbitten;
   if (it.food) { S.flags.craft_ate = true; if (S.crew) moodAll(CV().mood.meal + (it.crewMood || 0)); }
+  else if (it.crewMood && S.crew && S.crew.length) moodAll(it.crewMood);   // a tonic you pass round (craften v3)
   reconcile(S);
   PACKMSG = craftQuestCheck(S) || PACKMSG;
 }

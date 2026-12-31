@@ -17,6 +17,72 @@
     "It smells like the harbour. Something to keep it needs to go in."
    ]
   ],
+  "acid_flask": [
+   [
+    "sulphur_powder+distilled_spirit+glass_vial",
+    "acid_flask",
+    null
+   ],
+   [
+    "sulphur_powder",
+    null,
+    "Salt and yellow powder, thrown in the eyes."
+   ],
+   [
+    "distilled_spirit",
+    null,
+    "Salt and spirit under your nose."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
+  "alchemists_retort": [
+   [
+    "copper_ore+glass_vial+iron_bar",
+    "alchemists_retort",
+    null
+   ],
+   [
+    "copper_ore",
+    null,
+    "Copper, glass and an iron frame."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ],
+   [
+    "iron_bar",
+    null,
+    "Copper, glass and an iron frame."
+   ]
+  ],
+  "alkahest": [
+   [
+    "quicksilver+sulphur_powder+glass_vial",
+    "alkahest",
+    null
+   ],
+   [
+    "quicksilver",
+    null,
+    "Grey lead and running silver."
+   ],
+   [
+    "sulphur_powder",
+    null,
+    "Salt and yellow powder, thrown in the eyes."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
   "antidote": [
    [
     "frostcap+bog_herb+glass_vial",
@@ -37,6 +103,23 @@
     "glass_vial",
     null,
     "A cold mushroom would bind it."
+   ]
+  ],
+  "antivenom": [
+   [
+    "snake_venom+bog_herb",
+    "antivenom",
+    null
+   ],
+   [
+    "snake_venom",
+    null,
+    "The venom itself, and a bog herb."
+   ],
+   [
+    "bog_herb",
+    null,
+    "The herb wants something sweet from the snow."
    ]
   ],
   "banquet": [
@@ -108,6 +191,89 @@
     "spices",
     null,
     "Something warm and sweet is still missing."
+   ]
+  ],
+  "blinding_dust": [
+   [
+    "salt+sulphur_powder",
+    "blinding_dust",
+    null
+   ],
+   [
+    "salt",
+    null,
+    "Fuel, something sticky that smokes, and a pinch of something white."
+   ],
+   [
+    "sulphur_powder",
+    null,
+    "Salt and yellow powder, thrown in the eyes."
+   ]
+  ],
+  "bottled_fog": [
+   [
+    "sea_glass+pine_resin+kelp",
+    "bottled_fog",
+    null
+   ],
+   [
+    "sea_glass",
+    null,
+    "Sea glass and rune chalk in a vial."
+   ],
+   [
+    "pine_resin",
+    null,
+    "Fuel, something sticky that smokes, and a pinch of something white."
+   ],
+   [
+    "kelp",
+    null,
+    "Burn the weed of the sea, very hot."
+   ]
+  ],
+  "bottled_storm": [
+   [
+    "frost_crystal+sulphur_powder+glass_vial",
+    "bottled_storm",
+    null
+   ],
+   [
+    "frost_crystal",
+    null,
+    "A frost crystal, shut in glass."
+   ],
+   [
+    "sulphur_powder",
+    null,
+    "Salt and yellow powder, thrown in the eyes."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
+  "calming_tonic": [
+   [
+    "honey+bog_herb+glass_vial",
+    "calming_tonic",
+    null
+   ],
+   [
+    "honey",
+    null,
+    "Honey and a bog herb."
+   ],
+   [
+    "bog_herb",
+    null,
+    "The herb wants something sweet from the snow."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
    ]
   ],
   "captains_table": [
@@ -259,6 +425,45 @@
     "Meat, fat and berries, pounded together."
    ]
   ],
+  "distilled_spirit": [
+   [
+    "wine+snowberries",
+    "distilled_spirit",
+    null
+   ],
+   [
+    "wine",
+    null,
+    "Wine, boiled down, with something sharp."
+   ],
+   [
+    "snowberries",
+    null,
+    "The herb wants something sweet from the snow."
+   ]
+  ],
+  "dragons_breath": [
+   [
+    "lamp_oil+sulphur_powder+glass_vial",
+    "dragons_breath",
+    null
+   ],
+   [
+    "lamp_oil",
+    null,
+    "Lamp oil and yellow powder."
+   ],
+   [
+    "sulphur_powder",
+    null,
+    "Salt and yellow powder, thrown in the eyes."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
   "eel_pie": [
    [
     "eel+flour+tallow",
@@ -279,6 +484,72 @@
     "tallow",
     null,
     "Meat, fat and berries, pounded together."
+   ]
+  ],
+  "elixir_of_fate": [
+   [
+    "pearl+distilled_spirit+glass_vial",
+    "elixir_of_fate",
+    null
+   ],
+   [
+    "pearl",
+    null,
+    "A pearl, dissolved in spirit."
+   ],
+   [
+    "distilled_spirit",
+    null,
+    "Salt and spirit under your nose."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
+  "elixir_of_fortune": [
+   [
+    "gold_leaf+pearl+distilled_spirit",
+    "elixir_of_fortune",
+    null
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Gold leaf and a pearl."
+   ],
+   [
+    "pearl",
+    null,
+    "A pearl, dissolved in spirit."
+   ],
+   [
+    "distilled_spirit",
+    null,
+    "Salt and spirit under your nose."
+   ]
+  ],
+  "elixir_of_vigor": [
+   [
+    "bear_heart+distilled_spirit+glass_vial",
+    "elixir_of_vigor",
+    null
+   ],
+   [
+    "bear_heart",
+    null,
+    "The heart of a bear, in spirit."
+   ],
+   [
+    "distilled_spirit",
+    null,
+    "Salt and spirit under your nose."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
    ]
   ],
   "feast_crate": [
@@ -320,6 +591,23 @@
     "Something warm and sweet is still missing."
    ]
   ],
+  "fire_oil": [
+   [
+    "lamp_oil+sulphur_powder",
+    "fire_oil",
+    null
+   ],
+   [
+    "lamp_oil",
+    null,
+    "Lamp oil and yellow powder."
+   ],
+   [
+    "sulphur_powder",
+    null,
+    "Salt and yellow powder, thrown in the eyes."
+   ]
+  ],
   "firepot": [
    [
     "whale_oil+glass_vial",
@@ -335,6 +623,28 @@
     "glass_vial",
     null,
     "A cold mushroom would bind it."
+   ]
+  ],
+  "fireproof_salve": [
+   [
+    "seal_oil+tallow+snowberries",
+    "fireproof_salve",
+    null
+   ],
+   [
+    "seal_oil",
+    null,
+    "Frostcap and seal oil."
+   ],
+   [
+    "tallow",
+    null,
+    "Fat that keeps the cold out, and something from under the snow that heals."
+   ],
+   [
+    "snowberries",
+    null,
+    "The herb wants something sweet from the snow."
    ]
   ],
   "fish_stew": [
@@ -468,6 +778,28 @@
     "More leather, and something to make it supple."
    ]
   ],
+  "ghostlight_vial": [
+   [
+    "sea_glass+rune_chalk+glass_vial",
+    "ghostlight_vial",
+    null
+   ],
+   [
+    "sea_glass",
+    null,
+    "Sea glass and rune chalk in a vial."
+   ],
+   [
+    "rune_chalk",
+    null,
+    "Sea glass and rune chalk in a vial."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
   "glass_vial": [
    [
     "kelp+coal",
@@ -505,6 +837,72 @@
     "spices",
     null,
     "Something warm and sweet is still missing."
+   ]
+  ],
+  "grand_firepot": [
+   [
+    "lamp_oil+sulphur_powder+iron_bar+glass_vial",
+    "grand_firepot",
+    null
+   ],
+   [
+    "lamp_oil",
+    null,
+    "Lamp oil and yellow powder."
+   ],
+   [
+    "sulphur_powder",
+    null,
+    "Salt and yellow powder, thrown in the eyes."
+   ],
+   [
+    "iron_bar",
+    null,
+    "Copper, glass and an iron frame."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
+  "greater_firepot": [
+   [
+    "whale_oil+sulphur_powder+glass_vial",
+    "greater_firepot",
+    null
+   ],
+   [
+    "whale_oil",
+    null,
+    "It needs fuel and something that burns hot."
+   ],
+   [
+    "sulphur_powder",
+    null,
+    "Salt and yellow powder, thrown in the eyes."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
+  "hares_tonic": [
+   [
+    "feather+distilled_spirit",
+    "hares_tonic",
+    null
+   ],
+   [
+    "feather",
+    null,
+    "Something light, in spirit."
+   ],
+   [
+    "distilled_spirit",
+    null,
+    "Salt and spirit under your nose."
    ]
   ],
   "healing_draught": [
@@ -680,6 +1078,23 @@
     "Fish packed in something that never melts."
    ]
   ],
+  "ice_flask": [
+   [
+    "frost_crystal+glass_vial",
+    "ice_flask",
+    null
+   ],
+   [
+    "frost_crystal",
+    null,
+    "A frost crystal, shut in glass."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
   "iron_bar": [
    [
     "iron_ore+coal",
@@ -695,6 +1110,23 @@
     "coal",
     null,
     "Ore from the mountain, something black to heat it with, and something sticky for the handles."
+   ]
+  ],
+  "iron_salve": [
+   [
+    "iron_bar+tallow",
+    "iron_salve",
+    null
+   ],
+   [
+    "iron_bar",
+    null,
+    "Copper, glass and an iron frame."
+   ],
+   [
+    "tallow",
+    null,
+    "Fat that keeps the cold out, and something from under the snow that heals."
    ]
   ],
   "iron_spikes": [
@@ -731,6 +1163,45 @@
     "It smells like the harbour. Something to keep it needs to go in."
    ]
   ],
+  "lamp_oil": [
+   [
+    "whale_oil+tallow",
+    "lamp_oil",
+    null
+   ],
+   [
+    "whale_oil",
+    null,
+    "It needs fuel and something that burns hot."
+   ],
+   [
+    "tallow",
+    null,
+    "Fat that keeps the cold out, and something from under the snow that heals."
+   ]
+  ],
+  "liquid_courage": [
+   [
+    "barley+spices+distilled_spirit",
+    "liquid_courage",
+    null
+   ],
+   [
+    "barley",
+    null,
+    "Barley, spice and spirit."
+   ],
+   [
+    "spices",
+    null,
+    "Oil that burns, and a powder that burns red."
+   ],
+   [
+    "distilled_spirit",
+    null,
+    "Salt and spirit under your nose."
+   ]
+  ],
   "lockpicks": [
    [
     "iron_bar",
@@ -741,6 +1212,50 @@
     "iron_bar",
     "lockpicks",
     null
+   ]
+  ],
+  "masters_alembic": [
+   [
+    "copper_ore+gold_leaf+glass_vial",
+    "masters_alembic",
+    null
+   ],
+   [
+    "copper_ore",
+    null,
+    "Copper, glass and an iron frame."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Gold leaf and a pearl."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
+  "mind_ward": [
+   [
+    "honey+rune_chalk+bog_herb",
+    "mind_ward",
+    null
+   ],
+   [
+    "honey",
+    null,
+    "Honey and a bog herb."
+   ],
+   [
+    "rune_chalk",
+    null,
+    "Sea glass and rune chalk in a vial."
+   ],
+   [
+    "bog_herb",
+    null,
+    "The herb wants something sweet from the snow."
    ]
   ],
   "miners_pie": [
@@ -809,6 +1324,28 @@
     "Something warm and sweet is still missing."
    ]
   ],
+  "night_eyes_draught": [
+   [
+    "frostcap+seal_oil+glass_vial",
+    "night_eyes_draught",
+    null
+   ],
+   [
+    "frostcap",
+    null,
+    "A cold mushroom would bind it."
+   ],
+   [
+    "seal_oil",
+    null,
+    "Frostcap and seal oil."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
   "oilskin_coat": [
    [
     "cured_leather+whale_oil",
@@ -824,6 +1361,28 @@
     "whale_oil",
     null,
     "Two hides, made to shine with something from a lamp."
+   ]
+  ],
+  "panacea_drops": [
+   [
+    "honey+frostcap+bog_herb",
+    "panacea_drops",
+    null
+   ],
+   [
+    "honey",
+    null,
+    "Honey and a bog herb."
+   ],
+   [
+    "frostcap",
+    null,
+    "A cold mushroom would bind it."
+   ],
+   [
+    "bog_herb",
+    null,
+    "The herb wants something sweet from the snow."
    ]
   ],
   "pemmican": [
@@ -846,6 +1405,50 @@
     "snowberries",
     null,
     "Something warm and sweet is still missing."
+   ]
+  ],
+  "philter_of_tongues": [
+   [
+    "pearl+honey+distilled_spirit",
+    "philter_of_tongues",
+    null
+   ],
+   [
+    "pearl",
+    null,
+    "A pearl, dissolved in spirit."
+   ],
+   [
+    "honey",
+    null,
+    "Honey and a bog herb."
+   ],
+   [
+    "distilled_spirit",
+    null,
+    "Salt and spirit under your nose."
+   ]
+  ],
+  "phoenix_draught": [
+   [
+    "bear_heart+gold_leaf+distilled_spirit",
+    "phoenix_draught",
+    null
+   ],
+   [
+    "bear_heart",
+    null,
+    "The heart of a bear, in spirit."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Gold leaf and a pearl."
+   ],
+   [
+    "distilled_spirit",
+    null,
+    "Salt and spirit under your nose."
    ]
   ],
   "pickled_herring": [
@@ -909,6 +1512,28 @@
     "A strip of something tough, something sticky from a tree, and a herb that soothes."
    ]
   ],
+  "restoring_tonic": [
+   [
+    "honey+distilled_spirit+bog_herb",
+    "restoring_tonic",
+    null
+   ],
+   [
+    "honey",
+    null,
+    "Honey and a bog herb."
+   ],
+   [
+    "distilled_spirit",
+    null,
+    "Salt and spirit under your nose."
+   ],
+   [
+    "bog_herb",
+    null,
+    "The herb wants something sweet from the snow."
+   ]
+  ],
   "rime_honey": [
    [
     "honey+frost_crystal",
@@ -924,6 +1549,28 @@
     "frost_crystal",
     null,
     "Fish packed in something that never melts."
+   ]
+  ],
+  "rimewater": [
+   [
+    "frost_crystal+honey+bog_herb",
+    "rimewater",
+    null
+   ],
+   [
+    "frost_crystal",
+    null,
+    "A frost crystal, shut in glass."
+   ],
+   [
+    "honey",
+    null,
+    "Honey and a bog herb."
+   ],
+   [
+    "bog_herb",
+    null,
+    "The herb wants something sweet from the snow."
    ]
   ],
   "rune_chalk": [
@@ -1036,6 +1683,28 @@
     "Something warm and sweet is still missing."
    ]
   ],
+  "seal_oil_lantern": [
+   [
+    "lamp_oil+iron_bar+glass_vial",
+    "seal_oil_lantern",
+    null
+   ],
+   [
+    "lamp_oil",
+    null,
+    "Lamp oil and yellow powder."
+   ],
+   [
+    "iron_bar",
+    null,
+    "Copper, glass and an iron frame."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
   "ship_biscuit": [
    [
     "flour+kelp",
@@ -1107,6 +1776,62 @@
     "coal",
     null,
     "Ore from the mountain, something black to heat it with, and something sticky for the handles."
+   ]
+  ],
+  "sleeping_draught": [
+   [
+    "nightshade+wine",
+    "sleeping_draught",
+    null
+   ],
+   [
+    "nightshade",
+    null,
+    "Nightshade, made sweet."
+   ],
+   [
+    "wine",
+    null,
+    "Wine, boiled down, with something sharp."
+   ]
+  ],
+  "smelling_salts": [
+   [
+    "salt+distilled_spirit",
+    "smelling_salts",
+    null
+   ],
+   [
+    "salt",
+    null,
+    "Fuel, something sticky that smokes, and a pinch of something white."
+   ],
+   [
+    "distilled_spirit",
+    null,
+    "Salt and spirit under your nose."
+   ]
+  ],
+  "smoke_barrel": [
+   [
+    "coal+pine_resin+iron_bar",
+    "smoke_barrel",
+    null
+   ],
+   [
+    "coal",
+    null,
+    "Fuel, something sticky that smokes, and a pinch of something white."
+   ],
+   [
+    "pine_resin",
+    null,
+    "Fuel, something sticky that smokes, and a pinch of something white."
+   ],
+   [
+    "iron_bar",
+    null,
+    "Copper, glass and an iron frame."
    ]
   ],
   "smokebomb": [
@@ -1282,6 +2007,67 @@
     "It smells like the harbour. Something to keep it needs to go in."
    ]
   ],
+  "strong_draught": [
+   [
+    "bog_herb+distilled_spirit+glass_vial",
+    "strong_draught",
+    null
+   ],
+   [
+    "bog_herb",
+    null,
+    "The herb wants something sweet from the snow."
+   ],
+   [
+    "distilled_spirit",
+    null,
+    "Salt and spirit under your nose."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
+   ]
+  ],
+  "sulphur_powder": [
+   [
+    "sulphur+coal",
+    "sulphur_powder",
+    null
+   ],
+   [
+    "sulphur",
+    null,
+    "Yellow stone and black, ground together."
+   ],
+   [
+    "coal",
+    null,
+    "Fuel, something sticky that smokes, and a pinch of something white."
+   ]
+  ],
+  "sun_in_a_bottle": [
+   [
+    "gold_leaf+lamp_oil+frost_crystal",
+    "sun_in_a_bottle",
+    null
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Gold leaf and a pearl."
+   ],
+   [
+    "lamp_oil",
+    null,
+    "Lamp oil and yellow powder."
+   ],
+   [
+    "frost_crystal",
+    null,
+    "A frost crystal, shut in glass."
+   ]
+  ],
   "tallow": [
    [
     "whale_fat",
@@ -1348,6 +2134,45 @@
     "salt",
     null,
     "It smells like the harbour. Something to keep it needs to go in."
+   ]
+  ],
+  "transmuted_silver": [
+   [
+    "lead+quicksilver",
+    "transmuted_silver",
+    null
+   ],
+   [
+    "lead",
+    null,
+    "Grey lead and running silver."
+   ],
+   [
+    "quicksilver",
+    null,
+    "Grey lead and running silver."
+   ]
+  ],
+  "truth_serum": [
+   [
+    "nightshade+honey+glass_vial",
+    "truth_serum",
+    null
+   ],
+   [
+    "nightshade",
+    null,
+    "Nightshade, made sweet."
+   ],
+   [
+    "honey",
+    null,
+    "Honey and a bog herb."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A cold mushroom would bind it."
    ]
   ],
   "venison_stew": [
@@ -1486,6 +2311,210 @@
     "xp": 1
    }
   },
+  "acid_flask": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "acid_flask": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "acid_flask": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "acid_flask": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "acid_flask": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "acid_flask": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "acid_flask": 1
+    },
+    "xp": 1
+   }
+  },
+  "alchemists_retort": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "alchemists_retort": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "alchemists_retort": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "alchemists_retort": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "alchemists_retort": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "alchemists_retort": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "alchemists_retort": 1
+    },
+    "xp": 1
+   }
+  },
+  "alkahest": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "alkahest": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "alkahest": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "alkahest": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "alkahest": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "alkahest": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "alkahest": 1
+    },
+    "xp": 1
+   }
+  },
   "antidote": {
    "failed": {
     "bonus": 1,
@@ -1550,6 +2579,74 @@
     },
     "made": {
      "antidote": 1
+    },
+    "xp": 1
+   }
+  },
+  "antivenom": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "antivenom": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "antivenom": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "antivenom": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "antivenom": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "antivenom": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "antivenom": 1
     },
     "xp": 1
    }
@@ -1754,6 +2851,278 @@
     },
     "made": {
      "bear_steak": 1
+    },
+    "xp": 1
+   }
+  },
+  "blinding_dust": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "blinding_dust": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "blinding_dust": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "blinding_dust": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "blinding_dust": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "blinding_dust": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "blinding_dust": 1
+    },
+    "xp": 1
+   }
+  },
+  "bottled_fog": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bottled_fog": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "bottled_fog": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bottled_fog": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "bottled_fog": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bottled_fog": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "bottled_fog": 1
+    },
+    "xp": 1
+   }
+  },
+  "bottled_storm": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bottled_storm": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "bottled_storm": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bottled_storm": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "bottled_storm": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bottled_storm": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "bottled_storm": 1
+    },
+    "xp": 1
+   }
+  },
+  "calming_tonic": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "calming_tonic": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "calming_tonic": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "calming_tonic": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "calming_tonic": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "calming_tonic": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "calming_tonic": 1
     },
     "xp": 1
    }
@@ -2231,6 +3600,139 @@
     "xp": 1
    }
   },
+  "distilled_spirit": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "distilled_spirit": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "distilled_spirit": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "distilled_spirit": 1
+    },
+    "xp": 1
+   }
+  },
+  "dragons_breath": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "dragons_breath": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "dragons_breath": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "dragons_breath": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "dragons_breath": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "dragons_breath": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "dragons_breath": 1
+    },
+    "xp": 1
+   }
+  },
   "eel_pie": {
    "failed": {
     "bonus": 1,
@@ -2295,6 +3797,210 @@
     },
     "made": {
      "eel_pie": 1
+    },
+    "xp": 1
+   }
+  },
+  "elixir_of_fate": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elixir_of_fate": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "elixir_of_fate": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elixir_of_fate": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "elixir_of_fate": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elixir_of_fate": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "elixir_of_fate": 1
+    },
+    "xp": 1
+   }
+  },
+  "elixir_of_fortune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elixir_of_fortune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "elixir_of_fortune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elixir_of_fortune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "elixir_of_fortune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elixir_of_fortune": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "elixir_of_fortune": 1
+    },
+    "xp": 1
+   }
+  },
+  "elixir_of_vigor": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elixir_of_vigor": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "elixir_of_vigor": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elixir_of_vigor": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "elixir_of_vigor": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elixir_of_vigor": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "elixir_of_vigor": 1
     },
     "xp": 1
    }
@@ -2506,6 +4212,74 @@
     "xp": 1
    }
   },
+  "fire_oil": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fire_oil": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "fire_oil": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fire_oil": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "fire_oil": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fire_oil": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fire_oil": 1
+    },
+    "xp": 1
+   }
+  },
   "firepot": {
    "failed": {
     "bonus": 1,
@@ -2570,6 +4344,74 @@
     },
     "made": {
      "firepot": 1
+    },
+    "xp": 1
+   }
+  },
+  "fireproof_salve": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fireproof_salve": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "fireproof_salve": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fireproof_salve": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "fireproof_salve": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fireproof_salve": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fireproof_salve": 1
     },
     "xp": 1
    }
@@ -3254,6 +5096,74 @@
     "xp": 1
    }
   },
+  "ghostlight_vial": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "ghostlight_vial": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "ghostlight_vial": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "ghostlight_vial": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "ghostlight_vial": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "ghostlight_vial": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "ghostlight_vial": 1
+    },
+    "xp": 1
+   }
+  },
   "glass_vial": {
    "failed": {
     "bonus": 1,
@@ -3383,6 +5293,210 @@
     },
     "made": {
      "golden_broth": 1
+    },
+    "xp": 1
+   }
+  },
+  "grand_firepot": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "grand_firepot": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "grand_firepot": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "grand_firepot": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "grand_firepot": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "grand_firepot": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "grand_firepot": 1
+    },
+    "xp": 1
+   }
+  },
+  "greater_firepot": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "greater_firepot": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "greater_firepot": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "greater_firepot": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "greater_firepot": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "greater_firepot": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "greater_firepot": 1
+    },
+    "xp": 1
+   }
+  },
+  "hares_tonic": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "hares_tonic": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "hares_tonic": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "hares_tonic": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "hares_tonic": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "hares_tonic": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "hares_tonic": 1
     },
     "xp": 1
    }
@@ -3993,6 +6107,74 @@
     "xp": 1
    }
   },
+  "ice_flask": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "ice_flask": 3
+    },
+    "made": {
+     "ice_flask": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "ice_flask": 3
+    },
+    "made": {
+     "ice_flask": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "ice_flask": 2
+    },
+    "made": {
+     "ice_flask": 1
+    },
+    "xp": 1
+   }
+  },
   "iron_bar": {
    "failed": {
     "bonus": 1,
@@ -4054,6 +6236,74 @@
     },
     "made": {
      "iron_bar": 1
+    },
+    "xp": 1
+   }
+  },
+  "iron_salve": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "iron_salve": 3
+    },
+    "made": {
+     "iron_salve": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "iron_salve": 3
+    },
+    "made": {
+     "iron_salve": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "iron_salve": 2
+    },
+    "made": {
+     "iron_salve": 1
     },
     "xp": 1
    }
@@ -4262,6 +6512,139 @@
     "xp": 1
    }
   },
+  "lamp_oil": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "lamp_oil": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "lamp_oil": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "lamp_oil": 1
+    },
+    "xp": 1
+   }
+  },
+  "liquid_courage": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "liquid_courage": 3
+    },
+    "made": {
+     "liquid_courage": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "liquid_courage": 3
+    },
+    "made": {
+     "liquid_courage": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "liquid_courage": 2
+    },
+    "made": {
+     "liquid_courage": 1
+    },
+    "xp": 1
+   }
+  },
   "lockpicks": {
    "failed": {
     "bonus": 1,
@@ -4326,6 +6709,142 @@
     },
     "made": {
      "lockpicks": 1
+    },
+    "xp": 1
+   }
+  },
+  "masters_alembic": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "masters_alembic": 2
+    },
+    "made": {
+     "masters_alembic": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "masters_alembic": 2
+    },
+    "made": {
+     "masters_alembic": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "masters_alembic": 1
+    },
+    "made": {
+     "masters_alembic": 1
+    },
+    "xp": 1
+   }
+  },
+  "mind_ward": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mind_ward": 2
+    },
+    "made": {
+     "mind_ward": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mind_ward": 2
+    },
+    "made": {
+     "mind_ward": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mind_ward": 1
+    },
+    "made": {
+     "mind_ward": 1
     },
     "xp": 1
    }
@@ -4602,6 +7121,74 @@
     "xp": 1
    }
   },
+  "night_eyes_draught": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "night_eyes_draught": 3
+    },
+    "made": {
+     "night_eyes_draught": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "night_eyes_draught": 3
+    },
+    "made": {
+     "night_eyes_draught": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "night_eyes_draught": 2
+    },
+    "made": {
+     "night_eyes_draught": 1
+    },
+    "xp": 1
+   }
+  },
   "oathblade": {
    "failed": {
     "bonus": 1,
@@ -4738,6 +7325,74 @@
     "xp": 1
    }
   },
+  "panacea_drops": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "panacea_drops": 2
+    },
+    "made": {
+     "panacea_drops": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "panacea_drops": 2
+    },
+    "made": {
+     "panacea_drops": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "panacea_drops": 1
+    },
+    "made": {
+     "panacea_drops": 1
+    },
+    "xp": 1
+   }
+  },
   "pemmican": {
    "failed": {
     "bonus": 1,
@@ -4799,6 +7454,142 @@
     },
     "made": {
      "pemmican": 1
+    },
+    "xp": 1
+   }
+  },
+  "philter_of_tongues": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "philter_of_tongues": 2
+    },
+    "made": {
+     "philter_of_tongues": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "philter_of_tongues": 2
+    },
+    "made": {
+     "philter_of_tongues": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "philter_of_tongues": 1
+    },
+    "made": {
+     "philter_of_tongues": 1
+    },
+    "xp": 1
+   }
+  },
+  "phoenix_draught": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "phoenix_draught": 2
+    },
+    "made": {
+     "phoenix_draught": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "phoenix_draught": 2
+    },
+    "made": {
+     "phoenix_draught": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "phoenix_draught": 1
+    },
+    "made": {
+     "phoenix_draught": 1
     },
     "xp": 1
    }
@@ -5075,6 +7866,74 @@
     "xp": 1
    }
   },
+  "restoring_tonic": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "restoring_tonic": 2
+    },
+    "made": {
+     "restoring_tonic": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "restoring_tonic": 2
+    },
+    "made": {
+     "restoring_tonic": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "restoring_tonic": 1
+    },
+    "made": {
+     "restoring_tonic": 1
+    },
+    "xp": 1
+   }
+  },
   "rime_honey": {
    "failed": {
     "bonus": 1,
@@ -5139,6 +7998,74 @@
     },
     "made": {
      "rime_honey": 1
+    },
+    "xp": 1
+   }
+  },
+  "rimewater": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rimewater": 2
+    },
+    "made": {
+     "rimewater": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rimewater": 2
+    },
+    "made": {
+     "rimewater": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rimewater": 1
+    },
+    "made": {
+     "rimewater": 1
     },
     "xp": 1
    }
@@ -5483,6 +8410,74 @@
     "xp": 1
    }
   },
+  "seal_oil_lantern": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "seal_oil_lantern": 2
+    },
+    "made": {
+     "seal_oil_lantern": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "seal_oil_lantern": 2
+    },
+    "made": {
+     "seal_oil_lantern": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "seal_oil_lantern": 1
+    },
+    "made": {
+     "seal_oil_lantern": 1
+    },
+    "xp": 1
+   }
+  },
   "ship_biscuit": {
    "failed": {
     "bonus": 1,
@@ -5745,6 +8740,210 @@
     },
     "made": {
      "silver_blank": 1
+    },
+    "xp": 1
+   }
+  },
+  "sleeping_draught": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sleeping_draught": 3
+    },
+    "made": {
+     "sleeping_draught": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sleeping_draught": 3
+    },
+    "made": {
+     "sleeping_draught": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sleeping_draught": 2
+    },
+    "made": {
+     "sleeping_draught": 1
+    },
+    "xp": 1
+   }
+  },
+  "smelling_salts": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smelling_salts": 3
+    },
+    "made": {
+     "smelling_salts": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smelling_salts": 3
+    },
+    "made": {
+     "smelling_salts": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smelling_salts": 2
+    },
+    "made": {
+     "smelling_salts": 1
+    },
+    "xp": 1
+   }
+  },
+  "smoke_barrel": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoke_barrel": 2
+    },
+    "made": {
+     "smoke_barrel": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoke_barrel": 2
+    },
+    "made": {
+     "smoke_barrel": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "smoke_barrel": 1
+    },
+    "made": {
+     "smoke_barrel": 1
     },
     "xp": 1
    }
@@ -6494,6 +9693,207 @@
     "xp": 1
    }
   },
+  "strong_draught": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "strong_draught": 2
+    },
+    "made": {
+     "strong_draught": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "strong_draught": 2
+    },
+    "made": {
+     "strong_draught": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "strong_draught": 1
+    },
+    "made": {
+     "strong_draught": 1
+    },
+    "xp": 1
+   }
+  },
+  "sulphur_powder": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "sulphur_powder": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "sulphur_powder": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "sulphur_powder": 1
+    },
+    "xp": 1
+   }
+  },
+  "sun_in_a_bottle": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sun_in_a_bottle": 2
+    },
+    "made": {
+     "sun_in_a_bottle": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sun_in_a_bottle": 2
+    },
+    "made": {
+     "sun_in_a_bottle": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sun_in_a_bottle": 1
+    },
+    "made": {
+     "sun_in_a_bottle": 1
+    },
+    "xp": 1
+   }
+  },
   "tallow": {
    "failed": {
     "bonus": 1,
@@ -6759,6 +10159,139 @@
     },
     "made": {
      "trail_bread": 1
+    },
+    "xp": 1
+   }
+  },
+  "transmuted_silver": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "transmuted_silver": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "transmuted_silver": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "transmuted_silver": 1
+    },
+    "xp": 1
+   }
+  },
+  "truth_serum": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "truth_serum": 2
+    },
+    "made": {
+     "truth_serum": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "truth_serum": 2
+    },
+    "made": {
+     "truth_serum": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "alchemy": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "truth_serum": 1
+    },
+    "made": {
+     "truth_serum": 1
     },
     "xp": 1
    }
@@ -7207,6 +10740,20 @@
     "Hide rubbed with salt until it stops stinking and starts lasting."
    ]
   },
+  "distilled_spirit": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "flask",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Distilled spirit",
+    "Wine boiled down to its fire. Most strong draughts start here."
+   ]
+  },
   "eel": {
    "gather": {},
    "market": {},
@@ -7444,6 +10991,20 @@
    "words": [
     "Kelp",
     "Dark, salty seaweed. Good for ash, broth and not much else."
+   ]
+  },
+  "lamp_oil": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "flame",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Lamp oil",
+    "Clear oil that burns long and clean. For lanterns, firepots and oil."
    ]
   },
   "lead": {
@@ -7853,6 +11414,20 @@
     "Yellow crystals that stink of rotten eggs. They burn."
    ]
   },
+  "sulphur_powder": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "flame",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Sulphur powder",
+    "Yellow powder that wants to burn. For bombs and acids."
+   ]
+  },
   "tallow": {
    "gather": {},
    "market": {},
@@ -8015,7 +11590,47 @@
    "signal_flare",
    "vial_launcher",
    "quicksilver_coat",
-   "glass_vial"
+   "glass_vial",
+   "distilled_spirit",
+   "lamp_oil",
+   "smelling_salts",
+   "sulphur_powder",
+   "strong_draught",
+   "alchemists_retort",
+   "blinding_dust",
+   "calming_tonic",
+   "acid_flask",
+   "night_eyes_draught",
+   "ice_flask",
+   "greater_firepot",
+   "hares_tonic",
+   "truth_serum",
+   "panacea_drops",
+   "fire_oil",
+   "elixir_of_fate",
+   "sleeping_draught",
+   "bottled_storm",
+   "seal_oil_lantern",
+   "antivenom",
+   "liquid_courage",
+   "ghostlight_vial",
+   "iron_salve",
+   "restoring_tonic",
+   "smoke_barrel",
+   "transmuted_silver",
+   "philter_of_tongues",
+   "fireproof_salve",
+   "dragons_breath",
+   "elixir_of_vigor",
+   "mind_ward",
+   "rimewater",
+   "grand_firepot",
+   "bottled_fog",
+   "elixir_of_fortune",
+   "masters_alembic",
+   "alkahest",
+   "sun_in_a_bottle",
+   "phoenix_draught"
   ],
   "cooking": [
    "fish_stew",
@@ -8103,19 +11718,33 @@
  "prices": {
   "camp": {
    "abbey_cheese": 10,
+   "acid_flask": 8,
+   "alchemists_retort": 18,
+   "alkahest": 42,
    "antidote": 7,
+   "antivenom": 12,
    "banquet": 29,
    "barley_ale": 9,
    "bear_steak": 11,
+   "blinding_dust": 5,
+   "bottled_fog": 14,
+   "bottled_storm": 16,
+   "calming_tonic": 5,
    "captains_table": 19,
    "clear_lens": 19,
    "cloudberry_jam": 7,
    "crew_feast": 13,
    "deepwater_chowder": 12,
+   "dragons_breath": 20,
    "eel_pie": 10,
+   "elixir_of_fate": 18,
+   "elixir_of_fortune": 42,
+   "elixir_of_vigor": 24,
    "ember_rune": 19,
    "festival_cake": 12,
+   "fire_oil": 8,
    "firepot": 7,
+   "fireproof_salve": 16,
    "fish_stew": 3,
    "fletched_quiver": 17,
    "fried_eggs": 4,
@@ -8124,7 +11753,11 @@
    "frostglass_staff": 36,
    "frostward_charm": 18,
    "fur_cloak": 18,
+   "ghostlight_vial": 18,
    "golden_broth": 10,
+   "grand_firepot": 24,
+   "greater_firepot": 11,
+   "hares_tonic": 7,
    "healing_draught": 8,
    "hearth_bread": 7,
    "herb_tea": 6,
@@ -8133,26 +11766,41 @@
    "honey_mead": 10,
    "hunters_roast": 13,
    "hunters_snare": 4,
+   "ice_flask": 11,
+   "iron_salve": 11,
    "iron_spikes": 13,
    "kelp_broth": 2,
    "knife_harness": 18,
+   "liquid_courage": 11,
    "lockpicks": 5,
+   "masters_alembic": 48,
+   "mind_ward": 22,
    "miners_pie": 5,
    "mulled_wine": 6,
    "mushroom_ragout": 9,
    "night_cloak": 33,
+   "night_eyes_draught": 6,
    "oathblade": 36,
    "oilskin_coat": 14,
+   "panacea_drops": 11,
+   "philter_of_tongues": 18,
+   "phoenix_draught": 48,
    "pickled_herring": 5,
    "quicksilver_coat": 33,
    "reindeer_porridge": 6,
    "resin_bandage": 5,
+   "restoring_tonic": 11,
    "rime_honey": 19,
+   "rimewater": 20,
    "rune_of_light": 16,
    "sailors_remedy": 8,
    "saltmere_pie": 8,
+   "seal_oil_lantern": 19,
    "signal_flare": 5,
    "silver_blade": 25,
+   "sleeping_draught": 8,
+   "smelling_salts": 4,
+   "smoke_barrel": 13,
    "smokebomb": 5,
    "smoked_eel": 6,
    "smoked_venison": 9,
@@ -8161,26 +11809,43 @@
    "spiced_chowder": 5,
    "spiked_shield": 19,
    "storm_bow": 35,
+   "strong_draught": 8,
+   "sun_in_a_bottle": 36,
    "tide_amulet": 22,
+   "truth_serum": 10,
    "venison_stew": 8,
    "vial_launcher": 20,
    "whalers_supper": 10
   },
   "greyhold": {
    "abbey_cheese": 10,
+   "acid_flask": 8,
+   "alchemists_retort": 18,
+   "alkahest": 42,
    "antidote": 7,
+   "antivenom": 12,
    "banquet": 29,
    "barley_ale": 9,
    "bear_steak": 16,
+   "blinding_dust": 5,
+   "bottled_fog": 14,
+   "bottled_storm": 16,
+   "calming_tonic": 5,
    "captains_table": 19,
    "clear_lens": 19,
    "cloudberry_jam": 7,
    "crew_feast": 13,
    "deepwater_chowder": 12,
+   "dragons_breath": 20,
    "eel_pie": 10,
+   "elixir_of_fate": 18,
+   "elixir_of_fortune": 42,
+   "elixir_of_vigor": 24,
    "ember_rune": 19,
    "festival_cake": 12,
+   "fire_oil": 8,
    "firepot": 10,
+   "fireproof_salve": 11,
    "fish_stew": 3,
    "fletched_quiver": 17,
    "fried_eggs": 4,
@@ -8189,7 +11854,11 @@
    "frostglass_staff": 36,
    "frostward_charm": 27,
    "fur_cloak": 27,
+   "ghostlight_vial": 18,
    "golden_broth": 10,
+   "grand_firepot": 24,
+   "greater_firepot": 11,
+   "hares_tonic": 7,
    "healing_draught": 5,
    "hearth_bread": 7,
    "herb_tea": 6,
@@ -8198,26 +11867,41 @@
    "honey_mead": 14,
    "hunters_roast": 8,
    "hunters_snare": 4,
+   "ice_flask": 11,
+   "iron_salve": 11,
    "iron_spikes": 8,
    "kelp_broth": 2,
    "knife_harness": 18,
+   "liquid_courage": 7,
    "lockpicks": 5,
+   "masters_alembic": 48,
+   "mind_ward": 22,
    "miners_pie": 7,
    "mulled_wine": 4,
    "mushroom_ragout": 9,
    "night_cloak": 33,
+   "night_eyes_draught": 6,
    "oathblade": 36,
    "oilskin_coat": 14,
+   "panacea_drops": 11,
+   "philter_of_tongues": 18,
+   "phoenix_draught": 48,
    "pickled_herring": 5,
    "quicksilver_coat": 33,
    "reindeer_porridge": 4,
    "resin_bandage": 3,
+   "restoring_tonic": 11,
    "rime_honey": 29,
+   "rimewater": 20,
    "rune_of_light": 16,
    "sailors_remedy": 8,
    "saltmere_pie": 8,
+   "seal_oil_lantern": 19,
    "signal_flare": 5,
    "silver_blade": 25,
+   "sleeping_draught": 8,
+   "smelling_salts": 4,
+   "smoke_barrel": 13,
    "smokebomb": 5,
    "smoked_eel": 6,
    "smoked_venison": 6,
@@ -8226,26 +11910,43 @@
    "spiced_chowder": 4,
    "spiked_shield": 19,
    "storm_bow": 35,
+   "strong_draught": 13,
+   "sun_in_a_bottle": 36,
    "tide_amulet": 22,
+   "truth_serum": 10,
    "venison_stew": 5,
    "vial_launcher": 20,
    "whalers_supper": 10
   },
   "saltmere": {
    "abbey_cheese": 14,
+   "acid_flask": 8,
+   "alchemists_retort": 18,
+   "alkahest": 42,
    "antidote": 7,
+   "antivenom": 12,
    "banquet": 29,
    "barley_ale": 6,
    "bear_steak": 11,
+   "blinding_dust": 5,
+   "bottled_fog": 14,
+   "bottled_storm": 16,
+   "calming_tonic": 8,
    "captains_table": 19,
    "clear_lens": 29,
    "cloudberry_jam": 7,
    "crew_feast": 13,
    "deepwater_chowder": 12,
+   "dragons_breath": 20,
    "eel_pie": 10,
+   "elixir_of_fate": 18,
+   "elixir_of_fortune": 42,
+   "elixir_of_vigor": 24,
    "ember_rune": 19,
    "festival_cake": 18,
+   "fire_oil": 8,
    "firepot": 7,
+   "fireproof_salve": 11,
    "fish_stew": 3,
    "fletched_quiver": 17,
    "fried_eggs": 4,
@@ -8254,7 +11955,11 @@
    "frostglass_staff": 36,
    "frostward_charm": 27,
    "fur_cloak": 27,
+   "ghostlight_vial": 18,
    "golden_broth": 10,
+   "grand_firepot": 24,
+   "greater_firepot": 11,
+   "hares_tonic": 7,
    "healing_draught": 5,
    "hearth_bread": 7,
    "herb_tea": 6,
@@ -8263,26 +11968,41 @@
    "honey_mead": 10,
    "hunters_roast": 8,
    "hunters_snare": 4,
+   "ice_flask": 11,
+   "iron_salve": 11,
    "iron_spikes": 8,
    "kelp_broth": 2,
    "knife_harness": 18,
+   "liquid_courage": 7,
    "lockpicks": 8,
+   "masters_alembic": 48,
+   "mind_ward": 22,
    "miners_pie": 5,
    "mulled_wine": 4,
    "mushroom_ragout": 9,
    "night_cloak": 33,
+   "night_eyes_draught": 6,
    "oathblade": 36,
    "oilskin_coat": 14,
+   "panacea_drops": 11,
+   "philter_of_tongues": 27,
+   "phoenix_draught": 48,
    "pickled_herring": 5,
    "quicksilver_coat": 33,
    "reindeer_porridge": 4,
    "resin_bandage": 3,
+   "restoring_tonic": 11,
    "rime_honey": 29,
+   "rimewater": 20,
    "rune_of_light": 16,
    "sailors_remedy": 8,
    "saltmere_pie": 12,
+   "seal_oil_lantern": 19,
    "signal_flare": 5,
    "silver_blade": 25,
+   "sleeping_draught": 8,
+   "smelling_salts": 4,
+   "smoke_barrel": 13,
    "smokebomb": 5,
    "smoked_eel": 6,
    "smoked_venison": 6,
@@ -8291,26 +12011,43 @@
    "spiced_chowder": 4,
    "spiked_shield": 19,
    "storm_bow": 35,
+   "strong_draught": 8,
+   "sun_in_a_bottle": 36,
    "tide_amulet": 32,
+   "truth_serum": 10,
    "venison_stew": 5,
    "vial_launcher": 20,
    "whalers_supper": 10
   },
   "ysmund": {
    "abbey_cheese": 10,
+   "acid_flask": 8,
+   "alchemists_retort": 18,
+   "alkahest": 42,
    "antidote": 7,
+   "antivenom": 12,
    "banquet": 43,
    "barley_ale": 6,
    "bear_steak": 11,
+   "blinding_dust": 5,
+   "bottled_fog": 14,
+   "bottled_storm": 16,
+   "calming_tonic": 5,
    "captains_table": 19,
    "clear_lens": 19,
    "cloudberry_jam": 11,
    "crew_feast": 13,
    "deepwater_chowder": 12,
+   "dragons_breath": 20,
    "eel_pie": 14,
+   "elixir_of_fate": 18,
+   "elixir_of_fortune": 42,
+   "elixir_of_vigor": 24,
    "ember_rune": 19,
    "festival_cake": 18,
+   "fire_oil": 8,
    "firepot": 7,
+   "fireproof_salve": 11,
    "fish_stew": 5,
    "fletched_quiver": 17,
    "fried_eggs": 4,
@@ -8319,7 +12056,11 @@
    "frostglass_staff": 36,
    "frostward_charm": 18,
    "fur_cloak": 18,
+   "ghostlight_vial": 18,
    "golden_broth": 10,
+   "grand_firepot": 24,
+   "greater_firepot": 11,
+   "hares_tonic": 7,
    "healing_draught": 5,
    "hearth_bread": 7,
    "herb_tea": 6,
@@ -8328,26 +12069,41 @@
    "honey_mead": 14,
    "hunters_roast": 8,
    "hunters_snare": 4,
+   "ice_flask": 11,
+   "iron_salve": 11,
    "iron_spikes": 13,
    "kelp_broth": 2,
    "knife_harness": 18,
+   "liquid_courage": 7,
    "lockpicks": 5,
+   "masters_alembic": 48,
+   "mind_ward": 22,
    "miners_pie": 5,
    "mulled_wine": 4,
    "mushroom_ragout": 9,
    "night_cloak": 33,
+   "night_eyes_draught": 6,
    "oathblade": 36,
    "oilskin_coat": 22,
+   "panacea_drops": 16,
+   "philter_of_tongues": 18,
+   "phoenix_draught": 48,
    "pickled_herring": 5,
    "quicksilver_coat": 33,
    "reindeer_porridge": 4,
    "resin_bandage": 3,
+   "restoring_tonic": 11,
    "rime_honey": 19,
+   "rimewater": 20,
    "rune_of_light": 23,
    "sailors_remedy": 8,
    "saltmere_pie": 8,
+   "seal_oil_lantern": 19,
    "signal_flare": 5,
    "silver_blade": 38,
+   "sleeping_draught": 8,
+   "smelling_salts": 4,
+   "smoke_barrel": 13,
    "smokebomb": 5,
    "smoked_eel": 9,
    "smoked_venison": 6,
@@ -8356,7 +12112,10 @@
    "spiced_chowder": 4,
    "spiked_shield": 19,
    "storm_bow": 35,
+   "strong_draught": 8,
+   "sun_in_a_bottle": 36,
    "tide_amulet": 22,
+   "truth_serum": 10,
    "venison_stew": 5,
    "vial_launcher": 20,
    "whalers_supper": 14
@@ -8398,6 +12157,104 @@
     "Pale and sharp, made the way the abbey makes it. Heals 4 and makes you Well-fed for 1 day. Saltmere pays well for it."
    ]
   },
+  "acid_flask": {
+   "hint": "Yellow powder in spirit, in glass.",
+   "item": {
+    "aoe": true,
+    "dmg": 4,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 6,
+    "makes": "acid_flask",
+    "n": 1,
+    "needs": {
+     "distilled_spirit": 1,
+     "glass_vial": 1,
+     "sulphur_powder": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 14,
+   "words": [
+    "Acid Flask",
+    "It eats through mail and locks alike. Thrown: 4 damage to every enemy."
+   ]
+  },
+  "alchemists_retort": {
+   "hint": "Copper, glass and an iron frame.",
+   "item": {
+    "craft": {
+     "alchemy": 1
+    },
+    "kind": "tool"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 5,
+    "makes": "alchemists_retort",
+    "n": 1,
+    "needs": {
+     "copper_ore": 1,
+     "glass_vial": 1,
+     "iron_bar": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 30,
+   "words": [
+    "Alchemist's Retort",
+    "Copper and glass that fold into a case. +1 on Alchemy tests while it is in your Pack."
+   ]
+  },
+  "alkahest": {
+   "hint": "Quicksilver and yellow powder.",
+   "item": {
+    "craft": {
+     "alchemy": 2
+    },
+    "kind": "tool"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 21,
+    "makes": "alkahest",
+    "n": 1,
+    "needs": {
+     "glass_vial": 1,
+     "quicksilver": 1,
+     "sulphur_powder": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 70,
+   "words": [
+    "Alkahest",
+    "The solvent that eats anything, kept stoppered. +2 on Alchemy tests while it is in your Pack."
+   ]
+  },
   "antidote": {
    "hint": "A cold mushroom would bind it.",
    "item": {
@@ -8429,6 +12286,40 @@
    "words": [
     "Antidote",
     "Cures poison."
+   ]
+  },
+  "antivenom": {
+   "hint": "The venom itself, and a bog herb.",
+   "item": {
+    "cond": "poison_ward",
+    "cures": [
+     "poisoned"
+    ],
+    "days": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 12,
+    "makes": "antivenom",
+    "n": 2,
+    "needs": {
+     "bog_herb": 1,
+     "snake_venom": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 20,
+   "words": [
+    "Antivenom",
+    "Venom against venom. Cures Poisoned, and Poison ward for 2 days."
    ]
   },
   "banquet": {
@@ -8537,6 +12428,136 @@
    "words": [
     "Bear Steak",
     "Heavy and strong. Heals 8 and you are Inspired: +1 on your next test."
+   ]
+  },
+  "blinding_dust": {
+   "hint": "Salt and yellow powder, thrown in the eyes.",
+   "item": {
+    "kind": "use",
+    "stun": true
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 5,
+    "makes": "blinding_dust",
+    "n": 2,
+    "needs": {
+     "salt": 1,
+     "sulphur_powder": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 9,
+   "words": [
+    "Blinding Dust",
+    "Thrown in their eyes: every ordinary enemy loses its next turn."
+   ]
+  },
+  "bottled_fog": {
+   "hint": "Sea glass, resin and kelp.",
+   "item": {
+    "cond": "quiet_road",
+    "days": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 19,
+    "makes": "bottled_fog",
+    "n": 1,
+    "needs": {
+     "kelp": 1,
+     "pine_resin": 1,
+     "sea_glass": 1
+    },
+    "unlock": [
+     "level",
+     "experiment"
+    ]
+   },
+   "takeApart": [],
+   "value": 24,
+   "words": [
+    "Bottled Fog",
+    "Open it on the road and walk inside it. Quiet road for a day: no road events."
+   ]
+  },
+  "bottled_storm": {
+   "hint": "Frost and yellow powder, shut in glass.",
+   "item": {
+    "aoe": true,
+    "dmg": 5,
+    "kind": "use",
+    "stun": true
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 11,
+    "makes": "bottled_storm",
+    "n": 1,
+    "needs": {
+     "frost_crystal": 1,
+     "glass_vial": 1,
+     "sulphur_powder": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 26,
+   "words": [
+    "Bottled Storm",
+    "Thunder in a flask. Thrown: 5 damage to every enemy, and every ordinary one loses its next turn."
+   ]
+  },
+  "calming_tonic": {
+   "hint": "Honey and a bog herb.",
+   "item": {
+    "crewMood": 2,
+    "heal": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 5,
+    "makes": "calming_tonic",
+    "n": 2,
+    "needs": {
+     "bog_herb": 1,
+     "glass_vial": 1,
+     "honey": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 9,
+   "words": [
+    "Calming Tonic",
+    "Sweet and slow. Heals 1, and when you share it round your crew is happier (+2 mood)."
    ]
   },
   "captains_table": {
@@ -8767,6 +12788,64 @@
     "Heals 10 and makes you Well-fed for 3 days."
    ]
   },
+  "distilled_spirit": {
+   "hint": "Wine, boiled down, with something sharp.",
+   "item": null,
+   "knownBy": [
+    "all"
+   ],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 1,
+    "how": "Every alchemist learns to run a still.",
+    "mat": "distilled_spirit",
+    "n": 2,
+    "needs": {
+     "snowberries": 1,
+     "wine": 1
+    },
+    "unlock": [
+     "start"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "dragons_breath": {
+   "hint": "Twice the oil, twice the powder.",
+   "item": {
+    "aoe": true,
+    "dmg": 8,
+    "fire": true,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 16,
+    "makes": "dragons_breath",
+    "n": 1,
+    "needs": {
+     "glass_vial": 1,
+     "lamp_oil": 2,
+     "sulphur_powder": 2
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 34,
+   "words": [
+    "Dragon's Breath",
+    "Do not drop it. Thrown: 8 fire damage to every enemy."
+   ]
+  },
   "eel_pie": {
    "hint": "Eel under a crust.",
    "item": {
@@ -8801,6 +12880,103 @@
    "words": [
     "Eel Pie",
     "Heals 7 and makes you Well-fed for 2 days."
+   ]
+  },
+  "elixir_of_fate": {
+   "hint": "A pearl, dissolved in spirit.",
+   "item": {
+    "cond": "fortune",
+    "days": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 10,
+    "makes": "elixir_of_fate",
+    "n": 1,
+    "needs": {
+     "distilled_spirit": 1,
+     "glass_vial": 1,
+     "pearl": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 30,
+   "words": [
+    "Elixir of Fate",
+    "The cards seem to wait for you. Fortune for a day: draw two cards on every check, the better one counts."
+   ]
+  },
+  "elixir_of_fortune": {
+   "hint": "Gold leaf and a pearl.",
+   "item": {
+    "cond": "fortune",
+    "days": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 20,
+    "makes": "elixir_of_fortune",
+    "n": 1,
+    "needs": {
+     "distilled_spirit": 1,
+     "gold_leaf": 1,
+     "pearl": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 70,
+   "words": [
+    "Elixir of Fortune",
+    "Gold on your tongue. Fortune for 3 days: draw two cards on every check, the better one counts."
+   ]
+  },
+  "elixir_of_vigor": {
+   "hint": "The heart of a bear, in spirit.",
+   "item": {
+    "cond": "hardy",
+    "days": 2,
+    "heal": 5,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 17,
+    "makes": "elixir_of_vigor",
+    "n": 1,
+    "needs": {
+     "bear_heart": 1,
+     "distilled_spirit": 1,
+     "glass_vial": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 40,
+   "words": [
+    "Elixir of Vigor",
+    "A bear's heart beats in you. Heals 5, and Hardy for 2 days: +5 maximum health."
    ]
   },
   "ember_rune": {
@@ -8898,6 +13074,37 @@
     "Heals 3, you are Inspired, and your crew is happier (+2 mood)."
    ]
   },
+  "fire_oil": {
+   "hint": "Lamp oil and yellow powder.",
+   "item": {
+    "cond": "battle_fury",
+    "days": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 9,
+    "makes": "fire_oil",
+    "n": 2,
+    "needs": {
+     "lamp_oil": 1,
+     "sulphur_powder": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 14,
+   "words": [
+    "Fire Oil",
+    "Rub it on your blade and strike a spark. Battle fury for 2 days: +2 Arms."
+   ]
+  },
   "firepot": {
    "hint": "It needs fuel and something that burns hot.",
    "item": {
@@ -8937,6 +13144,41 @@
    "words": [
     "Firepot",
     "Fire on every enemy (4)."
+   ]
+  },
+  "fireproof_salve": {
+   "hint": "Seal oil and fat, with berries.",
+   "item": {
+    "cond": "warm",
+    "days": 3,
+    "heal": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 16,
+    "makes": "fireproof_salve",
+    "n": 2,
+    "needs": {
+     "seal_oil": 1,
+     "snowberries": 1,
+     "tallow": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 18,
+   "words": [
+    "Fireproof Salve",
+    "Thick and cool on the skin. Heals 3, and Warm inside for 3 days: no Frostbitten."
    ]
   },
   "fish_stew": {
@@ -9277,6 +13519,38 @@
     "Sealed with resin and fat, made for the long hunts. +1 armour and +1 Survival while you wear it."
    ]
   },
+  "ghostlight_vial": {
+   "hint": "Sea glass and rune chalk in a vial.",
+   "item": {
+    "cond": "warded",
+    "days": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 13,
+    "makes": "ghostlight_vial",
+    "n": 1,
+    "needs": {
+     "glass_vial": 1,
+     "rune_chalk": 1,
+     "sea_glass": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 30,
+   "words": [
+    "Ghostlight Vial",
+    "A pale light the dead do not see past. Warded for a day: the first blow in each fight does nothing, and neither cold nor poison takes hold."
+   ]
+  },
   "glass_vial": {
    "hint": "Burn the weed of the sea, very hot.",
    "item": null,
@@ -9333,6 +13607,104 @@
    "words": [
     "Golden Broth",
     "Heals 5 and cures Exhausted."
+   ]
+  },
+  "grand_firepot": {
+   "hint": "Oil, powder, glass, and an iron shell.",
+   "item": {
+    "aoe": true,
+    "dmg": 10,
+    "fire": true,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 19,
+    "makes": "grand_firepot",
+    "n": 1,
+    "needs": {
+     "glass_vial": 1,
+     "iron_bar": 1,
+     "lamp_oil": 1,
+     "sulphur_powder": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 40,
+   "words": [
+    "Grand Firepot",
+    "An iron shell full of fire. Thrown: 10 fire damage to every enemy."
+   ]
+  },
+  "greater_firepot": {
+   "hint": "Oil and yellow powder in a vial.",
+   "item": {
+    "aoe": true,
+    "dmg": 6,
+    "fire": true,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 7,
+    "makes": "greater_firepot",
+    "n": 1,
+    "needs": {
+     "glass_vial": 1,
+     "sulphur_powder": 1,
+     "whale_oil": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 18,
+   "words": [
+    "Greater Firepot",
+    "More fire than a firepot, and less patience. Thrown: 6 fire damage to every enemy."
+   ]
+  },
+  "hares_tonic": {
+   "hint": "Something light, in spirit.",
+   "item": {
+    "cond": "swift",
+    "days": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 8,
+    "makes": "hares_tonic",
+    "n": 2,
+    "needs": {
+     "distilled_spirit": 1,
+     "feather": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 12,
+   "words": [
+    "Hare's Tonic",
+    "Your heart runs ahead of you. Swift for a day: you act sooner in a fight, and blows miss you more often."
    ]
   },
   "healing_draught": {
@@ -9638,6 +14010,38 @@
    "value": null,
    "words": null
   },
+  "ice_flask": {
+   "hint": "A frost crystal, shut in glass.",
+   "item": {
+    "aoe": true,
+    "dmg": 1,
+    "kind": "use",
+    "stun": true
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 7,
+    "makes": "ice_flask",
+    "n": 2,
+    "needs": {
+     "frost_crystal": 1,
+     "glass_vial": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 18,
+   "words": [
+    "Ice Flask",
+    "It bursts into rime. 1 damage to every enemy, and every ordinary one loses its next turn."
+   ]
+  },
   "iron_bar": {
    "hint": "Ore and coal, in a fire hot enough.",
    "item": null,
@@ -9662,6 +14066,37 @@
    "takeApart": [],
    "value": null,
    "words": null
+  },
+  "iron_salve": {
+   "hint": "Iron filings in fat.",
+   "item": {
+    "cond": "stoneskin",
+    "days": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 13,
+    "makes": "iron_salve",
+    "n": 2,
+    "needs": {
+     "iron_bar": 1,
+     "tallow": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 18,
+   "words": [
+    "Iron Salve",
+    "Grey grease that sets hard. Stoneskin for a day: every blow does 2 less."
+   ]
   },
   "iron_spikes": {
    "hint": "Iron, yes, but something to strap it to your boots.",
@@ -9764,6 +14199,66 @@
     "Six small blades, all within reach. +1 damage on Stealth attacks."
    ]
   },
+  "lamp_oil": {
+   "hint": "Oil and fat, cooked clear.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 1,
+    "how": "It may come to you as your craft grows.",
+    "level": 2,
+    "mat": "lamp_oil",
+    "n": 2,
+    "needs": {
+     "tallow": 1,
+     "whale_oil": 1
+    },
+    "unlock": [
+     "level",
+     "experiment"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "liquid_courage": {
+   "hint": "Barley, spice and spirit.",
+   "item": {
+    "cond": "battle_fury",
+    "days": 1,
+    "heal": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 12,
+    "makes": "liquid_courage",
+    "n": 2,
+    "needs": {
+     "barley": 1,
+     "distilled_spirit": 1,
+     "spices": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 12,
+   "words": [
+    "Liquid Courage",
+    "Spiced barley spirit. Heals 2 and Battle fury for a day: +2 Arms."
+   ]
+  },
   "lockpicks": {
    "hint": "The iron needs a fire hot enough to shape it.",
    "item": {
@@ -9800,6 +14295,74 @@
    "words": [
     "Iron Lockpicks",
     "Opens simple locks without a test. On a hard lock it is a test, and they break if you fail."
+   ]
+  },
+  "masters_alembic": {
+   "hint": "Copper, gold and glass.",
+   "item": {
+    "craft": {
+     "alchemy": 1
+    },
+    "epic": [
+     "alchemy"
+    ],
+    "kind": "tool"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 20,
+    "makes": "masters_alembic",
+    "n": 1,
+    "needs": {
+     "copper_ore": 1,
+     "glass_vial": 1,
+     "gold_leaf": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 80,
+   "words": [
+    "Master's Alembic",
+    "Gilded glass that never cracks. +1 on Alchemy tests, and your alchemy can be epic without a rare material."
+   ]
+  },
+  "mind_ward": {
+   "hint": "Honey, chalk and a herb.",
+   "item": {
+    "cond": "warded",
+    "days": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 17,
+    "makes": "mind_ward",
+    "n": 1,
+    "needs": {
+     "bog_herb": 1,
+     "honey": 1,
+     "rune_chalk": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 36,
+   "words": [
+    "Mind Ward",
+    "Nothing gets in. Warded for 2 days: the first blow in each fight does nothing, and neither cold nor poison takes hold."
    ]
   },
   "miners_pie": {
@@ -9949,6 +14512,38 @@
     "Black as a harbour at midnight. Armour 1, +1 Stealth and +1 Deceit."
    ]
   },
+  "night_eyes_draught": {
+   "hint": "Frostcap and seal oil.",
+   "item": {
+    "cond": "night_eyes",
+    "days": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 6,
+    "makes": "night_eyes_draught",
+    "n": 2,
+    "needs": {
+     "frostcap": 1,
+     "glass_vial": 1,
+     "seal_oil": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 10,
+   "words": [
+    "Night Eyes",
+    "Your pupils open wide and stay that way. Night eyes for 2 days: the dark is no worse than the day on the road."
+   ]
+  },
   "oathblade": {
    "hint": null,
    "item": {
@@ -10027,6 +14622,47 @@
     "Two hides worked with whale oil until they shine. +1 Survival and +1 Stealth while you wear it."
    ]
   },
+  "panacea_drops": {
+   "hint": "The three herbs every healer keeps, and honey.",
+   "item": {
+    "cures": [
+     "wounded",
+     "exhausted",
+     "frostbitten",
+     "poisoned",
+     "hungover",
+     "drunk"
+    ],
+    "heal": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 9,
+    "makes": "panacea_drops",
+    "n": 1,
+    "needs": {
+     "bog_herb": 1,
+     "frostcap": 1,
+     "honey": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 18,
+   "words": [
+    "Panacea Drops",
+    "Bitter, then sweet, then nothing at all. Cures Wounded, Exhausted, Frostbitten, Poisoned and a hangover."
+   ]
+  },
   "pemmican": {
    "hint": "Meat, fat and berries, pounded together.",
    "item": null,
@@ -10051,6 +14687,74 @@
    "takeApart": [],
    "value": null,
    "words": null
+  },
+  "philter_of_tongues": {
+   "hint": "A pearl, honey and spirit.",
+   "item": {
+    "cond": "clear_mind",
+    "days": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "saltmere"
+   ],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 15,
+    "makes": "philter_of_tongues",
+    "n": 1,
+    "needs": {
+     "distilled_spirit": 1,
+     "honey": 1,
+     "pearl": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 30,
+   "words": [
+    "Philter of Tongues",
+    "Old words come easily, and so do strange ones. Clear mind for 2 days: +1 Lore and Arcana."
+   ]
+  },
+  "phoenix_draught": {
+   "hint": "A heart, gold and spirit.",
+   "item": {
+    "cond": "phoenix",
+    "days": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "blueprint": "bp_phoenix_draught",
+    "craft": "alchemy",
+    "dc": 8,
+    "how": "It may come to you as your craft grows, or from a blueprint.",
+    "level": 23,
+    "makes": "phoenix_draught",
+    "n": 1,
+    "needs": {
+     "bear_heart": 1,
+     "distilled_spirit": 1,
+     "gold_leaf": 1
+    },
+    "unlock": [
+     "level",
+     "blueprint"
+    ]
+   },
+   "takeApart": [],
+   "value": 80,
+   "words": [
+    "Phoenix Draught",
+    "It burns all the way down. Phoenix fire for 3 days: if you fall in a fight, you get up again with half your health. Once."
+   ]
   },
   "pickled_herring": {
    "hint": "Fish in something sour.",
@@ -10195,6 +14899,38 @@
     "A strip of hide with pine resin and frostcap on it. +2 health, and it heals Wounded."
    ]
   },
+  "restoring_tonic": {
+   "hint": "Honey, spirit and a herb.",
+   "item": {
+    "cond": "inspired",
+    "heal": 6,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 14,
+    "makes": "restoring_tonic",
+    "n": 1,
+    "needs": {
+     "bog_herb": 1,
+     "distilled_spirit": 1,
+     "honey": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 18,
+   "words": [
+    "Restoring Tonic",
+    "You feel as you did this morning. Heals 6, and you are Inspired: +1 on your next check."
+   ]
+  },
   "rime_honey": {
    "hint": "Honey and something cold that does not melt.",
    "item": {
@@ -10229,6 +14965,43 @@
    "words": [
     "Rime Honey",
     "Honey that never melts its frost. Heals 3 and makes you Warm for 3 days. Rare and much prized."
+   ]
+  },
+  "rimewater": {
+   "hint": "A frost crystal, honey and a herb.",
+   "item": {
+    "cures": [
+     "wounded",
+     "exhausted",
+     "frostbitten",
+     "poisoned"
+    ],
+    "heal": 8,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 18,
+    "makes": "rimewater",
+    "n": 1,
+    "needs": {
+     "bog_herb": 1,
+     "frost_crystal": 1,
+     "honey": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 34,
+   "words": [
+    "Rimewater",
+    "Water from under the ice, alive. Heals 8 and cures Wounded, Exhausted, Frostbitten and Poisoned."
    ]
   },
   "rune_chalk": {
@@ -10388,6 +15161,44 @@
     "Fish and wine under a crust. Heals 6 and makes you Well-fed for 2 days."
    ]
   },
+  "seal_oil_lantern": {
+   "hint": "Lamp oil, an iron frame, glass.",
+   "item": {
+    "gather": {
+     "greyhold": 1
+    },
+    "kind": "tool",
+    "passive": {
+     "nightRoad": true
+    }
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "blueprint": "bp_seal_oil_lantern",
+    "craft": "alchemy",
+    "dc": 4,
+    "how": "It may come to you as your craft grows, or from a blueprint.",
+    "level": 11,
+    "makes": "seal_oil_lantern",
+    "n": 1,
+    "needs": {
+     "glass_vial": 1,
+     "iron_bar": 1,
+     "lamp_oil": 1
+    },
+    "unlock": [
+     "level",
+     "blueprint"
+    ]
+   },
+   "takeApart": [],
+   "value": 32,
+   "words": [
+    "Seal Oil Lantern",
+    "Bright enough for a whole cave. In your Pack: the night is no worse on the road, and one more find when you gather in Greyhold and its mines."
+   ]
+  },
   "ship_biscuit": {
    "hint": "Hard bread for long voyages. Something salty from the sea in it.",
    "item": null,
@@ -10511,6 +15322,103 @@
    "takeApart": [],
    "value": null,
    "words": null
+  },
+  "sleeping_draught": {
+   "hint": "Nightshade in a cup of wine.",
+   "item": {
+    "cond": "shadowed",
+    "days": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 10,
+    "makes": "sleeping_draught",
+    "n": 2,
+    "needs": {
+     "nightshade": 1,
+     "wine": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 14,
+   "words": [
+    "Sleeping Draught",
+    "Pour it for the guard, and walk past him. Shadowed for a day: +2 Stealth, nobody finds you in the first round."
+   ]
+  },
+  "smelling_salts": {
+   "hint": "Salt and spirit under your nose.",
+   "item": {
+    "cures": [
+     "exhausted"
+    ],
+    "heal": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 3,
+    "makes": "smelling_salts",
+    "n": 2,
+    "needs": {
+     "distilled_spirit": 1,
+     "salt": 1
+    },
+    "unlock": [
+     "level",
+     "experiment"
+    ]
+   },
+   "takeApart": [],
+   "value": 6,
+   "words": [
+    "Smelling Salts",
+    "Sharp enough to wake the dead, nearly. Heals 2 and cures Exhausted."
+   ]
+  },
+  "smoke_barrel": {
+   "hint": "A lot of coal and resin, in an iron hoop.",
+   "item": {
+    "escape": true,
+    "heal": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 14,
+    "makes": "smoke_barrel",
+    "n": 1,
+    "needs": {
+     "coal": 2,
+     "iron_bar": 1,
+     "pine_resin": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 22,
+   "words": [
+    "Smoke Barrel",
+    "Enough smoke for a whole crew. Escape from a fight that is not a boss fight, and heal 3 once you can breathe again."
+   ]
   },
   "smokebomb": {
    "hint": "Fuel, something sticky that smokes, and a pinch of something white.",
@@ -10871,6 +15779,96 @@
     "It hums before the wind turns. Needs both hands. +3 damage and +1 Arms."
    ]
   },
+  "strong_draught": {
+   "hint": "Bog herb in strong spirit.",
+   "item": {
+    "heal": 10,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "greyhold"
+   ],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 4,
+    "makes": "strong_draught",
+    "n": 1,
+    "needs": {
+     "bog_herb": 1,
+     "distilled_spirit": 1,
+     "glass_vial": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 14,
+   "words": [
+    "Strong Draught",
+    "A healing draught with a kick. Heals 10."
+   ]
+  },
+  "sulphur_powder": {
+   "hint": "Yellow stone and black, ground together.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 4,
+    "mat": "sulphur_powder",
+    "n": 2,
+    "needs": {
+     "coal": 1,
+     "sulphur": 2
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "sun_in_a_bottle": {
+   "hint": "Gold, oil and frost.",
+   "item": {
+    "cond": "night_eyes",
+    "crewMood": 1,
+    "days": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 22,
+    "makes": "sun_in_a_bottle",
+    "n": 1,
+    "needs": {
+     "frost_crystal": 1,
+     "gold_leaf": 1,
+     "lamp_oil": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 60,
+   "words": [
+    "Sun in a Bottle",
+    "Daylight, kept. Night eyes for 3 days, and your crew is happier (+1 mood)."
+   ]
+  },
   "tallow": {
    "hint": "Fat, boiled down.",
    "item": null,
@@ -10984,6 +15982,62 @@
    "takeApart": [],
    "value": null,
    "words": null
+  },
+  "transmuted_silver": {
+   "hint": "Grey lead and running silver.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 15,
+    "mat": "silver_blank",
+    "n": 1,
+    "needs": {
+     "lead": 2,
+     "quicksilver": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "truth_serum": {
+   "hint": "Nightshade, made sweet.",
+   "item": {
+    "cond": "silver_tongue",
+    "days": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "alchemy",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 8,
+    "makes": "truth_serum",
+    "n": 1,
+    "needs": {
+     "glass_vial": 1,
+     "honey": 1,
+     "nightshade": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 16,
+   "words": [
+    "Truth Serum",
+    "A drop in a cup, and people say more than they meant. Silver tongue for a day: +2 Persuasion, +1 Deceit."
+   ]
   },
   "venison_stew": {
    "hint": "Deer, berries and salt in a pot.",

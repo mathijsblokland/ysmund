@@ -2,6 +2,8 @@
 
 Alchemie in Ysmund en Saltmere; de Alchemist overal. Toets: Craft. Drankjes, bommen en olie voor de andere vakken. *Schuin* = bestaat al. Lv = het craftlevel dat je minstens nodig hebt.
 
+> **In de game (stap 8):** 49 recepten staan in `data/crafts/alchemy.js`. Recepten vragen alleen materialen, dus waar hier een drankje als ingrediënt staat, staat in de game een materiaal. Effecten die er niet zijn, zijn vertaald naar de nieuwe condities (Stoneskin, Fortune, Warded…). Rat Poison, Beacon Oil en de twee legendes komen later.
+
 | Lv | Recept | Wat het doet | Vraagt | Leren via | Deel |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Distilled Spirit | Bewerkt: basis van sterke drankjes | 1 wine, 1 snowberries | Start | H1 |

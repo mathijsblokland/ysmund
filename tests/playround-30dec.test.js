@@ -74,7 +74,7 @@ test('finishing Living off the Land shows a page of its own', () => {
   const g = game().start(); const S = g.S;
   S.world = true; S.quests.q_craft = 'active'; S.notes = [];
   Object.assign(S.flags, { craft_gathered: true, craft_cooked: true, craft_ate: true });
-  g.w.ensureCraft(S); const R = g.w.CRAFT.recipes; g.w.H.learn(S, Object.keys(R).find(r => !S.recipes[r] && !R[r].cls));
+  g.w.__ysmund.part.ensureCraft(S); const R = g.w.CRAFT.recipes; g.w.H.learn(S, Object.keys(R).find(r => !S.recipes[r] && !R[r].cls));
   assert.equal(S.quests.q_craft, 'done');
   assert.match(S.notes.join(' '), /Quest done: Living off the Land/);
 });

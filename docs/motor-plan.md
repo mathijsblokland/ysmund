@@ -10,7 +10,8 @@
 - [x] Stap 3: karavaan, crew en zoektochten (`js/caravan-rules.js`, `js/caravan-view.js`)
 - [x] Stap 4: reparaties van oude saves (`js/old-saves.js`)
 - [x] Stap 5: skillpagina en account (`js/tree-view.js`, `js/account-view.js`). De motor is nu 196 kB.
-- [ ] Later: de teksten van de taveerne en `data/world.js`, vijanden als één blok, opmaak uit de code
+- [x] Stap 6: vijanden als één blok (`data/enemies.js`, gelezen door `js/enemies.js`)
+- [ ] Later: de teksten van de taveerne en `data/world.js`, opmaak uit de code
 
 ## Hoe een deel werkt
 Een deel is een functie in `window.PARTS`, net als `js/trade.js`. Het krijgt van de motor `E`: alles wat het mag gebruiken (`PART`, onderaan `js/engine.js`). Wat het teruggeeft, kunnen de motor en de delen erna gebruiken.

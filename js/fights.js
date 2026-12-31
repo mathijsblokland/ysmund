@@ -1,5 +1,5 @@
 // Fights: who is there, the turns, what each action does, the battle report, and the screen of a fight.
-// The numbers stand in data/rules.js (combat, enemies, actions).
+// The numbers stand in data/rules.js (combat, actions) and data/enemies.js.
 //
 // E is what the engine lends: E.S is the hero being played. See PART in js/engine.js.
 (window.PARTS = window.PARTS || {}).fights = function (E) {

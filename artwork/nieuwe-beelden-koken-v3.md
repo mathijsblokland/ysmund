@@ -1,6 +1,6 @@
 # Nieuwe beelden voor Koken
 
-Craften v3 (`docs/crafting-plan.md`, stap 8) vult Koken aan tot 48 recepten. De game toont nu een icoon. Voor **41 gerechten en reisvoedsel** staat hier een opdracht. Zet daarna `picture: …` bij het recept of materiaal.
+Craften v3 (`docs/crafting-plan.md`, stap 8) vult Koken aan tot 48 recepten. De game toont nu een icoon. Voor **39 gerechten en reisvoedsel** staat hier een opdracht. Zet daarna `picture: …` bij het recept of materiaal.
 
 ## Wat de game nu laat zien
 
@@ -16,37 +16,35 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Koken aan tot 48 recepten. De 
 | Voorraad, Cook & Craft: Pemmican | een icoon tot `mat_pemmican` (348) er is |
 | Pack, Cook & Craft: Fried Seabird Eggs | een icoon tot `item_fried_eggs` (349) er is |
 | Pack, Cook & Craft: Barley Ale | een icoon tot `item_barley_ale` (350) er is |
-| Pack, Cook & Craft: undefined | een icoon tot `item_undefined` (351) er is |
-| Pack, Cook & Craft: Hunter's Roast | een icoon tot `item_hunters_roast` (352) er is |
-| Pack, Cook & Craft: Frostcap Soup | een icoon tot `item_frostcap_soup` (353) er is |
-| Voorraad, Cook & Craft: Ship biscuit | een icoon tot `mat_ship_biscuit` (354) er is |
-| Pack, Cook & Craft: Honey Mead | een icoon tot `item_honey_mead` (355) er is |
-| Pack, Cook & Craft: Snowberry Tart | een icoon tot `item_snowberry_tart` (356) er is |
-| Voorraad, Cook & Craft: Spiced sausage | een icoon tot `mat_spiced_sausage` (357) er is |
-| Pack, Cook & Craft: Feast for the Crew | een icoon tot `item_crew_feast` (358) er is |
-| Pack, Cook & Craft: Saltmere Pie | een icoon tot `item_saltmere_pie` (359) er is |
-| Pack, Cook & Craft: Smoked Eel | een icoon tot `item_smoked_eel` (360) er is |
-| Voorraad, Cook & Craft: Wayfarer ration | een icoon tot `mat_wayfarer_ration` (361) er is |
-| Pack, Cook & Craft: Bog Herb Tea | een icoon tot `item_herb_tea` (362) er is |
-| Pack, Cook & Craft: Pickled Fish | een icoon tot `item_pickled_herring` (363) er is |
-| Pack, Cook & Craft: Cloudberry Jam | een icoon tot `item_cloudberry_jam` (364) er is |
-| Voorraad, Cook & Craft: Ice-packed fish | een icoon tot `mat_ice_cellar_fish` (365) er is |
-| Pack, Cook & Craft: Hearth Bread | een icoon tot `item_hearth_bread` (366) er is |
-| Pack, Cook & Craft: Whaler's Supper | een icoon tot `item_whalers_supper` (367) er is |
-| Pack, Cook & Craft: Mushroom Ragout | een icoon tot `item_mushroom_ragout` (368) er is |
-| Pack, Cook & Craft: Smoked Venison | een icoon tot `item_smoked_venison` (369) er is |
-| Pack, Cook & Craft: Bear Steak | een icoon tot `item_bear_steak` (370) er is |
-| Pack, Cook & Craft: Captain's Table | een icoon tot `item_captains_table` (371) er is |
-| Pack, Cook & Craft: Abbey Cheese | een icoon tot `item_abbey_cheese` (372) er is |
-| Pack, Cook & Craft: Golden Broth | een icoon tot `item_golden_broth` (373) er is |
-| Pack, Cook & Craft: Festival Cake | een icoon tot `item_festival_cake` (374) er is |
-| Pack, Cook & Craft: undefined | een icoon tot `item_undefined` (375) er is |
-| Pack, Cook & Craft: Deepwater Chowder | een icoon tot `item_deepwater_chowder` (376) er is |
-| Pack, Cook & Craft: Sailor's Remedy | een icoon tot `item_sailors_remedy` (377) er is |
-| Pack, Cook & Craft: Eel Pie | een icoon tot `item_eel_pie` (378) er is |
-| Pack, Cook & Craft: Banquet of Ysmund | een icoon tot `item_banquet` (379) er is |
-| Pack, Cook & Craft: Rime Honey | een icoon tot `item_rime_honey` (380) er is |
-| Pack, Cook & Craft: Hero's Breakfast | een icoon tot `item_heros_breakfast` (381) er is |
+| Pack, Cook & Craft: Hunter's Roast | een icoon tot `item_hunters_roast` (351) er is |
+| Pack, Cook & Craft: Frostcap Soup | een icoon tot `item_frostcap_soup` (352) er is |
+| Voorraad, Cook & Craft: Ship biscuit | een icoon tot `mat_ship_biscuit` (353) er is |
+| Pack, Cook & Craft: Honey Mead | een icoon tot `item_honey_mead` (354) er is |
+| Pack, Cook & Craft: Snowberry Tart | een icoon tot `item_snowberry_tart` (355) er is |
+| Voorraad, Cook & Craft: Spiced sausage | een icoon tot `mat_spiced_sausage` (356) er is |
+| Pack, Cook & Craft: Feast for the Crew | een icoon tot `item_crew_feast` (357) er is |
+| Pack, Cook & Craft: Saltmere Pie | een icoon tot `item_saltmere_pie` (358) er is |
+| Pack, Cook & Craft: Smoked Eel | een icoon tot `item_smoked_eel` (359) er is |
+| Voorraad, Cook & Craft: Wayfarer ration | een icoon tot `mat_wayfarer_ration` (360) er is |
+| Pack, Cook & Craft: Bog Herb Tea | een icoon tot `item_herb_tea` (361) er is |
+| Pack, Cook & Craft: Pickled Fish | een icoon tot `item_pickled_herring` (362) er is |
+| Pack, Cook & Craft: Cloudberry Jam | een icoon tot `item_cloudberry_jam` (363) er is |
+| Voorraad, Cook & Craft: Ice-packed fish | een icoon tot `mat_ice_cellar_fish` (364) er is |
+| Pack, Cook & Craft: Hearth Bread | een icoon tot `item_hearth_bread` (365) er is |
+| Pack, Cook & Craft: Whaler's Supper | een icoon tot `item_whalers_supper` (366) er is |
+| Pack, Cook & Craft: Mushroom Ragout | een icoon tot `item_mushroom_ragout` (367) er is |
+| Pack, Cook & Craft: Smoked Venison | een icoon tot `item_smoked_venison` (368) er is |
+| Pack, Cook & Craft: Bear Steak | een icoon tot `item_bear_steak` (369) er is |
+| Pack, Cook & Craft: Captain's Table | een icoon tot `item_captains_table` (370) er is |
+| Pack, Cook & Craft: Abbey Cheese | een icoon tot `item_abbey_cheese` (371) er is |
+| Pack, Cook & Craft: Golden Broth | een icoon tot `item_golden_broth` (372) er is |
+| Pack, Cook & Craft: Festival Cake | een icoon tot `item_festival_cake` (373) er is |
+| Pack, Cook & Craft: Deepwater Chowder | een icoon tot `item_deepwater_chowder` (374) er is |
+| Pack, Cook & Craft: Sailor's Remedy | een icoon tot `item_sailors_remedy` (375) er is |
+| Pack, Cook & Craft: Eel Pie | een icoon tot `item_eel_pie` (376) er is |
+| Pack, Cook & Craft: Banquet of Ysmund | een icoon tot `item_banquet` (377) er is |
+| Pack, Cook & Craft: Rime Honey | een icoon tot `item_rime_honey` (378) er is |
+| Pack, Cook & Craft: Hero's Breakfast | een icoon tot `item_heros_breakfast` (379) er is |
 
 ## Nieuwe tabelrijen
 
@@ -61,37 +59,35 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Koken aan tot 48 recepten. De 
 | 348 | P3 | `mat_pemmican.png` | Grondstof | 1:1 | Te maken | 115 |
 | 349 | P3 | `item_fried_eggs.png` | Voorwerp | 1:1 | Te maken | 115 |
 | 350 | P3 | `item_barley_ale.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 351 | P3 | `item_undefined.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 352 | P3 | `item_hunters_roast.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 353 | P3 | `item_frostcap_soup.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 354 | P3 | `mat_ship_biscuit.png` | Grondstof | 1:1 | Te maken | 115 |
-| 355 | P3 | `item_honey_mead.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 356 | P3 | `item_snowberry_tart.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 357 | P3 | `mat_spiced_sausage.png` | Grondstof | 1:1 | Te maken | 115 |
-| 358 | P3 | `item_crew_feast.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 359 | P3 | `item_saltmere_pie.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 360 | P3 | `item_smoked_eel.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 361 | P3 | `mat_wayfarer_ration.png` | Grondstof | 1:1 | Te maken | 115 |
-| 362 | P3 | `item_herb_tea.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 363 | P3 | `item_pickled_herring.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 364 | P3 | `item_cloudberry_jam.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 365 | P3 | `mat_ice_cellar_fish.png` | Grondstof | 1:1 | Te maken | 115 |
-| 366 | P3 | `item_hearth_bread.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 367 | P3 | `item_whalers_supper.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 368 | P3 | `item_mushroom_ragout.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 369 | P3 | `item_smoked_venison.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 370 | P3 | `item_bear_steak.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 371 | P3 | `item_captains_table.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 372 | P3 | `item_abbey_cheese.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 373 | P3 | `item_golden_broth.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 374 | P3 | `item_festival_cake.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 375 | P3 | `item_undefined.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 376 | P3 | `item_deepwater_chowder.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 377 | P3 | `item_sailors_remedy.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 378 | P3 | `item_eel_pie.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 379 | P3 | `item_banquet.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 380 | P3 | `item_rime_honey.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 381 | P3 | `item_heros_breakfast.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 351 | P3 | `item_hunters_roast.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 352 | P3 | `item_frostcap_soup.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 353 | P3 | `mat_ship_biscuit.png` | Grondstof | 1:1 | Te maken | 115 |
+| 354 | P3 | `item_honey_mead.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 355 | P3 | `item_snowberry_tart.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 356 | P3 | `mat_spiced_sausage.png` | Grondstof | 1:1 | Te maken | 115 |
+| 357 | P3 | `item_crew_feast.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 358 | P3 | `item_saltmere_pie.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 359 | P3 | `item_smoked_eel.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 360 | P3 | `mat_wayfarer_ration.png` | Grondstof | 1:1 | Te maken | 115 |
+| 361 | P3 | `item_herb_tea.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 362 | P3 | `item_pickled_herring.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 363 | P3 | `item_cloudberry_jam.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 364 | P3 | `mat_ice_cellar_fish.png` | Grondstof | 1:1 | Te maken | 115 |
+| 365 | P3 | `item_hearth_bread.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 366 | P3 | `item_whalers_supper.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 367 | P3 | `item_mushroom_ragout.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 368 | P3 | `item_smoked_venison.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 369 | P3 | `item_bear_steak.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 370 | P3 | `item_captains_table.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 371 | P3 | `item_abbey_cheese.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 372 | P3 | `item_golden_broth.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 373 | P3 | `item_festival_cake.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 374 | P3 | `item_deepwater_chowder.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 375 | P3 | `item_sailors_remedy.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 376 | P3 | `item_eel_pie.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 377 | P3 | `item_banquet.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 378 | P3 | `item_rime_honey.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 379 | P3 | `item_heros_breakfast.png` | Voorwerp | 1:1 | Te maken | 115 |
 ```
 
 ## Nieuwe opdrachten
@@ -216,19 +212,7 @@ Barley Ale: simple home-cooked food of a cold northern coast, in a wooden bowl, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 351 · undefined
-
-Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
-
-```text
-item_undefined.png · 1:1 · transparent PNG
-
-undefined: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. No background.
-
-If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
-```
-
-### 352 · Hunter's Roast
+### 351 · Hunter's Roast
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -240,7 +224,7 @@ Hunter's Roast: simple home-cooked food of a cold northern coast, in a wooden bo
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 353 · Frostcap Soup
+### 352 · Frostcap Soup
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -252,7 +236,7 @@ Frostcap Soup: simple home-cooked food of a cold northern coast, in a wooden bow
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 354 · Ship biscuit
+### 353 · Ship biscuit
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -264,7 +248,7 @@ Ship biscuit: simple home-cooked food of a cold northern coast, in a wooden bowl
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 355 · Honey Mead
+### 354 · Honey Mead
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -276,7 +260,7 @@ Honey Mead: simple home-cooked food of a cold northern coast, in a wooden bowl, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 356 · Snowberry Tart
+### 355 · Snowberry Tart
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -288,7 +272,7 @@ Snowberry Tart: simple home-cooked food of a cold northern coast, in a wooden bo
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 357 · Spiced sausage
+### 356 · Spiced sausage
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -300,7 +284,7 @@ Spiced sausage: simple home-cooked food of a cold northern coast, in a wooden bo
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 358 · Feast for the Crew
+### 357 · Feast for the Crew
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -312,7 +296,7 @@ Feast for the Crew: simple home-cooked food of a cold northern coast, in a woode
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 359 · Saltmere Pie
+### 358 · Saltmere Pie
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -324,7 +308,7 @@ Saltmere Pie: simple home-cooked food of a cold northern coast, in a wooden bowl
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 360 · Smoked Eel
+### 359 · Smoked Eel
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -336,7 +320,7 @@ Smoked Eel: simple home-cooked food of a cold northern coast, in a wooden bowl, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 361 · Wayfarer ration
+### 360 · Wayfarer ration
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -348,7 +332,7 @@ Wayfarer ration: simple home-cooked food of a cold northern coast, in a wooden b
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 362 · Bog Herb Tea
+### 361 · Bog Herb Tea
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -360,7 +344,7 @@ Bog Herb Tea: simple home-cooked food of a cold northern coast, in a wooden bowl
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 363 · Pickled Fish
+### 362 · Pickled Fish
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -372,7 +356,7 @@ Pickled Fish: simple home-cooked food of a cold northern coast, in a wooden bowl
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 364 · Cloudberry Jam
+### 363 · Cloudberry Jam
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -384,7 +368,7 @@ Cloudberry Jam: simple home-cooked food of a cold northern coast, in a wooden bo
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 365 · Ice-packed fish
+### 364 · Ice-packed fish
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -396,7 +380,7 @@ Ice-packed fish: simple home-cooked food of a cold northern coast, in a wooden b
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 366 · Hearth Bread
+### 365 · Hearth Bread
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -408,7 +392,7 @@ Hearth Bread: simple home-cooked food of a cold northern coast, in a wooden bowl
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 367 · Whaler's Supper
+### 366 · Whaler's Supper
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -420,7 +404,7 @@ Whaler's Supper: simple home-cooked food of a cold northern coast, in a wooden b
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 368 · Mushroom Ragout
+### 367 · Mushroom Ragout
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -432,7 +416,7 @@ Mushroom Ragout: simple home-cooked food of a cold northern coast, in a wooden b
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 369 · Smoked Venison
+### 368 · Smoked Venison
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -444,7 +428,7 @@ Smoked Venison: simple home-cooked food of a cold northern coast, in a wooden bo
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 370 · Bear Steak
+### 369 · Bear Steak
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -456,7 +440,7 @@ Bear Steak: simple home-cooked food of a cold northern coast, in a wooden bowl, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 371 · Captain's Table
+### 370 · Captain's Table
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -468,7 +452,7 @@ Captain's Table: simple home-cooked food of a cold northern coast, in a wooden b
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 372 · Abbey Cheese
+### 371 · Abbey Cheese
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -480,7 +464,7 @@ Abbey Cheese: simple home-cooked food of a cold northern coast, in a wooden bowl
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 373 · Golden Broth
+### 372 · Golden Broth
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -492,7 +476,7 @@ Golden Broth: simple home-cooked food of a cold northern coast, in a wooden bowl
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 374 · Festival Cake
+### 373 · Festival Cake
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -504,19 +488,7 @@ Festival Cake: simple home-cooked food of a cold northern coast, in a wooden bow
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 375 · undefined
-
-Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
-
-```text
-item_undefined.png · 1:1 · transparent PNG
-
-undefined: simple home-cooked food of a cold northern coast, in a wooden bowl, on a board or wrapped in cloth. No background.
-
-If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
-```
-
-### 376 · Deepwater Chowder
+### 374 · Deepwater Chowder
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -528,7 +500,7 @@ Deepwater Chowder: simple home-cooked food of a cold northern coast, in a wooden
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 377 · Sailor's Remedy
+### 375 · Sailor's Remedy
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -540,7 +512,7 @@ Sailor's Remedy: simple home-cooked food of a cold northern coast, in a wooden b
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 378 · Eel Pie
+### 376 · Eel Pie
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -552,7 +524,7 @@ Eel Pie: simple home-cooked food of a cold northern coast, in a wooden bowl, on 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 379 · Banquet of Ysmund
+### 377 · Banquet of Ysmund
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -564,7 +536,7 @@ Banquet of Ysmund: simple home-cooked food of a cold northern coast, in a wooden
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 380 · Rime Honey
+### 378 · Rime Honey
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -576,7 +548,7 @@ Rime Honey: simple home-cooked food of a cold northern coast, in a wooden bowl, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 381 · Hero's Breakfast
+### 379 · Hero's Breakfast
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 

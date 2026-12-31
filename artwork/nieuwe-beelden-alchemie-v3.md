@@ -6,93 +6,93 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Alchemie aan. De game toont nu
 
 | Plek in de game | Beeld |
 | --- | --- |
-| Voorraad, Cook & Craft: Distilled spirit | een icoon tot `mat_distilled_spirit` (382) er is |
-| Voorraad, Cook & Craft: Lamp oil | een icoon tot `mat_lamp_oil` (383) er is |
-| Pack, Cook & Craft: Smelling Salts | een icoon tot `item_smelling_salts` (384) er is |
-| Voorraad, Cook & Craft: Sulphur powder | een icoon tot `mat_sulphur_powder` (385) er is |
-| Pack, Cook & Craft: Strong Draught | een icoon tot `item_strong_draught` (386) er is |
-| Pack, Cook & Craft: Alchemist's Retort | een icoon tot `item_alchemists_retort` (387) er is |
-| Pack, Cook & Craft: Blinding Dust | een icoon tot `item_blinding_dust` (388) er is |
-| Pack, Cook & Craft: Calming Tonic | een icoon tot `item_calming_tonic` (389) er is |
-| Pack, Cook & Craft: Acid Flask | een icoon tot `item_acid_flask` (390) er is |
-| Pack, Cook & Craft: Night Eyes | een icoon tot `item_night_eyes_draught` (391) er is |
-| Pack, Cook & Craft: Ice Flask | een icoon tot `item_ice_flask` (392) er is |
-| Pack, Cook & Craft: Greater Firepot | een icoon tot `item_greater_firepot` (393) er is |
-| Pack, Cook & Craft: Hare's Tonic | een icoon tot `item_hares_tonic` (394) er is |
-| Pack, Cook & Craft: Truth Serum | een icoon tot `item_truth_serum` (395) er is |
-| Pack, Cook & Craft: Panacea Drops | een icoon tot `item_panacea_drops` (396) er is |
-| Pack, Cook & Craft: Fire Oil | een icoon tot `item_fire_oil` (397) er is |
-| Pack, Cook & Craft: Elixir of Fate | een icoon tot `item_elixir_of_fate` (398) er is |
-| Pack, Cook & Craft: Sleeping Draught | een icoon tot `item_sleeping_draught` (399) er is |
-| Pack, Cook & Craft: Bottled Storm | een icoon tot `item_bottled_storm` (400) er is |
-| Pack, Cook & Craft: Seal Oil Lantern | een icoon tot `item_seal_oil_lantern` (401) er is |
-| Pack, Cook & Craft: Antivenom | een icoon tot `item_antivenom` (402) er is |
-| Pack, Cook & Craft: Liquid Courage | een icoon tot `item_liquid_courage` (403) er is |
-| Pack, Cook & Craft: Ghostlight Vial | een icoon tot `item_ghostlight_vial` (404) er is |
-| Pack, Cook & Craft: Iron Salve | een icoon tot `item_iron_salve` (405) er is |
-| Pack, Cook & Craft: Restoring Tonic | een icoon tot `item_restoring_tonic` (406) er is |
-| Pack, Cook & Craft: Smoke Barrel | een icoon tot `item_smoke_barrel` (407) er is |
-| Pack, Cook & Craft: Philter of Tongues | een icoon tot `item_philter_of_tongues` (408) er is |
-| Pack, Cook & Craft: Fireproof Salve | een icoon tot `item_fireproof_salve` (409) er is |
-| Pack, Cook & Craft: Dragon's Breath | een icoon tot `item_dragons_breath` (410) er is |
-| Pack, Cook & Craft: Elixir of Vigor | een icoon tot `item_elixir_of_vigor` (411) er is |
-| Pack, Cook & Craft: Mind Ward | een icoon tot `item_mind_ward` (412) er is |
-| Pack, Cook & Craft: Rimewater | een icoon tot `item_rimewater` (413) er is |
-| Pack, Cook & Craft: Grand Firepot | een icoon tot `item_grand_firepot` (414) er is |
-| Pack, Cook & Craft: Bottled Fog | een icoon tot `item_bottled_fog` (415) er is |
-| Pack, Cook & Craft: Elixir of Fortune | een icoon tot `item_elixir_of_fortune` (416) er is |
-| Pack, Cook & Craft: Master's Alembic | een icoon tot `item_masters_alembic` (417) er is |
-| Pack, Cook & Craft: Alkahest | een icoon tot `item_alkahest` (418) er is |
-| Pack, Cook & Craft: Sun in a Bottle | een icoon tot `item_sun_in_a_bottle` (419) er is |
-| Pack, Cook & Craft: Phoenix Draught | een icoon tot `item_phoenix_draught` (420) er is |
+| Voorraad, Cook & Craft: Distilled spirit | een icoon tot `mat_distilled_spirit` (380) er is |
+| Voorraad, Cook & Craft: Lamp oil | een icoon tot `mat_lamp_oil` (381) er is |
+| Pack, Cook & Craft: Smelling Salts | een icoon tot `item_smelling_salts` (382) er is |
+| Voorraad, Cook & Craft: Sulphur powder | een icoon tot `mat_sulphur_powder` (383) er is |
+| Pack, Cook & Craft: Strong Draught | een icoon tot `item_strong_draught` (384) er is |
+| Pack, Cook & Craft: Alchemist's Retort | een icoon tot `item_alchemists_retort` (385) er is |
+| Pack, Cook & Craft: Blinding Dust | een icoon tot `item_blinding_dust` (386) er is |
+| Pack, Cook & Craft: Calming Tonic | een icoon tot `item_calming_tonic` (387) er is |
+| Pack, Cook & Craft: Acid Flask | een icoon tot `item_acid_flask` (388) er is |
+| Pack, Cook & Craft: Night Eyes | een icoon tot `item_night_eyes_draught` (389) er is |
+| Pack, Cook & Craft: Ice Flask | een icoon tot `item_ice_flask` (390) er is |
+| Pack, Cook & Craft: Greater Firepot | een icoon tot `item_greater_firepot` (391) er is |
+| Pack, Cook & Craft: Hare's Tonic | een icoon tot `item_hares_tonic` (392) er is |
+| Pack, Cook & Craft: Truth Serum | een icoon tot `item_truth_serum` (393) er is |
+| Pack, Cook & Craft: Panacea Drops | een icoon tot `item_panacea_drops` (394) er is |
+| Pack, Cook & Craft: Fire Oil | een icoon tot `item_fire_oil` (395) er is |
+| Pack, Cook & Craft: Elixir of Fate | een icoon tot `item_elixir_of_fate` (396) er is |
+| Pack, Cook & Craft: Sleeping Draught | een icoon tot `item_sleeping_draught` (397) er is |
+| Pack, Cook & Craft: Bottled Storm | een icoon tot `item_bottled_storm` (398) er is |
+| Pack, Cook & Craft: Seal Oil Lantern | een icoon tot `item_seal_oil_lantern` (399) er is |
+| Pack, Cook & Craft: Antivenom | een icoon tot `item_antivenom` (400) er is |
+| Pack, Cook & Craft: Liquid Courage | een icoon tot `item_liquid_courage` (401) er is |
+| Pack, Cook & Craft: Ghostlight Vial | een icoon tot `item_ghostlight_vial` (402) er is |
+| Pack, Cook & Craft: Iron Salve | een icoon tot `item_iron_salve` (403) er is |
+| Pack, Cook & Craft: Restoring Tonic | een icoon tot `item_restoring_tonic` (404) er is |
+| Pack, Cook & Craft: Smoke Barrel | een icoon tot `item_smoke_barrel` (405) er is |
+| Pack, Cook & Craft: Philter of Tongues | een icoon tot `item_philter_of_tongues` (406) er is |
+| Pack, Cook & Craft: Fireproof Salve | een icoon tot `item_fireproof_salve` (407) er is |
+| Pack, Cook & Craft: Dragon's Breath | een icoon tot `item_dragons_breath` (408) er is |
+| Pack, Cook & Craft: Elixir of Vigor | een icoon tot `item_elixir_of_vigor` (409) er is |
+| Pack, Cook & Craft: Mind Ward | een icoon tot `item_mind_ward` (410) er is |
+| Pack, Cook & Craft: Rimewater | een icoon tot `item_rimewater` (411) er is |
+| Pack, Cook & Craft: Grand Firepot | een icoon tot `item_grand_firepot` (412) er is |
+| Pack, Cook & Craft: Bottled Fog | een icoon tot `item_bottled_fog` (413) er is |
+| Pack, Cook & Craft: Elixir of Fortune | een icoon tot `item_elixir_of_fortune` (414) er is |
+| Pack, Cook & Craft: Master's Alembic | een icoon tot `item_masters_alembic` (415) er is |
+| Pack, Cook & Craft: Alkahest | een icoon tot `item_alkahest` (416) er is |
+| Pack, Cook & Craft: Sun in a Bottle | een icoon tot `item_sun_in_a_bottle` (417) er is |
+| Pack, Cook & Craft: Phoenix Draught | een icoon tot `item_phoenix_draught` (418) er is |
 
 ## Nieuwe tabelrijen
 
 ```text
-| 382 | P3 | `mat_distilled_spirit.png` | Grondstof | 1:1 | Te maken | 115 |
-| 383 | P3 | `mat_lamp_oil.png` | Grondstof | 1:1 | Te maken | 115 |
-| 384 | P3 | `item_smelling_salts.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 385 | P3 | `mat_sulphur_powder.png` | Grondstof | 1:1 | Te maken | 115 |
-| 386 | P3 | `item_strong_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 387 | P3 | `item_alchemists_retort.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 388 | P3 | `item_blinding_dust.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 389 | P3 | `item_calming_tonic.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 390 | P3 | `item_acid_flask.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 391 | P3 | `item_night_eyes_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 392 | P3 | `item_ice_flask.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 393 | P3 | `item_greater_firepot.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 394 | P3 | `item_hares_tonic.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 395 | P3 | `item_truth_serum.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 396 | P3 | `item_panacea_drops.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 397 | P3 | `item_fire_oil.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 398 | P3 | `item_elixir_of_fate.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 399 | P3 | `item_sleeping_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 400 | P3 | `item_bottled_storm.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 401 | P3 | `item_seal_oil_lantern.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 402 | P3 | `item_antivenom.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 403 | P3 | `item_liquid_courage.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 404 | P3 | `item_ghostlight_vial.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 405 | P3 | `item_iron_salve.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 406 | P3 | `item_restoring_tonic.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 407 | P3 | `item_smoke_barrel.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 408 | P3 | `item_philter_of_tongues.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 409 | P3 | `item_fireproof_salve.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 410 | P3 | `item_dragons_breath.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 411 | P3 | `item_elixir_of_vigor.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 412 | P3 | `item_mind_ward.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 413 | P3 | `item_rimewater.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 414 | P3 | `item_grand_firepot.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 415 | P3 | `item_bottled_fog.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 416 | P3 | `item_elixir_of_fortune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 417 | P3 | `item_masters_alembic.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 418 | P3 | `item_alkahest.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 419 | P3 | `item_sun_in_a_bottle.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 420 | P3 | `item_phoenix_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 380 | P3 | `mat_distilled_spirit.png` | Grondstof | 1:1 | Te maken | 115 |
+| 381 | P3 | `mat_lamp_oil.png` | Grondstof | 1:1 | Te maken | 115 |
+| 382 | P3 | `item_smelling_salts.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 383 | P3 | `mat_sulphur_powder.png` | Grondstof | 1:1 | Te maken | 115 |
+| 384 | P3 | `item_strong_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 385 | P3 | `item_alchemists_retort.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 386 | P3 | `item_blinding_dust.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 387 | P3 | `item_calming_tonic.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 388 | P3 | `item_acid_flask.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 389 | P3 | `item_night_eyes_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 390 | P3 | `item_ice_flask.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 391 | P3 | `item_greater_firepot.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 392 | P3 | `item_hares_tonic.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 393 | P3 | `item_truth_serum.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 394 | P3 | `item_panacea_drops.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 395 | P3 | `item_fire_oil.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 396 | P3 | `item_elixir_of_fate.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 397 | P3 | `item_sleeping_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 398 | P3 | `item_bottled_storm.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 399 | P3 | `item_seal_oil_lantern.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 400 | P3 | `item_antivenom.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 401 | P3 | `item_liquid_courage.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 402 | P3 | `item_ghostlight_vial.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 403 | P3 | `item_iron_salve.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 404 | P3 | `item_restoring_tonic.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 405 | P3 | `item_smoke_barrel.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 406 | P3 | `item_philter_of_tongues.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 407 | P3 | `item_fireproof_salve.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 408 | P3 | `item_dragons_breath.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 409 | P3 | `item_elixir_of_vigor.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 410 | P3 | `item_mind_ward.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 411 | P3 | `item_rimewater.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 412 | P3 | `item_grand_firepot.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 413 | P3 | `item_bottled_fog.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 414 | P3 | `item_elixir_of_fortune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 415 | P3 | `item_masters_alembic.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 416 | P3 | `item_alkahest.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 417 | P3 | `item_sun_in_a_bottle.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 418 | P3 | `item_phoenix_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
 ```
 
 ## Nieuwe opdrachten
 
-### 382 · Distilled spirit
+### 380 · Distilled spirit
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -104,7 +104,7 @@ Distilled spirit: an alchemist's work from a cold northern coast: a stoppered gl
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 383 · Lamp oil
+### 381 · Lamp oil
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -116,7 +116,7 @@ Lamp oil: an alchemist's work from a cold northern coast: a stoppered glass vial
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 384 · Smelling Salts
+### 382 · Smelling Salts
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -128,7 +128,7 @@ Smelling Salts: an alchemist's work from a cold northern coast: a stoppered glas
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 385 · Sulphur powder
+### 383 · Sulphur powder
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -140,7 +140,7 @@ Sulphur powder: an alchemist's work from a cold northern coast: a stoppered glas
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 386 · Strong Draught
+### 384 · Strong Draught
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -152,7 +152,7 @@ Strong Draught: an alchemist's work from a cold northern coast: a stoppered glas
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 387 · Alchemist's Retort
+### 385 · Alchemist's Retort
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -164,7 +164,7 @@ Alchemist's Retort: an alchemist's work from a cold northern coast: a stoppered 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 388 · Blinding Dust
+### 386 · Blinding Dust
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -176,7 +176,7 @@ Blinding Dust: an alchemist's work from a cold northern coast: a stoppered glass
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 389 · Calming Tonic
+### 387 · Calming Tonic
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -188,7 +188,7 @@ Calming Tonic: an alchemist's work from a cold northern coast: a stoppered glass
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 390 · Acid Flask
+### 388 · Acid Flask
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -200,7 +200,7 @@ Acid Flask: an alchemist's work from a cold northern coast: a stoppered glass vi
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 391 · Night Eyes
+### 389 · Night Eyes
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -212,7 +212,7 @@ Night Eyes: an alchemist's work from a cold northern coast: a stoppered glass vi
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 392 · Ice Flask
+### 390 · Ice Flask
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -224,7 +224,7 @@ Ice Flask: an alchemist's work from a cold northern coast: a stoppered glass via
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 393 · Greater Firepot
+### 391 · Greater Firepot
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -236,7 +236,7 @@ Greater Firepot: an alchemist's work from a cold northern coast: a stoppered gla
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 394 · Hare's Tonic
+### 392 · Hare's Tonic
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -248,7 +248,7 @@ Hare's Tonic: an alchemist's work from a cold northern coast: a stoppered glass 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 395 · Truth Serum
+### 393 · Truth Serum
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -260,7 +260,7 @@ Truth Serum: an alchemist's work from a cold northern coast: a stoppered glass v
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 396 · Panacea Drops
+### 394 · Panacea Drops
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -272,7 +272,7 @@ Panacea Drops: an alchemist's work from a cold northern coast: a stoppered glass
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 397 · Fire Oil
+### 395 · Fire Oil
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -284,7 +284,7 @@ Fire Oil: an alchemist's work from a cold northern coast: a stoppered glass vial
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 398 · Elixir of Fate
+### 396 · Elixir of Fate
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -296,7 +296,7 @@ Elixir of Fate: an alchemist's work from a cold northern coast: a stoppered glas
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 399 · Sleeping Draught
+### 397 · Sleeping Draught
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -308,7 +308,7 @@ Sleeping Draught: an alchemist's work from a cold northern coast: a stoppered gl
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 400 · Bottled Storm
+### 398 · Bottled Storm
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -320,7 +320,7 @@ Bottled Storm: an alchemist's work from a cold northern coast: a stoppered glass
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 401 · Seal Oil Lantern
+### 399 · Seal Oil Lantern
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -332,7 +332,7 @@ Seal Oil Lantern: an alchemist's work from a cold northern coast: a stoppered gl
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 402 · Antivenom
+### 400 · Antivenom
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -344,7 +344,7 @@ Antivenom: an alchemist's work from a cold northern coast: a stoppered glass via
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 403 · Liquid Courage
+### 401 · Liquid Courage
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -356,7 +356,7 @@ Liquid Courage: an alchemist's work from a cold northern coast: a stoppered glas
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 404 · Ghostlight Vial
+### 402 · Ghostlight Vial
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -368,7 +368,7 @@ Ghostlight Vial: an alchemist's work from a cold northern coast: a stoppered gla
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 405 · Iron Salve
+### 403 · Iron Salve
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -380,7 +380,7 @@ Iron Salve: an alchemist's work from a cold northern coast: a stoppered glass vi
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 406 · Restoring Tonic
+### 404 · Restoring Tonic
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -392,7 +392,7 @@ Restoring Tonic: an alchemist's work from a cold northern coast: a stoppered gla
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 407 · Smoke Barrel
+### 405 · Smoke Barrel
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -404,7 +404,7 @@ Smoke Barrel: an alchemist's work from a cold northern coast: a stoppered glass 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 408 · Philter of Tongues
+### 406 · Philter of Tongues
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -416,7 +416,7 @@ Philter of Tongues: an alchemist's work from a cold northern coast: a stoppered 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 409 · Fireproof Salve
+### 407 · Fireproof Salve
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -428,7 +428,7 @@ Fireproof Salve: an alchemist's work from a cold northern coast: a stoppered gla
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 410 · Dragon's Breath
+### 408 · Dragon's Breath
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -440,7 +440,7 @@ Dragon's Breath: an alchemist's work from a cold northern coast: a stoppered gla
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 411 · Elixir of Vigor
+### 409 · Elixir of Vigor
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -452,7 +452,7 @@ Elixir of Vigor: an alchemist's work from a cold northern coast: a stoppered gla
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 412 · Mind Ward
+### 410 · Mind Ward
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -464,7 +464,7 @@ Mind Ward: an alchemist's work from a cold northern coast: a stoppered glass via
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 413 · Rimewater
+### 411 · Rimewater
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -476,7 +476,7 @@ Rimewater: an alchemist's work from a cold northern coast: a stoppered glass via
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 414 · Grand Firepot
+### 412 · Grand Firepot
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -488,7 +488,7 @@ Grand Firepot: an alchemist's work from a cold northern coast: a stoppered glass
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 415 · Bottled Fog
+### 413 · Bottled Fog
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -500,7 +500,7 @@ Bottled Fog: an alchemist's work from a cold northern coast: a stoppered glass v
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 416 · Elixir of Fortune
+### 414 · Elixir of Fortune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -512,7 +512,7 @@ Elixir of Fortune: an alchemist's work from a cold northern coast: a stoppered g
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 417 · Master's Alembic
+### 415 · Master's Alembic
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -524,7 +524,7 @@ Master's Alembic: an alchemist's work from a cold northern coast: a stoppered gl
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 418 · Alkahest
+### 416 · Alkahest
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -536,7 +536,7 @@ Alkahest: an alchemist's work from a cold northern coast: a stoppered glass vial
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 419 · Sun in a Bottle
+### 417 · Sun in a Bottle
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -548,7 +548,7 @@ Sun in a Bottle: an alchemist's work from a cold northern coast: a stoppered gla
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 420 · Phoenix Draught
+### 418 · Phoenix Draught
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 

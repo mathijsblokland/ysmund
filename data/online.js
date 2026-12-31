@@ -4,6 +4,6 @@
 window.ONLINE = {
   // check and human: Cloudflare Turnstile, so that robots cannot ask for sign-in codes. human is the site key, which may be public
   // too; empty: no check. NEVER put the secret key of Turnstile here: that one only goes into Supabase.
-  test: { url: 'https://pgjqlsbpfcqeizhglivq.supabase.co', key: 'sb_publishable_VgcIkpnx2EYgROnoBdDuiA_RsWEeCIj', check: 'https://test.ysmund.app/check', human: '' },   // project ysmund-test: the test version, the app for now, and the game on your own computer
+  test: { url: 'https://pgjqlsbpfcqeizhglivq.supabase.co', key: 'sb_publishable_VgcIkpnx2EYgROnoBdDuiA_RsWEeCIj', check: 'https://test.ysmund.app/check', human: '0x4AAAAAAHKDOTvYorLeUwj9' },   // project ysmund-test: the test version, the app for now, and the game on your own computer
   live: { url: '', key: '', check: 'https://play.ysmund.app/check', human: '' }    // project ysmund-live: the release (tools/build.mjs decides)
 };

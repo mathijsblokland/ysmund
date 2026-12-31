@@ -434,7 +434,7 @@ RECIPES({
       needs: { rune_inlay: 1, wood: 1 },
       test: 6,
       unlock: ['level'],
-      makes: { cart: { name: 'Mending Rune on the Cart', text: 'Much of what breaks on your cart mends in the night: it breaks half as often on the road. With iron-bound wheels too, it is no better.', sturdy: 0.5 } },
+      makes: { cart: { name: 'Mending Rune on the Cart', text: 'Much of what wears on your cart mends in the night: it wears half as fast on the road. With iron-bound wheels too, it is no better.', sturdy: 0.5 } },
       learn: { how: 'It may come to you as your craft grows.', hint: 'A silver rune in the wood of your cart.' } },
 
     spirit_bell: {

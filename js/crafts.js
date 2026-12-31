@@ -18,7 +18,7 @@
   //              data/rules.js), { crate: 'salted_fish', count: 2 } (trade goods for your cart), { effect: 'harness' },
   //              { mat: 'iron_bar', count: 1 } (a material for your supplies, one with made: true),
 //              { cart: { name, text, passive: { cartRoom: 2 }, sturdy: 0.5 } } (work on your cart, once;
-//              sturdy: the chance that what would break it on the road does not)
+//              sturdy: how much less it wears on the road, 0.5 = half as fast)
   //   item       the thing it makes: { name, text, kind, ...what it does, as in data/rules.js (heal, cond, days...) }
   //   level      the craft level you need
   //   unlock     how you can learn it: ['story', 'apart'] (craften v3, docs/crafting-plan.md). Words: start, class,

@@ -166,6 +166,25 @@ STORY({
             go: 'w_gh_forge'
           } },
 
+        { id: 'mend-worn-cart',
+          title: 'Have the smith mend your worn cart ({price} crowns)',
+          show: 'cart_worn',
+          repeat: true, time: 1,
+          price: 5,
+          text: `She bends an iron band around each wheel without looking up. **Your cart is as
+                 good as new.**`,
+          effect: { cart: 'repaired' },
+          go: 'w_gh_forge' },
+
+        { id: 'repair-cart',
+          title: 'Have the smith repair your broken cart ({price} crowns)',
+          show: 'cart_damaged',
+          repeat: true, time: 1,
+          price: 12,
+          text: `"This was a cart?" she says. Then she repairs it. **Repaired.**`,
+          effect: { cart: 'repaired' },
+          go: 'w_gh_forge' },
+
         { id: 'learn-silver-blade',
           title: 'Ask the smith to teach you a silver blade (25 crowns)',
           show: 'not recipe.silver_blade',

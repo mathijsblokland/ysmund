@@ -6,103 +6,103 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Runen aan. De game toont nu ee
 
 | Plek in de game | Beeld |
 | --- | --- |
-| Voorraad, Cook & Craft: Rune stone | een icoon tot `mat_rune_stone` (496) er is |
-| Pack, Cook & Craft: Spark Rune | een icoon tot `item_spark_rune` (497) er is |
-| Pack, Cook & Craft: Reading Rune | een icoon tot `item_reading_rune` (498) er is |
-| Pack, Cook & Craft: Warmth Rune | een icoon tot `item_warmth_rune` (499) er is |
-| Pack, Cook & Craft: Glow Rune | een icoon tot `item_glow_rune` (500) er is |
-| Voorraad, Cook & Craft: Rune inlay | een icoon tot `mat_rune_inlay` (501) er is |
-| Pack, Cook & Craft: Camp Ward | een icoon tot `item_camp_ward` (502) er is |
-| Pack, Cook & Craft: Tide Charm | een icoon tot `item_tide_charm` (503) er is |
-| Pack, Cook & Craft: Fire Rune | een icoon tot `item_fire_rune` (504) er is |
-| Pack, Cook & Craft: Runed Dagger | een icoon tot `item_runed_dagger` (505) er is |
-| Pack, Cook & Craft: Seeing Stone | een icoon tot `item_seeing_stone` (506) er is |
-| Pack, Cook & Craft: Rune Chisel | een icoon tot `item_rune_chisel` (507) er is |
-| Pack, Cook & Craft: Runed Vest | een icoon tot `item_runed_vest` (508) er is |
-| Pack, Cook & Craft: Listening Rune | een icoon tot `item_listening_rune` (509) er is |
-| Pack, Cook & Craft: Frost Staff | een icoon tot `item_frost_staff` (510) er is |
-| Voorraad, Cook & Craft: Rune paper | een icoon tot `mat_rune_paper` (511) er is |
-| Pack, Cook & Craft: Mending Rune | een icoon tot `item_mending_rune` (512) er is |
-| Pack, Cook & Craft: Luck Rune | een icoon tot `item_luck_rune` (513) er is |
-| Pack, Cook & Craft: Weatherglass | een icoon tot `item_weatherglass` (514) er is |
-| Pack, Cook & Craft: Spirit Rune | een icoon tot `item_spirit_rune` (515) er is |
-| Pack, Cook & Craft: Silent Rune | een icoon tot `item_silent_rune` (516) er is |
-| Pack, Cook & Craft: Flame Staff | een icoon tot `item_flame_staff` (517) er is |
-| Pack, Cook & Craft: Wayfinder Rune | een icoon tot `item_wayfinder_rune` (518) er is |
-| Pack, Cook & Craft: Frostbrand | een icoon tot `item_frostbrand` (519) er is |
-| Pack, Cook & Craft: Shield Rune | een icoon tot `item_shield_rune` (520) er is |
-| Pack, Cook & Craft: Courage Rune | een icoon tot `item_courage_rune` (521) er is |
-| Pack, Cook & Craft: Spirit Bell | een icoon tot `item_spirit_bell` (522) er is |
-| Pack, Cook & Craft: Arcane Band | een icoon tot `item_arcane_band` (523) er is |
-| Pack, Cook & Craft: Tide Staff | een icoon tot `item_water_staff` (524) er is |
-| Pack, Cook & Craft: Null Rune | een icoon tot `item_null_rune` (525) er is |
-| Pack, Cook & Craft: Echo Rune | een icoon tot `item_echo_rune` (526) er is |
-| Pack, Cook & Craft: Storm Rune | een icoon tot `item_storm_rune` (527) er is |
-| Pack, Cook & Craft: Mirror Rune | een icoon tot `item_mirror_rune` (528) er is |
-| Pack, Cook & Craft: Seer's Circlet | een icoon tot `item_seers_circlet` (529) er is |
-| Pack, Cook & Craft: Staff of Light | een icoon tot `item_light_staff` (530) er is |
-| Pack, Cook & Craft: Watch Seal | een icoon tot `item_watch_seal` (531) er is |
-| Pack, Cook & Craft: Aegis Rune | een icoon tot `item_aegis_rune` (532) er is |
-| Voorraad, Cook & Craft: Spell glass | een icoon tot `mat_spell_glass` (533) er is |
-| Pack, Cook & Craft: Dawn Rune | een icoon tot `item_dawn_rune` (534) er is |
-| Pack, Cook & Craft: Runed Mail | een icoon tot `item_runed_mail` (535) er is |
-| Pack, Cook & Craft: Elder Script | een icoon tot `item_elder_script` (536) er is |
-| Pack, Cook & Craft: Gate Key | een icoon tot `item_gate_key` (537) er is |
-| Pack, Cook & Craft: Sage's Torc | een icoon tot `item_sages_torc` (538) er is |
-| Pack, Cook & Craft: Rune Master's Chisel | een icoon tot `item_rune_masters_chisel` (539) er is |
+| Voorraad, Cook & Craft: Rune stone | een icoon tot `mat_rune_stone` (494) er is |
+| Pack, Cook & Craft: Spark Rune | een icoon tot `item_spark_rune` (495) er is |
+| Pack, Cook & Craft: Reading Rune | een icoon tot `item_reading_rune` (496) er is |
+| Pack, Cook & Craft: Warmth Rune | een icoon tot `item_warmth_rune` (497) er is |
+| Pack, Cook & Craft: Glow Rune | een icoon tot `item_glow_rune` (498) er is |
+| Voorraad, Cook & Craft: Rune inlay | een icoon tot `mat_rune_inlay` (499) er is |
+| Pack, Cook & Craft: Camp Ward | een icoon tot `item_camp_ward` (500) er is |
+| Pack, Cook & Craft: Tide Charm | een icoon tot `item_tide_charm` (501) er is |
+| Pack, Cook & Craft: Fire Rune | een icoon tot `item_fire_rune` (502) er is |
+| Pack, Cook & Craft: Runed Dagger | een icoon tot `item_runed_dagger` (503) er is |
+| Pack, Cook & Craft: Seeing Stone | een icoon tot `item_seeing_stone` (504) er is |
+| Pack, Cook & Craft: Rune Chisel | een icoon tot `item_rune_chisel` (505) er is |
+| Pack, Cook & Craft: Runed Vest | een icoon tot `item_runed_vest` (506) er is |
+| Pack, Cook & Craft: Listening Rune | een icoon tot `item_listening_rune` (507) er is |
+| Pack, Cook & Craft: Frost Staff | een icoon tot `item_frost_staff` (508) er is |
+| Voorraad, Cook & Craft: Rune paper | een icoon tot `mat_rune_paper` (509) er is |
+| Pack, Cook & Craft: Mending Rune | een icoon tot `item_mending_rune` (510) er is |
+| Pack, Cook & Craft: Luck Rune | een icoon tot `item_luck_rune` (511) er is |
+| Pack, Cook & Craft: Weatherglass | een icoon tot `item_weatherglass` (512) er is |
+| Pack, Cook & Craft: Spirit Rune | een icoon tot `item_spirit_rune` (513) er is |
+| Pack, Cook & Craft: Silent Rune | een icoon tot `item_silent_rune` (514) er is |
+| Pack, Cook & Craft: Flame Staff | een icoon tot `item_flame_staff` (515) er is |
+| Pack, Cook & Craft: Wayfinder Rune | een icoon tot `item_wayfinder_rune` (516) er is |
+| Pack, Cook & Craft: Frostbrand | een icoon tot `item_frostbrand` (517) er is |
+| Pack, Cook & Craft: Shield Rune | een icoon tot `item_shield_rune` (518) er is |
+| Pack, Cook & Craft: Courage Rune | een icoon tot `item_courage_rune` (519) er is |
+| Pack, Cook & Craft: Spirit Bell | een icoon tot `item_spirit_bell` (520) er is |
+| Pack, Cook & Craft: Arcane Band | een icoon tot `item_arcane_band` (521) er is |
+| Pack, Cook & Craft: Tide Staff | een icoon tot `item_water_staff` (522) er is |
+| Pack, Cook & Craft: Null Rune | een icoon tot `item_null_rune` (523) er is |
+| Pack, Cook & Craft: Echo Rune | een icoon tot `item_echo_rune` (524) er is |
+| Pack, Cook & Craft: Storm Rune | een icoon tot `item_storm_rune` (525) er is |
+| Pack, Cook & Craft: Mirror Rune | een icoon tot `item_mirror_rune` (526) er is |
+| Pack, Cook & Craft: Seer's Circlet | een icoon tot `item_seers_circlet` (527) er is |
+| Pack, Cook & Craft: Staff of Light | een icoon tot `item_light_staff` (528) er is |
+| Pack, Cook & Craft: Watch Seal | een icoon tot `item_watch_seal` (529) er is |
+| Pack, Cook & Craft: Aegis Rune | een icoon tot `item_aegis_rune` (530) er is |
+| Voorraad, Cook & Craft: Spell glass | een icoon tot `mat_spell_glass` (531) er is |
+| Pack, Cook & Craft: Dawn Rune | een icoon tot `item_dawn_rune` (532) er is |
+| Pack, Cook & Craft: Runed Mail | een icoon tot `item_runed_mail` (533) er is |
+| Pack, Cook & Craft: Elder Script | een icoon tot `item_elder_script` (534) er is |
+| Pack, Cook & Craft: Gate Key | een icoon tot `item_gate_key` (535) er is |
+| Pack, Cook & Craft: Sage's Torc | een icoon tot `item_sages_torc` (536) er is |
+| Pack, Cook & Craft: Rune Master's Chisel | een icoon tot `item_rune_masters_chisel` (537) er is |
 
 ## Nieuwe tabelrijen
 
 ```text
-| 496 | P3 | `mat_rune_stone.png` | Grondstof | 1:1 | Te maken | 115 |
-| 497 | P3 | `item_spark_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 498 | P3 | `item_reading_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 499 | P3 | `item_warmth_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 500 | P3 | `item_glow_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 501 | P3 | `mat_rune_inlay.png` | Grondstof | 1:1 | Te maken | 115 |
-| 502 | P3 | `item_camp_ward.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 503 | P3 | `item_tide_charm.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 504 | P3 | `item_fire_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 505 | P3 | `item_runed_dagger.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 506 | P3 | `item_seeing_stone.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 507 | P3 | `item_rune_chisel.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 508 | P3 | `item_runed_vest.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 509 | P3 | `item_listening_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 510 | P3 | `item_frost_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 511 | P3 | `mat_rune_paper.png` | Grondstof | 1:1 | Te maken | 115 |
-| 512 | P3 | `item_mending_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 513 | P3 | `item_luck_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 514 | P3 | `item_weatherglass.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 515 | P3 | `item_spirit_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 516 | P3 | `item_silent_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 517 | P3 | `item_flame_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 518 | P3 | `item_wayfinder_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 519 | P3 | `item_frostbrand.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 520 | P3 | `item_shield_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 521 | P3 | `item_courage_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 522 | P3 | `item_spirit_bell.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 523 | P3 | `item_arcane_band.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 524 | P3 | `item_water_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 525 | P3 | `item_null_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 526 | P3 | `item_echo_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 527 | P3 | `item_storm_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 528 | P3 | `item_mirror_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 529 | P3 | `item_seers_circlet.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 530 | P3 | `item_light_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 531 | P3 | `item_watch_seal.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 532 | P3 | `item_aegis_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 533 | P3 | `mat_spell_glass.png` | Grondstof | 1:1 | Te maken | 115 |
-| 534 | P3 | `item_dawn_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 535 | P3 | `item_runed_mail.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 536 | P3 | `item_elder_script.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 537 | P3 | `item_gate_key.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 538 | P3 | `item_sages_torc.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 539 | P3 | `item_rune_masters_chisel.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 494 | P3 | `mat_rune_stone.png` | Grondstof | 1:1 | Te maken | 115 |
+| 495 | P3 | `item_spark_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 496 | P3 | `item_reading_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 497 | P3 | `item_warmth_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 498 | P3 | `item_glow_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 499 | P3 | `mat_rune_inlay.png` | Grondstof | 1:1 | Te maken | 115 |
+| 500 | P3 | `item_camp_ward.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 501 | P3 | `item_tide_charm.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 502 | P3 | `item_fire_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 503 | P3 | `item_runed_dagger.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 504 | P3 | `item_seeing_stone.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 505 | P3 | `item_rune_chisel.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 506 | P3 | `item_runed_vest.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 507 | P3 | `item_listening_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 508 | P3 | `item_frost_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 509 | P3 | `mat_rune_paper.png` | Grondstof | 1:1 | Te maken | 115 |
+| 510 | P3 | `item_mending_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 511 | P3 | `item_luck_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 512 | P3 | `item_weatherglass.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 513 | P3 | `item_spirit_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 514 | P3 | `item_silent_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 515 | P3 | `item_flame_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 516 | P3 | `item_wayfinder_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 517 | P3 | `item_frostbrand.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 518 | P3 | `item_shield_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 519 | P3 | `item_courage_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 520 | P3 | `item_spirit_bell.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 521 | P3 | `item_arcane_band.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 522 | P3 | `item_water_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 523 | P3 | `item_null_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 524 | P3 | `item_echo_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 525 | P3 | `item_storm_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 526 | P3 | `item_mirror_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 527 | P3 | `item_seers_circlet.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 528 | P3 | `item_light_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 529 | P3 | `item_watch_seal.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 530 | P3 | `item_aegis_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 531 | P3 | `mat_spell_glass.png` | Grondstof | 1:1 | Te maken | 115 |
+| 532 | P3 | `item_dawn_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 533 | P3 | `item_runed_mail.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 534 | P3 | `item_elder_script.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 535 | P3 | `item_gate_key.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 536 | P3 | `item_sages_torc.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 537 | P3 | `item_rune_masters_chisel.png` | Voorwerp | 1:1 | Te maken | 115 |
 ```
 
 ## Nieuwe opdrachten
 
-### 496 · Rune stone
+### 494 · Rune stone
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -114,7 +114,7 @@ Rune stone: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 497 · Spark Rune
+### 495 · Spark Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -126,7 +126,7 @@ Spark Rune: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 498 · Reading Rune
+### 496 · Reading Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -138,7 +138,7 @@ Reading Rune: a rune carver's work from a cold northern coast: carved stone, sil
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 499 · Warmth Rune
+### 497 · Warmth Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -150,7 +150,7 @@ Warmth Rune: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 500 · Glow Rune
+### 498 · Glow Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -162,7 +162,7 @@ Glow Rune: a rune carver's work from a cold northern coast: carved stone, silver
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 501 · Rune inlay
+### 499 · Rune inlay
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -174,7 +174,7 @@ Rune inlay: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 502 · Camp Ward
+### 500 · Camp Ward
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -186,7 +186,7 @@ Camp Ward: a rune carver's work from a cold northern coast: carved stone, silver
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 503 · Tide Charm
+### 501 · Tide Charm
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -198,7 +198,7 @@ Tide Charm: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 504 · Fire Rune
+### 502 · Fire Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -210,7 +210,7 @@ Fire Rune: a rune carver's work from a cold northern coast: carved stone, silver
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 505 · Runed Dagger
+### 503 · Runed Dagger
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -222,7 +222,7 @@ Runed Dagger: a rune carver's work from a cold northern coast: carved stone, sil
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 506 · Seeing Stone
+### 504 · Seeing Stone
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -234,7 +234,7 @@ Seeing Stone: a rune carver's work from a cold northern coast: carved stone, sil
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 507 · Rune Chisel
+### 505 · Rune Chisel
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -246,7 +246,7 @@ Rune Chisel: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 508 · Runed Vest
+### 506 · Runed Vest
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -258,7 +258,7 @@ Runed Vest: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 509 · Listening Rune
+### 507 · Listening Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -270,7 +270,7 @@ Listening Rune: a rune carver's work from a cold northern coast: carved stone, s
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 510 · Frost Staff
+### 508 · Frost Staff
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -282,7 +282,7 @@ Frost Staff: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 511 · Rune paper
+### 509 · Rune paper
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -294,7 +294,7 @@ Rune paper: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 512 · Mending Rune
+### 510 · Mending Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -306,7 +306,7 @@ Mending Rune: a rune carver's work from a cold northern coast: carved stone, sil
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 513 · Luck Rune
+### 511 · Luck Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -318,7 +318,7 @@ Luck Rune: a rune carver's work from a cold northern coast: carved stone, silver
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 514 · Weatherglass
+### 512 · Weatherglass
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -330,7 +330,7 @@ Weatherglass: a rune carver's work from a cold northern coast: carved stone, sil
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 515 · Spirit Rune
+### 513 · Spirit Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -342,7 +342,7 @@ Spirit Rune: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 516 · Silent Rune
+### 514 · Silent Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -354,7 +354,7 @@ Silent Rune: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 517 · Flame Staff
+### 515 · Flame Staff
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -366,7 +366,7 @@ Flame Staff: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 518 · Wayfinder Rune
+### 516 · Wayfinder Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -378,7 +378,7 @@ Wayfinder Rune: a rune carver's work from a cold northern coast: carved stone, s
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 519 · Frostbrand
+### 517 · Frostbrand
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -390,7 +390,7 @@ Frostbrand: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 520 · Shield Rune
+### 518 · Shield Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -402,7 +402,7 @@ Shield Rune: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 521 · Courage Rune
+### 519 · Courage Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -414,7 +414,7 @@ Courage Rune: a rune carver's work from a cold northern coast: carved stone, sil
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 522 · Spirit Bell
+### 520 · Spirit Bell
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -426,7 +426,7 @@ Spirit Bell: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 523 · Arcane Band
+### 521 · Arcane Band
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -438,7 +438,7 @@ Arcane Band: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 524 · Tide Staff
+### 522 · Tide Staff
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -450,7 +450,7 @@ Tide Staff: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 525 · Null Rune
+### 523 · Null Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -462,7 +462,7 @@ Null Rune: a rune carver's work from a cold northern coast: carved stone, silver
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 526 · Echo Rune
+### 524 · Echo Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -474,7 +474,7 @@ Echo Rune: a rune carver's work from a cold northern coast: carved stone, silver
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 527 · Storm Rune
+### 525 · Storm Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -486,7 +486,7 @@ Storm Rune: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 528 · Mirror Rune
+### 526 · Mirror Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -498,7 +498,7 @@ Mirror Rune: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 529 · Seer's Circlet
+### 527 · Seer's Circlet
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -510,7 +510,7 @@ Seer's Circlet: a rune carver's work from a cold northern coast: carved stone, s
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 530 · Staff of Light
+### 528 · Staff of Light
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -522,7 +522,7 @@ Staff of Light: a rune carver's work from a cold northern coast: carved stone, s
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 531 · Watch Seal
+### 529 · Watch Seal
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -534,7 +534,7 @@ Watch Seal: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 532 · Aegis Rune
+### 530 · Aegis Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -546,7 +546,7 @@ Aegis Rune: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 533 · Spell glass
+### 531 · Spell glass
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -558,7 +558,7 @@ Spell glass: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 534 · Dawn Rune
+### 532 · Dawn Rune
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -570,7 +570,7 @@ Dawn Rune: a rune carver's work from a cold northern coast: carved stone, silver
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 535 · Runed Mail
+### 533 · Runed Mail
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -582,7 +582,7 @@ Runed Mail: a rune carver's work from a cold northern coast: carved stone, silve
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 536 · Elder Script
+### 534 · Elder Script
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -594,7 +594,7 @@ Elder Script: a rune carver's work from a cold northern coast: carved stone, sil
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 537 · Gate Key
+### 535 · Gate Key
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -606,7 +606,7 @@ Gate Key: a rune carver's work from a cold northern coast: carved stone, silver,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 538 · Sage's Torc
+### 536 · Sage's Torc
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -618,7 +618,7 @@ Sage's Torc: a rune carver's work from a cold northern coast: carved stone, silv
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 539 · Rune Master's Chisel
+### 537 · Rune Master's Chisel
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 

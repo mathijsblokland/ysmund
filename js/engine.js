@@ -552,7 +552,7 @@ H.stillUnwell = S_ => { const c = ['drunk', 'hungover'].find(k => S_.conditions[
   const last = S_.condUntil[c] <= S_.time.day; return ` <b>${c === 'drunk' ? 'You are still a little drunk' : 'Your head still hurts'}: −1 on every check ${last ? 'today. Tomorrow it is over' : `until the end of day ${S_.condUntil[c]}`}.</b>`; };
 const timeLabel = () => `${ui('dayN', { n: S.time.day })} · ${ui('ph_' + PHASES[S.time.phase])}`;
 // ---------- the course of the story (js/scenes.js) ----------
-const { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, tryAgain, resolve, backToStep, isBack } = window.PARTS.scenes({
+const { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, meetEvent, tryAgain, resolve, backToStep, isBack } = window.PARTS.scenes({
   get S() { return S; }, set CH(c) { CH = c; },
   R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft, openStables: () => openStables(), showCheck, storyDc, choiceBonus,
   crewWith: (S_, role) => crewWith(S_, role), startFight: (...a) => startFight(...a), openMarket: (...a) => openMarket(...a)   // these start later
@@ -841,7 +841,8 @@ function renderAllNews() {
 // Only there when the game knows a database (data/online.js). From the first screen or from the menu, and back there.
 let ACC = null;   // { from, step: 'email' | 'code' | 'in' | 'keep' | 'earlier', email, agree, busy, err }
 const accRow = (id, icon, label, sub) => `<button class="menurow" id="${id}">${ico(icon, 18, '#F2C46E')}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(label)}</span>${sub ? `<span style="font-size:12px;color:#7D8C97;overflow-wrap:anywhere">${esc(sub)}</span>` : ''}</span>${ico('chev', 16, '#7D8C97')}</button>`;
-const accLine = () => NET.user ? ui('accountIn', { e: NET.email }) : ui('accountSub');
+const accWho = () => NET.email ? ui('accountIn', { e: NET.email }) : ui('accInApple');
+const accLine = () => NET.user ? accWho() : ui('accountSub');
 // A question on top of the screen. The safe answer comes last, as everywhere.
 function askSure(head, text, yes, no, then) {
   const ov = $('#overlay'), close = () => { ov.classList.remove('on'); ov.innerHTML = ''; };
@@ -851,22 +852,24 @@ function askSure(head, text, yes, no, then) {
 function openAccount(from) { ACC = { from, step: NET.user ? 'in' : 'email', email: NET.email, agree: false, busy: false, err: '' }; renderAccount(); }
 // Does something online and shows how it went; the player may have left the page in the meantime.
 async function accDo(work, then) {
-  const a = ACC; if (a.busy) return; a.busy = true; a.err = ''; renderAccount();
-  try { await work(); a.busy = false; then(a); } catch (e) { a.busy = false; a.err = e.kind === 'stopped' ? '' : e.kind || 'other'; if (a.err === 'ended') a.step = 'email'; }
+  const a = ACC; if (a.busy) return; a.busy = true; a.err = a.code = ''; renderAccount();
+  try { await work(); a.busy = false; then(a); } catch (e) { a.busy = false; a.err = e.kind === 'stopped' ? '' : e.kind || 'other'; a.code = e.kind === 'human' && e.code || ''; if (a.err === 'ended') a.step = 'email'; }
   if (ACC === a && SCREEN === 'account') renderAccount();
 }
 function renderAccount() {
   SCREEN = 'account'; const a = ACC, leave = () => { ACC = null; if (a.from !== 'menu' || !S) return title(); if (a.reopen == null) return renderMenu(); const h = load(a.reopen); h && (!h.passed || h.roams) ? openJournal(a.reopen) : title(); };
   const back = a.step === 'keep' || a.step === 'earlier' ? () => { a.step = NET.user ? 'in' : 'email'; renderAccount(); } : leave;
-  const err = a.err ? `<p role="alert" style="margin:0;font-size:14.5px;line-height:1.45;color:#F0A592">${ui('accErr_' + a.err)}</p>` : '', para = t => `<p style="margin:0;font-size:15.5px;line-height:1.5;color:#D7DEE3">${t}</p>`, go = (label, id) => goldBtn(a.busy ? ui('accBusy') : label, id);
+  const err = a.err ? `<p role="alert" style="margin:0;font-size:14.5px;line-height:1.45;color:#F0A592">${ui('accErr_' + a.err)}${a.code ? ` (${esc(a.code)})` : ''}</p>` : '', para = t => `<p style="margin:0;font-size:15.5px;line-height:1.5;color:#D7DEE3">${t}</p>`, go = (label, id) => goldBtn(a.busy ? ui('accBusy') : label, id);
+  const field = `<label class="lab" for="accmail" style="color:#C9A56A">${ui('accEmail')}</label><input class="field" id="accmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(a.email)}">`,
+    agree = `<button class="menurow" id="accagree" role="switch" aria-checked="${a.agree}"><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('accAgree')}</span><span style="font-size:12px;color:#7D8C97">${ui('accAgreeSub')}</span></span><span class="toggle ${a.agree ? 'on' : ''}"><span></span></span></button>`,
+    keep = accRow('acckeep', 'scroll', ui('accKeep'));
   const body = {
     email: () => `${NET.ended ? para(ui('accEnded')) : ''}${parchment(`<span style="font-size:15.5px;line-height:1.5">${ui('accWhy')}</span>`, 'padding:14px 16px')}
-      <label class="lab" for="accmail" style="color:#C9A56A">${ui('accEmail')}</label><input class="field" id="accmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(a.email)}">
-      <button class="menurow" id="accagree" role="switch" aria-checked="${a.agree}"><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${ui('accAgree')}</span><span style="font-size:12px;color:#7D8C97">${ui('accAgreeSub')}</span></span><span class="toggle ${a.agree ? 'on' : ''}"><span></span></span></button>
-      ${accRow('acckeep', 'scroll', ui('accKeep'))}${err}${go(ui('accSend'), 'accsend')}<p style="margin:0;font-size:13.5px;line-height:1.45;color:#9FB0BC">${ui('accYoung')}</p>`,
+      ${DEVICE.canApple ? `${agree}${keep}<button id="accapple" style="min-height:50px;border:0;border-radius:10px;background:#fff;color:#000;font:600 19px -apple-system,system-ui,sans-serif;cursor:pointer"><span aria-hidden="true">\uF8FF</span> ${ui('accApple')}</button><p style="margin:0;font-size:13.5px;text-align:center;color:#9FB0BC">${ui('accOr')}</p>${field}` : field + agree + keep}
+      ${err}${go(ui('accSend'), 'accsend')}<p style="margin:0;font-size:13.5px;line-height:1.45;color:#9FB0BC">${ui('accYoung')}</p>`,
     code: () => `${para(ui('accCodeSent', { e: esc(a.email) }))}<label class="lab" for="acccode" style="color:#C9A56A">${ui('accCode')}</label><input class="field" id="acccode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="font-size:24px;letter-spacing:6px;text-align:center">
       ${err}${go(ui('accGo'), 'accenter')}<button class="btn-line" id="accagain">${ui('accAgain')}</button><button class="btn-line" id="accother">${ui('accOther')}</button>`,
-    in: () => `${para(ui('accountIn', { e: `<b>${esc(NET.email)}</b>` }))}${parchment(`<span role="status" style="font-size:15px;line-height:1.45">${esc(syncLine())}</span>`, 'padding:12px 16px')}${err}
+    in: () => `${para(NET.email ? ui('accountIn', { e: `<b>${esc(NET.email)}</b>` }) : ui('accInApple'))}${parchment(`<span role="status" style="font-size:15px;line-height:1.45">${esc(syncLine())}</span>`, 'padding:12px 16px')}${err}
       <div style="display:flex;flex-direction:column;gap:6px">${SYNC.state.asks.length ? accRow('synask', 'dice', ui('synAsk')) : ''}${accRow('synnow', 'check', ui('synNow'))}${accRow('synearlier', 'clock', ui('synEarlier'), ui('synEarlierSub'))}</div>
       ${SYNC.state.waiting.length ? section(ui('synWaiting'), `<div style="display:flex;flex-direction:column;gap:6px">${SYNC.state.waiting.map((w, i) => accRow('bring' + i, 'hero', `${w.name} · ${ui('lv')} ${w.level}`, ui('synW_' + w.why))).join('')}</div>`) : ''}
       ${section(ui('accSettings'), `<div style="display:flex;flex-direction:column;gap:6px">${accRow('acckeep', 'scroll', ui('accKeep'))}${accRow('accout', 'goback', ui('accOut'))}${accRow('accdel', 'close', ui('accDelete'))}</div>`)}`,
@@ -879,10 +882,12 @@ function renderAccount() {
   $('#accback').onclick = back; $('#accdone').onclick = back;
   const press = (id, f) => { const b = $('#' + id); if (b) { b.onclick = f; if (a.busy) b.disabled = true; } };
   const send = () => { if (!a.agree) { a.err = 'agree'; return renderAccount(); } accDo(() => NET.sendCode(a.email, { title: ui('accHuman'), stop: ui('accHumanStop') }), () => { a.step = 'code'; }); };
+  const inside = () => { a.step = 'in'; SYNC.sync(true).then(() => TALLY.send()); };
   const mail = $('#accmail'); if (mail) { mail.oninput = () => { a.email = mail.value.trim(); }; mail.onkeydown = e => { if (e.key === 'Enter') send(); }; }
   press('accagree', () => { a.agree = !a.agree; if (a.err === 'agree') a.err = ''; renderAccount(); });
+  press('accapple', () => { if (!a.agree) { a.err = 'agree'; return renderAccount(); } accDo(() => NET.enterApple(a.agree), inside); });
   press('accsend', send); press('accagain', send);
-  const code = $('#acccode'), enter = () => { const c = code.value; accDo(() => NET.enter(a.email, c, a.agree), () => { a.step = 'in'; SYNC.sync(true).then(() => TALLY.send()); }); };
+  const code = $('#acccode'), enter = () => { const c = code.value; accDo(() => NET.enter(a.email, c, a.agree), inside); };
   if (code) code.onkeydown = e => { if (e.key === 'Enter') enter(); };
   press('accenter', enter); press('accother', () => { a.step = 'email'; a.err = ''; renderAccount(); });
   press('acckeep', () => { a.step = 'keep'; a.err = ''; renderAccount(); });
@@ -894,7 +899,7 @@ function renderAccount() {
     accDo(() => SYNC.goBack(b), () => { a.step = 'in'; notice(ui('synDoneT', { d: b.day }), ui('synDone', { h: b.name })); })); });
   press('accout', () => askSure(ui('accOutT'), ui('accOutText'), ui('accYes'), ui('accNo'), () => { let left = []; const out = () => { a.step = 'email'; a.agree = false; };
     accDo(async () => { left = await SYNC.ready(); if (!left.length) await SYNC.leave(); }, () => { if (!left.length) return out(); askSure(ui('accStillT'), ui('accStill', { h: left.join(', ') }), ui('accStillYes'), ui('accNo'), () => accDo(() => SYNC.leave(), out)); }); }));
-  press('accdel', () => askSure(ui('accDeleteT'), ui('accDeleteText'), ui('accDeleteYes'), ui('no'), () => accDo(() => NET.remove(), () => { a.step = 'email'; a.email = ''; a.agree = false; notice(ui('accGoneT'), ui('accGone')); })));
+  press('accdel', () => { let left = false; askSure(ui('accDeleteT'), ui('accDeleteText'), ui('accDeleteYes'), ui('no'), () => accDo(async () => { left = await NET.remove(); }, () => { a.step = 'email'; a.email = ''; a.agree = false; notice(ui('accGoneT'), ui('accGone') + (left ? ui('accGoneApple') : '')); })); });
 }
 // The first time you see a screen: one short card with a tip, and "More" for the full page.
 function coach(key) {
@@ -2254,11 +2259,39 @@ function ensureCaravan(S_) {
   const c = ensureTrade(S_);
   if (c.kind === 'cart') c.kind = 'mule_cart';        // the cart from B2 is a mule cart now, and keeps its space
   if (!c.cond) c.cond = 'intact';
+  const T_ = toughOf(c); if (c.hp == null) c.hp = c.cond === 'damaged' ? 0 : T_; c.hp = Math.min(c.hp, T_);   // condition: from full (sound) to 0
   S_.crew = S_.crew || []; S_.hires = S_.hires || {}; S_.notes = S_.notes || [];
   // Saves from before goals counted from the day someone joined: count from now.
   S_.crew.forEach(m => { m.prog = m.prog || {}; if (m.prog.recipes0 == null) m.prog.recipes0 = Object.keys((S_.recipes) || {}).length; if (m.since == null) m.since = (S_.time || {}).day || 1; });
   return S_;
 }
+// ---------- wear on the cart (caravan.js: wear) ----------
+const toughOf = c => (CV().carts[c.kind] || CV().carts.handcart).tough;
+const breakRisk = (hp, tough) => { const W_ = CV().wear, p = hp / tough; return hp <= 0 ? 1 : p >= W_.risk ? 0 : (W_.risk - p) / W_.risk * W_.most; };
+// What a journey does to the cart, before you go: how much it costs, what is left, and the risk (0 to 1) that it breaks down.
+function cartRoad(S_, route, night) {
+  const c = ensureCaravan(S_).cart, W_ = CV().wear, tough = toughOf(c), dmg = c.cond === 'damaged';
+  if (dmg) return { dmg, cost: 0, hp: c.hp, left: c.hp, tough, risk: 0, heavy: false };
+  const heavy = cartUsed() >= capNow(S_) * W_.heavyFrom;
+  const cost = Math.ceil((route.days * W_.day[route.danger] + (night ? W_.night : 0)) * (heavy ? W_.heavy : 1) * (1 - H.cartSturdy(S_))), left = Math.max(0, c.hp - cost);
+  return { dmg, cost, hp: c.hp, left, tough, risk: breakRisk(left, tough), heavy };
+}
+// You travel. Gives back { broke: true } when it breaks down on the way (story: wv_rd_breakdown), or what fell off a cart that was already damaged.
+function rideCart(route, night) {
+  const r = cartRoad(S, route, night), c = S.cart;
+  if (r.dmg) { const D = CV().wear.drag, lost = (cartUsed() || matsHeld(S)) && Math.random() < D.chance ? (cartUsed() ? H.loseCargo(S, 1) : H.loseSupplies(S, D.supplies)) : ''; return { note: lost ? ui('cartDragged', { l: lost }) : '' }; }
+  c.hp = r.left; if (r.risk && Math.random() < r.risk) return { broke: true };
+  return { note: r.cost && breakRisk(c.hp, r.tough) ? ui('cartCreaks') : '' };
+}
+const matsHeld = S_ => Object.values(S_.mats || {}).reduce((a, b) => a + b, 0);
+// Loose materials that fall off: a handful at a time, of whatever is there. Returns what was lost.
+H.loseSupplies = (S_, n) => { const lost = {}; for (let i = 0; i < n; i++) { const l = Object.keys(S_.mats || {}).filter(m => S_.mats[m] > 0); if (!l.length) break; const m = lost.last && S_.mats[lost.last] ? lost.last : pickOne(l); lost.last = m; takeMat(S_, m, 1); lost[m] = (lost[m] || 0) + 1; }
+  delete lost.last; return Object.keys(lost).map(m => `${lost[m]} ${mname(m)}`).join(', '); };
+// The cart breaks down: it is damaged (and carries half), and so much falls off. {flag.lost_all} tells what.
+H.crashCart = (S_, crates, supplies) => { const l = [crates && cartUsed() ? H.loseCargo(S_, crates) : '', supplies ? H.loseSupplies(S_, supplies) : '', H.damageCart(S_)].filter(Boolean); S_.flags.lost_all = l.join(', ') || ui('nothingLuckily'); };
+H.cartWorn = S_ => { const c = ensureCaravan(S_).cart; return c.cond !== 'damaged' && c.hp < toughOf(c) * CV().wear.worn; };
+H.patchCart = S_ => { const c = ensureCaravan(S_).cart; c.cond = 'intact'; c.hp = Math.max(c.hp, Math.round(toughOf(c) * CV().wear.patched)); };
+H.cartRoad = (S_, route, night) => cartRoad(S_, route, night);
 // Space you can use right now: a damaged cart carries half.
 function capNow(S_ = S) { const c = ensureCaravan(S_).cart; return (c.cond === 'damaged' ? Math.floor(c.cap / 2) : c.cap) + (passive(S_, 'cartRoom') || 0) - (c.fit ? CV().fittings[c.fit].takes : 0); }
 // ---------- cargo and supplies (Karavaan v2) ----------
@@ -2305,13 +2338,15 @@ H.crewWith = (S_, role) => crewWith(S_, role);
 H.crewName = (S_, role) => (crewWith(S_, role) || {}).name || '';
 H.seatFree = S_ => ensureCaravan(S_).crew.length < seats(S_);
 // A damaged cart carries half; crates that no longer fit fall off and are lost. Returns what was lost ('' if nothing).
-H.damageCart = S_ => { if (Math.random() < H.cartSturdy(S_)) return ''; ensureCaravan(S_).cart.cond = 'damaged'; const over = cartUsed() - capNow(); return over > 0 ? H.loseCargo(S_, over) : ''; };
-H.repairCart = S_ => { ensureCaravan(S_).cart.cond = 'intact'; };
-// Iron-bound (craften v3): sturdy 0.5 = half of what would break your cart on the road does not. It still wears, slower.
+H.damageCart = S_ => { const c = ensureCaravan(S_).cart; c.cond = 'damaged'; c.hp = 0; const over = cartUsed() - capNow(); return over > 0 ? H.loseCargo(S_, over) : ''; };
+// One thing after another: 'crashed' takes the losses of a breakdown (caravan.js: wear.crash).
+H.breakCart = S_ => H.crashCart(S_, CV().wear.crash.crates, CV().wear.crash.supplies);
+// Iron-bound (craften v3): sturdy 0.5 = the cart wears half as fast on the road. The best one counts, they do not add up.
 H.cartSturdy = S_ => Math.max(0, ...Object.keys(ensureCaravan(S_).cart.works || {}).map(r => +(((CR().recipes[r] || {}).cart || {}).sturdy || 0)));
+H.repairCart = S_ => { const c = ensureCaravan(S_).cart; c.cond = 'intact'; c.hp = toughOf(c); };
 H.cartDamaged = S_ => ensureCaravan(S_).cart.cond === 'damaged';
 H.covered = S_ => !!(CV().carts[ensureCaravan(S_).cart.kind] || {}).covered;
-H.buyCart = (S_, kind) => { const c = ensureCaravan(S_).cart, K = CV().carts[kind]; c.kind = kind; c.cap = K.cap + (c.harness ? CR().harnessBonus : 0); c.cond = 'intact'; if (c.fit && !CV().fitFrom.includes(kind)) delete c.fit; };
+H.buyCart = (S_, kind) => { const c = ensureCaravan(S_).cart, K = CV().carts[kind]; c.kind = kind; c.cap = K.cap + (c.harness ? CR().harnessBonus : 0); c.cond = 'intact'; c.hp = K.tough; if (c.fit && !CV().fitFrom.includes(kind)) delete c.fit; };
 // People for hire at an inn: a new pair every few days.
 function hiresAt(place) {
   ensureCaravan(S); const HI = CV().hire; let h = S.hires[place];
@@ -2403,13 +2438,16 @@ function caravanTab() {
   ensureCaravan(S);
   const c = S.cart, K = CV().carts[c.kind] || CV().carts.handcart, dmg = c.cond === 'damaged';
   const stat = (v, l) => `<div class="cvstat"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#F3EBDA">${v}</span><span class="lab" style="font-size:10px;color:#9FB0BC">${l}</span></div>`;
+  const W_ = CV().wear, tough = toughOf(c), part = c.hp / tough, state = dmg ? 'damaged' : part < W_.risk ? 'rickety' : part < W_.worn ? 'worn' : 'sound', stCol = { damaged: '#F0A592', rickety: '#F0A592', worn: '#F2C46E', sound: '#A9D6D2' }[state], stLine = { damaged: '#B04A34', rickety: '#B04A34', worn: '#C99A4A', sound: '#3F7778' }[state];
+  const greaseNeeds = W_.grease.needs, canGrease = Object.keys(greaseNeeds).every(m => H.mat(S, m) >= greaseNeeds[m]), listNeeds = n => Object.keys(n).map(m => `${n[m]} ${mname(m)}`).join(', ');
   const repairNeeds = CV().repair.self, canMats = Object.keys(repairNeeds).every(m => H.mat(S, m) >= repairNeeds[m]);
   const cartCard = `<div class="cvcard"><div style="display:flex;align-items:center;gap:12px"><span class="cvicon">${ico('cart', 28, '#EDE3CC')}</span>
       <div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-family:var(--fell);font-size:20px;color:#F3EBDA">${ui('cart_' + c.kind)}</span>
         <span style="font-size:13.5px;line-height:1.35;color:#B9C6CF">${esc(ui('cartDesc_' + c.kind))}${c.harness ? ' ' + esc(ui('withHarness')) : ''}${Object.keys(c.works || {}).map(r => ' ' + esc(recipeName(r)) + '.').join('')}</span></div>
-      <span style="flex-shrink:0;white-space:nowrap">${darkChip(ui(dmg ? 'damaged' : 'intact'), dmg ? '#F0A592' : '#A9D6D2', 'rgba(14,19,26,0.6)', dmg ? '#B04A34' : '#3F7778', dmg ? 'bolt' : 'check', 11)}</span></div>
-    ${dmg ? `<div class="chint">${ico('bolt', 16, '#F0A592')}<span>${esc(ui('damagedHelp', { n: capNow(), m: c.cap }))}</span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-dark" id="cvrepair" ${canMats ? '' : 'disabled style="opacity:0.5"'}>${ico('hammer', 16, '#F2C46E')} ${esc(ui('repairSelf', { m: Object.keys(repairNeeds).map(m => `${repairNeeds[m]} ${mname(m)}`).join(', ') }))}</button></div>` : ''}</div>`;
+      <span style="flex-shrink:0;white-space:nowrap">${darkChip(ui(dmg ? 'damaged' : 'cart_' + state), stCol, 'rgba(14,19,26,0.6)', stLine, state === 'sound' ? 'check' : 'bolt', 11)}</span></div>
+    <div style="display:flex;align-items:center;gap:8px" role="img" aria-label="${esc(ui('cartCond', { a: c.hp, b: tough }))}">${ico('hammer', 13, stCol)}<span class="bar" style="height:7px"><span style="width:${part * 100}%;background:${stLine}"></span></span><span class="lab" style="font-size:12px;letter-spacing:0;color:${stCol}">${c.hp}/${tough}</span></div>
+    ${dmg || state !== 'sound' ? `<div class="chint">${ico('bolt', 16, stCol)}<span>${esc(dmg ? ui('damagedHelp', { n: capNow(), m: c.cap }) : ui(state === 'rickety' ? 'ricketyHelp' : 'wornHelp'))}</span></div>` : ''}
+    ${c.hp < tough ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${dmg ? '' : `<button class="btn-dark" id="cvgrease" ${canGrease ? '' : 'disabled style="opacity:0.5"'}>${ico('drop', 16, '#F2C46E')} ${esc(ui('greaseCart', { m: listNeeds(greaseNeeds), n: W_.grease.gives }))}</button>`}<button class="btn-dark" id="cvrepair" ${canMats ? '' : 'disabled style="opacity:0.5"'}>${ico('hammer', 16, '#F2C46E')} ${esc(ui('repairSelf', { m: listNeeds(repairNeeds) }))}</button></div>` : ''}</div>`;
   const cards = S.crew.map(m => { const key = 'crew:' + m.id, sel = SEL === key, [a, b] = goalProgress(m), mk = moodKey(m.mood);
     const mc = { content: '#A9D6D2', restless: '#F2C46E', unhappy: '#F0A592' }[mk];
     return `<button class="cvcrew" data-sel="${key}" aria-expanded="${sel}" style="${sel ? 'outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${crewFace(m)}
@@ -2520,6 +2558,7 @@ function bindCaravan() {
   const op = $('#kvopen'); if (op) op.onclick = () => { const g = SEL.slice(6), m = T().goods[g].opens; if (H.openCrate(S, g)) PACKMSG = ui('openedCrate', { n: CV().crate, m: mname(m).toLowerCase() }); SEL = null; save(); heroView(); };
   const pk = $('#kvpack'); if (pk) pk.onclick = () => { const m = SEL.slice(4); if (H.packCrate(S, m)) PACKMSG = ui('packedCrate', { n: CV().crate, m: mname(m).toLowerCase() }); SEL = null; save(); heroView(); };
   const cc = $('#kvcraft'); if (cc) cc.onclick = () => openCraft({ cart: true });
+  const gr = $('#cvgrease'); if (gr) gr.onclick = () => { const G = CV().wear.grease, c = S.cart; for (const m in G.needs) takeMat(S, m, G.needs[m]); c.hp = Math.min(toughOf(c), c.hp + G.gives); PACKMSG = ui('greased'); save(); heroView(); };
   const r = $('#cvrepair'); if (r) r.onclick = () => showCheck({ k: 'craft', dc: CV().repair.dc, bonus: 0, practice: true, label: ui('repairCart'), what: 'repair', p: {} });
   const d = $('#cvdismiss'); if (d) d.onclick = () => { const id = SEL.slice(5); if (DISMISS === id) { leaveCrew(id); S.flags.parted = S.flags.parted || {}; S.flags.parted[id] = 'dismissed'; DISMISS = null; SEL = null; save(); } else DISMISS = id; heroView(); };
 }
@@ -2838,7 +2877,7 @@ const PART = {
   screen, hud, nav, bindChrome, moodAll, CV, tryAgain, backToStep, ename, darkChip, slot, itemIcon, refPic, coach,
   buzz, makePrice, itemValue, itemColour, CR, tipCard, tipLab, itemKind, tipName, tipText, idesc, capNow, giveMat,
   mname, matPic, section, repLabel, metFactions, tabs, takeMat, bindSel, ensureCraft, deadlyRoad, condLossAhead,
-  renderInter, passTime, ensureCaravan, drawEvent, roadFinds, PHASES, crewTravel, openView
+  renderInter, passTime, ensureCaravan, drawEvent, roadFinds, PHASES, crewTravel, rideCart, cartRoad, meetEvent, openView
 };
 const { startFight, landed, learnInFight, renderFight, renderReport, talentDmg, hpCostOf, actionLabel, ACTION_ICON,
   threat, drinkUp, damage, attackDmg } = Object.assign(PART, window.PARTS.fights(PART));

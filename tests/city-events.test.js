@@ -40,6 +40,7 @@ test('on a road with a deck of its own you also meet what can happen on every ro
   const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
   const S = g.S, seen = { coast: 0, road: 0 }; Object.assign(S, { hp: 40, baseHp: 40 }); S.known.saltmere = 1;
   // Which deck lost a card? (An empty deck is shuffled again first: then it is longer.)
-  for (let i = 0; i < 120; i++) { S.place = i % 2 ? 'saltmere' : 'ysmund'; S.time.phase = 0; S.fight = null; S.inter = null; S.hp = 40; S.conditions = {}; const before = { coast: S.decks.coast.length, road: S.decks.road.length }; g.w.__ysmund.part.travel(i % 2 ? 'ysmund' : 'saltmere'); for (const d in seen) if (S.decks[d].length !== before[d]) seen[d]++; }
+  for (let i = 0; i < 120; i++) { S.place = i % 2 ? 'saltmere' : 'ysmund'; S.time.phase = 0; S.fight = null; S.inter = null; S.hp = 40; S.conditions = {}; g.w.H.repairCart(S);   // (since the cart wears: a cart that breaks down is what happens on the road)
+    const before = { coast: S.decks.coast.length, road: S.decks.road.length }; g.w.__ysmund.part.travel(i % 2 ? 'ysmund' : 'saltmere'); for (const d in seen) if (S.decks[d].length !== before[d]) seen[d]++; }
   assert.ok(seen.road > seen.coast && seen.coast > 0, JSON.stringify(seen));
 });

@@ -272,8 +272,8 @@ test('gear, tools, draughts and cart work give edges: two cards, a craft bonus, 
   g.w.CRAFT.recipes.t_cart = { craft: 'smithing', needs: {}, dc: 1, fx: 't_cart', n: 1, cart: { passive: { cartRoom: 2 }, sturdy: 0.5 } };
   g.w.H.buyCart(S, 'handcart'); S.cart.works = { t_cart: 1 };
   assert.equal(H(g).passive(S, 'cartRoom'), 2); assert.equal(H(g).cartSturdy(S), 0.5);
-  g.w.Math.random = () => 0.3; H(g).damageCart(S); assert.equal(H(g).cartDamaged(S), false, 'it holds, often');
-  g.w.Math.random = () => 0.7; H(g).damageCart(S); assert.equal(H(g).cartDamaged(S), true, 'it still wears');
+  const before = (S.cart.works = {}, H(g).cartRoad(S, { days: 4, danger: 1 }, false).cost); S.cart.works = { t_cart: 1 };
+  assert.equal(H(g).cartRoad(S, { days: 4, danger: 1 }, false).cost, Math.ceil(before / 2), 'it still wears, half as fast');
 });
 
 // Answers of 31 December: made things shorten a journey by one day at most, and tasting gives a dish of the place.

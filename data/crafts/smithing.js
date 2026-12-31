@@ -373,7 +373,7 @@ RECIPES({
       needs: { iron_bar: 2, wood: 2, pine_resin: 1 },
       test: 5,
       unlock: ['level'],
-      makes: { cart: { name: 'Iron-bound Wheels', text: 'Iron on every rim and spoke. They still wear, but slowly: your cart breaks half as often on the road.', sturdy: 0.5 } },
+      makes: { cart: { name: 'Iron-bound Wheels', text: 'Iron on every rim and spoke. They still wear, but slowly: your cart wears half as fast on the road.', sturdy: 0.5 } },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Iron bands, wood, and resin for the joints.' } },
 
     silver_ring: {

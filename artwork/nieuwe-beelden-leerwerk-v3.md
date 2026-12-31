@@ -6,91 +6,91 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Leerwerk aan. De game toont nu
 
 | Plek in de game | Beeld |
 | --- | --- |
-| Voorraad, Cook & Craft: Leather straps | een icoon tot `mat_leather_straps` (458) er is |
-| Voorraad, Cook & Craft: Bowstring | een icoon tot `mat_bowstring` (459) er is |
-| Pack, Cook & Craft: Field Dressing | een icoon tot `item_field_dressing` (460) er is |
-| Pack, Cook & Craft: Hidden Sheath | een icoon tot `item_hidden_sheath` (461) er is |
-| Pack, Cook & Craft: Ranger's Bracer | een icoon tot `item_rangers_bracer` (462) er is |
-| Voorraad, Cook & Craft: Waxed cord | een icoon tot `mat_waxed_cord` (463) er is |
-| Pack, Cook & Craft: Leatherworker's Awl | een icoon tot `item_leatherworkers_awl` (464) er is |
-| Pack, Cook & Craft: Craftsman's Apron | een icoon tot `item_craftsmans_apron` (465) er is |
-| Pack, Cook & Craft: Sealskin Boots | een icoon tot `item_sealskin_boots` (466) er is |
-| Pack, Cook & Craft: Soft Jerkin | een icoon tot `item_soft_jerkin` (467) er is |
-| Pack, Cook & Craft: Sling | een icoon tot `item_sling` (468) er is |
-| Voorraad, Cook & Craft: Parchment | een icoon tot `mat_parchment` (469) er is |
-| Voorraad, Cook & Craft: Hard leather | een icoon tot `mat_hard_leather` (470) er is |
-| Pack, Cook & Craft: Fur Mittens | een icoon tot `item_fur_mittens` (471) er is |
-| Pack, Cook & Craft: Snowshoes | een icoon tot `item_snowshoes` (472) er is |
-| Pack, Cook & Craft: Shadow Boots | een icoon tot `item_shadow_boots` (473) er is |
-| Pack, Cook & Craft: Brigandine | een icoon tot `item_brigandine` (474) er is |
-| Pack, Cook & Craft: Recurve Bow | een icoon tot `item_recurve_bow` (475) er is |
-| Pack, Cook & Craft: Fur Bedroll | een icoon tot `item_fur_bedroll` (476) er is |
-| Pack, Cook & Craft: Tracker's Hood | een icoon tot `item_trackers_hood` (477) er is |
-| Pack, Cook & Craft: Sealskin Cloak | een icoon tot `item_sealskin_cloak` (478) er is |
-| Pack, Cook & Craft: Archer's Vest | een icoon tot `item_archers_vest` (479) er is |
-| Pack, Cook & Craft: Trapper's Gloves | een icoon tot `item_trappers_gloves` (480) er is |
-| Pack, Cook & Craft: Bear Hide Coat | een icoon tot `item_bear_hide_coat` (481) er is |
-| Pack, Cook & Craft: Hunter's Longbow | een icoon tot `item_hunters_longbow` (482) er is |
-| Pack, Cook & Craft: Potion Belt | een icoon tot `item_potion_belt` (483) er is |
-| Pack, Cook & Craft: Ranger Coat | een icoon tot `item_ranger_coat` (484) er is |
-| Pack, Cook & Craft: Battle Harness | een icoon tot `item_battle_harness` (485) er is |
-| Pack, Cook & Craft: Masterwork Bow | een icoon tot `item_masterwork_bow` (486) er is |
-| Pack, Cook & Craft: Silent Boots | een icoon tot `item_silent_boots` (487) er is |
-| Pack, Cook & Craft: Hound Harness | een icoon tot `item_hound_harness` (488) er is |
-| Pack, Cook & Craft: Frostworker's Gloves | een icoon tot `item_frostworkers_gloves` (489) er is |
-| Pack, Cook & Craft: Nightstalker Armour | een icoon tot `item_nightstalker_armour` (490) er is |
-| Pack, Cook & Craft: Endless Quiver | een icoon tot `item_endless_quiver` (491) er is |
-| Pack, Cook & Craft: Traveller's Pack | een icoon tot `item_travellers_pack` (492) er is |
-| Pack, Cook & Craft: Ice Bear Mantle | een icoon tot `item_ice_bear_mantle` (493) er is |
-| Pack, Cook & Craft: Ghost Walkers | een icoon tot `item_ghost_walkers` (494) er is |
-| Pack, Cook & Craft: Master's Awl | een icoon tot `item_master_awl` (495) er is |
+| Voorraad, Cook & Craft: Leather straps | een icoon tot `mat_leather_straps` (456) er is |
+| Voorraad, Cook & Craft: Bowstring | een icoon tot `mat_bowstring` (457) er is |
+| Pack, Cook & Craft: Field Dressing | een icoon tot `item_field_dressing` (458) er is |
+| Pack, Cook & Craft: Hidden Sheath | een icoon tot `item_hidden_sheath` (459) er is |
+| Pack, Cook & Craft: Ranger's Bracer | een icoon tot `item_rangers_bracer` (460) er is |
+| Voorraad, Cook & Craft: Waxed cord | een icoon tot `mat_waxed_cord` (461) er is |
+| Pack, Cook & Craft: Leatherworker's Awl | een icoon tot `item_leatherworkers_awl` (462) er is |
+| Pack, Cook & Craft: Craftsman's Apron | een icoon tot `item_craftsmans_apron` (463) er is |
+| Pack, Cook & Craft: Sealskin Boots | een icoon tot `item_sealskin_boots` (464) er is |
+| Pack, Cook & Craft: Soft Jerkin | een icoon tot `item_soft_jerkin` (465) er is |
+| Pack, Cook & Craft: Sling | een icoon tot `item_sling` (466) er is |
+| Voorraad, Cook & Craft: Parchment | een icoon tot `mat_parchment` (467) er is |
+| Voorraad, Cook & Craft: Hard leather | een icoon tot `mat_hard_leather` (468) er is |
+| Pack, Cook & Craft: Fur Mittens | een icoon tot `item_fur_mittens` (469) er is |
+| Pack, Cook & Craft: Snowshoes | een icoon tot `item_snowshoes` (470) er is |
+| Pack, Cook & Craft: Shadow Boots | een icoon tot `item_shadow_boots` (471) er is |
+| Pack, Cook & Craft: Brigandine | een icoon tot `item_brigandine` (472) er is |
+| Pack, Cook & Craft: Recurve Bow | een icoon tot `item_recurve_bow` (473) er is |
+| Pack, Cook & Craft: Fur Bedroll | een icoon tot `item_fur_bedroll` (474) er is |
+| Pack, Cook & Craft: Tracker's Hood | een icoon tot `item_trackers_hood` (475) er is |
+| Pack, Cook & Craft: Sealskin Cloak | een icoon tot `item_sealskin_cloak` (476) er is |
+| Pack, Cook & Craft: Archer's Vest | een icoon tot `item_archers_vest` (477) er is |
+| Pack, Cook & Craft: Trapper's Gloves | een icoon tot `item_trappers_gloves` (478) er is |
+| Pack, Cook & Craft: Bear Hide Coat | een icoon tot `item_bear_hide_coat` (479) er is |
+| Pack, Cook & Craft: Hunter's Longbow | een icoon tot `item_hunters_longbow` (480) er is |
+| Pack, Cook & Craft: Potion Belt | een icoon tot `item_potion_belt` (481) er is |
+| Pack, Cook & Craft: Ranger Coat | een icoon tot `item_ranger_coat` (482) er is |
+| Pack, Cook & Craft: Battle Harness | een icoon tot `item_battle_harness` (483) er is |
+| Pack, Cook & Craft: Masterwork Bow | een icoon tot `item_masterwork_bow` (484) er is |
+| Pack, Cook & Craft: Silent Boots | een icoon tot `item_silent_boots` (485) er is |
+| Pack, Cook & Craft: Hound Harness | een icoon tot `item_hound_harness` (486) er is |
+| Pack, Cook & Craft: Frostworker's Gloves | een icoon tot `item_frostworkers_gloves` (487) er is |
+| Pack, Cook & Craft: Nightstalker Armour | een icoon tot `item_nightstalker_armour` (488) er is |
+| Pack, Cook & Craft: Endless Quiver | een icoon tot `item_endless_quiver` (489) er is |
+| Pack, Cook & Craft: Traveller's Pack | een icoon tot `item_travellers_pack` (490) er is |
+| Pack, Cook & Craft: Ice Bear Mantle | een icoon tot `item_ice_bear_mantle` (491) er is |
+| Pack, Cook & Craft: Ghost Walkers | een icoon tot `item_ghost_walkers` (492) er is |
+| Pack, Cook & Craft: Master's Awl | een icoon tot `item_master_awl` (493) er is |
 
 ## Nieuwe tabelrijen
 
 ```text
-| 458 | P3 | `mat_leather_straps.png` | Grondstof | 1:1 | Te maken | 115 |
-| 459 | P3 | `mat_bowstring.png` | Grondstof | 1:1 | Te maken | 115 |
-| 460 | P3 | `item_field_dressing.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 461 | P3 | `item_hidden_sheath.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 462 | P3 | `item_rangers_bracer.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 463 | P3 | `mat_waxed_cord.png` | Grondstof | 1:1 | Te maken | 115 |
-| 464 | P3 | `item_leatherworkers_awl.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 465 | P3 | `item_craftsmans_apron.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 466 | P3 | `item_sealskin_boots.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 467 | P3 | `item_soft_jerkin.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 468 | P3 | `item_sling.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 469 | P3 | `mat_parchment.png` | Grondstof | 1:1 | Te maken | 115 |
-| 470 | P3 | `mat_hard_leather.png` | Grondstof | 1:1 | Te maken | 115 |
-| 471 | P3 | `item_fur_mittens.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 472 | P3 | `item_snowshoes.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 473 | P3 | `item_shadow_boots.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 474 | P3 | `item_brigandine.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 475 | P3 | `item_recurve_bow.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 476 | P3 | `item_fur_bedroll.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 477 | P3 | `item_trackers_hood.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 478 | P3 | `item_sealskin_cloak.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 479 | P3 | `item_archers_vest.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 480 | P3 | `item_trappers_gloves.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 481 | P3 | `item_bear_hide_coat.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 482 | P3 | `item_hunters_longbow.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 483 | P3 | `item_potion_belt.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 484 | P3 | `item_ranger_coat.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 485 | P3 | `item_battle_harness.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 486 | P3 | `item_masterwork_bow.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 487 | P3 | `item_silent_boots.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 488 | P3 | `item_hound_harness.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 489 | P3 | `item_frostworkers_gloves.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 490 | P3 | `item_nightstalker_armour.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 491 | P3 | `item_endless_quiver.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 492 | P3 | `item_travellers_pack.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 493 | P3 | `item_ice_bear_mantle.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 494 | P3 | `item_ghost_walkers.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 495 | P3 | `item_master_awl.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 456 | P3 | `mat_leather_straps.png` | Grondstof | 1:1 | Te maken | 115 |
+| 457 | P3 | `mat_bowstring.png` | Grondstof | 1:1 | Te maken | 115 |
+| 458 | P3 | `item_field_dressing.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 459 | P3 | `item_hidden_sheath.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 460 | P3 | `item_rangers_bracer.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 461 | P3 | `mat_waxed_cord.png` | Grondstof | 1:1 | Te maken | 115 |
+| 462 | P3 | `item_leatherworkers_awl.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 463 | P3 | `item_craftsmans_apron.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 464 | P3 | `item_sealskin_boots.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 465 | P3 | `item_soft_jerkin.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 466 | P3 | `item_sling.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 467 | P3 | `mat_parchment.png` | Grondstof | 1:1 | Te maken | 115 |
+| 468 | P3 | `mat_hard_leather.png` | Grondstof | 1:1 | Te maken | 115 |
+| 469 | P3 | `item_fur_mittens.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 470 | P3 | `item_snowshoes.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 471 | P3 | `item_shadow_boots.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 472 | P3 | `item_brigandine.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 473 | P3 | `item_recurve_bow.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 474 | P3 | `item_fur_bedroll.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 475 | P3 | `item_trackers_hood.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 476 | P3 | `item_sealskin_cloak.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 477 | P3 | `item_archers_vest.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 478 | P3 | `item_trappers_gloves.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 479 | P3 | `item_bear_hide_coat.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 480 | P3 | `item_hunters_longbow.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 481 | P3 | `item_potion_belt.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 482 | P3 | `item_ranger_coat.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 483 | P3 | `item_battle_harness.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 484 | P3 | `item_masterwork_bow.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 485 | P3 | `item_silent_boots.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 486 | P3 | `item_hound_harness.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 487 | P3 | `item_frostworkers_gloves.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 488 | P3 | `item_nightstalker_armour.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 489 | P3 | `item_endless_quiver.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 490 | P3 | `item_travellers_pack.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 491 | P3 | `item_ice_bear_mantle.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 492 | P3 | `item_ghost_walkers.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 493 | P3 | `item_master_awl.png` | Voorwerp | 1:1 | Te maken | 115 |
 ```
 
 ## Nieuwe opdrachten
 
-### 458 · Leather straps
+### 456 · Leather straps
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -102,7 +102,7 @@ Leather straps: a leatherworker's work from a cold northern coast: leather, fur,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 459 · Bowstring
+### 457 · Bowstring
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -114,7 +114,7 @@ Bowstring: a leatherworker's work from a cold northern coast: leather, fur, sine
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 460 · Field Dressing
+### 458 · Field Dressing
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -126,7 +126,7 @@ Field Dressing: a leatherworker's work from a cold northern coast: leather, fur,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 461 · Hidden Sheath
+### 459 · Hidden Sheath
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -138,7 +138,7 @@ Hidden Sheath: a leatherworker's work from a cold northern coast: leather, fur, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 462 · Ranger's Bracer
+### 460 · Ranger's Bracer
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -150,7 +150,7 @@ Ranger's Bracer: a leatherworker's work from a cold northern coast: leather, fur
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 463 · Waxed cord
+### 461 · Waxed cord
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -162,7 +162,7 @@ Waxed cord: a leatherworker's work from a cold northern coast: leather, fur, sin
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 464 · Leatherworker's Awl
+### 462 · Leatherworker's Awl
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -174,7 +174,7 @@ Leatherworker's Awl: a leatherworker's work from a cold northern coast: leather,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 465 · Craftsman's Apron
+### 463 · Craftsman's Apron
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -186,7 +186,7 @@ Craftsman's Apron: a leatherworker's work from a cold northern coast: leather, f
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 466 · Sealskin Boots
+### 464 · Sealskin Boots
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -198,7 +198,7 @@ Sealskin Boots: a leatherworker's work from a cold northern coast: leather, fur,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 467 · Soft Jerkin
+### 465 · Soft Jerkin
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -210,7 +210,7 @@ Soft Jerkin: a leatherworker's work from a cold northern coast: leather, fur, si
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 468 · Sling
+### 466 · Sling
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -222,7 +222,7 @@ Sling: a leatherworker's work from a cold northern coast: leather, fur, sinew an
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 469 · Parchment
+### 467 · Parchment
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -234,7 +234,7 @@ Parchment: a leatherworker's work from a cold northern coast: leather, fur, sine
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 470 · Hard leather
+### 468 · Hard leather
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -246,7 +246,7 @@ Hard leather: a leatherworker's work from a cold northern coast: leather, fur, s
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 471 · Fur Mittens
+### 469 · Fur Mittens
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -258,7 +258,7 @@ Fur Mittens: a leatherworker's work from a cold northern coast: leather, fur, si
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 472 · Snowshoes
+### 470 · Snowshoes
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -270,7 +270,7 @@ Snowshoes: a leatherworker's work from a cold northern coast: leather, fur, sine
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 473 · Shadow Boots
+### 471 · Shadow Boots
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -282,7 +282,7 @@ Shadow Boots: a leatherworker's work from a cold northern coast: leather, fur, s
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 474 · Brigandine
+### 472 · Brigandine
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -294,7 +294,7 @@ Brigandine: a leatherworker's work from a cold northern coast: leather, fur, sin
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 475 · Recurve Bow
+### 473 · Recurve Bow
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -306,7 +306,7 @@ Recurve Bow: a leatherworker's work from a cold northern coast: leather, fur, si
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 476 · Fur Bedroll
+### 474 · Fur Bedroll
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -318,7 +318,7 @@ Fur Bedroll: a leatherworker's work from a cold northern coast: leather, fur, si
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 477 · Tracker's Hood
+### 475 · Tracker's Hood
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -330,7 +330,7 @@ Tracker's Hood: a leatherworker's work from a cold northern coast: leather, fur,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 478 · Sealskin Cloak
+### 476 · Sealskin Cloak
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -342,7 +342,7 @@ Sealskin Cloak: a leatherworker's work from a cold northern coast: leather, fur,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 479 · Archer's Vest
+### 477 · Archer's Vest
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -354,7 +354,7 @@ Archer's Vest: a leatherworker's work from a cold northern coast: leather, fur, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 480 · Trapper's Gloves
+### 478 · Trapper's Gloves
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -366,7 +366,7 @@ Trapper's Gloves: a leatherworker's work from a cold northern coast: leather, fu
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 481 · Bear Hide Coat
+### 479 · Bear Hide Coat
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -378,7 +378,7 @@ Bear Hide Coat: a leatherworker's work from a cold northern coast: leather, fur,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 482 · Hunter's Longbow
+### 480 · Hunter's Longbow
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -390,7 +390,7 @@ Hunter's Longbow: a leatherworker's work from a cold northern coast: leather, fu
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 483 · Potion Belt
+### 481 · Potion Belt
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -402,7 +402,7 @@ Potion Belt: a leatherworker's work from a cold northern coast: leather, fur, si
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 484 · Ranger Coat
+### 482 · Ranger Coat
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -414,7 +414,7 @@ Ranger Coat: a leatherworker's work from a cold northern coast: leather, fur, si
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 485 · Battle Harness
+### 483 · Battle Harness
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -426,7 +426,7 @@ Battle Harness: a leatherworker's work from a cold northern coast: leather, fur,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 486 · Masterwork Bow
+### 484 · Masterwork Bow
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -438,7 +438,7 @@ Masterwork Bow: a leatherworker's work from a cold northern coast: leather, fur,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 487 · Silent Boots
+### 485 · Silent Boots
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -450,7 +450,7 @@ Silent Boots: a leatherworker's work from a cold northern coast: leather, fur, s
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 488 · Hound Harness
+### 486 · Hound Harness
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -462,7 +462,7 @@ Hound Harness: a leatherworker's work from a cold northern coast: leather, fur, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 489 · Frostworker's Gloves
+### 487 · Frostworker's Gloves
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -474,7 +474,7 @@ Frostworker's Gloves: a leatherworker's work from a cold northern coast: leather
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 490 · Nightstalker Armour
+### 488 · Nightstalker Armour
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -486,7 +486,7 @@ Nightstalker Armour: a leatherworker's work from a cold northern coast: leather,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 491 · Endless Quiver
+### 489 · Endless Quiver
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -498,7 +498,7 @@ Endless Quiver: a leatherworker's work from a cold northern coast: leather, fur,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 492 · Traveller's Pack
+### 490 · Traveller's Pack
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -510,7 +510,7 @@ Traveller's Pack: a leatherworker's work from a cold northern coast: leather, fu
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 493 · Ice Bear Mantle
+### 491 · Ice Bear Mantle
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -522,7 +522,7 @@ Ice Bear Mantle: a leatherworker's work from a cold northern coast: leather, fur
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 494 · Ghost Walkers
+### 492 · Ghost Walkers
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -534,7 +534,7 @@ Ghost Walkers: a leatherworker's work from a cold northern coast: leather, fur, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 495 · Master's Awl
+### 493 · Master's Awl
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 

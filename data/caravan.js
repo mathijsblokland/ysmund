@@ -4,10 +4,10 @@
 (function () {
   window.CARAVAN = {
     carts: {
-      // cap: crates of cargo. stacks: places for supplies, the loose materials (10 to a stack).
-      handcart: { cap: 6, stacks: 12, seats: 1, price: 0, img: 'cart_handcart' },
-      mule_cart: { cap: 10, stacks: 18, seats: 2, price: 40, img: 'cart_mule' },
-      covered_wagon: { cap: 14, stacks: 24, seats: 3, price: 120, img: 'cart_covered', covered: true }  // weather cannot spoil the load
+      // cap: crates of cargo. stacks: places for supplies, the loose materials (10 to a stack). tough: how much wear it takes.
+      handcart: { cap: 6, stacks: 12, seats: 1, price: 0, tough: 30, img: 'cart_handcart' },
+      mule_cart: { cap: 10, stacks: 18, seats: 2, price: 40, tough: 44, img: 'cart_mule' },
+      covered_wagon: { cap: 14, stacks: 24, seats: 3, price: 120, tough: 60, img: 'cart_covered', covered: true }  // weather cannot spoil the load
     },
     // A workshop on the back of your cart: you craft that craft wherever you are, also on the road. It takes crates of
     // room. From a mule cart on; one at a time. Bought from Hallvard the wainwright in Ysmund (his carts and workshops).
@@ -20,6 +20,11 @@
     crate: 10,   // a crate of a trade good that is also a loose material (trade.js: opens) holds this many
     // Repairs: at Hallvard's in Ysmund for crowns, or yourself (Craft test) with materials.
     repair: { price: 10, self: { iron_ore: 1, pine_resin: 1 }, dc: 3 },
+    // Wear: every journey costs the cart condition, `day` per day by the danger of the road (low, moderate, high), `night` more
+    // when you set off in the dark, times `heavy` when it is loaded for `heavyFrom` of its room or more. The map warns first, without numbers.
+    // Under `risk` of its toughness it may break down on the road: the emptier, the more likely, and at 0 for certain.
+    // grease: a little work with a little fat, no test. A damaged cart that you drag along anyway loses something now and then.
+    wear: { day: [1, 2, 3], night: 1, heavy: 1.5, heavyFrom: 0.66, risk: 0.4, most: 0.8, worn: 0.75, patched: 0.5, grease: { needs: { whale_fat: 1 }, gives: 4 }, drag: { chance: 0.35, supplies: 4 }, crash: { crates: 1, supplies: 5 } },
 
     // What each role does. skill: what they use in a test they do for you.
     roles: {

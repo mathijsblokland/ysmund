@@ -1,4 +1,4 @@
-// Crafting in files of their own (data/crafts/, docs/craft-plan.md). One file per craft, with every recipe as one
+// Crafting in files of their own (data/crafts/, docs/crafting-plan.md). One file per craft, with every recipe as one
 // whole block: what it needs, what it makes, what that thing does and is called, what it is worth and how you learn it.
 //   RECIPES({ craft: 'cooking', recipes: { fish_stew: { ... } } })      data/crafts/cooking.js
 //   MATERIALS({ cod: { ... } })                                          data/crafts/materials.js

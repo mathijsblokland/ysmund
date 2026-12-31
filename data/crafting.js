@@ -1,7 +1,7 @@
 // Gathering, cooking and crafting (phase B3). See "Verzamelen, craften en koken" in the World Bible.
 // Materials go in their own bag (not the Pack). Recipes are learned: bought, taught, tasted, taken apart,
 // found or discovered by experimenting. What you make is an item in your Pack.
-// The recipes stand in data/crafts/<craft>.js, the materials in data/crafts/materials.js (docs/craft-plan.md).
+// The recipes stand in data/crafts/<craft>.js, the materials in data/crafts/materials.js (docs/crafting-plan.md).
 // This file keeps the rules of the workshop. npm run receptenkaart shows all of it on one page.
 (function () {
   window.CRAFT = {

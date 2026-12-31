@@ -19,7 +19,7 @@
     fitFrom: ['mule_cart', 'covered_wagon'],
     crate: 10,   // a crate of a trade good that is also a loose material (trade.js: opens) holds this many
     // Repairs: at Hallvard's in Ysmund for crowns, or yourself (Craft test) with materials.
-    repair: { price: 10, self: { iron_ore: 1, pine_resin: 1 }, dc: 3 },
+    repair: { self: { iron_ore: 1, pine_resin: 1 }, dc: 3 },
     // Wear: every journey costs the cart condition, `day` per day by the danger of the road (low, moderate, high), `night` more
     // when you set off in the dark, times `heavy` when it is loaded for `heavyFrom` of its room or more. The map warns first, without numbers.
     // Under `risk` of its toughness it may break down on the road: the emptier, the more likely, and at 0 for certain.

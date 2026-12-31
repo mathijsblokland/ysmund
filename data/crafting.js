@@ -81,7 +81,12 @@
     // a recipe makes gives back about half of what went in. A good test gives it all (and the recipe, where one is
     // learned by taking it apart: takeApart); a bad one half. The thing is gone either way.
     scrap: {
-      dc: 3,
+      // Taking a thing apart is no test, and the game never shows the odds (31 December). Each point of Craft adds perCraft.
+      //   works  the chance it comes apart well (at most worksMost); then each part is kept with the chance keep (at least one).
+      //          If not, one part survives.
+      //   learn  only when it comes apart well, and you do not know the recipe yet: the chance you see how it is made
+      //          (at most learnMost). Else it stays a rumour.
+      works: 0.65, worksMost: 0.9, keep: 0.7, learn: 0.35, learnMost: 0.6, perCraft: 0.05,
       gear: {
         sword: { iron_bar: 1, cured_leather: 1 }, axe: { iron_bar: 2 }, spear: { iron_bar: 1, pine_resin: 1 }, dagger: { iron_bar: 1 },
         steel_sword: { iron_bar: 2, cured_leather: 1 }, war_axe: { iron_bar: 3 }, stiletto: { iron_bar: 1 },

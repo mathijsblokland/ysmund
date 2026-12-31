@@ -129,14 +129,15 @@ RECIPES({
       level: 3,
       needs: { blade_blank: 1, bone: 1 },
       test: 2,
-      unlock: ['level'],
+      unlock: ['level', 'story', 'apart'],
+      takeApart: 'quick_knife',
       makes: 1,
       item: {
         name: 'Quick Knife',
         text: 'Short, light and always first. +1 damage on weapon attacks, +1 Stealth, and you act sooner in a fight.',
         kind: 'gear', slot: 'main', weaponDmg: 1, skills: { stealth: 1 }, passive: { quick: 1 } },
       sell: { value: 22 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'A blade with a bone grip.' } },
+      learn: { how: 'It may come to you as your craft grows, or somebody on the road may show you or you may see it when you take one apart.', hint: 'A blade with a bone grip.' } },
 
     woodsmans_axe: {
       level: 4,
@@ -155,14 +156,15 @@ RECIPES({
       level: 5,
       needs: { iron_bar: 1, rivets: 1, sinew: 1 },
       test: 2,
-      unlock: ['level'],
+      unlock: ['level', 'apart'],
+      takeApart: 'crampons',
       makes: 1,
       item: {
         name: 'Crampons',
         text: 'Iron teeth for your boots. +1 Survival, and a coast road takes a day less.',
         kind: 'gear', slot: 'feet', skills: { survival: 1 }, passive: { coastRoad: 1 } },
       sell: { value: 28 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Iron spikes, riveted and tied on.' } },
+      learn: { how: 'It may come to you as your craft grows, or you may see it when you take one apart.', hint: 'Iron spikes, riveted and tied on.' } },
 
     balanced_sword: {
       level: 5,
@@ -320,14 +322,15 @@ RECIPES({
       level: 11,
       needs: { copper_wire: 1, feather: 1 },
       test: 4,
-      unlock: ['level'],
+      unlock: ['level', 'apart'],
+      takeApart: 'fishhook_set',
       makes: 1,
       item: {
         name: 'Fishhook Set',
         text: 'A roll of hooks and flies. In your Pack: one more find when you gather in Ysmund or Saltmere.',
         kind: 'tool', gather: { ysmund: 1, saltmere: 1 } },
       sell: { value: 26 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Wire and feathers.' } },
+      learn: { how: 'It may come to you as your craft grows, or you may see it when you take one apart.', hint: 'Wire and feathers.' } },
 
     throwing_axes: {
       level: 12,

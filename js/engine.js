@@ -521,7 +521,7 @@ function newHero(slot, name, race, bg, cls, extra) {
   const add = o => { for (const k in o) sk[k] += o[k]; };
   add(R.classes[cls].skills); add(R.races[race].skills); add(R.backgrounds[bg].skills); add(extra);
   const hp = R.classes[cls].hp + (R.races[race].hp || 0);
-  const s = { v: SAVE_V, memV: 3, treeV: 2, evV: 1, uid: window.SAVEFILE.newId(), slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
+  const s = { v: SAVE_V, memV: 3, treeV: 2, evV: 2, uid: window.SAVEFILE.newId(), slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
     xp: 0, level: 1, abilityPts: 0, talentPts: 1 + (R.races[race].treePoints || 0), pendingLevel: 0,
     perks: [R.backgrounds[bg].perk], items: {}, gear: Object.assign({}, R.classes[cls].gear), conditions: {}, flags: {},
     rep: { watch: 0, quay: 0, rimeborn: 0 }, nights: 0, pile: [], extra: [], needShuffle: false, fight: null, inter: null };

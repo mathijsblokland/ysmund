@@ -5,7 +5,7 @@ window.NEWS = [
   { v: 'craft-answers', version: '0.1.4', date: '2026-12-31', title: 'Fine-tuning the workshop',
     items: [
       'Made materials come one at a time now: one iron bar, one cured leather, one glass vial. Road food still comes in a batch.',
-      'Things you made that shorten a journey save one day at most together. A talent still saves its own day.',
+      'Things you made that shorten a journey save one day at most together. A skill you chose still saves its own day.',
       'Iron-bound wheels and the mending rune no longer make your cart unbreakable. Iron wears too, only slower: your cart wears half as fast on the road.',
       'Tasting: somebody shares a dish of their own place. Fish and eel in Ysmund, pies and cheese in Saltmere, game at the Hvitmark camp.'
     ] },

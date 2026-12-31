@@ -200,6 +200,8 @@ function fixup(s) {
   if (s.world && s.decks && (s.evV || 0) < 1) { s.evV = 1; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_strongbox'], ['city_greyhold', 'wv_ct_strongbox'], ['city_saltmere', 'wv_ct_strongbox'], ['road', 'wv_rd_sledge']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
   // Craften v3: somebody shares a dish with you (a rumour you tasted)
   if (s.world && s.decks && (s.evV || 0) < 2) { s.evV = 2; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_cookstall'], ['city_greyhold', 'wv_ct_cookstall'], ['city_saltmere', 'wv_ct_cookstall'], ['city_camp', 'wv_cp_supper'], ['road', 'wv_rd_shared']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
+  // Craften v3, 31 December: stories that teach a recipe or bring a thing to take apart
+  if (s.world && s.decks && (s.evV || 0) < 3) { s.evV = 3; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_spilled'], ['city_ysmund', 'wv_ct_widow'], ['city_greyhold', 'wv_gh_assayer'], ['city_greyhold', 'wv_gh_belt'], ['city_saltmere', 'wv_sm_kitchen'], ['city_saltmere', 'wv_sm_vellum'], ['city_saltmere', 'wv_sm_pawn'], ['city_camp', 'wv_cp_bowyer'], ['city_camp', 'wv_cp_tales'], ['road', 'wv_rd_peddler'], ['road', 'wv_rd_milestone'], ['snow', 'wv_sn_trapper'], ['snow', 'wv_sn_crampons'], ['pass', 'wv_ps_forge'], ['coast', 'wv_cs_saltpans'], ['coast', 'wv_cs_driftwood'], ['night', 'wv_nt_boglights']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
   if (s.treeV !== 2) { if (s.perks.some(id => classTalents(s.cls).includes(id))) { forgetTalents(s); s.treeNews = true; } s.treeV = 2; }
   if (s.perks.includes('adaptable') && s.adapted !== 2) { s.talentPts = (s.talentPts || 0) + 1; s.adapted = 2; }   // it used to give back only what it cost
   s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
@@ -521,7 +523,7 @@ function newHero(slot, name, race, bg, cls, extra) {
   const add = o => { for (const k in o) sk[k] += o[k]; };
   add(R.classes[cls].skills); add(R.races[race].skills); add(R.backgrounds[bg].skills); add(extra);
   const hp = R.classes[cls].hp + (R.races[race].hp || 0);
-  const s = { v: SAVE_V, memV: 3, treeV: 2, evV: 2, uid: window.SAVEFILE.newId(), slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
+  const s = { v: SAVE_V, memV: 3, treeV: 2, evV: 3, uid: window.SAVEFILE.newId(), slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
     xp: 0, level: 1, abilityPts: 0, talentPts: 1 + (R.races[race].treePoints || 0), pendingLevel: 0,
     perks: [R.backgrounds[bg].perk], items: {}, gear: Object.assign({}, R.classes[cls].gear), conditions: {}, flags: {},
     rep: { watch: 0, quay: 0, rimeborn: 0 }, nights: 0, pile: [], extra: [], needShuffle: false, fight: null, inter: null };
@@ -658,7 +660,7 @@ const AFTER_TEST = {
     if (ok && /^wv_/.test(S.scene)) S.stats.eventsWon = (S.stats.eventsWon || 0) + 1; resolve(c, ok ? 'ok' : 'fail', p.before); },
   move: (p, ok, r, dc) => landed(p.a, p.free, ok, r, dc),
   craft: (p, ok, r) => cooked(p.r, p.lv, ok, r),
-  apart: (p, ok) => tookApart(p.k, ok),
+  apart: (p, ok) => tookApart(p.k, ok),   // (older saves that were in the middle of the old take-apart test)
   read: (p, ok) => readDone(p.k, ok),
   repair: (p, ok) => repaired(ok)
 };
@@ -1379,15 +1381,22 @@ function scrapOf(k) {
   return out;
 }
 const canScrap = k => !itemNeed(k) && (Object.keys(scrapOf(k)).length > 0 || (CR().dismantle[k] && !knows(S, CR().dismantle[k])));
-function takeApart(k) {
-  showCheck({ k: 'craft', dc: (CR().scrap || {}).dc || 3, bonus: 0, label: iname(k), what: 'apart', p: { k } });
-}
+function takeApart(k) { tookApart(k, Math.random() < apartChance(S, 'works')); }
+// The hidden odds of taking a thing apart (crafting.js: scrap): 'works' or 'learn', with Craft.
+const apartChance = (S_, what) => { const P = CR().scrap; return Math.round(Math.min(P[what + 'Most'] ?? 1, (P[what] ?? 1) + (P.perCraft || 0) * Math.max(0, skill(S_, 'craft'))) * 100) / 100; };
+H.apartChance = (S_, what) => apartChance(S_, what);
 function tookApart(k, ok) {
   const r = CR().dismantle[k], all = scrapOf(k), got = {};
-  for (const m in all) { const n = ok ? all[m] : Math.floor(all[m] / 2); if (n) { const g = giveMat(S, m, n); if (g) got[m] = g; } }
-  H.take(S, k); if (ok && r) learnRecipe(S, r);
+  // Random what you keep: if it comes apart well, each part with the chance keep (at least one); else one part.
+  const parts = Object.keys(all).flatMap(m => Array(all[m]).fill(m)), keepP = CR().scrap.keep ?? 1;
+  let kept = ok ? parts.filter(() => Math.random() < keepP) : []; if (!kept.length && parts.length) kept = [pickOne(parts)];
+  const count = {}; kept.forEach(m => { count[m] = (count[m] || 0) + 1; });
+  for (const m in count) { const g = giveMat(S, m, count[m]); if (g) got[m] = g; }
+  // Not every thing you take apart shows you how it was made (crafting.js: scrap).
+  const learnt = ok && r && !knows(S, r) && Math.random() < apartChance(S, 'learn');
+  H.take(S, k); if (learnt) learnRecipe(S, r); else if (r && !knows(S, r)) hearOf(S, r, 'apart', k);   // what you saw stays a rumour
   const mats = listMats(Object.entries(got));
-  PACKMSG = (ok && r ? ui('learnedApart', { r: recipeName(r) }) : ok ? ui('tookApartOk', { i: iname(k) }) : ui('brokeIt', { i: iname(k) })) + (mats ? ' ' + ui('apartGot', { m: mats }) : '');
+  PACKMSG = (learnt ? ui('learnedApart', { r: recipeName(r) }) : ok && r && !knows(S, r) ? ui('almostApart', { r: recipeName(r) }) : ok ? ui('tookApartOk', { i: iname(k) }) : ui('brokeIt', { i: iname(k) })) + (mats ? ' ' + ui('apartGot', { m: mats }) : '');
   SEL = null; save(); heroView();
 }
 // A blueprint: a Lore test to understand it. It stays in your Pack until you do.
@@ -1414,7 +1423,7 @@ function packTab() {
     const needLine = it.kind === 'key' ? `<span style="display:flex;align-items:center;gap:6px;font-size:13px;color:${need ? '#2E6566' : '#6A5440'}">${ico(need ? 'lock' : 'check', 14, need ? '#2E6566' : '#6A5440')}${ui(need === 'keep' ? 'needKeep' : need ? 'needQuest' : 'needNone')}</span>` : '';
     const usable = it.kind === 'use' && (it.heal || it.cond || it.cures) && !it.dmg && !it.escape, pointless = it.heal && !it.cond && !it.cures && S.hp >= maxhp(S);
     const parts = listMats(Object.entries(scrapOf(k))), bp = it.blueprint && !knows(S, it.blueprint);
-    const apart = (canScrap(k) ? `<button class="btn-dark" id="tipapart" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${esc(parts ? ui('takeApartFor', { m: parts }) : ui('takeApart'))}</button>` : '')
+    const apart = (canScrap(k) ? `<button class="btn-dark" id="tipapart" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${esc((parts ? ui('takeApartFor', { m: parts }) : ui('takeApart')))}</button>` : '')
       + (bp ? `<button class="btn-dark" id="tipread">${ico('book', 14, '#F2C46E')} ${ui('readIt')}</button>` : '');
     const btn = (usable ? `<button class="btn-dark" id="tipact" data-act="use" ${pointless ? 'disabled style="opacity:0.5"' : ''}>${ui(it.food ? 'eat' : 'drink')}</button>` : '') + apart + (usable ? '' : it.kind === 'gear' && S.gear[it.slot] !== k ? `<button class="btn-dark" id="tipact" data-act="equip">${ui('equip')}</button>` : '');
     tip = tipCard(`${tipLab(`${itemKind(k)}${S.items[k] > 1 ? ' · ×' + S.items[k] : ''}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}${needLine}<div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${btn + (need ? '' : drop)}</div>`, iname(k)); }

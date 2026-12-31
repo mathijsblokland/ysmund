@@ -2,6 +2,14 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'runecraft-50', version: '0.1.4', date: '2026-12-31', title: 'Every rune',
+    items: [
+      'Runecraft now has 54 recipes. Rune stones, silver inlay, rune paper and spell glass go into the rest.',
+      'Runes to read aloud: warmth, light, silence, a shield of slate or steel, fortune, a storm.',
+      'Staffs of frost, flame, tide and light for the Mage, a runed dagger, a frostbrand sword and runed mail.',
+      'Charms with a knack: draw your card again, see the next card first, a spirit that fights with you, a mirror that strikes back.',
+      'A wayfinder rune and the gate key make every journey a day shorter. Runes on your cart keep it whole and keep the road quiet.'
+    ] },
   { v: 'leatherwork-50', version: '0.1.4', date: '2026-12-31', title: 'A full workbench',
     items: [
       'Leatherwork now has 54 recipes. Straps, bowstrings, waxed cord, parchment and hard leather go into the rest.',

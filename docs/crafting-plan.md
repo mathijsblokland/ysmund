@@ -21,7 +21,8 @@ Dit bestand houdt bij wat besloten is en hoe ver we zijn. Werk de stand bij in d
 - [x] PR 9: Alchemie gevuld (49 recepten): distilled spirit, lamp oil en sulphur powder als bewerkt materiaal; bommen, ijs- en stormflessen, drankjes met de nieuwe condities, en drie gereedschappen.
 - [x] PR 10: Smeden gevuld (49 recepten): rivets, blade blank, shield boss, steel bar, mail rings, copper wire en frost steel als bewerkt materiaal; wapens en harnas met een eigen karakter, gereedschap en drie keer werk aan je kar.
 - [x] PR 11: Leerwerk gevuld (54 recepten): leather straps, bowstring, waxed cord, parchment en hard leather als bewerkt materiaal; bogen, stille kleding, gereedschap, een grotere Pack (passive `packRoom`) en vier keer werk aan je kar.
-- [ ] PR 12 en verder: alchemie, smeden, leerwerk en runen vullen, met de verhalen die ze leren en de meesters.
+- [x] PR 12: Runen gevuld (54 recepten): rune stone, rune inlay, rune paper en spell glass als bewerkt materiaal; runen om voor te lezen, staven voor de Mage, bedels met een eigen effect, gereedschap en drie keer werk aan je kar.
+- [ ] Daarna: de legendes (H4), de meesters en de verhalen die recepten leren of er een gerucht over geven (`rumour`). alchemie, smeden, leerwerk en runen vullen, met de verhalen die ze leren en de meesters.
 
 ## Besluiten
 

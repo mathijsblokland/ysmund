@@ -435,6 +435,26 @@ MATERIALS({
     text: 'Leather boiled in fat until it is nearly wood. Stronger than cured leather.',
     icon: 'armour', made: true },
 
+  rune_stone: {
+    name: 'Rune stone',
+    text: 'A flat stone with a rune cut into it. Most runes start here.',
+    icon: 'star', made: true },
+
+  rune_inlay: {
+    name: 'Rune inlay',
+    text: 'A rune laid in silver, ready to set into a thing.',
+    icon: 'gem', made: true },
+
+  rune_paper: {
+    name: 'Rune paper',
+    text: 'Runes written on parchment, folded small.',
+    icon: 'scroll', made: true },
+
+  spell_glass: {
+    name: 'Spell glass',
+    text: 'Sea glass with running silver inside. It holds a spell.',
+    icon: 'diamondgem', made: true },
+
   rune_chalk: {
     name: 'Rune chalk',
     text: 'Salt and kelp ash pressed into a white stick. Every rune starts with a line of it.',

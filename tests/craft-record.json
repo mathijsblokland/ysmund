@@ -39,6 +39,23 @@
     "A cold mushroom would bind it."
    ]
   ],
+  "aegis_rune": [
+   [
+    "rune_paper+steel_bar",
+    "aegis_rune",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "steel_bar",
+    null,
+    "Steel and a silver rune."
+   ]
+  ],
   "alchemists_retort": [
    [
     "copper_ore+glass_vial+iron_bar",
@@ -120,6 +137,23 @@
     "bog_herb",
     null,
     "The herb wants something sweet from the snow."
+   ]
+  ],
+  "arcane_band": [
+   [
+    "rune_inlay+gold_leaf",
+    "arcane_band",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Gold and a silver rune."
    ]
   ],
   "archers_vest": [
@@ -422,6 +456,28 @@
     "A cold mushroom would bind it."
    ]
   ],
+  "camp_ward": [
+   [
+    "rune_stone+salt+pine_resin",
+    "camp_ward",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "salt",
+    null,
+    "Something white from the sea, pressed hard."
+   ],
+   [
+    "pine_resin",
+    null,
+    "A rune, salt and resin."
+   ]
+  ],
   "captains_table": [
    [
     "venison+wine+flour+spices",
@@ -500,6 +556,45 @@
     "More leather, and something to make it supple."
    ]
   ],
+  "cart_rune": [
+   [
+    "rune_inlay+wood",
+    "cart_rune",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "wood",
+    null,
+    "A rune, set in wood."
+   ]
+  ],
+  "cart_ward": [
+   [
+    "rune_paper+silver_blank+wood",
+    "cart_ward",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "silver_blank",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ],
+   [
+    "wood",
+    null,
+    "A rune, set in wood."
+   ]
+  ],
   "clear_lens": [
    [
     "sea_glass+silver_blank",
@@ -571,6 +666,23 @@
     "tallow",
     null,
     "Iron, rivets, and fat for the hooves."
+   ]
+  ],
+  "courage_rune": [
+   [
+    "rune_paper+honey",
+    "courage_rune",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "honey",
+    null,
+    "A rune, made sweet."
    ]
   ],
   "craftsmans_apron": [
@@ -654,6 +766,23 @@
     "salt",
     null,
     "Hide that will not rot: rub something into it."
+   ]
+  ],
+  "dawn_rune": [
+   [
+    "spell_glass+rune_paper",
+    "dawn_rune",
+    null
+   ],
+   [
+    "spell_glass",
+    null,
+    "Spell glass and a paper rune."
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
    ]
   ],
   "deepwater_chowder": [
@@ -744,6 +873,23 @@
     "A cold mushroom would bind it."
    ]
   ],
+  "echo_rune": [
+   [
+    "rune_paper+pearl",
+    "echo_rune",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "pearl",
+    null,
+    "The crystal wants something born in the sea."
+   ]
+  ],
   "eel_pie": [
    [
     "eel+flour+tallow",
@@ -764,6 +910,28 @@
     "tallow",
     null,
     "Meat, fat and berries, pounded together."
+   ]
+  ],
+  "elder_script": [
+   [
+    "rune_paper+gold_leaf+spell_glass",
+    "elder_script",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Gold and a silver rune."
+   ],
+   [
+    "spell_glass",
+    null,
+    "Spell glass and a paper rune."
    ]
   ],
   "elixir_of_fate": [
@@ -927,6 +1095,28 @@
     "Salt and yellow powder, thrown in the eyes."
    ]
   ],
+  "fire_rune": [
+   [
+    "rune_stone+coal+whale_oil",
+    "fire_rune",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "coal",
+    null,
+    "Chalk on coal."
+   ],
+   [
+    "whale_oil",
+    null,
+    "A rune that wants to burn."
+   ]
+  ],
   "firepot": [
    [
     "whale_oil+glass_vial",
@@ -1000,6 +1190,28 @@
     "Wire and feathers."
    ]
   ],
+  "flame_staff": [
+   [
+    "rune_inlay+wood+coal",
+    "flame_staff",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "wood",
+    null,
+    "A rune, set in wood."
+   ],
+   [
+    "coal",
+    null,
+    "Chalk on coal."
+   ]
+  ],
   "flour": [
    [
     "barley",
@@ -1046,6 +1258,28 @@
     "A cold mushroom would bind it."
    ]
   ],
+  "frost_staff": [
+   [
+    "rune_inlay+wood+frost_crystal",
+    "frost_staff",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "wood",
+    null,
+    "A rune, set in wood."
+   ],
+   [
+    "frost_crystal",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ]
+  ],
   "frost_steel": [
    [
     "steel_bar+frost_crystal",
@@ -1078,6 +1312,23 @@
     "silver_blank",
     null,
     "Good iron and a good fire, and a metal the dark does not like."
+   ]
+  ],
+  "frostbrand": [
+   [
+    "rune_inlay+steel_bar",
+    "frostbrand",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "steel_bar",
+    null,
+    "Steel and a silver rune."
    ]
   ],
   "frostcap_soup": [
@@ -1231,6 +1482,28 @@
     "A strap and a healing herb."
    ]
   ],
+  "gate_key": [
+   [
+    "spell_glass+rune_stone+frost_crystal",
+    "gate_key",
+    null
+   ],
+   [
+    "spell_glass",
+    null,
+    "Spell glass and a paper rune."
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "frost_crystal",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ]
+  ],
   "ghost_walkers": [
    [
     "seal_hide+wolf_pelt+gold_leaf",
@@ -1290,6 +1563,23 @@
     "coal",
     null,
     "Fuel, something sticky that smokes, and a pinch of something white."
+   ]
+  ],
+  "glow_rune": [
+   [
+    "rune_stone+sea_glass",
+    "glow_rune",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "sea_glass",
+    null,
+    "Glass from the sea, more than one piece, and a metal that holds a rune."
    ]
   ],
   "gold_brooch": [
@@ -1583,6 +1873,23 @@
     "bone",
     null,
     "A strap, a pocket of leather, a bone clasp."
+   ]
+  ],
+  "homing_rune": [
+   [
+    "rune_stone+wood",
+    "homing_rune",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "wood",
+    null,
+    "A rune, set in wood."
    ]
   ],
   "honey_cakes": [
@@ -1933,6 +2240,28 @@
     "An iron point in bone."
    ]
   ],
+  "light_staff": [
+   [
+    "rune_inlay+wood+gold_leaf",
+    "light_staff",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "wood",
+    null,
+    "A rune, set in wood."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Gold and a silver rune."
+   ]
+  ],
   "liquid_courage": [
    [
     "barley+spices+distilled_spirit",
@@ -1955,6 +2284,23 @@
     "Salt and spirit under your nose."
    ]
   ],
+  "listening_rune": [
+   [
+    "rune_stone+honey",
+    "listening_rune",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "honey",
+    null,
+    "A rune, made sweet."
+   ]
+  ],
   "lockpicks": [
    [
     "iron_bar",
@@ -1965,6 +2311,23 @@
     "iron_bar",
     "lockpicks",
     null
+   ]
+  ],
+  "luck_rune": [
+   [
+    "rune_inlay+bone",
+    "luck_rune",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "bone",
+    null,
+    "A rune on a knucklebone."
    ]
   ],
   "mail_rings": [
@@ -2072,6 +2435,23 @@
     "Two strings, fine wood, a gilded grip."
    ]
   ],
+  "mending_rune": [
+   [
+    "rune_paper+sinew",
+    "mending_rune",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "sinew",
+    null,
+    "A paper rune and a thread."
+   ]
+  ],
   "mind_ward": [
    [
     "honey+rune_chalk+bog_herb",
@@ -2136,6 +2516,28 @@
     "frostcap",
     null,
     "Fish and fat, and something from under the snow to make it last a shift."
+   ]
+  ],
+  "mirror_rune": [
+   [
+    "rune_paper+sea_glass+silver_blank",
+    "mirror_rune",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "sea_glass",
+    null,
+    "Glass from the sea, more than one piece, and a metal that holds a rune."
+   ],
+   [
+    "silver_blank",
+    null,
+    "The crystal wants a metal that holds a rune."
    ]
   ],
   "mule_blanket": [
@@ -2268,6 +2670,28 @@
     "sinew",
     null,
     "Leather, cut and stitched with sinew."
+   ]
+  ],
+  "null_rune": [
+   [
+    "rune_paper+sea_glass+iron_bar",
+    "null_rune",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "sea_glass",
+    null,
+    "Glass from the sea, more than one piece, and a metal that holds a rune."
+   ],
+   [
+    "iron_bar",
+    null,
+    "Iron, with a silver rune."
    ]
   ],
   "oilskin_coat": [
@@ -2526,6 +2950,23 @@
     "Leather and a spare string."
    ]
   ],
+  "reading_rune": [
+   [
+    "rune_stone+parchment",
+    "reading_rune",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "parchment",
+    null,
+    "A rune stone and something to read."
+   ]
+  ],
   "recurve_bow": [
    [
     "bowstring+wood+bone",
@@ -2682,6 +3123,62 @@
     "Something white from the sea, pressed hard."
    ]
   ],
+  "rune_chisel": [
+   [
+    "iron_bar+rune_stone",
+    "rune_chisel",
+    null
+   ],
+   [
+    "iron_bar",
+    null,
+    "Iron, with a silver rune."
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ]
+  ],
+  "rune_inlay": [
+   [
+    "rune_stone+silver_blank",
+    "rune_inlay",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "silver_blank",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ]
+  ],
+  "rune_masters_chisel": [
+   [
+    "spell_glass+steel_bar+gold_leaf",
+    "rune_masters_chisel",
+    null
+   ],
+   [
+    "spell_glass",
+    null,
+    "Spell glass and a paper rune."
+   ],
+   [
+    "steel_bar",
+    null,
+    "Steel and a silver rune."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Gold and a silver rune."
+   ]
+  ],
   "rune_of_light": [
    [
     "rune_chalk+frost_crystal+pearl",
@@ -2700,6 +3197,40 @@
    ],
    [
     "pearl",
+    null,
+    "The crystal wants something born in the sea."
+   ]
+  ],
+  "rune_paper": [
+   [
+    "parchment+rune_chalk",
+    "rune_paper",
+    null
+   ],
+   [
+    "parchment",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "rune_chalk",
+    null,
+    "The crystal wants something born in the sea."
+   ]
+  ],
+  "rune_stone": [
+   [
+    "stone+rune_chalk",
+    "rune_stone",
+    null
+   ],
+   [
+    "stone",
+    null,
+    "A flat stone and chalk."
+   ],
+   [
+    "rune_chalk",
     null,
     "The crystal wants something born in the sea."
    ]
@@ -2724,6 +3255,84 @@
     "silver_blank",
     null,
     "Good iron and a good fire, and a metal the dark does not like."
+   ]
+  ],
+  "runed_dagger": [
+   [
+    "rune_inlay+iron_bar",
+    "runed_dagger",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "iron_bar",
+    null,
+    "Iron, with a silver rune."
+   ]
+  ],
+  "runed_mail": [
+   [
+    "rune_inlay+mail_rings+steel_bar",
+    "runed_mail",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "mail_rings",
+    null,
+    "Mail, steel and silver runes."
+   ],
+   [
+    "steel_bar",
+    null,
+    "Steel and a silver rune."
+   ]
+  ],
+  "runed_vest": [
+   [
+    "rune_inlay+cured_leather",
+    "runed_vest",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "cured_leather",
+    null,
+    "Leather and a silver rune."
+   ]
+  ],
+  "sages_torc": [
+   [
+    "spell_glass+gold_leaf+silver_blank",
+    "sages_torc",
+    null
+   ],
+   [
+    "spell_glass",
+    null,
+    "Spell glass and a paper rune."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Gold and a silver rune."
+   ],
+   [
+    "silver_blank",
+    null,
+    "The crystal wants a metal that holds a rune."
    ]
   ],
   "sailors_remedy": [
@@ -2853,6 +3462,50 @@
     "Hard leather and rivets."
    ]
   ],
+  "seeing_stone": [
+   [
+    "rune_stone+sea_glass+silver_blank",
+    "seeing_stone",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "sea_glass",
+    null,
+    "Glass from the sea, more than one piece, and a metal that holds a rune."
+   ],
+   [
+    "silver_blank",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ]
+  ],
+  "seers_circlet": [
+   [
+    "rune_inlay+gold_leaf+sea_glass",
+    "seers_circlet",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Gold and a silver rune."
+   ],
+   [
+    "sea_glass",
+    null,
+    "Glass from the sea, more than one piece, and a metal that holds a rune."
+   ]
+  ],
   "shadow_boots": [
    [
     "seal_hide+sinew+wolf_pelt",
@@ -2890,6 +3543,23 @@
     "rivets",
     null,
     "Iron spikes, riveted and tied on."
+   ]
+  ],
+  "shield_rune": [
+   [
+    "rune_paper+iron_bar",
+    "shield_rune",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "iron_bar",
+    null,
+    "Iron, with a silver rune."
    ]
   ],
   "shieldbreaker": [
@@ -2973,6 +3643,23 @@
     "tallow",
     null,
     "More leather, and something to make it supple."
+   ]
+  ],
+  "silent_rune": [
+   [
+    "rune_paper+tallow",
+    "silent_rune",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "tallow",
+    null,
+    "A paper rune and grease."
    ]
   ],
   "silver_blade": [
@@ -3289,6 +3976,40 @@
     "Seal hide and fat."
    ]
   ],
+  "spark_rune": [
+   [
+    "rune_chalk+coal",
+    "spark_rune",
+    null
+   ],
+   [
+    "rune_chalk",
+    null,
+    "The crystal wants something born in the sea."
+   ],
+   [
+    "coal",
+    null,
+    "Chalk on coal."
+   ]
+  ],
+  "spell_glass": [
+   [
+    "sea_glass+quicksilver",
+    "spell_glass",
+    null
+   ],
+   [
+    "sea_glass",
+    null,
+    "Glass from the sea, more than one piece, and a metal that holds a rune."
+   ],
+   [
+    "quicksilver",
+    null,
+    "Sea glass with running silver inside."
+   ]
+  ],
   "spiced_chowder": [
    [
     "cod+kelp+spices",
@@ -3353,6 +4074,45 @@
     "cured_leather",
     null,
     "A blade, a leather grip, rivets."
+   ]
+  ],
+  "spirit_bell": [
+   [
+    "rune_paper+silver_blank+bone",
+    "spirit_bell",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "silver_blank",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ],
+   [
+    "bone",
+    null,
+    "A rune on a knucklebone."
+   ]
+  ],
+  "spirit_rune": [
+   [
+    "rune_paper+bone",
+    "spirit_rune",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "bone",
+    null,
+    "A rune on a knucklebone."
    ]
   ],
   "steel_bar": [
@@ -3431,6 +4191,28 @@
     "rivets",
     null,
     "Iron spikes, riveted and tied on."
+   ]
+  ],
+  "storm_rune": [
+   [
+    "rune_paper+frost_crystal+copper_wire",
+    "storm_rune",
+    null
+   ],
+   [
+    "rune_paper",
+    null,
+    "A paper rune and a thread."
+   ],
+   [
+    "frost_crystal",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ],
+   [
+    "copper_wire",
+    null,
+    "A paper rune, frost and copper."
    ]
   ],
   "strong_draught": [
@@ -3560,6 +4342,23 @@
     "silver_blank",
     null,
     "The crystal wants a metal that holds a rune."
+   ]
+  ],
+  "tide_charm": [
+   [
+    "rune_inlay+pearl",
+    "tide_charm",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "pearl",
+    null,
+    "The crystal wants something born in the sea."
    ]
   ],
   "tools_crate": [
@@ -3784,6 +4583,67 @@
     "Iron on a wooden haft."
    ]
   ],
+  "warmth_rune": [
+   [
+    "rune_stone+whale_fat",
+    "warmth_rune",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "whale_fat",
+    null,
+    "A rune and something that burns slow."
+   ]
+  ],
+  "watch_seal": [
+   [
+    "rune_stone+gold_leaf+lead",
+    "watch_seal",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Gold and a silver rune."
+   ],
+   [
+    "lead",
+    null,
+    "A rune in lead and gold."
+   ]
+  ],
+  "water_staff": [
+   [
+    "rune_inlay+wood+pearl",
+    "water_staff",
+    null
+   ],
+   [
+    "rune_inlay",
+    null,
+    "Silver runes round a pearl."
+   ],
+   [
+    "wood",
+    null,
+    "A rune, set in wood."
+   ],
+   [
+    "pearl",
+    null,
+    "The crystal wants something born in the sea."
+   ]
+  ],
   "waterproof_tarp": [
    [
     "seal_hide+waxed_cord+tallow",
@@ -3843,6 +4703,50 @@
     "smoked_cod",
     "smoked_cod_crate",
     null
+   ]
+  ],
+  "wayfinder_rune": [
+   [
+    "rune_stone+feather+silver_blank",
+    "wayfinder_rune",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "feather",
+    null,
+    "A rune, glass and a feather."
+   ],
+   [
+    "silver_blank",
+    null,
+    "The crystal wants a metal that holds a rune."
+   ]
+  ],
+  "weatherglass": [
+   [
+    "rune_stone+glass_vial+feather",
+    "weatherglass",
+    null
+   ],
+   [
+    "rune_stone",
+    null,
+    "A rune stone and something to read."
+   ],
+   [
+    "glass_vial",
+    null,
+    "A rune, glass and a feather."
+   ],
+   [
+    "feather",
+    null,
+    "A rune, glass and a feather."
    ]
   ],
   "whalers_supper": [
@@ -4018,6 +4922,74 @@
     },
     "made": {
      "acid_flask": 1
+    },
+    "xp": 1
+   }
+  },
+  "aegis_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "aegis_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "aegis_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "aegis_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "aegis_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "aegis_rune": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "aegis_rune": 1
     },
     "xp": 1
    }
@@ -4290,6 +5262,74 @@
     },
     "made": {
      "antivenom": 1
+    },
+    "xp": 1
+   }
+  },
+  "arcane_band": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "arcane_band~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "arcane_band": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "arcane_band": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "arcane_band": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "arcane_band": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "arcane_band": 1
     },
     "xp": 1
    }
@@ -5308,6 +6348,74 @@
     "xp": 1
    }
   },
+  "camp_ward": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "camp_ward": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "camp_ward": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "camp_ward": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "camp_ward": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "camp_ward": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "camp_ward": 1
+    },
+    "xp": 1
+   }
+  },
   "captains_table": {
    "failed": {
     "bonus": 1,
@@ -5570,6 +6678,136 @@
     },
     "made": {
      "cart_harness": 1
+    },
+    "xp": 1
+   }
+  },
+  "cart_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_rune": 1
+    },
+    "xp": 1
+   }
+  },
+  "cart_ward": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_ward": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_ward": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_ward": 1
     },
     "xp": 1
    }
@@ -5843,6 +7081,74 @@
     "xp": 1
    }
   },
+  "courage_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "courage_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "courage_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "courage_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "courage_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "courage_rune": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "courage_rune": 1
+    },
+    "xp": 1
+   }
+  },
   "craftsmans_apron": {
    "failed": {
     "bonus": 1,
@@ -6108,6 +7414,74 @@
     },
     "made": {
      "cured_leather": 1
+    },
+    "xp": 1
+   }
+  },
+  "dawn_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "dawn_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "dawn_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "dawn_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "dawn_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "dawn_rune": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "dawn_rune": 1
     },
     "xp": 1
    }
@@ -6381,6 +7755,74 @@
     "xp": 1
    }
   },
+  "echo_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "echo_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "echo_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "echo_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "echo_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "echo_rune": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "echo_rune": 1
+    },
+    "xp": 1
+   }
+  },
   "eel_pie": {
    "failed": {
     "bonus": 1,
@@ -6445,6 +7887,74 @@
     },
     "made": {
      "eel_pie": 1
+    },
+    "xp": 1
+   }
+  },
+  "elder_script": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elder_script~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "elder_script": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elder_script": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "elder_script": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "elder_script": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "elder_script": 1
     },
     "xp": 1
    }
@@ -7064,6 +8574,74 @@
     "xp": 1
    }
   },
+  "fire_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fire_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fire_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fire_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fire_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fire_rune": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "fire_rune": 1
+    },
+    "xp": 1
+   }
+  },
   "firepot": {
    "failed": {
     "bonus": 1,
@@ -7332,6 +8910,74 @@
     },
     "made": {
      "fishhook_set": 1
+    },
+    "xp": 1
+   }
+  },
+  "flame_staff": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "flame_staff~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "flame_staff": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "flame_staff": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "flame_staff": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "flame_staff": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "flame_staff": 1
     },
     "xp": 1
    }
@@ -7605,6 +9251,74 @@
     "xp": 1
    }
   },
+  "frost_staff": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frost_staff~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "frost_staff": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frost_staff": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "frost_staff": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frost_staff": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "frost_staff": 1
+    },
+    "xp": 1
+   }
+  },
   "frost_steel": {
    "failed": {
     "bonus": 1,
@@ -7734,6 +9448,74 @@
     },
     "made": {
      "frostbane": 1
+    },
+    "xp": 1
+   }
+  },
+  "frostbrand": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostbrand~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostbrand": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostbrand": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostbrand": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostbrand": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostbrand": 1
     },
     "xp": 1
    }
@@ -8353,6 +10135,74 @@
     "xp": 1
    }
   },
+  "gate_key": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "gate_key": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "gate_key": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "gate_key": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "gate_key": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "gate_key": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "gate_key": 1
+    },
+    "xp": 1
+   }
+  },
   "ghost_walkers": {
    "failed": {
     "bonus": 1,
@@ -8550,6 +10400,74 @@
     },
     "made": {
      "glass_vial": 1
+    },
+    "xp": 1
+   }
+  },
+  "glow_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "glow_rune": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "glow_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "glow_rune": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "glow_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "glow_rune": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "glow_rune": 1
     },
     "xp": 1
    }
@@ -9496,6 +11414,71 @@
     },
     "made": {
      "hidden_sheath": 1
+    },
+    "xp": 1
+   }
+  },
+  "homing_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "homing_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "homing_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "homing_rune": 1
     },
     "xp": 1
    }
@@ -10848,6 +12831,74 @@
     "xp": 1
    }
   },
+  "light_staff": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "light_staff~rare": 1
+    },
+    "made": {
+     "light_staff": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "light_staff": 1
+    },
+    "made": {
+     "light_staff": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "light_staff": 1
+    },
+    "made": {
+     "light_staff": 1
+    },
+    "xp": 1
+   }
+  },
   "liquid_courage": {
    "failed": {
     "bonus": 1,
@@ -10916,6 +12967,74 @@
     "xp": 1
    }
   },
+  "listening_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "listening_rune": 2
+    },
+    "made": {
+     "listening_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "listening_rune": 2
+    },
+    "made": {
+     "listening_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "listening_rune": 1
+    },
+    "made": {
+     "listening_rune": 1
+    },
+    "xp": 1
+   }
+  },
   "lockpicks": {
    "failed": {
     "bonus": 1,
@@ -10980,6 +13099,74 @@
     },
     "made": {
      "lockpicks": 1
+    },
+    "xp": 1
+   }
+  },
+  "luck_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "luck_rune~rare": 1
+    },
+    "made": {
+     "luck_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "luck_rune": 1
+    },
+    "made": {
+     "luck_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "luck_rune": 1
+    },
+    "made": {
+     "luck_rune": 1
     },
     "xp": 1
    }
@@ -11321,6 +13508,74 @@
     "xp": 1
    }
   },
+  "mending_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mending_rune": 3
+    },
+    "made": {
+     "mending_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mending_rune": 3
+    },
+    "made": {
+     "mending_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mending_rune": 2
+    },
+    "made": {
+     "mending_rune": 1
+    },
+    "xp": 1
+   }
+  },
   "mind_ward": {
    "failed": {
     "bonus": 1,
@@ -11521,6 +13776,74 @@
     },
     "made": {
      "miners_pie": 1
+    },
+    "xp": 1
+   }
+  },
+  "mirror_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mirror_rune~rare": 1
+    },
+    "made": {
+     "mirror_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mirror_rune": 1
+    },
+    "made": {
+     "mirror_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "mirror_rune": 1
+    },
+    "made": {
+     "mirror_rune": 1
     },
     "xp": 1
    }
@@ -11991,6 +14314,74 @@
     },
     "made": {
      "nightstalker_armour": 1
+    },
+    "xp": 1
+   }
+  },
+  "null_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "null_rune~rare": 1
+    },
+    "made": {
+     "null_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "null_rune": 1
+    },
+    "made": {
+     "null_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "null_rune": 1
+    },
+    "made": {
+     "null_rune": 1
     },
     "xp": 1
    }
@@ -13012,6 +15403,74 @@
     "xp": 1
    }
   },
+  "reading_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "reading_rune~rare": 1
+    },
+    "made": {
+     "reading_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "reading_rune": 1
+    },
+    "made": {
+     "reading_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "reading_rune": 1
+    },
+    "made": {
+     "reading_rune": 1
+    },
+    "xp": 1
+   }
+  },
   "recurve_bow": {
    "failed": {
     "bonus": 1,
@@ -13550,6 +16009,207 @@
     "xp": 1
    }
   },
+  "rune_chisel": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rune_chisel": 2
+    },
+    "made": {
+     "rune_chisel": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rune_chisel": 2
+    },
+    "made": {
+     "rune_chisel": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rune_chisel": 1
+    },
+    "made": {
+     "rune_chisel": 1
+    },
+    "xp": 1
+   }
+  },
+  "rune_inlay": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_inlay": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_inlay": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_inlay": 1
+    },
+    "xp": 1
+   }
+  },
+  "rune_masters_chisel": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rune_masters_chisel": 2
+    },
+    "made": {
+     "rune_masters_chisel": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rune_masters_chisel": 2
+    },
+    "made": {
+     "rune_masters_chisel": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rune_masters_chisel": 1
+    },
+    "made": {
+     "rune_masters_chisel": 1
+    },
+    "xp": 1
+   }
+  },
   "rune_of_light": {
    "failed": {
     "bonus": 1,
@@ -13618,6 +16278,136 @@
     "xp": 1
    }
   },
+  "rune_paper": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_paper": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_paper": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_paper": 1
+    },
+    "xp": 1
+   }
+  },
+  "rune_stone": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_stone": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_stone": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "rune_stone": 1
+    },
+    "xp": 1
+   }
+  },
   "runed_blade": {
    "failed": {
     "bonus": 1,
@@ -13682,6 +16472,278 @@
     },
     "made": {
      "runed_blade": 1
+    },
+    "xp": 1
+   }
+  },
+  "runed_dagger": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "runed_dagger~rare": 1
+    },
+    "made": {
+     "runed_dagger": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "runed_dagger": 1
+    },
+    "made": {
+     "runed_dagger": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "runed_dagger": 1
+    },
+    "made": {
+     "runed_dagger": 1
+    },
+    "xp": 1
+   }
+  },
+  "runed_mail": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "runed_mail~rare": 1
+    },
+    "made": {
+     "runed_mail": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "runed_mail": 1
+    },
+    "made": {
+     "runed_mail": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "runed_mail": 1
+    },
+    "made": {
+     "runed_mail": 1
+    },
+    "xp": 1
+   }
+  },
+  "runed_vest": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "runed_vest~rare": 1
+    },
+    "made": {
+     "runed_vest": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "runed_vest": 1
+    },
+    "made": {
+     "runed_vest": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "runed_vest": 1
+    },
+    "made": {
+     "runed_vest": 1
+    },
+    "xp": 1
+   }
+  },
+  "sages_torc": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sages_torc~rare": 1
+    },
+    "made": {
+     "sages_torc": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sages_torc": 1
+    },
+    "made": {
+     "sages_torc": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sages_torc": 1
+    },
+    "made": {
+     "sages_torc": 1
     },
     "xp": 1
    }
@@ -14097,6 +17159,142 @@
     "xp": 1
    }
   },
+  "seeing_stone": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "seeing_stone": 2
+    },
+    "made": {
+     "seeing_stone": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "seeing_stone": 2
+    },
+    "made": {
+     "seeing_stone": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "seeing_stone": 1
+    },
+    "made": {
+     "seeing_stone": 1
+    },
+    "xp": 1
+   }
+  },
+  "seers_circlet": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "seers_circlet~rare": 1
+    },
+    "made": {
+     "seers_circlet": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "seers_circlet": 1
+    },
+    "made": {
+     "seers_circlet": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "seers_circlet": 1
+    },
+    "made": {
+     "seers_circlet": 1
+    },
+    "xp": 1
+   }
+  },
   "shadow_boots": {
    "failed": {
     "bonus": 1,
@@ -14226,6 +17424,74 @@
     },
     "made": {
      "shield_boss": 1
+    },
+    "xp": 1
+   }
+  },
+  "shield_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "shield_rune": 2
+    },
+    "made": {
+     "shield_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "shield_rune": 2
+    },
+    "made": {
+     "shield_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "shield_rune": 1
+    },
+    "made": {
+     "shield_rune": 1
     },
     "xp": 1
    }
@@ -14495,6 +17761,74 @@
     },
     "made": {
      "silent_boots": 1
+    },
+    "xp": 1
+   }
+  },
+  "silent_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "silent_rune": 3
+    },
+    "made": {
+     "silent_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "silent_rune": 3
+    },
+    "made": {
+     "silent_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "silent_rune": 2
+    },
+    "made": {
+     "silent_rune": 1
     },
     "xp": 1
    }
@@ -15652,6 +18986,139 @@
     "xp": 1
    }
   },
+  "spark_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spark_rune": 3
+    },
+    "made": {
+     "spark_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spark_rune": 3
+    },
+    "made": {
+     "spark_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spark_rune": 2
+    },
+    "made": {
+     "spark_rune": 1
+    },
+    "xp": 1
+   }
+  },
+  "spell_glass": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "spell_glass": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "spell_glass": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "spell_glass": 1
+    },
+    "xp": 1
+   }
+  },
   "spiced_chowder": {
    "failed": {
     "bonus": 1,
@@ -15917,6 +19384,142 @@
     },
     "made": {
      "spiked_shield": 1
+    },
+    "xp": 1
+   }
+  },
+  "spirit_bell": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spirit_bell~rare": 1
+    },
+    "made": {
+     "spirit_bell": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spirit_bell": 1
+    },
+    "made": {
+     "spirit_bell": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spirit_bell": 1
+    },
+    "made": {
+     "spirit_bell": 1
+    },
+    "xp": 1
+   }
+  },
+  "spirit_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spirit_rune~rare": 1
+    },
+    "made": {
+     "spirit_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spirit_rune": 1
+    },
+    "made": {
+     "spirit_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "spirit_rune": 1
+    },
+    "made": {
+     "spirit_rune": 1
     },
     "xp": 1
    }
@@ -16251,6 +19854,74 @@
     },
     "made": {
      "storm_ironwork": 1
+    },
+    "xp": 1
+   }
+  },
+  "storm_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "storm_rune": 2
+    },
+    "made": {
+     "storm_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "storm_rune": 2
+    },
+    "made": {
+     "storm_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "storm_rune": 1
+    },
+    "made": {
+     "storm_rune": 1
     },
     "xp": 1
    }
@@ -16721,6 +20392,74 @@
     },
     "made": {
      "tide_amulet": 1
+    },
+    "xp": 1
+   }
+  },
+  "tide_charm": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "tide_charm~rare": 1
+    },
+    "made": {
+     "tide_charm": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "tide_charm": 1
+    },
+    "made": {
+     "tide_charm": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "tide_charm": 1
+    },
+    "made": {
+     "tide_charm": 1
     },
     "xp": 1
    }
@@ -17538,6 +21277,210 @@
     "xp": 1
    }
   },
+  "warmth_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "warmth_rune": 3
+    },
+    "made": {
+     "warmth_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "warmth_rune": 3
+    },
+    "made": {
+     "warmth_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "warmth_rune": 2
+    },
+    "made": {
+     "warmth_rune": 1
+    },
+    "xp": 1
+   }
+  },
+  "watch_seal": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "watch_seal~rare": 1
+    },
+    "made": {
+     "watch_seal": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "watch_seal": 1
+    },
+    "made": {
+     "watch_seal": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "watch_seal": 1
+    },
+    "made": {
+     "watch_seal": 1
+    },
+    "xp": 1
+   }
+  },
+  "water_staff": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "water_staff~rare": 1
+    },
+    "made": {
+     "water_staff": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "water_staff": 1
+    },
+    "made": {
+     "water_staff": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "water_staff": 1
+    },
+    "made": {
+     "water_staff": 1
+    },
+    "xp": 1
+   }
+  },
   "waterproof_tarp": {
    "failed": {
     "bonus": 1,
@@ -17729,6 +21672,142 @@
     },
     "made": {
      "wayfarer_ration": 1
+    },
+    "xp": 1
+   }
+  },
+  "wayfinder_rune": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "wayfinder_rune": 2
+    },
+    "made": {
+     "wayfinder_rune": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "wayfinder_rune": 2
+    },
+    "made": {
+     "wayfinder_rune": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "wayfinder_rune": 1
+    },
+    "made": {
+     "wayfinder_rune": 1
+    },
+    "xp": 1
+   }
+  },
+  "weatherglass": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "weatherglass": 2
+    },
+    "made": {
+     "weatherglass": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "weatherglass": 2
+    },
+    "made": {
+     "weatherglass": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "runecraft": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "weatherglass": 1
+    },
+    "made": {
+     "weatherglass": 1
     },
     "xp": 1
    }
@@ -18568,6 +22647,48 @@
     "Salt and kelp ash pressed into a white stick. Every rune starts with a line of it."
    ]
   },
+  "rune_inlay": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "gem",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Rune inlay",
+    "A rune laid in silver, ready to set into a thing."
+   ]
+  },
+  "rune_paper": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "scroll",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Rune paper",
+    "Runes written on parchment, folded small."
+   ]
+  },
+  "rune_stone": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "star",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Rune stone",
+    "A flat stone with a rune cut into it. Most runes start here."
+   ]
+  },
   "salt": {
    "gather": {
     "saltmere": {
@@ -18788,6 +22909,20 @@
    "words": [
     "Snowberries",
     "Tart little berries that grow under the snow."
+   ]
+  },
+  "spell_glass": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "diamondgem",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Spell glass",
+    "Sea glass with running silver inside. It holds a spell."
    ]
   },
   "spiced_sausage": {
@@ -19217,7 +23352,54 @@
    "clear_lens",
    "ember_rune",
    "frostglass_staff",
-   "rune_chalk"
+   "rune_chalk",
+   "rune_stone",
+   "spark_rune",
+   "reading_rune",
+   "homing_rune",
+   "warmth_rune",
+   "glow_rune",
+   "rune_inlay",
+   "camp_ward",
+   "tide_charm",
+   "fire_rune",
+   "runed_dagger",
+   "seeing_stone",
+   "rune_chisel",
+   "runed_vest",
+   "listening_rune",
+   "frost_staff",
+   "rune_paper",
+   "mending_rune",
+   "luck_rune",
+   "weatherglass",
+   "spirit_rune",
+   "silent_rune",
+   "flame_staff",
+   "wayfinder_rune",
+   "frostbrand",
+   "shield_rune",
+   "courage_rune",
+   "cart_rune",
+   "spirit_bell",
+   "arcane_band",
+   "water_staff",
+   "null_rune",
+   "cart_ward",
+   "echo_rune",
+   "storm_rune",
+   "mirror_rune",
+   "seers_circlet",
+   "light_staff",
+   "watch_seal",
+   "aegis_rune",
+   "spell_glass",
+   "dawn_rune",
+   "runed_mail",
+   "elder_script",
+   "gate_key",
+   "sages_torc",
+   "rune_masters_chisel"
   ],
   "smithing": [
    "lockpicks",
@@ -19275,10 +23457,12 @@
   "camp": {
    "abbey_cheese": 10,
    "acid_flask": 8,
+   "aegis_rune": 26,
    "alchemists_retort": 18,
    "alkahest": 42,
    "antidote": 7,
    "antivenom": 12,
+   "arcane_band": 38,
    "archers_vest": 26,
    "balanced_sword": 20,
    "banquet": 29,
@@ -19292,17 +23476,22 @@
    "brigandine": 29,
    "bulwark_shield": 38,
    "calming_tonic": 5,
+   "camp_ward": 11,
    "captains_table": 19,
    "clear_lens": 19,
    "climbing_spikes": 25,
    "cloudberry_jam": 7,
+   "courage_rune": 24,
    "craftsmans_apron": 16,
    "crampons": 17,
    "crew_feast": 13,
+   "dawn_rune": 30,
    "deepwater_chowder": 12,
    "diplomats_chain": 48,
    "dragons_breath": 20,
+   "echo_rune": 26,
    "eel_pie": 10,
+   "elder_script": 54,
    "elixir_of_fate": 18,
    "elixir_of_fortune": 42,
    "elixir_of_vigor": 24,
@@ -19311,14 +23500,18 @@
    "festival_cake": 12,
    "field_dressing": 5,
    "fire_oil": 8,
+   "fire_rune": 8,
    "firepot": 7,
    "fireproof_salve": 16,
    "fish_stew": 3,
    "fishhook_set": 16,
+   "flame_staff": 34,
    "fletched_quiver": 17,
    "fried_eggs": 4,
    "frost_salve": 8,
+   "frost_staff": 30,
    "frostbane": 60,
+   "frostbrand": 35,
    "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 18,
@@ -19327,8 +23520,10 @@
    "fur_bedroll": 17,
    "fur_cloak": 18,
    "fur_mittens": 23,
+   "gate_key": 66,
    "ghost_walkers": 54,
    "ghostlight_vial": 18,
+   "glow_rune": 8,
    "gold_brooch": 30,
    "golden_broth": 10,
    "grand_firepot": 24,
@@ -19356,20 +23551,26 @@
    "kelp_broth": 2,
    "knife_harness": 18,
    "leatherworkers_awl": 13,
+   "light_staff": 54,
    "liquid_courage": 11,
+   "listening_rune": 12,
    "lockpicks": 5,
+   "luck_rune": 24,
    "master_awl": 66,
    "masters_alembic": 48,
    "masters_toolkit": 36,
    "masterwork_bow": 50,
+   "mending_rune": 8,
    "mind_ward": 22,
    "miners_pick": 14,
    "miners_pie": 5,
+   "mirror_rune": 36,
    "mulled_wine": 6,
    "mushroom_ragout": 9,
    "night_cloak": 33,
    "night_eyes_draught": 6,
    "nightstalker_armour": 53,
+   "null_rune": 36,
    "oathblade": 36,
    "oilskin_coat": 14,
    "panacea_drops": 11,
@@ -19382,23 +23583,34 @@
    "quicksilver_coat": 33,
    "ranger_coat": 37,
    "rangers_bracer": 17,
+   "reading_rune": 12,
    "recurve_bow": 26,
    "reindeer_porridge": 6,
    "resin_bandage": 5,
    "restoring_tonic": 11,
    "rime_honey": 19,
    "rimewater": 20,
+   "rune_chisel": 13,
+   "rune_masters_chisel": 72,
    "rune_of_light": 16,
    "runed_blade": 46,
+   "runed_dagger": 20,
+   "runed_mail": 60,
+   "runed_vest": 22,
+   "sages_torc": 66,
    "sailors_remedy": 8,
    "saltmere_pie": 8,
    "seal_oil_lantern": 19,
    "sealskin_boots": 18,
    "sealskin_cloak": 28,
+   "seeing_stone": 24,
+   "seers_circlet": 48,
    "shadow_boots": 22,
+   "shield_rune": 16,
    "shieldbreaker": 29,
    "signal_flare": 5,
    "silent_boots": 36,
+   "silent_rune": 11,
    "silver_blade": 25,
    "silver_mace": 34,
    "silver_ring": 24,
@@ -19413,17 +23625,22 @@
    "snowberry_tart": 10,
    "snowshoes": 25,
    "soft_jerkin": 19,
+   "spark_rune": 3,
    "spiced_chowder": 5,
    "spiked_mail": 22,
    "spiked_shield": 19,
+   "spirit_bell": 36,
+   "spirit_rune": 23,
    "steel_helm": 26,
    "steel_sabre": 28,
    "storm_bow": 35,
+   "storm_rune": 24,
    "strong_draught": 8,
    "sun_in_a_bottle": 36,
    "sweeping_glaive": 50,
    "throwing_axes": 20,
    "tide_amulet": 22,
+   "tide_charm": 24,
    "tower_shield": 23,
    "trackers_hood": 32,
    "trappers_gloves": 20,
@@ -19433,16 +23650,23 @@
    "venison_stew": 8,
    "vial_launcher": 20,
    "war_hammer": 34,
+   "warmth_rune": 11,
+   "watch_seal": 42,
+   "water_staff": 43,
+   "wayfinder_rune": 30,
+   "weatherglass": 20,
    "whalers_supper": 10,
    "woodsmans_axe": 12
   },
   "greyhold": {
    "abbey_cheese": 10,
    "acid_flask": 8,
+   "aegis_rune": 26,
    "alchemists_retort": 18,
    "alkahest": 42,
    "antidote": 7,
    "antivenom": 12,
+   "arcane_band": 38,
    "archers_vest": 26,
    "balanced_sword": 20,
    "banquet": 29,
@@ -19456,17 +23680,22 @@
    "brigandine": 29,
    "bulwark_shield": 38,
    "calming_tonic": 5,
+   "camp_ward": 11,
    "captains_table": 19,
    "clear_lens": 19,
    "climbing_spikes": 25,
    "cloudberry_jam": 7,
+   "courage_rune": 24,
    "craftsmans_apron": 16,
    "crampons": 17,
    "crew_feast": 13,
+   "dawn_rune": 30,
    "deepwater_chowder": 12,
    "diplomats_chain": 48,
    "dragons_breath": 20,
+   "echo_rune": 26,
    "eel_pie": 10,
+   "elder_script": 54,
    "elixir_of_fate": 18,
    "elixir_of_fortune": 42,
    "elixir_of_vigor": 24,
@@ -19475,14 +23704,18 @@
    "festival_cake": 12,
    "field_dressing": 5,
    "fire_oil": 8,
+   "fire_rune": 8,
    "firepot": 10,
    "fireproof_salve": 11,
    "fish_stew": 3,
    "fishhook_set": 16,
+   "flame_staff": 34,
    "fletched_quiver": 17,
    "fried_eggs": 4,
    "frost_salve": 5,
+   "frost_staff": 30,
    "frostbane": 60,
+   "frostbrand": 35,
    "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 27,
@@ -19491,8 +23724,10 @@
    "fur_bedroll": 17,
    "fur_cloak": 27,
    "fur_mittens": 16,
+   "gate_key": 66,
    "ghost_walkers": 54,
    "ghostlight_vial": 18,
+   "glow_rune": 8,
    "gold_brooch": 30,
    "golden_broth": 10,
    "grand_firepot": 24,
@@ -19520,20 +23755,26 @@
    "kelp_broth": 2,
    "knife_harness": 18,
    "leatherworkers_awl": 13,
+   "light_staff": 54,
    "liquid_courage": 7,
+   "listening_rune": 12,
    "lockpicks": 5,
+   "luck_rune": 24,
    "master_awl": 66,
    "masters_alembic": 48,
    "masters_toolkit": 36,
    "masterwork_bow": 50,
+   "mending_rune": 8,
    "mind_ward": 22,
    "miners_pick": 14,
    "miners_pie": 7,
+   "mirror_rune": 36,
    "mulled_wine": 4,
    "mushroom_ragout": 9,
    "night_cloak": 33,
    "night_eyes_draught": 6,
    "nightstalker_armour": 53,
+   "null_rune": 36,
    "oathblade": 36,
    "oilskin_coat": 14,
    "panacea_drops": 11,
@@ -19546,23 +23787,34 @@
    "quicksilver_coat": 33,
    "ranger_coat": 37,
    "rangers_bracer": 17,
+   "reading_rune": 12,
    "recurve_bow": 26,
    "reindeer_porridge": 4,
    "resin_bandage": 3,
    "restoring_tonic": 11,
    "rime_honey": 29,
    "rimewater": 20,
+   "rune_chisel": 13,
+   "rune_masters_chisel": 72,
    "rune_of_light": 16,
    "runed_blade": 46,
+   "runed_dagger": 20,
+   "runed_mail": 60,
+   "runed_vest": 22,
+   "sages_torc": 66,
    "sailors_remedy": 8,
    "saltmere_pie": 8,
    "seal_oil_lantern": 19,
    "sealskin_boots": 18,
    "sealskin_cloak": 28,
+   "seeing_stone": 24,
+   "seers_circlet": 48,
    "shadow_boots": 22,
+   "shield_rune": 16,
    "shieldbreaker": 29,
    "signal_flare": 5,
    "silent_boots": 36,
+   "silent_rune": 11,
    "silver_blade": 25,
    "silver_mace": 34,
    "silver_ring": 24,
@@ -19577,17 +23829,22 @@
    "snowberry_tart": 7,
    "snowshoes": 17,
    "soft_jerkin": 19,
+   "spark_rune": 3,
    "spiced_chowder": 4,
    "spiked_mail": 22,
    "spiked_shield": 19,
+   "spirit_bell": 36,
+   "spirit_rune": 23,
    "steel_helm": 26,
    "steel_sabre": 28,
    "storm_bow": 35,
+   "storm_rune": 24,
    "strong_draught": 13,
    "sun_in_a_bottle": 36,
    "sweeping_glaive": 50,
    "throwing_axes": 20,
    "tide_amulet": 22,
+   "tide_charm": 24,
    "tower_shield": 23,
    "trackers_hood": 22,
    "trappers_gloves": 20,
@@ -19597,16 +23854,23 @@
    "venison_stew": 5,
    "vial_launcher": 20,
    "war_hammer": 34,
+   "warmth_rune": 7,
+   "watch_seal": 42,
+   "water_staff": 43,
+   "wayfinder_rune": 30,
+   "weatherglass": 20,
    "whalers_supper": 10,
    "woodsmans_axe": 12
   },
   "saltmere": {
    "abbey_cheese": 14,
    "acid_flask": 8,
+   "aegis_rune": 26,
    "alchemists_retort": 18,
    "alkahest": 42,
    "antidote": 7,
    "antivenom": 12,
+   "arcane_band": 38,
    "archers_vest": 26,
    "balanced_sword": 20,
    "banquet": 29,
@@ -19620,17 +23884,22 @@
    "brigandine": 29,
    "bulwark_shield": 38,
    "calming_tonic": 8,
+   "camp_ward": 11,
    "captains_table": 19,
    "clear_lens": 29,
    "climbing_spikes": 25,
    "cloudberry_jam": 7,
+   "courage_rune": 24,
    "craftsmans_apron": 16,
    "crampons": 17,
    "crew_feast": 13,
+   "dawn_rune": 30,
    "deepwater_chowder": 12,
    "diplomats_chain": 48,
    "dragons_breath": 20,
+   "echo_rune": 26,
    "eel_pie": 10,
+   "elder_script": 54,
    "elixir_of_fate": 18,
    "elixir_of_fortune": 42,
    "elixir_of_vigor": 24,
@@ -19639,14 +23908,18 @@
    "festival_cake": 18,
    "field_dressing": 5,
    "fire_oil": 8,
+   "fire_rune": 8,
    "firepot": 7,
    "fireproof_salve": 11,
    "fish_stew": 3,
    "fishhook_set": 16,
+   "flame_staff": 34,
    "fletched_quiver": 17,
    "fried_eggs": 4,
    "frost_salve": 5,
+   "frost_staff": 30,
    "frostbane": 60,
+   "frostbrand": 35,
    "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 27,
@@ -19655,8 +23928,10 @@
    "fur_bedroll": 17,
    "fur_cloak": 27,
    "fur_mittens": 16,
+   "gate_key": 66,
    "ghost_walkers": 54,
    "ghostlight_vial": 18,
+   "glow_rune": 8,
    "gold_brooch": 45,
    "golden_broth": 10,
    "grand_firepot": 24,
@@ -19684,20 +23959,26 @@
    "kelp_broth": 2,
    "knife_harness": 18,
    "leatherworkers_awl": 13,
+   "light_staff": 54,
    "liquid_courage": 7,
+   "listening_rune": 12,
    "lockpicks": 8,
+   "luck_rune": 24,
    "master_awl": 66,
    "masters_alembic": 48,
    "masters_toolkit": 36,
    "masterwork_bow": 50,
+   "mending_rune": 8,
    "mind_ward": 22,
    "miners_pick": 14,
    "miners_pie": 5,
+   "mirror_rune": 36,
    "mulled_wine": 4,
    "mushroom_ragout": 9,
    "night_cloak": 33,
    "night_eyes_draught": 6,
    "nightstalker_armour": 53,
+   "null_rune": 36,
    "oathblade": 36,
    "oilskin_coat": 14,
    "panacea_drops": 11,
@@ -19710,23 +23991,34 @@
    "quicksilver_coat": 33,
    "ranger_coat": 37,
    "rangers_bracer": 17,
+   "reading_rune": 12,
    "recurve_bow": 26,
    "reindeer_porridge": 4,
    "resin_bandage": 3,
    "restoring_tonic": 11,
    "rime_honey": 29,
    "rimewater": 20,
+   "rune_chisel": 13,
+   "rune_masters_chisel": 72,
    "rune_of_light": 16,
    "runed_blade": 46,
+   "runed_dagger": 20,
+   "runed_mail": 60,
+   "runed_vest": 22,
+   "sages_torc": 66,
    "sailors_remedy": 8,
    "saltmere_pie": 12,
    "seal_oil_lantern": 19,
    "sealskin_boots": 18,
    "sealskin_cloak": 28,
+   "seeing_stone": 24,
+   "seers_circlet": 48,
    "shadow_boots": 22,
+   "shield_rune": 16,
    "shieldbreaker": 29,
    "signal_flare": 5,
    "silent_boots": 36,
+   "silent_rune": 11,
    "silver_blade": 25,
    "silver_mace": 34,
    "silver_ring": 36,
@@ -19741,17 +24033,22 @@
    "snowberry_tart": 7,
    "snowshoes": 17,
    "soft_jerkin": 19,
+   "spark_rune": 3,
    "spiced_chowder": 4,
    "spiked_mail": 22,
    "spiked_shield": 19,
+   "spirit_bell": 36,
+   "spirit_rune": 23,
    "steel_helm": 26,
    "steel_sabre": 28,
    "storm_bow": 35,
+   "storm_rune": 24,
    "strong_draught": 8,
    "sun_in_a_bottle": 36,
    "sweeping_glaive": 50,
    "throwing_axes": 20,
    "tide_amulet": 32,
+   "tide_charm": 24,
    "tower_shield": 23,
    "trackers_hood": 22,
    "trappers_gloves": 20,
@@ -19761,16 +24058,23 @@
    "venison_stew": 5,
    "vial_launcher": 20,
    "war_hammer": 34,
+   "warmth_rune": 7,
+   "watch_seal": 42,
+   "water_staff": 43,
+   "wayfinder_rune": 30,
+   "weatherglass": 20,
    "whalers_supper": 10,
    "woodsmans_axe": 12
   },
   "ysmund": {
    "abbey_cheese": 10,
    "acid_flask": 8,
+   "aegis_rune": 26,
    "alchemists_retort": 18,
    "alkahest": 42,
    "antidote": 7,
    "antivenom": 12,
+   "arcane_band": 38,
    "archers_vest": 26,
    "balanced_sword": 20,
    "banquet": 43,
@@ -19784,17 +24088,22 @@
    "brigandine": 29,
    "bulwark_shield": 38,
    "calming_tonic": 5,
+   "camp_ward": 11,
    "captains_table": 19,
    "clear_lens": 19,
    "climbing_spikes": 25,
    "cloudberry_jam": 11,
+   "courage_rune": 24,
    "craftsmans_apron": 16,
    "crampons": 17,
    "crew_feast": 13,
+   "dawn_rune": 30,
    "deepwater_chowder": 12,
    "diplomats_chain": 72,
    "dragons_breath": 20,
+   "echo_rune": 26,
    "eel_pie": 14,
+   "elder_script": 54,
    "elixir_of_fate": 18,
    "elixir_of_fortune": 42,
    "elixir_of_vigor": 24,
@@ -19803,14 +24112,18 @@
    "festival_cake": 18,
    "field_dressing": 5,
    "fire_oil": 8,
+   "fire_rune": 8,
    "firepot": 7,
    "fireproof_salve": 11,
    "fish_stew": 5,
    "fishhook_set": 16,
+   "flame_staff": 34,
    "fletched_quiver": 17,
    "fried_eggs": 4,
    "frost_salve": 5,
+   "frost_staff": 30,
    "frostbane": 60,
+   "frostbrand": 35,
    "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 18,
@@ -19819,8 +24132,10 @@
    "fur_bedroll": 17,
    "fur_cloak": 18,
    "fur_mittens": 16,
+   "gate_key": 66,
    "ghost_walkers": 54,
    "ghostlight_vial": 18,
+   "glow_rune": 8,
    "gold_brooch": 30,
    "golden_broth": 10,
    "grand_firepot": 24,
@@ -19848,20 +24163,26 @@
    "kelp_broth": 2,
    "knife_harness": 18,
    "leatherworkers_awl": 13,
+   "light_staff": 54,
    "liquid_courage": 7,
+   "listening_rune": 12,
    "lockpicks": 5,
+   "luck_rune": 24,
    "master_awl": 66,
    "masters_alembic": 48,
    "masters_toolkit": 36,
    "masterwork_bow": 50,
+   "mending_rune": 8,
    "mind_ward": 22,
    "miners_pick": 14,
    "miners_pie": 5,
+   "mirror_rune": 36,
    "mulled_wine": 4,
    "mushroom_ragout": 9,
    "night_cloak": 33,
    "night_eyes_draught": 6,
    "nightstalker_armour": 53,
+   "null_rune": 36,
    "oathblade": 36,
    "oilskin_coat": 22,
    "panacea_drops": 16,
@@ -19874,23 +24195,34 @@
    "quicksilver_coat": 33,
    "ranger_coat": 37,
    "rangers_bracer": 17,
+   "reading_rune": 12,
    "recurve_bow": 26,
    "reindeer_porridge": 4,
    "resin_bandage": 3,
    "restoring_tonic": 11,
    "rime_honey": 19,
    "rimewater": 20,
+   "rune_chisel": 13,
+   "rune_masters_chisel": 72,
    "rune_of_light": 23,
    "runed_blade": 46,
+   "runed_dagger": 20,
+   "runed_mail": 60,
+   "runed_vest": 22,
+   "sages_torc": 66,
    "sailors_remedy": 8,
    "saltmere_pie": 8,
    "seal_oil_lantern": 19,
    "sealskin_boots": 27,
    "sealskin_cloak": 28,
+   "seeing_stone": 24,
+   "seers_circlet": 48,
    "shadow_boots": 22,
+   "shield_rune": 16,
    "shieldbreaker": 29,
    "signal_flare": 5,
    "silent_boots": 36,
+   "silent_rune": 11,
    "silver_blade": 38,
    "silver_mace": 34,
    "silver_ring": 24,
@@ -19905,17 +24237,22 @@
    "snowberry_tart": 7,
    "snowshoes": 17,
    "soft_jerkin": 19,
+   "spark_rune": 3,
    "spiced_chowder": 4,
    "spiked_mail": 22,
    "spiked_shield": 19,
+   "spirit_bell": 36,
+   "spirit_rune": 23,
    "steel_helm": 26,
    "steel_sabre": 28,
    "storm_bow": 35,
+   "storm_rune": 24,
    "strong_draught": 8,
    "sun_in_a_bottle": 36,
    "sweeping_glaive": 50,
    "throwing_axes": 20,
    "tide_amulet": 22,
+   "tide_charm": 36,
    "tower_shield": 23,
    "trackers_hood": 22,
    "trappers_gloves": 20,
@@ -19925,6 +24262,11 @@
    "venison_stew": 5,
    "vial_launcher": 20,
    "war_hammer": 34,
+   "warmth_rune": 7,
+   "watch_seal": 63,
+   "water_staff": 43,
+   "wayfinder_rune": 30,
+   "weatherglass": 20,
    "whalers_supper": 14,
    "woodsmans_axe": 12
   }
@@ -19995,6 +24337,37 @@
    "words": [
     "Acid Flask",
     "It eats through mail and locks alike. Thrown: 4 damage to every enemy."
+   ]
+  },
+  "aegis_rune": {
+   "hint": "A paper rune and steel.",
+   "item": {
+    "cond": "stoneskin",
+    "days": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 21,
+    "makes": "aegis_rune",
+    "n": 1,
+    "needs": {
+     "rune_paper": 1,
+     "steel_bar": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 44,
+   "words": [
+    "Aegis Rune",
+    "Your skin turns to steel. Stoneskin for 3 days: every blow does 2 less."
    ]
   },
   "alchemists_retort": {
@@ -20128,6 +24501,41 @@
    "words": [
     "Antivenom",
     "Venom against venom. Cures Poisoned, and Poison ward for 2 days."
+   ]
+  },
+  "arcane_band": {
+   "hint": "Gold and a silver rune.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "arcana": 1,
+     "survival": 1
+    },
+    "slot": "neck"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 16,
+    "makes": "arcane_band",
+    "n": 1,
+    "needs": {
+     "gold_leaf": 1,
+     "rune_inlay": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 64,
+   "words": [
+    "Arcane Band",
+    "A gold ring with a silver rune. +1 Arcana and +1 Survival."
    ]
   },
   "archers_vest": {
@@ -20624,6 +25032,38 @@
     "Sweet and slow. Heals 1, and when you share it round your crew is happier (+2 mood)."
    ]
   },
+  "camp_ward": {
+   "hint": "A rune, salt and resin.",
+   "item": {
+    "cond": "quiet_road",
+    "days": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 5,
+    "makes": "camp_ward",
+    "n": 1,
+    "needs": {
+     "pine_resin": 1,
+     "rune_stone": 1,
+     "salt": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 18,
+   "words": [
+    "Camp Ward",
+    "A ring of salt and runes round your camp. Quiet road for 2 days: no road events."
+   ]
+  },
   "captains_table": {
    "hint": "Meat, wine, bread and spice: a captain's spread.",
    "item": {
@@ -20738,6 +25178,63 @@
      "experiment"
     ],
     "where": "ysmund"
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "cart_rune": {
+   "hint": "A silver rune in the wood of your cart.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cart": {
+     "sturdy": true
+    },
+    "craft": "runecraft",
+    "dc": 6,
+    "fx": "cart_rune",
+    "how": "It may come to you as your craft grows.",
+    "level": 15,
+    "n": 1,
+    "needs": {
+     "rune_inlay": 1,
+     "wood": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "cart_ward": {
+   "hint": "Paper runes and silver, in the wood.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cart": {
+     "passive": {
+      "roadSafe": 0.2
+     }
+    },
+    "craft": "runecraft",
+    "dc": 7,
+    "fx": "cart_ward",
+    "how": "It may come to you as your craft grows.",
+    "level": 18,
+    "n": 1,
+    "needs": {
+     "rune_paper": 2,
+     "silver_blank": 1,
+     "wood": 1
+    },
+    "unlock": [
+     "level"
+    ]
    },
    "takeApart": [],
    "value": null,
@@ -20873,6 +25370,37 @@
    "value": null,
    "words": null
   },
+  "courage_rune": {
+   "hint": "A paper rune, made sweet.",
+   "item": {
+    "cond": "warded",
+    "days": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 15,
+    "makes": "courage_rune",
+    "n": 1,
+    "needs": {
+     "honey": 1,
+     "rune_paper": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 40,
+   "words": [
+    "Courage Rune",
+    "Nothing gets in. Warded for 3 days: the first blow in each fight does nothing, and neither cold nor poison takes hold."
+   ]
+  },
   "craftsmans_apron": {
    "hint": "Leather and straps, with pockets.",
    "item": {
@@ -21006,6 +25534,37 @@
    "value": null,
    "words": null
   },
+  "dawn_rune": {
+   "hint": "Spell glass and a paper rune.",
+   "item": {
+    "cond": "night_eyes",
+    "days": 5,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 22,
+    "makes": "dawn_rune",
+    "n": 1,
+    "needs": {
+     "rune_paper": 1,
+     "spell_glass": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 50,
+   "words": [
+    "Dawn Rune",
+    "The night turns grey, then gold. Night eyes for 5 days."
+   ]
+  },
   "deepwater_chowder": {
    "hint": "Two fish of the deep, spiced and rich.",
    "item": {
@@ -21138,6 +25697,37 @@
     "Do not drop it. Thrown: 8 fire damage to every enemy."
    ]
   },
+  "echo_rune": {
+   "hint": "A paper rune and a pearl.",
+   "item": {
+    "cond": "fortune",
+    "days": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 18,
+    "makes": "echo_rune",
+    "n": 1,
+    "needs": {
+     "pearl": 1,
+     "rune_paper": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 44,
+   "words": [
+    "Echo Rune",
+    "Everything you try, you seem to have tried before. Fortune for 2 days: draw two cards on every check, the better one counts."
+   ]
+  },
   "eel_pie": {
    "hint": "Eel under a crust.",
    "item": {
@@ -21172,6 +25762,41 @@
    "words": [
     "Eel Pie",
     "Heals 7 and makes you Well-fed for 2 days."
+   ]
+  },
+  "elder_script": {
+   "hint": "Paper, gold and spell glass.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "lore": 2
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 23,
+    "makes": "elder_script",
+    "n": 1,
+    "needs": {
+     "gold_leaf": 1,
+     "rune_paper": 1,
+     "spell_glass": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 90,
+   "words": [
+    "Elder Script",
+    "You can read any old writing now. +2 Lore."
    ]
   },
   "elixir_of_fate": {
@@ -21468,6 +26093,41 @@
     "Rub it on your blade and strike a spark. Battle fury for 2 days: +2 Arms."
    ]
   },
+  "fire_rune": {
+   "hint": "A rune that wants to burn.",
+   "item": {
+    "aoe": true,
+    "cond": "warm",
+    "days": 1,
+    "dmg": 4,
+    "fire": true,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 6,
+    "makes": "fire_rune",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "rune_stone": 1,
+     "whale_oil": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 14,
+   "words": [
+    "Fire Rune",
+    "Speak its name and throw. 4 fire damage to every enemy, and its heat stays with you: Warm inside for a day."
+   ]
+  },
   "firepot": {
    "hint": "It needs fuel and something that burns hot.",
    "item": {
@@ -21613,6 +26273,45 @@
     "A roll of hooks and flies. In your Pack: one more find when you gather in Ysmund or Saltmere."
    ]
   },
+  "flame_staff": {
+   "hint": "Wood, a rune, a coal.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "spellSilence": 2
+    },
+    "skillDmg": {
+     "arcana": 2
+    },
+    "slot": "main",
+    "twoHanded": true
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 12,
+    "makes": "flame_staff",
+    "n": 1,
+    "needs": {
+     "coal": 1,
+     "rune_inlay": 1,
+     "wood": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 56,
+   "words": [
+    "Flame Staff",
+    "It smoulders at the tip. Two hands. +2 damage on Arcana spells, and +2 more against the Silence."
+   ]
+  },
   "fletched_quiver": {
    "hint": null,
    "item": {
@@ -21739,6 +26438,42 @@
     "Whale fat and frostcap in a tin, rubbed into cold skin. +3 health, cures Frostbitten, and keeps you Warm for 4 days."
    ]
   },
+  "frost_staff": {
+   "hint": "Wood, a rune, a frost crystal.",
+   "item": {
+    "kind": "gear",
+    "skillDmg": {
+     "arcana": 2
+    },
+    "slot": "main",
+    "twoHanded": true
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 9,
+    "makes": "frost_staff",
+    "n": 1,
+    "needs": {
+     "frost_crystal": 1,
+     "rune_inlay": 1,
+     "wood": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 50,
+   "words": [
+    "Frost Staff",
+    "Rime grows along it. Two hands. +2 damage on Arcana spells."
+   ]
+  },
   "frost_steel": {
    "hint": "Steel quenched with a frost crystal.",
    "item": null,
@@ -21797,6 +26532,44 @@
    "words": [
     "Frostbane",
     "Cold steel that remembers the Beacon. +3 damage on weapon attacks, +2 more against the Silence, +1 against beasts."
+   ]
+  },
+  "frostbrand": {
+   "hint": "Steel and a silver rune.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "arcana": 1
+    },
+    "slot": "main",
+    "vs": {
+     "beast": 1
+    },
+    "weaponDmg": 2
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 14,
+    "makes": "frostbrand",
+    "n": 1,
+    "needs": {
+     "rune_inlay": 1,
+     "steel_bar": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 58,
+   "words": [
+    "Frostbrand",
+    "A sword with a rune of cold. +2 damage on weapon attacks, +1 more against beasts, and +1 Arcana."
    ]
   },
   "frostcap_soup": {
@@ -22119,6 +26892,40 @@
     "Wolf fur inside, leather out. No Frostbitten."
    ]
   },
+  "gate_key": {
+   "hint": "Spell glass, a rune and frost.",
+   "item": {
+    "kind": "tool",
+    "passive": {
+     "fastRoad": 1,
+     "roadSafe": 0.2
+    }
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 24,
+    "makes": "gate_key",
+    "n": 1,
+    "needs": {
+     "frost_crystal": 1,
+     "rune_stone": 1,
+     "spell_glass": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 110,
+   "words": [
+    "Gate Key",
+    "It opens the old roads between the gate stones. In your Pack: every journey takes a day less, and fewer road events."
+   ]
+  },
   "ghost_walkers": {
    "hint": "Seal, wolf and gold.",
    "item": {
@@ -22214,6 +27021,37 @@
    "takeApart": [],
    "value": null,
    "words": null
+  },
+  "glow_rune": {
+   "hint": "A rune behind sea glass.",
+   "item": {
+    "cond": "night_eyes",
+    "days": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 4,
+    "makes": "glow_rune",
+    "n": 2,
+    "needs": {
+     "rune_stone": 1,
+     "sea_glass": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 14,
+   "words": [
+    "Glow Rune",
+    "A soft light that does not flicker. Night eyes for 3 days: the dark is no worse than the day on the road."
+   ]
   },
   "gold_brooch": {
    "hint": "Gold leaf over copper.",
@@ -22687,6 +27525,35 @@
     "Hidden Sheath",
     "A second knife where nobody looks. +1 Stealth, and your attack does 1 more in the first round."
    ]
+  },
+  "homing_rune": {
+   "hint": "A rune, set in wood.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cart": {
+     "passive": {
+      "roadSafe": 0.1
+     }
+    },
+    "craft": "runecraft",
+    "dc": 2,
+    "fx": "homing_rune",
+    "how": "It may come to you as your craft grows.",
+    "level": 3,
+    "n": 1,
+    "needs": {
+     "rune_stone": 1,
+     "wood": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
   },
   "honey_cakes": {
    "hint": "Something sweet, baked.",
@@ -23325,6 +28192,45 @@
     "A sharp point in a bone handle. +1 on Leatherwork tests while it is in your Pack."
    ]
   },
+  "light_staff": {
+   "hint": "Wood, gold and a rune.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "spellSilence": 2
+    },
+    "skillDmg": {
+     "arcana": 3
+    },
+    "slot": "main",
+    "twoHanded": true
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 20,
+    "makes": "light_staff",
+    "n": 1,
+    "needs": {
+     "gold_leaf": 1,
+     "rune_inlay": 1,
+     "wood": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 90,
+   "words": [
+    "Staff of Light",
+    "It burns white. Two hands. +3 damage on Arcana spells, and +2 more against the Silence."
+   ]
+  },
   "liquid_courage": {
    "hint": "Barley, spice and spirit.",
    "item": {
@@ -23358,6 +28264,37 @@
    "words": [
     "Liquid Courage",
     "Spiced barley spirit. Heals 2 and Battle fury for a day: +2 Arms."
+   ]
+  },
+  "listening_rune": {
+   "hint": "A rune, made sweet.",
+   "item": {
+    "cond": "silver_tongue",
+    "days": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 8,
+    "makes": "listening_rune",
+    "n": 1,
+    "needs": {
+     "honey": 1,
+     "rune_stone": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 20,
+   "words": [
+    "Listening Rune",
+    "Under the table at the inn, it hears everything. Silver tongue for 2 days: +2 Persuasion, +1 Deceit."
    ]
   },
   "lockpicks": {
@@ -23396,6 +28333,40 @@
    "words": [
     "Iron Lockpicks",
     "Opens simple locks without a test. On a hard lock it is a test, and they break if you fail."
+   ]
+  },
+  "luck_rune": {
+   "hint": "A rune on a knucklebone.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "swapCard": true
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 10,
+    "makes": "luck_rune",
+    "n": 1,
+    "needs": {
+     "bone": 1,
+     "rune_inlay": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 40,
+   "words": [
+    "Luck Rune",
+    "A knucklebone with a rune. Once in a fight, you may draw your card again."
    ]
   },
   "mail_rings": {
@@ -23566,6 +28537,40 @@
     "Every curve is right. Two hands. +3 damage on weapon attacks, +1 Arms and +1 Survival."
    ]
   },
+  "mending_rune": {
+   "hint": "A paper rune and a thread.",
+   "item": {
+    "cures": [
+     "wounded",
+     "exhausted"
+    ],
+    "heal": 5,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 10,
+    "makes": "mending_rune",
+    "n": 2,
+    "needs": {
+     "rune_paper": 1,
+     "sinew": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 14,
+   "words": [
+    "Mending Rune",
+    "What was torn knits. Heals 5, and cures Wounded and Exhausted."
+   ]
+  },
   "mind_ward": {
    "hint": "Honey, chalk and a herb.",
    "item": {
@@ -23669,6 +28674,41 @@
    "words": [
     "Miner's Pie",
     "A pie big enough for a whole crew. +6 health, Well fed for 3 days, and everyone in your crew is happier (+2 mood)."
+   ]
+  },
+  "mirror_rune": {
+   "hint": "A paper rune behind silvered glass.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "riposte": 2
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 19,
+    "makes": "mirror_rune",
+    "n": 1,
+    "needs": {
+     "rune_paper": 1,
+     "sea_glass": 1,
+     "silver_blank": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 60,
+   "words": [
+    "Mirror Rune",
+    "What is sent at you goes back. The first blow against you each fight earns 2 back."
    ]
   },
   "mule_blanket": {
@@ -23904,6 +28944,41 @@
    "words": [
     "Nightstalker Armour",
     "Black leather, silent at every joint. Armour 3 and +1 Stealth."
+   ]
+  },
+  "null_rune": {
+   "hint": "Glass, iron and a paper rune.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "ward": true
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 17,
+    "makes": "null_rune",
+    "n": 1,
+    "needs": {
+     "iron_bar": 1,
+     "rune_paper": 1,
+     "sea_glass": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 60,
+   "words": [
+    "Null Rune",
+    "The first blow in each fight does nothing."
    ]
   },
   "oathblade": {
@@ -24418,6 +29493,40 @@
     "It keeps the string off your arm. +1 Survival, and +1 damage on Arms attacks."
    ]
   },
+  "reading_rune": {
+   "hint": "A rune stone and something to read.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "lore": 1
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 1,
+    "how": "It may come to you as your craft grows.",
+    "level": 2,
+    "makes": "reading_rune",
+    "n": 1,
+    "needs": {
+     "parchment": 1,
+     "rune_stone": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 20,
+   "words": [
+    "Reading Rune",
+    "Faded writing comes back while you hold it. +1 Lore."
+   ]
+  },
   "recurve_bow": {
    "hint": "Wood and bone, and a good string.",
    "item": {
@@ -24683,6 +29792,98 @@
    "value": null,
    "words": null
   },
+  "rune_chisel": {
+   "hint": "An iron point and a stone to try it on.",
+   "item": {
+    "craft": {
+     "runecraft": 1
+    },
+    "kind": "tool"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 8,
+    "makes": "rune_chisel",
+    "n": 1,
+    "needs": {
+     "iron_bar": 1,
+     "rune_stone": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 22,
+   "words": [
+    "Rune Chisel",
+    "A fine iron point. +1 on Runecraft tests while it is in your Pack."
+   ]
+  },
+  "rune_inlay": {
+   "hint": "Silver laid into a carved rune.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 5,
+    "mat": "rune_inlay",
+    "n": 2,
+    "needs": {
+     "rune_stone": 1,
+     "silver_blank": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "rune_masters_chisel": {
+   "hint": "Steel, gold and spell glass.",
+   "item": {
+    "craft": {
+     "runecraft": 2
+    },
+    "epic": [
+     "runecraft"
+    ],
+    "kind": "tool"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 25,
+    "makes": "rune_masters_chisel",
+    "n": 1,
+    "needs": {
+     "gold_leaf": 1,
+     "spell_glass": 1,
+     "steel_bar": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 120,
+   "words": [
+    "Rune Master's Chisel",
+    "A chisel that has cut a thousand runes. +2 on Runecraft tests, and your runecraft can be epic without a rare material."
+   ]
+  },
   "rune_of_light": {
    "hint": "The crystal wants something born in the sea.",
    "item": {
@@ -24718,6 +29919,55 @@
     "In a fight: light on every enemy (3), more against the Silence."
    ]
   },
+  "rune_paper": {
+   "hint": "Runes on parchment.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 9,
+    "mat": "rune_paper",
+    "n": 2,
+    "needs": {
+     "parchment": 1,
+     "rune_chalk": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "rune_stone": {
+   "hint": "A flat stone and chalk.",
+   "item": null,
+   "knownBy": [
+    "all"
+   ],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 1,
+    "how": "Every rune carver starts with a stone.",
+    "mat": "rune_stone",
+    "n": 2,
+    "needs": {
+     "rune_chalk": 1,
+     "stone": 1
+    },
+    "unlock": [
+     "start"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
   "runed_blade": {
    "hint": "Steel, silver and a rune.",
    "item": {
@@ -24752,6 +30002,148 @@
    "words": [
     "Runed Blade",
     "A rune cut along the fuller. +3 damage on weapon attacks and +1 Arcana."
+   ]
+  },
+  "runed_dagger": {
+   "hint": "Iron, with a silver rune.",
+   "item": {
+    "kind": "gear",
+    "skillDmg": {
+     "arcana": 1
+    },
+    "slot": "main",
+    "weaponDmg": 1
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 7,
+    "makes": "runed_dagger",
+    "n": 1,
+    "needs": {
+     "iron_bar": 1,
+     "rune_inlay": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 34,
+   "words": [
+    "Runed Dagger",
+    "A short blade with a rune on it. +1 damage on weapon attacks, and +1 damage on Arcana spells."
+   ]
+  },
+  "runed_mail": {
+   "hint": "Mail, steel and silver runes.",
+   "item": {
+    "armour": 3,
+    "kind": "gear",
+    "skills": {
+     "arcana": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 23,
+    "makes": "runed_mail",
+    "n": 1,
+    "needs": {
+     "mail_rings": 1,
+     "rune_inlay": 1,
+     "steel_bar": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 100,
+   "words": [
+    "Runed Mail",
+    "Every ring carries a rune. Armour 3 and +1 Arcana."
+   ]
+  },
+  "runed_vest": {
+   "hint": "Leather and a silver rune.",
+   "item": {
+    "armour": 1,
+    "kind": "gear",
+    "skills": {
+     "arcana": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 8,
+    "makes": "runed_vest",
+    "n": 1,
+    "needs": {
+     "cured_leather": 1,
+     "rune_inlay": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 36,
+   "words": [
+    "Runed Vest",
+    "Leather with runes stitched in silver. Armour 1 and +1 Arcana."
+   ]
+  },
+  "sages_torc": {
+   "hint": "Spell glass, gold and silver.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "arcana": 1,
+     "lore": 2
+    },
+    "slot": "neck"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 24,
+    "makes": "sages_torc",
+    "n": 1,
+    "needs": {
+     "gold_leaf": 1,
+     "silver_blank": 1,
+     "spell_glass": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 110,
+   "words": [
+    "Sage's Torc",
+    "Gold round your neck, and the old knowledge with it. +2 Lore and +1 Arcana."
    ]
   },
   "sailors_remedy": {
@@ -24963,6 +30355,78 @@
     "The sea cannot get in. Armour 1, and no Frostbitten."
    ]
   },
+  "seeing_stone": {
+   "hint": "A rune, glass and silver.",
+   "item": {
+    "kind": "tool",
+    "passive": {
+     "foresight": true
+    }
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 7,
+    "makes": "seeing_stone",
+    "n": 1,
+    "needs": {
+     "rune_stone": 1,
+     "sea_glass": 1,
+     "silver_blank": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 40,
+   "words": [
+    "Seeing Stone",
+    "Look through it before you choose. In your Pack: on a check you may look at the next card first."
+   ]
+  },
+  "seers_circlet": {
+   "hint": "Gold, glass and a silver rune.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "foresight": true
+    },
+    "skills": {
+     "arcana": 1,
+     "lore": 1
+    },
+    "slot": "head"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 20,
+    "makes": "seers_circlet",
+    "n": 1,
+    "needs": {
+     "gold_leaf": 1,
+     "rune_inlay": 1,
+     "sea_glass": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 80,
+   "words": [
+    "Seer's Circlet",
+    "You see what a choice will ask of you. +1 Lore and Arcana, and on a check you may look at the next card first."
+   ]
+  },
   "shadow_boots": {
    "hint": "Seal hide with fur soles.",
    "item": {
@@ -25021,6 +30485,37 @@
    "takeApart": [],
    "value": null,
    "words": null
+  },
+  "shield_rune": {
+   "hint": "A paper rune and iron.",
+   "item": {
+    "cond": "stoneskin",
+    "days": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 14,
+    "makes": "shield_rune",
+    "n": 1,
+    "needs": {
+     "iron_bar": 1,
+     "rune_paper": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 26,
+   "words": [
+    "Shield Rune",
+    "Read it aloud and your skin turns to slate. Stoneskin for 2 days: every blow does 2 less."
+   ]
   },
   "shieldbreaker": {
    "hint": "Steel, a stone head, a leather grip.",
@@ -25153,6 +30648,37 @@
    "words": [
     "Silent Boots",
     "Not a sound. +2 Stealth, and in a fight nobody finds you in the first round."
+   ]
+  },
+  "silent_rune": {
+   "hint": "A paper rune and grease.",
+   "item": {
+    "cond": "shadowed",
+    "days": 2,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 12,
+    "makes": "silent_rune",
+    "n": 2,
+    "needs": {
+     "rune_paper": 1,
+     "tallow": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 18,
+   "words": [
+    "Silent Rune",
+    "Doors open without a sound. Shadowed for 2 days: +2 Stealth, nobody finds you in the first round."
    ]
   },
   "silver_blade": {
@@ -25724,6 +31250,62 @@
     "Leather that does not creak. Armour 1 and +1 Stealth."
    ]
   },
+  "spark_rune": {
+   "hint": "Chalk on coal.",
+   "item": {
+    "cond": "warm",
+    "days": 1,
+    "heal": 1,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 1,
+    "how": "It may come to you as your craft grows.",
+    "makes": "spark_rune",
+    "n": 2,
+    "needs": {
+     "coal": 1,
+     "rune_chalk": 1
+    },
+    "unlock": [
+     "level",
+     "experiment"
+    ]
+   },
+   "takeApart": [],
+   "value": 5,
+   "words": [
+    "Spark Rune",
+    "Breathe on it and it glows, warm as a coal. Heals 1, and Warm inside for a day: no Frostbitten."
+   ]
+  },
+  "spell_glass": {
+   "hint": "Sea glass with running silver inside.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 22,
+    "mat": "spell_glass",
+    "n": 1,
+    "needs": {
+     "quicksilver": 1,
+     "sea_glass": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
   "spiced_chowder": {
    "hint": "Fish and something green from the sea, and a warmth from the south.",
    "item": {
@@ -25854,6 +31436,76 @@
    "words": [
     "Spiked Shield",
     "Armour 1, and +1 damage on Arms attacks. Not with a weapon that needs both hands."
+   ]
+  },
+  "spirit_bell": {
+   "hint": "Silver, bone and a paper rune.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "companion": 2
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 16,
+    "makes": "spirit_bell",
+    "n": 1,
+    "needs": {
+     "bone": 1,
+     "rune_paper": 1,
+     "silver_blank": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 60,
+   "words": [
+    "Spirit Bell",
+    "Ring it and something answers. A spirit fights with you: whenever you hit, it strikes for 2."
+   ]
+  },
+  "spirit_rune": {
+   "hint": "A paper rune round a bone.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "arcana": 1,
+     "lore": 1
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 11,
+    "makes": "spirit_rune",
+    "n": 1,
+    "needs": {
+     "bone": 1,
+     "rune_paper": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 38,
+   "words": [
+    "Spirit Rune",
+    "The dead come closer when you hold it, and talk. +1 Lore and +1 Arcana."
    ]
   },
   "steel_bar": {
@@ -26018,6 +31670,39 @@
    "takeApart": [],
    "value": null,
    "words": null
+  },
+  "storm_rune": {
+   "hint": "A paper rune, frost and copper.",
+   "item": {
+    "aoe": true,
+    "dmg": 7,
+    "kind": "use",
+    "stun": true
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 19,
+    "makes": "storm_rune",
+    "n": 1,
+    "needs": {
+     "copper_wire": 1,
+     "frost_crystal": 1,
+     "rune_paper": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 40,
+   "words": [
+    "Storm Rune",
+    "Lightning on a scrap of paper. 7 damage to every enemy, and every ordinary one loses its next turn."
+   ]
   },
   "strong_draught": {
    "hint": "Bog herb in strong spirit.",
@@ -26242,6 +31927,45 @@
    "words": [
     "Tide Amulet",
     "A pearl in silver, carved with a Vael rune for the sea. +1 Persuasion and +1 Lore while you wear it."
+   ]
+  },
+  "tide_charm": {
+   "hint": "Silver runes round a pearl.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "coastRoad": 1
+    },
+    "skills": {
+     "survival": 1
+    },
+    "slot": "neck"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 6,
+    "makes": "tide_charm",
+    "n": 1,
+    "needs": {
+     "pearl": 1,
+     "rune_inlay": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 40,
+   "words": [
+    "Tide Charm",
+    "The sea knows it. +1 Survival, and a coast road takes a day less."
    ]
   },
   "tools_crate": {
@@ -26635,6 +32359,113 @@
     "Slow to swing and impossible to stop. Two hands. +3 damage on weapon attacks, but you act later."
    ]
   },
+  "warmth_rune": {
+   "hint": "A rune and something that burns slow.",
+   "item": {
+    "cond": "warm",
+    "days": 3,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 4,
+    "makes": "warmth_rune",
+    "n": 2,
+    "needs": {
+     "rune_stone": 1,
+     "whale_fat": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 12,
+   "words": [
+    "Warmth Rune",
+    "Hold it close in the night. Warm inside for 3 days: no Frostbitten."
+   ]
+  },
+  "watch_seal": {
+   "hint": "A rune in lead and gold.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "intimidation": 1,
+     "persuasion": 1
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 21,
+    "makes": "watch_seal",
+    "n": 1,
+    "needs": {
+     "gold_leaf": 1,
+     "lead": 1,
+     "rune_stone": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 70,
+   "words": [
+    "Watch Seal",
+    "The Watch's own mark, in lead and gold. +1 Persuasion and +1 Intimidation."
+   ]
+  },
+  "water_staff": {
+   "hint": "Wood, a rune, a pearl.",
+   "item": {
+    "kind": "gear",
+    "skillDmg": {
+     "arcana": 3
+    },
+    "slot": "main",
+    "twoHanded": true
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 17,
+    "makes": "water_staff",
+    "n": 1,
+    "needs": {
+     "pearl": 1,
+     "rune_inlay": 1,
+     "wood": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 72,
+   "words": [
+    "Tide Staff",
+    "Water moves when it moves. Two hands. +3 damage on Arcana spells."
+   ]
+  },
   "waterproof_tarp": {
    "hint": "Seal hides, cord and fat.",
    "item": null,
@@ -26713,6 +32544,72 @@
    "takeApart": [],
    "value": null,
    "words": null
+  },
+  "wayfinder_rune": {
+   "hint": "A rune, silver and a feather.",
+   "item": {
+    "kind": "tool",
+    "passive": {
+     "fastRoad": 1
+    }
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 13,
+    "makes": "wayfinder_rune",
+    "n": 1,
+    "needs": {
+     "feather": 1,
+     "rune_stone": 1,
+     "silver_blank": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 50,
+   "words": [
+    "Wayfinder Rune",
+    "It always points the short way. In your Pack: every journey takes a day less."
+   ]
+  },
+  "weatherglass": {
+   "hint": "A rune, glass and a feather.",
+   "item": {
+    "kind": "tool",
+    "passive": {
+     "roadSafe": 0.15
+    }
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "runecraft",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 11,
+    "makes": "weatherglass",
+    "n": 1,
+    "needs": {
+     "feather": 1,
+     "glass_vial": 1,
+     "rune_stone": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 34,
+   "words": [
+    "Weatherglass",
+    "It tells you tomorrow's weather. In your Pack: fewer road events."
+   ]
   },
   "whalers_supper": {
    "hint": "Fat, grain and fish: a whaler's meal.",
@@ -27179,10 +33076,19 @@
     "sealskin_boots~uncommon",
     "silver_blade~epic",
     "silver_blade~rare",
-    "silver_blade~uncommon"
+    "silver_blade~uncommon",
+    "tide_charm~epic",
+    "tide_charm~rare",
+    "tide_charm~uncommon",
+    "watch_seal~epic",
+    "watch_seal~rare",
+    "watch_seal~uncommon"
    ]
   },
   "otherSaleValues": {
+   "arcane_band~epic": 256,
+   "arcane_band~rare": 160,
+   "arcane_band~uncommon": 96,
    "archers_vest~epic": 176,
    "archers_vest~rare": 110,
    "archers_vest~uncommon": 66,
@@ -27216,18 +33122,30 @@
    "diplomats_chain~epic": 320,
    "diplomats_chain~rare": 200,
    "diplomats_chain~uncommon": 120,
+   "elder_script~epic": 360,
+   "elder_script~rare": 225,
+   "elder_script~uncommon": 135,
    "ember_rune~epic": 128,
    "ember_rune~rare": 80,
    "ember_rune~uncommon": 48,
    "endless_quiver~epic": 280,
    "endless_quiver~rare": 175,
    "endless_quiver~uncommon": 105,
+   "flame_staff~epic": 224,
+   "flame_staff~rare": 140,
+   "flame_staff~uncommon": 84,
    "fletched_quiver~epic": 112,
    "fletched_quiver~rare": 70,
    "fletched_quiver~uncommon": 42,
+   "frost_staff~epic": 200,
+   "frost_staff~rare": 125,
+   "frost_staff~uncommon": 75,
    "frostbane~epic": 400,
    "frostbane~rare": 250,
    "frostbane~uncommon": 150,
+   "frostbrand~epic": 232,
+   "frostbrand~rare": 145,
+   "frostbrand~uncommon": 87,
    "frostglass_staff~epic": 240,
    "frostglass_staff~rare": 150,
    "frostglass_staff~uncommon": 90,
@@ -27274,15 +33192,27 @@
    "knife_harness~epic": 120,
    "knife_harness~rare": 75,
    "knife_harness~uncommon": 45,
+   "light_staff~epic": 360,
+   "light_staff~rare": 225,
+   "light_staff~uncommon": 135,
+   "luck_rune~epic": 160,
+   "luck_rune~rare": 100,
+   "luck_rune~uncommon": 60,
    "masterwork_bow~epic": 336,
    "masterwork_bow~rare": 210,
    "masterwork_bow~uncommon": 126,
+   "mirror_rune~epic": 240,
+   "mirror_rune~rare": 150,
+   "mirror_rune~uncommon": 90,
    "night_cloak~epic": 220,
    "night_cloak~rare": 138,
    "night_cloak~uncommon": 83,
    "nightstalker_armour~epic": 352,
    "nightstalker_armour~rare": 220,
    "nightstalker_armour~uncommon": 132,
+   "null_rune~epic": 240,
+   "null_rune~rare": 150,
+   "null_rune~uncommon": 90,
    "oathblade~epic": 240,
    "oathblade~rare": 150,
    "oathblade~uncommon": 90,
@@ -27307,18 +33237,36 @@
    "rangers_bracer~epic": 112,
    "rangers_bracer~rare": 70,
    "rangers_bracer~uncommon": 42,
+   "reading_rune~epic": 80,
+   "reading_rune~rare": 50,
+   "reading_rune~uncommon": 30,
    "recurve_bow~epic": 176,
    "recurve_bow~rare": 110,
    "recurve_bow~uncommon": 66,
    "runed_blade~epic": 304,
    "runed_blade~rare": 190,
    "runed_blade~uncommon": 114,
+   "runed_dagger~epic": 136,
+   "runed_dagger~rare": 85,
+   "runed_dagger~uncommon": 51,
+   "runed_mail~epic": 400,
+   "runed_mail~rare": 250,
+   "runed_mail~uncommon": 150,
+   "runed_vest~epic": 144,
+   "runed_vest~rare": 90,
+   "runed_vest~uncommon": 54,
+   "sages_torc~epic": 440,
+   "sages_torc~rare": 275,
+   "sages_torc~uncommon": 165,
    "sealskin_boots~epic": 120,
    "sealskin_boots~rare": 75,
    "sealskin_boots~uncommon": 45,
    "sealskin_cloak~epic": 184,
    "sealskin_cloak~rare": 115,
    "sealskin_cloak~uncommon": 69,
+   "seers_circlet~epic": 320,
+   "seers_circlet~rare": 200,
+   "seers_circlet~uncommon": 120,
    "shadow_boots~epic": 144,
    "shadow_boots~rare": 90,
    "shadow_boots~uncommon": 54,
@@ -27353,6 +33301,12 @@
    "spiked_shield~epic": 128,
    "spiked_shield~rare": 80,
    "spiked_shield~uncommon": 48,
+   "spirit_bell~epic": 240,
+   "spirit_bell~rare": 150,
+   "spirit_bell~uncommon": 90,
+   "spirit_rune~epic": 152,
+   "spirit_rune~rare": 95,
+   "spirit_rune~uncommon": 57,
    "steel_helm~epic": 176,
    "steel_helm~rare": 110,
    "steel_helm~uncommon": 66,
@@ -27371,6 +33325,9 @@
    "tide_amulet~epic": 144,
    "tide_amulet~rare": 90,
    "tide_amulet~uncommon": 54,
+   "tide_charm~epic": 160,
+   "tide_charm~rare": 100,
+   "tide_charm~uncommon": 60,
    "tower_shield~epic": 152,
    "tower_shield~rare": 95,
    "tower_shield~uncommon": 57,
@@ -27385,7 +33342,13 @@
    "vial_launcher~uncommon": 51,
    "war_hammer~epic": 224,
    "war_hammer~rare": 140,
-   "war_hammer~uncommon": 84
+   "war_hammer~uncommon": 84,
+   "watch_seal~epic": 280,
+   "watch_seal~rare": 175,
+   "watch_seal~uncommon": 105,
+   "water_staff~epic": 288,
+   "water_staff~rare": 180,
+   "water_staff~uncommon": 108
   },
   "placeStations": {
    "camp": [

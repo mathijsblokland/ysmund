@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'leatherwork-50', version: '0.1.4', date: '2026-12-31', title: 'A full workbench',
+    items: [
+      'Leatherwork now has 54 recipes. Straps, bowstrings, waxed cord, parchment and hard leather go into the rest.',
+      'Bows that strike first or hunt beasts, a sling, boots and hoods for the quiet way, coats of bear and seal and white bear.',
+      'Gear with a knack: a potion belt (your first draught in a fight costs no turn), a battle harness (you always act first), a hound that bites when you hit.',
+      'A traveller\'s pack with 4 more places, a fur bedroll, and work on your cart: a canopy, netting, a fur blanket for the mule (every journey a day shorter), a tarp.'
+    ] },
   { v: 'smithing-50', version: '0.1.4', date: '2026-12-31', title: 'A full forge',
     items: [
       'Smithing now has 49 recipes. Rivets, blade blanks, steel, mail rings, copper wire and frost steel go into everything else.',

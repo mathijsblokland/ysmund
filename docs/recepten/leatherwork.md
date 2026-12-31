@@ -2,6 +2,8 @@
 
 Leer bij de werkbank in Ysmund en Hvitmark, of op je kar. Toets: Craft, de Ranger Survival. Levert riemen, gevesten, touw en perkament. *Schuin* = bestaat al. Lv = het craftlevel dat je minstens nodig hebt.
 
+> **In de game (stap 8):** 54 recepten staan in `data/crafts/leatherwork.js`. Munitie, Thirsty en vallen bestaan niet; daarvoor kwamen andere effecten in de plaats (zie de PR). Wapens tot +3, harnas tot armour 3. De twee legendes komen later.
+
 | Lv | Recept | Wat het doet | Vraagt | Leren via | Deel |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Cured Leather | Bewerkt: alle lederwerk | 2 hide, 1 salt | Start | H1 |

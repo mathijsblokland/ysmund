@@ -33,6 +33,13 @@ async function prepareEvent(img,asset,title,show) {
   const css=document.createElement('style')
   css.textContent='*{box-sizing:border-box}button{appearance:none;margin:0}'+game.css
   wrap.innerHTML=game.template.replace(/@(\w+)/g,(_,name)=>slots[name])
+  // Center the visible capitals, excluding the font’s extra descent below the baseline.
+  css.textContent+='.evopt{align-items:center}.evl>span{text-box:trim-both cap alphabetic}'
+  for(const badge of wrap.querySelectorAll('.evl')) {
+    const letter=document.createElement('span')
+    letter.textContent=badge.textContent
+    badge.replaceChildren(letter)
+  }
   wrap.prepend(css)
   root.append(wrap)
   document.body.append(host)

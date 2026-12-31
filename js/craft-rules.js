@@ -36,6 +36,7 @@
     (CR().start.all || []).forEach(r => { if (!S_.recipes[r]) S_.recipes[r] = 1; });   // known: ['all'] (iron bar, tallow...): every crafter, old saves too
     return S_;
   }
+  const bagTotal = S_ => Object.values(ensureCraft(S_).mats).reduce((n, v) => n + v, 0);
   const bagSlots = S_ => Object.values(ensureCraft(S_).mats).reduce((n, v) => n + Math.ceil(v / CR().bag.stack), 0);
   function giveMat(S_, m, n) {          // as many as fit in the bag; returns how many went in
     ensureCraft(S_); let got = 0;
@@ -55,6 +56,12 @@
   const recipeName = r => { const R_ = CR().recipes[r]; return R_.makes ? iname(R_.makes) : R_.crate ? ui('crateOf', { g: gname(R_.crate) }) : R_.mat ? mname(R_.mat) : (L().ui['fx_' + R_.fx] || r); };
   const listMats = got => got.map(([m, n]) => `${n} ${mname(m)}`).join(', ');
   function addMats(S_, picks) { const got = {}; picks.forEach(m => { if (giveMat(S_, m, 1)) got[m] = (got[m] || 0) + 1; }); return Object.entries(got); }
+  // What you find, in words. Says so when not everything fitted: nothing disappears without a word.
+  const foundMats = (S_, picks) => { const got = addMats(S_, picks), n = got.reduce((a, [, c]) => a + c, 0); if (!picks.length) return ''; return !n ? ui('bagFull') : n < picks.length ? ui('noRoomRest', { m: listMats(got) }) : listMats(got); };
+  // Is there room for one more of these? (a free stack, or a stack that is not full yet)
+  H.roomFor = (S_, list) => { ensureCraft(S_); return bagSlots(S_) < supplyCap(S_) || list.some(m => (S_.mats[m] || 0) % CR().bag.stack > 0); };
+  // Does all of this fit, together? { iron_bar: 1, cured_leather: 1 }
+  const fitsAll = (S_, all) => { const T_ = { mats: Object.assign({}, S_.mats), world: S_.world, cart: S_.cart }; return Object.keys(all).every(m => giveMat(T_, m, all[m]) === all[m]); };
   H.giveMat = giveMat; H.takeMat = takeMat; H.mat = (S_, m) => (ensureCraft(S_).mats[m] || 0);
   H.knows = knows; H.learn = learnRecipe; H.recipeName = r => recipeName(r);
   // ---------- rumours (craften v3, docs/crafting-plan.md) ----------
@@ -105,16 +112,16 @@
     // Tools in your Pack (craften v3): { gather: { hvitmark: 1 } } or { gather: { all: 1 } }, one more find each.
     for (const k in S_.items) { const g = S_.items[k] > 0 && ((R.items[k] || {}).kind === 'tool') && R.items[k].gather; if (ok && g) for (let i = 0; i < (g[place] || 0) + (g.all || 0); i++) picks.push(pickOne(G.common)); }
     if (ok && Math.random() < 0.3) picks.push(pickOne(G.rare));
-    const got = addMats(S_, picks);
-    if (got.length) S_.flags.craft_gathered = true;
+    const had = bagTotal(S_), got = foundMats(S_, picks);
+    if (bagTotal(S_) > had) S_.flags.craft_gathered = true;
     craftQuestCheck(S_);
-    return got.length ? listMats(got) : ui('bagFull');
+    return got;
   };
   // On every road you find something: 1 or 2 things a leg, more with Survival 3 or a gatherer along.
   function roadFinds(legs) {
     const picks = [], extra = skill(E.S, 'survival') >= 3 ? 1 : 0;
     legs.forEach(l => { const list = CR().roads[l.deck || (l.a === 'ruin' || l.b === 'ruin' ? 'ruin' : 'coast')]; const n = 1 + Math.floor(Math.random() * 2) + extra + (crewWith(E.S, 'gatherer') ? 1 : 0) + (passive(E.S, 'forage') || 0); for (let i = 0; i < n; i++) picks.push(pickOne(list)); });
-    return listMats(addMats(E.S, picks));
+    return foundMats(E.S, picks);
   }
 
   // Selling what you made (data/crafting.js, sell). Every piece sold in a town lowers its price there for a while.
@@ -129,6 +136,8 @@
     let best = 0; for (const id in window.SHOPS || {}) { const p = (window.SHOPS[id].stock || {})[k]; if (p && (!best || p < best)) best = p; }
     return best || (R.items[k] || {}).price || 0;
   }
+  // What a keeper usually gives for a thing you made, before the town, your skills and how many you sold: for the recipe card.
+  const usualPrice = k => { const v = itemValue(k); return v ? Math.max(1, Math.round(v * CR().sell.share)) : 0; };
   function makePrice(place, k, extra = 0) { const SL = CR().sell, v = itemValue(k); if (!v) return 0;
     const liked = (SL.likes[place] || []).includes(k), p = (soldHere(place).p[k] || 0) + extra;
     // Never more than the cheapest shop asks you for it: buying something to sell it on is what the market is for.
@@ -201,6 +210,6 @@
     CR, recipeName, learnRecipe, hearOf, knows, mname, mdesc, whereToGet, takeMat, giveMat, listMats, ensureCraft,
     craftQuestCheck, bagSlots, addMats, recipeState, stationOf, craftLevel, craftSkill, craftBase, oddsText, madeOf,
     levelPct, isHome, homeBonus, missingFor, levelLocked, cookHelp, craftBonusOf, toolBonus, craftXp, qualityOf,
-    craftChoices, rumourLines, heardOf, hearTowns, makePrice, itemValue, roadFinds
+    craftChoices, rumourLines, heardOf, hearTowns, makePrice, itemValue, usualPrice, foundMats, fitsAll, roadFinds
   };
 };

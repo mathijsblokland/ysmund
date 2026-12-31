@@ -20,7 +20,7 @@
   const learnRecipe = (...a) => E.learnRecipe(...a);
   const recipeName = (...a) => E.recipeName(...a);
   const listMats = (...a) => E.listMats(...a);
-  const addMats = (...a) => E.addMats(...a);
+  const foundMats = (...a) => E.foundMats(...a);
   const knows = (...a) => E.knows(...a);
 
   // ---------- the caravan: carts and crew (phase C1) ----------
@@ -255,7 +255,7 @@
       const n = res === 'great' ? 4 : res === 'ok' ? 3 : 1;
       for (let i = 0; i < n; i++) picks.push(pickOne(site.common));
       if (res === 'great') picks.push(pickOne(site.rare));
-      const got = listMats(addMats(E.S, picks)) || ui('bagFull');
+      const got = foundMats(E.S, picks);
       const [lo, hi] = site.gold, gold = res === 'failed' ? 0 : res === 'great' ? hi : Math.round((lo + hi) / 2);
       E.S.gold += gold;
       let extra = '';

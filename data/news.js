@@ -2,6 +2,12 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'explained', version: '0.1.4', date: '2026-12-31', title: 'What it says is what it does',
+    items: [
+      'How to play, tips and recipe cards are checked against the game. Your materials are the supplies on your cart: Hero, Caravan.',
+      'A recipe card now shows about how many crowns a keeper gives for what you make.',
+      'With full supplies nothing gets lost without a word. You cannot gather or take a thing apart until there is room, and you are told when not everything you found would fit.'
+    ] },
   { v: 'recipe-stories', version: '0.1.4', date: '2026-12-31', title: 'People who show you how',
     items: [
       'Seventeen new events in the towns and on the road. A smith\'s boy, a whaler\'s widow, the abbey kitchen, a bowyer at the herders\' fire, a trapper\'s camp, a cold forge in the pass: some teach you a recipe, some tell you of one.',
@@ -84,7 +90,7 @@ window.NEWS = [
   { v: 'take-apart-2', version: '0.1.4', date: '2026-12-30', title: 'Take it apart',
     items: [
       'Any weapon or armour in your Pack can now be taken apart, and most things you can make too. You see what you would get first: a sword gives an iron bar and cured leather.',
-      'A good Craft test gives back everything, a bad one half. Some things still teach you their recipe when you take them apart.',
+      'What you keep is luck, and more Craft helps. Some things still teach you their recipe when you take them apart.',
       'Blueprints: a great search can bring back the notes of a recipe you do not know. Read them in your Pack with a Lore test. A blueprint you carry is also a rumour in your Recipe Book.'
     ] },
   { v: 'craft-levels-25', version: '0.1.4', date: '2026-12-30', title: 'Craft levels up to 25',
@@ -124,7 +130,7 @@ window.NEWS = [
     items: [
       'At a campfire or workplace you now see every recipe you know, the ones you can make right now first. Tap one for its card: what it does, what it needs and what it is worth.',
       'Making something has three steps: the ingredients go into the pot, a card from your Fate Deck decides, and you see what came of it, with your craft level.',
-      'Experiment is a tab of its own, next to the workplaces, and tries every craft you can do here. Your bag shows six to a row, as in the Pack, and the fire remembers what you tried.',
+      'Experiment is a tab of its own, next to the workplaces, and tries every craft you can do here. Your supplies stand six to a row, as in the Pack, and the fire remembers what you tried.',
       'The Recipe Book has a section for every craft that opens and closes, with your level and how many recipes you know. A recipe opens the same card: Cook it when you are at the fire, or Go to the campfire from the book.'
     ] },
   { v: 'wake-up', version: '0.1.4', date: '2026-12-30', title: 'You can wake up again',

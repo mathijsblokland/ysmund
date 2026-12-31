@@ -8,7 +8,7 @@
     craftLevel, sname, craftSkill, craftBase, oddsText, madeOf, recipeName, $, screen, hud, nav, learnRecipe, hearOf,
     save, bindChrome, ensureCraft, knows, coach, levelPct, openView, render, R, L, parchment, isHome, homeBonus,
     passiveFrom, darkChip, cardSign, cardFaceBig, SKILL_STYLE, feel, hear, testDone, missingFor, levelLocked, capNow,
-    takeMat, giveMat, passTime, showCheck, cookHelp, craftBonusOf, toolBonus, craftXp, passive, qualityOf, addXp,
+    takeMat, giveMat, passTime, showCheck, cookHelp, craftBonusOf, toolBonus, craftXp, passive, qualityOf, usualPrice, addXp,
     craftChoices, craftQuestCheck, levelGate, hub, rumourLines, heardOf, hearTowns, tipCard, infoText, bagSlots
   } = E;
   // These come from a part that starts later.
@@ -55,13 +55,13 @@
   // 'go' (in the book, and a station is a choice away: Go to the campfire), 'away' (no station here).
   function recipeSheet(r, mode) {
     const R_ = CR().recipes[r], st = recipeState(r), craft = R_.craft, sta = stationOf(craft), made = (E.S.made || {})[r] || 0;
-    const value = R_.makes ? CR().sell.value[R_.makes] : 0, liked = R_.makes ? Object.keys(CR().sell.likes).filter(p => CR().sell.likes[p].includes(R_.makes)) : [];
+    const value = R_.makes ? usualPrice(R_.makes) : 0, liked = R_.makes ? Object.keys(CR().sell.likes).filter(p => CR().sell.likes[p].includes(R_.makes)) : [];
     const box = m => { const have = H.mat(E.S, m), need = R_.needs[m], ok = have >= need;
       return `<button type="button" class="cbox" data-info="mat:${m}"><span class="cslot" style="border:${ok ? '1.5px solid #5E9A9B' : '1.5px dashed #B04A34'}">${matPic(m)}</span><span style="font-size:13px;line-height:1.2;text-align:center;color:#2B2118">${esc(mname(m))}</span><span style="font-family:var(--sc);font-weight:800;font-size:13px;color:${ok ? '#2E6566' : '#8E3524'}">${Math.min(have, need)} / ${need}</span></button>`; };
     const hint = st.key === 'missing' ? ui('youNeed', { g: st.miss.map(([m, n]) => `${n} ${mname(m)}`).join(', ') }) + ' ' + whereToGet(st.miss[0][0]) + '.'
       : st.key === 'level' ? ui('needsCraftLevel', { c: ui('craft_' + craft), n: R_.level, l: craftLevel(craft) }) : st.key === 'fitted' ? ui('alreadyFitted') + '.' : '';
     const facts = [[ui('factMakes'), R_.crate ? ui(R_.n > 1 ? 'nCrates' : 'nCrate', { n: R_.n }) : '×' + R_.n],
-      [ui('factSells'), value ? (liked.length ? ui('sellsMore', { n: value, p: W().places[liked[0]] ? W().places[liked[0]].name : liked[0] }) : ui('sellsFor', { n: value })) : ui('atMarket')],
+      [ui('factSells'), R_.cart || R_.fx ? ui('notForSale') : value ? (liked.length ? ui(value === 1 ? 'sellsMoreOne' : 'sellsMore', { n: value, p: W().places[liked[0]] ? W().places[liked[0]].name : liked[0] }) : ui(value === 1 ? 'sellsForOne' : 'sellsFor', { n: value })) : ui('atMarket')],
       [ui('factMade'), made ? ui(made > 1 ? 'madeTimes' : 'madeOnce', { n: made }) : ui('madeNever')]];
     const btn = mode === 'cook' ? (st.key === 'ready' ? `<button class="btn-gold" id="crmake">${ico(CR().stations[sta].icon, 18, '#1B1208')}${esc(ui('cookIt', { v: ui('verb_' + craft) }))}</button>` : `<button class="btn-gold" disabled style="opacity:0.55">${ico('lock', 18, '#1B1208')}${esc(st.key === 'level' ? st.text : st.key === 'fitted' ? ui('alreadyFitted') : ui('needsMore'))}</button>`)
       : mode === 'go' ? `<button class="btn-gold" id="crgoto">${ico(CR().stations[sta].icon, 18, '#1B1208')}${esc(ui('goToStation', { s: ui('st_' + sta).toLowerCase() }))}</button>` : '';
@@ -141,9 +141,9 @@
   // and what came of it.
   function makeView(r, t) {
     const R_ = CR().recipes[r], craft = R_.craft, st = recipeState(r), res = !t && CR_RES && CR_RES.r === r ? CR_RES : null, sk = craftSkill(r), base = craftBase(r);
-    const made = (E.S.made || {})[r] || 0, it = R.items[R_.makes] || {}, value = R_.makes ? CR().sell.value[R_.makes] : 0;
+    const made = (E.S.made || {})[r] || 0, it = R.items[R_.makes] || {}, value = R_.makes ? usualPrice(R_.makes) : 0;
     const tags = [it.heal ? [ui('tagHeals', { n: it.heal }), 'good'] : 0, it.cond ? [(L().conditions[it.cond] || [it.cond])[0] + (it.days ? ' · ' + ui('tagDays', { n: it.days }) : ''), 'good'] : 0,
-      it.cures ? [ui('tagCures', { c: (L().conditions[it.cures] || [it.cures])[0] }), 'good'] : 0, it.food ? [ui('tagFood'), ''] : 0, value ? [ui('sellsFor', { n: value }), ''] : 0].filter(Boolean);
+      it.cures ? [ui('tagCures', { c: (L().conditions[it.cures] || [it.cures])[0] }), 'good'] : 0, it.food ? [ui('tagFood'), ''] : 0, value ? [ui(value === 1 ? 'sellsForOne' : 'sellsFor', { n: value }), ''] : 0].filter(Boolean);
     const ref = madeOf(R_);
     const dish = res ? `<div style="display:flex;align-items:center;gap:12px"><span class="cslot" style="width:52px;height:52px">${madePic(R_, 24)}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA">${esc(recipeName(r))}</span><span style="font-size:13px;color:#B9C6CF">${esc(ui('craft_' + craft))}</span></span></div>`
       : parchment(`<div style="display:flex;gap:12px"><${ref ? `button type="button" data-info="${ref}"` : 'span'} class="cslot cdish">${madePic(R_, 40)}</${ref ? 'button' : 'span'}>
@@ -258,9 +258,9 @@
       const skilled = !R_.quality && (R_.makes || R_.mat) && lvBefore >= CR().levels.extraFrom && Math.random() < CR().levels.extraChance;
       // Gear gets a quality instead of an extra piece (craften v3): how well the test went, your level, a rare material.
       const q = R_.quality ? qualityOf(R_, res, lvBefore) : null; if (q) fine = false;
-      const n = R_.n + (fine ? 1 : 0) + (skilled ? 1 : 0) + (r === 'healing_draught' ? passive(E.S, 'brewMore') || 0 : 0);
+      let n = R_.n + (fine ? 1 : 0) + (skilled ? 1 : 0) + (r === 'healing_draught' ? passive(E.S, 'brewMore') || 0 : 0);
       if (R_.makes) H.give(E.S, q && q !== 'common' ? R_.makes + '~' + q : R_.makes, n);
-      if (R_.mat) giveMat(E.S, R_.mat, n);   // what does not fit is lost; makeRecipe checked the room for the plain count
+      if (R_.mat) n = giveMat(E.S, R_.mat, n) || R_.n;   // an extra one that does not fit is not counted; makeRecipe checked the room for the plain count
       if (R_.crate) { const c = ensureTrade(E.S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
         c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
       if (R_.fx === 'harness') { ensureTrade(E.S); E.S.cart.cap += CR().harnessBonus; E.S.cart.harness = true; }
@@ -381,7 +381,7 @@
     const used = bagSlots(E.S);
     return `<div style="display:flex;align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:5px;font-family:var(--sc);font-weight:700;font-size:12px;color:#E0C48A">${ico('bag', 14, '#E0C48A')}${ui('bagCap', { a: used, b: CR().bag.slots })}</span><span class="bar" style="height:6px"><span style="width:${Math.min(100, used / CR().bag.slots * 100)}%;background:#A9894E"></span></span></div>
     <div style="position:relative"><div class="pgrid">${grid}</div>${tip}</div>
-    ${Object.keys(E.S.mats).length ? '' : `<p class="empty-note">${ui('bagEmptyLong')}</p>`}
+    ${Object.keys(E.S.mats).length ? '' : `<p class="empty-note">${ui('matsLater')}</p>`}
     <button class="btn-dark" id="openbook" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('book', 16, '#F2C46E')}${ui('recipeBook')}</button>`;
   }
 

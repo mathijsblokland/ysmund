@@ -1278,7 +1278,7 @@ function scrapOf(k) {
   return out;
 }
 const canScrap = k => !itemNeed(k) && (Object.keys(scrapOf(k)).length > 0 || (CR().dismantle[k] && !knows(S, CR().dismantle[k])));
-function takeApart(k) { tookApart(k, Math.random() < apartChance(S, 'works')); }
+function takeApart(k) { if (!fitsAll(S, scrapOf(k))) { PACKMSG = ui('apartFull', { i: iname(k) }); return heroView(); } tookApart(k, Math.random() < apartChance(S, 'works')); }
 // The hidden odds of taking a thing apart (crafting.js: scrap): 'works' or 'learn', with Craft.
 const apartChance = (S_, what) => { const P = CR().scrap; return Math.round(Math.min(P[what + 'Most'] ?? 1, (P[what] ?? 1) + (P.perCraft || 0) * Math.max(0, skill(S_, 'craft'))) * 100) / 100; };
 H.apartChance = (S_, what) => apartChance(S_, what);
@@ -1742,7 +1742,7 @@ const {
 } = Object.assign(PART, window.PARTS.caravanView(PART));
 const {
   CR, recipeName, learnRecipe, hearOf, knows, mname, mdesc, whereToGet, takeMat, giveMat, listMats, ensureCraft,
-  craftQuestCheck, bagSlots, addMats
+  craftQuestCheck, bagSlots, addMats, fitsAll
 } = Object.assign(PART, window.PARTS.craftRules(PART));
 const {
   openCraft, cooked, craftTest, craftView, recipesView, matsTab, bindSheet

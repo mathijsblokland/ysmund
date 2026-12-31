@@ -37,7 +37,7 @@ const source = () => { let t = ''; for (const f of fs.readdirSync(path.join(R.ro
   for (const f of require('../tools/storycheck/world').storyPaths(R.root)) { const s = fs.readFileSync(path.join(R.root, f), 'utf8');
     for (const m of s.matchAll(/\b(?:flag|quest)\.(\w+) is (?:not )?(?:"([^"]+)"|([a-z]\w*))/g)) if (m[3] !== 'not' && m[3] !== 'started') t += `S.${m[1]} === '${m[2] || m[3]}'\n`;
     for (const m of s.matchAll(/\b(\w+): '(\w+)'/g)) t += `S.${m[1]} = '${m[2]}'\n`; for (const m of s.matchAll(/\b(?:[a-z]+\.)?(\w+) (>=|<=|>|<) (\d+)/g)) t += `S.${m[1]} ${m[2]} ${m[3]}\n`; for (const m of s.matchAll(/(\w+): \{ add:/g)) t += `S.flags.${m[1]} || 0\n`; }
-  return t + ['engine', 'scenes', 'fights', 'trade', 'map'].map(f => path.join(R.root, 'js', f + '.js')).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n'); };
+  return t + fs.readdirSync(path.join(R.root, 'js')).filter(f => f.endsWith('.js')).map(f => path.join(R.root, 'js', f)).map(f => fs.readFileSync(f, 'utf8')).join('\n'); };
 function wordsFor(src) {   // S.flags.x === 'open' and S.flags.x = 'open' both tell that 'open' is a value of x
   const m = {}; for (const x of src.matchAll(/\.(\w+)\s*(?:===|!==|=)\s*(?:'([^'\n]*)'|"([^"\n]*)")/g)) (m[x[1]] = m[x[1]] || new Set()).add(x[2] === undefined ? x[3] : x[2]);
   for (const x of src.matchAll(/finish\('\w+', '(\w+)', '(\w+)'/g)) (m[x[1]] = m[x[1]] || new Set()).add(x[2]);   // how a small story ended

@@ -37,6 +37,8 @@ Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, re
 | `'@after'` | waar je heen ging, voordat een gebeurtenis je ophield |
 | `'@map'`, `'@market'`, `'@craft'` | de kaart, de markt, de werkbank |
 
+`dark: 'een_beeld'` maakt het scherm zwart met één beeld over de hele pagina, zoals na het derde drankspel.
+
 Een scène kan ook zelf doorsturen met `redirect`: `redirect: { if: 'flag.wolves_cleared', go: 'shrine' }`. Dan zijn `text` en `choices` niet nodig als er altijd iets past. Met `event: 'city'` kan er bij binnenkomst eerst een gebeurtenis zijn, als er een nieuwe dag is begonnen. Staat er in een scène een keuze die alles kan beëindigen, zet er dan `fatal: true` bij: dan waarschuwt het spel. Een laatste scène krijgt `end: true`, met `next: 'world'` of `passed: { how: '...', why: '...' }`.
 
 Het midden van een stad krijgt `town: 'camp'`: dan weet het spel dat je er bent geweest en kan er later iets op straat gebeuren. `art: '@town'` is het beeld van de stad waar je bent.
@@ -62,7 +64,7 @@ Een gebeurtenis is een scène met `deck`: de stapel waar het spel hem uit trekt.
 | `check`, `success`, `failure` | Een test: `check: { skill: 'persuasion', level: 3, bonus: { if: '...', add: 1 } }`. Tekst, effect, xp en go staan dan in `success` en `failure` |
 | `bet` | Een weddenschap bij een test: je hebt het bedrag nodig, wint het als de test lukt en verliest het anders. `{price}` is het bedrag vooraf, `{flag.stake}` achteraf |
 | `shop` | `{ id: 'buy-and-sell', shop: 'greta1' }` opent een winkel uit `data/shops.js` |
-| `service` | `{ id: 'look-for-people', service: 'hire' }`: een keuze die de spelregels maken: `hire`, `search` (zoektocht) of `pool` |
+| `service` | `{ id: 'look-for-people', service: 'hire' }`: een keuze die de spelregels maken: `hire` of `search` (zoektocht) |
 | `gather` | Materialen zoeken: `{ id: 'gather_ysmund', title, gather: { place: 'ysmund', skill: 'survival' }, found, nothing, closed, bonus }`. De regels (drie keer per week) doet het spel |
 | `once` | Eén keer; de naam is een vlag die aangaat |
 | `repeat: true` | Mag altijd opnieuw |
@@ -109,6 +111,18 @@ Achter `>=` en `<` kan ook iets anders van de held staan: `flag.wed_salt > flag.
 
 Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 
+### Woorden van de spelregels
+
+Sommige dingen rekent het spel uit, zoals de inzet aan een speeltafel. Daar heeft een verhaal woorden voor, met een punt erin. Ze werken in een voorwaarde (`show: 'game.on'`), in tekst (`{game.rival}`), als getal (`price: 'game.stake'`) en in een test (`check: { skill: 'game.throw_with', level: 'game.grip_level' }`).
+
+| Woorden | Waarover | Staan in |
+|---|---|---|
+| `game.` · `drink.` | de kroegspellen | `js/tavern.js` |
+| `pool.` | de Still Pool: opnieuw skills kiezen | `js/world-rules.js` |
+| `fall.` | wat een verloren gevecht je kost | `js/world-rules.js` |
+
+Een nieuw woord erbij is één regel in dat bestand (`STORY_RULES`). De verhaalcontrole kent het dan meteen.
+
 ## Effecten
 
 | Voorbeeld | Wat het doet |
@@ -128,6 +142,6 @@ Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 | `chapterDone: { number: 2, title, ending: 'outcome2', stars: { 'The Sealed Deep': 3 } }` | een hoofdstuk in de open wereld is klaar |
 | `strain: 'spire'` | je wordt er moe van, tot je rust |
 | `act: 2` · `nights: 0` · `nights: { add: 1 }` · `day: { add: 1 }` · `cityEvent: true` | de tijd in hoofdstuk 1; bij `cityEvent` kan er iets gebeuren als je weer in de stad komt |
-| `do: 'naam'` | de nooduitgang: code met een naam in `js/story-code.js` |
+| `do: 'naam'` · `do: 'bet low'` | de nooduitgang: code met een naam in `js/story-code.js` (kroegspellen: `js/tavern.js`). Een tweede woord gaat mee naar die code |
 
 Een getal kan ook `{ if: '...', is: 30, else: 20 }` zijn. Een lijst van effecten gebeurt op volgorde, en `{ if: '...', gold: 5, else: { gold: 1 } }` gebeurt alleen soms. Van `{ first: [ { if: '...', gold: 5 }, { gold: 1 } ] }` gebeurt alleen het eerste dat past.

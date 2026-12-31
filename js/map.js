@@ -100,7 +100,7 @@
     E.SCREEN = 'map';
     E.VIEW = 'map';
     const P = W().places;
-    const ids = Object.keys(P).filter(id => S.known[id] || P[id].rumour && P[id].rumour(S));
+    const ids = Object.keys(P).filter(id => S.known[id] || (P[id].rumour || []).some(q => (S.quests || {})[q] === 'active'));
     const TH = chapter().threats || {}, thIds = Object.keys(TH).filter(id => S.known[TH[id].near]);
     const thSel = E.SEL && E.SEL.startsWith('threat:') && thIds.includes(E.SEL.slice(7)) ? E.SEL.slice(7) : null;
     if (!thSel && (!E.SEL || !E.SEL.startsWith('place:'))) E.SEL = 'place:' + S.place;

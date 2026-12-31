@@ -1815,6 +1815,9 @@ function makePrice(place, k, extra = 0) { const SL = CR().sell, v = itemValue(k)
   return Math.max(1, Math.min(Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p)), ...asks.map(n => n - 1))); }
 H.iname = k => iname(k);
 H.skill = (S_, k) => skill(S_, k);
+// Shorter journeys (craften v3): what you made counts once, however many of these things you have. Talents still add.
+H.roadLess = (S_, k) => { let perk = 0; perkFx(S_).forEach(fx => { if (fx.passive && typeof fx.passive[k] === 'number') perk += fx.passive[k]; });
+  const made = gearFx(S_).some(([, p]) => p[k]) ? 1 : 0; return perk + made; };
 H.passive = (S_, k) => passive(S_, k); H.doCheck = (S_, k, dc) => doCheck(S_, k, dc, 0);   // (for the tests)
 H.coreFit = () => CORE_FIT;   // (for the tests)
 H.kindNames = () => Object.assign({ '@back': 1 }, ACTION_BADGE, KIND_BADGE);
@@ -2302,9 +2305,10 @@ H.crewWith = (S_, role) => crewWith(S_, role);
 H.crewName = (S_, role) => (crewWith(S_, role) || {}).name || '';
 H.seatFree = S_ => ensureCaravan(S_).crew.length < seats(S_);
 // A damaged cart carries half; crates that no longer fit fall off and are lost. Returns what was lost ('' if nothing).
-H.damageCart = S_ => { if (H.cartSturdy(S_)) return ''; ensureCaravan(S_).cart.cond = 'damaged'; const over = cartUsed() - capNow(); return over > 0 ? H.loseCargo(S_, over) : ''; };
+H.damageCart = S_ => { if (Math.random() < H.cartSturdy(S_)) return ''; ensureCaravan(S_).cart.cond = 'damaged'; const over = cartUsed() - capNow(); return over > 0 ? H.loseCargo(S_, over) : ''; };
 H.repairCart = S_ => { ensureCaravan(S_).cart.cond = 'intact'; };
-H.cartSturdy = S_ => Object.keys(ensureCaravan(S_).cart.works || {}).some(r => ((CR().recipes[r] || {}).cart || {}).sturdy);   // iron-bound: nothing on the road breaks it (craften v3)
+// Iron-bound (craften v3): sturdy 0.5 = half of what would break your cart on the road does not. It still wears, slower.
+H.cartSturdy = S_ => Math.max(0, ...Object.keys(ensureCaravan(S_).cart.works || {}).map(r => +(((CR().recipes[r] || {}).cart || {}).sturdy || 0)));
 H.cartDamaged = S_ => ensureCaravan(S_).cart.cond === 'damaged';
 H.covered = S_ => !!(CV().carts[ensureCaravan(S_).cart.kind] || {}).covered;
 H.buyCart = (S_, kind) => { const c = ensureCaravan(S_).cart, K = CV().carts[kind]; c.kind = kind; c.cap = K.cap + (c.harness ? CR().harnessBonus : 0); c.cond = 'intact'; if (c.fit && !CV().fitFrom.includes(kind)) delete c.fit; };

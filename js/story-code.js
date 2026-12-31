@@ -9,7 +9,8 @@ window.STORY_CODE = {
   'warm-stones': S => { S.hp = Math.max(S.hp, Math.ceil(window.H.maxhp(S) * 0.75)); },
   // Somebody shares a dish (craften v3): a cooked recipe you do not know yet becomes a rumour you tasted. {found} says what.
   'taste-a-dish': S => { const H = window.H, C = window.CRAFT.recipes, h = S.heard || {};
-    const l = Object.keys(C).filter(r => C[r].craft === 'cooking' && !C[r].cls && !C[r].mat && !(h[r] || {}).taste && !H.knows(S, r) && (C[r].level || 1) <= 12);
+    const T = window.CRAFT.taste || {}, here = T[S.place] || T.road || [];   // the dishes of this place (data/crafting.js: taste)
+    const l = here.filter(r => C[r] && !(h[r] || {}).taste && !H.knows(S, r));
     const r = l.length ? l[Math.floor(Math.random() * l.length)] : null;
     S.hp = Math.min(H.maxhp(S), S.hp + 2);
     if (r) { H.hear(S, r, 'taste', S.place || 1); S.lastFind = `${H.recipeName(r)}. You eat slowly and try to name what is in it. <b>A rumour in your Recipe Book. +2 health.</b>`; }

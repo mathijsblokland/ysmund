@@ -110,7 +110,7 @@ RECIPES({
       test: 1,
       unlock: ['start'],
       known: ['all'],
-      makes: { mat: 'glass_vial', count: 2 },
+      makes: { mat: 'glass_vial', count: 1 },
       learn: { how: 'Every alchemist starts by blowing glass.', hint: 'Burn the weed of the sea, very hot.' } },
 
     // Craften v3, step 8: the rest of Alchemy (docs/recepten/alchemy.md). Most come as a choice at a craft level up.
@@ -119,7 +119,7 @@ RECIPES({
       test: 1,
       unlock: ['start'],
       known: ['all'],
-      makes: { mat: 'distilled_spirit', count: 2 },
+      makes: { mat: 'distilled_spirit', count: 1 },
       learn: { how: 'Every alchemist learns to run a still.', hint: 'Wine, boiled down, with something sharp.' } },
 
     lamp_oil: {
@@ -127,7 +127,7 @@ RECIPES({
       needs: { whale_oil: 1, tallow: 1 },
       test: 1,
       unlock: ['level', 'experiment'],
-      makes: { mat: 'lamp_oil', count: 2 },
+      makes: { mat: 'lamp_oil', count: 1 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Oil and fat, cooked clear.' } },
 
     smelling_salts: {
@@ -148,7 +148,7 @@ RECIPES({
       needs: { sulphur: 2, coal: 1 },
       test: 2,
       unlock: ['level'],
-      makes: { mat: 'sulphur_powder', count: 2 },
+      makes: { mat: 'sulphur_powder', count: 1 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Yellow stone and black, ground together.' } },
 
     strong_draught: {

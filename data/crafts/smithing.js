@@ -97,7 +97,7 @@ RECIPES({
       test: 1,
       unlock: ['start'],
       known: ['all'],
-      makes: { mat: 'iron_bar', count: 2 },
+      makes: { mat: 'iron_bar', count: 1 },
       learn: { how: 'Every smith starts here.', hint: 'Ore and coal, in a fire hot enough.' } },
 
     silver_blank: {
@@ -114,7 +114,7 @@ RECIPES({
       test: 1,
       unlock: ['start'],
       known: ['all'],
-      makes: { mat: 'rivets', count: 3 },
+      makes: { mat: 'rivets', count: 1 },
       learn: { how: 'Every smith starts with rivets.', hint: 'Copper, and a hot fire.' } },
 
     blade_blank: {
@@ -279,7 +279,7 @@ RECIPES({
       needs: { steel_bar: 1, rivets: 1 },
       test: 4,
       unlock: ['level'],
-      makes: { mat: 'mail_rings', count: 2 },
+      makes: { mat: 'mail_rings', count: 1 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Steel drawn into rings and riveted shut.' } },
 
     hauberk: {
@@ -313,7 +313,7 @@ RECIPES({
       needs: { copper_ore: 2, tallow: 1 },
       test: 4,
       unlock: ['level'],
-      makes: { mat: 'copper_wire', count: 2 },
+      makes: { mat: 'copper_wire', count: 1 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Copper, drawn thin through grease.' } },
 
     fishhook_set: {
@@ -373,7 +373,7 @@ RECIPES({
       needs: { iron_bar: 2, wood: 2, pine_resin: 1 },
       test: 5,
       unlock: ['level'],
-      makes: { cart: { name: 'Iron-bound Wheels', text: 'Iron on every rim and spoke. Your cart does not break on the road.', sturdy: true } },
+      makes: { cart: { name: 'Iron-bound Wheels', text: 'Iron on every rim and spoke. They still wear, but slowly: your cart breaks half as often on the road.', sturdy: 0.5 } },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Iron bands, wood, and resin for the joints.' } },
 
     silver_ring: {

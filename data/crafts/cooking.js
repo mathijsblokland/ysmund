@@ -96,7 +96,7 @@ RECIPES({
       test: 1,
       unlock: ['start'],
       known: ['all'],
-      makes: { mat: 'tallow', count: 2 },
+      makes: { mat: 'tallow', count: 1 },
       learn: { how: 'Every cook knows how to boil fat.', hint: 'Fat, boiled down.' } },
 
     // Craften v3, step 8: the rest of Cooking (docs/recepten/cooking.md). Most come as a choice at a craft level up.
@@ -105,7 +105,7 @@ RECIPES({
       test: 1,
       unlock: ['start'],
       known: ['all'],
-      makes: { mat: 'flour', count: 2 },
+      makes: { mat: 'flour', count: 1 },
       learn: { how: 'Every cook knows how to grind grain.', hint: 'Grain, ground fine.' } },
 
     trail_bread: {

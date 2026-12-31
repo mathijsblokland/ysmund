@@ -22,6 +22,14 @@ Dit bestand houdt bij wat besloten is en hoe ver we zijn. Werk de stand bij in d
 - [x] PR 10: Smeden gevuld (49 recepten): rivets, blade blank, shield boss, steel bar, mail rings, copper wire en frost steel als bewerkt materiaal; wapens en harnas met een eigen karakter, gereedschap en drie keer werk aan je kar.
 - [x] PR 11: Leerwerk gevuld (54 recepten): leather straps, bowstring, waxed cord, parchment en hard leather als bewerkt materiaal; bogen, stille kleding, gereedschap, een grotere Pack (passive `packRoom`) en vier keer werk aan je kar.
 - [x] PR 12: Runen gevuld (54 recepten): rune stone, rune inlay, rune paper en spell glass als bewerkt materiaal; runen om voor te lezen, staven voor de Mage, bedels met een eigen effect, gereedschap en drie keer werk aan je kar.
+- [x] PR 13: antwoorden van 31 december verwerkt. Bewerkte materialen geven er 1 (reisvoedsel niet); kortere reizen van wat je maakte tellen samen hoogstens 1 dag; proeven geeft een gerecht van de streek (`taste` in data/crafting.js). IJzeren wielen en de herstelrune slijten wel, maar langzamer: `sturdy: 0.5`, je kar breekt half zo vaak.
+
+Besluiten van 31 december:
+- Level 25 voor 348 ervaring blijft. Slopen kan overal. Vijanden laten alleen materialen achter.
+- Wapens tot +3 schade, harnas tot armour 3: hogere recepten verschillen door hun effect. Bommen tot 10 schade blijven.
+- Later: echte eigenschappen (passives) bij rare en epic, in plaats van +1 op een skill.
+- Later: voorwerpen die in een verhaal iets openen (Watch Seal, Spirit Rune, Gate Key).
+- Eerst mergen en spelen; daarna verhalen die recepten leren of er een gerucht over geven, en de meesters.
 - [ ] Daarna: de legendes (H4), de meesters en de verhalen die recepten leren of er een gerucht over geven (`rumour`). alchemie, smeden, leerwerk en runen vullen, met de verhalen die ze leren en de meesters.
 
 ## Besluiten

@@ -191,9 +191,9 @@ test('made materials: everyone knows them, and an iron bar goes into iron spikes
   H(g).learn(g.S, 'iron_spikes'); g.S.mats = { iron_ore: 2, coal: 1, hide: 1 }; g.S.skills.craft = 3;   // a mage with some craft
   g.pick('Cook and craft'); g.q('[data-st=forge]').click();
   g.S.skills.craft = 1; g.make('iron_bar'); g.nextCards('0'); g.q('#crgo').click(); g.settle(); g.S.skills.craft = 3;
-  assert.equal(H(g).mat(g.S, 'iron_bar'), 2, 'two bars from two ore and a coal');
+  assert.equal(H(g).mat(g.S, 'iron_bar'), 1, 'one bar from two ore and a coal (31 December: made materials come one at a time)');
   g.q('#crlist').click(); g.make('iron_spikes'); g.nextCards('x2'); g.q('#crgo').click(); g.settle();
-  assert.ok(g.S.items.iron_spikes >= 1); assert.equal(H(g).mat(g.S, 'iron_bar'), 1);
+  assert.ok(g.S.items.iron_spikes >= 1); assert.equal(H(g).mat(g.S, 'iron_bar'), 0);
 });
 
 // Craften v3, step 5: taking things apart, version 2, and blueprints.
@@ -269,8 +269,19 @@ test('gear, tools, draughts and cart work give edges: two cards, a craft bonus, 
   delete S.conditions.fortune; g.nextCards('miss', '+1'); assert.equal(H(g).doCheck(S, 'arms', 1).card, 'miss');
   H(g).addTimed(S, 'warded', 1); H(g).addCondition(S, 'poisoned'); assert.equal(S.conditions.poisoned, undefined, 'warded: no poison');
   // Cart work: room on the cart and nothing breaks it
-  g.w.CRAFT.recipes.t_cart = { craft: 'smithing', needs: {}, dc: 1, fx: 't_cart', n: 1, cart: { passive: { cartRoom: 2 }, sturdy: true } };
+  g.w.CRAFT.recipes.t_cart = { craft: 'smithing', needs: {}, dc: 1, fx: 't_cart', n: 1, cart: { passive: { cartRoom: 2 }, sturdy: 0.5 } };
   g.w.H.buyCart(S, 'handcart'); S.cart.works = { t_cart: 1 };
-  assert.equal(H(g).passive(S, 'cartRoom'), 2); assert.equal(H(g).cartSturdy(S), true);
-  H(g).damageCart(S); assert.equal(H(g).cartDamaged(S), false);
+  assert.equal(H(g).passive(S, 'cartRoom'), 2); assert.equal(H(g).cartSturdy(S), 0.5);
+  g.w.Math.random = () => 0.3; H(g).damageCart(S); assert.equal(H(g).cartDamaged(S), false, 'it holds, often');
+  g.w.Math.random = () => 0.7; H(g).damageCart(S); assert.equal(H(g).cartDamaged(S), true, 'it still wears');
+});
+
+// Answers of 31 December: made things shorten a journey by one day at most, and tasting gives a dish of the place.
+test('three things that shorten a journey still save one day; a dish you taste belongs to the place', () => {
+  const g = inWorld({ cls: 'ranger' }), H_ = H(g), S = g.S;
+  ['wayfinder_rune', 'gate_key'].forEach(k => H_.give(S, k)); assert.equal(H_.passive(S, 'fastRoad'), 2);
+  assert.equal(H_.roadLess(S, 'fastRoad'), 1, 'counted once');
+  g.at('wv_ct_cookstall'); g.pick('Pay and taste it'); g.settle();
+  const r = Object.keys(S.heard || {}).find(x => S.heard[x].taste);
+  assert.ok(g.w.CRAFT.taste.ysmund.includes(r), `${r} is a Ysmund dish`);
 });

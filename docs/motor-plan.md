@@ -11,7 +11,8 @@
 - [x] Stap 4: reparaties van oude saves (`js/old-saves.js`)
 - [x] Stap 5: skillpagina en account (`js/tree-view.js`, `js/account-view.js`). De motor is nu 196 kB.
 - [x] Stap 6: vijanden als één blok (`data/enemies.js`, gelezen door `js/enemies.js`)
-- [ ] Later: de teksten van de taveerne en `data/world.js`, opmaak uit de code
+- [x] Stap 7: de kroegspellen, wakker worden na een val en de Still Pool zijn verhaalbestanden (`data/story/open-world/places/`). De regels staan in `js/tavern.js` en `js/world-rules.js`, de cijfers in `data/tavern.js` en `data/world.js`.
+- [ ] Later: opmaak uit de code, per scherm
 
 ## Hoe een deel werkt
 Een deel is een functie in `window.PARTS`, net als `js/trade.js`. Het krijgt van de motor `E`: alles wat het mag gebruiken (`PART`, onderaan `js/engine.js`). Wat het teruggeeft, kunnen de motor en de delen erna gebruiken.

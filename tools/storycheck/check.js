@@ -11,11 +11,11 @@ const SHAPE = {
   stage: { when: 'condition!', card: 'card!' }, clue: { main: 'flagUse!' },
   gather: { id: 'gatherName!', gather: 'gatherAt!', title: TEXT + '!', found: TEXT + '!', nothing: TEXT + '!', closed: TEXT + '!', bonus: 'bonus' }, finish: { effect: 'effect!', text: TEXT + '!' },
   quest: { id: 'any!', finish: 'finish', later: 'condition', title: TEXT + '!', type: TEXT + '!', where: TEXT, glyph: TEXT, colour: TEXT, text: PART + '!', steps: 'steps!', choices: 'notes', reward: PART },
-  scene: { event: 'deck', end: 'yes', fatal: 'yes', chapterNo: 'number', chapterTitle: TEXT, passed: 'any', next: 'any', town: 'place', deck: 'decks', openWorld: 'decks', starts: 'yes', title: TEXT + '!', art: 'art!', text: 'page!', when: 'condition', enter: 'effect', redirect: 'go', choices: 'choices!' },
+  scene: { dark: 'art', event: 'deck', end: 'yes', fatal: 'yes', chapterNo: 'number', chapterTitle: TEXT, passed: 'any', next: 'any', town: 'place', deck: 'decks', openWorld: 'decks', starts: 'yes', title: TEXT + '!', art: 'art!', text: 'page!', when: 'condition', enter: 'effect', redirect: 'go', choices: 'choices!' },
   choice: { id: 'name!', title: PART + '!', show: 'condition', need: 'condition', needText: PART, once: 'flagName', repeat: 'yes', starts: 'questName', badge: 'badge', day: 'yes', stay: 'yes', crew: 'role', cooldown: 'number', limit: 'number', cost: 'number', time: 'number', price: 'amount', bet: 'amount', check: 'check', success: 'result', failure: 'result', text: PART, effect: 'effect', xp: 'number', go: 'go', fight: 'fight', again: TEXT, main: 'yes', event: 'any', noReach: 'yes' },
   addition: { text: 'page', choices: 'choices', enter: 'effect', at: 'side', before: 'any' }, echo: { if: 'condition!', text: PART + '!' }, help: { if: 'condition!', damage: 'number!', text: PART + '!' },
   fight: { enemies: 'enemies!', win: 'end', lose: 'end', boss: 'yes', title: TEXT, help: 'help' }, end: { go: 'go', effect: 'effect' },
-  check: { skill: 'skill!', level: 'number!', bonus: 'bonus' },
+  check: { skill: 'checkSkill!', level: 'level!', bonus: 'bonus' },
   result: { text: PART, effect: 'effect', xp: 'number', go: 'go', fight: 'fight' },
   step: { text: PART + '!', done: 'condition!' }, note: { if: 'condition!', text: PART + '!', note: PART + '!' }
 };
@@ -61,9 +61,10 @@ function check(files, world) {
   }
 
   // ---------- what all stories together have ----------
-  const fights = new Map(), scenes = new Map(), quests = new Set(world.quests), set = new Map(), used = new Map(), leads = new Set(world.leads || []), sceneAt = {};
+  const fights = new Map(), scenes = new Map(), places = new Map(), quests = new Set(world.quests), set = new Map(), used = new Map(), leads = new Set(world.leads || []), sceneAt = {};
   for (const s of stories) for (const id of Object.keys(s.def.fights || {})) { if (fights.has(id) || world.fights.has(id)) errors.push({ file: s.file, line: 1, at: id, text: `Er is al een gevecht met de naam "${id}".` }); fights.set(id, s.file); }
-  for (const s of stories) { for (const id of Object.keys(s.def.scenes || {})) { if (scenes.has(id)) s.twice = [...(s.twice || []), [id, scenes.get(id)]]; else scenes.set(id, s.file); } if (s.def.quest && s.def.quest.id) quests.add(s.def.quest.id); }
+  // Chapter 1 and the open world may have a scene with the same name (ko).
+  for (const s of stories) { for (const id of Object.keys(s.def.scenes || {})) { const key = `${s.def.chapter || 'world'}/${id}`; if (places.has(key)) s.twice = [...(s.twice || []), [id, places.get(key)]]; else places.set(key, s.file); if (!scenes.has(id)) scenes.set(id, s.file); } if (s.def.quest && s.def.quest.id) quests.add(s.def.quest.id); }
   // Every choice in a scene, also what other stories add to it.
   const flatChoices = (def, l) => (Array.isArray(l) ? l : []).flatMap(c => c && c.use ? (def.shared || {})[c.use] || [] : [c]);
   const idsIn = id => new Set(stories.flatMap(({ def }) => [...flatChoices(def, ((def.scenes || {})[id] || {}).choices), ...[].concat((def.addTo || {})[id] || []).flatMap(x => flatChoices(def, x && x.choices ? x.choices : [x]))]).map(c => c && c.id).concat([...world.ids].filter(x => x.startsWith(id + '#')).map(x => x.slice(id.length + 1))));
@@ -118,7 +119,7 @@ function check(files, world) {
       yes: (v, k) => { if (v !== true) say(`Bij "${k}" kan alleen true. Niet nodig? Laat de regel dan weg.`, k); },
       amount: (v, k) => { inside(v, 'is', k); attempt(k, v, () => L.amount(v)); }, bonus: (v, k) => { inside(v, 'add', k); attempt(k, v, () => L.amount(v, 'add')); },
       flagName: (v, k) => { if (typeof v !== 'string' || !/^\w+$/.test(v)) return say(`Bij "${k}" hoort de naam van een vlag.`, k); mark(set, v, { file, at, line: lineFor(v) }); mark(used, v, { file, at, line: lineFor(v) }); },
-      questName: v => known('quest', v), role: v => known('crew', v), skill: v => known('skill', v), art: v => { if (v === '@town') return; if (v && typeof v === 'object') { inside(v, 'art', 'art', x => checks.art(x)); return; } if (!world.art.has(v)) say(`Het beeld "${v}" bestaat niet, en er is ook geen beschrijving van.${near(v, world.art)}`, v); },
+      questName: v => known('quest', v), role: v => known('crew', v), skill: v => known('skill', v), checkSkill: v => { if (!L.ruled(v)) known('skill', v); }, level: (v, k) => { if (typeof v === 'string' ? !L.ruled(v) : true) checks.number(v, k); }, art: v => { if (v === '@town') return; if (v && typeof v === 'object') { inside(v, 'art', 'art', x => checks.art(x)); return; } if (!world.art.has(v)) say(`Het beeld "${v}" bestaat niet, en er is ook geen beschrijving van.${near(v, world.art)}`, v); },
       badge: v => { if (!world.badges.has(v) && !/^images\//.test(v)) say(`De badge "${v}" bestaat niet.${near(v, world.badges)}`, v); }, fight: v => { if (!world.fights.has(v) && !fights.has(v)) say(`Het gevecht "${v}" bestaat niet.${near(v, [...fights.keys(), ...world.fights])}`, v); },
       go: (v, k) => { attempt(k, v, () => L.where(v)); inside(v, 'go', k, id => { if (typeof id !== 'string' || id === '\u0000code') return; if (/^@/.test(id)) { if (!world.pages.has(id)) say(`"${id}" bestaat niet. Wel: ${[...world.pages].join(', ')}.`, id); return; } if (!isScene(id)) say(`De scène "${id}" bestaat niet.${near(id, [...scenes.keys(), ...world.scenes])}`, id); else leads.add(id); }); },
       effect: v => effect(v), result: (v, k, o) => shape(v, 'result', k, { paid: o.price != null }), check: (v, k) => shape(v, 'check', k, {}),
@@ -147,7 +148,7 @@ function check(files, world) {
         if (c.id && seen.has(c.id) && !l.some((d, k) => k < i && d.id === c.id && d.title === c.title)) say(`De id "${c.id}" staat twee keer in deze scène.`, c.id); seen.add(c.id); if (c.id && world.ids.has(`${id}#${c.id}`)) say(`De scène ${id} heeft al een keuze met de id "${c.id}".`, c.id);
         if (c.check) { for (const k of ['success', 'failure']) if (!c[k]) say(`Bij een test hoort ook "${k}".`, 'check'); for (const k of ['text', 'go', 'fight', 'xp']) if (c[k] != null) say(`"${k}" hoort bij een test in "success" en "failure".`, k + ':'); } else for (const k of ['success', 'failure']) if (c[k]) say(`"${k}" kan alleen bij een keuze met een "check".`, k);
         for (const [k, r] of c.check ? [['success', c.success], ['failure', c.failure]] : [['de keuze', c]]) if (r && r.go == null && !r.fight) say(`Waar kom je na ${k === 'de keuze' ? k : `"${k}"`}? "go" of "fight" mist.`, k);
-        if (c.check && typeof c.check.level === 'number' && (c.check.level < 1 || c.check.level > 6)) say(`Level ${c.check.level} kan niet: het loopt van 1 tot 6.`, 'level');
+        if (c.check && typeof c.check.level === 'number' && (c.check.level < 1 || c.check.level > 6) && !c.noReach) say(`Level ${c.check.level} kan niet: het loopt van 1 tot 6.`, 'level');
         if (c.need && c.needText == null) say('Zeg met "needText" waarom de keuze op slot zit.', 'need'); if (c.limit && !c.cooldown) say('"limit" heeft alleen zin met "cooldown".', 'limit'); });
       from = start; at = base;
       if (l.length && !/^(addTo|shared)/.test(base) && !l.some(c => stays(c) && l.some(d => stays(d) && [`not ${c.show}`, `not (${c.show})`].includes(d.show))) && l.every(c => c && (c.show || c.need || c.once || c.price != null || c.day || c.crew || (!c.repeat && (c.text || c.check) && [c, c.success, c.failure].some(r => r && r.go === id))))) say('Elke keuze hier kan verdwijnen of op slot zitten. Zorg voor een uitgang die er altijd is.', 'choices', hints);

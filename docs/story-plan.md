@@ -94,8 +94,8 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 - **Conflict in `story-record.json`:** voeg eerst de code samen en maak dan een nieuwe opname. Kies niet met de hand regels.
 
 ## Wat code blijft
-In `data/world.js` staan nog vier scènes die meer regel zijn dan verhaal: onderweg zijn, wakker worden na een nederlaag, en de twee scènes van de Still Pool (opnieuw skills kiezen).
+In `js/world-rules.js` staan nog vier scènes die de regels zelf vullen: onderweg zijn, mensen inhuren en zoektochten. Hun zinnen staan in `data/lang-en.js`. Vrede sluiten, winkels en dreigingen zijn ook regels.
 
 ## Wat de opname niet ziet
 - **Oude saves**: die hebben hun eigen test (`tests/saves/`).
-- **Kroegspellen, vrede sluiten, zoektochten en winkels** maar voor een deel: dat zijn regels van het spel, ze blijven code en hebben hun eigen tests.
+- **Vrede sluiten, zoektochten en winkels** maar voor een deel: dat zijn regels van het spel, ze blijven code en hebben hun eigen tests.

@@ -51,9 +51,9 @@ test("Dragon's Dice says the total and your bet when you lose", () => {
   const g = game().start(), sc = g.w.CHAPTERS.world.scenes.w_dice_first;
   const rolls = [4 / 6];   // the second die: 5
   g.w.Math.random = () => rolls.shift() ?? 0;
-  g.S.game = { stake: 20, bet: 'low', a: 5 };
-  const next = sc.choices[0]; next.fx(g.S);
-  assert.match(g.S.gameLine || JSON.stringify(g.S), /5 and 5<\/b>: 10\. You bet on low \(2 to 6\)/);
+  g.S.game = { id: 'dice', stake: 20, bet: 'low', a: 5 };
+  sc.choices[0].fx(g.S);
+  assert.match(g.w.CHAPTERS.world.scenes.w_game_end.text(g.S), /5 and 5<\/b>: 10\. You bet on low \(2 to 6\)/);
 });
 
 test('Planning the Search does not repeat what the page before already said', () => {

@@ -159,7 +159,7 @@ STORY({
             go: 'w_sm_abbey'
           } },
 
-        { id: 'ask-pool-under', service: 'pool' },
+        { id: 'ask-pool-under', title: 'Ask about the pool under the abbey', show: 'pool.open', go: 'w_pool' },
 
         { id: 'ask-tide-amulet',
           title: 'Ask Sister Ada about the tide amulet in the old book',

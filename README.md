@@ -25,9 +25,9 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `data/lang-en.js`: all English text. To add another language, copy this file.
 - `data/intro-en.js`: the story intro shown before you create your hero.
 - `data/chapter1.js`: how chapter 1 works (nights, the middle of the town, dealing the events). Its story is in `data/story`.
-- `data/world.js`: how the Rimewild works, the open world after chapter 1: the map, day and night, gathering, hiring and search parties. Its towns, tasks and events are in `data/story`.
+- `data/world.js`: the map of the Rimewild, the open world after chapter 1: places, roads and numbers. `js/world-rules.js`: how it works: arriving in a town, gathering, hiring and search parties. Its towns, tasks and events are in `data/story`.
 - `data/peace.js`: the puzzle that opens a market that shut you out, new every time, with one right order
-- `data/tavern.js`: games at the inns, played with the Fate Deck: the drinking contest (Ysmund), Goblin's Eye (Greyhold), Dragon's Dice (Saltmere) and arm wrestling (Hvitmark).
+- `data/tavern.js` (stakes, rivals, what a game pays), `js/tavern.js` (the rules) and `data/story/open-world/places/inn-games.js` (the texts): games at the inns, played with the Fate Deck: the drinking contest (Ysmund), Goblin's Eye (Greyhold), Dragon's Dice (Saltmere) and arm wrestling (Hvitmark).
 - `data/story/`: all the stories, one file each, without code. A folder per chapter and one for the open world, each with its own `side-quests` and `events`. Start one with `npm run nieuw-verhaal -- "The Frozen Bell"` (docs/nieuw-verhaal.md, all words in docs/story-language.md). `js/story.js` turns them into scenes.
 - `data/mapterrain.js` and `js/mapart.js`: the map of the Rimewild, drawn by code instead of one big picture: coast, land, ice, names, little drawings and fog. Change the land in `data/mapterrain.js`; each place gets a round picture (`place_<id>`, a full square: the game cuts the circle and draws the rim) above its pin. Never scale the map at rest: Safari blurs a scaled layer, so everything gets its real size (`--s`).
 - `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.

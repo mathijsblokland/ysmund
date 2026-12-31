@@ -3,6 +3,10 @@
 window.STORY_CODE = {
   // You wake up in an inn: patched up, but with a Brush with Death (rules: death).
   'knocked-out': S => window.H.knockedOut(S),
+  // From the Drowned Spire they carry you back to Ysmund: there is no inn out there.
+  'back-from-the-spire': S => { if (S.place === 'ruin') S.place = 'ysmund'; },
+  // The Still Pool: the points of your class skills are yours again.
+  'choose-skills-again': S => window.H.rethink(S),
   // The last fight of chapter 1 cost you your life once. It counts in the numbers at the end.
   'count-a-death': S => { S.stats = S.stats || {}; S.stats.deaths = (S.stats.deaths || 0) + 1; },
   // The old stones of the Beacon: never less than three quarters of your health when the last fight begins.

@@ -23,7 +23,7 @@ const WIDTH = { scene: 1280, event: 1280, ending: 1280, intro: 1672, cart: 960, 
 const QUALITY = 82, RECIPE = `1-${QUALITY}`;   // change the number when the way pictures are made changes
 
 rmSync(to, { recursive: true, force: true }); mkdirSync(join(to, 'images'), { recursive: true });
-for (const f of ['index.html', 'manifest.webmanifest', ...(APP ? [] : ['sw.js', 'check.html'])]) if (f !== 'check.html' || existsSync(at(f))) cpSync(at(f), join(to, f));
+for (const f of ['index.html', 'manifest.webmanifest', ...(APP ? [] : ['sw.js', 'check.html', 'privacy.html'])]) if (!/^(check|privacy)\.html$/.test(f) || existsSync(at(f))) cpSync(at(f), join(to, f));
 for (const d of ['js', 'data', 'fonts', 'icons']) cpSync(at(d), join(to, d), { recursive: true });
 
 const files = readdirSync(at('images')).filter((f) => /\.(webp|png)$/.test(f)), cache = at('.cache', 'pictures');

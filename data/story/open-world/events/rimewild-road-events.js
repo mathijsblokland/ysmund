@@ -211,6 +211,48 @@ STORY({
       ]
     },
 
+    // Your cart breaks down because you let it wear out (data/caravan.js: wear). Not in a deck: the road brings it.
+    wv_rd_breakdown: {
+      title: 'Road Event: The Wheel Gives Way',
+      art: 'scene_road_coast',
+      text: `It has creaked for miles. Now a wheel folds under your cart, slowly, like a tired man
+             sitting down. The load begins to slide.`,
+      choices: [
+        { id: 'mend-with-materials',
+          title: 'Mend it with what you brought (1 Iron Ore, 1 Pine Resin)',
+          need: 'material.iron_ore and material.pine_resin',
+          needText: 'Needs 1 Iron Ore and 1 Pine Resin',
+          time: 1,
+          text: `You came prepared. An iron band, hot resin, a few hard words. Nothing is lost.
+                 **Your cart rolls again, but have it repaired soon.**`,
+          effect: { material: { iron_ore: -1, pine_resin: -1 }, cart: 'patched' },
+          go: '@after' },
+
+        { id: 'prop-it-up',
+          title: 'Jump in and prop it up',
+          check: { skill: 'craft', level: 3 },
+          success: {
+            text: `Your shoulder goes under the load, then a branch, then a lot of rope. Nothing is
+                   lost. **Your cart rolls again, but have it repaired soon.**`,
+            effect: { cart: 'patched', time: 1 },
+            go: '@after'
+          },
+          failure: {
+            text: `The branch snaps and the load goes down the slope. **Lost: {flag.lost_all}. Your
+                   cart is damaged and carries only half.**`,
+            effect: { cart: 'crashed' },
+            go: '@after'
+          } },
+
+        { id: 'let-it-fall',
+          title: 'Stand clear and pick up what is left',
+          text: `You wait until everything lies still. Then you load what is not broken. **Lost:
+                 {flag.lost_all}. Your cart is damaged and carries only half.**`,
+          effect: { cart: 'crashed' },
+          go: '@after' }
+      ]
+    },
+
     wv_rd_rain: {
       title: 'Road Event: Freezing Rain',
       art: 'scene_road_coast',

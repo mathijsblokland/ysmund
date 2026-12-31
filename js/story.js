@@ -22,7 +22,7 @@
     craft: (S, k) => window.H.craftLevel(S, k)                                                     // craft.smithing: your craft level in it
   };
   // Something that is so, or not: a word on its own.
-  const FACT = { seat_free: S => window.H.seatFree(S), cart_damaged: S => window.H.cartDamaged(S), cart_loaded: S => window.H.cargo(S) > 0, cart_covered: S => window.H.covered(S) };
+  const FACT = { seat_free: S => window.H.seatFree(S), cart_damaged: S => window.H.cartDamaged(S), cart_worn: S => window.H.cartWorn(S), cart_loaded: S => window.H.cargo(S) > 0, cart_covered: S => window.H.covered(S) };
   const NUMBER = {
     gold: S => S.gold, health: S => S.hp, max_health: S => window.H.maxhp(S), level: S => S.level, act: S => S.act, nights: S => S.nights, day: S => S.time ? S.time.day : (S.day || 1), journeys: S => (S.stats || {}).journeys,
     blessings: S => window.H.blessings(S), time: S => S.time ? S.time.phase : 0,
@@ -195,8 +195,9 @@
     time: x => { if (x === 'next morning') return S => window.H.untilMorning(S); if (x === 'sleep') return S => window.H.sleep(S); if (typeof x === 'number') return S => window.H.passTime(S, x); if (TIMES.includes(x)) return S => { S.time.phase = TIMES.indexOf(x); }; throw wrong('time', String(x)); },
     // Chapter 1 counts days and nights: act: 2 · nights: 0 · day: { add: 1 }. cityEvent: true = something can happen when you come back in town.
     act: x => count('act', x), nights: x => count('nights', x), day: x => count('day', x), cityEvent: x => { if (typeof x !== 'boolean') throw wrong('effect-value', 'cityEvent'); return S => { S.pendingCity = x; }; },
+    // cart: 'patched' holds again, at half its strength · 'crashed' damaged, and {flag.lost_all} says what fell off it.
     // cart: 'repaired' · 'damaged' · 'mule_cart' (a new one). loseCargo: 1 crate falls off; {flag.lost_cargo} says what, {flag.lost_more} what no longer fits.
-    cart: x => x === 'repaired' ? S => window.H.repairCart(S) : x === 'damaged' ? S => { S.flags.lost_more = window.H.damageCart(S); } : S => window.H.buyCart(S, x),
+    cart: x => x === 'repaired' ? S => window.H.repairCart(S) : x === 'patched' ? S => window.H.patchCart(S) : x === 'crashed' ? S => window.H.breakCart(S) : x === 'damaged' ? S => { S.flags.lost_more = window.H.damageCart(S); } : S => window.H.buyCart(S, x),
     loseCargo: x => { const n = amount(x); return S => { S.flags.lost_cargo = window.H.loseCargo(S, n(S)); }; },
     strain: x => each(x, (S, k) => { S.sore = S.sore || {}; S.sore[k] = (S.sore[k] || 0) + 1; }),
     // falls: 'holder' · that one of your crew dies here. {fallen} is the name, and this flag keeps it.

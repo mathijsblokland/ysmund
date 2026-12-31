@@ -5,15 +5,15 @@ Vier events hebben nog geen eigen beeld: de drie events waar je proeft (craften 
 ## Nieuwe tabelrijen
 
 ```text
-| 540 | P5 | `event_ct_cookstall.png` | Scène | 16:9 | Te maken | 08 |
-| 541 | P5 | `event_cp_supper.png` | Scène | 16:9 | Te maken | 38 |
-| 542 | P5 | `event_rd_shared.png` | Scène | 16:9 | Te maken | 74 |
-| 543 | P5 | `event_rd_breakdown.png` | Scène | 16:9 | Te maken | 41 |
+| 538 | P5 | `event_ct_cookstall.png` | Scène | 16:9 | Te maken | 08 |
+| 539 | P5 | `event_cp_supper.png` | Scène | 16:9 | Te maken | 38 |
+| 540 | P5 | `event_rd_shared.png` | Scène | 16:9 | Te maken | 74 |
+| 541 | P5 | `event_rd_breakdown.png` | Scène | 16:9 | Te maken | 41 |
 ```
 
 ## Nieuwe opdrachten
 
-### 540 · The Cook's Stall
+### 538 · The Cook's Stall
 
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
@@ -27,7 +27,7 @@ Place: a cold harbour market in the north, late afternoon, snow at the edges of 
 If supplied, use these references only for the indicated details. scene_ysmund_square.png — the market, the light and the weather only.
 ```
 
-### 541 · Supper with the Herders
+### 539 · Supper with the Herders
 
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
@@ -41,7 +41,7 @@ Place: the herders' camp at Hvitmark, dusk, reindeer in the distance.
 If supplied, use these references only for the indicated details. scene_hvitmark.png — the camp, the tents and the weather only.
 ```
 
-### 542 · Bread by the Road
+### 540 · Bread by the Road
 
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 
@@ -55,7 +55,7 @@ Place: an empty coast road through the wild, grey sea in the distance. No houses
 If supplied, use these references only for the indicated details. scene_road_coast.png — the road, the sea and the weather only.
 ```
 
-### 543 · The Wheel Gives Way
+### 541 · The Wheel Gives Way
 
 Scène · 16:9 · 1920 × 1080 px aanbevolen
 

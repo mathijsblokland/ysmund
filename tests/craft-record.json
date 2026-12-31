@@ -24288,7 +24288,7 @@
    "recipe": {
     "craft": "cooking",
     "dc": 4,
-    "how": "It may come to you as your cooking grows.",
+    "how": "It may come to you as your cooking grows, or somebody on the road may show you.",
     "level": 15,
     "makes": "abbey_cheese",
     "n": 2,
@@ -24297,7 +24297,8 @@
      "salt": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "story"
     ]
    },
    "takeApart": [],
@@ -24912,7 +24913,7 @@
    "recipe": {
     "craft": "leatherwork",
     "dc": 1,
-    "how": "It may come to you as your craft grows.",
+    "how": "It may come to you as your craft grows, or somebody on the road may show you.",
     "level": 2,
     "mat": "bowstring",
     "n": 1,
@@ -24921,7 +24922,8 @@
      "tallow": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "story"
     ]
    },
    "takeApart": [],
@@ -25114,7 +25116,7 @@
     "craft": "leatherwork",
     "dc": 4,
     "fx": "cargo_netting",
-    "how": "It may come to you as your craft grows.",
+    "how": "It may come to you as your craft grows, or somebody on the road may show you.",
     "level": 10,
     "n": 1,
     "needs": {
@@ -25122,7 +25124,8 @@
      "waxed_cord": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "story"
     ]
    },
    "takeApart": [],
@@ -25452,7 +25455,7 @@
    "recipe": {
     "craft": "smithing",
     "dc": 2,
-    "how": "It may come to you as your craft grows.",
+    "how": "It may come to you as your craft grows, or you may see it when you take one apart.",
     "level": 5,
     "makes": "crampons",
     "n": 1,
@@ -25463,10 +25466,16 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "apart"
     ]
    },
-   "takeApart": [],
+   "takeApart": [
+    "crampons",
+    "crampons~epic",
+    "crampons~rare",
+    "crampons~uncommon"
+   ],
    "value": 28,
    "words": [
     "Crampons",
@@ -26254,7 +26263,7 @@
    "recipe": {
     "craft": "smithing",
     "dc": 4,
-    "how": "It may come to you as your craft grows.",
+    "how": "It may come to you as your craft grows, or you may see it when you take one apart.",
     "level": 11,
     "makes": "fishhook_set",
     "n": 1,
@@ -26263,10 +26272,13 @@
      "feather": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "apart"
     ]
    },
-   "takeApart": [],
+   "takeApart": [
+    "fishhook_set"
+   ],
    "value": 26,
    "words": [
     "Fishhook Set",
@@ -26872,7 +26884,7 @@
    "recipe": {
     "craft": "leatherwork",
     "dc": 4,
-    "how": "It may come to you as your craft grows.",
+    "how": "It may come to you as your craft grows, or somebody on the road may show you.",
     "level": 9,
     "makes": "fur_mittens",
     "n": 1,
@@ -26882,7 +26894,8 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "story"
     ]
    },
    "takeApart": [],
@@ -27505,7 +27518,7 @@
    "recipe": {
     "craft": "leatherwork",
     "dc": 2,
-    "how": "It may come to you as your craft grows.",
+    "how": "It may come to you as your craft grows, or you may see it when you take one apart.",
     "level": 5,
     "makes": "hidden_sheath",
     "n": 1,
@@ -27516,10 +27529,16 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "apart"
     ]
    },
-   "takeApart": [],
+   "takeApart": [
+    "hidden_sheath",
+    "hidden_sheath~epic",
+    "hidden_sheath~rare",
+    "hidden_sheath~uncommon"
+   ],
    "value": 26,
    "words": [
     "Hidden Sheath",
@@ -28890,7 +28909,7 @@
    "recipe": {
     "craft": "alchemy",
     "dc": 3,
-    "how": "It may come to you as your craft grows.",
+    "how": "It may come to you as your craft grows, or somebody on the road may show you.",
     "level": 6,
     "makes": "night_eyes_draught",
     "n": 2,
@@ -28900,7 +28919,8 @@
      "seal_oil": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "story"
     ]
    },
    "takeApart": [],
@@ -29325,7 +29345,7 @@
    "recipe": {
     "craft": "leatherwork",
     "dc": 6,
-    "how": "It may come to you as your craft grows.",
+    "how": "It may come to you as your craft grows, or you may see it when you take one apart.",
     "level": 16,
     "makes": "potion_belt",
     "n": 1,
@@ -29336,10 +29356,16 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "apart"
     ]
    },
-   "takeApart": [],
+   "takeApart": [
+    "potion_belt",
+    "potion_belt~epic",
+    "potion_belt~rare",
+    "potion_belt~uncommon"
+   ],
    "value": 40,
    "words": [
     "Potion Belt",
@@ -29364,7 +29390,7 @@
    "recipe": {
     "craft": "smithing",
     "dc": 2,
-    "how": "It may come to you as your craft grows.",
+    "how": "It may come to you as your craft grows, or somebody on the road may show you or you may see it when you take one apart.",
     "level": 3,
     "makes": "quick_knife",
     "n": 1,
@@ -29374,10 +29400,17 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "story",
+     "apart"
     ]
    },
-   "takeApart": [],
+   "takeApart": [
+    "quick_knife",
+    "quick_knife~epic",
+    "quick_knife~rare",
+    "quick_knife~uncommon"
+   ],
    "value": 22,
    "words": [
     "Quick Knife",
@@ -29507,7 +29540,7 @@
    "recipe": {
     "craft": "runecraft",
     "dc": 1,
-    "how": "It may come to you as your craft grows.",
+    "how": "It may come to you as your craft grows, or somebody on the road may show you.",
     "level": 2,
     "makes": "reading_rune",
     "n": 1,
@@ -29517,7 +29550,8 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "story"
     ]
    },
    "takeApart": [],
@@ -30368,7 +30402,7 @@
    "recipe": {
     "craft": "runecraft",
     "dc": 3,
-    "how": "It may come to you as your craft grows.",
+    "how": "It may come to you as your craft grows, or you may see it when you take one apart.",
     "level": 7,
     "makes": "seeing_stone",
     "n": 1,
@@ -30378,10 +30412,13 @@
      "silver_blank": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "apart"
     ]
    },
-   "takeApart": [],
+   "takeApart": [
+    "seeing_stone"
+   ],
    "value": 40,
    "words": [
     "Seeing Stone",
@@ -30995,7 +31032,7 @@
    "recipe": {
     "craft": "cooking",
     "dc": 1,
-    "how": "It may come to you as your cooking grows.",
+    "how": "It may come to you as your cooking grows, or somebody on the road may show you.",
     "level": 2,
     "mat": "smoked_cod",
     "n": 2,
@@ -31005,7 +31042,8 @@
     },
     "unlock": [
      "level",
-     "experiment"
+     "experiment",
+     "story"
     ]
    },
    "takeApart": [],
@@ -32626,7 +32664,7 @@
    "recipe": {
     "craft": "cooking",
     "dc": 4,
-    "how": "It may come to you as your cooking grows.",
+    "how": "It may come to you as your cooking grows, or somebody on the road may show you.",
     "level": 13,
     "makes": "whalers_supper",
     "n": 2,
@@ -32636,7 +32674,8 @@
      "whale_fat": 2
     },
     "unlock": [
-     "level"
+     "level",
+     "story"
     ]
    },
    "takeApart": [],
@@ -33536,7 +33575,8 @@
     "work_gloves": {
      "cured_leather": 1
     }
-   }
+   },
+   "learn": 0.35
   },
   "sell": {
    "drop": 0.12,

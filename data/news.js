@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'recipe-stories', version: '0.1.4', date: '2026-12-31', title: 'People who show you how',
+    items: [
+      'Seventeen new events in the towns and on the road. A smith\'s boy, a whaler\'s widow, the abbey kitchen, a bowyer at the herders\' fire, a trapper\'s camp, a cold forge in the pass: some teach you a recipe, some tell you of one.',
+      'Others bring you something to take apart: a potion belt, a seeing stone, crampons under the snow, fishhooks on the beach.',
+      'Taking a thing apart no longer always shows you how it is made. It is a chance, and on a ×2 it always does. Otherwise it stays a rumour in your Recipe Book.',
+      'Events come less often: on a journey 15% on a safe road, 25% on a moderate one and 40% on a dangerous one, 10% more at night. In a town, 20%.'
+    ] },
   { v: 'craft-answers', version: '0.1.4', date: '2026-12-31', title: 'Fine-tuning the workshop',
     items: [
       'Made materials come one at a time now: one iron bar, one cured leather, one glass vial. Road food still comes in a batch.',

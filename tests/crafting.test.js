@@ -143,12 +143,12 @@ test('alchemists can brew anywhere; others need the alchemy table in Ysmund or S
   assert.equal(f.all('[data-st]').some(b => b.dataset.st === 'alchemy'), false);
 });
 
-test('taking a firepot apart teaches you to make one', () => {
-  const g = inWorld({ cls: 'fighter' }); g.S.items.firepot = 1; g.S.skills.craft = 2;
-  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:firepot"]').click();
-  g.nextCards('+2'); g.q('#tipapart').click(); g.settle();
-  assert.equal(g.S.items.firepot, undefined); assert.equal(H(g).knows(g.S, 'firepot'), true);
-  assert.match(main(g), /learned how it is made: Firepot/);
+test('taking a firepot apart may teach you to make one: a chance, and always on a x2 (31 December)', () => {
+  const g = inWorld({ cls: 'fighter' }); g.S.items.firepot = 2; g.S.skills.craft = 2; g.w.Math.random = () => 0.99;
+  const apart = card => { g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:firepot"]').click(); g.nextCards(card); g.q('#tipapart').click(); g.settle(); };
+  apart('+2'); assert.equal(g.S.items.firepot, 1); assert.equal(H(g).knows(g.S, 'firepot'), false, 'not this time');
+  assert.match(main(g), /still escapes you: Firepot/); assert.ok(H(g).heard(g.S, 'firepot').apart, 'it stays a rumour');
+  apart('x2'); assert.equal(H(g).knows(g.S, 'firepot'), true); assert.match(main(g), /learned how it is made: Firepot/);
 });
 
 test('learning in the story: tasting Greta\'s stew, buying a blueprint', () => {

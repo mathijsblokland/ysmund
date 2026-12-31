@@ -36,7 +36,9 @@
         desc: 'A half-sunken stone tower on a sea stack, reached only at low tide. Built by the same hands as the beacon?', goods: [],
         rumour: S => ['q_ruin', 'q_letter'].some(id => (S.quests || {})[id] === 'active') }
     },
-    cityEvent: 0.3,   // the chance that a town has something for you after you arrive (see arrive below)
+    cityEvent: 0.2,   // the chance that a town has something for you after you arrive (see arrive below)
+    // The chance of a road event on a journey, by the danger of the road (low, moderate, high), and how much more at night.
+    roadEvent: { danger: [0.15, 0.25, 0.4], night: 0.1 },
     // days: travel time. danger: 0 low, 1 moderate, 2 high.
     routes: [
       { a: 'ysmund', b: 'camp', days: 1, danger: 1, deck: 'snow' },

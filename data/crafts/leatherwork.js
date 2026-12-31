@@ -159,9 +159,9 @@ RECIPES({
       level: 2,
       needs: { sinew: 2, tallow: 1 },
       test: 1,
-      unlock: ['level'],
+      unlock: ['level', 'story'],
       makes: { mat: 'bowstring', count: 1 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Sinew, twisted and greased.' } },
+      learn: { how: 'It may come to you as your craft grows, or somebody on the road may show you.', hint: 'Sinew, twisted and greased.' } },
 
     pelt_bale: {
       level: 3,
@@ -188,14 +188,15 @@ RECIPES({
       level: 5,
       needs: { leather_straps: 1, cured_leather: 1, bone: 1 },
       test: 2,
-      unlock: ['level'],
+      unlock: ['level', 'apart'],
+      takeApart: 'hidden_sheath',
       makes: 1,
       item: {
         name: 'Hidden Sheath',
         text: 'A second knife where nobody looks. +1 Stealth, and your attack does 1 more in the first round.',
         kind: 'gear', slot: 'trinket', skills: { stealth: 1 }, passive: { twinBlades: 1 } },
       sell: { value: 26 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'A strap, a pocket of leather, a bone clasp.' } },
+      learn: { how: 'It may come to you as your craft grows, or you may see it when you take one apart.', hint: 'A strap, a pocket of leather, a bone clasp.' } },
 
     cart_canopy: {
       level: 5,
@@ -311,14 +312,14 @@ RECIPES({
       level: 9,
       needs: { wolf_pelt: 1, leather_straps: 1 },
       test: 4,
-      unlock: ['level'],
+      unlock: ['level', 'story'],
       makes: 1,
       item: {
         name: 'Fur Mittens',
         text: 'Wolf fur inside, leather out. No Frostbitten.',
         kind: 'gear', slot: 'hands', immune: ['frostbitten'] },
       sell: { value: 26, likes: ['camp'] },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'A pelt and straps.' } },
+      learn: { how: 'It may come to you as your craft grows, or somebody on the road may show you.', hint: 'A pelt and straps.' } },
 
     snowshoes: {
       level: 10,
@@ -337,9 +338,9 @@ RECIPES({
       level: 10,
       needs: { waxed_cord: 1, leather_straps: 1 },
       test: 4,
-      unlock: ['level'],
+      unlock: ['level', 'story'],
       makes: { cart: { name: 'Cargo Netting', text: 'Nets on the sides of your cart. Room for 1 more crate.', passive: { cartRoom: 1 } } },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Waxed cord and straps, knotted.' } },
+      learn: { how: 'It may come to you as your craft grows, or somebody on the road may show you.', hint: 'Waxed cord and straps, knotted.' } },
 
     shadow_boots: {
       level: 11,
@@ -483,14 +484,15 @@ RECIPES({
       level: 16,
       needs: { leather_straps: 1, glass_vial: 1, cured_leather: 1 },
       test: 6,
-      unlock: ['level'],
+      unlock: ['level', 'apart'],
+      takeApart: 'potion_belt',
       makes: 1,
       item: {
         name: 'Potion Belt',
         text: 'Five loops, five vials, always at hand. The first draught you drink in a fight costs you no turn.',
         kind: 'gear', slot: 'trinket', passive: { quickSip: true } },
       sell: { value: 40 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Straps with loops for vials.' } },
+      learn: { how: 'It may come to you as your craft grows, or you may see it when you take one apart.', hint: 'Straps with loops for vials.' } },
 
     ranger_coat: {
       level: 17,

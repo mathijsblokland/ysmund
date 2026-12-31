@@ -6,89 +6,89 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Smeden aan. De game toont nu e
 
 | Plek in de game | Beeld |
 | --- | --- |
-| Voorraad, Cook & Craft: Rivets | een icoon tot `mat_rivets` (421) er is |
-| Voorraad, Cook & Craft: Blade blank | een icoon tot `mat_blade_blank` (422) er is |
-| Pack, Cook & Craft: Quick Knife | een icoon tot `item_quick_knife` (423) er is |
-| Pack, Cook & Craft: Woodsman's Axe | een icoon tot `item_woodsmans_axe` (424) er is |
-| Pack, Cook & Craft: Crampons | een icoon tot `item_crampons` (425) er is |
-| Pack, Cook & Craft: Balanced Sword | een icoon tot `item_balanced_sword` (426) er is |
-| Pack, Cook & Craft: Hunting Spear | een icoon tot `item_hunting_spear` (427) er is |
-| Voorraad, Cook & Craft: Shield boss | een icoon tot `mat_shield_boss` (428) er is |
-| Pack, Cook & Craft: Spiked Jerkin | een icoon tot `item_spiked_mail` (429) er is |
-| Pack, Cook & Craft: Miner's Pick | een icoon tot `item_miners_pick` (430) er is |
-| Voorraad, Cook & Craft: Steel bar | een icoon tot `mat_steel_bar` (431) er is |
-| Pack, Cook & Craft: Steel Sabre | een icoon tot `item_steel_sabre` (432) er is |
-| Pack, Cook & Craft: Tower Shield | een icoon tot `item_tower_shield` (433) er is |
-| Voorraad, Cook & Craft: Mail rings | een icoon tot `mat_mail_rings` (434) er is |
-| Pack, Cook & Craft: Hauberk | een icoon tot `item_hauberk` (435) er is |
-| Pack, Cook & Craft: Silver Mace | een icoon tot `item_silver_mace` (436) er is |
-| Voorraad, Cook & Craft: Copper wire | een icoon tot `mat_copper_wire` (437) er is |
-| Pack, Cook & Craft: Fishhook Set | een icoon tot `item_fishhook_set` (438) er is |
-| Pack, Cook & Craft: Throwing Axes | een icoon tot `item_throwing_axes` (439) er is |
-| Pack, Cook & Craft: Shieldbreaker | een icoon tot `item_shieldbreaker` (440) er is |
-| Pack, Cook & Craft: Steel Helm | een icoon tot `item_steel_helm` (441) er is |
-| Pack, Cook & Craft: Silver Ring | een icoon tot `item_silver_ring` (442) er is |
-| Pack, Cook & Craft: War Hammer | een icoon tot `item_war_hammer` (443) er is |
-| Pack, Cook & Craft: Climbing Spikes | een icoon tot `item_climbing_spikes` (444) er is |
-| Pack, Cook & Craft: Plate Cuirass | een icoon tot `item_plate_cuirass` (445) er is |
-| Pack, Cook & Craft: Travelling Anvil | een icoon tot `item_travelling_anvil` (446) er is |
-| Pack, Cook & Craft: Greatsword | een icoon tot `item_greatsword` (447) er is |
-| Pack, Cook & Craft: Gold Brooch | een icoon tot `item_gold_brooch` (448) er is |
-| Pack, Cook & Craft: Runed Blade | een icoon tot `item_runed_blade` (449) er is |
-| Pack, Cook & Craft: Bulwark Shield | een icoon tot `item_bulwark_shield` (450) er is |
-| Pack, Cook & Craft: Master's Toolkit | een icoon tot `item_masters_toolkit` (451) er is |
-| Pack, Cook & Craft: Full Plate | een icoon tot `item_full_plate` (452) er is |
-| Voorraad, Cook & Craft: Frost steel | een icoon tot `mat_frost_steel` (453) er is |
-| Pack, Cook & Craft: Diplomat's Chain | een icoon tot `item_diplomats_chain` (454) er is |
-| Pack, Cook & Craft: Sweeping Glaive | een icoon tot `item_sweeping_glaive` (455) er is |
-| Pack, Cook & Craft: Frostbane | een icoon tot `item_frostbane` (456) er is |
-| Pack, Cook & Craft: Grandmaster's Hammer | een icoon tot `item_grandmasters_hammer` (457) er is |
+| Voorraad, Cook & Craft: Rivets | een icoon tot `mat_rivets` (419) er is |
+| Voorraad, Cook & Craft: Blade blank | een icoon tot `mat_blade_blank` (420) er is |
+| Pack, Cook & Craft: Quick Knife | een icoon tot `item_quick_knife` (421) er is |
+| Pack, Cook & Craft: Woodsman's Axe | een icoon tot `item_woodsmans_axe` (422) er is |
+| Pack, Cook & Craft: Crampons | een icoon tot `item_crampons` (423) er is |
+| Pack, Cook & Craft: Balanced Sword | een icoon tot `item_balanced_sword` (424) er is |
+| Pack, Cook & Craft: Hunting Spear | een icoon tot `item_hunting_spear` (425) er is |
+| Voorraad, Cook & Craft: Shield boss | een icoon tot `mat_shield_boss` (426) er is |
+| Pack, Cook & Craft: Spiked Jerkin | een icoon tot `item_spiked_mail` (427) er is |
+| Pack, Cook & Craft: Miner's Pick | een icoon tot `item_miners_pick` (428) er is |
+| Voorraad, Cook & Craft: Steel bar | een icoon tot `mat_steel_bar` (429) er is |
+| Pack, Cook & Craft: Steel Sabre | een icoon tot `item_steel_sabre` (430) er is |
+| Pack, Cook & Craft: Tower Shield | een icoon tot `item_tower_shield` (431) er is |
+| Voorraad, Cook & Craft: Mail rings | een icoon tot `mat_mail_rings` (432) er is |
+| Pack, Cook & Craft: Hauberk | een icoon tot `item_hauberk` (433) er is |
+| Pack, Cook & Craft: Silver Mace | een icoon tot `item_silver_mace` (434) er is |
+| Voorraad, Cook & Craft: Copper wire | een icoon tot `mat_copper_wire` (435) er is |
+| Pack, Cook & Craft: Fishhook Set | een icoon tot `item_fishhook_set` (436) er is |
+| Pack, Cook & Craft: Throwing Axes | een icoon tot `item_throwing_axes` (437) er is |
+| Pack, Cook & Craft: Shieldbreaker | een icoon tot `item_shieldbreaker` (438) er is |
+| Pack, Cook & Craft: Steel Helm | een icoon tot `item_steel_helm` (439) er is |
+| Pack, Cook & Craft: Silver Ring | een icoon tot `item_silver_ring` (440) er is |
+| Pack, Cook & Craft: War Hammer | een icoon tot `item_war_hammer` (441) er is |
+| Pack, Cook & Craft: Climbing Spikes | een icoon tot `item_climbing_spikes` (442) er is |
+| Pack, Cook & Craft: Plate Cuirass | een icoon tot `item_plate_cuirass` (443) er is |
+| Pack, Cook & Craft: Travelling Anvil | een icoon tot `item_travelling_anvil` (444) er is |
+| Pack, Cook & Craft: Greatsword | een icoon tot `item_greatsword` (445) er is |
+| Pack, Cook & Craft: Gold Brooch | een icoon tot `item_gold_brooch` (446) er is |
+| Pack, Cook & Craft: Runed Blade | een icoon tot `item_runed_blade` (447) er is |
+| Pack, Cook & Craft: Bulwark Shield | een icoon tot `item_bulwark_shield` (448) er is |
+| Pack, Cook & Craft: Master's Toolkit | een icoon tot `item_masters_toolkit` (449) er is |
+| Pack, Cook & Craft: Full Plate | een icoon tot `item_full_plate` (450) er is |
+| Voorraad, Cook & Craft: Frost steel | een icoon tot `mat_frost_steel` (451) er is |
+| Pack, Cook & Craft: Diplomat's Chain | een icoon tot `item_diplomats_chain` (452) er is |
+| Pack, Cook & Craft: Sweeping Glaive | een icoon tot `item_sweeping_glaive` (453) er is |
+| Pack, Cook & Craft: Frostbane | een icoon tot `item_frostbane` (454) er is |
+| Pack, Cook & Craft: Grandmaster's Hammer | een icoon tot `item_grandmasters_hammer` (455) er is |
 
 ## Nieuwe tabelrijen
 
 ```text
-| 421 | P3 | `mat_rivets.png` | Grondstof | 1:1 | Te maken | 115 |
-| 422 | P3 | `mat_blade_blank.png` | Grondstof | 1:1 | Te maken | 115 |
-| 423 | P3 | `item_quick_knife.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 424 | P3 | `item_woodsmans_axe.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 425 | P3 | `item_crampons.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 426 | P3 | `item_balanced_sword.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 427 | P3 | `item_hunting_spear.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 428 | P3 | `mat_shield_boss.png` | Grondstof | 1:1 | Te maken | 115 |
-| 429 | P3 | `item_spiked_mail.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 430 | P3 | `item_miners_pick.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 431 | P3 | `mat_steel_bar.png` | Grondstof | 1:1 | Te maken | 115 |
-| 432 | P3 | `item_steel_sabre.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 433 | P3 | `item_tower_shield.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 434 | P3 | `mat_mail_rings.png` | Grondstof | 1:1 | Te maken | 115 |
-| 435 | P3 | `item_hauberk.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 436 | P3 | `item_silver_mace.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 437 | P3 | `mat_copper_wire.png` | Grondstof | 1:1 | Te maken | 115 |
-| 438 | P3 | `item_fishhook_set.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 439 | P3 | `item_throwing_axes.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 440 | P3 | `item_shieldbreaker.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 441 | P3 | `item_steel_helm.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 442 | P3 | `item_silver_ring.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 443 | P3 | `item_war_hammer.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 444 | P3 | `item_climbing_spikes.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 445 | P3 | `item_plate_cuirass.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 446 | P3 | `item_travelling_anvil.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 447 | P3 | `item_greatsword.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 448 | P3 | `item_gold_brooch.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 449 | P3 | `item_runed_blade.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 450 | P3 | `item_bulwark_shield.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 451 | P3 | `item_masters_toolkit.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 452 | P3 | `item_full_plate.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 453 | P3 | `mat_frost_steel.png` | Grondstof | 1:1 | Te maken | 115 |
-| 454 | P3 | `item_diplomats_chain.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 455 | P3 | `item_sweeping_glaive.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 456 | P3 | `item_frostbane.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 457 | P3 | `item_grandmasters_hammer.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 419 | P3 | `mat_rivets.png` | Grondstof | 1:1 | Te maken | 115 |
+| 420 | P3 | `mat_blade_blank.png` | Grondstof | 1:1 | Te maken | 115 |
+| 421 | P3 | `item_quick_knife.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 422 | P3 | `item_woodsmans_axe.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 423 | P3 | `item_crampons.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 424 | P3 | `item_balanced_sword.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 425 | P3 | `item_hunting_spear.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 426 | P3 | `mat_shield_boss.png` | Grondstof | 1:1 | Te maken | 115 |
+| 427 | P3 | `item_spiked_mail.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 428 | P3 | `item_miners_pick.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 429 | P3 | `mat_steel_bar.png` | Grondstof | 1:1 | Te maken | 115 |
+| 430 | P3 | `item_steel_sabre.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 431 | P3 | `item_tower_shield.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 432 | P3 | `mat_mail_rings.png` | Grondstof | 1:1 | Te maken | 115 |
+| 433 | P3 | `item_hauberk.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 434 | P3 | `item_silver_mace.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 435 | P3 | `mat_copper_wire.png` | Grondstof | 1:1 | Te maken | 115 |
+| 436 | P3 | `item_fishhook_set.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 437 | P3 | `item_throwing_axes.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 438 | P3 | `item_shieldbreaker.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 439 | P3 | `item_steel_helm.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 440 | P3 | `item_silver_ring.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 441 | P3 | `item_war_hammer.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 442 | P3 | `item_climbing_spikes.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 443 | P3 | `item_plate_cuirass.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 444 | P3 | `item_travelling_anvil.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 445 | P3 | `item_greatsword.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 446 | P3 | `item_gold_brooch.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 447 | P3 | `item_runed_blade.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 448 | P3 | `item_bulwark_shield.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 449 | P3 | `item_masters_toolkit.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 450 | P3 | `item_full_plate.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 451 | P3 | `mat_frost_steel.png` | Grondstof | 1:1 | Te maken | 115 |
+| 452 | P3 | `item_diplomats_chain.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 453 | P3 | `item_sweeping_glaive.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 454 | P3 | `item_frostbane.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 455 | P3 | `item_grandmasters_hammer.png` | Voorwerp | 1:1 | Te maken | 115 |
 ```
 
 ## Nieuwe opdrachten
 
-### 421 · Rivets
+### 419 · Rivets
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -100,7 +100,7 @@ Rivets: a smith's work from a cold northern coast: iron, steel or copper, handma
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 422 · Blade blank
+### 420 · Blade blank
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -112,7 +112,7 @@ Blade blank: a smith's work from a cold northern coast: iron, steel or copper, h
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 423 · Quick Knife
+### 421 · Quick Knife
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -124,7 +124,7 @@ Quick Knife: a smith's work from a cold northern coast: iron, steel or copper, h
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 424 · Woodsman's Axe
+### 422 · Woodsman's Axe
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -136,7 +136,7 @@ Woodsman's Axe: a smith's work from a cold northern coast: iron, steel or copper
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 425 · Crampons
+### 423 · Crampons
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -148,7 +148,7 @@ Crampons: a smith's work from a cold northern coast: iron, steel or copper, hand
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 426 · Balanced Sword
+### 424 · Balanced Sword
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -160,7 +160,7 @@ Balanced Sword: a smith's work from a cold northern coast: iron, steel or copper
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 427 · Hunting Spear
+### 425 · Hunting Spear
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -172,7 +172,7 @@ Hunting Spear: a smith's work from a cold northern coast: iron, steel or copper,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 428 · Shield boss
+### 426 · Shield boss
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -184,7 +184,7 @@ Shield boss: a smith's work from a cold northern coast: iron, steel or copper, h
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 429 · Spiked Jerkin
+### 427 · Spiked Jerkin
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -196,7 +196,7 @@ Spiked Jerkin: a smith's work from a cold northern coast: iron, steel or copper,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 430 · Miner's Pick
+### 428 · Miner's Pick
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -208,7 +208,7 @@ Miner's Pick: a smith's work from a cold northern coast: iron, steel or copper, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 431 · Steel bar
+### 429 · Steel bar
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -220,7 +220,7 @@ Steel bar: a smith's work from a cold northern coast: iron, steel or copper, han
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 432 · Steel Sabre
+### 430 · Steel Sabre
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -232,7 +232,7 @@ Steel Sabre: a smith's work from a cold northern coast: iron, steel or copper, h
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 433 · Tower Shield
+### 431 · Tower Shield
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -244,7 +244,7 @@ Tower Shield: a smith's work from a cold northern coast: iron, steel or copper, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 434 · Mail rings
+### 432 · Mail rings
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -256,7 +256,7 @@ Mail rings: a smith's work from a cold northern coast: iron, steel or copper, ha
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 435 · Hauberk
+### 433 · Hauberk
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -268,7 +268,7 @@ Hauberk: a smith's work from a cold northern coast: iron, steel or copper, handm
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 436 · Silver Mace
+### 434 · Silver Mace
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -280,7 +280,7 @@ Silver Mace: a smith's work from a cold northern coast: iron, steel or copper, h
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 437 · Copper wire
+### 435 · Copper wire
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -292,7 +292,7 @@ Copper wire: a smith's work from a cold northern coast: iron, steel or copper, h
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 438 · Fishhook Set
+### 436 · Fishhook Set
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -304,7 +304,7 @@ Fishhook Set: a smith's work from a cold northern coast: iron, steel or copper, 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 439 · Throwing Axes
+### 437 · Throwing Axes
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -316,7 +316,7 @@ Throwing Axes: a smith's work from a cold northern coast: iron, steel or copper,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 440 · Shieldbreaker
+### 438 · Shieldbreaker
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -328,7 +328,7 @@ Shieldbreaker: a smith's work from a cold northern coast: iron, steel or copper,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 441 · Steel Helm
+### 439 · Steel Helm
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -340,7 +340,7 @@ Steel Helm: a smith's work from a cold northern coast: iron, steel or copper, ha
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 442 · Silver Ring
+### 440 · Silver Ring
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -352,7 +352,7 @@ Silver Ring: a smith's work from a cold northern coast: iron, steel or copper, h
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 443 · War Hammer
+### 441 · War Hammer
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -364,7 +364,7 @@ War Hammer: a smith's work from a cold northern coast: iron, steel or copper, ha
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 444 · Climbing Spikes
+### 442 · Climbing Spikes
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -376,7 +376,7 @@ Climbing Spikes: a smith's work from a cold northern coast: iron, steel or coppe
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 445 · Plate Cuirass
+### 443 · Plate Cuirass
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -388,7 +388,7 @@ Plate Cuirass: a smith's work from a cold northern coast: iron, steel or copper,
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 446 · Travelling Anvil
+### 444 · Travelling Anvil
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -400,7 +400,7 @@ Travelling Anvil: a smith's work from a cold northern coast: iron, steel or copp
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 447 · Greatsword
+### 445 · Greatsword
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -412,7 +412,7 @@ Greatsword: a smith's work from a cold northern coast: iron, steel or copper, ha
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 448 · Gold Brooch
+### 446 · Gold Brooch
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -424,7 +424,7 @@ Gold Brooch: a smith's work from a cold northern coast: iron, steel or copper, h
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 449 · Runed Blade
+### 447 · Runed Blade
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -436,7 +436,7 @@ Runed Blade: a smith's work from a cold northern coast: iron, steel or copper, h
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 450 · Bulwark Shield
+### 448 · Bulwark Shield
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -448,7 +448,7 @@ Bulwark Shield: a smith's work from a cold northern coast: iron, steel or copper
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 451 · Master's Toolkit
+### 449 · Master's Toolkit
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -460,7 +460,7 @@ Master's Toolkit: a smith's work from a cold northern coast: iron, steel or copp
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 452 · Full Plate
+### 450 · Full Plate
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -472,7 +472,7 @@ Full Plate: a smith's work from a cold northern coast: iron, steel or copper, ha
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 453 · Frost steel
+### 451 · Frost steel
 
 Grondstof · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -484,7 +484,7 @@ Frost steel: a smith's work from a cold northern coast: iron, steel or copper, h
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 454 · Diplomat's Chain
+### 452 · Diplomat's Chain
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -496,7 +496,7 @@ Diplomat's Chain: a smith's work from a cold northern coast: iron, steel or copp
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 455 · Sweeping Glaive
+### 453 · Sweeping Glaive
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -508,7 +508,7 @@ Sweeping Glaive: a smith's work from a cold northern coast: iron, steel or coppe
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 456 · Frostbane
+### 454 · Frostbane
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 
@@ -520,7 +520,7 @@ Frostbane: a smith's work from a cold northern coast: iron, steel or copper, han
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```
 
-### 457 · Grandmaster's Hammer
+### 455 · Grandmaster's Hammer
 
 Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 

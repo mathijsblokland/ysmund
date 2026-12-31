@@ -2,6 +2,10 @@
 
 Alchemie in Ysmund en Saltmere; de Alchemist overal. Toets: Craft. Drankjes, bommen en olie voor de andere vakken. *Schuin* = bestaat al. Lv = het craftlevel dat je minstens nodig hebt.
 
+> **In de game (stap 9):** 50 recepten staan in `data/crafts/alchemy.js`. Dit is het oorspronkelijke ontwerp; de game wijkt op punten af. Een recept vraagt alleen grondstoffen, dus een sterker drankje vraagt meer kruid in plaats van het zwakkere drankje. Beacon Oil, Sun in a Bottle, Philosopher's Spark en Elixir of the Long Night wachten op hoofdstuk 4.
+>
+> Nieuwe effecten: condities op vijanden (Burning, Bleeding, Envenomed, Blinded, Weakened, in `data/rules.js`, `foeConditions`), een rookgordijn, geluk op je volgende toetsen, en opstaan als je valt.
+
 | Lv | Recept | Wat het doet | Vraagt | Leren via | Deel |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Distilled Spirit | Bewerkt: basis van sterke drankjes | 1 wine, 1 snowberries | Start | H1 |

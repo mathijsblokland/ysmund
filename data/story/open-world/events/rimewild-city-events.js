@@ -56,6 +56,43 @@ STORY({
       ]
     },
 
+    wv_ct_vialcart: {
+      title: 'City Event: The Vial Cart',
+      art: '@town',
+      deck: ['city_ysmund', 'city_greyhold', 'city_saltmere'],
+      text: `A handcart full of little bottles tinkles over the stones. The man who pushes it has no
+             eyebrows. "Everything here works," he says. "I do not say what for."`,
+      choices: [
+        { id: 'smell-one',
+          title: 'Pay to smell one of them (2 crowns)',
+          need: 'gold >= 2', needText: 'Needs 2 crowns',
+          text: '{found}',
+          effect: { gold: -2, do: 'smell-a-vial' },
+          go: '@after' },
+
+        { id: 'ask-eyebrows',
+          title: 'Ask what happened to his eyebrows',
+          check: { skill: 'persuasion', level: 3 },
+          success: {
+            text: `"Lamp oil, yellow powder and pride," he says. "It was a very good fire." He
+                   draws the pot in the dirt with his heel, and rubs it out again. **A rumour in
+                   your Recipe Book.**`,
+            effect: { rumour: 'greater_firepot' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: '"What eyebrows?" says the man, and pushes his cart on.',
+            go: '@after'
+          } },
+
+        { id: 'let-it-pass',
+          title: 'Let the cart go by',
+          text: 'You hear it tinkle all the way to the corner. Then a small bang. Then it tinkles on.',
+          go: '@after' }
+      ]
+    },
+
     wv_ct_cookstall: {
       title: 'City Event: The Cook\'s Stall',
       art: '@town',

@@ -76,6 +76,15 @@
   const gearExtra = () => Math.max(0, gearScore(E.S.gear) - gearScore((R.classes[E.S.cls] || {}).gear));
   function gearEdge() { return Math.floor(gearExtra() / R.scale.gearEvery); }
   const eDmg = e => e.dmg != null ? e.dmg : R.enemies[e.id].dmg;
+  // Conditions on an enemy (data/rules.js, foeConditions): e.on = { blinded: 2 } (rounds left).
+  const foeFx = (e, k) => Object.keys(e.on || {}).map(c => (R.foeConditions[c] || {})[k]).find(Boolean) || 0;
+  const eHit = e => foeFx(e, 'soft') ? Math.max(1, Math.ceil(eDmg(e) * foeFx(e, 'soft'))) : eDmg(e);   // how hard its next blow is
+  function afflict(e, c, n) { e.on = e.on || {}; e.on[c] = Math.max(e.on[c] || 0, n); }
+  const burning = (e, n, by) => { e.dot = Math.max(e.dot || 0, n); e.dotBy = by; };
+  function foeConds(e) {
+    const l = Object.keys(e.on || {}).map(c => [c, e.on[c]]); if (e.dot) l.unshift([e.dotBy || 'bleeding', e.dot]);
+    return l.map(([c, n]) => `<span class="lab" style="font-size:10.5px;letter-spacing:0;padding:1px 6px;border-radius:6px;background:rgba(14,19,26,0.85);border:1px solid #C9A56A66;color:#E9C98F">${esc(L().foeConditions[c][0])} ${n}</span>`).join('');
+  }
   const eDc = e => e.dc != null ? e.dc : R.enemies[e.id].dc;
   function isBoss() { const S = E.S; return !!chapter().encounters[S.fight.key].boss; }
   function fightActions() {
@@ -93,7 +102,7 @@
     if (!isBoss()) add('flee', { auto: !!passive(S, 'fleeAuto'), skill: fleeSkill() });
     // Anything in your Pack that heals, hurts or gets you out, but not food.
     Object.keys(S.items).filter(k => S.items[k] > 0).forEach(k => { const it = R.items[k] || {};
-      if (it.kind !== 'use' || it.food || !(it.heal || it.dmg || it.escape || it.stun) || (it.escape && isBoss())) return;
+      if (it.kind !== 'use' || it.food || !(it.heal || it.dmg || it.escape || it.stun || it.burn || it.foe || it.ward || it.restore || it.cond) || (it.escape && isBoss())) return;
       acts.push({ id: 'item_' + k, item: k, auto: true }); });
     return acts.filter(a => {
       if (a.needs === 'bow' && !(R.items[S.gear.main] || {}).bow) return false;
@@ -117,7 +126,7 @@
   function actionSub(a) {
     const S = E.S;
     const F = S.fight;
-    if (a.item) return `${ui('item')} ×${S.items[a.item]}`;
+    if (a.item) return [`${ui('item')} ×${S.items[a.item]}`, ...H.fightTags(R.items[a.item]), R.items[a.item].cond ? L().conditions[R.items[a.item].cond][0] : ''].filter(Boolean).join(' · ');
     if (a.id === 'flee' && a.auto) return ui('always');
     const d = a.item ? 0 : attackDmg(a, aimed());
     if (a.auto) return [a.pay ? ui('payN', { n: a.pay }) : '', a.uses ? ui('usesLeft', { n: a.uses - (F.uses[a.id] || 0) }) : '', d ? ui('atkDmg', { n: d }) : ''].filter(Boolean).join(' · ');
@@ -133,7 +142,7 @@
     const S = E.S;
     if (a.execute || a.heal || a.guard || a.inspire || a.flee || a.escape || a.leaves || !a.dmg) return 0;
     let d = a.dmg || 0;
-    if (a.weapon) d += ((R.items[(S.gear || {}).main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0);
+    if (a.weapon) d += ((R.items[(S.gear || {}).main] || {}).weaponDmg || 0) + (passive(S, 'weaponDmg') || 0) + Object.keys(S.conditions).reduce((n, c) => n + ((R.conditions[c] || {}).weaponDmg || 0), 0);
     if (a.skill) for (const sl in S.gear || {}) d += ((R.items[S.gear[sl]] || {}).skillDmg || {})[a.skill] || 0;
     if (t && R.enemies[t.id].type === 'silence') { if (a.fire) d += 2; if (a.weapon) d += (R.items[S.gear.main] || {}).silenceDmg || 0; }
     return d + talentDmg(a, t).reduce((n, x) => n + x[1], 0);
@@ -168,8 +177,9 @@
     return a.skill ? Math.min(dc, sk + ((a.dmg || a.execute) && !isBoss() ? R.combat.hitReach : R.combat.reach)) : dc;
   }
   function log(t, k) { const S = E.S; S.fight.log.unshift({ r: S.fight.round, t, k: k || '' }); }
-  function damage(e, d) {
+  function damage(e, d, slow) {   // slow: burning or bleeding, not a blow
     const S = E.S;
+    if (!slow && d > 0) d += foeFx(e, 'more');
     if (passive(S, 'mark') && e === aimed()) d += passive(S, 'mark');      // Hunter's Mark
     e.hp -= d; const fx = S.fight.fx = S.fight.fx || { foes: {} }; fx.foes[e.n] = (fx.foes[e.n] || 0) + d;
     log(ui('youHit', { e: foeName(e), n: d }), 'good');
@@ -209,11 +219,14 @@
       // Talents of the first round: Snow Ghost (nobody finds you), Calm the Wild (beasts hold back).
       const hush = F.round === 1 && (passive(S, 'snowGhost') ? 'snowGhost' : passive(S, 'calmBeasts') && R.enemies[e.id].type === 'beast' ? 'calmBeasts' : '');
       if (hush) { passiveFrom(S, hush).forEach(edge); log(ui('missesYou', { e: foeName(e) })); return; }
+      if (foeFx(e, 'miss') && die() <= 10 * foeFx(e, 'miss')) { log(ui('blindMiss', { e: foeName(e) }), 'good'); return; }
       if (die() <= R.combat.defence + (passive(S, 'evasion') || 0) + (safe ? R.combat.safe : 0)) { log(ui('missesYou', { e: foeName(e) })); return; }
+      if (F.wards > 0) { F.wards--; log(ui('screened', { e: foeName(e) }), 'good'); return; }
       if (passive(S, 'leapClear') && !F.leapt) { F.leapt = true; passiveFrom(S, 'leapClear').forEach(edge); log(ui('leapt', { e: foeName(e) }), 'good'); return; }
       if (passive(S, 'ward') && !F.warded) { F.warded = true; passiveFrom(S, 'ward').forEach(edge); log(ui('warded', { e: foeName(e) }), 'good'); return; }
-      let d = eDmg(e), red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
+      let d = eHit(e), red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
       for (const slot in S.gear) { const ar = (R.items[S.gear[slot]] || {}).armour || 0; if (ar) { red += ar; edge(iname(S.gear[slot])); } }
+      for (const c in S.conditions) { const ar = (R.conditions[c] || {}).armour; if (ar) { red += ar; edge(L().conditions[c][0]); } }
       if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) { red += 1; passiveFrom(S, 'stubborn').forEach(edge); }
       if (passive(S, 'lowReduce') && S.hp < maxhp(S) / 2) { red += passive(S, 'lowReduce'); passiveFrom(S, 'lowReduce').forEach(edge); }
       if (passive(S, 'silenceReduce') && R.enemies[e.id].type === 'silence') { red += passive(S, 'silenceReduce'); passiveFrom(S, 'silenceReduce').forEach(edge); }
@@ -237,10 +250,15 @@
     (a.cures || []).forEach(c => { if (S.conditions[c]) { delete S.conditions[c]; log(ui('cured', { c: (L().conditions[c] || [c])[0] }), 'good'); } });
     if (a.item) {
       H.take(S, a.item); const it = R.items[a.item];
+      const w = H.itemWorks(S, a.item); w.cured.forEach(c => log(ui('cured', { c: (L().conditions[c] || [c])[0] }), 'good')); if (w.got) log(ui('nowYouAre', { c: L().conditions[w.got][0] }), 'good');
+      if (it.restore) { F.uses = {}; log(ui('restored'), 'good'); }
       if (it.heal) { log(ui('healed', { n: drinkUp(a.item) }), 'good'); if (passive(S, 'quickSip') && !F.sip) { F.sip = true; passiveFrom(S, 'quickSip').forEach(edge); clamp(); save(); return render(); } }
       if (it.escape) return flee();
+      if (it.ward) { F.wards = (F.wards || 0) + it.ward; log(ui('wardUp', { n: F.wards }), 'good'); }
       if (it.dmg) living().forEach(e => damage(e, it.dmg + (it.fire && R.enemies[e.id].type === 'silence' ? 2 : 0)));
       if (it.stun) living().forEach(e => { if (!R.enemies[e.id].boss && e.hp > 0) stunFoe(e); });   // a flash: every ordinary enemy loses a turn
+      if (it.burn) { living().forEach(e => burning(e, it.burn, it.fire ? 'burning' : 'bleeding')); if (living().length) log(ui(it.fire ? 'allBurn' : 'allSuffer', { n: it.burn }), 'good'); }
+      for (const c in it.foe || {}) { living().forEach(e => afflict(e, c, it.foe[c] + (R.foeConditions[c].more ? 1 : 0))); if (living().length) log(ui('foesAre', { c: L().foeConditions[c][0], n: it.foe[c] }), 'good'); }   // more: this move does not count
       return end();
     }
     if (a.id === 'flee' && a.auto) return flee();
@@ -291,7 +309,7 @@
         if (t === first) dealt = d;
         damage(t, d);
         if (F.round === 1 && passive(S, 'twinBlades') && t.hp > 0) { used.push('twinBlades'); damage(t, passive(S, 'twinBlades')); }
-        if (isVial(a) && passive(S, 'shrapnel') && t.hp > 0) { used.push('shrapnel'); t.dot = passive(S, 'shrapnel'); }
+        if (isVial(a) && passive(S, 'shrapnel') && t.hp > 0) { used.push('shrapnel'); burning(t, passive(S, 'shrapnel'), 'bleeding'); }
       }
       if ((a.stun || (twice && isSpell(a) && passive(S, 'deepCold'))) && t.hp > 0) stunFoe(t);
     });
@@ -312,16 +330,19 @@
     const S = E.S;
     const F = S.fight;
     // Between your move and theirs: bleeding and burning, and a beast with a turn of its own.
-    living().forEach(e => { if (e.dot) { e.dot--; log(ui('dotTick', { e: foeName(e) })); damage(e, 1); } });
+    living().forEach(e => { if (e.dot) { e.dot--; log(ui('dotTick', { e: foeName(e) })); damage(e, 1, true); } });
     if (passive(S, 'alpha') && living().length) { passiveFrom(S, 'alpha').forEach(edge); damage(aimed(), passive(S, 'alpha')); }
     if (living().length) {
       const l = living(), slow = l.filter(e => !quicker(e)), fast = l.filter(quicker);
       F.riposted = false; enemyTurns(slow, a.safe); F.round++; enemyTurns(fast, a.safe); F.guard = false;
+      living().forEach(e => { for (const c in e.on || {}) if (--e.on[c] <= 0) delete e.on[c]; });
     }
     if (S.conditions.poisoned) { S.hp -= 1; }
     if (S.hp <= 0 && passive(S, 'secondWind') && !F.wind) { const k = Object.keys(S.items).find(x => S.items[x] > 0 && (R.items[x] || {}).heal && !R.items[x].food);
       if (k) { F.wind = true; H.take(S, k); S.hp = Math.max(0, S.hp); log(ui('healed', { n: drinkUp(k) }), 'good'); passiveFrom(S, 'secondWind').forEach(edge); } }
     if (S.hp <= 0 && passive(S, 'lastStand') && !F.lastStand) { F.lastStand = true; S.hp = 1; log(ui('lastStand'), 'bad'); passiveFrom(S, 'lastStand').forEach(edge); }
+    const rise = S.hp <= 0 && Object.keys(S.conditions).find(c => (R.conditions[c] || {}).rise);
+    if (rise) { delete S.conditions[rise]; S.hp = Math.max(1, Math.floor(maxhp(S) / 2)); log(ui('risen', { n: S.hp }), 'good'); }
     clamp(); save();
     if (S.hp <= 0) return lose();
     if (!living().length) return win();
@@ -337,14 +358,14 @@
     if (card === 'c_splash') others().forEach(e => damage(e, 1));
     if (t.hp <= 0) return;
     if (card === 'c_slam' || card === 'c_chill') stunFoe(t);
-    if (card === 'c_smoulder' || card === 'c_cut') { t.dot = 2; log(ui(card === 'c_cut' ? 'bleeds' : 'burns', { e: foeName(t) }), 'good'); }
+    if (card === 'c_smoulder' || card === 'c_cut') { burning(t, 2, card === 'c_cut' ? 'bleeding' : 'burning'); log(ui(card === 'c_cut' ? 'bleeds' : 'burns', { e: foeName(t) }), 'good'); }
     if (card === 'c_bite') damage(t, 2);
   }
   // Drinking something that heals: how much, and what your talents add. Returns the health it gives.
   function drinkUp(k) {
     const S = E.S;
     const it = R.items[k], h = it.heal + (!it.food && passive(S, 'potentBrews') ? Math.round(it.heal / 2) : 0) + (!it.food && passive(S, 'drinkMore') || 0); S.hp = Math.min(maxhp(S), S.hp + h);
-    if (!it.food && passive(S, 'panacea')) { for (const c in S.conditions) if (!(R.conditions[c] || {}).lasting && c !== 'inspired' && c !== 'well_fed' && c !== 'warm') delete S.conditions[c]; S.extra = (S.extra || []).filter(c => c !== 'curse'); S.pile = S.pile.filter(c => c !== 'curse'); }
+    if (!it.food && passive(S, 'panacea')) { for (const c in S.conditions) if (!(R.conditions[c] || {}).lasting && !(R.conditions[c] || {}).good) delete S.conditions[c]; S.extra = (S.extra || []).filter(c => c !== 'curse'); S.pile = S.pile.filter(c => c !== 'curse'); }
     return h;
   }
   // What the fallen leave behind (craften v3, data/crafting.js: drops), in the open world: materials for your supplies,
@@ -402,14 +423,14 @@
     // the enemy that hits you lunges, the screen flashes red and the damage shows. The buttons wait until then.
     const fx = F.fx; F.fx = null;
     const many = F.enemies.length, artH = many > 2 ? 150 : many === 2 ? 190 : 210;
-    const foes = F.enemies.map(e => { const E = R.enemies[e.id]; const tag = e.hp <= 0 ? darkChip(ui('down'), '#9FB0BC', 'rgba(14,19,26,0.85)', '#3A4856', null, 11) : e.stun ? darkChip(ui('frozen'), '#A9D6D2', 'rgba(14,19,26,0.85)', '#5E9A9B88', 'drop', 11) : darkChip(`${(L().attacks || {})[e.id] || ui('attack')} · ${eDmg(e)}`, '#F0A592', 'rgba(14,19,26,0.85)', '#B04A3488', 'swords', 11);
+    const foes = F.enemies.map(e => { const E = R.enemies[e.id]; const tag = e.hp <= 0 ? darkChip(ui('down'), '#9FB0BC', 'rgba(14,19,26,0.85)', '#3A4856', null, 11) : e.stun ? darkChip(ui('frozen'), '#A9D6D2', 'rgba(14,19,26,0.85)', '#5E9A9B88', 'drop', 11) : darkChip(`${(L().attacks || {})[e.id] || ui('attack')} · ${eHit(e)}`, '#F0A592', 'rgba(14,19,26,0.85)', '#B04A3488', 'swords', 11);
       const took = fx && fx.foes[e.n], missed = fx && fx.miss === e.n && !took, lunge = fx && fx.hit && fx.by.includes(e.n);
       // You pick a target when the fight began with more than one enemy, also when one is left standing.
       const aim = !F.over && many > 1 && e.hp > 0 && aimed() === e;
       const flip = F.enemies.slice(0, e.n).some(o => o.id === e.id) && e.n % 2 === 1;   // a second one of the same kind faces the other way
       // What the enemy does next (tag) stands under the picture, with the name, so it never covers a face.
       return `<div class="foe ${lunge ? 'lunge' : ''} ${took ? 'struck' : ''} ${took && e.hp <= 0 ? 'falls' : ''} ${aim ? 'aim' : ''}" ${!F.over && e.hp > 0 && many > 1 ? `role="button" tabindex="0" aria-pressed="${aim}" data-aim="${e.n}" aria-label="${esc(ui('aimAt', { e: foeName(e) }))}"` : ''} ${lunge || took || missed ? 'data-fresh' : ''} data-foe="${e.n}" style="${e.hp <= 0 ? 'opacity:0.45' : ''}"><div class="foeart ${flip ? 'flip' : ''}" style="height:${artH}px">${slot('enemy_' + e.id, 'width:100%;height:100%;border-radius:8px;font-size:11px;padding:36px 8px 8px', ui('enemyArt', { e: foeName(e) }))}<span class="aimtag">${ico('eye', 12, '#1B1208')}${ui('target')}</span>${took ? `<span class="hitring" aria-hidden="true"></span><span class="dmgpop onfoe">−${took}</span>` : missed ? `<span class="dmgpop onfoe miss">${esc(ui('missPop'))}</span>` : ''}</div>
-        <span style="display:flex;flex-direction:column;gap:3px"><span class="foetag">${tag}</span><span class="lab" style="font-size:10px;min-height:13px;color:${e.v && (R.variants[E.type][e.v] || {}).hp < 0 ? '#9FB0BC' : '#F0A592'}">${e.v ? esc(L().variants[e.v] || e.v) : '&nbsp;'}</span><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(ename(e.id))}</span></span>
+        <span style="display:flex;flex-direction:column;gap:3px"><span class="foetag">${tag}</span>${e.hp > 0 && (e.dot || Object.keys(e.on || {}).length) ? `<span class="foeconds" style="display:flex;flex-wrap:wrap;gap:3px">${foeConds(e)}</span>` : ''}<span class="lab" style="font-size:10px;min-height:13px;color:${e.v && (R.variants[E.type][e.v] || {}).hp < 0 ? '#9FB0BC' : '#F0A592'}">${e.v ? esc(L().variants[e.v] || e.v) : '&nbsp;'}</span><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#F3EBDA">${esc(ename(e.id))}</span></span>
         <div style="display:flex;align-items:center;gap:6px">${ico('heart', 13, '#F0A592')}<span class="bar" style="height:7px"><span style="width:${Math.max(0, e.hp) / e.max * 100}%;background:#B04A34"></span></span><span class="lab" style="font-size:12px;letter-spacing:0;color:#F0A592">${Math.max(0, e.hp)}/${e.max}</span></div></div>`; }).join('');
     const rounds = []; F.log.slice(0, F.over ? 200 : 8).forEach(l => { if (!rounds.length || rounds[rounds.length - 1].r !== l.r) rounds.push({ r: l.r, items: [] }); rounds[rounds.length - 1].items.push(l); });
     const logHtml = rounds.map(g => `<span class="lab" style="font-size:12px;letter-spacing:0.1em;color:#C9A56A">${ui('roundN', { n: g.r })}</span>${g.items.map(l => `<span style="font-size:14px;line-height:1.35;color:${l.k === 'bad' ? '#F0A592' : l.k === 'good' ? '#A9D6D2' : '#B9C6CF'}">${esc(l.t)}</span>`).join('')}`).join('');

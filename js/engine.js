@@ -200,6 +200,8 @@ function fixup(s) {
   if (s.world && s.decks && (s.evV || 0) < 1) { s.evV = 1; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_strongbox'], ['city_greyhold', 'wv_ct_strongbox'], ['city_saltmere', 'wv_ct_strongbox'], ['road', 'wv_rd_sledge']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
   // Craften v3: somebody shares a dish with you (a rumour you tasted)
   if (s.world && s.decks && (s.evV || 0) < 2) { s.evV = 2; const D = window.CHAPTERS.world.decks; for (const [d, id] of [['city_ysmund', 'wv_ct_cookstall'], ['city_greyhold', 'wv_ct_cookstall'], ['city_saltmere', 'wv_ct_cookstall'], ['city_camp', 'wv_cp_supper'], ['road', 'wv_rd_shared']]) if (s.decks[d] && D[d].includes(id) && !s.decks[d].includes(id)) s.decks[d].push(id); }
+  // Craften v3: the cart with the vials (a recipe for alchemy you smelled)
+  if (s.world && s.decks && (s.evV || 0) < 3) { s.evV = 3; const D = window.CHAPTERS.world.decks; for (const d of ['city_ysmund', 'city_greyhold', 'city_saltmere']) if (s.decks[d] && D[d].includes('wv_ct_vialcart') && !s.decks[d].includes('wv_ct_vialcart')) s.decks[d].push('wv_ct_vialcart'); }
   if (s.treeV !== 2) { if (s.perks.some(id => classTalents(s.cls).includes(id))) { forgetTalents(s); s.treeNews = true; } s.treeV = 2; }
   if (s.perks.includes('adaptable') && s.adapted !== 2) { s.talentPts = (s.talentPts || 0) + 1; s.adapted = 2; }   // it used to give back only what it cost
   s.perks.forEach(id => { const fx = (R.perks[id] || {}).fx || {}; if (fx.cures && !s.cured.includes(id)) { fx.cures.forEach(c => delete s.conditions[c]); s.cured.push(id); } });
@@ -421,7 +423,9 @@ function cardTotal(c, base) {
   return isClassCard(c) ? base : base + parseInt(c, 10);
 }
 function doCheck(S, k, dc, bonus, inFight) {
-  let insp = 0; if (S.conditions.inspired) { insp = 1; delete S.conditions.inspired; }
+  let insp = 0;   // Inspired, and luck from a bottle: a bonus on your next check, or on the next few (times)
+  for (const c in S.conditions) { const C = R.conditions[c] || {}; if (!C.next) continue; insp += C.next;
+    const left = C.times ? ((S.condLeft || {})[c] || C.times) - 1 : 0; if (left > 0) (S.condLeft = S.condLeft || {})[c] = left; else { delete S.conditions[c]; if (S.condLeft) delete S.condLeft[c]; } }
   if (S.marked) { insp += passive(S, 'markedCards') || 0; S.marked = false; }
   const base = skill(S, k, inFight) + (bonus || 0) + insp;
   const card = draw(S); if (card === 'miss' && passive(S, 'markedCards')) S.marked = true; const total = cardTotal(card, base); const ok = total !== null && total >= dc;
@@ -560,7 +564,8 @@ const SKILL_STYLE = {
 };
 const FIGHT_COLOUR = '#5E1F1A';   // dark maroon: a choice that starts a fight
 const PLAIN_COLOUR = '#2B2118';   // ink: a choice without a test
-const COND_STYLE = { tipsy: ['#E9C46A', 'mug'], drunk: ['#F0A04B', 'mug'], hungover: ['#C9A55A', 'drop'], near_death: ['#B9A6D6', 'moon'], well_fed: ['#8FB56A', 'leaf'], warm: ['#E0A040', 'flame'], wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'] };
+const COND_STYLE = { tipsy: ['#E9C46A', 'mug'], drunk: ['#F0A04B', 'mug'], hungover: ['#C9A55A', 'drop'], near_death: ['#B9A6D6', 'moon'], well_fed: ['#8FB56A', 'leaf'], warm: ['#E0A040', 'flame'], wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'],
+  night_eyes: ['#A9D6D2', 'eye'], silver_tongue: ['#F2C46E', 'talk'], clear_mind: ['#B9A6D6', 'book'], bold: ['#E0A040', 'mug'], unseen: ['#A9D6D2', 'hood'], fire_blade: ['#F0A04B', 'sword'], iron_skin: ['#B9C6CF', 'shield'], vigorous: ['#E0806A', 'heart'], venomproof: ['#8FB56A', 'shield'], fated: ['#F2C46E', 'dice'], fortunate: ['#F2C46E', 'coin'], fogbound: ['#9FB0BC', 'moon'], phoenix: ['#F0A04B', 'flame'] };
 
 // ---------- pictures: real image, or its description in a placeholder ----------
 // below: the picture starts under the top bar, so the bar does not hide the top of it (faces). placeArt puts it
@@ -1399,7 +1404,7 @@ function packTab() {
   if (SEL && SEL.startsWith('pack:')) { const k = SEL.slice(5), it = R.items[k] || {};
     const need = itemNeed(k), drop = `<button class="btn-dark" id="tipdrop" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${DROPPING === k ? ui('dropSure') : ui('drop')}</button>`;
     const needLine = it.kind === 'key' ? `<span style="display:flex;align-items:center;gap:6px;font-size:13px;color:${need ? '#2E6566' : '#6A5440'}">${ico(need ? 'lock' : 'check', 14, need ? '#2E6566' : '#6A5440')}${ui(need === 'keep' ? 'needKeep' : need ? 'needQuest' : 'needNone')}</span>` : '';
-    const usable = it.kind === 'use' && (it.heal || it.cond || it.cures) && !it.dmg && !it.escape, pointless = it.heal && !it.cond && !it.cures && S.hp >= maxhp(S);
+    const usable = it.kind === 'use' && (it.heal || it.cond || it.cures || it.crewMood) && !it.dmg && !it.escape, pointless = it.heal && !it.cond && !it.cures && !it.crewMood && S.hp >= maxhp(S);
     const parts = listMats(Object.entries(scrapOf(k))), bp = it.blueprint && !knows(S, it.blueprint);
     const apart = (canScrap(k) ? `<button class="btn-dark" id="tipapart" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${esc(parts ? ui('takeApartFor', { m: parts }) : ui('takeApart'))}</button>` : '')
       + (bp ? `<button class="btn-dark" id="tipread">${ico('book', 14, '#F2C46E')} ${ui('readIt')}</button>` : '');
@@ -1728,6 +1733,7 @@ function rumourLines(r) {
     apart: () => own.apart || ui('rumApart', { i: iname(item || R_.makes || '') }),
     experiment: () => ui('rumExperiment', { h: CR().hints[r] || '' }),
     taste: () => ui(P[h.taste] ? 'rumTasteAt' : 'rumTaste', { p: (P[h.taste] || {}).name || '', h: CR().hints[r] || '' }),
+    smell: () => ui(P[h.smell] ? 'rumSmellAt' : 'rumSmell', { p: (P[h.smell] || {}).name || '', h: CR().hints[r] || '' }),
     level: () => ui('rumLevel', { c: ui('craft_' + R_.craft), n: h.level }),
     master: () => own.master || ui('rumStorySomeone'),
     blueprint: () => own.blueprint || ui('rumBlueprint')
@@ -1773,15 +1779,22 @@ H.knockedOut = S_ => {
 };
 // Timed conditions (a good meal lasts a few days).
 H.addTimed = (S_, c, days) => { if (immuneTo(S_, c)) return; ensureCraft(S_); S_.conditions[c] = true; S_.condUntil[c] = (S_.time ? S_.time.day : (S_.day || 1)) + days; reconcile(S_); };
+// What a thing you eat, drink or use does besides healing and hurting, in and outside a fight. Gives back what changed: [cured], [got].
+const curesOf = it => [].concat(it.cures || []);
+H.itemWorks = (S_, k) => {
+  const it = R.items[k] || {}, cured = curesOf(it).filter(c => S_.conditions[c]), had = !!S_.conditions[it.cond];
+  cured.forEach(c => delete S_.conditions[c]);
+  if (it.cond) { if (it.days) H.addTimed(S_, it.cond, it.days); else H.addCondition(S_, it.cond);
+    const n = (R.conditions[it.cond] || {}).times; if (n) (S_.condLeft = S_.condLeft || {})[it.cond] = n; }
+  if (it.food) S_.flags.craft_ate = true;
+  if (S_.crew && (it.food || it.crewMood)) moodAll((it.food ? CV().mood.meal : 0) + (it.crewMood || 0));
+  reconcile(S_); return { cured, got: it.cond && !had && S_.conditions[it.cond] ? it.cond : null };
+};
 // Eat, drink or use an item from the Pack outside a fight.
 function useItem(k) {
   const it = R.items[k] || {}; H.take(S, k);
   if (it.heal) drinkUp(k);
-  if (it.cures) delete S.conditions[it.cures];
-  if (it.cond) { if (it.days) H.addTimed(S, it.cond, it.days); else H.addCondition(S, it.cond); }
-  if (it.cures && it.cond === 'warm') delete S.conditions.frostbitten;
-  if (it.food) { S.flags.craft_ate = true; if (S.crew) moodAll(CV().mood.meal + (it.crewMood || 0)); }
-  reconcile(S);
+  H.itemWorks(S, k);
   PACKMSG = craftQuestCheck(S) || PACKMSG;
 }
 
@@ -1969,13 +1982,16 @@ function bindCraftTop() {
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { CR_ST = b.dataset.st; CR_SHEET = null; CR_MAKE = null; CR_RES = null; CR_MSG = ''; if (CR_ST === 'exp') { CR_EXP = []; CR_XSTEP = 0; CR_XRES = null; } craftView(); });
   $('#crbook').onclick = () => { CR_FROM = 'craft'; BOOK_OPEN = null; openView('recipes'); };
 }
+// What a bottle does in a fight, in short.
+const fightTags = it => [it.dmg ? [ui('atkDmgEach', { n: it.dmg }), 'good'] : 0, it.burn ? [ui('tagBurn', { n: it.burn }), 'good'] : 0, it.stun ? [ui('tagStun'), 'good'] : 0, ...Object.keys(it.foe || {}).map(c => [L().foeConditions[c][0] + ' ' + it.foe[c], 'good']), it.ward ? [ui('tagWard', { n: it.ward }), 'good'] : 0, it.restore ? [ui('tagRestore'), 'good'] : 0, it.crewMood ? [ui('tagMood', { n: it.crewMood }), 'good'] : 0];
+H.fightTags = it => fightTags(it).filter(Boolean).map(t => t[0]);
 // Making one recipe: what you make, its ingredients into the pot, the test (the Fate Deck screen every test uses),
 // and what came of it.
 function makeView(r, t) {
   const R_ = CR().recipes[r], craft = R_.craft, st = recipeState(r), res = !t && CR_RES && CR_RES.r === r ? CR_RES : null, sk = craftSkill(r), base = craftBase(r);
   const made = (S.made || {})[r] || 0, it = R.items[R_.makes] || {}, value = R_.makes ? CR().sell.value[R_.makes] : 0;
   const tags = [it.heal ? [ui('tagHeals', { n: it.heal }), 'good'] : 0, it.cond ? [(L().conditions[it.cond] || [it.cond])[0] + (it.days ? ' · ' + ui('tagDays', { n: it.days }) : ''), 'good'] : 0,
-    it.cures ? [ui('tagCures', { c: (L().conditions[it.cures] || [it.cures])[0] }), 'good'] : 0, it.food ? [ui('tagFood'), ''] : 0, value ? [ui('sellsFor', { n: value }), ''] : 0].filter(Boolean);
+    it.cures ? [ui('tagCures', { c: curesOf(it).map(c => (L().conditions[c] || [c])[0]).join(', ') }), 'good'] : 0, ...fightTags(it), it.food ? [ui('tagFood'), ''] : 0, value ? [ui('sellsFor', { n: value }), ''] : 0].filter(Boolean);
   const ref = madeOf(R_);
   const dish = res ? `<div style="display:flex;align-items:center;gap:12px"><span class="cslot" style="width:52px;height:52px">${madePic(R_, 24)}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:var(--fell);font-size:22px;line-height:1.05;color:#F3EBDA">${esc(recipeName(r))}</span><span style="font-size:13px;color:#B9C6CF">${esc(ui('craft_' + craft))}</span></span></div>`
     : parchment(`<div style="display:flex;gap:12px"><${ref ? `button type="button" data-info="${ref}"` : 'span'} class="cslot cdish">${madePic(R_, 40)}</${ref ? 'button' : 'span'}>
@@ -2146,7 +2162,7 @@ const craftAtHand = () => !!(S.world && S.flags.craft_open && !S.fight && S.scen
 // A known recipe opens the same card as in the workshop.
 // The card of a rumour: a vague picture, what you heard and from where, and that there may be other ways.
 let CR_RUMOUR = null;
-const RUM_ICON = { taste: 'mug', story: 'talk', apart: 'hammer', experiment: 'flask', level: 'star', master: 'eye', blueprint: 'scroll' };
+const RUM_ICON = { taste: 'mug', smell: 'flask', story: 'talk', apart: 'hammer', experiment: 'flask', level: 'star', master: 'eye', blueprint: 'scroll' };
 function rumourSheet(r) {
   const R_ = CR().recipes[r], hard = (R_.level || 1) > craftLevel(R_.craft), lines = rumourLines(r);
   return `<div class="csheet" role="dialog" aria-label="${esc(recipeName(r))}"><button type="button" class="csheetbg" id="shclose" aria-label="${ui('close')}"></button>
@@ -2822,7 +2838,7 @@ const { startFight, landed, learnInFight, renderFight, renderReport, talentDmg, 
 const { T, openMarket, marketView, today, shopPanel, bindShop, matSalePrice, gname, gdesc, packCap, tradeClosed,
   ensureTrade, pickOne, shopCost, goodPic, cartUsed } = Object.assign(PART, window.PARTS.trade(PART));
 const { mapView, enterWorld, findRoute } = Object.assign(PART, window.PARTS.map(PART));
-H.shopCost = shopCost; H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
+H.shopCost = shopCost; H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d); H.useItem = k => useItem(k); H.check = (k, dc) => doCheck(S, k, dc, 0);   // for tests and tools
 
 keepScrollOnRedraw($('#app'));
 // keep the game across page updates

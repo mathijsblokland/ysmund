@@ -257,6 +257,10 @@ window.RULES = {
   },
 
   items: {
+    // What a thing you use can do: heal, cures (one condition, or a list), cond (with days), food, crewMood. In a fight also:
+    // dmg (to every enemy; fire: more against the Silence), burn (1 damage in each of the next n rounds), stun (ordinary enemies
+    // lose a turn), foe ({ blinded: 3 }: a condition on every enemy for so many rounds, foeConditions below), ward (the next n blows
+    // miss you), restore (skills you used up are ready again), escape.
     healing_draught: { kind: 'use', heal: 7, price: 8 },
     smokebomb: { kind: 'use', escape: true, price: 10 },
     firepot: { kind: 'use', dmg: 4, aoe: true, fire: true, price: 12 },
@@ -370,6 +374,9 @@ window.RULES = {
   condTicks: { frostbitten: [1, 2, 4, 6], poisoned: [1, 2, 4, 6] },
 
   // good: helps you, so it shows in green where it begins (What changed).
+  // Conditions on an enemy, for a number of rounds. They work on bosses too. miss: this part of its blows misses; soft: it hits for
+  // this part of its damage (rounded up); more: every time you hurt it, this much more. Burning and bleeding (dot): 1 health a round.
+  foeConditions: { blinded: { miss: 0.5 }, weakened: { soft: 0.5 }, envenomed: { more: 1 } },
   conditions: {
     wounded: { maxhp: -2 },
     frostbitten: { skills: { arms: -1, stealth: -1 } },
@@ -378,6 +385,21 @@ window.RULES = {
     inspired: { next: 1, good: true },
     well_fed: { maxhp: 3, good: true },
     warm: { immune: ['frostbitten'], good: true },
+    // From a bottle (data/crafts/alchemy.js). next: a bonus on your next check; times: on that many checks. weaponDmg and
+    // armour count in a fight; quiet: no events on the road; rise: you stand up once, with half your health.
+    night_eyes: { skills: { stealth: 1, survival: 1 }, good: true },
+    silver_tongue: { skills: { persuasion: 1, deceit: 1 }, good: true },
+    clear_mind: { skills: { lore: 1, arcana: 1 }, good: true },
+    bold: { skills: { arms: 2, intimidation: 1 }, good: true },
+    unseen: { skills: { stealth: 2 }, good: true },
+    fire_blade: { weaponDmg: 1, good: true },
+    iron_skin: { armour: 1, good: true },
+    vigorous: { maxhp: 5, good: true },
+    venomproof: { immune: ['poisoned'], good: true },
+    fated: { next: 3, good: true },
+    fortunate: { next: 2, times: 3, good: true },
+    fogbound: { quiet: true, good: true },
+    phoenix: { rise: true, good: true },
     // After you fall: nothing cures it, not rest, not a remedy. It passes after `death.days` days.
     near_death: { maxhp: -4, all: -1, lasting: true },
     // Drink (data/tavern.js): tipsy after one game, drunk after two, a hangover if you slept it off. Only time helps.

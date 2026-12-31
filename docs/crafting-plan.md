@@ -17,7 +17,8 @@ Dit bestand houdt bij wat besloten is en hoe ver we zijn. Werk de stand bij in d
 - [x] PR 6: kwaliteit (common tot epic) op wapens, gear, sieraden en gereedschap. Hier ligt het meeste risico voor saves: `npm run alles`.
 - [x] PR 7: vijanden en plekken. Elke vijand laat iets vallen; voorraad per plek die bijvult. De 26 nieuwe grondstoffen.
 - [x] PR 8: Koken gevuld (48 recepten, reisvoedsel voor de crew), proeven (stalletje, herders, pelgrims) en het verhaalwoord `rumour`.
-- [ ] PR 9 en verder: alchemie, smeden, leerwerk en runen vullen, met de verhalen die ze leren en de meesters.
+- [x] PR 9: Alchemie gevuld (50 recepten), condities op vijanden, flesjes met een eigen effect, de flesjeskar en zuster Runa, de eerste meester.
+- [ ] PR 10 en verder: smeden, leerwerk en runen vullen, met de verhalen die ze leren en de meesters. Wapens en runen kunnen dezelfde condities op vijanden geven (`foeConditions`).
 
 ## Besluiten
 
@@ -31,6 +32,7 @@ Dit bestand houdt bij wat besloten is en hoe ver we zijn. Werk de stand bij in d
 | 30-12-2026 | Basisgrondstoffen blijven los te koop, iets duurder. Prijs en voorraad volgen wat er in de stad speelt (geen vis als de haven dicht ligt) | Nooit vastlopen, en zelf zoeken loont toch |
 | 30-12-2026 | Een krat opent tot 10 losse | Eén getal dat je kunt onthouden |
 | 30-12-2026 | Het Recipe Book verraadt niet meer waar je een recept leert. Een recept is onbekend (alleen geteld), een gerucht (vage hint per manier die je tegenkwam) of bekend. De hint wordt concreter als je de plek kent; te hoog level geeft "Too hard for you yet" | Ontdekken moet ontdekken blijven, ook als er meerdere manieren zijn |
+| 31-12-2026 | Vijanden krijgen condities: Burning, Bleeding, Envenomed, Blinded en Weakened, met een aantal rondes. Ze werken ook op bazen | Zo is elk flesje echt anders. Het idee komt uit Gloomhaven; regels, namen en teksten zijn van onszelf |
 | 30-12-2026 | Crew die voor je craft komt later | Eerst de recepten. Het idee staat in het plan |
 
 ## Hoe je recepten leert

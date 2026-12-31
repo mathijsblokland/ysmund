@@ -251,3 +251,29 @@ test('tasting a dish makes a rumour with a hint, and a story word can tell you o
   g.at('wv_ct_cookstall'); g.nextCards('+2'); g.pick('Ask the cook'); g.settle();
   assert.ok(H(g).heard(g.S, 'saltmere_pie').story, 'the cook told you of it'); assert.equal(H(g).knows(g.S, 'saltmere_pie'), false);
 });
+
+// Craften v3, step 9: bottles, and what they do.
+const fighting = (g, items) => { const S = g.S; Object.assign(S.items, items); S.fight = null; H(g).startFight('night_hollow'); S.fight.enemies.length = 1; const e = S.fight.enemies[0]; Object.assign(e, { id: 'ice_bear', hp: 40, max: 40, dmg: 3, v: null }); g.q('[data-nav=hero]').click(); g.q('[data-nav=story]').click(); return S.fight; };   // drawn again: the buttons belong to this enemy
+const drink = (g, name) => { const b = [...g.d.querySelectorAll('#app button')].find(x => x.textContent.includes(name)); assert.ok(b, name); b.click(); };
+test('bottles in a fight: burning, blinded, weakened, envenomed, smoke, and standing up again', () => {
+  const g = inWorld({ cls: 'alchemist' }), S = g.S, F = fighting(g, { sea_fire: 1, acid_flask: 1, poison_bait: 1, blinding_dust: 1, smoke_screen: 1, frost_salve: 1, smelling_salts: 1 }); S.baseHp = 60; S.hp = 50; const e = () => S.fight.enemies[0], log = () => S.fight.log.map(l => l.t).join(' ');
+  g.w.Math.random = () => 0.99;   // nothing misses by itself
+  drink(g, 'Sea Fire'); assert.equal(e().hp, 35, '4, and the first round of burning'); assert.equal(e().dot, 2); assert.match(g.q('.foeconds').textContent, /Burning 2/);
+  const before = S.hp; drink(g, 'Acid Flask'); const soft = before - S.hp; assert.ok(soft >= 1 && soft <= 2, 'hits half as hard: ' + soft); assert.equal(e().hp, 31); assert.match(g.q('.foeconds').textContent, /Weakened 2/);
+  drink(g, 'Poison Smoke'); assert.equal(e().hp, 30); const h = e().hp; assert.equal(e().on.envenomed, 4);
+  drink(g, 'Blinding Dust'); assert.equal(e().on.blinded, 2); assert.equal(e().hp, h - 1, 'burning is not a blow: no extra');
+  const hp = S.hp; drink(g, 'Smoke Screen'); assert.equal(S.hp, hp, 'the smoke takes it'); assert.equal(S.fight.wards, 2);
+  S.conditions.frostbitten = true; drink(g, 'Frostbite Salve'); assert.ok(!S.conditions.frostbitten && S.conditions.warm, 'a remedy works in a fight too'); assert.match(log(), /strikes at the smoke/);
+  S.fight.wards = 0; e().on = {}; S.conditions.phoenix = true; S.condUntil = { phoenix: 99 }; S.hp = 1; e().dmg = 30; e().hp = 40; drink(g, 'Smelling'); assert.equal(S.hp, Math.floor(H(g).maxhp(S) / 2)); assert.ok(!S.conditions.phoenix); assert.deepEqual(g.errors, []);
+});
+test('elixirs: luck on the next checks, an edge on your blade, and a road without trouble', () => {
+  const g = inWorld({ cls: 'fighter' }), S = g.S, use = k => { S.items[k] = 1; H(g).useItem(k); }, check = () => H(g).check('lore', 3).bonus;
+  use('elixir_of_fate'); assert.equal(check(), 3); assert.equal(check(), 0); use('elixir_of_fortune'); assert.deepEqual([check(), check(), check(), check()], [2, 2, 2, 0]);
+  S.conditions.poisoned = S.conditions.wounded = true; use('panacea_drops'); assert.ok(!S.conditions.poisoned && !S.conditions.wounded); use('antivenom'); H(g).addCondition(S, 'poisoned'); assert.ok(!S.conditions.poisoned);
+  const hp = H(g).maxhp(S); use('elixir_of_vigor'); assert.equal(H(g).maxhp(S), hp + 5); use('fire_oil'); assert.ok(S.conditions.fire_blade);
+  use('bottled_fog'); g.w.Math.random = () => 0; g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click(); g.q('#mapgo').click(); assert.doesNotMatch(S.scene, /^(wv|ev)_rd/); assert.equal(S.place, 'camp'); assert.deepEqual(g.errors, []);
+});
+test('the vial cart gives a rumour you smelled; Sister Runa teaches who is good enough', () => {
+  const g = inWorld({ cls: 'ranger' }), S = g.S; S.gold = 60; g.at('wv_ct_vialcart'); g.pick('Pay to smell'); g.settle(); const r = Object.keys(S.heard || {}).find(x => S.heard[x].smell); assert.equal(g.w.CRAFT.recipes[r].craft, 'alchemy'); assert.match(H(g).rumourLines(r)[0].text, /under your nose in Ysmund/);
+  S.gold = 60; S.flags.craft_open = true; g.at('w_sm_stillroom'); assert.match(g.q('#app').textContent, /Needs Alchemy level 4/); S.craftXp = { alchemy: 12 }; g.at('w_sm_stillroom'); g.pick('Learn to make a strong draught'); g.settle(); assert.ok(H(g).knows(S, 'strong_draught')); assert.equal(S.gold, 44); assert.deepEqual(g.errors, []);
+});

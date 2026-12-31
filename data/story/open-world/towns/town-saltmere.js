@@ -159,6 +159,12 @@ STORY({
             go: 'w_sm_abbey'
           } },
 
+        { id: 'to-still-room',
+          title: 'Follow the smell of spirit down to the still-room',
+          show: 'flag.craft_open',
+          day: true,
+          go: 'w_sm_stillroom' },
+
         { id: 'ask-pool-under', service: 'pool' },
 
         { id: 'ask-tide-amulet',
@@ -175,6 +181,61 @@ STORY({
         { id: 'back-to-harbour',
           title: 'Back to the harbour',
           go: 'w_saltmere' }
+      ]
+    },
+
+    // Craften v3: the master of alchemy. She teaches for crowns, to someone who is good enough.
+    w_sm_stillroom: {
+      title: 'The Still-Room',
+      art: 'scene_saltmere_abbey',
+      text: `Copper pipes run along the ceiling, and something drips into a jar, very slowly.
+             Sister Runa does not look up. "Do not touch, do not sneeze," she says. "And if you
+             want to learn, show me your hands." She looks at the burns on them for a long time.`,
+      choices: [
+        { id: 'learn-strong-draught',
+          title: 'Learn to make a strong draught ({price} crowns)',
+          show: 'not recipe.strong_draught',
+          need: 'craft.alchemy >= 4', needText: 'Needs Alchemy level 4',
+          price: 16, time: 1,
+          text: `"Anyone can boil a herb," says Runa. "You must ask it twice, and the second time
+                 with spirit." **New recipe: Strong Draught.**`,
+          effect: { recipe: 'strong_draught' },
+          go: 'w_sm_stillroom' },
+
+        { id: 'learn-panacea',
+          title: 'Learn to make panacea drops ({price} crowns)',
+          show: 'not recipe.panacea_drops',
+          need: 'craft.alchemy >= 9', needText: 'Needs Alchemy level 9',
+          price: 30, time: 1,
+          text: `"Three cures that hate each other," says Runa, "and honey, because honey hates
+                 nobody." **New recipe: Panacea Drops.**`,
+          effect: { recipe: 'panacea_drops' },
+          go: 'w_sm_stillroom' },
+
+        { id: 'learn-transmutation',
+          title: 'Ask about the locked cupboard ({price} crowns)',
+          show: 'not recipe.transmuted_silver',
+          need: 'craft.alchemy >= 15', needText: 'Needs Alchemy level 15',
+          price: 60, time: 1,
+          text: `Runa takes the key from her sleeve. In the cupboard lies a lump of lead, and one
+                 corner of it shines. "The abbess thinks we live from salt," she says. **New
+                 recipe: Transmuted Silver.** Lead and quicksilver become silver blanks.`,
+          effect: { recipe: 'transmuted_silver' },
+          xp: 3,
+          go: 'w_sm_stillroom' },
+
+        { id: 'ask-the-glow',
+          title: 'Ask about the vial that glows on the top shelf',
+          show: 'not flag.saw_ghostlight',
+          text: `"From the sea, from the old stones, and from a sister who is no longer here," says
+                 Runa. You look at the shelf again, and it takes you a moment to find the vial.
+                 **A rumour in your Recipe Book.**`,
+          effect: { flag: 'saw_ghostlight', rumour: 'ghostlight_vial' },
+          go: 'w_sm_stillroom' },
+
+        { id: 'back-upstairs',
+          title: 'Go back upstairs',
+          go: 'w_sm_abbey' }
       ]
     },
 

@@ -58,7 +58,8 @@
     const size = d => ((chapter().decks || {})[d] || []).length, own = [...new Set([...route.legs.map(l => l.deck).filter(Boolean), 'road'])].map(d => [Math.random() ** (1 / Math.max(1, size(d))), d]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
     const decks = [...(night ? ['night'] : []), ...own];
     let ev = null;
-    if (Math.random() < chance) for (const d of decks) { ev = drawEvent(d, W().places[to].hub); if (ev) break; }
+    const quiet = Object.keys(S.conditions).some(c => (window.RULES.conditions[c] || {}).quiet);   // Bottled Fog
+    if (!quiet && Math.random() < chance) for (const d of decks) { ev = drawEvent(d, W().places[to].hub); if (ev) break; }
     E.VIEW = 'story'; E.SEL = null;
     S.scene = 'w_travel'; S.lastCheck = null; S.interChanges = [];
     const found = S.flags.craft_open ? roadFinds(route.legs) : '';

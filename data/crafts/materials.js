@@ -360,6 +360,24 @@ MATERIALS({
     text: 'A bundle of road food for one day. Your crew can eat it on the road.',
     icon: 'pack', made: true },
 
+  distilled_spirit: {
+    name: 'Distilled spirit',
+    text: 'Clear as water, and nothing like it.',
+    icon: 'flask',
+    made: true },
+
+  lamp_oil: {
+    name: 'Lamp oil',
+    text: 'Clear oil that burns without smoke.',
+    icon: 'lantern',
+    made: true },
+
+  sulphur_powder: {
+    name: 'Sulphur powder',
+    text: 'Yellow, fine, and best kept away from candles.',
+    icon: 'bolt',
+    made: true },
+
   rune_chalk: {
     name: 'Rune chalk',
     text: 'Salt and kelp ash pressed into a white stick. Every rune starts with a line of it.',

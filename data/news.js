@@ -2,6 +2,14 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'alchemy-50', version: '0.1.4', date: '2026-12-31', title: 'A shelf full of bottles',
+    items: [
+      'Alchemy now has 50 recipes, from smelling salts to the Phoenix Draught, which puts you back on your feet once when you fall in a fight.',
+      'Enemies can have conditions, with the rounds that are left: Burning, Bleeding, Envenomed (every time you hurt it, 1 more), Blinded (half of its blows miss) and Weakened (it hits half as hard). They work on bosses too.',
+      'Oils, drops and elixirs last a few days: +1 damage with your weapon, sharper eyes in the dark, a silver tongue, +3 on your next check, or no trouble on the road.',
+      'Sister Runa teaches alchemy in the still-room under Saltmere Abbey, and a man without eyebrows pushes a cart full of vials through the towns.',
+      'A remedy you drink in a fight now also cures you and warms you there. It used to give only the health.'
+    ] },
   { v: 'cooking-50', version: '0.1.4', date: '2026-12-30', title: 'A full kitchen',
     items: [
       'Cooking now has 48 recipes. Grind barley into flour, bake trail bread, smoke cod and venison, stew bear, brew ale and mead, and set a captain\'s table.',

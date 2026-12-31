@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'cart-wear', version: '0.1.4', date: '2026-12-31', title: 'Look after your cart',
+    items: [
+      'Your cart now wears on every journey: more on a dangerous road, at night, and with a heavy load. The Caravan tab shows its condition, and the map warns you when it may not last the journey.',
+      'A rickety cart can break down on the way. Then you may lose crates and supplies, so mend it in time.',
+      'Grease the wheels with whale fat in the Caravan tab, repair the cart yourself, or go to Hallvard in Ysmund or the smith in Greyhold. Bigger carts last longer.',
+      'Your cart starts as good as new.'
+    ] },
   { v: 'runecraft-50', version: '0.1.4', date: '2026-12-31', title: 'Every rune',
     items: [
       'Runecraft now has 54 recipes. Rune stones, silver inlay, rune paper and spell glass go into the rest.',

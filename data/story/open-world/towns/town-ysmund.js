@@ -254,6 +254,9 @@ STORY({
               { if: 'cart_damaged',
                 text: `He crouches by your cart and whistles. "Who did this to her? Give me an
                        hour."` },
+              { if: 'cart_worn',
+                text: `He pushes against a wheel and it wobbles. "You heard her creak, did you not?
+                       Everybody hears it. Nobody comes in time."` },
               { if: 'cart is mule_cart or cart is covered_wagon',
                 text: `He pats the side of your cart. "Still rolling? Good. Bring it back if it
                        squeaks."` },
@@ -278,6 +281,15 @@ STORY({
           repeat: true, time: 1,
           price: 10,
           text: 'An hour of hammering and swearing later, your cart rolls like new. **Repaired.**',
+          effect: { cart: 'repaired' },
+          go: 'w_ys_wright' },
+
+        { id: 'mend-worn-cart',
+          title: 'Have Hallvard tighten your worn cart ({price} crowns)',
+          show: 'cart_worn',
+          repeat: true, time: 1,
+          price: 4,
+          text: 'New pegs, a straight axle, fat on the wheels. **Your cart is as good as new.**',
           effect: { cart: 'repaired' },
           go: 'w_ys_wright' },
 

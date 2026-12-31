@@ -96,7 +96,7 @@ Zonder `once`, `repeat` of `cooldown` onthoudt het spel een keuze met tekst of e
 | `gold >= 10` · ook `health`, `max_health`, `level`, `act`, `nights`, `day`, `journeys`, `blessings`, `nights_left`, `open_tasks` | met `>=`, `<=`, `>`, `<` of `is` |
 | `class is mage` · `race is felari` · `background is hunter` · `place is ysmund` · `scene is chapter_end` | |
 | `visited.camp` · `market.camp` | je er geweest bent · ze daar nog met je handelen |
-| `cart is handcart` · `cart_damaged` · `cart_loaded` · `cart_covered` · `seat_free` | het zo met je kar staat |
+| `cart is handcart` · `cart_damaged` · `cart_worn` (versleten, maar niet kapot) · `cart_loaded` · `cart_covered` · `seat_free` | het zo met je kar staat |
 | `rurik can join` · `rurik fell` | hij nog mee kan · hij onderweg is gesneuveld |
 | `strain.spire >= 3` | je zo vaak iets zwaars probeerde; rust maakt het weer 0 |
 | `tries.armwrestle < 3` | hoe vaak je die keuze deze week al deed (alleen in de scène waar hij staat) |
@@ -123,7 +123,7 @@ Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 | `recipe: 'fish_stew'` · `rumour: 'fish_stew'` (je hoort er alleen van: een vage hint in het Recipe Book) · `card: 'blessing'` · `condition: 'wounded'` · `condition: { well_fed: 3 }` (dagen) · `cure: 'wounded'` · `known: 'ruin'` · `join: 'rurik'` | |
 | `deck: { city: 'ev_oskar' }` | de gebeurtenis gaat terug in de stapel, zodat hij nog eens kan komen |
 | `time: 'next morning'` · `time: 'sleep'` · `time: 'night'` · `time: 1` · `rest: true` | tijd en rust |
-| `cart: 'repaired'` · `cart: 'damaged'` · `cart: 'mule_cart'` · `loseCargo: 1` | je kar; `{flag.lost_cargo}` is wat er van de kar viel |
+| `cart: 'repaired'` · `cart: 'patched'` (rijdt weer, half zo sterk) · `cart: 'damaged'` · `cart: 'crashed'` (kapot, en `{flag.lost_all}` is alles wat eraf viel) · `cart: 'mule_cart'` · `loseCargo: 1` | je kar; `{flag.lost_cargo}` is wat er van de kar viel |
 | `falls: { who: 'holder', flag: 'c2_fell' }` | iemand van je crew sterft hier; de vlag onthoudt de naam |
 | `chapterDone: { number: 2, title, ending: 'outcome2', stars: { 'The Sealed Deep': 3 } }` | een hoofdstuk in de open wereld is klaar |
 | `strain: 'spire'` | je wordt er moe van, tot je rust |

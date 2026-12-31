@@ -162,6 +162,12 @@
     }
     return null;
   }
+  // An event that comes for a reason of its own, not out of a deck (the cart breaks down). A new meeting, like above.
+  function meetEvent(id, after) {
+    const S = E.S; for (const box of ['mem', 'tried']) for (const k in S[box] || {}) if (k.startsWith(id + '#')) delete S[box][k];
+    for (const k in S.lessons || {}) if (k.startsWith(id + '|')) delete S.lessons[k];
+    S.after = after; return id;
+  }
   H.drawEvent = (S_, deck, after) => drawEvent(deck, after);
   H.deckAdd = (S_, deck, id) => { S_.decks = S_.decks || {}; S_.decks[deck] = S_.decks[deck] || []; if (!S_.decks[deck].includes(id)) { S_.decks[deck].push(id); shuffle(S_.decks[deck]); } };
   // A new task is counted on the Quests tab (questNew) until you look at it there.
@@ -211,5 +217,5 @@
     return !!hubScene && hubScene !== S.scene && successDest(c) === hubScene && !c.txt && !c.cost;
   }
 
-  return { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, tryAgain, resolve, backToStep, isBack };
+  return { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, meetEvent, tryAgain, resolve, backToStep, isBack };
 };

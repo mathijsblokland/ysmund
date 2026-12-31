@@ -327,7 +327,7 @@ Voorwerp · 1:1 · 1024 × 1024 px aanbevolen
 ```text
 item_seal_oil_lantern.png · 1:1 · transparent PNG
 
-Seal Oil Lantern: an alchemist's work from a cold northern coast: a stoppered glass vial, flask or small tool, simple and handmade. In the game: Bright enough for a whole cave. In your Pack: the night is no worse on the road, and one more find in a mine or a ruin. No background.
+Seal Oil Lantern: an alchemist's work from a cold northern coast: a stoppered glass vial, flask or small tool, simple and handmade. In the game: Bright enough for a whole cave. In your Pack: the night is no worse on the road, and one more find when you gather in Greyhold and its mines. No background.
 
 If supplied, use these references only for the indicated details. mat_cod.png — scale and quiet lighting.
 ```

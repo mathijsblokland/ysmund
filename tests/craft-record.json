@@ -15165,8 +15165,7 @@
    "hint": "Lamp oil, an iron frame, glass.",
    "item": {
     "gather": {
-     "greyhold": 1,
-     "ruin": 1
+     "greyhold": 1
     },
     "kind": "tool",
     "passive": {
@@ -15197,7 +15196,7 @@
    "value": 32,
    "words": [
     "Seal Oil Lantern",
-    "Bright enough for a whole cave. In your Pack: the night is no worse on the road, and one more find in a mine or a ruin."
+    "Bright enough for a whole cave. In your Pack: the night is no worse on the road, and one more find when you gather in Greyhold and its mines."
    ]
   },
   "ship_biscuit": {

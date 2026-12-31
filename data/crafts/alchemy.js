@@ -354,8 +354,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Seal Oil Lantern',
-        text: 'Bright enough for a whole cave. In your Pack: the night is no worse on the road, and one more find in a mine or a ruin.',
-        kind: 'tool', passive: { nightRoad: true }, gather: { greyhold: 1, ruin: 1 } },
+        text: 'Bright enough for a whole cave. In your Pack: the night is no worse on the road, and one more find when you gather in Greyhold and its mines.',
+        kind: 'tool', passive: { nightRoad: true }, gather: { greyhold: 1 } },
       sell: { value: 32 },
       learn: { how: 'It may come to you as your craft grows, or from a blueprint.', hint: 'Lamp oil, an iron frame, glass.' } },
 

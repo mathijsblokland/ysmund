@@ -7,7 +7,7 @@
 ## Stand
 - [x] Stap 1: opruimen. `npm run check` leest ook `data/crafts/`, één plan voor craften, een prijs die niemand las is weg.
 - [x] Stap 2: craften (`js/craft-rules.js`, `js/craft-view.js`)
-- [ ] Stap 3: karavaan en crew
+- [x] Stap 3: karavaan, crew en zoektochten (`js/caravan-rules.js`, `js/caravan-view.js`)
 - [ ] Stap 4: reparaties van oude saves
 - [ ] Stap 5: skill tree en account
 - [ ] Later: de teksten van de taveerne en `data/world.js`, vijanden als één blok, opmaak uit de code

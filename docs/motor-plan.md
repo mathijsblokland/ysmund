@@ -6,8 +6,16 @@
 
 ## Stand
 - [x] Stap 1: opruimen. `npm run check` leest ook `data/crafts/`, één plan voor craften, een prijs die niemand las is weg.
-- [ ] Stap 2: craften
+- [x] Stap 2: craften (`js/craft-rules.js`, `js/craft-view.js`)
 - [ ] Stap 3: karavaan en crew
 - [ ] Stap 4: reparaties van oude saves
 - [ ] Stap 5: skill tree en account
 - [ ] Later: de teksten van de taveerne en `data/world.js`, vijanden als één blok, opmaak uit de code
+
+## Hoe een deel werkt
+Een deel is een functie in `window.PARTS`, net als `js/trade.js`. Het krijgt van de motor `E`: alles wat het mag gebruiken (`PART`, onderaan `js/engine.js`). Wat het teruggeeft, kunnen de motor en de delen erna gebruiken.
+
+- `E.S` is de held. Ook andere dingen die veranderen, zoals `E.VIEW` en `E.SCREEN`, lees en schrijf je altijd via `E`.
+- Heeft een deel iets nodig uit een deel dat later start, dan staat dat bovenin als `const gname = (...a) => E.gname(...a);`.
+- Regels weten niets van schermen. Een scherm mag de regels gebruiken, andersom niet.
+- Nieuwe code over een onderwerp komt in het deel van dat onderwerp, niet in `js/engine.js`.

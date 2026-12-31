@@ -375,6 +375,41 @@ MATERIALS({
     text: 'Yellow powder that wants to burn. For bombs and acids.',
     icon: 'flame', made: true },
 
+  rivets: {
+    name: 'Rivets',
+    text: 'Small copper rivets. Smiths use them for everything.',
+    icon: 'hammer', made: true },
+
+  blade_blank: {
+    name: 'Blade blank',
+    text: 'A rough blade, still without an edge or a grip.',
+    icon: 'sword', made: true },
+
+  shield_boss: {
+    name: 'Shield boss',
+    text: 'A round of iron for the middle of a shield.',
+    icon: 'shield', made: true },
+
+  steel_bar: {
+    name: 'Steel bar',
+    text: 'Iron folded with coal until it rings. Stronger than iron.',
+    icon: 'hammer', made: true },
+
+  mail_rings: {
+    name: 'Mail rings',
+    text: 'Steel rings, riveted shut, for mail.',
+    icon: 'armour', made: true },
+
+  copper_wire: {
+    name: 'Copper wire',
+    text: 'Copper drawn thin, for rings, hooks and runes.',
+    icon: 'gem', made: true },
+
+  frost_steel: {
+    name: 'Frost steel',
+    text: 'Steel quenched with a frost crystal. It loves the cold.',
+    icon: 'frost', made: true },
+
   rune_chalk: {
     name: 'Rune chalk',
     text: 'Salt and kelp ash pressed into a white stick. Every rune starts with a line of it.',

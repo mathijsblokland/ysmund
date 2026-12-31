@@ -2,6 +2,14 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'craft-effects', version: '0.1.4', date: '2026-12-31', title: 'Things that make a difference',
+    items: [
+      'Gear you make can carry an edge, like a skill: a blade that strikes back, a coat that helps you act first.',
+      'Tools: they work from your Pack. +1 on the tests of their craft, one more find when you gather.',
+      'New draughts and dishes can make you Stoneskin, Swift, Shadowed or Hardy for a day. Fortune lets you draw two cards and keep the better one. Phoenix fire gets you up again once.',
+      'A draught that does something to you now works in a fight too.',
+      'Work on your cart, once: more room, or iron that does not break.'
+    ] },
   { v: 'cooking-50', version: '0.1.4', date: '2026-12-30', title: 'A full kitchen',
     items: [
       'Cooking now has 48 recipes. Grind barley into flour, bake trail bread, smoke cod and venison, stew bear, brew ale and mead, and set a captain\'s table.',

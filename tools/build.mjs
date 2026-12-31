@@ -56,8 +56,18 @@ if (DEV) {
   edit('index.html', (s) => s.replace(/<title>(.*)<\/title>/, '<title>[develop] $1</title>'));
   edit('manifest.webmanifest', (s) => s.replace('"short_name": "Ysmund"', '"short_name": "Ysmund dev"'));
 }
-// A picture with a version never changes, so a browser may keep it for a year. Everything else is checked every time.
+// The game is written in some hundred files, and fetching those one by one takes long on a phone. So the page that people
+// download has them behind each other in one file, in the same order. Its version changes only when the game changes.
+// The files themselves stay too: the dashboard and check.html use a few of them.
+edit('index.html', (s) => {
+  const tags = [...s.matchAll(/<script src="([^"]+)"><\/script>\n?/g)], code = tags.map((m) => `// ${m[1]}\n${readFileSync(join(to, m[1]), 'utf8').trimEnd()}\n;\n`).join('');
+  writeFileSync(join(to, 'game.js'), code); const hash = createHash('sha256').update(code).digest('hex').slice(0, 10); let first = true;
+  return s.replace(/<script src="[^"]+"><\/script>\n?/g, () => { if (!first) return ''; first = false; return `<script src="game.js?v=${hash}"></script>\n`; });
+});
+// A file with a version never changes, so a browser may keep it for a year. Everything else is checked every time.
 if (HOST) writeFileSync(join(to, '_headers'), `/images/*
+  Cache-Control: public, max-age=31536000, immutable
+/game.js
   Cache-Control: public, max-age=31536000, immutable
 /*
   X-Content-Type-Options: nosniff

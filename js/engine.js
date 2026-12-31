@@ -521,7 +521,7 @@ function newHero(slot, name, race, bg, cls, extra) {
   const add = o => { for (const k in o) sk[k] += o[k]; };
   add(R.classes[cls].skills); add(R.races[race].skills); add(R.backgrounds[bg].skills); add(extra);
   const hp = R.classes[cls].hp + (R.races[race].hp || 0);
-  const s = { v: SAVE_V, memV: 3, treeV: 2, evV: 1, uid: window.SAVEFILE.newId(), slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
+  const s = { v: SAVE_V, memV: 3, treeV: 2, evV: 2, uid: window.SAVEFILE.newId(), slot, name, race, bg, cls, chapter: 1, scene: null, skills: sk, baseHp: hp, hp, gold: R.backgrounds[bg].gold,
     xp: 0, level: 1, abilityPts: 0, talentPts: 1 + (R.races[race].treePoints || 0), pendingLevel: 0,
     perks: [R.backgrounds[bg].perk], items: {}, gear: Object.assign({}, R.classes[cls].gear), conditions: {}, flags: {},
     rep: { watch: 0, quay: 0, rimeborn: 0 }, nights: 0, pile: [], extra: [], needShuffle: false, fight: null, inter: null };
@@ -1820,6 +1820,9 @@ function makePrice(place, k, extra = 0) { const SL = CR().sell, v = itemValue(k)
   return Math.max(1, Math.min(Math.round(v * SL.share * (1 + (passive(S, 'haggle') || 0) + (passive(S, 'fence') || 0)) * (liked ? SL.liked : 1) * Math.max(SL.floor, 1 - SL.drop * p)), ...asks.map(n => n - 1))); }
 H.iname = k => iname(k);
 H.skill = (S_, k) => skill(S_, k);
+// Shorter journeys (craften v3): what you made counts once, however many of these things you have. Talents still add.
+H.roadLess = (S_, k) => { let perk = 0; perkFx(S_).forEach(fx => { if (fx.passive && typeof fx.passive[k] === 'number') perk += fx.passive[k]; });
+  const made = gearFx(S_).some(([, p]) => p[k]) ? 1 : 0; return perk + made; };
 H.passive = (S_, k) => passive(S_, k); H.doCheck = (S_, k, dc) => doCheck(S_, k, dc, 0);   // (for the tests)
 H.coreFit = () => CORE_FIT;   // (for the tests)
 H.kindNames = () => Object.assign({ '@back': 1 }, ACTION_BADGE, KIND_BADGE);
@@ -2268,9 +2271,9 @@ const breakRisk = (hp, tough) => { const W_ = CV().wear, p = hp / tough; return 
 // What a journey does to the cart, before you go: how much it costs, what is left, and the risk (0 to 1) that it breaks down.
 function cartRoad(S_, route, night) {
   const c = ensureCaravan(S_).cart, W_ = CV().wear, tough = toughOf(c), dmg = c.cond === 'damaged';
-  if (dmg || H.cartSturdy(S_)) return { dmg, cost: 0, hp: c.hp, left: c.hp, tough, risk: 0, heavy: false };
+  if (dmg) return { dmg, cost: 0, hp: c.hp, left: c.hp, tough, risk: 0, heavy: false };
   const heavy = cartUsed() >= capNow(S_) * W_.heavyFrom;
-  const cost = Math.ceil((route.days * W_.day[route.danger] + (night ? W_.night : 0)) * (heavy ? W_.heavy : 1)), left = Math.max(0, c.hp - cost);
+  const cost = Math.ceil((route.days * W_.day[route.danger] + (night ? W_.night : 0)) * (heavy ? W_.heavy : 1) * (1 - H.cartSturdy(S_))), left = Math.max(0, c.hp - cost);
   return { dmg, cost, hp: c.hp, left, tough, risk: breakRisk(left, tough), heavy };
 }
 // You travel. Gives back { broke: true } when it breaks down on the way (story: wv_rd_breakdown), or what fell off a cart that was already damaged.
@@ -2335,10 +2338,11 @@ H.crewWith = (S_, role) => crewWith(S_, role);
 H.crewName = (S_, role) => (crewWith(S_, role) || {}).name || '';
 H.seatFree = S_ => ensureCaravan(S_).crew.length < seats(S_);
 // A damaged cart carries half; crates that no longer fit fall off and are lost. Returns what was lost ('' if nothing).
-H.damageCart = S_ => { if (H.cartSturdy(S_)) return ''; const c = ensureCaravan(S_).cart; c.cond = 'damaged'; c.hp = 0; const over = cartUsed() - capNow(); return over > 0 ? H.loseCargo(S_, over) : ''; };
+H.damageCart = S_ => { const c = ensureCaravan(S_).cart; c.cond = 'damaged'; c.hp = 0; const over = cartUsed() - capNow(); return over > 0 ? H.loseCargo(S_, over) : ''; };
 // One thing after another: 'crashed' takes the losses of a breakdown (caravan.js: wear.crash).
 H.breakCart = S_ => H.crashCart(S_, CV().wear.crash.crates, CV().wear.crash.supplies);
-H.cartSturdy = S_ => Object.keys(ensureCaravan(S_).cart.works || {}).some(r => ((CR().recipes[r] || {}).cart || {}).sturdy);   // iron-bound: nothing on the road breaks it (craften v3)
+// Iron-bound (craften v3): sturdy 0.5 = the cart wears half as fast on the road. The best one counts, they do not add up.
+H.cartSturdy = S_ => Math.max(0, ...Object.keys(ensureCaravan(S_).cart.works || {}).map(r => +(((CR().recipes[r] || {}).cart || {}).sturdy || 0)));
 H.repairCart = S_ => { const c = ensureCaravan(S_).cart; c.cond = 'intact'; c.hp = toughOf(c); };
 H.cartDamaged = S_ => ensureCaravan(S_).cart.cond === 'damaged';
 H.covered = S_ => !!(CV().carts[ensureCaravan(S_).cart.kind] || {}).covered;

@@ -17,7 +17,8 @@
   //   makes      2 (this many of its own item, written in `item`), or { item: 'firepot', count: 1 } (a thing in
   //              data/rules.js), { crate: 'salted_fish', count: 2 } (trade goods for your cart), { effect: 'harness' },
   //              { mat: 'iron_bar', count: 1 } (a material for your supplies, one with made: true),
-//              { cart: { name, text, passive: { cartRoom: 2 }, sturdy: true } } (work on your cart, once)
+//              { cart: { name, text, passive: { cartRoom: 2 }, sturdy: 0.5 } } (work on your cart, once;
+//              sturdy: how much less it wears on the road, 0.5 = half as fast)
   //   item       the thing it makes: { name, text, kind, ...what it does, as in data/rules.js (heal, cond, days...) }
   //   level      the craft level you need
   //   unlock     how you can learn it: ['story', 'apart'] (craften v3, docs/crafting-plan.md). Words: start, class,
@@ -61,7 +62,7 @@
     else if (m.crate) { out.crate = m.crate; out.n = m.count || 1; }
     else if (m.effect) { out.fx = m.effect; out.n = 1; }
     else if (m.mat) { out.mat = m.mat; out.n = m.count || 1; }
-    // Work on your cart (craften v3): { cart: { name, text, passive: { cartRoom: 2 }, sturdy: true } }, done once
+    // Work on your cart (craften v3): { cart: { name, text, passive: { cartRoom: 2 }, sturdy: 0.5 } }, done once
     else if (m.cart) { const { name, text, ...rest } = m.cart; if (!name || !text) wrong(at, 'cart work needs a name and a text');
       out.fx = id; out.cart = rest; out.n = 1; L.ui['fx_' + id] = name; L.ui['fxd_' + id] = text; }
     else wrong(at, 'makes: a number, or { item }, { crate }, { mat }, { cart } or { effect }');

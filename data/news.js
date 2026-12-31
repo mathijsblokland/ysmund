@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'craft-answers', version: '0.1.4', date: '2026-12-31', title: 'Fine-tuning the workshop',
+    items: [
+      'Made materials come one at a time now: one iron bar, one cured leather, one glass vial. Road food still comes in a batch.',
+      'Things you made that shorten a journey save one day at most together. A skill you chose still saves its own day.',
+      'Iron-bound wheels and the mending rune no longer make your cart unbreakable. Iron wears too, only slower: your cart wears half as fast on the road.',
+      'Tasting: somebody shares a dish of their own place. Fish and eel in Ysmund, pies and cheese in Saltmere, game at the Hvitmark camp.'
+    ] },
   { v: 'cart-wear', version: '0.1.4', date: '2026-12-31', title: 'Look after your cart',
     items: [
       'Your cart now wears on every journey: more on a dangerous road, at night, and with a heavy load. The Caravan tab shows its condition, and the map warns you when it may not last the journey.',
@@ -15,7 +22,7 @@ window.NEWS = [
       'Runes to read aloud: warmth, light, silence, a shield of slate or steel, fortune, a storm.',
       'Staffs of frost, flame, tide and light for the Mage, a runed dagger, a frostbrand sword and runed mail.',
       'Charms with a knack: draw your card again, see the next card first, a spirit that fights with you, a mirror that strikes back.',
-      'A wayfinder rune and the gate key make every journey a day shorter. Runes on your cart keep it whole and keep the road quiet.'
+      'A wayfinder rune and the gate key make every journey a day shorter. Runes on your cart mend it in the night and keep the road quiet.'
     ] },
   { v: 'leatherwork-50', version: '0.1.4', date: '2026-12-31', title: 'A full workbench',
     items: [
@@ -30,7 +37,7 @@ window.NEWS = [
       'Weapons with a character: a quick knife that lets you act first, a spear that strikes first, a hammer for men in armour, a glaive that hits the next one too, a silver mace for the dead.',
       'Armour up to 3, with shields that take the edge off every blow. Heavy plate makes you slower.',
       'Tools: an axe, a pick and fishhooks for one more find, an anvil and a master\'s toolkit for your tests.',
-      'Work on your cart: ice shoes for the mule, iron-bound wheels that never break, storm ironwork.'
+      'Work on your cart: ice shoes for the mule, iron-bound wheels that wear slowly, storm ironwork.'
     ] },
   { v: 'alchemy-50', version: '0.1.4', date: '2026-12-31', title: 'A full laboratory',
     items: [
@@ -45,7 +52,7 @@ window.NEWS = [
       'Tools: they work from your Pack. +1 on the tests of their craft, one more find when you gather.',
       'New draughts and dishes can make you Stoneskin, Swift, Shadowed or Hardy for a day. Fortune lets you draw two cards and keep the better one. Phoenix fire gets you up again once.',
       'A draught that does something to you now works in a fight too.',
-      'Work on your cart, once: more room, or iron that does not break.'
+      'Work on your cart, once: more room, or iron that wears slowly.'
     ] },
   { v: 'cooking-50', version: '0.1.4', date: '2026-12-30', title: 'A full kitchen',
     items: [

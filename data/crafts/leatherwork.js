@@ -143,7 +143,7 @@ RECIPES({
       test: 1,
       unlock: ['start'],
       known: ['all'],
-      makes: { mat: 'cured_leather', count: 2 },
+      makes: { mat: 'cured_leather', count: 1 },
       learn: { how: 'Every leatherworker starts here.', hint: 'Hide that will not rot: rub something into it.' } },
 
     // Craften v3, step 8: the rest of Leatherwork (docs/recepten/leatherwork.md). Most come as a choice at a craft level up.
@@ -152,7 +152,7 @@ RECIPES({
       test: 1,
       unlock: ['start'],
       known: ['all'],
-      makes: { mat: 'leather_straps', count: 3 },
+      makes: { mat: 'leather_straps', count: 1 },
       learn: { how: 'Every leatherworker cuts straps.', hint: 'Leather, cut and stitched with sinew.' } },
 
     bowstring: {
@@ -160,7 +160,7 @@ RECIPES({
       needs: { sinew: 2, tallow: 1 },
       test: 1,
       unlock: ['level'],
-      makes: { mat: 'bowstring', count: 2 },
+      makes: { mat: 'bowstring', count: 1 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Sinew, twisted and greased.' } },
 
     pelt_bale: {
@@ -223,7 +223,7 @@ RECIPES({
       needs: { leather_straps: 1, pine_resin: 1 },
       test: 3,
       unlock: ['level'],
-      makes: { mat: 'waxed_cord', count: 2 },
+      makes: { mat: 'waxed_cord', count: 1 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Straps, waxed with resin.' } },
 
     leatherworkers_awl: {
@@ -296,7 +296,7 @@ RECIPES({
       needs: { seal_hide: 1, salt: 1 },
       test: 3,
       unlock: ['level'],
-      makes: { mat: 'parchment', count: 2 },
+      makes: { mat: 'parchment', count: 1 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Thin hide, scraped and salted.' } },
 
     hard_leather: {

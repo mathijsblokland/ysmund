@@ -67,6 +67,15 @@
     start: {},
     dismantle: {},
     harnessBonus: 2,
+    // Tasting (craften v3): the dishes of each place that somebody may share with you (js/story-code.js, taste-a-dish).
+    // Only dishes you do not know yet and have not tasted; road: what pilgrims carry.
+    taste: {
+      ysmund: ['fish_stew', 'kelp_broth', 'smoked_eel', 'cloudberry_jam', 'pickled_herring', 'whalers_supper', 'honey_mead'],
+      greyhold: ['miners_pie', 'smoked_whale', 'barley_ale', 'bear_steak', 'hearth_bread', 'honey_mead'],
+      saltmere: ['honey_cakes', 'saltmere_pie', 'abbey_cheese', 'herb_tea', 'pickled_herring', 'festival_cake'],
+      camp: ['venison_stew', 'reindeer_porridge', 'hunters_roast', 'snowberry_tart', 'mulled_wine', 'smoked_venison', 'spiced_chowder'],
+      road: ['kelp_broth', 'fried_eggs', 'frostcap_soup', 'herb_tea', 'hearth_bread', 'smoked_eel']
+    },
 
     // Taking things apart, version 2 (craften v3, step 5). Any weapon or armour comes apart into materials, and a thing
     // a recipe makes gives back about half of what went in. A good test gives it all (and the recipe, where one is

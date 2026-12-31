@@ -38,7 +38,7 @@
     const legs = []; for (let p = to; p !== from; p = prev[p].from) legs.unshift(prev[p].r);
     // Pathfinder: a day less, never less than one. Secret Roads: one step safer.
     const coast = legs.some(l => l.days > 1 && [l.a, l.b].includes('ysmund') && [l.a, l.b].includes('saltmere'));   // Sea Legs: the road along the sea
-    return { days: Math.max(1, dist[to] - (S.perks ? (passive(S, 'fastRoad') || 0) + (coast ? passive(S, 'coastRoad') || 0 : 0) : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
+    return { days: Math.max(1, dist[to] - (S.perks ? window.H.roadLess(S, 'fastRoad') + (coast ? window.H.roadLess(S, 'coastRoad') : 0) : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
   }
   const DANGER = ['low', 'moderate', 'high'];
   function travel(to) {

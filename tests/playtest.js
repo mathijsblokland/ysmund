@@ -38,6 +38,8 @@ function broken(w) {
 }   // clicks spent in the open world after chapter 1
 // Half of the runs start in the open world right away (few random runs reach the end of chapter 1).
 const FREE = RUNS + Math.ceil(RUNS / 2);
+// async: jsdom frees a closed page only once Node gets a moment (await below). Without it, 120 pages stay in memory.
+(async () => {
 for (let run = 0; run < FREE + 2 * LATER; run++) {
   const worldRun = run >= RUNS, chapter = run < FREE ? 0 : run < FREE + LATER ? 2 : 3;
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/' });
@@ -136,6 +138,8 @@ for (let run = 0; run < FREE + 2 * LATER; run++) {
       if (q('#restart')) { const t = w.__ysmund.S.flags.outcome || '?', e = smart && !worldRun ? careful : endings; e[t] = (e[t] || 0) + 1; steps.push(n); break; }
       if (q('#cont')) { q('#cont').click(); continue; }
       if (q('#repgo')) { q('#repgo').click(); continue; }
+      // Carts & Workshops (Hallvard, the wright in Greyhold): sometimes buy what is picked, then leave.
+      if (q('#stleave')) { const b = q('#stbuy:not([disabled])'); if (b && Math.random() < 0.3) b.click(); else q('#stleave').click(); continue; }
       // A shop: sometimes buy or sell something, then the choices below take you out again.
       if (q('[data-shop]') && Math.random() < 0.5) { const c = all('[data-shop]:not(.nosale)'); if (c.length) { rnd(c).click(); if (q('#shopmore') && Math.random() < 0.5) q('#shopmore').click(); const d = q('#shopdeal'); if (d) d.click(); } }
       if (Math.random() < 0.04) { // visit a tab, poke around, come back
@@ -162,6 +166,7 @@ for (let run = 0; run < FREE + 2 * LATER; run++) {
     }
     if (n >= 3000) errors.push('Endless loop at: ' + (q('h1') || {}).textContent);
   } catch (e) { errors.push(e.stack); }
+  w.close(); await new Promise(r => setTimeout(r, 0));   // free the page
 }
 steps.sort((a, b) => a - b);
 if (process.env.WHERE) console.log(later.where);
@@ -186,3 +191,4 @@ if (warnings.length) console.log('WARNINGS:\n' + warnings.join('\n'));
 const unique = [...new Set(errors)];
 console.log(unique.length ? 'ERRORS:\n' + unique.slice(0, 15).join('\n') : 'No errors');
 process.exit(unique.length ? 1 : 0);
+})();

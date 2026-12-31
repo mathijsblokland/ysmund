@@ -24915,7 +24915,7 @@
     "how": "It may come to you as your craft grows.",
     "level": 2,
     "mat": "bowstring",
-    "n": 2,
+    "n": 1,
     "needs": {
      "sinew": 2,
      "tallow": 1
@@ -25190,7 +25190,7 @@
    "likedIn": [],
    "recipe": {
     "cart": {
-     "sturdy": true
+     "sturdy": 0.5
     },
     "craft": "runecraft",
     "dc": 6,
@@ -25357,7 +25357,7 @@
     "how": "It may come to you as your craft grows.",
     "level": 11,
     "mat": "copper_wire",
-    "n": 2,
+    "n": 1,
     "needs": {
      "copper_ore": 2,
      "tallow": 1
@@ -25521,7 +25521,7 @@
     "dc": 1,
     "how": "Every leatherworker starts here.",
     "mat": "cured_leather",
-    "n": 2,
+    "n": 1,
     "needs": {
      "hide": 2,
      "salt": 1
@@ -25651,7 +25651,7 @@
     "dc": 1,
     "how": "Every alchemist learns to run a still.",
     "mat": "distilled_spirit",
-    "n": 2,
+    "n": 1,
     "needs": {
      "snowberries": 1,
      "wine": 1
@@ -26358,7 +26358,7 @@
     "dc": 1,
     "how": "Every cook knows how to grind grain.",
     "mat": "flour",
-    "n": 2,
+    "n": 1,
     "needs": {
      "barley": 2
     },
@@ -27009,7 +27009,7 @@
     "dc": 1,
     "how": "Every alchemist starts by blowing glass.",
     "mat": "glass_vial",
-    "n": 2,
+    "n": 1,
     "needs": {
      "coal": 1,
      "kelp": 1
@@ -27912,7 +27912,7 @@
     "dc": 1,
     "how": "Every smith starts here.",
     "mat": "iron_bar",
-    "n": 2,
+    "n": 1,
     "needs": {
      "coal": 1,
      "iron_ore": 2
@@ -27932,7 +27932,7 @@
    "likedIn": [],
    "recipe": {
     "cart": {
-     "sturdy": true
+     "sturdy": 0.5
     },
     "craft": "smithing",
     "dc": 5,
@@ -28121,7 +28121,7 @@
     "how": "It may come to you as your craft grows.",
     "level": 2,
     "mat": "lamp_oil",
-    "n": 2,
+    "n": 1,
     "needs": {
      "tallow": 1,
      "whale_oil": 1
@@ -28147,7 +28147,7 @@
     "dc": 1,
     "how": "Every leatherworker cuts straps.",
     "mat": "leather_straps",
-    "n": 3,
+    "n": 1,
     "needs": {
      "cured_leather": 1,
      "sinew": 1
@@ -28380,7 +28380,7 @@
     "how": "It may come to you as your craft grows.",
     "level": 9,
     "mat": "mail_rings",
-    "n": 2,
+    "n": 1,
     "needs": {
      "rivets": 1,
      "steel_bar": 1
@@ -29111,7 +29111,7 @@
     "how": "It may come to you as your craft grows.",
     "level": 8,
     "mat": "parchment",
-    "n": 2,
+    "n": 1,
     "needs": {
      "salt": 1,
      "seal_hide": 1
@@ -29754,7 +29754,7 @@
     "dc": 1,
     "how": "Every smith starts with rivets.",
     "mat": "rivets",
-    "n": 3,
+    "n": 1,
     "needs": {
      "coal": 1,
      "copper_ore": 1
@@ -29779,7 +29779,7 @@
     "dc": 1,
     "how": "Every rune carver starts by making chalk.",
     "mat": "rune_chalk",
-    "n": 2,
+    "n": 1,
     "needs": {
      "kelp": 1,
      "salt": 1
@@ -29835,7 +29835,7 @@
     "how": "It may come to you as your craft grows.",
     "level": 5,
     "mat": "rune_inlay",
-    "n": 2,
+    "n": 1,
     "needs": {
      "rune_stone": 1,
      "silver_blank": 1
@@ -29930,7 +29930,7 @@
     "how": "It may come to you as your craft grows.",
     "level": 9,
     "mat": "rune_paper",
-    "n": 2,
+    "n": 1,
     "needs": {
      "parchment": 1,
      "rune_chalk": 1
@@ -29955,7 +29955,7 @@
     "dc": 1,
     "how": "Every rune carver starts with a stone.",
     "mat": "rune_stone",
-    "n": 2,
+    "n": 1,
     "needs": {
      "rune_chalk": 1,
      "stone": 1
@@ -31748,7 +31748,7 @@
     "how": "It may come to you as your craft grows.",
     "level": 4,
     "mat": "sulphur_powder",
-    "n": 2,
+    "n": 1,
     "needs": {
      "coal": 1,
      "sulphur": 2
@@ -31843,7 +31843,7 @@
     "dc": 1,
     "how": "Every cook knows how to boil fat.",
     "mat": "tallow",
-    "n": 2,
+    "n": 1,
     "needs": {
      "whale_fat": 2
     },
@@ -32507,7 +32507,7 @@
     "how": "It may come to you as your craft grows.",
     "level": 6,
     "mat": "waxed_cord",
-    "n": 2,
+    "n": 1,
     "needs": {
      "leather_straps": 1,
      "pine_resin": 1
@@ -33566,6 +33566,50 @@
     "craft": "leatherwork",
     "icon": "hood"
    }
+  },
+  "taste": {
+   "camp": [
+    "venison_stew",
+    "reindeer_porridge",
+    "hunters_roast",
+    "snowberry_tart",
+    "mulled_wine",
+    "smoked_venison",
+    "spiced_chowder"
+   ],
+   "greyhold": [
+    "miners_pie",
+    "smoked_whale",
+    "barley_ale",
+    "bear_steak",
+    "hearth_bread",
+    "honey_mead"
+   ],
+   "road": [
+    "kelp_broth",
+    "fried_eggs",
+    "frostcap_soup",
+    "herb_tea",
+    "hearth_bread",
+    "smoked_eel"
+   ],
+   "saltmere": [
+    "honey_cakes",
+    "saltmere_pie",
+    "abbey_cheese",
+    "herb_tea",
+    "pickled_herring",
+    "festival_cake"
+   ],
+   "ysmund": [
+    "fish_stew",
+    "kelp_broth",
+    "smoked_eel",
+    "cloudberry_jam",
+    "pickled_herring",
+    "whalers_supper",
+    "honey_mead"
+   ]
   }
  }
 }

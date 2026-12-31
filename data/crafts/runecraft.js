@@ -95,7 +95,7 @@ RECIPES({
       test: 1,
       unlock: ['start'],
       known: ['all'],
-      makes: { mat: 'rune_chalk', count: 2 },
+      makes: { mat: 'rune_chalk', count: 1 },
       learn: { how: 'Every rune carver starts by making chalk.', hint: 'Something white from the sea, pressed hard.' } },
 
     // Craften v3, step 8: the rest of Runecraft (docs/recepten/runecraft.md). Most come as a choice at a craft level up.
@@ -104,7 +104,7 @@ RECIPES({
       test: 1,
       unlock: ['start'],
       known: ['all'],
-      makes: { mat: 'rune_stone', count: 2 },
+      makes: { mat: 'rune_stone', count: 1 },
       learn: { how: 'Every rune carver starts with a stone.', hint: 'A flat stone and chalk.' } },
 
     spark_rune: {
@@ -171,7 +171,7 @@ RECIPES({
       needs: { rune_stone: 1, silver_blank: 1 },
       test: 2,
       unlock: ['level'],
-      makes: { mat: 'rune_inlay', count: 2 },
+      makes: { mat: 'rune_inlay', count: 1 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Silver laid into a carved rune.' } },
 
     camp_ward: {
@@ -296,7 +296,7 @@ RECIPES({
       needs: { parchment: 1, rune_chalk: 1 },
       test: 4,
       unlock: ['level'],
-      makes: { mat: 'rune_paper', count: 2 },
+      makes: { mat: 'rune_paper', count: 1 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Runes on parchment.' } },
 
     mending_rune: {
@@ -434,7 +434,7 @@ RECIPES({
       needs: { rune_inlay: 1, wood: 1 },
       test: 6,
       unlock: ['level'],
-      makes: { cart: { name: 'Mending Rune on the Cart', text: 'Whatever breaks on your cart mends in the night. Your cart does not break on the road.', sturdy: true } },
+      makes: { cart: { name: 'Mending Rune on the Cart', text: 'Much of what wears on your cart mends in the night: it wears half as fast on the road. With iron-bound wheels too, it is no better.', sturdy: 0.5 } },
       learn: { how: 'It may come to you as your craft grows.', hint: 'A silver rune in the wood of your cart.' } },
 
     spirit_bell: {

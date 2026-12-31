@@ -358,9 +358,9 @@
   // and now and then a blueprint from someone who carried one. Returns the words for the report.
   function spoils(ids) {
     const S = E.S, C = window.CRAFT; if (!S.world || !C || !C.drops) return '';
-    const got = {}, take = (m, n) => { const g = H.giveMat(S, m, n); if (g) got[m] = (got[m] || 0) + g; };
+    const picks = [], take = (m, n) => { for (let i = 0; i < n; i++) picks.push(m); };
     ids.forEach(id => (C.drops[id.split('~')[0]] || []).forEach(([m, n, p]) => { if (Math.random() < p) take(m, n); }));
-    const words = Object.keys(got).map(m => `${got[m]} ${(L().mats[m] || [m])[0]}`);
+    const found = E.foundMats(S, picks), words = found ? [found] : [];   // says so when your supplies are full
     const human = ids.some(id => (R.enemies[id] || {}).type === 'human'), bps = Object.keys(C.recipes).map(r => C.recipes[r].blueprint).filter(b => b && !H.knows(S, R.items[b].blueprint) && !S.items[b]);
     if (human && bps.length && Math.random() < C.blueprintChance) { const b = bps[Math.floor(Math.random() * bps.length)]; H.give(S, b); words.push(iname(b)); }
     return words.join(', ');

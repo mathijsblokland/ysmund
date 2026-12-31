@@ -13,7 +13,7 @@
   const nextWeek = S => week(S) * 7 + 8;
   // A story file puts it in a scene with { gather: { place, skill }, title, found, nothing, closed } (js/story.js).
   const gather = (back, x, say) => { const { place, skill } = x.gather, most = W.gather.perWeek; return { id: 'gather_' + place, t: S => fill('gatherLeft', { t: x.title, n: most - triedThisWeek(S, place), m: most }), show: S => !!S.flags.craft_open, day: true, time: 2, repeat: true, check: [skill, 3], ...(say.bonus ? { bonus: say.bonus } : {}),
-    need: S => triedThisWeek(S, place) < most, needTxt: S => fill('gatherAgain', { t: say.closed, d: nextWeek(S) }),
+    need: S => triedThisWeek(S, place) < most && H.roomFor(S, window.CRAFT.gather[place].common), needTxt: S => triedThisWeek(S, place) < most ? window.LANG.en.ui.suppliesFull : fill('gatherAgain', { t: say.closed, d: nextWeek(S) }),
     ok: { txt: S => fill('gatherFound', { t: say.found, f: S.lastFind }), fx: S => { tryOnce(S, place); S.lastFind = H.gather(S, place, true); }, go: back },
     fail: { txt: fill('gatherNothing', { t: say.nothing }), fx: S => tryOnce(S, place), go: back } }; };
 

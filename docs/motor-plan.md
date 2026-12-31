@@ -12,6 +12,7 @@
 - [x] Stap 5: skillpagina en account (`js/tree-view.js`, `js/account-view.js`). De motor is nu 196 kB.
 - [x] Stap 6: vijanden als één blok (`data/enemies.js`, gelezen door `js/enemies.js`)
 - [x] Stap 7: de kroegspellen, wakker worden na een val en de Still Pool zijn verhaalbestanden (`data/story/open-world/places/`). De regels staan in `js/tavern.js` en `js/world-rules.js`, de cijfers in `data/tavern.js` en `data/world.js`.
+- [x] Stap 8: laden. `tools/build.mjs` zet alle scripts achter elkaar in één `game.js`. In de repo blijft alles in losse bestanden; `index.html` bepaalt de volgorde.
 - [ ] Later: opmaak uit de code, per scherm
 
 ## Hoe een deel werkt

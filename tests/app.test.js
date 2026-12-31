@@ -48,7 +48,7 @@ test('the build for players: small pictures with a version, and the originals st
   const os = require('os'), { execFileSync } = require('child_process'), sharp = require('sharp');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ysmund-build-')), out = path.join(dir, 'out');
   for (const d of ['js', 'data', 'fonts', 'icons', 'images']) fs.mkdirSync(path.join(dir, d));
-  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'js/engine.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'js', 'data']) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
   const noise = (w, h) => sharp({ create: { width: w, height: h, channels: 3, background: '#345', noise: { type: 'gaussian', mean: 120, sigma: 40 } } }).webp({ quality: 95 }).toBuffer();
   fs.writeFileSync(path.join(dir, 'images/scene_a.webp'), await noise(1920, 1080)); fs.writeFileSync(path.join(dir, 'images/item_b.webp'), await noise(300, 300));
   fs.writeFileSync(path.join(dir, 'data/images.js'), "window.IMAGES = { scene_a: 'images/scene_a.webp', item_b: 'images/item_b.webp' };");
@@ -59,6 +59,9 @@ test('the build for players: small pictures with a version, and the originals st
   assert.equal((await sharp(path.join(out, 'images/scene_a.webp')).metadata()).width, 1280); assert.equal((await sharp(path.join(out, 'images/item_b.webp')).metadata()).width, 300, 'never larger');
   assert.ok(fs.readFileSync(path.join(dir, 'images/scene_a.webp')).equals(was));
   assert.match(js('js/engine.js'), /'ysmund_dev_slot_'/); assert.match(js('index.html'), /<title>\[develop\] /); assert.match(js('manifest.webmanifest'), /Ysmund dev/);
+  // The page fetches the whole game as one file, in the order of index.html, with a version that changes when the game does.
+  const srcs = t => [...t.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]), one = srcs(js('index.html')), all = srcs(read('index.html')); assert.equal(one.length, 1); assert.match(one[0], /^game\.js\?v=[0-9a-f]{10}$/);
+  const order = [...js('game.js').matchAll(/^\/\/ ((?:js|data)\/[\w./-]+\.js)$/gm)].map(m => m[1]).filter(f => all.includes(f)); assert.deepEqual([...new Set(order)], all); assert.match(js('game.js'), /ysmund_dev_slot_/); assert.ok(js('game.js').includes('scene_a.webp?v=' + v));
   // Only a changed picture gets a new version; the app build needs none.
   fs.writeFileSync(path.join(dir, 'images/item_b.webp'), await noise(310, 310)); assert.match(build(), /1 made, 1 from the cache/);
   assert.ok(js('data/images.js').includes('scene_a.webp?v=' + v)); assert.match(js('js/engine.js'), /'ysmund_slot_'/);

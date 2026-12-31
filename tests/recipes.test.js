@@ -197,16 +197,16 @@ test('made materials: everyone knows them, and an iron bar goes into iron spikes
 });
 
 // Craften v3, step 5: taking things apart, version 2, and blueprints.
-test('any weapon comes apart into materials: all of them on a good test, half on a bad one', () => {
+test('any weapon comes apart into all its materials, without a test (31 December)', () => {
   const g = inWorld({ cls: 'fighter' }); g.S.mats = {}; g.S.skills.craft = 2;
   g.S.items.sword = 1; g.S.items.chain_mail = 1;
   g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:sword"]').click();
   assert.match(g.q('#tipapart').textContent, /Take apart: 1 Iron bar, 1 Cured leather/);
-  g.nextCards('+2'); g.q('#tipapart').click(); g.settle();
+  g.q('#tipapart').click(); g.settle();
   assert.equal(g.S.items.sword, undefined); assert.deepEqual({ ...g.S.mats }, { iron_bar: 1, cured_leather: 1 });
   assert.match(g.q('main').textContent, /You keep 1 Iron bar, 1 Cured leather/);
-  g.S.mats = {}; g.q('[data-sel="pack:chain_mail"]').click(); g.nextCards('miss'); g.q('#tipapart').click(); g.settle();
-  assert.deepEqual({ ...g.S.mats }, { iron_bar: 1 }, 'half of 2 iron bars and 1 leather, rounded down');
+  g.S.mats = {}; g.q('[data-sel="pack:chain_mail"]').click(); g.q('#tipapart').click(); g.settle();
+  assert.deepEqual({ ...g.S.mats }, { iron_bar: 2, cured_leather: 1 }, 'all of it, every time');
 });
 
 test('a blueprint gives a rumour, and reading it (Lore) teaches the recipe', () => {

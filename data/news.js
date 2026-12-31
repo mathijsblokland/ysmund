@@ -6,7 +6,7 @@ window.NEWS = [
     items: [
       'Seventeen new events in the towns and on the road. A smith\'s boy, a whaler\'s widow, the abbey kitchen, a bowyer at the herders\' fire, a trapper\'s camp, a cold forge in the pass: some teach you a recipe, some tell you of one.',
       'Others bring you something to take apart: a potion belt, a seeing stone, crampons under the snow, fishhooks on the beach.',
-      'Taking a thing apart no longer always shows you how it is made. It is a chance, and on a ×2 it always does. Otherwise it stays a rumour in your Recipe Book.',
+      'Taking a thing apart is no longer a test: you always get its materials. Seeing how it is made is a chance: 35%, and 5% more for each point of Craft, at most 60%. Otherwise it stays a rumour in your Recipe Book.',
       'Events come less often: on a journey 15% on a safe road, 25% on a moderate one and 40% on a dangerous one, 10% more at night. In a town, 20%.'
     ] },
   { v: 'craft-answers', version: '0.1.4', date: '2026-12-31', title: 'Fine-tuning the workshop',

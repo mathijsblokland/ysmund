@@ -81,8 +81,9 @@
     // a recipe makes gives back about half of what went in. A good test gives it all (and the recipe, where one is
     // learned by taking it apart: takeApart); a bad one half. The thing is gone either way.
     scrap: {
-      learn: 0.35,   // taking apart a thing whose recipe you do not know: the chance that you see how it is made (else you keep the rumour)
-      dc: 3,
+      // Taking a thing apart is no test (31 December): you always get its materials. Whether you see how it is made, if you do
+      // not know the recipe yet, is a chance: learn, plus perCraft for each point of Craft, at most most. Else it stays a rumour.
+      learn: 0.35, perCraft: 0.05, most: 0.6,
       gear: {
         sword: { iron_bar: 1, cured_leather: 1 }, axe: { iron_bar: 2 }, spear: { iron_bar: 1, pine_resin: 1 }, dagger: { iron_bar: 1 },
         steel_sword: { iron_bar: 2, cured_leather: 1 }, war_axe: { iron_bar: 3 }, stiletto: { iron_bar: 1 },

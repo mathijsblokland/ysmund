@@ -33485,7 +33485,6 @@
    ]
   },
   "scrap": {
-   "dc": 3,
    "gear": {
     "archers_bracer": {
      "cured_leather": 1
@@ -33576,7 +33575,9 @@
      "cured_leather": 1
     }
    },
-   "learn": 0.35
+   "learn": 0.35,
+   "most": 0.6,
+   "perCraft": 0.05
   },
   "sell": {
    "drop": 0.12,

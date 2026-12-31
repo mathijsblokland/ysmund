@@ -660,7 +660,7 @@ const AFTER_TEST = {
     if (ok && /^wv_/.test(S.scene)) S.stats.eventsWon = (S.stats.eventsWon || 0) + 1; resolve(c, ok ? 'ok' : 'fail', p.before); },
   move: (p, ok, r, dc) => landed(p.a, p.free, ok, r, dc),
   craft: (p, ok, r) => cooked(p.r, p.lv, ok, r),
-  apart: (p, ok, r) => tookApart(p.k, ok, ok && r && r.card === 'x2'),
+  apart: (p, ok) => tookApart(p.k, ok),   // (older saves that were in the middle of the old take-apart test)
   read: (p, ok) => readDone(p.k, ok),
   repair: (p, ok) => repaired(ok)
 };
@@ -1381,14 +1381,15 @@ function scrapOf(k) {
   return out;
 }
 const canScrap = k => !itemNeed(k) && (Object.keys(scrapOf(k)).length > 0 || (CR().dismantle[k] && !knows(S, CR().dismantle[k])));
-function takeApart(k) {
-  showCheck({ k: 'craft', dc: (CR().scrap || {}).dc || 3, bonus: 0, label: iname(k), what: 'apart', p: { k } });
-}
-function tookApart(k, ok, great) {
+function takeApart(k) { tookApart(k, true); }
+// The chance that taking a thing apart shows you how it is made (crafting.js: scrap).
+const apartChance = S_ => { const P = CR().scrap; return Math.round(Math.min(P.most ?? 1, (P.learn ?? 1) + (P.perCraft || 0) * Math.max(0, skill(S_, 'craft'))) * 100) / 100; };
+H.apartChance = S_ => apartChance(S_);
+function tookApart(k, ok) {
   const r = CR().dismantle[k], all = scrapOf(k), got = {};
   for (const m in all) { const n = ok ? all[m] : Math.floor(all[m] / 2); if (n) { const g = giveMat(S, m, n); if (g) got[m] = g; } }
-  // Not every thing you take apart shows you how it was made (crafting.js: scrap.learn); a great card always does.
-  const learnt = ok && r && !knows(S, r) && (great || Math.random() < (CR().scrap.learn ?? 1));
+  // Not every thing you take apart shows you how it was made (crafting.js: scrap).
+  const learnt = ok && r && !knows(S, r) && Math.random() < apartChance(S);
   H.take(S, k); if (learnt) learnRecipe(S, r); else if (r && !knows(S, r)) hearOf(S, r, 'apart', k);   // what you saw stays a rumour
   const mats = listMats(Object.entries(got));
   PACKMSG = (learnt ? ui('learnedApart', { r: recipeName(r) }) : ok && r && !knows(S, r) ? ui('almostApart', { r: recipeName(r) }) : ok ? ui('tookApartOk', { i: iname(k) }) : ui('brokeIt', { i: iname(k) })) + (mats ? ' ' + ui('apartGot', { m: mats }) : '');
@@ -1418,7 +1419,7 @@ function packTab() {
     const needLine = it.kind === 'key' ? `<span style="display:flex;align-items:center;gap:6px;font-size:13px;color:${need ? '#2E6566' : '#6A5440'}">${ico(need ? 'lock' : 'check', 14, need ? '#2E6566' : '#6A5440')}${ui(need === 'keep' ? 'needKeep' : need ? 'needQuest' : 'needNone')}</span>` : '';
     const usable = it.kind === 'use' && (it.heal || it.cond || it.cures) && !it.dmg && !it.escape, pointless = it.heal && !it.cond && !it.cures && S.hp >= maxhp(S);
     const parts = listMats(Object.entries(scrapOf(k))), bp = it.blueprint && !knows(S, it.blueprint);
-    const apart = (canScrap(k) ? `<button class="btn-dark" id="tipapart" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${esc(parts ? ui('takeApartFor', { m: parts }) : ui('takeApart'))}</button>` : '')
+    const apart = (canScrap(k) ? `<button class="btn-dark" id="tipapart" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${esc((parts ? ui('takeApartFor', { m: parts }) : ui('takeApart')) + (CR().dismantle[k] && !knows(S, CR().dismantle[k]) ? ' · ' + ui('apartLearnChance', { p: Math.round(apartChance(S) * 100) }) : ''))}</button>` : '')
       + (bp ? `<button class="btn-dark" id="tipread">${ico('book', 14, '#F2C46E')} ${ui('readIt')}</button>` : '');
     const btn = (usable ? `<button class="btn-dark" id="tipact" data-act="use" ${pointless ? 'disabled style="opacity:0.5"' : ''}>${ui(it.food ? 'eat' : 'drink')}</button>` : '') + apart + (usable ? '' : it.kind === 'gear' && S.gear[it.slot] !== k ? `<button class="btn-dark" id="tipact" data-act="equip">${ui('equip')}</button>` : '');
     tip = tipCard(`${tipLab(`${itemKind(k)}${S.items[k] > 1 ? ' · ×' + S.items[k] : ''}`)}${tipName(esc(iname(k)))}${tipText(esc(idesc(k)))}${needLine}<div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${btn + (need ? '' : drop)}</div>`, iname(k)); }

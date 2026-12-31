@@ -410,6 +410,31 @@ MATERIALS({
     text: 'Steel quenched with a frost crystal. It loves the cold.',
     icon: 'frost', made: true },
 
+  leather_straps: {
+    name: 'Leather straps',
+    text: 'Straps for belts, grips and harness.',
+    icon: 'belt', made: true },
+
+  bowstring: {
+    name: 'Bowstring',
+    text: 'Twisted sinew, greased. For bows.',
+    icon: 'target', made: true },
+
+  waxed_cord: {
+    name: 'Waxed cord',
+    text: 'Strong cord that does not rot. For nets, traps and climbing.',
+    icon: 'pack', made: true },
+
+  parchment: {
+    name: 'Parchment',
+    text: 'Thin hide, scraped and salted. For scrolls and maps.',
+    icon: 'scroll', made: true },
+
+  hard_leather: {
+    name: 'Hard leather',
+    text: 'Leather boiled in fat until it is nearly wood. Stronger than cured leather.',
+    icon: 'armour', made: true },
+
   rune_chalk: {
     name: 'Rune chalk',
     text: 'Salt and kelp ash pressed into a white stick. Every rune starts with a line of it.',

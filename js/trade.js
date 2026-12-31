@@ -16,7 +16,7 @@
   const shopOf = sc => (window.SHOPS || {})[sc.shop];
   const shopPlace = sh => E.S.world ? E.S.place : sh.place || 'ysmund';
   const packUsed = () => Object.values(E.S.items).reduce((n, v) => n + (v > 0 ? v : 0), 0);
-  const packCap = () => R.packSize || 24;
+  const packCap = () => (R.packSize || 24) + (H.passive(E.S, 'packRoom') || 0);   // a bigger pack (craften v3: passive packRoom)
   function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
   function shopMax(sh, side, k) {
     const S = E.S;

@@ -122,6 +122,23 @@
     "The herb wants something sweet from the snow."
    ]
   ],
+  "archers_vest": [
+   [
+    "hard_leather+feather",
+    "archers_vest",
+    null
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
+   ],
+   [
+    "feather",
+    null,
+    "Hard leather with a feather badge."
+   ]
+  ],
   "balanced_sword": [
    [
     "blade_blank+cured_leather+rivets",
@@ -191,6 +208,45 @@
     "honey",
     null,
     "Something sweet, baked."
+   ]
+  ],
+  "battle_harness": [
+   [
+    "hard_leather+rivets+leather_straps",
+    "battle_harness",
+    null
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
+   ],
+   [
+    "rivets",
+    null,
+    "Hard leather and rivets."
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
+   ]
+  ],
+  "bear_hide_coat": [
+   [
+    "bear_hide+hard_leather",
+    "bear_hide_coat",
+    null
+   ],
+   [
+    "bear_hide",
+    null,
+    "A bear's hide on hard leather."
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
    ]
   ],
   "bear_steak": [
@@ -293,6 +349,40 @@
     "A cold mushroom would bind it."
    ]
   ],
+  "bowstring": [
+   [
+    "sinew+tallow",
+    "bowstring",
+    null
+   ],
+   [
+    "sinew",
+    null,
+    "Leather, cut and stitched with sinew."
+   ],
+   [
+    "tallow",
+    null,
+    "More leather, and something to make it supple."
+   ]
+  ],
+  "brigandine": [
+   [
+    "hard_leather+rivets",
+    "brigandine",
+    null
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
+   ],
+   [
+    "rivets",
+    null,
+    "Hard leather and rivets."
+   ]
+  ],
   "bulwark_shield": [
    [
     "shield_boss+steel_bar",
@@ -357,6 +447,40 @@
     "spices",
     null,
     "Something warm and sweet is still missing."
+   ]
+  ],
+  "cargo_netting": [
+   [
+    "waxed_cord+leather_straps",
+    "cargo_netting",
+    null
+   ],
+   [
+    "waxed_cord",
+    null,
+    "Waxed cord and straps, knotted."
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
+   ]
+  ],
+  "cart_canopy": [
+   [
+    "cured_leather+wood",
+    "cart_canopy",
+    null
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ],
+   [
+    "wood",
+    null,
+    "A lot of leather on wooden hoops."
    ]
   ],
   "cart_harness": [
@@ -447,6 +571,23 @@
     "tallow",
     null,
     "Iron, rivets, and fat for the hooves."
+   ]
+  ],
+  "craftsmans_apron": [
+   [
+    "cured_leather+leather_straps",
+    "craftsmans_apron",
+    null
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
    ]
   ],
   "crampons": [
@@ -691,6 +832,28 @@
     "A cold mushroom would bind it."
    ]
   ],
+  "endless_quiver": [
+   [
+    "hard_leather+feather+gold_leaf",
+    "endless_quiver",
+    null
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
+   ],
+   [
+    "feather",
+    null,
+    "Hard leather with a feather badge."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Two strings, fine wood, a gilded grip."
+   ]
+  ],
   "feast_crate": [
    [
     "smoked_cod+salt",
@@ -728,6 +891,23 @@
     "snowberries",
     null,
     "Something warm and sweet is still missing."
+   ]
+  ],
+  "field_dressing": [
+   [
+    "leather_straps+bog_herb",
+    "field_dressing",
+    null
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
+   ],
+   [
+    "bog_herb",
+    null,
+    "A strap and a healing herb."
    ]
   ],
   "fire_oil": [
@@ -934,6 +1114,28 @@
     "The crystal wants a metal that holds a rune."
    ]
   ],
+  "frostworkers_gloves": [
+   [
+    "seal_hide+wolf_pelt+cured_leather",
+    "frostworkers_gloves",
+    null
+   ],
+   [
+    "seal_hide",
+    null,
+    "Seal hide and fat."
+   ],
+   [
+    "wolf_pelt",
+    null,
+    "Wolf pelts, salted and bound."
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ]
+  ],
   "full_plate": [
    [
     "steel_bar+mail_rings+rivets",
@@ -954,6 +1156,28 @@
     "rivets",
     null,
     "Iron spikes, riveted and tied on."
+   ]
+  ],
+  "fur_bedroll": [
+   [
+    "wolf_pelt+cured_leather+waxed_cord",
+    "fur_bedroll",
+    null
+   ],
+   [
+    "wolf_pelt",
+    null,
+    "Wolf pelts, salted and bound."
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ],
+   [
+    "waxed_cord",
+    null,
+    "Waxed cord and straps, knotted."
    ]
   ],
   "fur_bundle": [
@@ -988,6 +1212,45 @@
     "tallow",
     null,
     "More leather, and something to make it supple."
+   ]
+  ],
+  "fur_mittens": [
+   [
+    "wolf_pelt+leather_straps",
+    "fur_mittens",
+    null
+   ],
+   [
+    "wolf_pelt",
+    null,
+    "Wolf pelts, salted and bound."
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
+   ]
+  ],
+  "ghost_walkers": [
+   [
+    "seal_hide+wolf_pelt+gold_leaf",
+    "ghost_walkers",
+    null
+   ],
+   [
+    "seal_hide",
+    null,
+    "Seal hide and fat."
+   ],
+   [
+    "wolf_pelt",
+    null,
+    "Wolf pelts, salted and bound."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Two strings, fine wood, a gilded grip."
    ]
   ],
   "ghostlight_vial": [
@@ -1161,6 +1424,28 @@
     "Good iron and a good fire, and a metal the dark does not like."
    ]
   ],
+  "hard_leather": [
+   [
+    "cured_leather+bone+tallow",
+    "hard_leather",
+    null
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ],
+   [
+    "bone",
+    null,
+    "A strap, a pocket of leather, a bone clasp."
+   ],
+   [
+    "tallow",
+    null,
+    "More leather, and something to make it supple."
+   ]
+  ],
   "hares_tonic": [
    [
     "feather+distilled_spirit",
@@ -1278,6 +1563,28 @@
     "Meat, fat and berries, pounded together."
    ]
   ],
+  "hidden_sheath": [
+   [
+    "leather_straps+cured_leather+bone",
+    "hidden_sheath",
+    null
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ],
+   [
+    "bone",
+    null,
+    "A strap, a pocket of leather, a bone clasp."
+   ]
+  ],
   "honey_cakes": [
    [
     "flour+honey",
@@ -1310,6 +1617,50 @@
     "spices",
     null,
     "Something warm and sweet is still missing."
+   ]
+  ],
+  "hound_harness": [
+   [
+    "hard_leather+leather_straps+bone",
+    "hound_harness",
+    null
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
+   ],
+   [
+    "bone",
+    null,
+    "A strap, a pocket of leather, a bone clasp."
+   ]
+  ],
+  "hunters_longbow": [
+   [
+    "bowstring+hard_leather+wood",
+    "hunters_longbow",
+    null
+   ],
+   [
+    "bowstring",
+    null,
+    "Leather and a spare string."
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
+   ],
+   [
+    "wood",
+    null,
+    "A lot of leather on wooden hoops."
    ]
   ],
   "hunters_roast": [
@@ -1366,6 +1717,23 @@
     "wood",
     null,
     "Iron on a wooden haft."
+   ]
+  ],
+  "ice_bear_mantle": [
+   [
+    "ice_bear_pelt+hard_leather",
+    "ice_bear_mantle",
+    null
+   ],
+   [
+    "ice_bear_pelt",
+    null,
+    "A white bear's pelt."
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
    ]
   ],
   "ice_cellar_fish": [
@@ -1531,6 +1899,40 @@
     "Fat that keeps the cold out, and something from under the snow that heals."
    ]
   ],
+  "leather_straps": [
+   [
+    "cured_leather+sinew",
+    "leather_straps",
+    null
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ],
+   [
+    "sinew",
+    null,
+    "Leather, cut and stitched with sinew."
+   ]
+  ],
+  "leatherworkers_awl": [
+   [
+    "bone+iron_bar",
+    "leatherworkers_awl",
+    null
+   ],
+   [
+    "bone",
+    null,
+    "A strap, a pocket of leather, a bone clasp."
+   ],
+   [
+    "iron_bar",
+    null,
+    "An iron point in bone."
+   ]
+  ],
   "liquid_courage": [
    [
     "barley+spices+distilled_spirit",
@@ -1582,6 +1984,28 @@
     "Iron spikes, riveted and tied on."
    ]
   ],
+  "master_awl": [
+   [
+    "gold_leaf+bone+steel_bar",
+    "master_awl",
+    null
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Two strings, fine wood, a gilded grip."
+   ],
+   [
+    "bone",
+    null,
+    "A strap, a pocket of leather, a bone clasp."
+   ],
+   [
+    "steel_bar",
+    null,
+    "Steel, bone and gold."
+   ]
+  ],
   "masters_alembic": [
    [
     "copper_ore+gold_leaf+glass_vial",
@@ -1624,6 +2048,28 @@
     "cured_leather",
     null,
     "A blade, a leather grip, rivets."
+   ]
+  ],
+  "masterwork_bow": [
+   [
+    "bowstring+wood+gold_leaf",
+    "masterwork_bow",
+    null
+   ],
+   [
+    "bowstring",
+    null,
+    "Leather and a spare string."
+   ],
+   [
+    "wood",
+    null,
+    "A lot of leather on wooden hoops."
+   ],
+   [
+    "gold_leaf",
+    null,
+    "Two strings, fine wood, a gilded grip."
    ]
   ],
   "mind_ward": [
@@ -1690,6 +2136,28 @@
     "frostcap",
     null,
     "Fish and fat, and something from under the snow to make it last a shift."
+   ]
+  ],
+  "mule_blanket": [
+   [
+    "wolf_pelt+leather_straps+tallow",
+    "mule_blanket",
+    null
+   ],
+   [
+    "wolf_pelt",
+    null,
+    "Wolf pelts, salted and bound."
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
+   ],
+   [
+    "tallow",
+    null,
+    "More leather, and something to make it supple."
    ]
   ],
   "mule_shoes": [
@@ -1780,6 +2248,28 @@
     "A cold mushroom would bind it."
    ]
   ],
+  "nightstalker_armour": [
+   [
+    "hard_leather+seal_hide+sinew",
+    "nightstalker_armour",
+    null
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
+   ],
+   [
+    "seal_hide",
+    null,
+    "Seal hide and fat."
+   ],
+   [
+    "sinew",
+    null,
+    "Leather, cut and stitched with sinew."
+   ]
+  ],
   "oilskin_coat": [
    [
     "cured_leather+whale_oil",
@@ -1817,6 +2307,40 @@
     "bog_herb",
     null,
     "The herb wants something sweet from the snow."
+   ]
+  ],
+  "parchment": [
+   [
+    "seal_hide+salt",
+    "parchment",
+    null
+   ],
+   [
+    "seal_hide",
+    null,
+    "Seal hide and fat."
+   ],
+   [
+    "salt",
+    null,
+    "Hide that will not rot: rub something into it."
+   ]
+  ],
+  "pelt_bale": [
+   [
+    "wolf_pelt+salt",
+    "pelt_bale",
+    null
+   ],
+   [
+    "wolf_pelt",
+    null,
+    "Wolf pelts, salted and bound."
+   ],
+   [
+    "salt",
+    null,
+    "Hide that will not rot: rub something into it."
    ]
   ],
   "pemmican": [
@@ -1929,6 +2453,28 @@
     "A blade, a leather grip, rivets."
    ]
   ],
+  "potion_belt": [
+   [
+    "leather_straps+glass_vial+cured_leather",
+    "potion_belt",
+    null
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
+   ],
+   [
+    "glass_vial",
+    null,
+    "Straps with loops for vials."
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ]
+  ],
   "quick_knife": [
    [
     "blade_blank+bone",
@@ -1944,6 +2490,62 @@
     "bone",
     null,
     "A blade with a bone grip."
+   ]
+  ],
+  "ranger_coat": [
+   [
+    "hard_leather+wolf_pelt",
+    "ranger_coat",
+    null
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
+   ],
+   [
+    "wolf_pelt",
+    null,
+    "Wolf pelts, salted and bound."
+   ]
+  ],
+  "rangers_bracer": [
+   [
+    "cured_leather+bowstring",
+    "rangers_bracer",
+    null
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ],
+   [
+    "bowstring",
+    null,
+    "Leather and a spare string."
+   ]
+  ],
+  "recurve_bow": [
+   [
+    "bowstring+wood+bone",
+    "recurve_bow",
+    null
+   ],
+   [
+    "bowstring",
+    null,
+    "Leather and a spare string."
+   ],
+   [
+    "wood",
+    null,
+    "A lot of leather on wooden hoops."
+   ],
+   [
+    "bone",
+    null,
+    "A strap, a pocket of leather, a bone clasp."
    ]
   ],
   "reindeer_porridge": [
@@ -2217,6 +2819,62 @@
     "A cold mushroom would bind it."
    ]
   ],
+  "sealskin_boots": [
+   [
+    "seal_hide+tallow",
+    "sealskin_boots",
+    null
+   ],
+   [
+    "seal_hide",
+    null,
+    "Seal hide and fat."
+   ],
+   [
+    "tallow",
+    null,
+    "More leather, and something to make it supple."
+   ]
+  ],
+  "sealskin_cloak": [
+   [
+    "seal_hide+hard_leather",
+    "sealskin_cloak",
+    null
+   ],
+   [
+    "seal_hide",
+    null,
+    "Seal hide and fat."
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
+   ]
+  ],
+  "shadow_boots": [
+   [
+    "seal_hide+sinew+wolf_pelt",
+    "shadow_boots",
+    null
+   ],
+   [
+    "seal_hide",
+    null,
+    "Seal hide and fat."
+   ],
+   [
+    "sinew",
+    null,
+    "Leather, cut and stitched with sinew."
+   ],
+   [
+    "wolf_pelt",
+    null,
+    "Wolf pelts, salted and bound."
+   ]
+  ],
   "shield_boss": [
    [
     "iron_bar+rivets",
@@ -2293,6 +2951,28 @@
     "glass_vial",
     null,
     "A cold mushroom would bind it."
+   ]
+  ],
+  "silent_boots": [
+   [
+    "seal_hide+wolf_pelt+tallow",
+    "silent_boots",
+    null
+   ],
+   [
+    "seal_hide",
+    null,
+    "Seal hide and fat."
+   ],
+   [
+    "wolf_pelt",
+    null,
+    "Wolf pelts, salted and bound."
+   ],
+   [
+    "tallow",
+    null,
+    "More leather, and something to make it supple."
    ]
   ],
   "silver_blade": [
@@ -2383,6 +3063,23 @@
     "wine",
     null,
     "Wine, boiled down, with something sharp."
+   ]
+  ],
+  "sling": [
+   [
+    "leather_straps+stone",
+    "sling",
+    null
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
+   ],
+   [
+    "stone",
+    null,
+    "A strap, and something to throw."
    ]
   ],
   "smelling_salts": [
@@ -2551,6 +3248,45 @@
     "tallow",
     null,
     "Meat, fat and berries, pounded together."
+   ]
+  ],
+  "snowshoes": [
+   [
+    "sinew+wood+cured_leather",
+    "snowshoes",
+    null
+   ],
+   [
+    "sinew",
+    null,
+    "Leather, cut and stitched with sinew."
+   ],
+   [
+    "wood",
+    null,
+    "A lot of leather on wooden hoops."
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ]
+  ],
+  "soft_jerkin": [
+   [
+    "cured_leather+seal_hide",
+    "soft_jerkin",
+    null
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ],
+   [
+    "seal_hide",
+    null,
+    "Seal hide and fat."
    ]
   ],
   "spiced_chowder": [
@@ -2865,6 +3601,28 @@
     "Iron on a wooden haft."
    ]
   ],
+  "trackers_hood": [
+   [
+    "wolf_pelt+cured_leather+sinew",
+    "trackers_hood",
+    null
+   ],
+   [
+    "wolf_pelt",
+    null,
+    "Wolf pelts, salted and bound."
+   ],
+   [
+    "cured_leather",
+    null,
+    "More leather, and something to make it supple."
+   ],
+   [
+    "sinew",
+    null,
+    "Leather, cut and stitched with sinew."
+   ]
+  ],
   "trail_bread": [
    [
     "flour+salt",
@@ -2897,6 +3655,45 @@
     "quicksilver",
     null,
     "Grey lead and running silver."
+   ]
+  ],
+  "trappers_gloves": [
+   [
+    "seal_hide+leather_straps",
+    "trappers_gloves",
+    null
+   ],
+   [
+    "seal_hide",
+    null,
+    "Seal hide and fat."
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
+   ]
+  ],
+  "travellers_pack": [
+   [
+    "hard_leather+waxed_cord+rivets",
+    "travellers_pack",
+    null
+   ],
+   [
+    "hard_leather",
+    null,
+    "Hard leather and rivets."
+   ],
+   [
+    "waxed_cord",
+    null,
+    "Waxed cord and straps, knotted."
+   ],
+   [
+    "rivets",
+    null,
+    "Hard leather and rivets."
    ]
   ],
   "travelling_anvil": [
@@ -2985,6 +3782,45 @@
     "wood",
     null,
     "Iron on a wooden haft."
+   ]
+  ],
+  "waterproof_tarp": [
+   [
+    "seal_hide+waxed_cord+tallow",
+    "waterproof_tarp",
+    null
+   ],
+   [
+    "seal_hide",
+    null,
+    "Seal hide and fat."
+   ],
+   [
+    "waxed_cord",
+    null,
+    "Waxed cord and straps, knotted."
+   ],
+   [
+    "tallow",
+    null,
+    "More leather, and something to make it supple."
+   ]
+  ],
+  "waxed_cord": [
+   [
+    "leather_straps+pine_resin",
+    "waxed_cord",
+    null
+   ],
+   [
+    "leather_straps",
+    null,
+    "A strap and a healing herb."
+   ],
+   [
+    "pine_resin",
+    null,
+    "One hide, and something sticky."
    ]
   ],
   "wayfarer_ration": [
@@ -3458,6 +4294,74 @@
     "xp": 1
    }
   },
+  "archers_vest": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "archers_vest~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "archers_vest": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "archers_vest": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "archers_vest": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "archers_vest": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "archers_vest": 1
+    },
+    "xp": 1
+   }
+  },
   "balanced_sword": {
    "failed": {
     "bonus": 1,
@@ -3658,6 +4562,142 @@
     },
     "made": {
      "barley_ale": 1
+    },
+    "xp": 1
+   }
+  },
+  "battle_harness": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "battle_harness~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "battle_harness": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "battle_harness": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "battle_harness": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "battle_harness": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "battle_harness": 1
+    },
+    "xp": 1
+   }
+  },
+  "bear_hide_coat": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bear_hide_coat~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "bear_hide_coat": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bear_hide_coat": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "bear_hide_coat": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "bear_hide_coat": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "bear_hide_coat": 1
     },
     "xp": 1
    }
@@ -3999,6 +5039,139 @@
     "xp": 1
    }
   },
+  "bowstring": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "bowstring": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "bowstring": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "bowstring": 1
+    },
+    "xp": 1
+   }
+  },
+  "brigandine": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "brigandine~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "brigandine": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "brigandine": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "brigandine": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "brigandine": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "brigandine": 1
+    },
+    "xp": 1
+   }
+  },
   "bulwark_shield": {
    "failed": {
     "bonus": 1,
@@ -4199,6 +5372,136 @@
     },
     "made": {
      "captains_table": 1
+    },
+    "xp": 1
+   }
+  },
+  "cargo_netting": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cargo_netting": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cargo_netting": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cargo_netting": 1
+    },
+    "xp": 1
+   }
+  },
+  "cart_canopy": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_canopy": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_canopy": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "cart_canopy": 1
     },
     "xp": 1
    }
@@ -4536,6 +5839,74 @@
     },
     "made": {
      "copper_wire": 1
+    },
+    "xp": 1
+   }
+  },
+  "craftsmans_apron": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "craftsmans_apron~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "craftsmans_apron": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "craftsmans_apron": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "craftsmans_apron": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "craftsmans_apron": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "craftsmans_apron": 1
     },
     "xp": 1
    }
@@ -5350,6 +6721,74 @@
     "xp": 1
    }
   },
+  "endless_quiver": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "endless_quiver~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "endless_quiver": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "endless_quiver": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "endless_quiver": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "endless_quiver": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "endless_quiver": 1
+    },
+    "xp": 1
+   }
+  },
   "feast_crate": {
    "failed": {
     "bonus": 1,
@@ -5485,6 +6924,74 @@
     },
     "made": {
      "festival_cake": 1
+    },
+    "xp": 1
+   }
+  },
+  "field_dressing": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "field_dressing": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "field_dressing": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "field_dressing": 3,
+     "healing_draught": 1
+    },
+    "made": {
+     "field_dressing": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "field_dressing": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "field_dressing": 1
     },
     "xp": 1
    }
@@ -6435,6 +7942,74 @@
     "xp": 1
    }
   },
+  "frostworkers_gloves": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostworkers_gloves~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostworkers_gloves": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostworkers_gloves": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostworkers_gloves": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "frostworkers_gloves": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "frostworkers_gloves": 1
+    },
+    "xp": 1
+   }
+  },
   "full_plate": {
    "failed": {
     "bonus": 1,
@@ -6499,6 +8074,74 @@
     },
     "made": {
      "full_plate": 1
+    },
+    "xp": 1
+   }
+  },
+  "fur_bedroll": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fur_bedroll": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_bedroll": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fur_bedroll": 2,
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_bedroll": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fur_bedroll": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_bedroll": 1
     },
     "xp": 1
    }
@@ -6638,6 +8281,142 @@
     },
     "made": {
      "fur_cloak": 1
+    },
+    "xp": 1
+   }
+  },
+  "fur_mittens": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fur_mittens~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_mittens": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fur_mittens": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_mittens": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "fur_mittens": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "fur_mittens": 1
+    },
+    "xp": 1
+   }
+  },
+  "ghost_walkers": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "ghost_walkers~rare": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "ghost_walkers": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "ghost_walkers": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "ghost_walkers": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "ghost_walkers": 1,
+     "healing_draught": 1
+    },
+    "made": {
+     "ghost_walkers": 1
     },
     "xp": 1
    }
@@ -7183,6 +8962,71 @@
     "xp": 1
    }
   },
+  "hard_leather": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "hard_leather": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "hard_leather": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "hard_leather": 1
+    },
+    "xp": 1
+   }
+  },
   "hares_tonic": {
    "failed": {
     "bonus": 1,
@@ -7588,6 +9432,74 @@
     "xp": 1
    }
   },
+  "hidden_sheath": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hidden_sheath~rare": 1
+    },
+    "made": {
+     "hidden_sheath": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hidden_sheath": 1
+    },
+    "made": {
+     "hidden_sheath": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hidden_sheath": 1
+    },
+    "made": {
+     "hidden_sheath": 1
+    },
+    "xp": 1
+   }
+  },
   "honey_cakes": {
    "failed": {
     "bonus": 1,
@@ -7720,6 +9632,142 @@
     },
     "made": {
      "honey_mead": 1
+    },
+    "xp": 1
+   }
+  },
+  "hound_harness": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hound_harness~rare": 1
+    },
+    "made": {
+     "hound_harness": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hound_harness": 1
+    },
+    "made": {
+     "hound_harness": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hound_harness": 1
+    },
+    "made": {
+     "hound_harness": 1
+    },
+    "xp": 1
+   }
+  },
+  "hunters_longbow": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hunters_longbow~rare": 1
+    },
+    "made": {
+     "hunters_longbow": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hunters_longbow": 1
+    },
+    "made": {
+     "hunters_longbow": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "hunters_longbow": 1
+    },
+    "made": {
+     "hunters_longbow": 1
     },
     "xp": 1
    }
@@ -7924,6 +9972,74 @@
     },
     "made": {
      "hunting_spear": 1
+    },
+    "xp": 1
+   }
+  },
+  "ice_bear_mantle": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "ice_bear_mantle~rare": 1
+    },
+    "made": {
+     "ice_bear_mantle": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "ice_bear_mantle": 1
+    },
+    "made": {
+     "ice_bear_mantle": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "ice_bear_mantle": 1
+    },
+    "made": {
+     "ice_bear_mantle": 1
     },
     "xp": 1
    }
@@ -8599,6 +10715,139 @@
     "xp": 1
    }
   },
+  "leather_straps": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "leather_straps": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "leather_straps": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "leather_straps": 1
+    },
+    "xp": 1
+   }
+  },
+  "leatherworkers_awl": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "leatherworkers_awl": 2
+    },
+    "made": {
+     "leatherworkers_awl": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "leatherworkers_awl": 2
+    },
+    "made": {
+     "leatherworkers_awl": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "leatherworkers_awl": 1
+    },
+    "made": {
+     "leatherworkers_awl": 1
+    },
+    "xp": 1
+   }
+  },
   "liquid_courage": {
    "failed": {
     "bonus": 1,
@@ -8800,6 +11049,74 @@
     "xp": 1
    }
   },
+  "master_awl": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "master_awl": 2
+    },
+    "made": {
+     "master_awl": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "master_awl": 2
+    },
+    "made": {
+     "master_awl": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "master_awl": 1
+    },
+    "made": {
+     "master_awl": 1
+    },
+    "xp": 1
+   }
+  },
   "masters_alembic": {
    "failed": {
     "bonus": 1,
@@ -8932,6 +11249,74 @@
     },
     "made": {
      "masters_toolkit": 1
+    },
+    "xp": 1
+   }
+  },
+  "masterwork_bow": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "masterwork_bow~rare": 1
+    },
+    "made": {
+     "masterwork_bow": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "masterwork_bow": 1
+    },
+    "made": {
+     "masterwork_bow": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "masterwork_bow": 1
+    },
+    "made": {
+     "masterwork_bow": 1
     },
     "xp": 1
    }
@@ -9136,6 +11521,71 @@
     },
     "made": {
      "miners_pie": 1
+    },
+    "xp": 1
+   }
+  },
+  "mule_blanket": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "mule_blanket": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "mule_blanket": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "mule_blanket": 1
     },
     "xp": 1
    }
@@ -9477,6 +11927,74 @@
     "xp": 1
    }
   },
+  "nightstalker_armour": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "nightstalker_armour~rare": 1
+    },
+    "made": {
+     "nightstalker_armour": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "nightstalker_armour": 1
+    },
+    "made": {
+     "nightstalker_armour": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "nightstalker_armour": 1
+    },
+    "made": {
+     "nightstalker_armour": 1
+    },
+    "xp": 1
+   }
+  },
   "oathblade": {
    "failed": {
     "bonus": 1,
@@ -9677,6 +12195,142 @@
     },
     "made": {
      "panacea_drops": 1
+    },
+    "xp": 1
+   }
+  },
+  "parchment": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "parchment": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "parchment": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "parchment": 1
+    },
+    "xp": 1
+   }
+  },
+  "pelt_bale": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "furs": 2
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "pelt_bale": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {
+     "furs": 2
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "pelt_bale": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {
+     "furs": 2
+    },
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "pelt_bale": 1
     },
     "xp": 1
    }
@@ -10018,6 +12672,74 @@
     "xp": 1
    }
   },
+  "potion_belt": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "potion_belt~rare": 1
+    },
+    "made": {
+     "potion_belt": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "potion_belt": 1
+    },
+    "made": {
+     "potion_belt": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "potion_belt": 1
+    },
+    "made": {
+     "potion_belt": 1
+    },
+    "xp": 1
+   }
+  },
   "quick_knife": {
    "failed": {
     "bonus": 1,
@@ -10150,6 +12872,210 @@
     },
     "made": {
      "quicksilver_coat": 1
+    },
+    "xp": 1
+   }
+  },
+  "ranger_coat": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "ranger_coat~rare": 1
+    },
+    "made": {
+     "ranger_coat": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "ranger_coat": 1
+    },
+    "made": {
+     "ranger_coat": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "ranger_coat": 1
+    },
+    "made": {
+     "ranger_coat": 1
+    },
+    "xp": 1
+   }
+  },
+  "rangers_bracer": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rangers_bracer~rare": 1
+    },
+    "made": {
+     "rangers_bracer": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rangers_bracer": 1
+    },
+    "made": {
+     "rangers_bracer": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "rangers_bracer": 1
+    },
+    "made": {
+     "rangers_bracer": 1
+    },
+    "xp": 1
+   }
+  },
+  "recurve_bow": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "recurve_bow~rare": 1
+    },
+    "made": {
+     "recurve_bow": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "recurve_bow": 1
+    },
+    "made": {
+     "recurve_bow": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "recurve_bow": 1
+    },
+    "made": {
+     "recurve_bow": 1
     },
     "xp": 1
    }
@@ -11035,6 +13961,210 @@
     "xp": 1
    }
   },
+  "sealskin_boots": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sealskin_boots~rare": 1
+    },
+    "made": {
+     "sealskin_boots": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sealskin_boots": 1
+    },
+    "made": {
+     "sealskin_boots": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sealskin_boots": 1
+    },
+    "made": {
+     "sealskin_boots": 1
+    },
+    "xp": 1
+   }
+  },
+  "sealskin_cloak": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sealskin_cloak~rare": 1
+    },
+    "made": {
+     "sealskin_cloak": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sealskin_cloak": 1
+    },
+    "made": {
+     "sealskin_cloak": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sealskin_cloak": 1
+    },
+    "made": {
+     "sealskin_cloak": 1
+    },
+    "xp": 1
+   }
+  },
+  "shadow_boots": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "shadow_boots~rare": 1
+    },
+    "made": {
+     "shadow_boots": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "shadow_boots": 1
+    },
+    "made": {
+     "shadow_boots": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "shadow_boots": 1
+    },
+    "made": {
+     "shadow_boots": 1
+    },
+    "xp": 1
+   }
+  },
   "shield_boss": {
    "failed": {
     "bonus": 1,
@@ -11297,6 +14427,74 @@
     },
     "made": {
      "signal_flare": 1
+    },
+    "xp": 1
+   }
+  },
+  "silent_boots": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "silent_boots~rare": 1
+    },
+    "made": {
+     "silent_boots": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "silent_boots": 1
+    },
+    "made": {
+     "silent_boots": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "silent_boots": 1
+    },
+    "made": {
+     "silent_boots": 1
     },
     "xp": 1
    }
@@ -11634,6 +14832,74 @@
     },
     "made": {
      "sleeping_draught": 1
+    },
+    "xp": 1
+   }
+  },
+  "sling": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sling~rare": 1
+    },
+    "made": {
+     "sling": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sling": 1
+    },
+    "made": {
+     "sling": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "sling": 1
+    },
+    "made": {
+     "sling": 1
     },
     "xp": 1
    }
@@ -12246,6 +15512,142 @@
     },
     "made": {
      "snowberry_tart": 1
+    },
+    "xp": 1
+   }
+  },
+  "snowshoes": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "snowshoes~rare": 1
+    },
+    "made": {
+     "snowshoes": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "snowshoes": 1
+    },
+    "made": {
+     "snowshoes": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "snowshoes": 1
+    },
+    "made": {
+     "snowshoes": 1
+    },
+    "xp": 1
+   }
+  },
+  "soft_jerkin": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "soft_jerkin~rare": 1
+    },
+    "made": {
+     "soft_jerkin": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "soft_jerkin": 1
+    },
+    "made": {
+     "soft_jerkin": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "soft_jerkin": 1
+    },
+    "made": {
+     "soft_jerkin": 1
     },
     "xp": 1
    }
@@ -13462,6 +16864,74 @@
     "xp": 1
    }
   },
+  "trackers_hood": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "trackers_hood~rare": 1
+    },
+    "made": {
+     "trackers_hood": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "trackers_hood": 1
+    },
+    "made": {
+     "trackers_hood": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "trackers_hood": 1
+    },
+    "made": {
+     "trackers_hood": 1
+    },
+    "xp": 1
+   }
+  },
   "trail_bread": {
    "failed": {
     "bonus": 1,
@@ -13588,6 +17058,142 @@
     },
     "made": {
      "transmuted_silver": 1
+    },
+    "xp": 1
+   }
+  },
+  "trappers_gloves": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "trappers_gloves~rare": 1
+    },
+    "made": {
+     "trappers_gloves": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "trappers_gloves": 1
+    },
+    "made": {
+     "trappers_gloves": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "trappers_gloves": 1
+    },
+    "made": {
+     "trappers_gloves": 1
+    },
+    "xp": 1
+   }
+  },
+  "travellers_pack": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "travellers_pack": 2
+    },
+    "made": {
+     "travellers_pack": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "travellers_pack": 2
+    },
+    "made": {
+     "travellers_pack": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1,
+     "travellers_pack": 1
+    },
+    "made": {
+     "travellers_pack": 1
     },
     "xp": 1
    }
@@ -13932,6 +17538,136 @@
     "xp": 1
    }
   },
+  "waterproof_tarp": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "waterproof_tarp": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "waterproof_tarp": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "waterproof_tarp": 1
+    },
+    "xp": 1
+   }
+  },
+  "waxed_cord": {
+   "failed": {
+    "bonus": 1,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {},
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {},
+    "xp": 0
+   },
+   "fine": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "waxed_cord": 1
+    },
+    "xp": 1
+   },
+   "skilled": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 14
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "waxed_cord": 1
+    },
+    "xp": 1
+   },
+   "well": {
+    "bonus": 0,
+    "cap": 6,
+    "cooked": false,
+    "craftXp": {
+     "leatherwork": 2
+    },
+    "crafted": 1,
+    "goods": {},
+    "items": {
+     "healing_draught": 1
+    },
+    "made": {
+     "waxed_cord": 1
+    },
+    "xp": 1
+   }
+  },
   "wayfarer_ration": {
    "failed": {
     "bonus": 1,
@@ -14242,6 +17978,20 @@
     "Clean, dry bone. Carvers and rune-readers want it."
    ]
   },
+  "bowstring": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "target",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Bowstring",
+    "Twisted sinew, greased. For bows."
+   ]
+  },
   "coal": {
    "gather": {
     "greyhold": {
@@ -14474,6 +18224,20 @@
     "Gold beaten so thin you can see light through it. Rare."
    ]
   },
+  "hard_leather": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "armour",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Hard leather",
+    "Leather boiled in fat until it is nearly wood. Stronger than cured leather."
+   ]
+  },
   "hide": {
    "gather": {
     "camp": {
@@ -14635,6 +18399,20 @@
     "A dull, heavy lump. Alchemists say it is silver that has not woken up."
    ]
   },
+  "leather_straps": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "belt",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Leather straps",
+    "Straps for belts, grips and harness."
+   ]
+  },
   "mail_rings": {
    "gather": {},
    "market": {},
@@ -14662,6 +18440,20 @@
    "words": [
     "Nightshade",
     "Purple berries that put you to sleep, or worse."
+   ]
+  },
+  "parchment": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "scroll",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Parchment",
+    "Thin hide, scraped and salted. For scrolls and maps."
    ]
   },
   "pearl": {
@@ -15142,6 +18934,20 @@
     "A haunch of deer, cold from the snow."
    ]
   },
+  "waxed_cord": {
+   "gather": {},
+   "market": {},
+   "mat": {
+    "icon": "pack",
+    "made": true
+   },
+   "rareSale": null,
+   "road": [],
+   "words": [
+    "Waxed cord",
+    "Strong cord that does not rot. For nets, traps and climbing."
+   ]
+  },
   "wayfarer_ration": {
    "gather": {},
    "market": {},
@@ -15359,7 +19165,50 @@
    "night_cloak",
    "fletched_quiver",
    "storm_bow",
-   "cured_leather"
+   "cured_leather",
+   "leather_straps",
+   "bowstring",
+   "pelt_bale",
+   "field_dressing",
+   "hidden_sheath",
+   "cart_canopy",
+   "rangers_bracer",
+   "waxed_cord",
+   "leatherworkers_awl",
+   "craftsmans_apron",
+   "sealskin_boots",
+   "soft_jerkin",
+   "sling",
+   "parchment",
+   "hard_leather",
+   "fur_mittens",
+   "snowshoes",
+   "cargo_netting",
+   "shadow_boots",
+   "brigandine",
+   "recurve_bow",
+   "fur_bedroll",
+   "trackers_hood",
+   "mule_blanket",
+   "sealskin_cloak",
+   "archers_vest",
+   "trappers_gloves",
+   "bear_hide_coat",
+   "hunters_longbow",
+   "potion_belt",
+   "ranger_coat",
+   "battle_harness",
+   "masterwork_bow",
+   "silent_boots",
+   "waterproof_tarp",
+   "hound_harness",
+   "frostworkers_gloves",
+   "nightstalker_armour",
+   "endless_quiver",
+   "travellers_pack",
+   "ice_bear_mantle",
+   "ghost_walkers",
+   "master_awl"
   ],
   "runecraft": [
    "frostward_charm",
@@ -15430,19 +19279,24 @@
    "alkahest": 42,
    "antidote": 7,
    "antivenom": 12,
+   "archers_vest": 26,
    "balanced_sword": 20,
    "banquet": 29,
    "barley_ale": 9,
+   "battle_harness": 32,
+   "bear_hide_coat": 35,
    "bear_steak": 11,
    "blinding_dust": 5,
    "bottled_fog": 14,
    "bottled_storm": 16,
+   "brigandine": 29,
    "bulwark_shield": 38,
    "calming_tonic": 5,
    "captains_table": 19,
    "clear_lens": 19,
    "climbing_spikes": 25,
    "cloudberry_jam": 7,
+   "craftsmans_apron": 16,
    "crampons": 17,
    "crew_feast": 13,
    "deepwater_chowder": 12,
@@ -15453,7 +19307,9 @@
    "elixir_of_fortune": 42,
    "elixir_of_vigor": 24,
    "ember_rune": 19,
+   "endless_quiver": 42,
    "festival_cake": 12,
+   "field_dressing": 5,
    "fire_oil": 8,
    "firepot": 7,
    "fireproof_salve": 16,
@@ -15466,8 +19322,12 @@
    "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 18,
+   "frostworkers_gloves": 29,
    "full_plate": 54,
+   "fur_bedroll": 17,
    "fur_cloak": 18,
+   "fur_mittens": 23,
+   "ghost_walkers": 54,
    "ghostlight_vial": 18,
    "gold_brooch": 30,
    "golden_broth": 10,
@@ -15481,20 +19341,27 @@
    "hearth_bread": 7,
    "herb_tea": 6,
    "heros_breakfast": 14,
+   "hidden_sheath": 16,
    "honey_cakes": 5,
    "honey_mead": 10,
+   "hound_harness": 50,
+   "hunters_longbow": 40,
    "hunters_roast": 13,
    "hunters_snare": 4,
    "hunting_spear": 14,
+   "ice_bear_mantle": 66,
    "ice_flask": 11,
    "iron_salve": 11,
    "iron_spikes": 13,
    "kelp_broth": 2,
    "knife_harness": 18,
+   "leatherworkers_awl": 13,
    "liquid_courage": 11,
    "lockpicks": 5,
+   "master_awl": 66,
    "masters_alembic": 48,
    "masters_toolkit": 36,
+   "masterwork_bow": 50,
    "mind_ward": 22,
    "miners_pick": 14,
    "miners_pie": 5,
@@ -15502,6 +19369,7 @@
    "mushroom_ragout": 9,
    "night_cloak": 33,
    "night_eyes_draught": 6,
+   "nightstalker_armour": 53,
    "oathblade": 36,
    "oilskin_coat": 14,
    "panacea_drops": 11,
@@ -15509,8 +19377,12 @@
    "phoenix_draught": 48,
    "pickled_herring": 5,
    "plate_cuirass": 42,
+   "potion_belt": 24,
    "quick_knife": 13,
    "quicksilver_coat": 33,
+   "ranger_coat": 37,
+   "rangers_bracer": 17,
+   "recurve_bow": 26,
    "reindeer_porridge": 6,
    "resin_bandage": 5,
    "restoring_tonic": 11,
@@ -15521,12 +19393,17 @@
    "sailors_remedy": 8,
    "saltmere_pie": 8,
    "seal_oil_lantern": 19,
+   "sealskin_boots": 18,
+   "sealskin_cloak": 28,
+   "shadow_boots": 22,
    "shieldbreaker": 29,
    "signal_flare": 5,
+   "silent_boots": 36,
    "silver_blade": 25,
    "silver_mace": 34,
    "silver_ring": 24,
    "sleeping_draught": 8,
+   "sling": 11,
    "smelling_salts": 4,
    "smoke_barrel": 13,
    "smokebomb": 5,
@@ -15534,6 +19411,8 @@
    "smoked_venison": 9,
    "smoked_whale": 4,
    "snowberry_tart": 10,
+   "snowshoes": 25,
+   "soft_jerkin": 19,
    "spiced_chowder": 5,
    "spiked_mail": 22,
    "spiked_shield": 19,
@@ -15546,6 +19425,9 @@
    "throwing_axes": 20,
    "tide_amulet": 22,
    "tower_shield": 23,
+   "trackers_hood": 32,
+   "trappers_gloves": 20,
+   "travellers_pack": 36,
    "travelling_anvil": 24,
    "truth_serum": 10,
    "venison_stew": 8,
@@ -15561,19 +19443,24 @@
    "alkahest": 42,
    "antidote": 7,
    "antivenom": 12,
+   "archers_vest": 26,
    "balanced_sword": 20,
    "banquet": 29,
    "barley_ale": 9,
+   "battle_harness": 32,
+   "bear_hide_coat": 35,
    "bear_steak": 16,
    "blinding_dust": 5,
    "bottled_fog": 14,
    "bottled_storm": 16,
+   "brigandine": 29,
    "bulwark_shield": 38,
    "calming_tonic": 5,
    "captains_table": 19,
    "clear_lens": 19,
    "climbing_spikes": 25,
    "cloudberry_jam": 7,
+   "craftsmans_apron": 16,
    "crampons": 17,
    "crew_feast": 13,
    "deepwater_chowder": 12,
@@ -15584,7 +19471,9 @@
    "elixir_of_fortune": 42,
    "elixir_of_vigor": 24,
    "ember_rune": 19,
+   "endless_quiver": 42,
    "festival_cake": 12,
+   "field_dressing": 5,
    "fire_oil": 8,
    "firepot": 10,
    "fireproof_salve": 11,
@@ -15597,8 +19486,12 @@
    "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 27,
+   "frostworkers_gloves": 29,
    "full_plate": 54,
+   "fur_bedroll": 17,
    "fur_cloak": 27,
+   "fur_mittens": 16,
+   "ghost_walkers": 54,
    "ghostlight_vial": 18,
    "gold_brooch": 30,
    "golden_broth": 10,
@@ -15612,20 +19505,27 @@
    "hearth_bread": 7,
    "herb_tea": 6,
    "heros_breakfast": 14,
+   "hidden_sheath": 16,
    "honey_cakes": 5,
    "honey_mead": 14,
+   "hound_harness": 34,
+   "hunters_longbow": 40,
    "hunters_roast": 8,
    "hunters_snare": 4,
    "hunting_spear": 14,
+   "ice_bear_mantle": 66,
    "ice_flask": 11,
    "iron_salve": 11,
    "iron_spikes": 8,
    "kelp_broth": 2,
    "knife_harness": 18,
+   "leatherworkers_awl": 13,
    "liquid_courage": 7,
    "lockpicks": 5,
+   "master_awl": 66,
    "masters_alembic": 48,
    "masters_toolkit": 36,
+   "masterwork_bow": 50,
    "mind_ward": 22,
    "miners_pick": 14,
    "miners_pie": 7,
@@ -15633,6 +19533,7 @@
    "mushroom_ragout": 9,
    "night_cloak": 33,
    "night_eyes_draught": 6,
+   "nightstalker_armour": 53,
    "oathblade": 36,
    "oilskin_coat": 14,
    "panacea_drops": 11,
@@ -15640,8 +19541,12 @@
    "phoenix_draught": 48,
    "pickled_herring": 5,
    "plate_cuirass": 42,
+   "potion_belt": 24,
    "quick_knife": 13,
    "quicksilver_coat": 33,
+   "ranger_coat": 37,
+   "rangers_bracer": 17,
+   "recurve_bow": 26,
    "reindeer_porridge": 4,
    "resin_bandage": 3,
    "restoring_tonic": 11,
@@ -15652,12 +19557,17 @@
    "sailors_remedy": 8,
    "saltmere_pie": 8,
    "seal_oil_lantern": 19,
+   "sealskin_boots": 18,
+   "sealskin_cloak": 28,
+   "shadow_boots": 22,
    "shieldbreaker": 29,
    "signal_flare": 5,
+   "silent_boots": 36,
    "silver_blade": 25,
    "silver_mace": 34,
    "silver_ring": 24,
    "sleeping_draught": 8,
+   "sling": 11,
    "smelling_salts": 4,
    "smoke_barrel": 13,
    "smokebomb": 5,
@@ -15665,6 +19575,8 @@
    "smoked_venison": 6,
    "smoked_whale": 6,
    "snowberry_tart": 7,
+   "snowshoes": 17,
+   "soft_jerkin": 19,
    "spiced_chowder": 4,
    "spiked_mail": 22,
    "spiked_shield": 19,
@@ -15677,6 +19589,9 @@
    "throwing_axes": 20,
    "tide_amulet": 22,
    "tower_shield": 23,
+   "trackers_hood": 22,
+   "trappers_gloves": 20,
+   "travellers_pack": 36,
    "travelling_anvil": 24,
    "truth_serum": 10,
    "venison_stew": 5,
@@ -15692,19 +19607,24 @@
    "alkahest": 42,
    "antidote": 7,
    "antivenom": 12,
+   "archers_vest": 26,
    "balanced_sword": 20,
    "banquet": 29,
    "barley_ale": 6,
+   "battle_harness": 32,
+   "bear_hide_coat": 35,
    "bear_steak": 11,
    "blinding_dust": 5,
    "bottled_fog": 14,
    "bottled_storm": 16,
+   "brigandine": 29,
    "bulwark_shield": 38,
    "calming_tonic": 8,
    "captains_table": 19,
    "clear_lens": 29,
    "climbing_spikes": 25,
    "cloudberry_jam": 7,
+   "craftsmans_apron": 16,
    "crampons": 17,
    "crew_feast": 13,
    "deepwater_chowder": 12,
@@ -15715,7 +19635,9 @@
    "elixir_of_fortune": 42,
    "elixir_of_vigor": 24,
    "ember_rune": 19,
+   "endless_quiver": 42,
    "festival_cake": 18,
+   "field_dressing": 5,
    "fire_oil": 8,
    "firepot": 7,
    "fireproof_salve": 11,
@@ -15728,8 +19650,12 @@
    "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 27,
+   "frostworkers_gloves": 29,
    "full_plate": 54,
+   "fur_bedroll": 17,
    "fur_cloak": 27,
+   "fur_mittens": 16,
+   "ghost_walkers": 54,
    "ghostlight_vial": 18,
    "gold_brooch": 45,
    "golden_broth": 10,
@@ -15743,20 +19669,27 @@
    "hearth_bread": 7,
    "herb_tea": 6,
    "heros_breakfast": 14,
+   "hidden_sheath": 16,
    "honey_cakes": 8,
    "honey_mead": 10,
+   "hound_harness": 34,
+   "hunters_longbow": 40,
    "hunters_roast": 8,
    "hunters_snare": 4,
    "hunting_spear": 14,
+   "ice_bear_mantle": 66,
    "ice_flask": 11,
    "iron_salve": 11,
    "iron_spikes": 8,
    "kelp_broth": 2,
    "knife_harness": 18,
+   "leatherworkers_awl": 13,
    "liquid_courage": 7,
    "lockpicks": 8,
+   "master_awl": 66,
    "masters_alembic": 48,
    "masters_toolkit": 36,
+   "masterwork_bow": 50,
    "mind_ward": 22,
    "miners_pick": 14,
    "miners_pie": 5,
@@ -15764,6 +19697,7 @@
    "mushroom_ragout": 9,
    "night_cloak": 33,
    "night_eyes_draught": 6,
+   "nightstalker_armour": 53,
    "oathblade": 36,
    "oilskin_coat": 14,
    "panacea_drops": 11,
@@ -15771,8 +19705,12 @@
    "phoenix_draught": 48,
    "pickled_herring": 5,
    "plate_cuirass": 42,
+   "potion_belt": 24,
    "quick_knife": 13,
    "quicksilver_coat": 33,
+   "ranger_coat": 37,
+   "rangers_bracer": 17,
+   "recurve_bow": 26,
    "reindeer_porridge": 4,
    "resin_bandage": 3,
    "restoring_tonic": 11,
@@ -15783,12 +19721,17 @@
    "sailors_remedy": 8,
    "saltmere_pie": 12,
    "seal_oil_lantern": 19,
+   "sealskin_boots": 18,
+   "sealskin_cloak": 28,
+   "shadow_boots": 22,
    "shieldbreaker": 29,
    "signal_flare": 5,
+   "silent_boots": 36,
    "silver_blade": 25,
    "silver_mace": 34,
    "silver_ring": 36,
    "sleeping_draught": 8,
+   "sling": 11,
    "smelling_salts": 4,
    "smoke_barrel": 13,
    "smokebomb": 5,
@@ -15796,6 +19739,8 @@
    "smoked_venison": 6,
    "smoked_whale": 6,
    "snowberry_tart": 7,
+   "snowshoes": 17,
+   "soft_jerkin": 19,
    "spiced_chowder": 4,
    "spiked_mail": 22,
    "spiked_shield": 19,
@@ -15808,6 +19753,9 @@
    "throwing_axes": 20,
    "tide_amulet": 32,
    "tower_shield": 23,
+   "trackers_hood": 22,
+   "trappers_gloves": 20,
+   "travellers_pack": 36,
    "travelling_anvil": 24,
    "truth_serum": 10,
    "venison_stew": 5,
@@ -15823,19 +19771,24 @@
    "alkahest": 42,
    "antidote": 7,
    "antivenom": 12,
+   "archers_vest": 26,
    "balanced_sword": 20,
    "banquet": 43,
    "barley_ale": 6,
+   "battle_harness": 32,
+   "bear_hide_coat": 35,
    "bear_steak": 11,
    "blinding_dust": 5,
    "bottled_fog": 14,
    "bottled_storm": 16,
+   "brigandine": 29,
    "bulwark_shield": 38,
    "calming_tonic": 5,
    "captains_table": 19,
    "clear_lens": 19,
    "climbing_spikes": 25,
    "cloudberry_jam": 11,
+   "craftsmans_apron": 16,
    "crampons": 17,
    "crew_feast": 13,
    "deepwater_chowder": 12,
@@ -15846,7 +19799,9 @@
    "elixir_of_fortune": 42,
    "elixir_of_vigor": 24,
    "ember_rune": 19,
+   "endless_quiver": 42,
    "festival_cake": 18,
+   "field_dressing": 5,
    "fire_oil": 8,
    "firepot": 7,
    "fireproof_salve": 11,
@@ -15859,8 +19814,12 @@
    "frostcap_soup": 5,
    "frostglass_staff": 36,
    "frostward_charm": 18,
+   "frostworkers_gloves": 29,
    "full_plate": 54,
+   "fur_bedroll": 17,
    "fur_cloak": 18,
+   "fur_mittens": 16,
+   "ghost_walkers": 54,
    "ghostlight_vial": 18,
    "gold_brooch": 30,
    "golden_broth": 10,
@@ -15874,20 +19833,27 @@
    "hearth_bread": 7,
    "herb_tea": 6,
    "heros_breakfast": 14,
+   "hidden_sheath": 16,
    "honey_cakes": 5,
    "honey_mead": 14,
+   "hound_harness": 34,
+   "hunters_longbow": 40,
    "hunters_roast": 8,
    "hunters_snare": 4,
    "hunting_spear": 14,
+   "ice_bear_mantle": 66,
    "ice_flask": 11,
    "iron_salve": 11,
    "iron_spikes": 13,
    "kelp_broth": 2,
    "knife_harness": 18,
+   "leatherworkers_awl": 13,
    "liquid_courage": 7,
    "lockpicks": 5,
+   "master_awl": 66,
    "masters_alembic": 48,
    "masters_toolkit": 36,
+   "masterwork_bow": 50,
    "mind_ward": 22,
    "miners_pick": 14,
    "miners_pie": 5,
@@ -15895,6 +19861,7 @@
    "mushroom_ragout": 9,
    "night_cloak": 33,
    "night_eyes_draught": 6,
+   "nightstalker_armour": 53,
    "oathblade": 36,
    "oilskin_coat": 22,
    "panacea_drops": 16,
@@ -15902,8 +19869,12 @@
    "phoenix_draught": 48,
    "pickled_herring": 5,
    "plate_cuirass": 42,
+   "potion_belt": 24,
    "quick_knife": 13,
    "quicksilver_coat": 33,
+   "ranger_coat": 37,
+   "rangers_bracer": 17,
+   "recurve_bow": 26,
    "reindeer_porridge": 4,
    "resin_bandage": 3,
    "restoring_tonic": 11,
@@ -15914,12 +19885,17 @@
    "sailors_remedy": 8,
    "saltmere_pie": 8,
    "seal_oil_lantern": 19,
+   "sealskin_boots": 27,
+   "sealskin_cloak": 28,
+   "shadow_boots": 22,
    "shieldbreaker": 29,
    "signal_flare": 5,
+   "silent_boots": 36,
    "silver_blade": 38,
    "silver_mace": 34,
    "silver_ring": 24,
    "sleeping_draught": 8,
+   "sling": 11,
    "smelling_salts": 4,
    "smoke_barrel": 13,
    "smokebomb": 5,
@@ -15927,6 +19903,8 @@
    "smoked_venison": 6,
    "smoked_whale": 4,
    "snowberry_tart": 7,
+   "snowshoes": 17,
+   "soft_jerkin": 19,
    "spiced_chowder": 4,
    "spiked_mail": 22,
    "spiked_shield": 19,
@@ -15939,6 +19917,9 @@
    "throwing_axes": 20,
    "tide_amulet": 22,
    "tower_shield": 23,
+   "trackers_hood": 22,
+   "trappers_gloves": 20,
+   "travellers_pack": 36,
    "travelling_anvil": 24,
    "truth_serum": 10,
    "venison_stew": 5,
@@ -16149,6 +20130,41 @@
     "Venom against venom. Cures Poisoned, and Poison ward for 2 days."
    ]
   },
+  "archers_vest": {
+   "hint": "Hard leather with a feather badge.",
+   "item": {
+    "armour": 1,
+    "kind": "gear",
+    "skillDmg": {
+     "arms": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 14,
+    "makes": "archers_vest",
+    "n": 1,
+    "needs": {
+     "feather": 1,
+     "hard_leather": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 44,
+   "words": [
+    "Archer's Vest",
+    "Stiff where it should be, free at the arms. Armour 1, and +1 damage on Arms attacks."
+   ]
+  },
   "balanced_sword": {
    "hint": "A blade, a leather grip, rivets.",
    "item": {
@@ -16253,6 +20269,76 @@
    "words": [
     "Barley Ale",
     "Brown and strong. Heals 1, and your crew is happier (+1 mood)."
+   ]
+  },
+  "battle_harness": {
+   "hint": "Hard leather, straps and rivets.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "actFirst": true
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 17,
+    "makes": "battle_harness",
+    "n": 1,
+    "needs": {
+     "hard_leather": 1,
+     "leather_straps": 1,
+     "rivets": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 54,
+   "words": [
+    "Battle Harness",
+    "Everything where your hands expect it. You always act first in a fight."
+   ]
+  },
+  "bear_hide_coat": {
+   "hint": "A bear's hide on hard leather.",
+   "item": {
+    "armour": 2,
+    "kind": "gear",
+    "skills": {
+     "intimidation": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 15,
+    "makes": "bear_hide_coat",
+    "n": 1,
+    "needs": {
+     "bear_hide": 1,
+     "hard_leather": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 58,
+   "words": [
+    "Bear Hide Coat",
+    "People step aside. Armour 2 and +1 Intimidation."
    ]
   },
   "bear_steak": {
@@ -16410,6 +20496,65 @@
     "Thunder in a flask. Thrown: 5 damage to every enemy, and every ordinary one loses its next turn."
    ]
   },
+  "bowstring": {
+   "hint": "Sinew, twisted and greased.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 1,
+    "how": "It may come to you as your craft grows.",
+    "level": 2,
+    "mat": "bowstring",
+    "n": 2,
+    "needs": {
+     "sinew": 2,
+     "tallow": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "brigandine": {
+   "hint": "Hard leather and rivets.",
+   "item": {
+    "armour": 2,
+    "kind": "gear",
+    "skills": {
+     "stealth": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 11,
+    "makes": "brigandine",
+    "n": 1,
+    "needs": {
+     "hard_leather": 1,
+     "rivets": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 48,
+   "words": [
+    "Brigandine",
+    "Plates riveted inside soft leather. Armour 2 and +1 Stealth."
+   ]
+  },
   "bulwark_shield": {
    "hint": "A boss on a steel face.",
    "item": {
@@ -16514,6 +20659,64 @@
     "Captain's Table",
     "A meal for a whole crew. Heals 4, makes you Well-fed for 3 days, and your crew is much happier (+3 mood)."
    ]
+  },
+  "cargo_netting": {
+   "hint": "Waxed cord and straps, knotted.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cart": {
+     "passive": {
+      "cartRoom": 1
+     }
+    },
+    "craft": "leatherwork",
+    "dc": 4,
+    "fx": "cargo_netting",
+    "how": "It may come to you as your craft grows.",
+    "level": 10,
+    "n": 1,
+    "needs": {
+     "leather_straps": 1,
+     "waxed_cord": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "cart_canopy": {
+   "hint": "A lot of leather on wooden hoops.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cart": {
+     "passive": {
+      "cartRoom": 2
+     }
+    },
+    "craft": "leatherwork",
+    "dc": 2,
+    "fx": "cart_canopy",
+    "how": "It may come to you as your craft grows.",
+    "level": 5,
+    "n": 1,
+    "needs": {
+     "cured_leather": 3,
+     "wood": 2
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
   },
   "cart_harness": {
    "hint": "More leather, and something to make it supple.",
@@ -16669,6 +20872,40 @@
    "takeApart": [],
    "value": null,
    "words": null
+  },
+  "craftsmans_apron": {
+   "hint": "Leather and straps, with pockets.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "craft": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 7,
+    "makes": "craftsmans_apron",
+    "n": 1,
+    "needs": {
+     "cured_leather": 2,
+     "leather_straps": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 26,
+   "words": [
+    "Craftsman's Apron",
+    "Pockets for everything. +1 Craft."
+   ]
   },
   "crampons": {
    "hint": "Iron spikes, riveted and tied on.",
@@ -17068,6 +21305,44 @@
     "A silver rune that never quite cools. +1 damage on Arcana attacks."
    ]
   },
+  "endless_quiver": {
+   "hint": "Hard leather, feathers, gold.",
+   "item": {
+    "kind": "gear",
+    "skillDmg": {
+     "arms": 1
+    },
+    "skills": {
+     "arms": 1
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 21,
+    "makes": "endless_quiver",
+    "n": 1,
+    "needs": {
+     "feather": 1,
+     "gold_leaf": 1,
+     "hard_leather": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 70,
+   "words": [
+    "Endless Quiver",
+    "There always seems to be one more arrow. +1 Arms, and +1 damage on Arms attacks."
+   ]
+  },
   "feast_crate": {
    "hint": "A lot of smoked fish, salted and packed.",
    "item": null,
@@ -17127,6 +21402,39 @@
    "words": [
     "Festival Cake",
     "Heals 3, you are Inspired, and your crew is happier (+2 mood)."
+   ]
+  },
+  "field_dressing": {
+   "hint": "A strap and a healing herb.",
+   "item": {
+    "cures": [
+     "wounded"
+    ],
+    "heal": 4,
+    "kind": "use"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 4,
+    "makes": "field_dressing",
+    "n": 2,
+    "needs": {
+     "bog_herb": 1,
+     "leather_straps": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 9,
+   "words": [
+    "Field Dressing",
+    "A pad of herbs, strapped on tight. Heals 4 and cures Wounded."
    ]
   },
   "fire_oil": {
@@ -17601,6 +21909,44 @@
     "A Vael rune in silver and frost crystal. While you carry it, you cannot be frostbitten. The Rimeborn know this sign."
    ]
   },
+  "frostworkers_gloves": {
+   "hint": "Seal hide, fur and leather.",
+   "item": {
+    "immune": [
+     "frostbitten"
+    ],
+    "kind": "gear",
+    "skills": {
+     "craft": 1
+    },
+    "slot": "hands"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 20,
+    "makes": "frostworkers_gloves",
+    "n": 1,
+    "needs": {
+     "cured_leather": 1,
+     "seal_hide": 1,
+     "wolf_pelt": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 48,
+   "words": [
+    "Frostworker's Gloves",
+    "You can work in any cold. +1 Craft, and no Frostbitten."
+   ]
+  },
   "full_plate": {
    "hint": "Steel plates over rings.",
    "item": {
@@ -17636,6 +21982,39 @@
    "words": [
     "Full Plate",
     "Steel from head to heel. Armour 3, every blow does 1 less, but you act later."
+   ]
+  },
+  "fur_bedroll": {
+   "hint": "A pelt rolled in leather and tied.",
+   "item": {
+    "kind": "tool",
+    "passive": {
+     "nightRoad": true
+    }
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 12,
+    "makes": "fur_bedroll",
+    "n": 1,
+    "needs": {
+     "cured_leather": 1,
+     "waxed_cord": 1,
+     "wolf_pelt": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 28,
+   "words": [
+    "Fur Bedroll",
+    "You sleep warm anywhere. In your Pack: the night on the road is no worse than the day."
    ]
   },
   "fur_bundle": {
@@ -17702,6 +22081,81 @@
    "words": [
     "Rimeborn Fur Cloak",
     "Sealed with resin and fat, made for the long hunts. +1 armour and +1 Survival while you wear it."
+   ]
+  },
+  "fur_mittens": {
+   "hint": "A pelt and straps.",
+   "item": {
+    "immune": [
+     "frostbitten"
+    ],
+    "kind": "gear",
+    "slot": "hands"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 9,
+    "makes": "fur_mittens",
+    "n": 1,
+    "needs": {
+     "leather_straps": 1,
+     "wolf_pelt": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 26,
+   "words": [
+    "Fur Mittens",
+    "Wolf fur inside, leather out. No Frostbitten."
+   ]
+  },
+  "ghost_walkers": {
+   "hint": "Seal, wolf and gold.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "nightRoad": true,
+     "roadSafe": 0.1
+    },
+    "skills": {
+     "stealth": 2
+    },
+    "slot": "feet"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 23,
+    "makes": "ghost_walkers",
+    "n": 1,
+    "needs": {
+     "gold_leaf": 1,
+     "seal_hide": 1,
+     "wolf_pelt": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 90,
+   "words": [
+    "Ghost Walkers",
+    "Boots for the long night. +2 Stealth, the night is no worse than the day, and fewer road events."
    ]
   },
   "ghostlight_vial": {
@@ -17970,6 +22424,31 @@
     "Taller than some of your crew. Two hands. +3 damage on weapon attacks and +1 Intimidation."
    ]
   },
+  "hard_leather": {
+   "hint": "Leather boiled in fat, with bone glue.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 9,
+    "mat": "hard_leather",
+    "n": 1,
+    "needs": {
+     "bone": 1,
+     "cured_leather": 2,
+     "tallow": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
   "hares_tonic": {
    "hint": "Something light, in spirit.",
    "item": {
@@ -18171,6 +22650,44 @@
     "Heals 8, makes you Well-fed for 3 days, and you are Inspired."
    ]
   },
+  "hidden_sheath": {
+   "hint": "A strap, a pocket of leather, a bone clasp.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "twinBlades": 1
+    },
+    "skills": {
+     "stealth": 1
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 5,
+    "makes": "hidden_sheath",
+    "n": 1,
+    "needs": {
+     "bone": 1,
+     "cured_leather": 1,
+     "leather_straps": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 26,
+   "words": [
+    "Hidden Sheath",
+    "A second knife where nobody looks. +1 Stealth, and your attack does 1 more in the first round."
+   ]
+  },
   "honey_cakes": {
    "hint": "Something sweet, baked.",
    "item": {
@@ -18238,6 +22755,81 @@
    "words": [
     "Honey Mead",
     "Golden and warm. Heals 1 and makes you Warm for 2 days. Inns pay well for it."
+   ]
+  },
+  "hound_harness": {
+   "hint": "Hard leather and straps, a bone for the dog.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "companion": 1
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 19,
+    "makes": "hound_harness",
+    "n": 1,
+    "needs": {
+     "bone": 1,
+     "hard_leather": 1,
+     "leather_straps": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 56,
+   "words": [
+    "Hound Harness",
+    "A dog of the camp runs with you now. Whenever you hit, it bites for 1."
+   ]
+  },
+  "hunters_longbow": {
+   "hint": "Wood, a string, a hard leather grip.",
+   "item": {
+    "bow": true,
+    "kind": "gear",
+    "slot": "main",
+    "twoHanded": true,
+    "vs": {
+     "beast": 2
+    },
+    "weaponDmg": 3
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 16,
+    "makes": "hunters_longbow",
+    "n": 1,
+    "needs": {
+     "bowstring": 1,
+     "hard_leather": 1,
+     "wood": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 66,
+   "words": [
+    "Hunter's Longbow",
+    "Made for the long hunt. Two hands. +3 damage on weapon attacks, +2 more against beasts."
    ]
   },
   "hunters_roast": {
@@ -18345,6 +22937,44 @@
    "words": [
     "Hunting Spear",
     "Long enough to strike before they reach you. +1 damage on weapon attacks, +2 more in the first round."
+   ]
+  },
+  "ice_bear_mantle": {
+   "hint": "A white bear's pelt.",
+   "item": {
+    "armour": 3,
+    "immune": [
+     "frostbitten"
+    ],
+    "kind": "gear",
+    "skills": {
+     "intimidation": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 23,
+    "makes": "ice_bear_mantle",
+    "n": 1,
+    "needs": {
+     "hard_leather": 1,
+     "ice_bear_pelt": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 110,
+   "words": [
+    "Ice Bear Mantle",
+    "The white bear's pelt, on you. Armour 3, +1 Intimidation, and no Frostbitten."
    ]
   },
   "ice_cellar_fish": {
@@ -18638,6 +23268,63 @@
    "value": null,
    "words": null
   },
+  "leather_straps": {
+   "hint": "Leather, cut and stitched with sinew.",
+   "item": null,
+   "knownBy": [
+    "all"
+   ],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 1,
+    "how": "Every leatherworker cuts straps.",
+    "mat": "leather_straps",
+    "n": 3,
+    "needs": {
+     "cured_leather": 1,
+     "sinew": 1
+    },
+    "unlock": [
+     "start"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "leatherworkers_awl": {
+   "hint": "An iron point in bone.",
+   "item": {
+    "craft": {
+     "leatherwork": 1
+    },
+    "kind": "tool"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 7,
+    "makes": "leatherworkers_awl",
+    "n": 1,
+    "needs": {
+     "bone": 1,
+     "iron_bar": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 22,
+   "words": [
+    "Leatherworker's Awl",
+    "A sharp point in a bone handle. +1 on Leatherwork tests while it is in your Pack."
+   ]
+  },
   "liquid_courage": {
    "hint": "Barley, spice and spirit.",
    "item": {
@@ -18735,6 +23422,42 @@
    "value": null,
    "words": null
   },
+  "master_awl": {
+   "hint": "Steel, bone and gold.",
+   "item": {
+    "craft": {
+     "leatherwork": 2
+    },
+    "epic": [
+     "leatherwork"
+    ],
+    "kind": "tool"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 24,
+    "makes": "master_awl",
+    "n": 1,
+    "needs": {
+     "bone": 1,
+     "gold_leaf": 1,
+     "steel_bar": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 110,
+   "words": [
+    "Master's Awl",
+    "Gold-bound bone and steel. +2 on Leatherwork tests, and your leatherwork can be epic without a rare material."
+   ]
+  },
   "masters_alembic": {
    "hint": "Copper, gold and glass.",
    "item": {
@@ -18802,6 +23525,45 @@
    "words": [
     "Master's Toolkit",
     "A roll of tools for every trade. +1 on the tests of every craft while it is in your Pack."
+   ]
+  },
+  "masterwork_bow": {
+   "hint": "Two strings, fine wood, a gilded grip.",
+   "item": {
+    "bow": true,
+    "kind": "gear",
+    "skills": {
+     "arms": 1,
+     "survival": 1
+    },
+    "slot": "main",
+    "twoHanded": true,
+    "weaponDmg": 3
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 18,
+    "makes": "masterwork_bow",
+    "n": 1,
+    "needs": {
+     "bowstring": 2,
+     "gold_leaf": 1,
+     "wood": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 84,
+   "words": [
+    "Masterwork Bow",
+    "Every curve is right. Two hands. +3 damage on weapon attacks, +1 Arms and +1 Survival."
    ]
   },
   "mind_ward": {
@@ -18908,6 +23670,36 @@
     "Miner's Pie",
     "A pie big enough for a whole crew. +6 health, Well fed for 3 days, and everyone in your crew is happier (+2 mood)."
    ]
+  },
+  "mule_blanket": {
+   "hint": "Two pelts, straps, and fat against the frost.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cart": {
+     "passive": {
+      "fastRoad": 1
+     }
+    },
+    "craft": "leatherwork",
+    "dc": 5,
+    "fx": "mule_blanket",
+    "how": "It may come to you as your craft grows.",
+    "level": 13,
+    "n": 1,
+    "needs": {
+     "leather_straps": 2,
+     "tallow": 1,
+     "wolf_pelt": 2
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
   },
   "mule_shoes": {
    "hint": "Iron, rivets, and fat for the hooves.",
@@ -19078,6 +23870,42 @@
     "Your pupils open wide and stay that way. Night eyes for 2 days: the dark is no worse than the day on the road."
    ]
   },
+  "nightstalker_armour": {
+   "hint": "Much hard leather, seal hide and sinew.",
+   "item": {
+    "armour": 3,
+    "kind": "gear",
+    "skills": {
+     "stealth": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 20,
+    "makes": "nightstalker_armour",
+    "n": 1,
+    "needs": {
+     "hard_leather": 3,
+     "seal_hide": 1,
+     "sinew": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 88,
+   "words": [
+    "Nightstalker Armour",
+    "Black leather, silent at every joint. Armour 3 and +1 Stealth."
+   ]
+  },
   "oathblade": {
    "hint": null,
    "item": {
@@ -19196,6 +24024,54 @@
     "Panacea Drops",
     "Bitter, then sweet, then nothing at all. Cures Wounded, Exhausted, Frostbitten, Poisoned and a hangover."
    ]
+  },
+  "parchment": {
+   "hint": "Thin hide, scraped and salted.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 8,
+    "mat": "parchment",
+    "n": 2,
+    "needs": {
+     "salt": 1,
+     "seal_hide": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "pelt_bale": {
+   "hint": "Wolf pelts, salted and bound.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "crate": "furs",
+    "dc": 2,
+    "how": "It may come to you as your craft grows.",
+    "level": 3,
+    "n": 2,
+    "needs": {
+     "salt": 1,
+     "wolf_pelt": 2
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
   },
   "pemmican": {
    "hint": "Meat, fat and berries, pounded together.",
@@ -19360,6 +24236,41 @@
     "Steel front and back. Armour 3, but you act later."
    ]
   },
+  "potion_belt": {
+   "hint": "Straps with loops for vials.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "quickSip": true
+    },
+    "slot": "trinket"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 16,
+    "makes": "potion_belt",
+    "n": 1,
+    "needs": {
+     "cured_leather": 1,
+     "glass_vial": 1,
+     "leather_straps": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 40,
+   "words": [
+    "Potion Belt",
+    "Five loops, five vials, always at hand. The first draught you drink in a fight costs you no turn."
+   ]
+  },
   "quick_knife": {
    "hint": "A blade with a bone grip.",
    "item": {
@@ -19433,6 +24344,116 @@
    "words": [
     "Quicksilver Coat",
     "Hide treated until it shines like water. Armour 1, +1 Craft and +1 Lore."
+   ]
+  },
+  "ranger_coat": {
+   "hint": "Hard leather lined with fur.",
+   "item": {
+    "armour": 2,
+    "kind": "gear",
+    "skills": {
+     "survival": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 17,
+    "makes": "ranger_coat",
+    "n": 1,
+    "needs": {
+     "hard_leather": 2,
+     "wolf_pelt": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 62,
+   "words": [
+    "Ranger Coat",
+    "For months in the wild. Armour 2 and +1 Survival."
+   ]
+  },
+  "rangers_bracer": {
+   "hint": "Leather and a spare string.",
+   "item": {
+    "kind": "gear",
+    "skillDmg": {
+     "arms": 1
+    },
+    "skills": {
+     "survival": 1
+    },
+    "slot": "hands"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 6,
+    "makes": "rangers_bracer",
+    "n": 1,
+    "needs": {
+     "bowstring": 1,
+     "cured_leather": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 28,
+   "words": [
+    "Ranger's Bracer",
+    "It keeps the string off your arm. +1 Survival, and +1 damage on Arms attacks."
+   ]
+  },
+  "recurve_bow": {
+   "hint": "Wood and bone, and a good string.",
+   "item": {
+    "bow": true,
+    "kind": "gear",
+    "passive": {
+     "firstRoundDmg": 1
+    },
+    "slot": "main",
+    "twoHanded": true,
+    "weaponDmg": 2
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 12,
+    "makes": "recurve_bow",
+    "n": 1,
+    "needs": {
+     "bone": 1,
+     "bowstring": 1,
+     "wood": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 44,
+   "words": [
+    "Recurve Bow",
+    "Short and fierce. Two hands. +2 damage on weapon attacks, +1 more in the first round."
    ]
   },
   "reindeer_porridge": {
@@ -19868,6 +24889,115 @@
     "Bright enough for a whole cave. In your Pack: the night is no worse on the road, and one more find when you gather in Greyhold and its mines."
    ]
   },
+  "sealskin_boots": {
+   "hint": "Seal hide and fat.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "coastRoad": 1
+    },
+    "skills": {
+     "stealth": 1
+    },
+    "slot": "feet"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "ysmund"
+   ],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 7,
+    "makes": "sealskin_boots",
+    "n": 1,
+    "needs": {
+     "seal_hide": 1,
+     "tallow": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 30,
+   "words": [
+    "Sealskin Boots",
+    "Water runs off them. +1 Stealth, and a coast road takes a day less."
+   ]
+  },
+  "sealskin_cloak": {
+   "hint": "Seal hides on hard leather.",
+   "item": {
+    "armour": 1,
+    "immune": [
+     "frostbitten"
+    ],
+    "kind": "gear",
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 14,
+    "makes": "sealskin_cloak",
+    "n": 1,
+    "needs": {
+     "hard_leather": 1,
+     "seal_hide": 2
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 46,
+   "words": [
+    "Sealskin Cloak",
+    "The sea cannot get in. Armour 1, and no Frostbitten."
+   ]
+  },
+  "shadow_boots": {
+   "hint": "Seal hide with fur soles.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "stealth": 2
+    },
+    "slot": "feet"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 11,
+    "makes": "shadow_boots",
+    "n": 1,
+    "needs": {
+     "seal_hide": 1,
+     "sinew": 1,
+     "wolf_pelt": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 36,
+   "words": [
+    "Shadow Boots",
+    "Fur soles that hush every step. +2 Stealth."
+   ]
+  },
   "shield_boss": {
    "hint": "A round of iron, riveted.",
    "item": null,
@@ -19985,6 +25115,44 @@
    "words": [
     "Signal Flare",
     "Burns red, brighter than anything on the coast. In a fight it blinds: 1 damage to every enemy, and ordinary enemies lose a turn."
+   ]
+  },
+  "silent_boots": {
+   "hint": "Seal hide, fur and fat.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "snowGhost": true
+    },
+    "skills": {
+     "stealth": 2
+    },
+    "slot": "feet"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 7,
+    "how": "It may come to you as your craft grows.",
+    "level": 18,
+    "makes": "silent_boots",
+    "n": 1,
+    "needs": {
+     "seal_hide": 1,
+     "tallow": 1,
+     "wolf_pelt": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 60,
+   "words": [
+    "Silent Boots",
+    "Not a sound. +2 Stealth, and in a fight nobody finds you in the first round."
    ]
   },
   "silver_blade": {
@@ -20153,6 +25321,41 @@
    "words": [
     "Sleeping Draught",
     "Pour it for the guard, and walk past him. Shadowed for a day: +2 Stealth, nobody finds you in the first round."
+   ]
+  },
+  "sling": {
+   "hint": "A strap, and something to throw.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "survival": 1
+    },
+    "slot": "main",
+    "weaponDmg": 1
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 8,
+    "makes": "sling",
+    "n": 1,
+    "needs": {
+     "leather_straps": 1,
+     "stone": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 18,
+   "words": [
+    "Sling",
+    "A strap and a stone, and a good eye. +1 damage on weapon attacks and +1 Survival."
    ]
   },
   "smelling_salts": {
@@ -20444,6 +25647,81 @@
    "words": [
     "Snowberry Tart",
     "Heals 3 and you are Inspired: +1 on your next test."
+   ]
+  },
+  "snowshoes": {
+   "hint": "Bent wood, sinew and leather.",
+   "item": {
+    "kind": "gear",
+    "passive": {
+     "nightRoad": true
+    },
+    "skills": {
+     "survival": 1
+    },
+    "slot": "feet"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 4,
+    "how": "It may come to you as your craft grows.",
+    "level": 10,
+    "makes": "snowshoes",
+    "n": 1,
+    "needs": {
+     "cured_leather": 1,
+     "sinew": 1,
+     "wood": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 28,
+   "words": [
+    "Snowshoes",
+    "You walk on the snow, not in it. +1 Survival, and the night on the road is no worse than the day."
+   ]
+  },
+  "soft_jerkin": {
+   "hint": "Two leathers, one soft.",
+   "item": {
+    "armour": 1,
+    "kind": "gear",
+    "skills": {
+     "stealth": 1
+    },
+    "slot": "body"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 8,
+    "makes": "soft_jerkin",
+    "n": 1,
+    "needs": {
+     "cured_leather": 2,
+     "seal_hide": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 32,
+   "words": [
+    "Soft Jerkin",
+    "Leather that does not creak. Armour 1 and +1 Stealth."
    ]
   },
   "spiced_chowder": {
@@ -21027,6 +26305,44 @@
     "Tall enough to hide behind. Armour 1, and every blow does 1 less."
    ]
   },
+  "trackers_hood": {
+   "hint": "A wolf pelt, cut to a hood.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "stealth": 1,
+     "survival": 1
+    },
+    "slot": "head"
+   },
+   "knownBy": [],
+   "likedIn": [
+    "camp"
+   ],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 5,
+    "how": "It may come to you as your craft grows.",
+    "level": 13,
+    "makes": "trackers_hood",
+    "n": 1,
+    "needs": {
+     "cured_leather": 1,
+     "sinew": 1,
+     "wolf_pelt": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 36,
+   "words": [
+    "Tracker's Hood",
+    "A wolf's face over yours. +1 Survival and +1 Stealth."
+   ]
+  },
   "trail_bread": {
    "hint": "Bread that keeps: flour and something to keep it.",
    "item": null,
@@ -21074,6 +26390,74 @@
    "takeApart": [],
    "value": null,
    "words": null
+  },
+  "trappers_gloves": {
+   "hint": "Seal hide and straps.",
+   "item": {
+    "kind": "gear",
+    "skills": {
+     "craft": 1,
+     "survival": 1
+    },
+    "slot": "hands"
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 6,
+    "how": "It may come to you as your craft grows.",
+    "level": 15,
+    "makes": "trappers_gloves",
+    "n": 1,
+    "needs": {
+     "leather_straps": 1,
+     "seal_hide": 1
+    },
+    "quality": true,
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 34,
+   "words": [
+    "Trapper's Gloves",
+    "Thin enough for a snare, warm enough for a trap. +1 Craft and +1 Survival."
+   ]
+  },
+  "travellers_pack": {
+   "hint": "Hard leather on a frame, cord and rivets.",
+   "item": {
+    "kind": "tool",
+    "passive": {
+     "packRoom": 4
+    }
+   },
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 8,
+    "how": "It may come to you as your craft grows.",
+    "level": 22,
+    "makes": "travellers_pack",
+    "n": 1,
+    "needs": {
+     "hard_leather": 1,
+     "rivets": 1,
+     "waxed_cord": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": 60,
+   "words": [
+    "Traveller's Pack",
+    "A frame pack with room for everything. In your Pack: 4 more places in your Pack."
+   ]
   },
   "travelling_anvil": {
    "hint": "Iron, a stone base and a fire.",
@@ -21250,6 +26634,60 @@
     "War Hammer",
     "Slow to swing and impossible to stop. Two hands. +3 damage on weapon attacks, but you act later."
    ]
+  },
+  "waterproof_tarp": {
+   "hint": "Seal hides, cord and fat.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "cart": {
+     "passive": {
+      "roadSafe": 0.1
+     }
+    },
+    "craft": "leatherwork",
+    "dc": 7,
+    "fx": "waterproof_tarp",
+    "how": "It may come to you as your craft grows.",
+    "level": 19,
+    "n": 1,
+    "needs": {
+     "seal_hide": 2,
+     "tallow": 1,
+     "waxed_cord": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
+  },
+  "waxed_cord": {
+   "hint": "Straps, waxed with resin.",
+   "item": null,
+   "knownBy": [],
+   "likedIn": [],
+   "recipe": {
+    "craft": "leatherwork",
+    "dc": 3,
+    "how": "It may come to you as your craft grows.",
+    "level": 6,
+    "mat": "waxed_cord",
+    "n": 2,
+    "needs": {
+     "leather_straps": 1,
+     "pine_resin": 1
+    },
+    "unlock": [
+     "level"
+    ]
+   },
+   "takeApart": [],
+   "value": null,
+   "words": null
   },
   "wayfarer_ration": {
    "hint": "Three kinds of road food, packed together.",
@@ -21693,7 +27131,20 @@
    "share": 0.5
   },
   "otherLikes": {
-   "camp": [],
+   "camp": [
+    "fur_mittens~epic",
+    "fur_mittens~rare",
+    "fur_mittens~uncommon",
+    "hound_harness~epic",
+    "hound_harness~rare",
+    "hound_harness~uncommon",
+    "snowshoes~epic",
+    "snowshoes~rare",
+    "snowshoes~uncommon",
+    "trackers_hood~epic",
+    "trackers_hood~rare",
+    "trackers_hood~uncommon"
+   ],
    "greyhold": [
     "fur_cloak~epic",
     "fur_cloak~rare",
@@ -21723,15 +27174,30 @@
     "oilskin_coat~epic",
     "oilskin_coat~rare",
     "oilskin_coat~uncommon",
+    "sealskin_boots~epic",
+    "sealskin_boots~rare",
+    "sealskin_boots~uncommon",
     "silver_blade~epic",
     "silver_blade~rare",
     "silver_blade~uncommon"
    ]
   },
   "otherSaleValues": {
+   "archers_vest~epic": 176,
+   "archers_vest~rare": 110,
+   "archers_vest~uncommon": 66,
    "balanced_sword~epic": 136,
    "balanced_sword~rare": 85,
    "balanced_sword~uncommon": 51,
+   "battle_harness~epic": 216,
+   "battle_harness~rare": 135,
+   "battle_harness~uncommon": 81,
+   "bear_hide_coat~epic": 232,
+   "bear_hide_coat~rare": 145,
+   "bear_hide_coat~uncommon": 87,
+   "brigandine~epic": 192,
+   "brigandine~rare": 120,
+   "brigandine~uncommon": 72,
    "bulwark_shield~epic": 256,
    "bulwark_shield~rare": 160,
    "bulwark_shield~uncommon": 96,
@@ -21741,6 +27207,9 @@
    "climbing_spikes~epic": 168,
    "climbing_spikes~rare": 105,
    "climbing_spikes~uncommon": 63,
+   "craftsmans_apron~epic": 104,
+   "craftsmans_apron~rare": 65,
+   "craftsmans_apron~uncommon": 39,
    "crampons~epic": 112,
    "crampons~rare": 70,
    "crampons~uncommon": 42,
@@ -21750,6 +27219,9 @@
    "ember_rune~epic": 128,
    "ember_rune~rare": 80,
    "ember_rune~uncommon": 48,
+   "endless_quiver~epic": 280,
+   "endless_quiver~rare": 175,
+   "endless_quiver~uncommon": 105,
    "fletched_quiver~epic": 112,
    "fletched_quiver~rare": 70,
    "fletched_quiver~uncommon": 42,
@@ -21759,12 +27231,21 @@
    "frostglass_staff~epic": 240,
    "frostglass_staff~rare": 150,
    "frostglass_staff~uncommon": 90,
+   "frostworkers_gloves~epic": 192,
+   "frostworkers_gloves~rare": 120,
+   "frostworkers_gloves~uncommon": 72,
    "full_plate~epic": 360,
    "full_plate~rare": 225,
    "full_plate~uncommon": 135,
    "fur_cloak~epic": 120,
    "fur_cloak~rare": 75,
    "fur_cloak~uncommon": 45,
+   "fur_mittens~epic": 104,
+   "fur_mittens~rare": 65,
+   "fur_mittens~uncommon": 39,
+   "ghost_walkers~epic": 360,
+   "ghost_walkers~rare": 225,
+   "ghost_walkers~uncommon": 135,
    "gold_brooch~epic": 200,
    "gold_brooch~rare": 125,
    "gold_brooch~uncommon": 75,
@@ -21775,15 +27256,33 @@
    "hauberk~epic": 200,
    "hauberk~rare": 125,
    "hauberk~uncommon": 75,
+   "hidden_sheath~epic": 104,
+   "hidden_sheath~rare": 65,
+   "hidden_sheath~uncommon": 39,
+   "hound_harness~epic": 224,
+   "hound_harness~rare": 140,
+   "hound_harness~uncommon": 84,
+   "hunters_longbow~epic": 264,
+   "hunters_longbow~rare": 165,
+   "hunters_longbow~uncommon": 99,
    "hunting_spear~epic": 96,
    "hunting_spear~rare": 60,
    "hunting_spear~uncommon": 36,
+   "ice_bear_mantle~epic": 440,
+   "ice_bear_mantle~rare": 275,
+   "ice_bear_mantle~uncommon": 165,
    "knife_harness~epic": 120,
    "knife_harness~rare": 75,
    "knife_harness~uncommon": 45,
+   "masterwork_bow~epic": 336,
+   "masterwork_bow~rare": 210,
+   "masterwork_bow~uncommon": 126,
    "night_cloak~epic": 220,
    "night_cloak~rare": 138,
    "night_cloak~uncommon": 83,
+   "nightstalker_armour~epic": 352,
+   "nightstalker_armour~rare": 220,
+   "nightstalker_armour~uncommon": 132,
    "oathblade~epic": 240,
    "oathblade~rare": 150,
    "oathblade~uncommon": 90,
@@ -21793,19 +27292,43 @@
    "plate_cuirass~epic": 280,
    "plate_cuirass~rare": 175,
    "plate_cuirass~uncommon": 105,
+   "potion_belt~epic": 160,
+   "potion_belt~rare": 100,
+   "potion_belt~uncommon": 60,
    "quick_knife~epic": 88,
    "quick_knife~rare": 55,
    "quick_knife~uncommon": 33,
    "quicksilver_coat~epic": 220,
    "quicksilver_coat~rare": 138,
    "quicksilver_coat~uncommon": 83,
+   "ranger_coat~epic": 248,
+   "ranger_coat~rare": 155,
+   "ranger_coat~uncommon": 93,
+   "rangers_bracer~epic": 112,
+   "rangers_bracer~rare": 70,
+   "rangers_bracer~uncommon": 42,
+   "recurve_bow~epic": 176,
+   "recurve_bow~rare": 110,
+   "recurve_bow~uncommon": 66,
    "runed_blade~epic": 304,
    "runed_blade~rare": 190,
    "runed_blade~uncommon": 114,
+   "sealskin_boots~epic": 120,
+   "sealskin_boots~rare": 75,
+   "sealskin_boots~uncommon": 45,
+   "sealskin_cloak~epic": 184,
+   "sealskin_cloak~rare": 115,
+   "sealskin_cloak~uncommon": 69,
+   "shadow_boots~epic": 144,
+   "shadow_boots~rare": 90,
+   "shadow_boots~uncommon": 54,
    "shieldbreaker~epic": 192,
    "shieldbreaker~rare": 120,
    "shieldbreaker~uncommon": 72,
    "ship_ticket": 12,
+   "silent_boots~epic": 240,
+   "silent_boots~rare": 150,
+   "silent_boots~uncommon": 90,
    "silver_blade~epic": 168,
    "silver_blade~rare": 105,
    "silver_blade~uncommon": 63,
@@ -21815,6 +27338,15 @@
    "silver_ring~epic": 160,
    "silver_ring~rare": 100,
    "silver_ring~uncommon": 60,
+   "sling~epic": 72,
+   "sling~rare": 45,
+   "sling~uncommon": 27,
+   "snowshoes~epic": 112,
+   "snowshoes~rare": 70,
+   "snowshoes~uncommon": 42,
+   "soft_jerkin~epic": 128,
+   "soft_jerkin~rare": 80,
+   "soft_jerkin~uncommon": 48,
    "spiked_mail~epic": 144,
    "spiked_mail~rare": 90,
    "spiked_mail~uncommon": 54,
@@ -21842,6 +27374,12 @@
    "tower_shield~epic": 152,
    "tower_shield~rare": 95,
    "tower_shield~uncommon": 57,
+   "trackers_hood~epic": 144,
+   "trackers_hood~rare": 90,
+   "trackers_hood~uncommon": 54,
+   "trappers_gloves~epic": 136,
+   "trappers_gloves~rare": 85,
+   "trappers_gloves~uncommon": 51,
    "vial_launcher~epic": 136,
    "vial_launcher~rare": 85,
    "vial_launcher~uncommon": 51,

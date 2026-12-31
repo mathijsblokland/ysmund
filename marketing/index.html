@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ysmund · Campagneatelier</title>
 <style>
+@font-face{font-family:EventSC;font-weight:800;src:url(/alegreya-sans-sc.woff2)}
 @font-face{font-family:Fell;src:url(/im-fell-english.woff2)}
 @font-face{font-family:Book;src:url(/alegreya.woff2)}
 h1,h2{font-family:Fell,Georgia,serif!important}
@@ -159,7 +160,7 @@ for(const name of ['poster','classic']) el('#'+name).onclick=()=>{chooseStyle(na
 zoom.oninput=preview
 const choicesToggle=el('#choices')
 choicesToggle.onchange=preview
-const typography = document.fonts ? Promise.all([document.fonts.load('42px Book'),document.fonts.load('66px Fell')]) : Promise.resolve()
+const typography = document.fonts ? Promise.all([document.fonts.load('800 12px EventSC'),document.fonts.load('42px Book'),document.fonts.load('66px Fell')]) : Promise.resolve()
 const seeds = new Map(original.map(p=>[p.id,p]))
 const allowed = catalog.filter(a=>!a.reason && !seeds.get(a.id)?.reason)
 const options = new Map(allowed.map(a=>[a.id,a]))
@@ -266,11 +267,13 @@ async function preview() {
   const token=++sequence, asset=options.get(art.value)
   el('#percent').textContent=zoom.value+'%'
   el('#choiceLabel').hidden=!asset?.event
+  el('#compare').hidden=!!asset?.event
+  el('#magnify').hidden=!!asset?.event || style==='classic'
   el('#png').disabled=true
   if (!asset || !canvas.getContext || !window.CanvasRenderingContext2D) return
   const img=new Image()
   img.src='/'+asset.preview
-  try { await Promise.all([img.decode(),typography]) } catch { if(token===sequence) note.textContent='Beeld laden mislukt.'; return }
+  try { await Promise.all([img.decode(),typography]); await prepareEvent(img,asset,headline.value.trim(),choicesToggle.checked) } catch { if(token===sequence) note.textContent='Beeld laden mislukt.'; return }
   if(token!==sequence) return
   const h=canvas.height=format.value==='story'?1920:1350
   function draw(target,name,scale) {
@@ -280,11 +283,12 @@ async function preview() {
     paint(ctx,img,asset,headline.value.trim(),choicesToggle.checked,h,name,Number(zoom.value))
   }
   draw(canvas,style,1)
-  for(const name of ['poster','classic']) draw(el('#'+name+' canvas'),name,.2)
+  if(!asset.event) for(const name of ['poster','classic']) draw(el('#'+name+' canvas'),name,.2)
   el('#dimensions').textContent='1080 × '+h+' px · '+asset.id
   el('#png').disabled=!headline.value.trim()
 }
 function paint(ctx,img,asset,title,choices,h,name,amount) {
+  if(asset.event) return drawEvent(ctx,img,h)
   if(name==='poster') return window.drawPoster(ctx,img,asset,title,choices,h,amount)
 
   if (asset.face || asset.event) {
@@ -344,7 +348,7 @@ el('#ai').onclick=async()=>{
     if(!controller.signal.aborted) note.textContent='Lokale AI niet bereikbaar. Gebruik Tekstvoorstel.'
   }
 }
-const key = p => 'yma:layout2:'+start.value+':'+p.version
+const key = p => (options.get(p.id)?.event?'yma:gamecard1:':'yma:layout2:')+start.value+':'+p.version
 function status(p) {
   if (p.reason) return 'Geblokkeerd'
   const value = localStorage.getItem(key(p))
@@ -405,7 +409,7 @@ function render() {
         thumb.height=p.format==='story'?768:540
         thumb.setAttribute('aria-label',p.title)
         card.prepend(thumb)
-        Promise.all([img.decode(),typography]).then(()=>{
+        Promise.all([img.decode(),typography]).then(()=>prepareEvent(img,asset,p.title,p.showChoices!==false)).then(()=>{
           if (!thumb.isConnected) return
           const ctx=thumb.getContext('2d')
           ctx.scale(.4,.4)
@@ -453,7 +457,8 @@ el('#bundle').onclick=async()=>{
       report.textContent='Exporteren · '+(i+1)+' / '+selected.length
       const img=new Image()
       img.src='/'+p.file
-      await img.decode()
+      await Promise.all([img.decode(),typography])
+      await prepareEvent(img,options.get(p.id),p.title,p.showChoices!==false)
       const target=document.createElement('canvas')
       target.width=1080
       target.height=p.format==='story'?1920:1350
@@ -480,5 +485,5 @@ el('#run').onclick = () => {
 }
 render()
 </script>
-<script src="/bundle.js"></script><script src="/poster.js"></script><script src="/design.js"></script>
+<script src="/icons.js"></script><script src="/event-view.js"></script><script src="/bundle.js"></script><script src="/poster.js"></script><script src="/design.js"></script>
 </html>

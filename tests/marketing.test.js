@@ -159,3 +159,15 @@ test('marketing: grid, poster crop and design changes survive reopening and rese
   assert.equal(q('#classic').getAttribute('aria-pressed'),'true')
   window.close()
 })
+
+test('road cards reuse the game frame, isolated styles and choice markup', async () => {
+  const {gameCard}=await import('../marketing/event-template.mjs')
+  const {template,choice,css}=gameCard(root)
+  assert.match(template,/Road Event/)
+  assert.match(template,/@image/)
+  assert.match(template,/@choices/)
+  assert.match(choice,/evopt plain/)
+  assert.match(css,/\.prose\.ev\{/)
+  assert.doesNotMatch(css,/!important/)
+  assert.doesNotMatch(template+choice,/\$\{/)
+})

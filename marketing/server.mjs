@@ -1,3 +1,4 @@
+import { gameCard } from './event-template.mjs'
 import { suggest } from './suggest.mjs'
 import { createServer } from 'node:http'
 import { createReadStream, readFileSync } from 'node:fs'
@@ -16,6 +17,10 @@ if (process.argv.includes('--simulate')) {
   plan.localAI = Boolean(model)
   let busy = false
   const routes = new Map([
+    ['/game-card',['application/json',JSON.stringify(gameCard(root))]],
+    ['/event-view.js',['text/javascript',readFileSync(new URL('event-view.js',import.meta.url))]],
+    ['/icons.js',['text/javascript',readFileSync(new URL('js/icons.js',root))]],
+    ['/alegreya-sans-sc.woff2',['font/woff2',readFileSync(new URL('fonts/alegreya-sans-sc-latin-800-normal.woff2',root))]],
     ['/design.js',['text/javascript',readFileSync(new URL('design.js',import.meta.url))]],
     ['/poster.js',['text/javascript',readFileSync(new URL('poster.js',import.meta.url))]],
     ['/bundle.js',['text/javascript',readFileSync(new URL('bundle.js',import.meta.url))]],

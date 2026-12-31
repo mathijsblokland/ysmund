@@ -64,51 +64,6 @@ window.drawPoster = function(c,img,asset,title,choices,h,zoom=100) {
   const glow=c.createRadialGradient(540,focus,40,540,focus,740)
   ;[light,shadow,night].forEach((v,i)=>glow.addColorStop(i*.5,v))
   rect(0,0,1080,h,glow)
-  if(asset.event) {
-    const {intro,number}=asset.event
-    const list=choices?asset.event.choices:[]
-    const bottom=story?1650:1294
-    const offset=story?200:28
-    const row=story?112:91
-    const optionsY=bottom-row*list.length
-    c.font='44px Book'
-    const lines=[]
-    for(const word of intro.split(' ')) {
-      if(!lines.length || c.measureText(lines.at(-1)+' '+word).width>877) lines.push(word)
-      else lines[lines.length-1]+=' '+word
-    }
-    const split=optionsY-lines.length*52-85
-    const top=offset+36
-    rect(35,offset,1010,bottom-offset+28,'#4e3924')
-    rect(44,offset+9,992,bottom-offset+10,gold)
-    rect(48,offset+13,984,bottom-offset+2,night)
-    const scale=Math.max(956/img.width,(split-top)/img.height)*zoom/100
-    c.save()
-    c.beginPath();c.rect(62,top,956,split-top);c.clip()
-    c.drawImage(img,540-img.width*scale/2,(top+split-img.height*scale)/2,img.width*scale,img.height*scale)
-    rect(62,top,956,split-top,gradient(top,split,'#071922ad','#07192200','#07192200','#05151afc'))
-    c.restore()
-    rect(62,split,956,bottom-split,gradient(split,bottom,'#fff2d6','#e2c89b'))
-    rect(62,split-5,956,5,gold)
-    for(let i=0;i<4500;i++) rect(62+random()*954,split+random()*(bottom-split),2,2,'#633c1912')
-    rect(91,top+22,358,67,night)
-    label('ROAD EVENT   /   '+String(number).padStart(2,'0'),top+69,35,gold,'Book',330,270)
-    c.save();c.shadowColor='#030f15';c.shadowBlur=15
-    label(title,split-58,103,ivory,'Fell',886)
-    c.restore()
-    lines.forEach((line,i)=>label(line,split+62+i*52,44,'#2b2118','Book',887))
-    if(list.length) list.forEach((choice,i)=>{
-      const y=optionsY+i*row+row/2-5
-      rect(94,y-row/2+6,892,row-12,'#163139')
-      diamond(154,y,24,gold)
-      label('ABC'[i],y+12,32,night,'Fell',42,154)
-      label(choice,y+15,44,ivory,'Book',754,583)
-    })
-    for(const x of [46,1034]) for(const y of [offset+12,bottom+15]) diamond(x,y,11)
-    rect(700,top+22,288,67,night)
-    label('Y S M U N D',top+70,38,ivory,'Fell',252,844)
-    return
-  }
   halo(focus)
   if(asset.face) {
     const {x,y,size}=asset.face

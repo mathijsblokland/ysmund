@@ -2,6 +2,8 @@
 
 Smeden in Ysmund en Greyhold, of met een smidse op je kar. Toets: Craft, de Fighter Arms. Levert iron bar, steel bar en klingen aan alle vakken. *Schuin* = bestaat al. Lv = het craftlevel dat je minstens nodig hebt.
 
+> **In de game (stap 8):** 49 recepten staan in `data/crafts/smithing.js`. Wapens gaan tot +3 schade en harnas tot armour 3: wat het plan sterker had, verschilt nu door een eigen effect (eerste slag, terugslag, meer schade tegen de Stilte, trager). Pijlen en munitie bestaan niet; daarvoor kwamen Throwing Axes in de plaats. De twee legendes en de plaat voor het Baken komen later.
+
 | Lv | Recept | Wat het doet | Vraagt | Leren via | Deel |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Iron Bar | Bewerkt: alle smeedwerk | 2 iron ore, 1 coal | Start | H1 |

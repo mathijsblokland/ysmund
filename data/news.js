@@ -2,6 +2,14 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'smithing-50', version: '0.1.4', date: '2026-12-31', title: 'A full forge',
+    items: [
+      'Smithing now has 49 recipes. Rivets, blade blanks, steel, mail rings, copper wire and frost steel go into everything else.',
+      'Weapons with a character: a quick knife that lets you act first, a spear that strikes first, a hammer for men in armour, a glaive that hits the next one too, a silver mace for the dead.',
+      'Armour up to 3, with shields that take the edge off every blow. Heavy plate makes you slower.',
+      'Tools: an axe, a pick and fishhooks for one more find, an anvil and a master\'s toolkit for your tests.',
+      'Work on your cart: ice shoes for the mule, iron-bound wheels that never break, storm ironwork.'
+    ] },
   { v: 'alchemy-50', version: '0.1.4', date: '2026-12-31', title: 'A full laboratory',
     items: [
       'Alchemy now has 49 recipes. Run a still for spirit, cook lamp oil and sulphur powder, and work your way up to Dragon\'s Breath and the Phoenix Draught.',

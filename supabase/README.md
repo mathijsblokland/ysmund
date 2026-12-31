@@ -26,6 +26,8 @@ Een speler mag alleen zijn eigen rijen lezen. Schrijven kan niet rechtstreeks, a
 | `delete_hero` | Wist een held en zijn kopieën. Alleen het nummer blijft, zodat een ander toestel hem niet terugzet |
 | `tally`, `tally_off`, `tally_left`, `tally_forget` | Cijfers over een held zonder account bewaren, losmaken (uitgezet of held verwijderd) en wissen. Ook zonder in te loggen |
 | `is_admin` | Zegt of je een beheerder bent. Alleen dan toont het spel de knoppen om een held als bestand te bewaren en terug te halen |
+| `report_fault` | Een fout in het spel melden, zonder wie het was. Ook zonder account |
+| `faults`, `fault_solved` | De fouten bekijken en weghalen. Alleen voor beheerders |
 | `dashboard`, `find_hero` | De cijfers, en één held opzoeken met zijn heldcode. Alleen voor beheerders |
 | `delete_account` | Wist het account en alles wat erbij hoort |
 
@@ -98,6 +100,8 @@ select id from auth.users where email = 'jouw@adres.nl';
 ```
 
 Alleen accounts in die lijst zien de cijfers. De database geeft nooit e-mailadressen of nummers van spelers mee. Een naam zie je alleen als vijf spelers hem kozen, of als je een held opzoekt.
+
+**Fouten in het spel:** gaat er bij een speler iets stuk, dan staat dat bij *Fouten in het spel*, met de plek in de code, de scène en het soort telefoon. Je ziet niet bij wie. Is een fout opgelost, haal hem dan weg; anders verdwijnt hij 30 dagen nadat hij voor het laatst gebeurde. De fouten zitten niet in de backup.
 
 **Een speler helpen:** vraag om de heldcode, die onderaan in het menu van het spel staat, en zoek hem op in het logboek. Van een speler met een account kun je de held downloaden en in je eigen spel openen met *Bring back a hero from a file*. Die knop zien alleen beheerders.
 

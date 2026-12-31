@@ -14,7 +14,7 @@
   function go(id) {
     const S = E.S;
     const CH = E.CH = chapter(), sc = CH.scenes[id];
-    if (!sc) { console.error('Unknown scene', id); return; }
+    if (!sc) { console.error('Unknown scene', id); FAULTS.note('Unknown scene ' + id, new Error().stack); return; }
     if (sc.redirect) { const r = sc.redirect(S); if (r) return go(r); }
     if (S.via && S.via.dest === id && S.via.scene !== id) { S.mem = S.mem || {}; S.mem['reach|' + S.via.scene + '|' + id] = 1; }
     if (S.via && S.via.scene !== id) S.via = null;

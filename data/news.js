@@ -2,6 +2,11 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'hirelings', version: '0.1.5', date: '2027-01-01', title: 'New faces at the inns',
+    items: [
+      'People for hire now come from all the folk of the coast, each with a name of their own people, and you meet different folk in different towns.',
+      'There are more of them, with more reasons to travel with you, and soon every one will have a face of their own.'
+    ] },
   { v: 'lantern-night', version: '0.1.5', date: '2027-01-01', title: 'Lantern Night will not wait for ever',
     items: [
       'In the first chapter Ysmund still waits for you from day 3, but people get restless, and after two weeks Lantern Night begins with you or without you.'
@@ -26,7 +31,7 @@ window.NEWS = [
     ] },
   { v: 'masters', version: '0.1.5', date: '2027-01-01', title: 'Masters who teach',
     items: [
-      'Five masters now teach their craft: the smith in Greyhold, Greta in her kitchen at the Frozen Kettle, Old Hakon the bowyer in Hvitmark, and Sister Edda and Brother Tomas at Saltmere Abbey.',
+      'Five masters now teach their craft: the smith in Greyhold, Greta in her kitchen at the Frozen Kettle, Old Hakon the bowyer in Hvitmark, and Sister Maren and Brother Tomas at Saltmere Abbey.',
       'They teach ordinary recipes for crowns, once your craft is good enough. Their finest recipe they only share for a favour: bring them something you made or gathered yourself.',
       'Your Recipe Book tells you which master teaches what.',
       'Recipes are harder to come by. A day of work on the quay, at the fur dealer or at the Guild anvil teaches you only after a few shifts, and recipes are no longer sold loose in the market: the masters teach them, and the bar of an inn sometimes has a blueprint for sale.'

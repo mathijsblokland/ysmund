@@ -25,7 +25,7 @@
   }
   function shopCell(sh, side, k) {
     const S = E.S;
-    const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})['item_' + String(k).split('~')[0]];
+    const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})[H.itemPicId(k)];
     const price = side === 'buy' ? shopCost(sh, k) : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
     const n = side === 'sell' ? S.items[k] : 0;
     return `<button class="pcell ${side === 'buy' ? 'scell' : ''} ${side === 'sell' && !price ? 'nosale' : ''}" data-shop="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${n > 1 ? ' ×' + n : ''}${price ? ' · ' + price : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid ' + (side === 'buy' ? '#2B2118' : '#F3EBDA') + ';outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${n > 1 ? `<span class="pqty">${n}</span>` : ''}${price ? `<span class="ptag">${price}</span>` : ''}</button>`;

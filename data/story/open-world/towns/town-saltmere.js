@@ -181,7 +181,7 @@ STORY({
           go: 'w_sm_abbey' },
 
         { id: 'visit-w-sm-infirmary',
-          title: 'Visit Sister Edda in the infirmary',
+          title: 'Visit Sister Maren in the infirmary',
           badge: '@learn',
           show: 'flag.craft_open',
           go: 'w_sm_infirmary' },
@@ -201,7 +201,7 @@ STORY({
     // A master of runecraft (1 January): crowns for ordinary lessons, a favour for the finest.
     w_sm_stones: {
       title: `The Rune Stones`,
-      art: 'scene_saltmere_abbey',
+      art: { if: 'picture.scene_abbey_stones', art: 'scene_abbey_stones', else: 'scene_saltmere_abbey' },
       text: `In the abbey garden the old stones stand in a ring, older than the abbey. Brother Tomas
              keeps them clean of moss and snow. "They teach anyone who listens," he says. "I only
              translate. For a small gift to the abbey." `,
@@ -265,8 +265,8 @@ STORY({
     // A master of alchemy (1 January): crowns for ordinary lessons, a favour for the finest.
     w_sm_infirmary: {
       title: `The Infirmary`,
-      art: 'scene_saltmere_abbey',
-      text: `The infirmary smells of herbs and vinegar. Sister Edda moves between the beds with a
+      art: { if: 'picture.scene_abbey_infirmary', art: 'scene_abbey_infirmary', else: 'scene_saltmere_abbey' },
+      text: `The infirmary smells of herbs and vinegar. Sister Maren moves between the beds with a
              tray of small bottles. "If you want to learn, you pay the abbey," she says. "If you want
              to learn everything, you help the sick." `,
       choices: [
@@ -276,7 +276,7 @@ STORY({
           price: 25,
           need: 'craft.alchemy >= 1',
           needText: { if: 'craft.alchemy < 1', text: 'Come back when you know your herbs', else: 'Needs {price} crowns' },
-          text: `The draught every bed in the infirmary has seen. Sister Edda makes you brew it until you can do it with your eyes shut. **New recipe: Healing Draught.**`,
+          text: `The draught every bed in the infirmary has seen. Sister Maren makes you brew it until you can do it with your eyes shut. **New recipe: Healing Draught.**`,
           effect: { recipe: 'healing_draught' },
           xp: 1,
           go: 'w_sm_infirmary' },
@@ -325,9 +325,9 @@ STORY({
           go: 'w_sm_infirmary' },
 
         { id: 'ask-what-else',
-          title: 'Ask what else Sister Edda could teach you',
+          title: 'Ask what else Sister Maren could teach you',
           once: 'w_sm_infirmary_asked',
-          text: `"Some things cannot be bought," Sister Edda says, and tells you about one of them. **A rumour in your Recipe Book.**`,
+          text: `"Some things cannot be bought," Sister Maren says, and tells you about one of them. **A rumour in your Recipe Book.**`,
           effect: { rumour: 'masters_alembic' },
           go: 'w_sm_infirmary' },
 

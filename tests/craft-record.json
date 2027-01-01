@@ -24486,7 +24486,7 @@
    "recipe": {
     "craft": "alchemy",
     "dc": 5,
-    "how": "Sister Edda in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
+    "how": "Sister Maren in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
     "level": 12,
     "makes": "antivenom",
     "n": 2,
@@ -27411,7 +27411,7 @@
    "recipe": {
     "craft": "alchemy",
     "dc": 2,
-    "how": "Sister Edda in Saltmere teaches it, for crowns. Alchemists know it.",
+    "how": "Sister Maren in Saltmere teaches it, for crowns. Alchemists know it.",
     "makes": "healing_draught",
     "n": 1,
     "needs": {
@@ -28516,7 +28516,7 @@
    "recipe": {
     "craft": "alchemy",
     "dc": 7,
-    "how": "Sister Edda in Saltmere teaches it, for a favour. It may come to you as your craft grows.",
+    "how": "Sister Maren in Saltmere teaches it, for a favour. It may come to you as your craft grows.",
     "level": 20,
     "makes": "masters_alembic",
     "n": 1,
@@ -29160,7 +29160,7 @@
    "recipe": {
     "craft": "alchemy",
     "dc": 4,
-    "how": "Sister Edda in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
+    "how": "Sister Maren in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
     "level": 9,
     "makes": "panacea_drops",
     "n": 1,
@@ -31857,7 +31857,7 @@
    "recipe": {
     "craft": "alchemy",
     "dc": 2,
-    "how": "Sister Edda in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
+    "how": "Sister Maren in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
     "level": 4,
     "makes": "strong_draught",
     "n": 1,

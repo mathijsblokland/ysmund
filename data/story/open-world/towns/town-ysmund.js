@@ -165,7 +165,7 @@ STORY({
     // A master of cooking (1 January): crowns for ordinary lessons, a favour for the finest.
     w_ys_greta_kitchen: {
       title: `Greta's Kitchen`,
-      art: 'scene_frozen_kettle',
+      art: { if: 'picture.scene_greta_kitchen', art: 'scene_greta_kitchen', else: 'scene_frozen_kettle' },
       text: `Greta's kitchen is hotter than the bar and smaller than your cart. Pots hang from every
              beam. "I'll teach you," she says. "But not for nothing. The Kettle has to eat too."`,
       choices: [

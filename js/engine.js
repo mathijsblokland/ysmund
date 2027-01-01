@@ -1167,7 +1167,10 @@ H.spendOne = (S_, list) => { for (const k of [].concat(list)) { const own = Obje
 // Rare and epic gear gets a trait at random, from what suits its slot (data/crafting.js: quality.traitsFor).
 H.withTrait = (k, q) => { const pool = q === 'uncommon' ? [] : (((CR().quality || {}).traitsFor || {})[(R.items[k] || {}).slot] || []).filter(t => R.items[k + '~' + q + '~' + t]);
   return pool.length ? k + '~' + q + '~' + pickOne(pool) : k + '~' + q; };   // an item's quality variant ('silver_blade~rare') has the picture of the thing itself
-const refPic = ref => { const [t, k] = ref.split(':'); return (window.IMAGES || {})[t === 'item' ? 'item_' + baseOf(k) : t === 'mat' ? (CR().mats[k] || {}).img : (T().goods[k] || {}).img]; };
+// An item's picture: its own, or for a blueprint without one, the general blueprint.
+const itemPicId = k => { const id = 'item_' + baseOf(k), IM = window.IMAGES || {}; return !IM[id] && /^bp_/.test(baseOf(k)) ? 'item_blueprint' : id; };
+H.itemPicId = itemPicId;
+const refPic = ref => { const [t, k] = ref.split(':'); return (window.IMAGES || {})[t === 'item' ? itemPicId(k) : t === 'mat' ? (CR().mats[k] || {}).img : (T().goods[k] || {}).img]; };
 const picImg = (src, pct) => `<img src="${esc(src)}" alt="" style="width:${pct || 80}%;height:${pct || 80}%;object-fit:contain;display:block">`;
 const itemPic = (k, size, col, pct) => { const src = refPic('item:' + k); return src ? picImg(src, pct) : ico(itemIcon(k), size || 24, col || '#EDE3CC'); };
 const matPic = (m, size, pct) => { const src = refPic('mat:' + m); return src ? picImg(src, pct || 86) : ico(CR().mats[m].icon, size || 26, '#EDE3CC'); };
@@ -1334,7 +1337,7 @@ function packTab() {
   const grid = Array.from({ length: cells }, (_, i) => { const k = shown[i];
     if (!k) return `<span class="pcell empty" aria-hidden="true"></span>`;
     const key = 'pack:' + k, sel = SEL === key, c = itemColour(k);
-    const img = (window.IMAGES || {})['item_' + baseOf(k)];
+    const img = (window.IMAGES || {})[itemPicId(k)];
     return `<button class="pcell" data-sel="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${S.items[k] > 1 ? ' ×' + S.items[k] : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${S.items[k] > 1 ? `<span class="pqty">${S.items[k]}</span>` : ''}</button>`; }).join('');
   let tip = '';
   if (SEL && SEL.startsWith('pack:')) { const k = SEL.slice(5), it = R.items[k] || {};

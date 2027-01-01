@@ -94,7 +94,7 @@
     ${E.S.crew.length ? `<p style="margin:0;font-size:13px;line-height:1.4;color:#7D8C97;font-style:italic">${ui('crewNote')}</p>` : ''}${(E.KVSHEET = sheet, '')}`;
   }
   // A crew member's face: their portrait when it exists (portrait_<id>), otherwise their initial.
-  function crewFace(m) { const src = (window.IMAGES || {})['portrait_' + m.id];
+  function crewFace(m) { const src = (window.IMAGES || {})['portrait_' + m.id] || (m.face && (window.IMAGES || {})[m.face]);
     return `<span style="flex-shrink:0;width:48px;height:48px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#2C3A47;box-shadow:0 0 0 2px #0E131A,0 0 0 3px #C99A4A;font-family:var(--fell);font-size:22px;color:#C9D6DE">${src ? `<img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(m.name.charAt(0))}</span>`; }
   let DISMISS = null;
   // ---------- the wainwright: carts and workshops (Karavaan v2) ----------

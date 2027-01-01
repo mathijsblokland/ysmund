@@ -37,6 +37,14 @@ test('a folk, origin and class that share an ability show every point, also abov
   assert.equal(dots(g, 'arms'), 'folk origin class class class'); assert.ok(g.q('[data-p=arms]').disabled);
 });
 
+test('a Trapper starts with a snare, so a Ranger has one bow; items stand on a line of their own', () => {
+  const g = game(); g.q('[data-new]').click(); g.q('#iskip').click(); g.q('#cnext').click(); g.q('[data-b=hunter]').click();
+  const rows = g.all('.mkpaper .chiprow'); assert.equal(rows.length, 2);
+  assert.equal(rows[0].querySelector('[data-info]'), null); assert.ok(rows[1].querySelector('[data-info="item:hunters_snare"]'));
+  const h = game().start({ bg: 'hunter', cls: 'ranger' });
+  assert.equal(h.S.gear.main, 'bow'); assert.ok(!h.S.items.bow); assert.equal(h.S.items.hunters_snare, 1);
+});
+
 test('the title and the top bar show the head, the hero page the whole figure', () => {
   const h = game().start({ race: 'frogfolk' });
   h.q('[data-nav=hero]').click();

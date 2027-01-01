@@ -307,7 +307,7 @@ window.LANG.en = {
       story: 'You haggle better: rare goods cost you less, and traders treat you as a colleague.' },
     hunter: { name: 'Trapper', desc: 'You read tracks like letters.',
       lore: 'You could set a snare before you could read. Snow tells you who passed and when, and you can sit still for an hour without being seen.',
-      play: 'Survival and Stealth. You start with a bow; Tracker helps you follow trails.',
+      play: 'Survival and Stealth. Your snare brings in more when you gather; Tracker helps you follow trails.',
       story: 'You can read a claw mark and tell whether a wolf really made it.' },
     acolyte: { name: 'Acolyte', desc: 'Raised beside the Hearth flame.',
       lore: 'You were raised in a temple of the Hearth, tending the flame that must never go out. You know old prayers, older runes and how to stitch a wound.',

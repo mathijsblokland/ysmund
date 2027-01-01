@@ -7,7 +7,7 @@ window.NEWS = [
       'Making a hero looks new. The folks stand in a row and the one you pick steps forward, with everything about your choice right below.',
       'Your hero stays on the screen while you choose an origin and a class. The colour of each point shows where it comes from: gold for your folk, purple for your origin, green for your class.',
       'At the end you can read the full backstory of your hero.',
-      'Two new names: Human is now Northfolk, and the Hunter origin is now Trapper. Heroes you already have keep everything they had.'
+      'Two new names: Human is now Northfolk, and the Hunter origin is now Trapper, who starts with a snare in place of a bow. Heroes you already have keep everything they had.'
     ] },
   { v: 'masters', version: '0.1.5', date: '2027-01-01', title: 'Masters who teach',
     items: [

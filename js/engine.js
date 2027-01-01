@@ -495,7 +495,6 @@ function newHero(slot, name, race, bg, cls, extra) {
     rep: { watch: 0, quay: 0, rimeborn: 0 }, nights: 0, pile: [], extra: [], needShuffle: false, fight: null, inter: null };
   const addItems = o => { for (const k in o) s.items[k] = (s.items[k] || 0) + o[k]; };
   addItems(R.classes[cls].items); addItems(R.backgrounds[bg].items);
-  if (s.items.bow && s.gear.main !== 'bow' && cls === 'ranger') delete s.items.bow;
   reshuffle(s);
   s.act = 1; s.day = 1; s.quests = {}; s.decks = {};
   const ch = window.CHAPTERS[1]; if (ch.init) ch.init(s);
@@ -593,6 +592,8 @@ function chip(text, kind, icon, ref) {
   const pic = ref && refPic(ref);
   return `<${ref ? `button type="button" data-info="${ref}"` : 'span'} class="chip${ref ? ' tap' : ''}" style="background:${K[0]};border:1px solid ${K[1]};color:${K[2]}">${pic ? `<img src="${esc(pic)}" alt="">` : icon ? ico(icon, 13, K[2]) : ''}<span class="ct">${esc(text)}</span></${ref ? 'button' : 'span'}>`;
 }
+// Chips with a picture (items, materials, goods) stand on a line of their own, under the plain ones.
+function chipRows(list) { const row = (l, c) => l.length ? `<div class="chiprow ${c}">${l.join('')}</div>` : ''; return row(list.filter(c => !c.includes('data-info=')), '') + row(list.filter(c => c.includes('data-info=')), 'items'); }
 function darkChip(text, colour, bg, border, icon, size) { return `<span class="chip" style="background:${bg};border:1px solid ${border};color:${colour};font-size:${size || 12}px">${icon ? ico(icon, 13, colour) : ''}<span class="ct">${esc(text)}</span></span>`; }
 function parchment(inner, extra) { return `<div class="parch" style="${extra || ''}">${grain()}${corners()}<div class="pin">${inner}</div></div>`; }
 function goldBtn(label, id, icon) { return `<button class="btn-gold" id="${id}">${ico(icon || 'arrow', 18, '#1B1208')}${esc(label)}</button>`; }
@@ -1050,7 +1051,7 @@ function renderInter(next) {
   VIEW = 'story'; RESUME = () => renderInter(next);
   const sc = chapter().scenes[S.scene]; const lc = S.lastCheck; const ch = S.interChanges || [];
   const title = sc.title.replace(/^(City|Road) Event: /, '');
-  const chipsHtml = ch.map(([t, s, ref]) => chip(s, t === 'bad' ? 'bad' : 'good', null, ref)).join('');
+  const chipsHtml = chipRows(ch.map(([t, s, ref]) => chip(s, t === 'bad' ? 'bad' : 'good', null, ref)));
   $('#app').innerHTML = screen(`<div id="outart" style="position:absolute;left:0;right:0;top:0;height:${ART_TOP + ART_H}px;overflow:hidden">${slot(artOf(S.scene, sc), 'position:absolute;inset:0;height:100%', null, ART_TOP)}<div style="position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,rgba(20,26,34,0) 0%,#141A22 100%)"></div></div>
     ${hud('over')}
     <div id="outclip" style="position:absolute;left:16px;right:16px;top:${ART_TOP + ART_SHOW}px;bottom:100px;overflow:hidden">
@@ -1058,7 +1059,7 @@ function renderInter(next) {
       ${lc ? `<div style="align-self:center;position:relative;z-index:2;margin-bottom:-34px;flex-shrink:0">${sealOk(lc.ok)}</div>` : ''}
       ${parchment(`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:${lc ? 26 : 4}px;text-align:center">${lc ? `<span class="lab" style="color:${lc.ok ? '#2E6566' : '#8E3524'}">${esc(sname(lc.skill))} ${ui('test')} · ${lc.ok ? ui('success').toLowerCase() : ui('failure').toLowerCase()}</span>` : ''}<h1 class="h1" style="font-size:28px;color:#231A12">${esc(title)}</h1>${divider(150, '#B08A4E')}</div>
         <div class="prose out"><p>${S.inter}</p></div>
-        ${ch.length ? `<div style="height:1px;background:#D9C9A3;margin:4px 0"></div><span class="lab" style="color:#8A5A1A">${ui('whatChanged')}</span><div style="display:flex;flex-wrap:wrap;gap:6px">${chipsHtml}</div>` : ''}`, 'padding:14px 18px 18px;flex-shrink:0')}
+        ${ch.length ? `<div style="height:1px;background:#D9C9A3;margin:4px 0"></div><span class="lab" style="color:#8A5A1A">${ui('whatChanged')}</span>${chipsHtml}` : ''}`, 'padding:14px 18px 18px;flex-shrink:0')}
     </div></div>
     <div style="position:absolute;left:16px;right:16px;bottom:100px;z-index:3">${goldBtn(ui('continueBtn'), 'cont')}</div>${nav()}`);
   $('#cont').onclick = () => { RESUME = null; S.inter = null; S.lastCheck = null; levelGate(next); };
@@ -1680,7 +1681,7 @@ const PART = {
   get KVSHEET() { return KVSHEET; }, set KVSHEET(v) { KVSHEET = v; },
   get ACC() { return ACC; }, set ACC(v) { ACC = v; },
   COND_STYLE, blessings, reshuffle, classTalents, forgetTalents, reconcile, R, addXp, chapter, ui, passive, foeName, save,
-  faceSlot, heroPic, badName, validName, beginHero,
+  chipRows, faceSlot, heroPic, badName, validName, beginHero,
   levelGate, render, skill, iname, pname, L, sname, maxhp, passiveFrom, edge, H, clamp, showCheck, isClassCard, val, W,
   parchment, esc, chip, goldBtn, $, go, screen, hud, nav, bindChrome, tryAgain, backToStep, ename, darkChip, slot,
   itemIcon, refPic, coach, buzz, itemColour, tipCard, tipLab, itemKind, tipName, tipText, idesc, matPic, section,

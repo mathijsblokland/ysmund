@@ -28,7 +28,7 @@ window.RULES = {
   backgrounds: {
     sailor:   { skills: { survival: 1, arms: 1 }, gold: 25, items: {}, perk: 'sea_legs' },
     merchant: { skills: { persuasion: 1, lore: 1 }, gold: 60, items: {}, perk: 'ledger_mind' },
-    hunter:   { skills: { survival: 1, stealth: 1 }, gold: 20, items: { bow: 1 }, perk: 'tracker' },
+    hunter:   { skills: { survival: 1, stealth: 1 }, gold: 20, items: { hunters_snare: 1 }, perk: 'tracker' },
     acolyte:  { skills: { lore: 1, arcana: 1 }, gold: 15, items: { healing_draught: 2 }, perk: 'minor_mending' },
     thief:    { skills: { stealth: 1, deceit: 1 }, gold: 15, items: { smokebomb: 1 }, perk: 'light_fingers' },
     noble:    { skills: { persuasion: 1, intimidation: 1 }, gold: 40, items: { signet_ring: 1 }, perk: 'old_blood' }

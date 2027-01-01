@@ -7,7 +7,7 @@
 //
 // E is what the engine lends. See PART in js/engine.js.
 (window.PARTS = window.PARTS || {}).createView = function (E) {
-  const { R, L, ui, $, esc, sname, iname, pname, pdesc, goldBtn, itemIcon, refPic, faceSlot, heroPic, badName, validName, beginHero, title } = E;
+  const { R, L, ui, $, esc, sname, iname, pname, pdesc, goldBtn, itemIcon, refPic, chipRows, faceSlot, heroPic, badName, validName, beginHero, title } = E;
 
   const NAME_POOL = { human: ['Ylva Snowdaughter', 'Hakon Grey', 'Brenna Holt'], rimeborn: ['Ilvi Frostmere', 'Saevar Pale', 'Siv Hollow'], frogfolk: ['Boorum Reedwater', 'Ooma Glub', 'Mossgullet'], felari: ['Sarisha Velo', 'Mirren Quill', 'Velo Ashtail'], drakkin: ['Korrath Ember', 'Vashka Draeg', 'Draeg Ironscale'] };
   const SOURCES = ['folk', 'origin', 'class'];
@@ -39,7 +39,7 @@
       if (r.gold) out.push(chip(`${r.gold} ${ui('crownsW').toLowerCase()}`, 'gold'));
       Object.values(r.gear || {}).forEach(i => out.push(chip(iname(i), 'gold', i)));
       Object.entries(r.items || {}).forEach(([i, n]) => out.push(chip(n > 1 ? `${n} × ${iname(i)}` : iname(i), 'gold', i)));
-      return `<div class="mkchips">${out.join('')}</div>`; };
+      return `<div>${chipRows(out)}</div>`; };
     const skillRows = k => k === 'folk' ? [ui('racialBranch'), rule(k).branch.map(id => [pname(id), pdesc(id)])] : k === 'origin' ? [ui('originSkill'), [[pname(rule(k).perk), pdesc(rule(k).perk)]]]
       : [ui('branches'), rule(k).branches.map(b => [L().branches[b], R.branches[b].map(f => [].concat(f).map(pname).join(' / ')).join(' → ')])];
     const legend = own => `${SOURCES.slice(0, st.step).filter(s => Object.keys(rule(s).skills || {}).length).map(s => `<span>${dia(s)}${esc(shortOf(words(s)))}</span>`).join('')}${own ? `<span>${dia('own')}${esc(ui('yourOwn'))}</span>` : ''}`;

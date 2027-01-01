@@ -5,7 +5,7 @@ window.NEWS = [
   { v: 'crew-look', version: '0.1.5', date: '2027-01-01', title: 'Know who you travel with',
     items: [
       'Ask Rurik, Lies, Aslak or someone at an inn to come along, and you first see what they do for you, what they cost and what they want. Then you decide.',
-      'Hero, Caravan shows your crew with their mood, their wage and how far their goal is. Tap someone to see what changes their mood and what you get when you part as friends.',
+      'Hero, Caravan shows your crew with their mood, their wage and how far their goal is. Tap someone to see what changes their mood and how long you have travelled together.',
       'You also see for how many days you have wages and food.'
     ] },
   { v: 'lantern-night', version: '0.1.5', date: '2027-01-01', title: 'Lantern Night will not wait for ever',

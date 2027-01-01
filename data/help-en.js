@@ -99,7 +99,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <ul><li><b>Guard</b>: fewer road events, and strikes first in a fight. <b>Scout</b>: fewer road events, and the night is no worse. <b>Trader</b>: better prices. <b>Gatherer</b>: one more find on the road and when you gather. <b>Cook</b>: the crew eat well, and helps you cook.</li>
 <li>Wages are paid every day, in town or on the road. Not paying hurts their mood badly.</li>
 <li>On the road the crew eat one food a day from your stores. Road food you cooked goes first (trail bread, smoked cod, pemmican, ship biscuit and more), then raw cod, kelp, snowberries or whale fat. A hungry day makes everyone unhappier. With a cook along they eat well and are happier after every journey.</li>
-<li>Unhappy crew leave. Every crew member has a goal of their own. Help them reach it and they say goodbye as a friend, with something to thank you. Nobody does that in the first weeks. Tap someone in the Caravan tab to see how far along they are, and what changes their mood.</li>
+<li>Unhappy crew leave. Every crew member has a goal of their own. Help them reach it and they say goodbye as a friend. Nobody does that in the first weeks. Tap someone in the Caravan tab to see how far along they are, and what changes their mood.</li>
 <li>Crew can also go on <b>search parties</b> for you.</li></ul>` },
     { id: 'craft', icon: 'hammer', title: 'Cooking and crafting',
       body: `<p>Under <b>Cook &amp; Craft</b> you make food, remedies, gear and trade goods from <b>materials</b>.</p>

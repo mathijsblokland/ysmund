@@ -30,7 +30,6 @@
       gatherer: () => [t('leaf', 'find')], cook: () => [t('flame', 'meal'), t('flask', 'pot', { n: crewSkill(m, 'survival') })] }[m.role]();
   }
   const skillsOf = m => m.skills ? Object.keys(m.skills).map(k => `${sname(k)} ${m.skills[k]}`) : [`${sname(CV().roles[m.role].skill)} ${m.lv + 1}`];
-  const thanks = m => ui('thanks_' + (m.named ? m.id : m.reward), { n: 15 * m.lv });
   const line = (icon, bold, rest) => `<p class="crline"><span>${ico(icon, 19, '#6A4210')}</span><span><b>${esc(bold)}</b> ${esc(rest)}</span></p>`;
   const head = t => `<h2 class="lab mklab">${esc(t)}</h2>`;
 
@@ -48,7 +47,7 @@
           <div class="chiprow">${skillsOf(m).map(t => `<span class="chip mkchip"><span class="ct">${esc(t)}</span></span>`).join('')}</div></section>
         <section class="mksofar">${head(ui('costsYou'))}<div class="crcosts"><span>${ico('coin', 22, '#8A5A1A')}<span><b>${esc(count(m.wage, 'crownOne', 'crownMany'))}</b><br>${esc(ui('everyDay'))}</span></span><span>${ico('leaf', 22, '#8A5A1A')}<span><b>${esc(ui('foodADay'))}</b><br>${esc(ui(had ? 'foodShared' : 'onTheRoadLow'))}</span></span></div>
           <p class="crpurse ${days < 5 ? 'low' : ''}">${esc(purse)}</p></section>
-        <section>${head(ui('wantsW', { n: m.name }))}<p><b>${esc(m.goalTxt)}.</b></p><p class="crsoft">${esc(ui('thanksAfter', { n: m.name, d: CV().minDays, t: thanks(m) }))}</p></section></main></div>
+        <section>${head(ui('wantsW', { n: m.name }))}<p><b>${esc(m.goalTxt)}.</b></p><p class="crsoft">${esc(ui('friendsAfter', { n: m.name, d: CV().minDays }))}</p></section></main></div>
       <div class="crfoot"><span>${esc(free ? ui(n === 1 ? 'seatOnly' : 'seatNth', { n: m.name, a: had + 1, b: n, c: cart }) : ui('seatNone', { c: cart }))}</span>
         <div><button class="crno" id="hireno">${esc(ui('notNow'))}</button><button class="btn-gold" id="hiretake" ${free ? '' : 'disabled style="opacity:0.55"'}>${esc(ui('takeAlong', { n: m.name }))}</button></div></div></div>`;
     $('#hireno').onclick = () => { E.SCREEN = back; render(); const s = $('#scroll'); if (s) s.scrollTop = at; };
@@ -88,7 +87,7 @@
         <div class="creff">${eff('effMeal', M.meal)}${eff('effHungry', CV().rations.hungry)}${eff('effLost', M.lostFight)}${eff('effUnpaid', M.unpaid + soft)}</div><p class="crsoft">${esc(ui('leavesAt', { n: m.name, m: M.leaves }))}</p></section>
       <section>${head(ui('doesForYou', { n: m.name }))}${gives(m).map(g => `<span class="crrow">${ico(g[0], 18, '#8A5A1A')}<span><b>${esc(g[1])}</b> ${esc(g[2])}</span></span>`).join('')}<span class="crrow">${ico('flag', 18, '#8A5A1A')}<span><b>${esc(ui('give_searchB'))}</b> ${esc(skillsOf(m).join(', '))}</span></span></section>
       <section>${head(ui('costsYou'))}<span class="crrow">${ico('coin', 18, '#8A5A1A')}<span><b>${esc(ui('nCrownsADay', { c: count(m.wage, 'crownOne', 'crownMany') }))}</b> ${esc(ui('paidSoFar', { n: (m.prog || {}).earned || 0 }))}</span></span></section>
-      <section class="mksofar">${head(ui('wantsW', { n: m.name }))}<p class="crquote">${esc(m.motto)}</p>${row(m.goalTxt, `${Math.min(a, b)} / ${b}`)}${bar(a / b, 'paper')}${row(ui('travelTogether'), `${Math.min(d, least)} / ${ui('dayMany', { n: least })}`)}${bar(d / least, 'paper')}<p class="crsoft">${esc(ui('thanksW', { t: thanks(m) }))}</p></section>
+      <section class="mksofar">${head(ui('wantsW', { n: m.name }))}<p class="crquote">${esc(m.motto)}</p>${row(m.goalTxt, `${Math.min(a, b)} / ${b}`)}${bar(a / b, 'paper')}${row(ui('travelTogether'), `${Math.min(d, least)} / ${ui('dayMany', { n: least })}`)}${bar(d / least, 'paper')}<p class="crsoft">${esc(ui('friendsBoth', { n: m.name }))}</p></section>
       ${m.away ? `<p class="crsoft" style="text-align:center">${esc(ui('awayAt', { s: siteName(m.away.site), d: m.away.back, p: W().places[m.away.from].name }))}</p>` : `<button class="crpart ${sure ? 'sure' : ''}" id="cvdismiss">${esc(ui(sure ? 'partSure' : 'partWays'))}</button>`}</div></div>`;
   }
 

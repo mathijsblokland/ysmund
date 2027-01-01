@@ -152,7 +152,8 @@ test('you look someone over before they come along: what they do, cost and want'
   const g = inWorld(6), ask = () => g.all('#app .choice').find(b => b.textContent.includes('Ask Rurik to come with you'));
   g.at('w_ys_harbour', S => { S.flags.rurik_friend = true; }); ask().click();
   const t = g.q('.crlook').textContent.replace(/\s+/g, ' ');
-  for (const x of [/Strikes first in every fight, for 3 damage/, /2 crowns ?every day/, /You have 6 crowns: enough for 3 days/, /Search Skerry Point/, /better prices at the market in Ysmund/, /the only seat on your handcart/]) assert.match(t, x);
+  for (const x of [/Strikes first in every fight, for 3 damage/, /2 crowns ?every day/, /You have 6 crowns: enough for 3 days/, /Search Skerry Point/, /the only seat on your handcart/]) assert.match(t, x);
+  assert.doesNotMatch(t, /You get|better prices at the market/, 'what they thank you with is a surprise');
   assert.equal(g.S.crew.length, 0); g.q('#hireno').click();
   assert.equal(g.S.crew.length, 0); assert.ok(ask(), 'you can come back and ask again');
   ask().click(); g.q('#hiretake').click(); assert.match(g.q('#app').textContent, /Rurik joins your crew/); g.settle();
@@ -166,7 +167,7 @@ test('the tile and the card of someone in your crew: mood, wage and how far thei
   assert.match(tile, /Restless/); assert.match(tile, /Costs 3 crowns a day/); assert.match(tile, /120 \/ 300/);
   assert.match(g.q('.crstats').textContent, /2 \/ 2.*5 a day.*8 days of wages/);
   g.q('[data-sel="crew:lies"]').click();
-  assert.match(g.q('.crsheet').textContent, /Restless · 4 \/ 10/); assert.match(g.q('.crsheet').textContent, /a boat between Ysmund and Saltmere/);
+  assert.match(g.q('.crsheet').textContent, /Restless · 4 \/ 10/); assert.doesNotMatch(g.q('.crsheet').textContent, /you get|a boat between/);
   g.q('#cvdismiss').click(); g.q('#shclose').click(); assert.equal(g.q('.crsheet'), null);
   g.q('[data-sel="crew:lies"]').click(); assert.equal(g.q('#cvdismiss').textContent, 'Part ways', 'closing the card takes back the first tap');
 });

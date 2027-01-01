@@ -6,7 +6,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `index.html`: the page, including all styles. The UI follows the Ysmund UI design study exactly.
 - `js/engine.js`: the rules and the other screens (saving, Fate Deck, levelling, hero, story screens). It starts the parts below and lends them what they need (`PART`).
 - `js/old-saves.js`: puts heroes from older versions right when you open them. New events for running worlds are one line here.
-- `js/caravan-rules.js` and `js/caravan-view.js`: your cart, supplies, crew and search parties, the rules and the screens.
+- `js/caravan-rules.js` and `js/caravan-view.js`: your cart, supplies, crew and search parties, the rules and the screens. `js/crew-view.js`: looking someone over before they come along, and your crew on the Caravan tab.
 - `js/craft-rules.js` and `js/craft-view.js`: crafting, its rules and its screens.
 - `js/create-view.js`: making a hero. `js/tree-view.js`: the Skills page. `js/account-view.js`: signing in and out.
 - `js/fights.js`: fights, their screen and the battle report. `js/trade.js`: shops and markets. `js/map.js`: the map, travelling and threats.

@@ -38,6 +38,7 @@ In `data/story/` staat alleen tekst, getallen, lijsten en `{ ... }`. Staat er to
 | `js/story.js` | Maakt van een verhaalbestand scènes en keuzes |
 | `js/scenes.js` | Het verloop: welke scène, welke keuzes je ziet, wat een keuze brengt, welke gebeurtenis er komt en wat de held onthoudt |
 | `js/old-saves.js` | Oude helden herstellen als je ze opent, en nieuwe gebeurtenissen in lopende werelden |
+| `js/crew-view.js` | Iemand bekijken voor die meegaat, en je crew op de karavaanpagina |
 | `js/caravan-rules.js`, `js/caravan-view.js` | Kar, voorraad, crew en zoektochten: de regels en de schermen |
 | `js/craft-rules.js`, `js/craft-view.js` | Craften: de regels en de schermen (zie [motor-plan.md](motor-plan.md)) |
 | `js/create-view.js` | Een held maken: volk, afkomst, klasse, naam |

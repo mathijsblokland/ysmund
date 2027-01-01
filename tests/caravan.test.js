@@ -14,12 +14,12 @@ function inWorld(gold = 100, o) {
 const H = g => g.w.H;
 const caravan = g => { g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); return g.q('main').textContent.replace(/\s+/g, ' '); };
 const toPlace = (g, id) => { g.S.pendingCity = false; g.q('[data-nav=map]').click(); g.q(`[data-sel="place:${id}"]`).click(); g.q('#mapgo').click(); g.settle(); return g; };
-const hireFirst = g => { g.pick('Go to the Frozen Kettle'); g.pick('Look for people to hire'); const t = g.choices().find(c => c.startsWith('Hire') || c.includes('Hire ')); g.pick('Hire '); return t; };
+const hireFirst = g => { g.pick('Go to the Frozen Kettle'); g.pick('Look for people to hire'); const t = g.choices().find(c => c.includes('Talk to ')); g.pick('Talk to '); return t; };
 
 test('the Caravan tab: your cart, its seats and your crew', () => {
   const g = inWorld();
   const t = caravan(g);
-  assert.match(t, /Handcart/); assert.match(t, /0\/6\s*Cargo/); assert.match(t, /0\/1\s*Crew/);
+  assert.match(t, /Handcart/); assert.match(t, /Cargo · 0\/6/); assert.match(t, /Crew · 0\/1/);
   assert.match(t, /Nobody travels with you yet/);
 });
 
@@ -27,10 +27,12 @@ test('hiring at an inn: two people with a role, a wage and a motto; a handcart h
   const g = inWorld();
   g.pick('Go to the Frozen Kettle'); g.pick('Look for people to hire');
   assert.match(g.q('#app').textContent, /Two people come over to your table/);
-  assert.equal(g.choices().filter(c => /Hire /.test(c)).length, 2);
-  g.pick('Hire ');
+  assert.equal(g.choices().filter(c => /Talk to /.test(c)).length, 2);
+  g.pick('Talk to ');
   assert.equal(g.S.crew.length, 1);
-  assert.match(g.choices().find(c => /Hire /.test(c)), /No seat left on your cart/);
+  // You can still look the other one over, but not take them along.
+  g.all('.crinn')[0].click(); assert.match(g.q('.crfoot').textContent, /No seat left on your handcart/); assert.ok(g.q('#hiretake').disabled);
+  g.q('#hiretake').click(); assert.equal(g.S.crew.length, 1); g.q('#hireno').click();
   g.pick('Back'); assert.equal(g.q('h1').textContent, 'The Frozen Kettle');
   const t = caravan(g);
   assert.match(t, new RegExp(g.S.crew[0].name)); assert.match(t, /Content|Restless/);
@@ -144,6 +146,30 @@ test('a cook cooks with their own skill', () => {
   H(g).learn(g.S, 'fish_stew'); H(g).giveMat(g.S, 'cod', 2); H(g).giveMat(g.S, 'salt', 1);
   g.at('w_ysmund'); g.pick('Cook and craft'); g.make('fish_stew');
   assert.match(g.q('#crgo').textContent, /Survival 4 vs 2/);
+});
+
+test('you look someone over before they come along: what they do, cost and want', () => {
+  const g = inWorld(6), ask = () => g.all('#app .choice').find(b => b.textContent.includes('Ask Rurik to come with you'));
+  g.at('w_ys_harbour', S => { S.flags.rurik_friend = true; }); ask().click();
+  const t = g.q('.crlook').textContent.replace(/\s+/g, ' ');
+  for (const x of [/Strikes first in every fight, for 3 damage/, /2 crowns ?every day/, /You have 6 crowns: enough for 3 days/, /Search Skerry Point/, /the only seat on your handcart/]) assert.match(t, x);
+  assert.doesNotMatch(t, /You get|better prices at the market/, 'what they thank you with is a surprise');
+  assert.equal(g.S.crew.length, 0); g.q('#hireno').click();
+  assert.equal(g.S.crew.length, 0); assert.ok(ask(), 'you can come back and ask again');
+  ask().click(); g.q('#hiretake').click(); assert.match(g.q('#app').textContent, /Rurik joins your crew/); g.settle();
+  assert.equal(g.S.crew[0].id, 'rurik'); assert.equal(ask(), undefined); assert.deepEqual(g.errors, []);
+});
+
+test('the tile and the card of someone in your crew: mood, wage and how far their goal is', () => {
+  const g = inWorld(40); H(g).buyCart(g.S, 'mule_cart'); H(g).joinNamed(g.S, 'rurik'); H(g).joinNamed(g.S, 'lies');
+  g.S.stats.tradeProfit = 120; g.S.crew[1].mood = 4; caravan(g);
+  const tile = g.q('[data-sel="crew:lies"]').textContent.replace(/\s+/g, ' ');
+  assert.match(tile, /Restless/); assert.match(tile, /Costs 3 crowns a day/); assert.match(tile, /120 \/ 300/);
+  assert.match(g.q('.crstats').textContent, /2 \/ 2.*5 a day.*8 days of wages/);
+  g.q('[data-sel="crew:lies"]').click();
+  assert.match(g.q('.crsheet').textContent, /Restless · 4 \/ 10/); assert.doesNotMatch(g.q('.crsheet').textContent, /you get|a boat between/);
+  g.q('#cvdismiss').click(); g.q('#shclose').click(); assert.equal(g.q('.crsheet'), null);
+  g.q('[data-sel="crew:lies"]').click(); assert.equal(g.q('#cvdismiss').textContent, 'Part ways', 'closing the card takes back the first tap');
 });
 
 test('parting ways with a crew member', () => {
@@ -263,7 +289,8 @@ test('people for hire: a folk that fits the town, a name of that folk, a face of
   }
   // Their folk is named in the inn, and the crew card shows their face once the picture exists.
   g.S.hires = {}; g.S.place = 'camp'; const m = w.H.hires(g.S, 'camp')[0]; g.S.hireBack = 'w_camp_fire'; g.at('w_hire');
-  assert.ok(g.q('#app').textContent.includes(`${m.name}, ${w.LANG.en.races[m.folk].name}`));
+  assert.ok(g.q('.crinn').textContent.includes(m.name) && g.q('.crinn').textContent.includes(w.LANG.en.races[m.folk].name));
   w.IMAGES[m.face] = 'images/race_' + m.folk + '.webp'; g.at('w_hire'); assert.ok(g.q('#app img[src="images/race_' + m.folk + '.webp"]'), 'face in the inn');
+  g.q('.crinn').click(); assert.ok(g.q('.crbig img'), 'and when you look them over'); g.q('#hiretake').click(); g.settle(); caravan(g); assert.ok(g.q('.crtile img'), 'and on the Caravan tab');
   delete w.IMAGES[m.face];
 });

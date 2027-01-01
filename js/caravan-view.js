@@ -4,10 +4,9 @@
 // E is what the engine lends: E.S is the hero being played. See PART in js/engine.js.
 (window.PARTS = window.PARTS || {}).caravanView = function (E) {
   const {
-    CV, passTime, H, ui, save, heroView, ensureCaravan, toughOf, esc, darkChip, capNow, goalProgress, moodKey,
-    roleName, siteName, W, picImg, supplyCap, matPic, canOpen, goodOf, canPack, tipCard, tipLab, tipName, tipText,
-    sname, slot, wages, section, fitting, passive, parchment, $, screen, hud, nav, render, bindChrome, showCheck,
-    leaveCrew
+    CV, passTime, H, ui, save, heroView, ensureCaravan, toughOf, esc, darkChip, capNow, W, picImg, supplyCap, matPic,
+    canOpen, goodOf, canPack, slot, section, fitting, passive, parchment, $, screen, hud, nav, render, bindChrome,
+    showCheck, leaveCrew, crewSection, crewSheet
   } = E;
   // These come from a part that starts later.
   const takeMat = (...a) => E.takeMat(...a);
@@ -29,7 +28,6 @@
   function caravanTab() {
     ensureCaravan(E.S);
     const c = E.S.cart, K = CV().carts[c.kind] || CV().carts.handcart, dmg = c.cond === 'damaged';
-    const stat = (v, l) => `<div class="cvstat"><span style="font-family:var(--fell);font-size:22px;line-height:1;color:#F3EBDA">${v}</span><span class="lab" style="font-size:10px;color:#9FB0BC">${l}</span></div>`;
     const W_ = CV().wear, tough = toughOf(c), part = c.hp / tough, state = dmg ? 'damaged' : part < W_.risk ? 'rickety' : part < W_.worn ? 'worn' : 'sound', stCol = { damaged: '#F0A592', rickety: '#F0A592', worn: '#F2C46E', sound: '#A9D6D2' }[state], stLine = { damaged: '#B04A34', rickety: '#B04A34', worn: '#C99A4A', sound: '#3F7778' }[state];
     const greaseNeeds = W_.grease.needs, canGrease = Object.keys(greaseNeeds).every(m => H.mat(E.S, m) >= greaseNeeds[m]), listNeeds = n => Object.keys(n).map(m => `${n[m]} ${mname(m)}`).join(', ');
     const repairNeeds = CV().repair.self, canMats = Object.keys(repairNeeds).every(m => H.mat(E.S, m) >= repairNeeds[m]);
@@ -40,13 +38,6 @@
     <div style="display:flex;align-items:center;gap:8px" role="img" aria-label="${esc(ui('cartCond', { a: c.hp, b: tough }))}">${ico('hammer', 13, stCol)}<span class="bar" style="height:7px"><span style="width:${part * 100}%;background:${stLine}"></span></span><span class="lab" style="font-size:12px;letter-spacing:0;color:${stCol}">${c.hp}/${tough}</span></div>
     ${dmg || state !== 'sound' ? `<div class="chint">${ico('bolt', 16, stCol)}<span>${esc(dmg ? ui('damagedHelp', { n: capNow(), m: c.cap }) : ui(state === 'rickety' ? 'ricketyHelp' : 'wornHelp'))}</span></div>` : ''}
     ${c.hp < tough ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${dmg ? '' : `<button class="btn-dark" id="cvgrease" ${canGrease ? '' : 'disabled style="opacity:0.5"'}>${ico('drop', 16, '#F2C46E')} ${esc(ui('greaseCart', { m: listNeeds(greaseNeeds), n: W_.grease.gives }))}</button>`}<button class="btn-dark" id="cvrepair" ${canMats ? '' : 'disabled style="opacity:0.5"'}>${ico('hammer', 16, '#F2C46E')} ${esc(ui('repairSelf', { m: listNeeds(repairNeeds) }))}</button></div>` : ''}</div>`;
-    const cards = E.S.crew.map(m => { const key = 'crew:' + m.id, sel = E.SEL === key, [a, b] = goalProgress(m), mk = moodKey(m.mood);
-      const mc = { content: '#A9D6D2', restless: '#F2C46E', unhappy: '#F0A592' }[mk];
-      return `<button class="cvcrew" data-sel="${key}" aria-expanded="${sel}" style="${sel ? 'outline:2px solid #F3EBDA;outline-offset:2px' : ''}">${crewFace(m)}
-      <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left"><span style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-family:var(--fell);font-size:18px;color:#F3EBDA">${esc(m.name)}</span><span class="lab" style="font-size:10px;color:#9FB0BC">${ui('lv')} ${m.lv} · ${esc(roleName(m.role))}</span></span>
-        <span style="font-size:13.5px;line-height:1.35;font-style:italic;color:#C9D6DE">${esc(m.motto)}</span>
-        <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9FB0BC">${ico('star', 12, '#C99A4A')}<span style="flex-grow:1">${esc(m.goalTxt)}</span>${b > 1 ? `<b style="color:#F2C46E">${Math.min(a, b)} / ${b}</b>` : ''}</span>${m.away ? `<span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#A9D6D2">${ico('compass', 12, '#A9D6D2')}<span>${esc(ui('awayAt', { s: siteName(m.away.site), d: m.away.back, p: W().places[m.away.from].name }))}</span></span>` : ''}</span>
-      <span style="flex-shrink:0">${darkChip(ui('mood_' + mk), mc, 'rgba(14,19,26,0.6)', mc + '88', null, 10)}</span></button>`; }).join('');
     // Cargo: one crate to a cell, six to a row, empty places dashed. Supplies: the loose materials, ten to a stack.
     const crates = []; Object.keys(c.goods).sort((a, b) => T().goods[b].base - T().goods[a].base).forEach(g => { for (let i = 0; i < c.goods[g]; i++) crates.push(g); });
     const hold = Array.from({ length: Math.max(capNow(), crates.length) }, (_, i) => { const g = crates[i];
@@ -79,23 +70,16 @@
         [`${ui('foundW')}: ${whereToGet(m) || '—'}`, used.length ? `${ui('usedIn')}: ${used.join(', ')}` : ui('usedInNone')],
         g ? (can ? `<button class="btn-gold" id="kvpack">${ico('pack', 18, '#1B1208')}${esc(ui('packCrate', { n: CV().crate }))}</button>` : `<button class="btn-gold" disabled style="opacity:0.55">${esc(n < CV().crate ? ui('packNeeds', { n: CV().crate, h: n }) : ui('noRoomCrate'))}</button>`) : '');
     }
-    let tip = '';
-    if (E.SEL && E.SEL.startsWith('crew:')) { const m = E.S.crew.find(x => x.id === E.SEL.slice(5));
-      if (m) tip = tipCard(`${tipLab(`${roleName(m.role)} · ${ui('lv')} ${m.lv}`)}${tipName(esc(m.name))}${tipText(esc(ui('roleHelp_' + m.role)))}${tipText(`${ui('wageW')}: ${m.wage} ${ui('perDay')} · ${ui('moodW')}: ${m.mood} / ${CV().mood.max}`)}${m.skills ? tipText(Object.keys(m.skills).map(k => `${sname(k)} ${m.skills[k]}`).join(' · ')) : ''}${m.away ? '' : `<div style="margin-top:4px"><button class="btn-dark" id="cvdismiss" style="background:none;box-shadow:inset 0 0 0 1px #B9A47C;color:#8A5A1A">${DISMISS === m.id ? ui('partSure') : ui('partWays')}</button></div>`}`, m.name); }
+    if (E.SEL && E.SEL.startsWith('crew:')) { const m = E.S.crew.find(x => x.id === E.SEL.slice(5)); if (m) sheet = crewSheet(m, DISMISS === m.id); }
     const msg = E.PACKMSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(E.PACKMSG)}</span></div>` : ''; E.PACKMSG = '';
     return `${msg}${slot(K.img, 'height:170px;border-radius:12px;background:#22303C;font-size:12px', ui('cartPh_' + c.kind))}
-    <div style="display:flex;gap:8px">${stat(`${cartUsed()}/${capNow()}`, ui('cargoW'))}${stat(`${E.S.crew.length}/${K.seats}`, ui('crewW'))}${stat(wages(), ui('wagesDay'))}</div>
     ${section(ui('yourCart'), cartCard)}
     ${section(`${ui('cargoW')} · ${cartUsed()}/${capNow()}`, cargo, `<span style="font-size:12px;color:#9FB0BC">${ui('forMarket')}</span>`)}
     ${section(`${ui('suppliesW')} · ${bagSlots(E.S)}/${supplyCap()}`, supplies, `<span style="font-size:12px;color:#9FB0BC">${ui('forCrafting')}</span>`)}
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${E.S.flags.craft_open ? `<button class="btn-gold" id="kvcraft" style="min-height:48px">${ico('flame', 16, '#1B1208')}${ui('cookCraft')}</button>` : ''}<button class="btn-dark" id="openbook" style="min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px">${ico('book', 16, '#F2C46E')}${ui('recipeBook')}</button></div>
     <p style="margin:0;font-size:12.5px;line-height:1.4;color:#7D8C97;text-align:center">${esc(fitting() ? ui('fitNote', { f: ui('fit_' + fitting()), c: ui('craft_' + CR().stations[CV().fittings[fitting()].station].craft) }) : ui(CV().fitFrom.includes(c.kind) ? 'fitNoneYet' : 'fitNeedsCart'))}</p>
-    ${section(ui('crewW'), `<div style="position:relative;display:flex;flex-direction:column;gap:8px">${cards || `<p class="empty-note">${ui('noCrew')}</p>`}${tip}</div>`)}
-    ${E.S.crew.length ? `<p style="margin:0;font-size:13px;line-height:1.4;color:#7D8C97;font-style:italic">${ui('crewNote')}</p>` : ''}${(E.KVSHEET = sheet, '')}`;
+    ${crewSection()}${(E.KVSHEET = sheet, '')}`;
   }
-  // A crew member's face: their portrait when it exists (portrait_<id>), otherwise their initial.
-  function crewFace(m) { const src = (window.IMAGES || {})['portrait_' + m.id] || (m.face && (window.IMAGES || {})[m.face]);
-    return `<span style="flex-shrink:0;width:48px;height:48px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#2C3A47;box-shadow:0 0 0 2px #0E131A,0 0 0 3px #C99A4A;font-family:var(--fell);font-size:22px;color:#C9D6DE">${src ? `<img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(m.name.charAt(0))}</span>`; }
   let DISMISS = null;
   // ---------- the wainwright: carts and workshops (Karavaan v2) ----------
   // Hallvard in Ysmund (story: go '@wright'). Pick a cart and, from a mule cart on, a workshop for its back; see what
@@ -145,7 +129,7 @@
       ${lines.map(l => `<span style="font-size:13.5px;line-height:1.35;color:#5A4632">${esc(l)}</span>`).join('')}${btn}</div></div>`;
   }
   function bindCaravan() {
-    bindSheet(() => { E.SEL = null; heroView(); });
+    bindSheet(() => { E.SEL = null; DISMISS = null; heroView(); });
     const op = $('#kvopen'); if (op) op.onclick = () => { const g = E.SEL.slice(6), m = T().goods[g].opens; if (H.openCrate(E.S, g)) E.PACKMSG = ui('openedCrate', { n: CV().crate, m: mname(m).toLowerCase() }); E.SEL = null; save(); heroView(); };
     const pk = $('#kvpack'); if (pk) pk.onclick = () => { const m = E.SEL.slice(4); if (H.packCrate(E.S, m)) E.PACKMSG = ui('packedCrate', { n: CV().crate, m: mname(m).toLowerCase() }); E.SEL = null; save(); heroView(); };
     const cc = $('#kvcraft'); if (cc) cc.onclick = () => openCraft({ cart: true });

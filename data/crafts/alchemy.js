@@ -9,13 +9,13 @@ RECIPES({
     healing_draught: {
       needs: { bog_herb: 1, snowberries: 1 },
       test: 2,
-      unlock: ['start', 'story', 'experiment'],
+      unlock: ['start', 'story', 'master', 'experiment'],
       makes: { item: 'healing_draught' },
       sell: { value: 9, likes: ['camp'] },
       known: ['alchemist'],
       learn: {
         where: 'saltmere',
-        how: 'Alchemists know it. The Salt Exchange sells the recipe.',
+        how: 'Sister Edda in Saltmere teaches it, for crowns. Alchemists know it. The Salt Exchange sells the recipe.',
         hint: 'The herb wants something sweet from the snow.' } },
 
     antidote: {

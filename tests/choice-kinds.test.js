@@ -17,7 +17,8 @@ test('choices in town get the icon and label of their kind', () => {
   assert.match(badgeOf(g, /Join the drinking contest/).textContent, /Tavern game/);
   g.at('w_gh_inn');
   assert.match(badgeOf(g, /Take a room/).textContent, /Rest/);
-  assert.match(badgeOf(g, /blueprint/).textContent, /Learn/);
+  g.S.flags.craft_open = true; g.at('w_ys_kettle');
+  assert.match(badgeOf(g, /Ask Greta to show you her kitchen/).textContent, /Learn/);
 });
 
 test('story and talk get the speech bubble without a label; tests keep their numbered shield', () => {

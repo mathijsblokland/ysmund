@@ -123,11 +123,12 @@ test('a silver blade bites the hollowed', () => {
 
 test('where you learn the new recipes', () => {
   const g = inWorld(100);
-  g.at('w_ys_harbour'); g.pick('Help salt the catch'); assert.ok(H(g).knows(g.S, 'salted_crate'));
+  g.at('w_ys_harbour'); g.pick('Help salt the catch'); assert.ok(!H(g).knows(g.S, 'salted_crate'), 'one shift is not enough'); assert.equal(g.S.flags.shifts_salting, 1);
+  g.S.flags.shifts_salting = 2; g.at('w_ys_harbour'); g.pick('Help salt the catch'); assert.ok(H(g).knows(g.S, 'salted_crate'));
   g.S.time.phase = 3; g.at('w_ys_harbour'); g.pick('Buy a smoke trick'); assert.ok(H(g).knows(g.S, 'smokebomb'));
   g.S.time.phase = 0; g.at('w_ys_watch'); assert.ok(!g.choices().some(t => /salve/.test(t)), 'only for friends of the Watch');
   g.S.rep.watch = 1; g.at('w_ys_watch'); g.pick('salve'); assert.ok(H(g).knows(g.S, 'frost_salve')); assert.equal(g.S.items.frost_salve, 1);
-  g.S.place = 'saltmere'; g.at('w_sm_market'); g.pick('pack crates'); assert.ok(H(g).knows(g.S, 'fur_bundle'));
+  g.S.place = 'saltmere'; g.S.flags.shifts_furs = 2; g.at('w_sm_market'); g.pick('pack crates'); assert.ok(H(g).knows(g.S, 'fur_bundle'));
   g.S.place = 'greyhold'; g.at('w_gh_forge'); assert.match(g.choices().find(t => /silver blade/.test(t)), /Only for friends of the Guild/);
   g.S.rep.guild = 1; g.S.gold = 100; g.at('w_gh_forge'); g.pick('silver blade'); assert.ok(H(g).knows(g.S, 'silver_blade'));
   g.S.place = 'camp'; g.at('w_camp_elder'); assert.ok(!g.choices().some(t => /cloaks/.test(t))); g.S.rep.rimeborn = 2; g.at('w_camp_elder'); g.pick('cloaks'); assert.ok(H(g).knows(g.S, 'fur_cloak'));
@@ -148,8 +149,8 @@ test('the cart harness and the hunter\'s snare can both be found by experimentin
 
 test('new: a crate of tools at the Greyhold forge, and resin bandages from the Hvitmark hunters', () => {
   const g = inWorld();
-  g.S.place = 'greyhold'; g.S.visited.greyhold = 1; g.at('w_gh_forge'); g.pick('Work a shift at the Guild anvil'); assert.ok(H(g).knows(g.S, 'tools_crate'));
-  g.S.place = 'camp'; g.S.visited.camp = 1; g.at('w_camp_fire'); g.pick('Ask the hunters how they bind'); assert.ok(H(g).knows(g.S, 'resin_bandage'));
+  g.S.place = 'greyhold'; g.S.visited.greyhold = 1; g.S.flags.shifts_guild = 2; g.at('w_gh_forge'); g.pick('Work a shift at the Guild anvil'); assert.ok(H(g).knows(g.S, 'tools_crate'));
+  g.S.place = 'camp'; g.S.visited.camp = 1; g.S.rep.rimeborn = 1; g.at('w_camp_fire'); g.pick('Ask the hunters how they bind'); assert.ok(H(g).knows(g.S, 'resin_bandage'));
   H(g).addCondition(g.S, 'wounded'); g.S.items.resin_bandage = 1;
   g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:resin_bandage"]').click();
   const use = g.q('#tipuse') || g.q('#tipact'); use.click(); assert.ok(!g.S.conditions.wounded, 'the bandage heals Wounded');

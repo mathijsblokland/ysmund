@@ -412,12 +412,21 @@ STORY({
       choices: [
         { id: 'read-the-notebook',
           title: 'Read his notebook',
-          text: `Snares, weights, the trails of foxes. And on the last pages, how he made his mittens,
-                 and the thin gloves he wore under them for setting traps.
-                 **You learn Fur Mittens, and hear of Trapper\'s Gloves.**`,
-          effect: { recipe: 'fur_mittens', rumour: 'trappers_gloves' },
-          xp: 1,
-          go: '@after' },
+          check: { skill: 'lore', level: 2 },
+          success: {
+            text: `Snares, weights, the trails of foxes. And on the last pages, how he made his mittens,
+                   and the thin gloves he wore under them for setting traps.
+                   **You learn Fur Mittens, and hear of Trapper\'s Gloves.**`,
+            effect: { recipe: 'fur_mittens', rumour: 'trappers_gloves' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: `The ink has run and his hand is small. You make out mittens and gloves, and not much
+                   more. **Two rumours in your Recipe Book.**`,
+            effect: { rumour: ['fur_mittens', 'trappers_gloves'] },
+            go: '@after'
+          } },
 
         { id: 'take-the-pelts',
           title: 'Take his pelts and leave the rest',
@@ -499,7 +508,7 @@ STORY({
           text: `They show you how they smoke the cod dry over pine, so it keeps for weeks, and tell you
                  of a man in Ysmund who packs fish around frost crystals.
                  **You learn Smoked Cod, and hear of Ice-packed Fish.**`,
-          effect: { recipe: 'smoked_cod', rumour: 'ice_cellar_fish', material: { salt: 2 } },
+          effect: { recipe: 'smoked_cod', rumour: 'ice_cellar_fish', material: { salt: 2 }, time: 1 },
           xp: 1,
           go: '@after' },
 

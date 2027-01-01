@@ -39,7 +39,7 @@ RECIPES({
     mulled_wine: {
       needs: { wine: 1, spices: 1, snowberries: 1 },
       test: 2,
-      unlock: ['story', 'experiment'],
+      unlock: ['story', 'master', 'experiment'],
       makes: 2,
       item: {
         name: 'Mulled Spiced Wine',
@@ -48,7 +48,7 @@ RECIPES({
       sell: { value: 7, likes: ['camp'] },
       learn: {
         where: 'saltmere',
-        how: 'Sold in Saltmere, where they drink it every winter.',
+        how: 'Greta at the Frozen Kettle teaches it, for crowns. Sold in Saltmere, where they drink it every winter.',
         hint: 'Something warm and sweet is still missing.' } },
 
     miners_pie: {

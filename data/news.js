@@ -13,7 +13,8 @@ window.NEWS = [
     items: [
       'Five masters now teach their craft: the smith in Greyhold, Greta in her kitchen at the Frozen Kettle, Old Hakon the bowyer in Hvitmark, and Sister Edda and Brother Tomas at Saltmere Abbey.',
       'They teach ordinary recipes for crowns, once your craft is good enough. Their finest recipe they only share for a favour: bring them something you made or gathered yourself.',
-      'Your Recipe Book tells you which master teaches what.'
+      'Your Recipe Book tells you which master teaches what.',
+      'Recipes are harder to come by. A day of work on the quay, at the fur dealer or at the Guild anvil teaches you only after a few shifts, and recipes are no longer sold loose in the market: the masters teach them, and the bar of an inn sometimes has a blueprint for sale.'
     ] },
   { v: 'item-choices', version: '0.1.5', date: '2027-01-01', title: 'What you carry opens doors',
     items: [

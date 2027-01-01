@@ -15,7 +15,7 @@
   // ---------- conditions: 'flag.coffin_open and not quest.q_coffin is done' ----------
   // What the hero has or is. Behind the dot stands a name.
   const NAMED = {
-    flag: (S, k) => S.flags[k], quest: (S, k) => (S.quests || {})[k], item: (S, k) => S.items[k], material: (S, k) => (S.mats || {})[k], recipe: (S, k) => (S.recipes || {})[k],
+    flag: (S, k) => S.flags[k], quest: (S, k) => (S.quests || {})[k], item: (S, k) => window.H.has(S, k), material: (S, k) => (S.mats || {})[k], recipe: (S, k) => (S.recipes || {})[k],
     learned: (S, k) => S.perks.includes(k), skill: (S, k) => S.skills[k], rep: (S, k) => S.rep[k], condition: (S, k) => S.conditions[k], known: (S, k) => (S.known || {})[k],
     // How often this choice was taken in its current week. Only in the scene where that choice stands.
     tries: (S, k, here) => window.H.tries(S, here, k),
@@ -247,6 +247,8 @@
     const price = x.price != null ? amount(x.price) : x.bet != null ? amount(x.bet) : null, pay = x.price != null, cost = pay ? x.price : x.bet, c = { t: tell(words(x.title, price), 'text', x.title, cost) };
     for (const k of SAME) if (x[k] != null) c[k] = x[k];
     told.set(c, x); if (x.show) c.show = tell(yes(x.show), 'condition', x.show);
+    // uses: 'watch_seal' (or a list: one of them is enough) · the choice is only there when you carry it, and says so.
+    if (x.uses) { const l = [].concat(x.uses), shown = c.show; c.uses = l; c.show = tell(S => l.some(k => window.H.has(S, k)) && (!shown || shown(S)), 'condition', (x.show ? '(' + x.show + ') and ' : '') + '(' + l.map(k => 'item.' + k).join(' or ') + ')'); }
     const need = x.need ? condition(x.need) : null; if (need || price) c.need = tell(S => (!need || need(S)) && (!price || S.gold >= price(S)), 'condition', x.need, cost);
     if (x.needText != null) c.needTxt = tell(words(x.needText, price), 'text', x.needText, cost); else if (price && !need) c.needTxt = tell(S => `Needs ${price(S)} crowns`, 'text', 'Needs {price} crowns', cost);
     if (x.again) c.again = x.again;

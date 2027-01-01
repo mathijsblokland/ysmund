@@ -18,7 +18,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
   ['@market', '<b>Trade</b> at the market, or <b>Shop</b> for gear.'], ['@craft', '<b>Craft</b> or cook.'],
   ['@map', '<b>Travel</b>: open the map.'], ['@chapter', '<b>A new chapter</b> of the story.'],
   ['@back', '<b>Back</b> to where you came from.']])}
-<p>A <b>lock</b> means you cannot pick it yet: it says what you need.</p>
+<p>A <b>lock</b> means you cannot pick it yet: it says what you need. Some choices are only there because of something you carry: they say <b>With your …</b>. A seal, a rune or a charm can open a way that others do not have.</p>
 <p>What did you just get? <b>Tap an item or a material</b> to see its picture and what it does. That works after a choice, at the stove, in the recipe book, on the market and when you make a hero. In a fight a tap uses the item.</p>` },
     { id: 'quests', icon: 'quests', title: 'Quests and the journal',
       body: `<p>The <b>main quest</b> takes you from chapter to chapter. <b>Side quests</b> are small stories about the people you meet.</p>

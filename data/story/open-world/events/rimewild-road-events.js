@@ -89,7 +89,16 @@ STORY({
             text: 'You tell them the Watch is right behind you. Somehow, they believe it.',
             go: '@after'
           },
-          failure: { text: 'They do not believe a word.', fight: 'rovers' } }
+          failure: { text: 'They do not believe a word.', fight: 'rovers' } },
+
+        { id: 'show-the-seal',
+          title: 'Show them the Watch Seal',
+          uses: 'watch_seal',
+          text: `One of them sees the lead and gold of the Watch and swears. They are behind their rocks
+                 again before you can put it away.`,
+          effect: { rep: { watch: 1 } },
+          xp: 1,
+          go: '@after' }
       ]
     },
 
@@ -351,6 +360,15 @@ STORY({
             go: '@after'
           } },
 
+        { id: 'set-the-key',
+          title: 'Set the Gate Key against the stone',
+          uses: 'gate_key',
+          text: `The rune drinks the cold out of the key and burns blue. For a moment the road ahead is
+                 very short, and very quiet. **Quiet road for two days.**`,
+          effect: { condition: { quiet_road: 2 } },
+          xp: 1,
+          go: '@after' },
+
         { id: 'go-on',
           title: 'Go on',
           go: '@after' }
@@ -423,6 +441,16 @@ STORY({
             go: '@after'
           } },
 
+        { id: 'read-the-tally',
+          title: 'Read the door post with your reading rune',
+          uses: ['reading_rune', 'elder_script'],
+          text: `Under the rune the smith's scratches turn into words: how much coal for a bar of steel,
+                 how long to fold it. You have it by heart before the light goes.
+                 **You learn Steel Bar.**`,
+          effect: { recipe: 'steel_bar', material: { iron_bar: 1 } },
+          xp: 1,
+          go: '@after' },
+
         { id: 'rest',
           title: 'Rest out of the wind for an hour',
           text: 'The walls still hold a little warmth. **You are Warm inside.**',
@@ -477,6 +505,13 @@ STORY({
             go: '@after'
           } },
 
+        { id: 'ask-the-charm',
+          title: 'Let the tide charm lead you',
+          uses: 'tide_charm',
+          text: 'The charm pulls at your neck towards a rock pool. In it, an oyster the tide forgot, and in the oyster a pearl.',
+          effect: { material: { pearl: 1 } },
+          go: '@after' },
+
         { id: 'walk-on',
           title: 'Walk on',
           go: '@after' }
@@ -506,6 +541,16 @@ STORY({
             effect: { condition: 'exhausted' },
             go: '@after'
           } },
+
+        { id: 'look-through-the-stone',
+          title: 'Look through the seeing stone first',
+          uses: ['seeing_stone', 'seers_circlet'],
+          text: `Through the glass the bog is plain: the firm tufts, the black water, and a woman with a
+                 lantern gathering frostcap. You walk straight to her. She is so surprised that she shows
+                 you what she drinks to see in the dark. **You learn Night Eyes.**`,
+          effect: { recipe: 'night_eyes_draught' },
+          xp: 1,
+          go: '@after' },
 
         { id: 'stay-on-the-road',
           title: 'Stay on the road',
@@ -725,7 +770,17 @@ STORY({
             text: 'You make a wide circle through the snow. It never moves.',
             go: '@after'
           },
-          failure: { text: 'It turns as you pass.', fight: 'night_hollow' } }
+          failure: { text: 'It turns as you pass.', fight: 'night_hollow' } },
+
+        { id: 'hold-up-the-rune',
+          title: 'Hold up your spirit rune and speak to it',
+          uses: ['spirit_rune', 'spirit_bell'],
+          text: `The frost on its face cracks. It says a name, a woman's name from Ysmund, and then the
+                 name of a lamp that the dead cannot see past. It steps off the road and is gone.
+                 **You hear of the Ghostlight Vial.**`,
+          effect: { rumour: 'ghostlight_vial' },
+          xp: 2,
+          go: '@after' }
       ]
     },
 

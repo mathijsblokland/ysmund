@@ -210,14 +210,14 @@ RECIPES({
       level: 6,
       needs: { cured_leather: 1, bowstring: 1 },
       test: 3,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 1,
       item: {
         name: 'Ranger\'s Bracer',
         text: 'It keeps the string off your arm. +1 Survival, and +1 damage on Arms attacks.',
         kind: 'gear', slot: 'hands', skills: { survival: 1 }, skillDmg: { arms: 1 } },
       sell: { value: 28 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Leather and a spare string.' } },
+      learn: { how: 'Old Hakon in Hvitmark teaches it, for crowns. It may come to you as your craft grows.', hint: 'Leather and a spare string.' } },
 
     waxed_cord: {
       level: 6,
@@ -304,9 +304,9 @@ RECIPES({
       level: 9,
       needs: { cured_leather: 2, bone: 1, tallow: 1 },
       test: 4,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: { mat: 'hard_leather', count: 1 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Leather boiled in fat, with bone glue.' } },
+      learn: { how: 'Old Hakon in Hvitmark teaches it, for crowns. It may come to you as your craft grows.', hint: 'Leather boiled in fat, with bone glue.' } },
 
     fur_mittens: {
       level: 9,
@@ -325,14 +325,14 @@ RECIPES({
       level: 10,
       needs: { sinew: 1, wood: 1, cured_leather: 1 },
       test: 4,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 1,
       item: {
         name: 'Snowshoes',
         text: 'You walk on the snow, not in it. +1 Survival, and the night on the road is no worse than the day.',
         kind: 'gear', slot: 'feet', skills: { survival: 1 }, passive: { nightRoad: true } },
       sell: { value: 28, likes: ['camp'] },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Bent wood, sinew and leather.' } },
+      learn: { how: 'Old Hakon in Hvitmark teaches it, for crowns. It may come to you as your craft grows.', hint: 'Bent wood, sinew and leather.' } },
 
     cargo_netting: {
       level: 10,
@@ -524,14 +524,14 @@ RECIPES({
       level: 18,
       needs: { bowstring: 2, wood: 1, gold_leaf: 1 },
       test: 7,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 1,
       item: {
         name: 'Masterwork Bow',
         text: 'Every curve is right. Two hands. +3 damage on weapon attacks, +1 Arms and +1 Survival.',
         kind: 'gear', slot: 'main', weaponDmg: 3, twoHanded: true, bow: true, skills: { arms: 1, survival: 1 } },
       sell: { value: 84 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Two strings, fine wood, a gilded grip.' } },
+      learn: { how: 'Old Hakon in Hvitmark teaches it, for a favour. It may come to you as your craft grows.', hint: 'Two strings, fine wood, a gilded grip.' } },
 
     silent_boots: {
       level: 18,

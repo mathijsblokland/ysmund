@@ -61,9 +61,9 @@ function check() {
     if (r.crate && !(w.TRADE.goods || {})[r.crate]) bad(r, id, `"${r.crate}" is geen handelswaar.`);
     if (!r.makes && !r.crate && !r.fx && !r.mat) bad(r, id, 'Het recept maakt niets.');
     // unlock (craften v3): klopt wat het recept zegt over hoe je het leert?
-    const ways = { start: start.has(id), class: !!r.cls, rogue: (C.home.rogue.recipes || []).includes(id), story: taught.has(id), apart: apart.has(id) };
+    const ways = { start: start.has(id), class: !!r.cls, rogue: (C.home.rogue.recipes || []).includes(id), story: taught.has(id), master: taught.has(id), apart: apart.has(id) };
     if (!r.unlock) look(r, id, 'Het recept zegt niet hoe je het leert (unlock).');
-    else for (const u of r.unlock) if (ways[u] === false) bad(r, id, `unlock zegt "${u}", maar dat klopt niet: ${({ start: 'niemand kent het bij de start', class: 'het hoort bij geen klasse', rogue: 'het is geen truc van de Rogue', story: 'geen verhaal leert het', apart: 'geen voorwerp geeft het als je het uit elkaar haalt' })[u]}.`);
+    else for (const u of r.unlock) if (ways[u] === false) bad(r, id, `unlock zegt "${u}", maar dat klopt niet: ${({ start: 'niemand kent het bij de start', class: 'het hoort bij geen klasse', rogue: 'het is geen truc van de Rogue', master: 'geen meester leert het', story: 'geen verhaal leert het', apart: 'geen voorwerp geeft het als je het uit elkaar haalt' })[u]}.`);
     const learned = r.cls || start.has(id) || apart.has(id) || taught.has(id) || (C.home.rogue.recipes || []).includes(id) || (r.unlock || []).some(u => ['level', 'blueprint'].includes(u));   // a level up or a blueprint teaches it too (craften v3)
     if (!learned) look(r, id, 'Geen verhaal leert dit recept. Je vindt het alleen door te experimenteren, of als geschenk van je crew.');
     if (!r.cls && !C.hints[id]) look(r, id, 'Geen hint als een experiment in de buurt komt.');

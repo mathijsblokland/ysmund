@@ -134,9 +134,78 @@ STORY({
                  don't have sense. Be careful anyway."`,
           go: 'w_ys_kettle' },
 
+        { id: 'visit-w-ys-greta-kitchen',
+          title: 'Ask Greta to show you her kitchen',
+          badge: '@visit',
+          show: 'flag.craft_open',
+          go: 'w_ys_greta_kitchen' },
+
         { id: 'back-to-square',
           title: 'Back to the square',
           go: 'w_ysmund' }
+      ]
+    },
+
+    // A master of cooking (1 January): crowns for ordinary lessons, a favour for the finest.
+    w_ys_greta_kitchen: {
+      title: `Greta's Kitchen`,
+      art: 'scene_frozen_kettle',
+      text: `Greta's kitchen is hotter than the bar and smaller than your cart. Pots hang from every
+             beam. "I'll teach you," she says. "But not for nothing. The Kettle has to eat too." `,
+      choices: [
+        { id: 'learn-honey-cakes',
+          title: 'Learn Honey Cakes ({price} crowns)',
+          show: 'not recipe.honey_cakes',
+          price: 5,
+          need: 'craft.cooking >= 1',
+          needText: { if: 'craft.cooking < 1', text: 'Come back when you can cook without burning it', else: `Needs {price} crowns` },
+          text: `Barley flour, honey and a hot stone. She slaps your hand away from the first batch. **New recipe: Honey Cakes.**`,
+          effect: { recipe: 'honey_cakes' },
+          xp: 1,
+          go: 'w_ys_greta_kitchen' },
+
+        { id: 'learn-hunters-roast',
+          title: `Learn Hunter's Roast ({price} crowns)`,
+          show: 'not recipe.hunters_roast',
+          price: 10,
+          need: 'craft.cooking >= 4',
+          needText: { if: 'craft.cooking < 4', text: 'Come back when you can cook without burning it', else: `Needs {price} crowns` },
+          text: `Venison, fat and spice, turned slowly. "Slowly," she says again. **New recipe: Hunter's Roast.**`,
+          effect: { recipe: 'hunters_roast' },
+          xp: 1,
+          go: 'w_ys_greta_kitchen' },
+
+        { id: 'learn-crew-feast',
+          title: 'Learn Feast for the Crew ({price} crowns)',
+          show: 'not recipe.crew_feast',
+          price: 18,
+          need: 'craft.cooking >= 6',
+          needText: { if: 'craft.cooking < 6', text: 'Come back when you can cook without burning it', else: `Needs {price} crowns` },
+          text: `A feast for a whole crew from one pot. "The trick is to start early and lie about it." **New recipe: Feast for the Crew.**`,
+          effect: { recipe: 'crew_feast' },
+          xp: 1,
+          go: 'w_ys_greta_kitchen' },
+
+        { id: 'earn-captains-table',
+          title: `Bring her two Hunter's Roasts you cooked`,
+          show: 'not recipe.captains_table',
+          need: 'craft.cooking >= 12 and item.hunters_roast >= 2',
+          needText: { if: 'craft.cooking < 12', text: 'Come back when you can cook without burning it', else: `Bring her two Hunter's Roasts of your own` },
+          text: `She tastes, chews, and says nothing for a long time. Then she tells you how the old captains ate, when there was still money in Ysmund. **New recipe: Captain's Table.**`,
+          effect: { item: { hunters_roast: -2 }, recipe: 'captains_table' },
+          xp: 3,
+          go: 'w_ys_greta_kitchen' },
+
+        { id: 'ask-what-else',
+          title: 'Ask what else Greta could teach you',
+          once: 'w_ys_greta_kitchen_asked',
+          text: `"Some things cannot be bought," Greta says, and tells you about one of them. **A rumour in your Recipe Book.**`,
+          effect: { rumour: 'captains_table' },
+          go: 'w_ys_greta_kitchen' },
+
+        { id: 'back',
+          title: 'Back',
+          go: 'w_ys_kettle' }
       ]
     },
 

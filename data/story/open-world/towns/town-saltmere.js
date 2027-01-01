@@ -172,9 +172,149 @@ STORY({
           xp: 2,
           go: 'w_sm_abbey' },
 
+        { id: 'visit-w-sm-infirmary',
+          title: 'Visit Sister Edda in the infirmary',
+          badge: '@visit',
+          show: 'flag.craft_open',
+          go: 'w_sm_infirmary' },
+
+        { id: 'visit-w-sm-stones',
+          title: 'Visit Brother Tomas at the rune stones',
+          badge: '@visit',
+          show: 'flag.craft_open',
+          go: 'w_sm_stones' },
+
         { id: 'back-to-harbour',
           title: 'Back to the harbour',
           go: 'w_saltmere' }
+      ]
+    },
+
+    // A master of runecraft (1 January): crowns for ordinary lessons, a favour for the finest.
+    w_sm_stones: {
+      title: `The Rune Stones`,
+      art: 'scene_saltmere_abbey',
+      text: `In the abbey garden the old stones stand in a ring, older than the abbey. Brother Tomas
+             keeps them clean of moss and snow. "They teach anyone who listens," he says. "I only
+             translate. For a small gift to the abbey." `,
+      choices: [
+        { id: 'learn-glow-rune',
+          title: 'Learn Glow Rune ({price} crowns)',
+          show: 'not recipe.glow_rune',
+          price: 8,
+          need: 'craft.runecraft >= 2',
+          needText: { if: 'craft.runecraft < 2', text: 'Come back when the stones know you better', else: `Needs {price} crowns` },
+          text: `A rune that gives a soft, steady light. He makes you cut it three times before it glows. **New recipe: Glow Rune.**`,
+          effect: { recipe: 'glow_rune' },
+          xp: 1,
+          go: 'w_sm_stones' },
+
+        { id: 'learn-rune-inlay',
+          title: 'Learn Rune Inlay ({price} crowns)',
+          show: 'not recipe.rune_inlay',
+          price: 12,
+          need: 'craft.runecraft >= 3',
+          needText: { if: 'craft.runecraft < 3', text: 'Come back when the stones know you better', else: `Needs {price} crowns` },
+          text: `Silver laid into a carved rune, so it can be set into a thing. **New recipe: Rune Inlay.**`,
+          effect: { recipe: 'rune_inlay' },
+          xp: 1,
+          go: 'w_sm_stones' },
+
+        { id: 'learn-rune-paper',
+          title: 'Learn Rune Paper ({price} crowns)',
+          show: 'not recipe.rune_paper',
+          price: 16,
+          need: 'craft.runecraft >= 7',
+          needText: { if: 'craft.runecraft < 7', text: 'Come back when the stones know you better', else: `Needs {price} crowns` },
+          text: `Runes on parchment, folded small. "Paper forgets," he says. "These do not." **New recipe: Rune Paper.**`,
+          effect: { recipe: 'rune_paper' },
+          xp: 1,
+          go: 'w_sm_stones' },
+
+        { id: 'earn-seers-circlet',
+          title: 'Bring him three sheets of parchment for the library',
+          show: 'not recipe.seers_circlet',
+          need: 'craft.runecraft >= 16 and material.parchment >= 3',
+          needText: { if: 'craft.runecraft < 16', text: 'Come back when the stones know you better', else: `Bring him three sheets of parchment` },
+          text: `He copies a page from the oldest book onto your parchment, and then reads it to you: how to make a circlet that sees what a choice will ask. **New recipe: Seer's Circlet.**`,
+          effect: { material: { parchment: -3 }, recipe: 'seers_circlet' },
+          xp: 3,
+          go: 'w_sm_stones' },
+
+        { id: 'ask-what-else',
+          title: 'Ask what else Brother Tomas could teach you',
+          once: 'w_sm_stones_asked',
+          text: `"Some things cannot be bought," Brother Tomas says, and tells you about one of them. **A rumour in your Recipe Book.**`,
+          effect: { rumour: 'seers_circlet' },
+          go: 'w_sm_stones' },
+
+        { id: 'back',
+          title: 'Back',
+          go: 'w_sm_abbey' }
+      ]
+    },
+
+    // A master of alchemy (1 January): crowns for ordinary lessons, a favour for the finest.
+    w_sm_infirmary: {
+      title: `The Infirmary`,
+      art: 'scene_saltmere_abbey',
+      text: `The infirmary smells of herbs and vinegar. Sister Edda moves between the beds with a
+             tray of small bottles. "If you want to learn, you pay the abbey," she says. "If you want
+             to learn everything, you help the sick." `,
+      choices: [
+        { id: 'learn-strong-draught',
+          title: 'Learn Strong Draught ({price} crowns)',
+          show: 'not recipe.strong_draught',
+          price: 8,
+          need: 'craft.alchemy >= 2',
+          needText: { if: 'craft.alchemy < 2', text: 'Come back when you know your herbs', else: `Needs {price} crowns` },
+          text: `A healing draught with a kick. She makes you taste your first one, and then the second, which is better. **New recipe: Strong Draught.**`,
+          effect: { recipe: 'strong_draught' },
+          xp: 1,
+          go: 'w_sm_infirmary' },
+
+        { id: 'learn-panacea-drops',
+          title: 'Learn Panacea Drops ({price} crowns)',
+          show: 'not recipe.panacea_drops',
+          price: 18,
+          need: 'craft.alchemy >= 7',
+          needText: { if: 'craft.alchemy < 7', text: 'Come back when you know your herbs', else: `Needs {price} crowns` },
+          text: `Three herbs and honey, in the right order. "The order is the medicine," she says. **New recipe: Panacea Drops.**`,
+          effect: { recipe: 'panacea_drops' },
+          xp: 1,
+          go: 'w_sm_infirmary' },
+
+        { id: 'learn-antivenom',
+          title: 'Learn Antivenom ({price} crowns)',
+          show: 'not recipe.antivenom',
+          price: 22,
+          need: 'craft.alchemy >= 10',
+          needText: { if: 'craft.alchemy < 10', text: 'Come back when you know your herbs', else: `Needs {price} crowns` },
+          text: `Venom against venom. She makes you sit with a snake bite patient all night. **New recipe: Antivenom.**`,
+          effect: { recipe: 'antivenom' },
+          xp: 1,
+          go: 'w_sm_infirmary' },
+
+        { id: 'earn-masters-alembic',
+          title: 'Bring her three healing draughts for the sick',
+          show: 'not recipe.masters_alembic',
+          need: 'craft.alchemy >= 16 and item.healing_draught >= 3',
+          needText: { if: 'craft.alchemy < 16', text: 'Come back when you know your herbs', else: `Bring her three healing draughts` },
+          text: `She puts them on the shelf with the others and writes your name in the book of gifts. Then she shows you the gilded glass the old masters worked with. **New recipe: Master's Alembic.**`,
+          effect: { item: { healing_draught: -3 }, recipe: 'masters_alembic' },
+          xp: 3,
+          go: 'w_sm_infirmary' },
+
+        { id: 'ask-what-else',
+          title: 'Ask what else Sister Edda could teach you',
+          once: 'w_sm_infirmary_asked',
+          text: `"Some things cannot be bought," Sister Edda says, and tells you about one of them. **A rumour in your Recipe Book.**`,
+          effect: { rumour: 'masters_alembic' },
+          go: 'w_sm_infirmary' },
+
+        { id: 'back',
+          title: 'Back',
+          go: 'w_sm_abbey' }
       ]
     },
 

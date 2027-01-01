@@ -43,6 +43,19 @@ main.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:780px;
 .grid article section,.grid article footer{display:none}
 .grid article:focus{outline:2px solid #ecc888}
 #gridHelp{text-align:center;margin:15px auto}
+#planTools,#dates{background:#172f37;border-radius:12px;padding:16px;margin:12px 0}
+.commands{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+.commands label{max-width:100%}
+#projects{max-width:min(100%,290px)}
+#planTools summary{cursor:pointer;color:#ebc687;margin-top:12px}
+#feedback,#historyLog{white-space:pre-line;line-height:1.55}
+#feedback:not(:empty){border-left:3px solid #ebc687;padding:10px;margin-top:12px}
+#historyLog{max-height:210px;overflow:auto}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
+#days>div{background:#0e232a;min-height:110px;padding:6px;border-radius:5px}
+#days button{display:block;width:100%;margin:5px 0;text-align:left;font-size:13px;padding:6px;border-left:3px solid #ebc687;overflow-wrap:anywhere;white-space:pre-line}
+#days button[data-state=Goedgekeurd]{border-left-color:#72e8be}
+@media(max-width:720px){#days{display:block}#days>div{min-height:0;margin:4px}}
 </style>
 <header><b>Ysmund &nbsp; / &nbsp; Campagneatelier</b><small>Lokale proef · Instagram offline</small></header>
 <nav aria-label="Werkruimte"><button id="calendar" aria-pressed="true">Campagne</button><button id="browse" aria-pressed="false">Beeldbibliotheek</button></nav>
@@ -56,13 +69,39 @@ main.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:780px;
 </div>
 <div id="planner">
 <h1>Welcome to Ysmund</h1>
+<label>Startdatum <input type="date" id="start" min="2020-01-01" max="2099-12-01"></label>
+<section id="planTools" hidden>
+<div class="commands">
+<label>Campagne <select id="projects"></select></label>
+<button id="generate" class="gold">Genereer 30 dagen</button>
+<button id="forecast">Test 90 dagen</button>
+<button id="agenda" aria-pressed="false">Kalender</button>
+</div>
+<details><summary>Planning en tekstinstellingen</summary>
+<div class="commands">
+<label>Per week <select id="weekly"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+<label>Beeld herhalen na <select id="gap"><option value="14">14 dagen</option><option selected value="30">30 dagen</option><option value="60">60 dagen</option><option value="90">90 dagen</option></select></label>
+<label><input type="checkbox" id="stories" checked> Elke derde post als Story</label>
+<label id="limitLabel">Lokale AI per campagne <select id="limit"><option value="0">Uit</option><option value="3">Max. 3 teksten</option><option value="8">Max. 8 teksten</option><option value="22">Alle teksten</option></select></label>
+</div>
+<div class="commands" id="topics"></div>
+<aside>Alleen vrijgegeven proefbeelden met spoilerniveau 0. De planning houdt rekening met eerdere lokale ZIP-exports. Handmatige goedkeuring blijft nodig.</aside>
+</details>
+<div id="feedback" role="status"></div>
+<details><summary id="historyTitle">Exporthistorie</summary><div id="historyLog"></div></details>
+</section>
 <p id="summary" aria-live="polite"></p>
 <aside>Beslissingen blijven in deze browser. De simulatie toont alleen goedgekeurde berichten en verstuurt niets.</aside>
 <nav>
-<label>Start <input type="date" id="start" min="2020-01-01" max="2099-12-01"></label>
+
 <select id="filter" aria-label="Status"><option>Alle berichten</option><option>Concept</option><option>Goedgekeurd</option><option>Afgewezen</option><option>Geblokkeerd</option></select>
 <button id="new">+ Nieuw bericht</button><button id="grid" aria-pressed="false">Profielraster</button><button id="bundle" disabled>Goedgekeurd als ZIP</button><button class="gold" id="run">Simuleer 30 dagen</button>
 </nav>
+<section id="dates" hidden>
+<div class="commands"><button id="week">Weekweergave</button><button id="prev">Vorige</button><strong id="period"></strong><button id="next">Volgende</button></div>
+<aside>Kies een bericht om de datum of tekst te wijzigen. Verslepen naar een andere dag maakt er opnieuw een concept van.</aside>
+<div id="days"></div>
+</section>
 <output></output><aside id="gridHelp" hidden>Voorbeeld · alleen feedberichten, nieuwste eerst. Selecteer een beeld om het te bewerken.</aside><main></main></div>
 <dialog id="studio" aria-labelledby="heading">
 <form id="draft">
@@ -165,7 +204,165 @@ const seeds = new Map(original.map(p=>[p.id,p]))
 const allowed = catalog.filter(a=>!a.reason && !seeds.get(a.id)?.reason)
 const options = new Map(allowed.map(a=>[a.id,a]))
 for (const a of allowed) art.add(new Option(a.number+' · '+a.id,a.id))
-const storage = ()=>'yma:projects:'+start.value
+const planner=window.ysmundPlanner
+const historyKey='yma:exports'
+const historyRows=()=>JSON.parse(localStorage.getItem(historyKey)||'[]')
+function historyView(){
+  if(!planner) return
+  const rows=historyRows()
+  el('#historyTitle').textContent='Exporthistorie · '+rows.length+(rows.length===1?' bericht':' berichten')
+  el('#historyLog').textContent=rows.slice().sort((a,b)=>b.date-a.date).map(row=>
+    new Date(row.date*86400000).toISOString().slice(0,10)+' · '+row.id+' · '+row.format).join('\n') || 'Nog geen lokale campagne-export.'
+}
+function remember(selected){
+  if(!planner) return
+  const rows=historyRows()
+  for(const p of selected){
+    const date=planner.dayNumber(iso(p.day))
+    if(!rows.some(r=>r.id===p.id && r.date===date)) rows.push({date,id:p.id,format:p.format})
+  }
+  localStorage.setItem(historyKey,JSON.stringify(rows))
+  historyView()
+}
+function projects(){
+  const target=el('#projects')
+  target.replaceChildren(new Option('Voorbeeld · 30 dagen',''))
+  const prefix='yma:batch:'+start.value+':'
+  for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort()){
+    const data=JSON.parse(localStorage.getItem(key))
+    target.add(new Option('Plan '+target.length+' · '+data.length+' berichten',key))
+  }
+  target.value=localStorage.getItem('yma:active:'+start.value)||''
+  if(target.selectedIndex<0) target.selectedIndex=0
+}
+function settings(){
+  return {weekly:Number(el('#weekly').value),gap:Number(el('#gap').value),stories:el('#stories').checked,
+    limit:Number(el('#limit').value),topics:Array.from(document.querySelectorAll('#topics input:checked'),i=>i.value)}
+}
+function planInit(){
+  if(!planner) return
+  el('#planTools').hidden=false
+  const saved=JSON.parse(localStorage.getItem('yma:settings')||'null')
+  if(saved){
+    for(const id of ['weekly','gap','limit']) el('#'+id).value=saved[id]
+    el('#stories').checked=saved.stories
+  }
+  el('#limitLabel').hidden=!localAI
+  for(const [id,title] of Object.entries(planner.topics)){
+    const label=document.createElement('label'), box=document.createElement('input')
+    box.type='checkbox'
+    box.checked=!saved || saved.topics.includes(id)
+    box.value=id
+    label.append(box,' '+title)
+    el('#topics').append(label)
+  }
+  el('#planTools').querySelector('details').onchange=()=>localStorage.setItem('yma:settings',JSON.stringify(settings()))
+  projects()
+  historyView()
+}
+planInit()
+let calendarOpen=false, weeklyView=false, offset=0
+function switchProject(){
+  localStorage.setItem('yma:active:'+start.value,el('#projects').value)
+  filter.selectedIndex=0
+  offset=0
+  rebuild()
+  render()
+}
+el('#projects').onchange=()=>{el('#feedback').textContent='';switchProject()}
+async function generate(simulate){
+  const cfg=settings(), feedback=el('#feedback'), date=start.value
+  cfg.rotation=el('#projects').length-1
+  const plans=planner.generate(original,cfg,date,historyRows(),simulate?3:1)
+  const summary=plans.map(({posts,counts,target},i)=>{
+    const tally=Object.entries(counts).map(([id,n])=>planner.topics[id]+' '+n).join(' · ')
+    return iso(1+i*30)+' – '+iso(30+i*30)+'   '+posts.length+'/'+target+' gepland · '+(target-posts.length)+' open\n'+tally
+  }).join('\n')
+  const batch=plans[0].posts
+  if(simulate || !batch.length){
+    feedback.textContent=(simulate?'Prognose zonder opslag of AI-aanroepen\n':'Geen bruikbare selectie. Controleer onderwerpen en herhaaltermijn.\n')+summary
+    return
+  }
+  const lock=[start,el('#projects'),el('#generate'),el('#forecast'),...document.querySelectorAll('#planTools details input,#planTools details select')]
+  lock.forEach(node=>node.disabled=true)
+  try {
+    let rewritten=0
+    const limit=localAI?Math.min(batch.length,cfg.limit):0
+    for(const [i,p] of batch.entries()){
+      if(i<limit){
+        feedback.textContent='Lokale AI · tekst '+(i+1)+' van '+limit
+        try {
+          const res=await fetch('/suggest',{method:'POST',headers:{'X-Asset':p.id}})
+          if(!res.ok) throw Error()
+          const {caption}=await res.json()
+          if(caption?.trim() && caption.length+p.suffix.length<=2200){
+            p.caption=caption.trim()+p.suffix
+            rewritten++
+          }
+        } catch { /* Retain the curated English copy. */ }
+      }
+      delete p.suffix
+    }
+    const key='yma:batch:'+date+':'+Date.now()
+    localStorage.setItem(key,JSON.stringify(batch))
+    projects()
+    el('#projects').value=key
+    calendarOpen=true
+    switchProject()
+    feedback.textContent=summary+'\nNieuwe concepten · '+rewritten+' AI-teksten · '+(batch.length-rewritten)+' lokale varianten. Niets gepubliceerd.'
+  } catch {
+    feedback.textContent='Opslaan mislukt. Controleer de beschikbare browseropslag.'
+  } finally {lock.forEach(node=>node.disabled=false)}
+}
+el('#generate').onclick=()=>generate(false)
+el('#forecast').onclick=()=>generate(true)
+el('#agenda').onclick=()=>{calendarOpen=!calendarOpen;render()}
+el('#week').onclick=()=>{weeklyView=!weeklyView;offset=0;render()}
+el('#prev').onclick=()=>{offset-=7;render()}
+el('#next').onclick=()=>{offset+=7;render()}
+function drawCalendar(){
+  el('#dates').hidden=!calendarOpen
+  el('#agenda').setAttribute('aria-pressed',calendarOpen)
+  if(!calendarOpen) return
+  const first=(new Date(iso(1)).getUTCDay()+6)%7
+  const from=1-first+offset, end=weeklyView?from+6:30
+  el('#week').textContent=weeklyView?'30 dagen':'Weekweergave'
+  el('#prev').hidden=el('#next').hidden=!weeklyView
+  el('#prev').disabled=!weeklyView || offset===0
+  el('#next').disabled=!weeklyView || end>=30
+  el('#period').textContent=date({day:Math.max(1,from)})+' – '+date({day:Math.min(30,end)})
+  const days=el('#days')
+  days.replaceChildren()
+  for(let day=from;day<=end;day++){
+    const cell=document.createElement('div')
+    days.append(cell)
+    if(day<1 || day>30){cell.style.visibility='hidden';continue}
+    cell.dataset.day=day
+    const stamp=document.createElement('small')
+    stamp.textContent=date({day})
+    cell.append(stamp)
+    cell.ondragover=e=>e.preventDefault()
+    cell.ondrop=e=>{
+      e.preventDefault()
+      const p=posts.find(p=>p.uid===e.dataTransfer.getData('application/x-ysmund'))
+      if(!p || p.reason || p.day===day) return
+      edit(p)
+      publish.value=iso(day)
+      el('#draft').requestSubmit()
+    }
+    for(const p of posts.filter(p=>p.day===day && (!filter.selectedIndex || status(p)===filter.value))){
+      const button=document.createElement('button')
+      button.textContent=p.title+'\n'+p.format+' · '+status(p)
+      button.dataset.state=status(p)
+      button.disabled=!!p.reason
+      button.draggable=!p.reason
+      button.ondragstart=e=>e.dataTransfer.setData('application/x-ysmund',p.uid)
+      button.onclick=()=>edit(p)
+      cell.append(button)
+    }
+  }
+}
+const storage = ()=>'yma:projects:'+start.value+(el('#projects').value?':'+el('#projects').value:'')
 let records, posts, editing, sequence=0, variant=0
 function iso(day) {
   const d = new Date(start.value+'T12:00Z')
@@ -174,7 +371,12 @@ function iso(day) {
 }
 function rebuild() {
   records = JSON.parse(localStorage.getItem(storage()) || '{}')
-  posts = original.map(p=>({...p,uid:p.id,format:'feed'})).filter(p=>!records[p.uid])
+  const project=el('#projects').value
+  const base=project?JSON.parse(localStorage.getItem(project)).map(item=>{
+    const seed=seeds.get(item.id)
+    return {...seed,...item,reason:seed?.reason ?? 'Bron ontbreekt',version:project+':'+seed?.version}
+  }):original
+  posts = base.map(p=>({...p,uid:p.id,format:p.format || 'feed'})).filter(p=>!records[p.uid])
   for (const [uid,history] of Object.entries(records)) {
     const item = history.at(-1), asset = options.get(item.id)
     const source = seeds.get(item.id)
@@ -372,6 +574,7 @@ el('#grid').onclick=()=>{
 }
 function render() {
   report.textContent = ''
+  drawCalendar()
   el('main').replaceChildren()
   el('#bundle').disabled=!approved().length
   el('#summary').textContent = total+' beelden in het register  ·  '+posts.length+' berichten  ·  '+approved().length+' goedgekeurd  ·  '+posts.filter(p=>p.reason).length+' geblokkeerd'
@@ -438,6 +641,9 @@ function render() {
 start.onchange = () => {
   if (!start.value || !start.validity.valid) { start.value=start.defaultValue; return }
   start.defaultValue = start.value
+  offset=0
+  projects()
+  el('#feedback').textContent=''
   localStorage.setItem('yma:start',start.value)
   rebuild()
   render()
@@ -474,6 +680,7 @@ el('#bundle').onclick=async()=>{
     link.download='Ysmund-'+dateKey+'.zip'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    remember(selected)
     report.textContent=selected.length+' goedgekeurde berichten geëxporteerd voor de proef. Niets gepubliceerd.'
   } catch {
     report.textContent='Export gestopt. Controleer de beelden en goedkeuringen en probeer opnieuw.'
@@ -485,5 +692,5 @@ el('#run').onclick = () => {
 }
 render()
 </script>
-<script src="/icons.js"></script><script src="/event-view.js"></script><script src="/bundle.js"></script><script src="/poster.js"></script><script src="/design.js"></script>
+<script src="/planner.js"></script><script src="/icons.js"></script><script src="/event-view.js"></script><script src="/bundle.js"></script><script src="/poster.js"></script><script src="/design.js"></script>
 </html>

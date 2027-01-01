@@ -61,3 +61,14 @@ Kies in de editor **Poster** of **Klassiek**. Beide voorbeelden volgen dezelfde 
 De nieuwe standaardstijl zet oude beoordelingen terug naar concept. Teksten en opgeslagen versies blijven in de browser. Bij **Goedgekeurd als ZIP** krijg je de goedgekeurde berichten van de gehele campagne, onafhankelijk van de filter. Elke map bevat een PNG en caption.txt. De export blijft een lokale proef. Er wordt niets gepubliceerd.
 
 Road Events gebruiken altijd de spelkaart. Het atelier leest het frame en de keuzes uit renderEvent in js/engine.js en de bijbehorende CSS uit index.html. De illustratie, titel en keuzeteksten worden zonder spelersgegevens ingevuld. Het volgnummer is het nummer in deze serie. De spelerafhankelijke chips, HUD en navigatie ontbreken in de export. De stijlvergelijking en zoom gelden alleen voor andere berichten.
+
+## Maandplanning en 90 dagen vooruitkijken
+
+Kies eerst de startdatum. **Genereer 30 dagen** maakt telkens een apart plan. De voorbeeldcampagne en bestaande plannen blijven via de keuzelijst bij die startdatum bereikbaar. Gebruik dezelfde browser en poort. De planner onthoudt instellingen, concepten en beslissingen in lokale browseropslag.
+
+- Standaard vier berichten per week, omgerekend naar 17 in 30 dagen. Elke derde plaats is een Story. Onderwerpen, frequentie en herhaaltermijn zijn instelbaar.
+- De planner kiest uit de 20 gecontroleerde bronberichten met hun eigen beelden. Ontbrekende beelden en open herzieningen vallen af. Per plan komt elk beeld maximaal één keer voor. Bij onvoldoende aanbod blijven plaatsen open. Nieuwe plannen wisselen de volgorde.
+- De Engelse basisteksten krijgen hashtags per onderwerp. Bij een ingesteld MARKETING_MODEL kun je een maximumaantal lokale herschrijvingen kiezen. Mislukte aanvragen behouden de lokale tekst. Controleer feiten, spoilers en formulering voor goedkeuring.
+- De kalender toont de 30 dagen vanaf de startdatum of één week tegelijk. Klik om een datum te bewerken of sleep naar een dag. Meerdere berichten op één dag zijn toegestaan. Een wijziging vraagt nieuwe goedkeuring.
+- De historie begint bij ZIP-exports vanaf deze versie. De planner meet de afstand tot de geplande datum van elk geëxporteerd beeld, ook in andere campagnes. Losse PNG’s worden niet meegeteld. Een export zegt niets over echte Instagram-publicatie.
+- **Test 90 dagen** berekent drie opeenvolgende perioden, inclusief de onderlinge herhaaltermijn. De prognose slaat geen berichten op en gebruikt geen AI. De bestaande simulatie controleert de goedgekeurde selectie van het geopende plan. Beide verzenden niets.

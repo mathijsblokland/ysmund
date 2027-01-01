@@ -18,6 +18,7 @@ if (process.argv.includes('--simulate')) {
   let busy = false
   const routes = new Map([
     ['/game-card',['application/json',JSON.stringify(gameCard(root))]],
+    ['/planner.js',['text/javascript',readFileSync(new URL('planner.js',import.meta.url))]],
     ['/event-view.js',['text/javascript',readFileSync(new URL('event-view.js',import.meta.url))]],
     ['/icons.js',['text/javascript',readFileSync(new URL('js/icons.js',root))]],
     ['/alegreya-sans-sc.woff2',['font/woff2',readFileSync(new URL('fonts/alegreya-sans-sc-latin-800-normal.woff2',root))]],

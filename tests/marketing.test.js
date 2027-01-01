@@ -35,6 +35,7 @@ test('marketing: simulation respects review decisions and campaign dates', async
   const plan = campaign(root)
   const html = readFileSync(new URL('marketing/index.html',root),'utf8')
   const {window} = new JSDOM(html,{url:'http://127.0.0.1:4178',runScripts:'outside-only'})
+  window.ysmundPlanner=require('../marketing/planner.js')
   window.fetch = async path => {
     assert.equal(path,'/plan')
     return {json:async()=>plan}
@@ -83,6 +84,7 @@ test('marketing: saved revisions reset approval and retain the previous text', a
   const plan = campaign(root)
   const html = readFileSync(new URL('marketing/index.html',root),'utf8')
   const {window} = new JSDOM(html,{url:'http://127.0.0.1:4178',runScripts:'outside-only'})
+  window.ysmundPlanner=require('../marketing/planner.js')
   window.fetch = async () => ({json:async()=>plan})
   const q = s=>window.document.querySelector(s)
   q('dialog').showModal = q('dialog').close = ()=>{}
@@ -139,6 +141,7 @@ test('marketing: grid, poster crop and design changes survive reopening and rese
   const plan=campaign(root)
   const html=readFileSync(new URL('marketing/index.html',root),'utf8')
   const {window}=new JSDOM(html,{url:'http://127.0.0.1:4178',runScripts:'outside-only'})
+  window.ysmundPlanner=require('../marketing/planner.js')
   window.fetch=async()=>({json:async()=>plan})
   const q=s=>window.document.querySelector(s)
   q('dialog').showModal=q('dialog').close=()=>{}
@@ -170,4 +173,60 @@ test('road cards reuse the game frame, isolated styles and choice markup', async
   assert.match(css,/\.prose\.ev\{/)
   assert.doesNotMatch(css,/!important/)
   assert.doesNotMatch(template+choice,/\$\{/)
+})
+
+test('campaign planner distributes usable assets, respects gaps and reports shortages',async()=>{
+  const {campaign}=await import('../marketing/campaign.mjs')
+  const {generate,dayNumber,topics}=require('../marketing/planner.js')
+  const seeds=campaign(root).posts
+  const settings={weekly:4,stories:true,gap:30,topics:Object.keys(topics)}
+  const start='2027-01-01'
+  const plans=generate(seeds,settings,start,[],3)
+  assert.equal(plans[0].target,17)
+  assert.equal(plans[0].posts.length,17)
+  assert.equal(plans[0].posts.filter(p=>p.format==='story').length,5)
+  const last=new Map()
+  for(const [month,plan] of plans.entries()){
+    for(const post of plan.posts){
+      const day=month*30+post.day
+      assert.ok(day-(last.get(post.id)??-Infinity)>=30)
+      assert.ok(post.caption.includes('#Ysmund'))
+      last.set(post.id,day)
+    }
+  }
+  const blocked=[{id:'event_tracks',date:dayNumber(start)}]
+  const [limited]=generate(seeds,{...settings,topics:['event']},start,blocked)
+  assert.equal(limited.posts.length,3)
+  assert.ok(limited.posts.every(p=>p.id.startsWith('event_') && p.id!=='event_tracks'))
+  assert.equal(generate(seeds.map(p=>({...p,reason:'Blocked'})),settings,start)[0].posts.length,0)
+})
+
+test('generated plans are independent, keep approvals separate and survive reload',async()=>{
+  const {campaign}=await import('../marketing/campaign.mjs')
+  const {JSDOM}=require('jsdom')
+  const plan=campaign(root)
+  const html=readFileSync(new URL('marketing/index.html',root),'utf8')
+  const {window}=new JSDOM(html,{url:'http://127.0.0.1:4178',runScripts:'outside-only'})
+  window.ysmundPlanner=require('../marketing/planner.js')
+  window.fetch=async()=>({json:async()=>plan})
+  const q=s=>window.document.querySelector(s)
+  const load=()=>window.eval('(async()=>{'+q('script').textContent+'})()')
+  await load()
+  q('main footer button').click()
+  q('#generate').click()
+  assert.equal(q('#bundle').disabled,true)
+  assert.equal(q('main').children.length,17)
+  const ids=()=>Array.from(q('main').children,x=>x.id)
+  const first=ids()
+  q('#forecast').click()
+  assert.equal(q('#projects').length,2)
+  q('#generate').click()
+  assert.notDeepEqual(ids(),first)
+  const last=ids()
+  await load()
+  assert.deepEqual(ids(),last)
+  q('#projects').selectedIndex=0
+  q('#projects').onchange()
+  assert.equal(q('#bundle').disabled,false)
+  window.close()
 })

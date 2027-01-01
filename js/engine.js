@@ -1154,7 +1154,10 @@ const GEAR_SLOTS = { left: [['head', 'hood'], ['body', 'armour'], ['main', 'swor
 const ITEM_ICON = { miners_pie: 'flame', frost_salve: 'flask', silver_blade: 'sword', fur_cloak: 'hood', tide_amulet: 'amulet', wreckers_ledger: 'scroll', blue_shard: 'diamondgem', fish_stew: 'flame', smoked_whale: 'fish', mulled_wine: 'flask', lockpicks: 'lock', iron_spikes: 'hammer', hunters_snare: 'leaf', frostward_charm: 'diamondgem', rune_of_light: 'star', sea_chart: 'map', black_shell: 'fish', ice_feather: 'leaf', sparkstone: 'diamondgem', spark_shard: 'diamondgem', brass_compass: 'compass', cloudberry_cask: 'flask', watch_badge: 'shield', signet_ring: 'gem' };
 function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[String(k).split('~')[0]] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'tool' ? 'hammer' : it.kind === 'gear' ? ({ body: 'armour', head: 'hood', hands: 'glove', feet: 'boot', off: 'shield', neck: 'amulet', trinket: 'gem' }[it.slot] || (it.bow ? 'eye' : 'sword')) : 'scroll'); }
 // The picture of an item, a material or a trade good; as long as it has none, its icon. Every screen uses these.
-const baseOf = k => String(k).split('~')[0];   // an item's quality variant ('silver_blade~rare') has the picture of the thing itself
+const baseOf = k => String(k).split('~')[0];
+// Rare and epic gear gets a trait at random, from what suits its slot (data/crafting.js: quality.traitsFor).
+H.withTrait = (k, q) => { const pool = q === 'uncommon' ? [] : (((CR().quality || {}).traitsFor || {})[(R.items[k] || {}).slot] || []).filter(t => R.items[k + '~' + q + '~' + t]);
+  return pool.length ? k + '~' + q + '~' + pickOne(pool) : k + '~' + q; };   // an item's quality variant ('silver_blade~rare') has the picture of the thing itself
 const refPic = ref => { const [t, k] = ref.split(':'); return (window.IMAGES || {})[t === 'item' ? 'item_' + baseOf(k) : t === 'mat' ? (CR().mats[k] || {}).img : (T().goods[k] || {}).img]; };
 const picImg = (src, pct) => `<img src="${esc(src)}" alt="" style="width:${pct || 80}%;height:${pct || 80}%;object-fit:contain;display:block">`;
 const itemPic = (k, size, col, pct) => { const src = refPic('item:' + k); return src ? picImg(src, pct) : ico(itemIcon(k), size || 24, col || '#EDE3CC'); };

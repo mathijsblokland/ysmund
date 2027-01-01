@@ -109,8 +109,41 @@
       tiers: ['uncommon', 'rare', 'epic'],
       uncommon: { margin: 2 }, rare: { margin: 4, x2Level: 8 }, epic: { level: 15 },
       price: { uncommon: 1.5, rare: 2.5, epic: 4 },
-      text: { uncommon: 'Uncommon: +1.', rare: 'Rare: +1, and +1 on a skill.', epic: 'Epic: +2, and +1 on a skill.' },
-      colour: { uncommon: '#6FAF7A', rare: '#5B8FD6', epic: '#A070D0' }
+      text: { uncommon: 'Uncommon: +1.', rare: 'Rare: +1, and a trait.', epic: 'Epic: +2, and a stronger trait.' },
+      oldText: { rare: 'Rare: +1, and +1 on a skill.', epic: 'Epic: +2, and +1 on a skill.' },   // what rare and epic gave before traits
+      colour: { uncommon: '#6FAF7A', rare: '#5B8FD6', epic: '#A070D0' },
+      // Traits (1 January): rare and epic gear you make gets one, picked at random from what suits the slot. It stands
+      // before the name (a Serrated Quick Knife). rare and epic say what it does; epic is stronger. The words are those of
+      // gear: causes, passive, immune, skills. An item a player made before has "+1 on a skill" instead (name~rare).
+      traits: {
+        serrated: { name: 'Serrated', text: 'A good hit leaves them Wounded.', rare: { causes: { wounded: 'good' } }, epic: { causes: { wounded: 'hit' } } },
+        rimed: { name: 'Rime-touched', text: 'A good hit leaves them Frostbitten.', rare: { causes: { frostbitten: 'good' } }, epic: { causes: { frostbitten: 'hit' } } },
+        venomous: { name: 'Venomous', text: 'A good hit leaves them Poisoned.', rare: { causes: { poisoned: 'good' } }, epic: { causes: { poisoned: 'hit' } } },
+        keen: { name: 'Keen', text: 'A ×2 cuts deeper still.', rare: { passive: { critDmg: 2 } }, epic: { passive: { critDmg: 4 } } },
+        thirsting: { name: 'Thirsting', text: 'A hit gives you a little health back.', rare: { passive: { leech: 1 } }, epic: { passive: { leech: 2 } } },
+        true: { name: 'True', text: 'Your blows find their way more often.', rare: { passive: { sureHit: 1 } }, epic: { passive: { sureHit: 2 } } },
+        thorned: { name: 'Thorned', text: 'The first blow against you each fight is paid back.', rare: { passive: { riposte: 1 } }, epic: { passive: { riposte: 2 } } },
+        tempered: { name: 'Tempered', text: 'Blows do a little less.', rare: { passive: { dmgReduce: 1 } }, epic: { passive: { dmgReduce: 2 } } },
+        furlined: { name: 'Fur-lined', text: 'The cold cannot bite: no Frostbitten.', rare: { immune: ['frostbitten'] }, epic: { immune: ['frostbitten'], skills: { survival: 1 } } },
+        watchful: { name: 'Watchful', text: 'You act sooner in a fight.', rare: { passive: { quick: 2 } }, epic: { passive: { quick: 3 } } },
+        lucky: { name: 'Lucky', text: 'Once a fight you may draw your card again.', rare: { passive: { swapCard: true } }, epic: { passive: { swapCard: true }, skills: { persuasion: 1 } } },
+        farsighted: { name: 'Far-sighted', text: 'On a check you may look at the next card first.', rare: { passive: { foresight: true } }, epic: { passive: { foresight: true }, skills: { lore: 1 } } },
+        cleansing: { name: 'Cleansing', text: 'No poison takes hold: no Poisoned.', rare: { immune: ['poisoned'] }, epic: { immune: ['poisoned', 'blinded'] } },
+        wayfarers: { name: 'Wayfarer\'s', text: 'Less finds you on the road.', rare: { passive: { roadSafe: 0.1 } }, epic: { passive: { roadSafe: 0.2 } } },
+        nimble: { name: 'Nimble', text: 'Blows miss you more often.', rare: { passive: { evasion: 1 } }, epic: { passive: { evasion: 2 } } },
+        deft: { name: 'Deft', text: 'Your hands know the work: crafting comes easier.', rare: { skills: { craft: 1 } }, epic: { skills: { craft: 2 } } }
+      },
+      // Which traits each slot can get.
+      traitsFor: {
+        main: ['serrated', 'rimed', 'venomous', 'keen', 'thirsting', 'true'],
+        off: ['thorned', 'tempered', 'watchful', 'lucky'],
+        body: ['thorned', 'tempered', 'furlined', 'watchful', 'cleansing'],
+        head: ['tempered', 'furlined', 'farsighted', 'watchful'],
+        neck: ['lucky', 'farsighted', 'cleansing', 'wayfarers'],
+        trinket: ['lucky', 'farsighted', 'cleansing', 'keen', 'thirsting'],
+        hands: ['true', 'deft', 'furlined', 'thorned'],
+        feet: ['wayfarers', 'nimble', 'furlined', 'watchful']
+      }
     },
     // Blueprints: a recipe with unlock 'blueprint' has a sheet of notes (item bp_<recipe>) you can find. Reading it is a
     // Lore test; the sheet stays until you understand it. Search parties find them on a great search.

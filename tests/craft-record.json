@@ -5289,7 +5289,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "arcane_band~rare": 1,
+     "arcane_band~rare~wayfarers": 1,
      "healing_draught": 1
     },
     "made": {
@@ -5357,7 +5357,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "archers_vest~rare": 1,
+     "archers_vest~rare~cleansing": 1,
      "healing_draught": 1
     },
     "made": {
@@ -5425,7 +5425,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "balanced_sword~rare": 1,
+     "balanced_sword~rare~true": 1,
      "healing_draught": 1
     },
     "made": {
@@ -5629,7 +5629,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "battle_harness~rare": 1,
+     "battle_harness~rare~thirsting": 1,
      "healing_draught": 1
     },
     "made": {
@@ -5697,7 +5697,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "bear_hide_coat~rare": 1,
+     "bear_hide_coat~rare~cleansing": 1,
      "healing_draught": 1
     },
     "made": {
@@ -6167,7 +6167,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "brigandine~rare": 1,
+     "brigandine~rare~cleansing": 1,
      "healing_draught": 1
     },
     "made": {
@@ -6235,7 +6235,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "bulwark_shield~rare": 1,
+     "bulwark_shield~rare~lucky": 1,
      "healing_draught": 1
     },
     "made": {
@@ -6835,7 +6835,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "clear_lens~rare": 1,
+     "clear_lens~rare~wayfarers": 1,
      "healing_draught": 1
     },
     "made": {
@@ -6903,7 +6903,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "climbing_spikes~rare": 1,
+     "climbing_spikes~rare~watchful": 1,
      "healing_draught": 1
     },
     "made": {
@@ -7172,7 +7172,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "craftsmans_apron~rare": 1,
+     "craftsmans_apron~rare~cleansing": 1,
      "healing_draught": 1
     },
     "made": {
@@ -7240,7 +7240,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "crampons~rare": 1,
+     "crampons~rare~watchful": 1,
      "healing_draught": 1
     },
     "made": {
@@ -7577,7 +7577,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "diplomats_chain~rare": 1,
+     "diplomats_chain~rare~wayfarers": 1,
      "healing_draught": 1
     },
     "made": {
@@ -7914,7 +7914,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "elder_script~rare": 1,
+     "elder_script~rare~thirsting": 1,
      "healing_draught": 1
     },
     "made": {
@@ -8186,7 +8186,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "ember_rune~rare": 1,
+     "ember_rune~rare~thirsting": 1,
      "healing_draught": 1
     },
     "made": {
@@ -8254,7 +8254,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "endless_quiver~rare": 1,
+     "endless_quiver~rare~thirsting": 1,
      "healing_draught": 1
     },
     "made": {
@@ -8937,7 +8937,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "flame_staff~rare": 1,
+     "flame_staff~rare~true": 1,
      "healing_draught": 1
     },
     "made": {
@@ -9005,7 +9005,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "fletched_quiver~rare": 1,
+     "fletched_quiver~rare~thirsting": 1,
      "healing_draught": 1
     },
     "made": {
@@ -9274,7 +9274,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "frost_staff~rare": 1,
+     "frost_staff~rare~true": 1,
      "healing_draught": 1
     },
     "made": {
@@ -9407,7 +9407,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "frostbane~rare": 1,
+     "frostbane~rare~true": 1,
      "healing_draught": 1
     },
     "made": {
@@ -9475,7 +9475,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "frostbrand~rare": 1,
+     "frostbrand~rare~true": 1,
      "healing_draught": 1
     },
     "made": {
@@ -9611,7 +9611,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "frostglass_staff~rare": 1,
+     "frostglass_staff~rare~true": 1,
      "healing_draught": 1
     },
     "made": {
@@ -9747,7 +9747,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "frostworkers_gloves~rare": 1,
+     "frostworkers_gloves~rare~thorned": 1,
      "healing_draught": 1
     },
     "made": {
@@ -9815,7 +9815,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "full_plate~rare": 1,
+     "full_plate~rare~cleansing": 1,
      "healing_draught": 1
     },
     "made": {
@@ -10022,7 +10022,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "fur_cloak~rare": 1,
+     "fur_cloak~rare~cleansing": 1,
      "healing_draught": 1
     },
     "made": {
@@ -10090,7 +10090,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "fur_mittens~rare": 1,
+     "fur_mittens~rare~thorned": 1,
      "healing_draught": 1
     },
     "made": {
@@ -10226,7 +10226,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "ghost_walkers~rare": 1,
+     "ghost_walkers~rare~watchful": 1,
      "healing_draught": 1
     },
     "made": {
@@ -10495,7 +10495,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "gold_brooch~rare": 1,
+     "gold_brooch~rare~thirsting": 1,
      "healing_draught": 1
     },
     "made": {
@@ -10835,7 +10835,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "greatsword~rare": 1,
+     "greatsword~rare~true": 1,
      "healing_draught": 1
     },
     "made": {
@@ -11036,7 +11036,7 @@
     "crafted": 1,
     "goods": {},
     "items": {
-     "hauberk~rare": 1,
+     "hauberk~rare~cleansing": 1,
      "healing_draught": 1
     },
     "made": {
@@ -11374,7 +11374,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "hidden_sheath~rare": 1
+     "hidden_sheath~rare~thirsting": 1
     },
     "made": {
      "hidden_sheath": 1
@@ -11643,7 +11643,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "hound_harness~rare": 1
+     "hound_harness~rare~thirsting": 1
     },
     "made": {
      "hound_harness": 1
@@ -11711,7 +11711,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "hunters_longbow~rare": 1
+     "hunters_longbow~rare~true": 1
     },
     "made": {
      "hunters_longbow": 1
@@ -11915,7 +11915,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "hunting_spear~rare": 1
+     "hunting_spear~rare~true": 1
     },
     "made": {
      "hunting_spear": 1
@@ -11983,7 +11983,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "ice_bear_mantle~rare": 1
+     "ice_bear_mantle~rare~cleansing": 1
     },
     "made": {
      "ice_bear_mantle": 1
@@ -12589,7 +12589,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "knife_harness~rare": 1
+     "knife_harness~rare~thirsting": 1
     },
     "made": {
      "knife_harness": 1
@@ -12855,7 +12855,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "light_staff~rare": 1
+     "light_staff~rare~true": 1
     },
     "made": {
      "light_staff": 1
@@ -13127,7 +13127,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "luck_rune~rare": 1
+     "luck_rune~rare~thirsting": 1
     },
     "made": {
      "luck_rune": 1
@@ -13464,7 +13464,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "masterwork_bow~rare": 1
+     "masterwork_bow~rare~true": 1
     },
     "made": {
      "masterwork_bow": 1
@@ -13804,7 +13804,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "mirror_rune~rare": 1
+     "mirror_rune~rare~thirsting": 1
     },
     "made": {
      "mirror_rune": 1
@@ -14138,7 +14138,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "night_cloak~rare": 1
+     "night_cloak~rare~cleansing": 1
     },
     "made": {
      "night_cloak": 1
@@ -14274,7 +14274,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "nightstalker_armour~rare": 1
+     "nightstalker_armour~rare~cleansing": 1
     },
     "made": {
      "nightstalker_armour": 1
@@ -14342,7 +14342,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "null_rune~rare": 1
+     "null_rune~rare~thirsting": 1
     },
     "made": {
      "null_rune": 1
@@ -14410,7 +14410,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "oathblade~rare": 1
+     "oathblade~rare~true": 1
     },
     "made": {
      "oathblade": 1
@@ -14478,7 +14478,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "oilskin_coat~rare": 1
+     "oilskin_coat~rare~cleansing": 1
     },
     "made": {
      "oilskin_coat": 1
@@ -15019,7 +15019,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "plate_cuirass~rare": 1
+     "plate_cuirass~rare~cleansing": 1
     },
     "made": {
      "plate_cuirass": 1
@@ -15087,7 +15087,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "potion_belt~rare": 1
+     "potion_belt~rare~thirsting": 1
     },
     "made": {
      "potion_belt": 1
@@ -15155,7 +15155,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "quick_knife~rare": 1
+     "quick_knife~rare~true": 1
     },
     "made": {
      "quick_knife": 1
@@ -15223,7 +15223,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "quicksilver_coat~rare": 1
+     "quicksilver_coat~rare~cleansing": 1
     },
     "made": {
      "quicksilver_coat": 1
@@ -15291,7 +15291,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "ranger_coat~rare": 1
+     "ranger_coat~rare~cleansing": 1
     },
     "made": {
      "ranger_coat": 1
@@ -15359,7 +15359,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "rangers_bracer~rare": 1
+     "rangers_bracer~rare~thorned": 1
     },
     "made": {
      "rangers_bracer": 1
@@ -15427,7 +15427,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "reading_rune~rare": 1
+     "reading_rune~rare~thirsting": 1
     },
     "made": {
      "reading_rune": 1
@@ -15495,7 +15495,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "recurve_bow~rare": 1
+     "recurve_bow~rare~true": 1
     },
     "made": {
      "recurve_bow": 1
@@ -16432,7 +16432,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "runed_blade~rare": 1
+     "runed_blade~rare~true": 1
     },
     "made": {
      "runed_blade": 1
@@ -16500,7 +16500,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "runed_dagger~rare": 1
+     "runed_dagger~rare~true": 1
     },
     "made": {
      "runed_dagger": 1
@@ -16568,7 +16568,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "runed_mail~rare": 1
+     "runed_mail~rare~cleansing": 1
     },
     "made": {
      "runed_mail": 1
@@ -16636,7 +16636,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "runed_vest~rare": 1
+     "runed_vest~rare~cleansing": 1
     },
     "made": {
      "runed_vest": 1
@@ -16704,7 +16704,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "sages_torc~rare": 1
+     "sages_torc~rare~wayfarers": 1
     },
     "made": {
      "sages_torc": 1
@@ -17047,7 +17047,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "sealskin_boots~rare": 1
+     "sealskin_boots~rare~watchful": 1
     },
     "made": {
      "sealskin_boots": 1
@@ -17115,7 +17115,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "sealskin_cloak~rare": 1
+     "sealskin_cloak~rare~cleansing": 1
     },
     "made": {
      "sealskin_cloak": 1
@@ -17251,7 +17251,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "seers_circlet~rare": 1
+     "seers_circlet~rare~watchful": 1
     },
     "made": {
      "seers_circlet": 1
@@ -17319,7 +17319,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "shadow_boots~rare": 1
+     "shadow_boots~rare~watchful": 1
     },
     "made": {
      "shadow_boots": 1
@@ -17520,7 +17520,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "shieldbreaker~rare": 1
+     "shieldbreaker~rare~true": 1
     },
     "made": {
      "shieldbreaker": 1
@@ -17721,7 +17721,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "silent_boots~rare": 1
+     "silent_boots~rare~watchful": 1
     },
     "made": {
      "silent_boots": 1
@@ -17857,7 +17857,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "silver_blade~rare": 1
+     "silver_blade~rare~true": 1
     },
     "made": {
      "silver_blade": 1
@@ -17990,7 +17990,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "silver_mace~rare": 1
+     "silver_mace~rare~true": 1
     },
     "made": {
      "silver_mace": 1
@@ -18058,7 +18058,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "silver_ring~rare": 1
+     "silver_ring~rare~wayfarers": 1
     },
     "made": {
      "silver_ring": 1
@@ -18194,7 +18194,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "sling~rare": 1
+     "sling~rare~true": 1
     },
     "made": {
      "sling": 1
@@ -18874,7 +18874,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "snowshoes~rare": 1
+     "snowshoes~rare~watchful": 1
     },
     "made": {
      "snowshoes": 1
@@ -18942,7 +18942,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "soft_jerkin~rare": 1
+     "soft_jerkin~rare~cleansing": 1
     },
     "made": {
      "soft_jerkin": 1
@@ -19276,7 +19276,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "spiked_mail~rare": 1
+     "spiked_mail~rare~cleansing": 1
     },
     "made": {
      "spiked_mail": 1
@@ -19344,7 +19344,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "spiked_shield~rare": 1
+     "spiked_shield~rare~lucky": 1
     },
     "made": {
      "spiked_shield": 1
@@ -19412,7 +19412,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "spirit_bell~rare": 1
+     "spirit_bell~rare~thirsting": 1
     },
     "made": {
      "spirit_bell": 1
@@ -19480,7 +19480,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "spirit_rune~rare": 1
+     "spirit_rune~rare~thirsting": 1
     },
     "made": {
      "spirit_rune": 1
@@ -19613,7 +19613,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "steel_helm~rare": 1
+     "steel_helm~rare~watchful": 1
     },
     "made": {
      "steel_helm": 1
@@ -19681,7 +19681,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "steel_sabre~rare": 1
+     "steel_sabre~rare~true": 1
     },
     "made": {
      "steel_sabre": 1
@@ -19749,7 +19749,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "storm_bow~rare": 1
+     "storm_bow~rare~true": 1
     },
     "made": {
      "storm_bow": 1
@@ -20151,7 +20151,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "sweeping_glaive~rare": 1
+     "sweeping_glaive~rare~true": 1
     },
     "made": {
      "sweeping_glaive": 1
@@ -20284,7 +20284,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "throwing_axes~rare": 1
+     "throwing_axes~rare~thirsting": 1
     },
     "made": {
      "throwing_axes": 1
@@ -20352,7 +20352,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "tide_amulet~rare": 1
+     "tide_amulet~rare~wayfarers": 1
     },
     "made": {
      "tide_amulet": 1
@@ -20420,7 +20420,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "tide_charm~rare": 1
+     "tide_charm~rare~wayfarers": 1
     },
     "made": {
      "tide_charm": 1
@@ -20559,7 +20559,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "tower_shield~rare": 1
+     "tower_shield~rare~lucky": 1
     },
     "made": {
      "tower_shield": 1
@@ -20627,7 +20627,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "trackers_hood~rare": 1
+     "trackers_hood~rare~watchful": 1
     },
     "made": {
      "trackers_hood": 1
@@ -20825,7 +20825,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "trappers_gloves~rare": 1
+     "trappers_gloves~rare~thorned": 1
     },
     "made": {
      "trappers_gloves": 1
@@ -21165,7 +21165,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "vial_launcher~rare": 1
+     "vial_launcher~rare~true": 1
     },
     "made": {
      "vial_launcher": 1
@@ -21233,7 +21233,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "war_hammer~rare": 1
+     "war_hammer~rare~true": 1
     },
     "made": {
      "war_hammer": 1
@@ -21369,7 +21369,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "watch_seal~rare": 1
+     "watch_seal~rare~thirsting": 1
     },
     "made": {
      "watch_seal": 1
@@ -21437,7 +21437,7 @@
     "goods": {},
     "items": {
      "healing_draught": 1,
-     "water_staff~rare": 1
+     "water_staff~rare~true": 1
     },
     "made": {
      "water_staff": 1
@@ -25477,7 +25477,15 @@
    "takeApart": [
     "crampons",
     "crampons~epic",
+    "crampons~epic~furlined",
+    "crampons~epic~nimble",
+    "crampons~epic~watchful",
+    "crampons~epic~wayfarers",
     "crampons~rare",
+    "crampons~rare~furlined",
+    "crampons~rare~nimble",
+    "crampons~rare~watchful",
+    "crampons~rare~wayfarers",
     "crampons~uncommon"
    ],
    "value": 28,
@@ -27552,7 +27560,17 @@
    "takeApart": [
     "hidden_sheath",
     "hidden_sheath~epic",
+    "hidden_sheath~epic~cleansing",
+    "hidden_sheath~epic~farsighted",
+    "hidden_sheath~epic~keen",
+    "hidden_sheath~epic~lucky",
+    "hidden_sheath~epic~thirsting",
     "hidden_sheath~rare",
+    "hidden_sheath~rare~cleansing",
+    "hidden_sheath~rare~farsighted",
+    "hidden_sheath~rare~keen",
+    "hidden_sheath~rare~lucky",
+    "hidden_sheath~rare~thirsting",
     "hidden_sheath~uncommon"
    ],
    "value": 26,
@@ -29389,7 +29407,17 @@
    "takeApart": [
     "potion_belt",
     "potion_belt~epic",
+    "potion_belt~epic~cleansing",
+    "potion_belt~epic~farsighted",
+    "potion_belt~epic~keen",
+    "potion_belt~epic~lucky",
+    "potion_belt~epic~thirsting",
     "potion_belt~rare",
+    "potion_belt~rare~cleansing",
+    "potion_belt~rare~farsighted",
+    "potion_belt~rare~keen",
+    "potion_belt~rare~lucky",
+    "potion_belt~rare~thirsting",
     "potion_belt~uncommon"
    ],
    "value": 40,
@@ -29437,7 +29465,19 @@
    "takeApart": [
     "quick_knife",
     "quick_knife~epic",
+    "quick_knife~epic~keen",
+    "quick_knife~epic~rimed",
+    "quick_knife~epic~serrated",
+    "quick_knife~epic~thirsting",
+    "quick_knife~epic~true",
+    "quick_knife~epic~venomous",
     "quick_knife~rare",
+    "quick_knife~rare~keen",
+    "quick_knife~rare~rimed",
+    "quick_knife~rare~serrated",
+    "quick_knife~rare~thirsting",
+    "quick_knife~rare~true",
+    "quick_knife~rare~venomous",
     "quick_knife~uncommon"
    ],
    "value": 22,
@@ -33114,324 +33154,1342 @@
   "otherLikes": {
    "camp": [
     "fur_mittens~epic",
+    "fur_mittens~epic~deft",
+    "fur_mittens~epic~furlined",
+    "fur_mittens~epic~thorned",
+    "fur_mittens~epic~true",
     "fur_mittens~rare",
+    "fur_mittens~rare~deft",
+    "fur_mittens~rare~furlined",
+    "fur_mittens~rare~thorned",
+    "fur_mittens~rare~true",
     "fur_mittens~uncommon",
     "hound_harness~epic",
+    "hound_harness~epic~cleansing",
+    "hound_harness~epic~farsighted",
+    "hound_harness~epic~keen",
+    "hound_harness~epic~lucky",
+    "hound_harness~epic~thirsting",
     "hound_harness~rare",
+    "hound_harness~rare~cleansing",
+    "hound_harness~rare~farsighted",
+    "hound_harness~rare~keen",
+    "hound_harness~rare~lucky",
+    "hound_harness~rare~thirsting",
     "hound_harness~uncommon",
     "snowshoes~epic",
+    "snowshoes~epic~furlined",
+    "snowshoes~epic~nimble",
+    "snowshoes~epic~watchful",
+    "snowshoes~epic~wayfarers",
     "snowshoes~rare",
+    "snowshoes~rare~furlined",
+    "snowshoes~rare~nimble",
+    "snowshoes~rare~watchful",
+    "snowshoes~rare~wayfarers",
     "snowshoes~uncommon",
     "trackers_hood~epic",
+    "trackers_hood~epic~farsighted",
+    "trackers_hood~epic~furlined",
+    "trackers_hood~epic~tempered",
+    "trackers_hood~epic~watchful",
     "trackers_hood~rare",
+    "trackers_hood~rare~farsighted",
+    "trackers_hood~rare~furlined",
+    "trackers_hood~rare~tempered",
+    "trackers_hood~rare~watchful",
     "trackers_hood~uncommon"
    ],
    "greyhold": [
     "fur_cloak~epic",
+    "fur_cloak~epic~cleansing",
+    "fur_cloak~epic~furlined",
+    "fur_cloak~epic~tempered",
+    "fur_cloak~epic~thorned",
+    "fur_cloak~epic~watchful",
     "fur_cloak~rare",
+    "fur_cloak~rare~cleansing",
+    "fur_cloak~rare~furlined",
+    "fur_cloak~rare~tempered",
+    "fur_cloak~rare~thorned",
+    "fur_cloak~rare~watchful",
     "fur_cloak~uncommon"
    ],
    "saltmere": [
     "clear_lens~epic",
+    "clear_lens~epic~cleansing",
+    "clear_lens~epic~farsighted",
+    "clear_lens~epic~lucky",
+    "clear_lens~epic~wayfarers",
     "clear_lens~rare",
+    "clear_lens~rare~cleansing",
+    "clear_lens~rare~farsighted",
+    "clear_lens~rare~lucky",
+    "clear_lens~rare~wayfarers",
     "clear_lens~uncommon",
     "fur_cloak~epic",
+    "fur_cloak~epic~cleansing",
+    "fur_cloak~epic~furlined",
+    "fur_cloak~epic~tempered",
+    "fur_cloak~epic~thorned",
+    "fur_cloak~epic~watchful",
     "fur_cloak~rare",
+    "fur_cloak~rare~cleansing",
+    "fur_cloak~rare~furlined",
+    "fur_cloak~rare~tempered",
+    "fur_cloak~rare~thorned",
+    "fur_cloak~rare~watchful",
     "fur_cloak~uncommon",
     "gold_brooch~epic",
+    "gold_brooch~epic~cleansing",
+    "gold_brooch~epic~farsighted",
+    "gold_brooch~epic~keen",
+    "gold_brooch~epic~lucky",
+    "gold_brooch~epic~thirsting",
     "gold_brooch~rare",
+    "gold_brooch~rare~cleansing",
+    "gold_brooch~rare~farsighted",
+    "gold_brooch~rare~keen",
+    "gold_brooch~rare~lucky",
+    "gold_brooch~rare~thirsting",
     "gold_brooch~uncommon",
     "silver_ring~epic",
+    "silver_ring~epic~cleansing",
+    "silver_ring~epic~farsighted",
+    "silver_ring~epic~lucky",
+    "silver_ring~epic~wayfarers",
     "silver_ring~rare",
+    "silver_ring~rare~cleansing",
+    "silver_ring~rare~farsighted",
+    "silver_ring~rare~lucky",
+    "silver_ring~rare~wayfarers",
     "silver_ring~uncommon",
     "tide_amulet~epic",
+    "tide_amulet~epic~cleansing",
+    "tide_amulet~epic~farsighted",
+    "tide_amulet~epic~lucky",
+    "tide_amulet~epic~wayfarers",
     "tide_amulet~rare",
+    "tide_amulet~rare~cleansing",
+    "tide_amulet~rare~farsighted",
+    "tide_amulet~rare~lucky",
+    "tide_amulet~rare~wayfarers",
     "tide_amulet~uncommon"
    ],
    "ysmund": [
     "diplomats_chain~epic",
+    "diplomats_chain~epic~cleansing",
+    "diplomats_chain~epic~farsighted",
+    "diplomats_chain~epic~lucky",
+    "diplomats_chain~epic~wayfarers",
     "diplomats_chain~rare",
+    "diplomats_chain~rare~cleansing",
+    "diplomats_chain~rare~farsighted",
+    "diplomats_chain~rare~lucky",
+    "diplomats_chain~rare~wayfarers",
     "diplomats_chain~uncommon",
     "oilskin_coat~epic",
+    "oilskin_coat~epic~cleansing",
+    "oilskin_coat~epic~furlined",
+    "oilskin_coat~epic~tempered",
+    "oilskin_coat~epic~thorned",
+    "oilskin_coat~epic~watchful",
     "oilskin_coat~rare",
+    "oilskin_coat~rare~cleansing",
+    "oilskin_coat~rare~furlined",
+    "oilskin_coat~rare~tempered",
+    "oilskin_coat~rare~thorned",
+    "oilskin_coat~rare~watchful",
     "oilskin_coat~uncommon",
     "sealskin_boots~epic",
+    "sealskin_boots~epic~furlined",
+    "sealskin_boots~epic~nimble",
+    "sealskin_boots~epic~watchful",
+    "sealskin_boots~epic~wayfarers",
     "sealskin_boots~rare",
+    "sealskin_boots~rare~furlined",
+    "sealskin_boots~rare~nimble",
+    "sealskin_boots~rare~watchful",
+    "sealskin_boots~rare~wayfarers",
     "sealskin_boots~uncommon",
     "silver_blade~epic",
+    "silver_blade~epic~keen",
+    "silver_blade~epic~rimed",
+    "silver_blade~epic~serrated",
+    "silver_blade~epic~thirsting",
+    "silver_blade~epic~true",
+    "silver_blade~epic~venomous",
     "silver_blade~rare",
+    "silver_blade~rare~keen",
+    "silver_blade~rare~rimed",
+    "silver_blade~rare~serrated",
+    "silver_blade~rare~thirsting",
+    "silver_blade~rare~true",
+    "silver_blade~rare~venomous",
     "silver_blade~uncommon",
     "tide_charm~epic",
+    "tide_charm~epic~cleansing",
+    "tide_charm~epic~farsighted",
+    "tide_charm~epic~lucky",
+    "tide_charm~epic~wayfarers",
     "tide_charm~rare",
+    "tide_charm~rare~cleansing",
+    "tide_charm~rare~farsighted",
+    "tide_charm~rare~lucky",
+    "tide_charm~rare~wayfarers",
     "tide_charm~uncommon",
     "watch_seal~epic",
+    "watch_seal~epic~cleansing",
+    "watch_seal~epic~farsighted",
+    "watch_seal~epic~keen",
+    "watch_seal~epic~lucky",
+    "watch_seal~epic~thirsting",
     "watch_seal~rare",
+    "watch_seal~rare~cleansing",
+    "watch_seal~rare~farsighted",
+    "watch_seal~rare~keen",
+    "watch_seal~rare~lucky",
+    "watch_seal~rare~thirsting",
     "watch_seal~uncommon"
    ]
   },
   "otherSaleValues": {
    "arcane_band~epic": 256,
+   "arcane_band~epic~cleansing": 256,
+   "arcane_band~epic~farsighted": 256,
+   "arcane_band~epic~lucky": 256,
+   "arcane_band~epic~wayfarers": 256,
    "arcane_band~rare": 160,
+   "arcane_band~rare~cleansing": 160,
+   "arcane_band~rare~farsighted": 160,
+   "arcane_band~rare~lucky": 160,
+   "arcane_band~rare~wayfarers": 160,
    "arcane_band~uncommon": 96,
    "archers_vest~epic": 176,
+   "archers_vest~epic~cleansing": 176,
+   "archers_vest~epic~furlined": 176,
+   "archers_vest~epic~tempered": 176,
+   "archers_vest~epic~thorned": 176,
+   "archers_vest~epic~watchful": 176,
    "archers_vest~rare": 110,
+   "archers_vest~rare~cleansing": 110,
+   "archers_vest~rare~furlined": 110,
+   "archers_vest~rare~tempered": 110,
+   "archers_vest~rare~thorned": 110,
+   "archers_vest~rare~watchful": 110,
    "archers_vest~uncommon": 66,
    "balanced_sword~epic": 136,
+   "balanced_sword~epic~keen": 136,
+   "balanced_sword~epic~rimed": 136,
+   "balanced_sword~epic~serrated": 136,
+   "balanced_sword~epic~thirsting": 136,
+   "balanced_sword~epic~true": 136,
+   "balanced_sword~epic~venomous": 136,
    "balanced_sword~rare": 85,
+   "balanced_sword~rare~keen": 85,
+   "balanced_sword~rare~rimed": 85,
+   "balanced_sword~rare~serrated": 85,
+   "balanced_sword~rare~thirsting": 85,
+   "balanced_sword~rare~true": 85,
+   "balanced_sword~rare~venomous": 85,
    "balanced_sword~uncommon": 51,
    "battle_harness~epic": 216,
+   "battle_harness~epic~cleansing": 216,
+   "battle_harness~epic~farsighted": 216,
+   "battle_harness~epic~keen": 216,
+   "battle_harness~epic~lucky": 216,
+   "battle_harness~epic~thirsting": 216,
    "battle_harness~rare": 135,
+   "battle_harness~rare~cleansing": 135,
+   "battle_harness~rare~farsighted": 135,
+   "battle_harness~rare~keen": 135,
+   "battle_harness~rare~lucky": 135,
+   "battle_harness~rare~thirsting": 135,
    "battle_harness~uncommon": 81,
    "bear_hide_coat~epic": 232,
+   "bear_hide_coat~epic~cleansing": 232,
+   "bear_hide_coat~epic~furlined": 232,
+   "bear_hide_coat~epic~tempered": 232,
+   "bear_hide_coat~epic~thorned": 232,
+   "bear_hide_coat~epic~watchful": 232,
    "bear_hide_coat~rare": 145,
+   "bear_hide_coat~rare~cleansing": 145,
+   "bear_hide_coat~rare~furlined": 145,
+   "bear_hide_coat~rare~tempered": 145,
+   "bear_hide_coat~rare~thorned": 145,
+   "bear_hide_coat~rare~watchful": 145,
    "bear_hide_coat~uncommon": 87,
    "brigandine~epic": 192,
+   "brigandine~epic~cleansing": 192,
+   "brigandine~epic~furlined": 192,
+   "brigandine~epic~tempered": 192,
+   "brigandine~epic~thorned": 192,
+   "brigandine~epic~watchful": 192,
    "brigandine~rare": 120,
+   "brigandine~rare~cleansing": 120,
+   "brigandine~rare~furlined": 120,
+   "brigandine~rare~tempered": 120,
+   "brigandine~rare~thorned": 120,
+   "brigandine~rare~watchful": 120,
    "brigandine~uncommon": 72,
    "bulwark_shield~epic": 256,
+   "bulwark_shield~epic~lucky": 256,
+   "bulwark_shield~epic~tempered": 256,
+   "bulwark_shield~epic~thorned": 256,
+   "bulwark_shield~epic~watchful": 256,
    "bulwark_shield~rare": 160,
+   "bulwark_shield~rare~lucky": 160,
+   "bulwark_shield~rare~tempered": 160,
+   "bulwark_shield~rare~thorned": 160,
+   "bulwark_shield~rare~watchful": 160,
    "bulwark_shield~uncommon": 96,
    "clear_lens~epic": 128,
+   "clear_lens~epic~cleansing": 128,
+   "clear_lens~epic~farsighted": 128,
+   "clear_lens~epic~lucky": 128,
+   "clear_lens~epic~wayfarers": 128,
    "clear_lens~rare": 80,
+   "clear_lens~rare~cleansing": 80,
+   "clear_lens~rare~farsighted": 80,
+   "clear_lens~rare~lucky": 80,
+   "clear_lens~rare~wayfarers": 80,
    "clear_lens~uncommon": 48,
    "climbing_spikes~epic": 168,
+   "climbing_spikes~epic~furlined": 168,
+   "climbing_spikes~epic~nimble": 168,
+   "climbing_spikes~epic~watchful": 168,
+   "climbing_spikes~epic~wayfarers": 168,
    "climbing_spikes~rare": 105,
+   "climbing_spikes~rare~furlined": 105,
+   "climbing_spikes~rare~nimble": 105,
+   "climbing_spikes~rare~watchful": 105,
+   "climbing_spikes~rare~wayfarers": 105,
    "climbing_spikes~uncommon": 63,
    "craftsmans_apron~epic": 104,
+   "craftsmans_apron~epic~cleansing": 104,
+   "craftsmans_apron~epic~furlined": 104,
+   "craftsmans_apron~epic~tempered": 104,
+   "craftsmans_apron~epic~thorned": 104,
+   "craftsmans_apron~epic~watchful": 104,
    "craftsmans_apron~rare": 65,
+   "craftsmans_apron~rare~cleansing": 65,
+   "craftsmans_apron~rare~furlined": 65,
+   "craftsmans_apron~rare~tempered": 65,
+   "craftsmans_apron~rare~thorned": 65,
+   "craftsmans_apron~rare~watchful": 65,
    "craftsmans_apron~uncommon": 39,
    "crampons~epic": 112,
+   "crampons~epic~furlined": 112,
+   "crampons~epic~nimble": 112,
+   "crampons~epic~watchful": 112,
+   "crampons~epic~wayfarers": 112,
    "crampons~rare": 70,
+   "crampons~rare~furlined": 70,
+   "crampons~rare~nimble": 70,
+   "crampons~rare~watchful": 70,
+   "crampons~rare~wayfarers": 70,
    "crampons~uncommon": 42,
    "diplomats_chain~epic": 320,
+   "diplomats_chain~epic~cleansing": 320,
+   "diplomats_chain~epic~farsighted": 320,
+   "diplomats_chain~epic~lucky": 320,
+   "diplomats_chain~epic~wayfarers": 320,
    "diplomats_chain~rare": 200,
+   "diplomats_chain~rare~cleansing": 200,
+   "diplomats_chain~rare~farsighted": 200,
+   "diplomats_chain~rare~lucky": 200,
+   "diplomats_chain~rare~wayfarers": 200,
    "diplomats_chain~uncommon": 120,
    "elder_script~epic": 360,
+   "elder_script~epic~cleansing": 360,
+   "elder_script~epic~farsighted": 360,
+   "elder_script~epic~keen": 360,
+   "elder_script~epic~lucky": 360,
+   "elder_script~epic~thirsting": 360,
    "elder_script~rare": 225,
+   "elder_script~rare~cleansing": 225,
+   "elder_script~rare~farsighted": 225,
+   "elder_script~rare~keen": 225,
+   "elder_script~rare~lucky": 225,
+   "elder_script~rare~thirsting": 225,
    "elder_script~uncommon": 135,
    "ember_rune~epic": 128,
+   "ember_rune~epic~cleansing": 128,
+   "ember_rune~epic~farsighted": 128,
+   "ember_rune~epic~keen": 128,
+   "ember_rune~epic~lucky": 128,
+   "ember_rune~epic~thirsting": 128,
    "ember_rune~rare": 80,
+   "ember_rune~rare~cleansing": 80,
+   "ember_rune~rare~farsighted": 80,
+   "ember_rune~rare~keen": 80,
+   "ember_rune~rare~lucky": 80,
+   "ember_rune~rare~thirsting": 80,
    "ember_rune~uncommon": 48,
    "endless_quiver~epic": 280,
+   "endless_quiver~epic~cleansing": 280,
+   "endless_quiver~epic~farsighted": 280,
+   "endless_quiver~epic~keen": 280,
+   "endless_quiver~epic~lucky": 280,
+   "endless_quiver~epic~thirsting": 280,
    "endless_quiver~rare": 175,
+   "endless_quiver~rare~cleansing": 175,
+   "endless_quiver~rare~farsighted": 175,
+   "endless_quiver~rare~keen": 175,
+   "endless_quiver~rare~lucky": 175,
+   "endless_quiver~rare~thirsting": 175,
    "endless_quiver~uncommon": 105,
    "flame_staff~epic": 224,
+   "flame_staff~epic~keen": 224,
+   "flame_staff~epic~rimed": 224,
+   "flame_staff~epic~serrated": 224,
+   "flame_staff~epic~thirsting": 224,
+   "flame_staff~epic~true": 224,
+   "flame_staff~epic~venomous": 224,
    "flame_staff~rare": 140,
+   "flame_staff~rare~keen": 140,
+   "flame_staff~rare~rimed": 140,
+   "flame_staff~rare~serrated": 140,
+   "flame_staff~rare~thirsting": 140,
+   "flame_staff~rare~true": 140,
+   "flame_staff~rare~venomous": 140,
    "flame_staff~uncommon": 84,
    "fletched_quiver~epic": 112,
+   "fletched_quiver~epic~cleansing": 112,
+   "fletched_quiver~epic~farsighted": 112,
+   "fletched_quiver~epic~keen": 112,
+   "fletched_quiver~epic~lucky": 112,
+   "fletched_quiver~epic~thirsting": 112,
    "fletched_quiver~rare": 70,
+   "fletched_quiver~rare~cleansing": 70,
+   "fletched_quiver~rare~farsighted": 70,
+   "fletched_quiver~rare~keen": 70,
+   "fletched_quiver~rare~lucky": 70,
+   "fletched_quiver~rare~thirsting": 70,
    "fletched_quiver~uncommon": 42,
    "frost_staff~epic": 200,
+   "frost_staff~epic~keen": 200,
+   "frost_staff~epic~rimed": 200,
+   "frost_staff~epic~serrated": 200,
+   "frost_staff~epic~thirsting": 200,
+   "frost_staff~epic~true": 200,
+   "frost_staff~epic~venomous": 200,
    "frost_staff~rare": 125,
+   "frost_staff~rare~keen": 125,
+   "frost_staff~rare~rimed": 125,
+   "frost_staff~rare~serrated": 125,
+   "frost_staff~rare~thirsting": 125,
+   "frost_staff~rare~true": 125,
+   "frost_staff~rare~venomous": 125,
    "frost_staff~uncommon": 75,
    "frostbane~epic": 400,
+   "frostbane~epic~keen": 400,
+   "frostbane~epic~rimed": 400,
+   "frostbane~epic~serrated": 400,
+   "frostbane~epic~thirsting": 400,
+   "frostbane~epic~true": 400,
+   "frostbane~epic~venomous": 400,
    "frostbane~rare": 250,
+   "frostbane~rare~keen": 250,
+   "frostbane~rare~rimed": 250,
+   "frostbane~rare~serrated": 250,
+   "frostbane~rare~thirsting": 250,
+   "frostbane~rare~true": 250,
+   "frostbane~rare~venomous": 250,
    "frostbane~uncommon": 150,
    "frostbrand~epic": 232,
+   "frostbrand~epic~keen": 232,
+   "frostbrand~epic~rimed": 232,
+   "frostbrand~epic~serrated": 232,
+   "frostbrand~epic~thirsting": 232,
+   "frostbrand~epic~true": 232,
+   "frostbrand~epic~venomous": 232,
    "frostbrand~rare": 145,
+   "frostbrand~rare~keen": 145,
+   "frostbrand~rare~rimed": 145,
+   "frostbrand~rare~serrated": 145,
+   "frostbrand~rare~thirsting": 145,
+   "frostbrand~rare~true": 145,
+   "frostbrand~rare~venomous": 145,
    "frostbrand~uncommon": 87,
    "frostglass_staff~epic": 240,
+   "frostglass_staff~epic~keen": 240,
+   "frostglass_staff~epic~rimed": 240,
+   "frostglass_staff~epic~serrated": 240,
+   "frostglass_staff~epic~thirsting": 240,
+   "frostglass_staff~epic~true": 240,
+   "frostglass_staff~epic~venomous": 240,
    "frostglass_staff~rare": 150,
+   "frostglass_staff~rare~keen": 150,
+   "frostglass_staff~rare~rimed": 150,
+   "frostglass_staff~rare~serrated": 150,
+   "frostglass_staff~rare~thirsting": 150,
+   "frostglass_staff~rare~true": 150,
+   "frostglass_staff~rare~venomous": 150,
    "frostglass_staff~uncommon": 90,
    "frostworkers_gloves~epic": 192,
+   "frostworkers_gloves~epic~deft": 192,
+   "frostworkers_gloves~epic~furlined": 192,
+   "frostworkers_gloves~epic~thorned": 192,
+   "frostworkers_gloves~epic~true": 192,
    "frostworkers_gloves~rare": 120,
+   "frostworkers_gloves~rare~deft": 120,
+   "frostworkers_gloves~rare~furlined": 120,
+   "frostworkers_gloves~rare~thorned": 120,
+   "frostworkers_gloves~rare~true": 120,
    "frostworkers_gloves~uncommon": 72,
    "full_plate~epic": 360,
+   "full_plate~epic~cleansing": 360,
+   "full_plate~epic~furlined": 360,
+   "full_plate~epic~tempered": 360,
+   "full_plate~epic~thorned": 360,
+   "full_plate~epic~watchful": 360,
    "full_plate~rare": 225,
+   "full_plate~rare~cleansing": 225,
+   "full_plate~rare~furlined": 225,
+   "full_plate~rare~tempered": 225,
+   "full_plate~rare~thorned": 225,
+   "full_plate~rare~watchful": 225,
    "full_plate~uncommon": 135,
    "fur_cloak~epic": 120,
+   "fur_cloak~epic~cleansing": 120,
+   "fur_cloak~epic~furlined": 120,
+   "fur_cloak~epic~tempered": 120,
+   "fur_cloak~epic~thorned": 120,
+   "fur_cloak~epic~watchful": 120,
    "fur_cloak~rare": 75,
+   "fur_cloak~rare~cleansing": 75,
+   "fur_cloak~rare~furlined": 75,
+   "fur_cloak~rare~tempered": 75,
+   "fur_cloak~rare~thorned": 75,
+   "fur_cloak~rare~watchful": 75,
    "fur_cloak~uncommon": 45,
    "fur_mittens~epic": 104,
+   "fur_mittens~epic~deft": 104,
+   "fur_mittens~epic~furlined": 104,
+   "fur_mittens~epic~thorned": 104,
+   "fur_mittens~epic~true": 104,
    "fur_mittens~rare": 65,
+   "fur_mittens~rare~deft": 65,
+   "fur_mittens~rare~furlined": 65,
+   "fur_mittens~rare~thorned": 65,
+   "fur_mittens~rare~true": 65,
    "fur_mittens~uncommon": 39,
    "ghost_walkers~epic": 360,
+   "ghost_walkers~epic~furlined": 360,
+   "ghost_walkers~epic~nimble": 360,
+   "ghost_walkers~epic~watchful": 360,
+   "ghost_walkers~epic~wayfarers": 360,
    "ghost_walkers~rare": 225,
+   "ghost_walkers~rare~furlined": 225,
+   "ghost_walkers~rare~nimble": 225,
+   "ghost_walkers~rare~watchful": 225,
+   "ghost_walkers~rare~wayfarers": 225,
    "ghost_walkers~uncommon": 135,
    "gold_brooch~epic": 200,
+   "gold_brooch~epic~cleansing": 200,
+   "gold_brooch~epic~farsighted": 200,
+   "gold_brooch~epic~keen": 200,
+   "gold_brooch~epic~lucky": 200,
+   "gold_brooch~epic~thirsting": 200,
    "gold_brooch~rare": 125,
+   "gold_brooch~rare~cleansing": 125,
+   "gold_brooch~rare~farsighted": 125,
+   "gold_brooch~rare~keen": 125,
+   "gold_brooch~rare~lucky": 125,
+   "gold_brooch~rare~thirsting": 125,
    "gold_brooch~uncommon": 75,
    "good_wine": 8,
    "greatsword~epic": 288,
+   "greatsword~epic~keen": 288,
+   "greatsword~epic~rimed": 288,
+   "greatsword~epic~serrated": 288,
+   "greatsword~epic~thirsting": 288,
+   "greatsword~epic~true": 288,
+   "greatsword~epic~venomous": 288,
    "greatsword~rare": 180,
+   "greatsword~rare~keen": 180,
+   "greatsword~rare~rimed": 180,
+   "greatsword~rare~serrated": 180,
+   "greatsword~rare~thirsting": 180,
+   "greatsword~rare~true": 180,
+   "greatsword~rare~venomous": 180,
    "greatsword~uncommon": 108,
    "hauberk~epic": 200,
+   "hauberk~epic~cleansing": 200,
+   "hauberk~epic~furlined": 200,
+   "hauberk~epic~tempered": 200,
+   "hauberk~epic~thorned": 200,
+   "hauberk~epic~watchful": 200,
    "hauberk~rare": 125,
+   "hauberk~rare~cleansing": 125,
+   "hauberk~rare~furlined": 125,
+   "hauberk~rare~tempered": 125,
+   "hauberk~rare~thorned": 125,
+   "hauberk~rare~watchful": 125,
    "hauberk~uncommon": 75,
    "hidden_sheath~epic": 104,
+   "hidden_sheath~epic~cleansing": 104,
+   "hidden_sheath~epic~farsighted": 104,
+   "hidden_sheath~epic~keen": 104,
+   "hidden_sheath~epic~lucky": 104,
+   "hidden_sheath~epic~thirsting": 104,
    "hidden_sheath~rare": 65,
+   "hidden_sheath~rare~cleansing": 65,
+   "hidden_sheath~rare~farsighted": 65,
+   "hidden_sheath~rare~keen": 65,
+   "hidden_sheath~rare~lucky": 65,
+   "hidden_sheath~rare~thirsting": 65,
    "hidden_sheath~uncommon": 39,
    "hound_harness~epic": 224,
+   "hound_harness~epic~cleansing": 224,
+   "hound_harness~epic~farsighted": 224,
+   "hound_harness~epic~keen": 224,
+   "hound_harness~epic~lucky": 224,
+   "hound_harness~epic~thirsting": 224,
    "hound_harness~rare": 140,
+   "hound_harness~rare~cleansing": 140,
+   "hound_harness~rare~farsighted": 140,
+   "hound_harness~rare~keen": 140,
+   "hound_harness~rare~lucky": 140,
+   "hound_harness~rare~thirsting": 140,
    "hound_harness~uncommon": 84,
    "hunters_longbow~epic": 264,
+   "hunters_longbow~epic~keen": 264,
+   "hunters_longbow~epic~rimed": 264,
+   "hunters_longbow~epic~serrated": 264,
+   "hunters_longbow~epic~thirsting": 264,
+   "hunters_longbow~epic~true": 264,
+   "hunters_longbow~epic~venomous": 264,
    "hunters_longbow~rare": 165,
+   "hunters_longbow~rare~keen": 165,
+   "hunters_longbow~rare~rimed": 165,
+   "hunters_longbow~rare~serrated": 165,
+   "hunters_longbow~rare~thirsting": 165,
+   "hunters_longbow~rare~true": 165,
+   "hunters_longbow~rare~venomous": 165,
    "hunters_longbow~uncommon": 99,
    "hunting_spear~epic": 96,
+   "hunting_spear~epic~keen": 96,
+   "hunting_spear~epic~rimed": 96,
+   "hunting_spear~epic~serrated": 96,
+   "hunting_spear~epic~thirsting": 96,
+   "hunting_spear~epic~true": 96,
+   "hunting_spear~epic~venomous": 96,
    "hunting_spear~rare": 60,
+   "hunting_spear~rare~keen": 60,
+   "hunting_spear~rare~rimed": 60,
+   "hunting_spear~rare~serrated": 60,
+   "hunting_spear~rare~thirsting": 60,
+   "hunting_spear~rare~true": 60,
+   "hunting_spear~rare~venomous": 60,
    "hunting_spear~uncommon": 36,
    "ice_bear_mantle~epic": 440,
+   "ice_bear_mantle~epic~cleansing": 440,
+   "ice_bear_mantle~epic~furlined": 440,
+   "ice_bear_mantle~epic~tempered": 440,
+   "ice_bear_mantle~epic~thorned": 440,
+   "ice_bear_mantle~epic~watchful": 440,
    "ice_bear_mantle~rare": 275,
+   "ice_bear_mantle~rare~cleansing": 275,
+   "ice_bear_mantle~rare~furlined": 275,
+   "ice_bear_mantle~rare~tempered": 275,
+   "ice_bear_mantle~rare~thorned": 275,
+   "ice_bear_mantle~rare~watchful": 275,
    "ice_bear_mantle~uncommon": 165,
    "knife_harness~epic": 120,
+   "knife_harness~epic~cleansing": 120,
+   "knife_harness~epic~farsighted": 120,
+   "knife_harness~epic~keen": 120,
+   "knife_harness~epic~lucky": 120,
+   "knife_harness~epic~thirsting": 120,
    "knife_harness~rare": 75,
+   "knife_harness~rare~cleansing": 75,
+   "knife_harness~rare~farsighted": 75,
+   "knife_harness~rare~keen": 75,
+   "knife_harness~rare~lucky": 75,
+   "knife_harness~rare~thirsting": 75,
    "knife_harness~uncommon": 45,
    "light_staff~epic": 360,
+   "light_staff~epic~keen": 360,
+   "light_staff~epic~rimed": 360,
+   "light_staff~epic~serrated": 360,
+   "light_staff~epic~thirsting": 360,
+   "light_staff~epic~true": 360,
+   "light_staff~epic~venomous": 360,
    "light_staff~rare": 225,
+   "light_staff~rare~keen": 225,
+   "light_staff~rare~rimed": 225,
+   "light_staff~rare~serrated": 225,
+   "light_staff~rare~thirsting": 225,
+   "light_staff~rare~true": 225,
+   "light_staff~rare~venomous": 225,
    "light_staff~uncommon": 135,
    "luck_rune~epic": 160,
+   "luck_rune~epic~cleansing": 160,
+   "luck_rune~epic~farsighted": 160,
+   "luck_rune~epic~keen": 160,
+   "luck_rune~epic~lucky": 160,
+   "luck_rune~epic~thirsting": 160,
    "luck_rune~rare": 100,
+   "luck_rune~rare~cleansing": 100,
+   "luck_rune~rare~farsighted": 100,
+   "luck_rune~rare~keen": 100,
+   "luck_rune~rare~lucky": 100,
+   "luck_rune~rare~thirsting": 100,
    "luck_rune~uncommon": 60,
    "masterwork_bow~epic": 336,
+   "masterwork_bow~epic~keen": 336,
+   "masterwork_bow~epic~rimed": 336,
+   "masterwork_bow~epic~serrated": 336,
+   "masterwork_bow~epic~thirsting": 336,
+   "masterwork_bow~epic~true": 336,
+   "masterwork_bow~epic~venomous": 336,
    "masterwork_bow~rare": 210,
+   "masterwork_bow~rare~keen": 210,
+   "masterwork_bow~rare~rimed": 210,
+   "masterwork_bow~rare~serrated": 210,
+   "masterwork_bow~rare~thirsting": 210,
+   "masterwork_bow~rare~true": 210,
+   "masterwork_bow~rare~venomous": 210,
    "masterwork_bow~uncommon": 126,
    "mirror_rune~epic": 240,
+   "mirror_rune~epic~cleansing": 240,
+   "mirror_rune~epic~farsighted": 240,
+   "mirror_rune~epic~keen": 240,
+   "mirror_rune~epic~lucky": 240,
+   "mirror_rune~epic~thirsting": 240,
    "mirror_rune~rare": 150,
+   "mirror_rune~rare~cleansing": 150,
+   "mirror_rune~rare~farsighted": 150,
+   "mirror_rune~rare~keen": 150,
+   "mirror_rune~rare~lucky": 150,
+   "mirror_rune~rare~thirsting": 150,
    "mirror_rune~uncommon": 90,
    "night_cloak~epic": 220,
+   "night_cloak~epic~cleansing": 220,
+   "night_cloak~epic~furlined": 220,
+   "night_cloak~epic~tempered": 220,
+   "night_cloak~epic~thorned": 220,
+   "night_cloak~epic~watchful": 220,
    "night_cloak~rare": 138,
+   "night_cloak~rare~cleansing": 138,
+   "night_cloak~rare~furlined": 138,
+   "night_cloak~rare~tempered": 138,
+   "night_cloak~rare~thorned": 138,
+   "night_cloak~rare~watchful": 138,
    "night_cloak~uncommon": 83,
    "nightstalker_armour~epic": 352,
+   "nightstalker_armour~epic~cleansing": 352,
+   "nightstalker_armour~epic~furlined": 352,
+   "nightstalker_armour~epic~tempered": 352,
+   "nightstalker_armour~epic~thorned": 352,
+   "nightstalker_armour~epic~watchful": 352,
    "nightstalker_armour~rare": 220,
+   "nightstalker_armour~rare~cleansing": 220,
+   "nightstalker_armour~rare~furlined": 220,
+   "nightstalker_armour~rare~tempered": 220,
+   "nightstalker_armour~rare~thorned": 220,
+   "nightstalker_armour~rare~watchful": 220,
    "nightstalker_armour~uncommon": 132,
    "null_rune~epic": 240,
+   "null_rune~epic~cleansing": 240,
+   "null_rune~epic~farsighted": 240,
+   "null_rune~epic~keen": 240,
+   "null_rune~epic~lucky": 240,
+   "null_rune~epic~thirsting": 240,
    "null_rune~rare": 150,
+   "null_rune~rare~cleansing": 150,
+   "null_rune~rare~farsighted": 150,
+   "null_rune~rare~keen": 150,
+   "null_rune~rare~lucky": 150,
+   "null_rune~rare~thirsting": 150,
    "null_rune~uncommon": 90,
    "oathblade~epic": 240,
+   "oathblade~epic~keen": 240,
+   "oathblade~epic~rimed": 240,
+   "oathblade~epic~serrated": 240,
+   "oathblade~epic~thirsting": 240,
+   "oathblade~epic~true": 240,
+   "oathblade~epic~venomous": 240,
    "oathblade~rare": 150,
+   "oathblade~rare~keen": 150,
+   "oathblade~rare~rimed": 150,
+   "oathblade~rare~serrated": 150,
+   "oathblade~rare~thirsting": 150,
+   "oathblade~rare~true": 150,
+   "oathblade~rare~venomous": 150,
    "oathblade~uncommon": 90,
    "oilskin_coat~epic": 96,
+   "oilskin_coat~epic~cleansing": 96,
+   "oilskin_coat~epic~furlined": 96,
+   "oilskin_coat~epic~tempered": 96,
+   "oilskin_coat~epic~thorned": 96,
+   "oilskin_coat~epic~watchful": 96,
    "oilskin_coat~rare": 60,
+   "oilskin_coat~rare~cleansing": 60,
+   "oilskin_coat~rare~furlined": 60,
+   "oilskin_coat~rare~tempered": 60,
+   "oilskin_coat~rare~thorned": 60,
+   "oilskin_coat~rare~watchful": 60,
    "oilskin_coat~uncommon": 36,
    "plate_cuirass~epic": 280,
+   "plate_cuirass~epic~cleansing": 280,
+   "plate_cuirass~epic~furlined": 280,
+   "plate_cuirass~epic~tempered": 280,
+   "plate_cuirass~epic~thorned": 280,
+   "plate_cuirass~epic~watchful": 280,
    "plate_cuirass~rare": 175,
+   "plate_cuirass~rare~cleansing": 175,
+   "plate_cuirass~rare~furlined": 175,
+   "plate_cuirass~rare~tempered": 175,
+   "plate_cuirass~rare~thorned": 175,
+   "plate_cuirass~rare~watchful": 175,
    "plate_cuirass~uncommon": 105,
    "potion_belt~epic": 160,
+   "potion_belt~epic~cleansing": 160,
+   "potion_belt~epic~farsighted": 160,
+   "potion_belt~epic~keen": 160,
+   "potion_belt~epic~lucky": 160,
+   "potion_belt~epic~thirsting": 160,
    "potion_belt~rare": 100,
+   "potion_belt~rare~cleansing": 100,
+   "potion_belt~rare~farsighted": 100,
+   "potion_belt~rare~keen": 100,
+   "potion_belt~rare~lucky": 100,
+   "potion_belt~rare~thirsting": 100,
    "potion_belt~uncommon": 60,
    "quick_knife~epic": 88,
+   "quick_knife~epic~keen": 88,
+   "quick_knife~epic~rimed": 88,
+   "quick_knife~epic~serrated": 88,
+   "quick_knife~epic~thirsting": 88,
+   "quick_knife~epic~true": 88,
+   "quick_knife~epic~venomous": 88,
    "quick_knife~rare": 55,
+   "quick_knife~rare~keen": 55,
+   "quick_knife~rare~rimed": 55,
+   "quick_knife~rare~serrated": 55,
+   "quick_knife~rare~thirsting": 55,
+   "quick_knife~rare~true": 55,
+   "quick_knife~rare~venomous": 55,
    "quick_knife~uncommon": 33,
    "quicksilver_coat~epic": 220,
+   "quicksilver_coat~epic~cleansing": 220,
+   "quicksilver_coat~epic~furlined": 220,
+   "quicksilver_coat~epic~tempered": 220,
+   "quicksilver_coat~epic~thorned": 220,
+   "quicksilver_coat~epic~watchful": 220,
    "quicksilver_coat~rare": 138,
+   "quicksilver_coat~rare~cleansing": 138,
+   "quicksilver_coat~rare~furlined": 138,
+   "quicksilver_coat~rare~tempered": 138,
+   "quicksilver_coat~rare~thorned": 138,
+   "quicksilver_coat~rare~watchful": 138,
    "quicksilver_coat~uncommon": 83,
    "ranger_coat~epic": 248,
+   "ranger_coat~epic~cleansing": 248,
+   "ranger_coat~epic~furlined": 248,
+   "ranger_coat~epic~tempered": 248,
+   "ranger_coat~epic~thorned": 248,
+   "ranger_coat~epic~watchful": 248,
    "ranger_coat~rare": 155,
+   "ranger_coat~rare~cleansing": 155,
+   "ranger_coat~rare~furlined": 155,
+   "ranger_coat~rare~tempered": 155,
+   "ranger_coat~rare~thorned": 155,
+   "ranger_coat~rare~watchful": 155,
    "ranger_coat~uncommon": 93,
    "rangers_bracer~epic": 112,
+   "rangers_bracer~epic~deft": 112,
+   "rangers_bracer~epic~furlined": 112,
+   "rangers_bracer~epic~thorned": 112,
+   "rangers_bracer~epic~true": 112,
    "rangers_bracer~rare": 70,
+   "rangers_bracer~rare~deft": 70,
+   "rangers_bracer~rare~furlined": 70,
+   "rangers_bracer~rare~thorned": 70,
+   "rangers_bracer~rare~true": 70,
    "rangers_bracer~uncommon": 42,
    "reading_rune~epic": 80,
+   "reading_rune~epic~cleansing": 80,
+   "reading_rune~epic~farsighted": 80,
+   "reading_rune~epic~keen": 80,
+   "reading_rune~epic~lucky": 80,
+   "reading_rune~epic~thirsting": 80,
    "reading_rune~rare": 50,
+   "reading_rune~rare~cleansing": 50,
+   "reading_rune~rare~farsighted": 50,
+   "reading_rune~rare~keen": 50,
+   "reading_rune~rare~lucky": 50,
+   "reading_rune~rare~thirsting": 50,
    "reading_rune~uncommon": 30,
    "recurve_bow~epic": 176,
+   "recurve_bow~epic~keen": 176,
+   "recurve_bow~epic~rimed": 176,
+   "recurve_bow~epic~serrated": 176,
+   "recurve_bow~epic~thirsting": 176,
+   "recurve_bow~epic~true": 176,
+   "recurve_bow~epic~venomous": 176,
    "recurve_bow~rare": 110,
+   "recurve_bow~rare~keen": 110,
+   "recurve_bow~rare~rimed": 110,
+   "recurve_bow~rare~serrated": 110,
+   "recurve_bow~rare~thirsting": 110,
+   "recurve_bow~rare~true": 110,
+   "recurve_bow~rare~venomous": 110,
    "recurve_bow~uncommon": 66,
    "runed_blade~epic": 304,
+   "runed_blade~epic~keen": 304,
+   "runed_blade~epic~rimed": 304,
+   "runed_blade~epic~serrated": 304,
+   "runed_blade~epic~thirsting": 304,
+   "runed_blade~epic~true": 304,
+   "runed_blade~epic~venomous": 304,
    "runed_blade~rare": 190,
+   "runed_blade~rare~keen": 190,
+   "runed_blade~rare~rimed": 190,
+   "runed_blade~rare~serrated": 190,
+   "runed_blade~rare~thirsting": 190,
+   "runed_blade~rare~true": 190,
+   "runed_blade~rare~venomous": 190,
    "runed_blade~uncommon": 114,
    "runed_dagger~epic": 136,
+   "runed_dagger~epic~keen": 136,
+   "runed_dagger~epic~rimed": 136,
+   "runed_dagger~epic~serrated": 136,
+   "runed_dagger~epic~thirsting": 136,
+   "runed_dagger~epic~true": 136,
+   "runed_dagger~epic~venomous": 136,
    "runed_dagger~rare": 85,
+   "runed_dagger~rare~keen": 85,
+   "runed_dagger~rare~rimed": 85,
+   "runed_dagger~rare~serrated": 85,
+   "runed_dagger~rare~thirsting": 85,
+   "runed_dagger~rare~true": 85,
+   "runed_dagger~rare~venomous": 85,
    "runed_dagger~uncommon": 51,
    "runed_mail~epic": 400,
+   "runed_mail~epic~cleansing": 400,
+   "runed_mail~epic~furlined": 400,
+   "runed_mail~epic~tempered": 400,
+   "runed_mail~epic~thorned": 400,
+   "runed_mail~epic~watchful": 400,
    "runed_mail~rare": 250,
+   "runed_mail~rare~cleansing": 250,
+   "runed_mail~rare~furlined": 250,
+   "runed_mail~rare~tempered": 250,
+   "runed_mail~rare~thorned": 250,
+   "runed_mail~rare~watchful": 250,
    "runed_mail~uncommon": 150,
    "runed_vest~epic": 144,
+   "runed_vest~epic~cleansing": 144,
+   "runed_vest~epic~furlined": 144,
+   "runed_vest~epic~tempered": 144,
+   "runed_vest~epic~thorned": 144,
+   "runed_vest~epic~watchful": 144,
    "runed_vest~rare": 90,
+   "runed_vest~rare~cleansing": 90,
+   "runed_vest~rare~furlined": 90,
+   "runed_vest~rare~tempered": 90,
+   "runed_vest~rare~thorned": 90,
+   "runed_vest~rare~watchful": 90,
    "runed_vest~uncommon": 54,
    "sages_torc~epic": 440,
+   "sages_torc~epic~cleansing": 440,
+   "sages_torc~epic~farsighted": 440,
+   "sages_torc~epic~lucky": 440,
+   "sages_torc~epic~wayfarers": 440,
    "sages_torc~rare": 275,
+   "sages_torc~rare~cleansing": 275,
+   "sages_torc~rare~farsighted": 275,
+   "sages_torc~rare~lucky": 275,
+   "sages_torc~rare~wayfarers": 275,
    "sages_torc~uncommon": 165,
    "sealskin_boots~epic": 120,
+   "sealskin_boots~epic~furlined": 120,
+   "sealskin_boots~epic~nimble": 120,
+   "sealskin_boots~epic~watchful": 120,
+   "sealskin_boots~epic~wayfarers": 120,
    "sealskin_boots~rare": 75,
+   "sealskin_boots~rare~furlined": 75,
+   "sealskin_boots~rare~nimble": 75,
+   "sealskin_boots~rare~watchful": 75,
+   "sealskin_boots~rare~wayfarers": 75,
    "sealskin_boots~uncommon": 45,
    "sealskin_cloak~epic": 184,
+   "sealskin_cloak~epic~cleansing": 184,
+   "sealskin_cloak~epic~furlined": 184,
+   "sealskin_cloak~epic~tempered": 184,
+   "sealskin_cloak~epic~thorned": 184,
+   "sealskin_cloak~epic~watchful": 184,
    "sealskin_cloak~rare": 115,
+   "sealskin_cloak~rare~cleansing": 115,
+   "sealskin_cloak~rare~furlined": 115,
+   "sealskin_cloak~rare~tempered": 115,
+   "sealskin_cloak~rare~thorned": 115,
+   "sealskin_cloak~rare~watchful": 115,
    "sealskin_cloak~uncommon": 69,
    "seers_circlet~epic": 320,
+   "seers_circlet~epic~farsighted": 320,
+   "seers_circlet~epic~furlined": 320,
+   "seers_circlet~epic~tempered": 320,
+   "seers_circlet~epic~watchful": 320,
    "seers_circlet~rare": 200,
+   "seers_circlet~rare~farsighted": 200,
+   "seers_circlet~rare~furlined": 200,
+   "seers_circlet~rare~tempered": 200,
+   "seers_circlet~rare~watchful": 200,
    "seers_circlet~uncommon": 120,
    "shadow_boots~epic": 144,
+   "shadow_boots~epic~furlined": 144,
+   "shadow_boots~epic~nimble": 144,
+   "shadow_boots~epic~watchful": 144,
+   "shadow_boots~epic~wayfarers": 144,
    "shadow_boots~rare": 90,
+   "shadow_boots~rare~furlined": 90,
+   "shadow_boots~rare~nimble": 90,
+   "shadow_boots~rare~watchful": 90,
+   "shadow_boots~rare~wayfarers": 90,
    "shadow_boots~uncommon": 54,
    "shieldbreaker~epic": 192,
+   "shieldbreaker~epic~keen": 192,
+   "shieldbreaker~epic~rimed": 192,
+   "shieldbreaker~epic~serrated": 192,
+   "shieldbreaker~epic~thirsting": 192,
+   "shieldbreaker~epic~true": 192,
+   "shieldbreaker~epic~venomous": 192,
    "shieldbreaker~rare": 120,
+   "shieldbreaker~rare~keen": 120,
+   "shieldbreaker~rare~rimed": 120,
+   "shieldbreaker~rare~serrated": 120,
+   "shieldbreaker~rare~thirsting": 120,
+   "shieldbreaker~rare~true": 120,
+   "shieldbreaker~rare~venomous": 120,
    "shieldbreaker~uncommon": 72,
    "ship_ticket": 12,
    "silent_boots~epic": 240,
+   "silent_boots~epic~furlined": 240,
+   "silent_boots~epic~nimble": 240,
+   "silent_boots~epic~watchful": 240,
+   "silent_boots~epic~wayfarers": 240,
    "silent_boots~rare": 150,
+   "silent_boots~rare~furlined": 150,
+   "silent_boots~rare~nimble": 150,
+   "silent_boots~rare~watchful": 150,
+   "silent_boots~rare~wayfarers": 150,
    "silent_boots~uncommon": 90,
    "silver_blade~epic": 168,
+   "silver_blade~epic~keen": 168,
+   "silver_blade~epic~rimed": 168,
+   "silver_blade~epic~serrated": 168,
+   "silver_blade~epic~thirsting": 168,
+   "silver_blade~epic~true": 168,
+   "silver_blade~epic~venomous": 168,
    "silver_blade~rare": 105,
+   "silver_blade~rare~keen": 105,
+   "silver_blade~rare~rimed": 105,
+   "silver_blade~rare~serrated": 105,
+   "silver_blade~rare~thirsting": 105,
+   "silver_blade~rare~true": 105,
+   "silver_blade~rare~venomous": 105,
    "silver_blade~uncommon": 63,
    "silver_mace~epic": 224,
+   "silver_mace~epic~keen": 224,
+   "silver_mace~epic~rimed": 224,
+   "silver_mace~epic~serrated": 224,
+   "silver_mace~epic~thirsting": 224,
+   "silver_mace~epic~true": 224,
+   "silver_mace~epic~venomous": 224,
    "silver_mace~rare": 140,
+   "silver_mace~rare~keen": 140,
+   "silver_mace~rare~rimed": 140,
+   "silver_mace~rare~serrated": 140,
+   "silver_mace~rare~thirsting": 140,
+   "silver_mace~rare~true": 140,
+   "silver_mace~rare~venomous": 140,
    "silver_mace~uncommon": 84,
    "silver_ring~epic": 160,
+   "silver_ring~epic~cleansing": 160,
+   "silver_ring~epic~farsighted": 160,
+   "silver_ring~epic~lucky": 160,
+   "silver_ring~epic~wayfarers": 160,
    "silver_ring~rare": 100,
+   "silver_ring~rare~cleansing": 100,
+   "silver_ring~rare~farsighted": 100,
+   "silver_ring~rare~lucky": 100,
+   "silver_ring~rare~wayfarers": 100,
    "silver_ring~uncommon": 60,
    "sling~epic": 72,
+   "sling~epic~keen": 72,
+   "sling~epic~rimed": 72,
+   "sling~epic~serrated": 72,
+   "sling~epic~thirsting": 72,
+   "sling~epic~true": 72,
+   "sling~epic~venomous": 72,
    "sling~rare": 45,
+   "sling~rare~keen": 45,
+   "sling~rare~rimed": 45,
+   "sling~rare~serrated": 45,
+   "sling~rare~thirsting": 45,
+   "sling~rare~true": 45,
+   "sling~rare~venomous": 45,
    "sling~uncommon": 27,
    "snowshoes~epic": 112,
+   "snowshoes~epic~furlined": 112,
+   "snowshoes~epic~nimble": 112,
+   "snowshoes~epic~watchful": 112,
+   "snowshoes~epic~wayfarers": 112,
    "snowshoes~rare": 70,
+   "snowshoes~rare~furlined": 70,
+   "snowshoes~rare~nimble": 70,
+   "snowshoes~rare~watchful": 70,
+   "snowshoes~rare~wayfarers": 70,
    "snowshoes~uncommon": 42,
    "soft_jerkin~epic": 128,
+   "soft_jerkin~epic~cleansing": 128,
+   "soft_jerkin~epic~furlined": 128,
+   "soft_jerkin~epic~tempered": 128,
+   "soft_jerkin~epic~thorned": 128,
+   "soft_jerkin~epic~watchful": 128,
    "soft_jerkin~rare": 80,
+   "soft_jerkin~rare~cleansing": 80,
+   "soft_jerkin~rare~furlined": 80,
+   "soft_jerkin~rare~tempered": 80,
+   "soft_jerkin~rare~thorned": 80,
+   "soft_jerkin~rare~watchful": 80,
    "soft_jerkin~uncommon": 48,
    "spiked_mail~epic": 144,
+   "spiked_mail~epic~cleansing": 144,
+   "spiked_mail~epic~furlined": 144,
+   "spiked_mail~epic~tempered": 144,
+   "spiked_mail~epic~thorned": 144,
+   "spiked_mail~epic~watchful": 144,
    "spiked_mail~rare": 90,
+   "spiked_mail~rare~cleansing": 90,
+   "spiked_mail~rare~furlined": 90,
+   "spiked_mail~rare~tempered": 90,
+   "spiked_mail~rare~thorned": 90,
+   "spiked_mail~rare~watchful": 90,
    "spiked_mail~uncommon": 54,
    "spiked_shield~epic": 128,
+   "spiked_shield~epic~lucky": 128,
+   "spiked_shield~epic~tempered": 128,
+   "spiked_shield~epic~thorned": 128,
+   "spiked_shield~epic~watchful": 128,
    "spiked_shield~rare": 80,
+   "spiked_shield~rare~lucky": 80,
+   "spiked_shield~rare~tempered": 80,
+   "spiked_shield~rare~thorned": 80,
+   "spiked_shield~rare~watchful": 80,
    "spiked_shield~uncommon": 48,
    "spirit_bell~epic": 240,
+   "spirit_bell~epic~cleansing": 240,
+   "spirit_bell~epic~farsighted": 240,
+   "spirit_bell~epic~keen": 240,
+   "spirit_bell~epic~lucky": 240,
+   "spirit_bell~epic~thirsting": 240,
    "spirit_bell~rare": 150,
+   "spirit_bell~rare~cleansing": 150,
+   "spirit_bell~rare~farsighted": 150,
+   "spirit_bell~rare~keen": 150,
+   "spirit_bell~rare~lucky": 150,
+   "spirit_bell~rare~thirsting": 150,
    "spirit_bell~uncommon": 90,
    "spirit_rune~epic": 152,
+   "spirit_rune~epic~cleansing": 152,
+   "spirit_rune~epic~farsighted": 152,
+   "spirit_rune~epic~keen": 152,
+   "spirit_rune~epic~lucky": 152,
+   "spirit_rune~epic~thirsting": 152,
    "spirit_rune~rare": 95,
+   "spirit_rune~rare~cleansing": 95,
+   "spirit_rune~rare~farsighted": 95,
+   "spirit_rune~rare~keen": 95,
+   "spirit_rune~rare~lucky": 95,
+   "spirit_rune~rare~thirsting": 95,
    "spirit_rune~uncommon": 57,
    "steel_helm~epic": 176,
+   "steel_helm~epic~farsighted": 176,
+   "steel_helm~epic~furlined": 176,
+   "steel_helm~epic~tempered": 176,
+   "steel_helm~epic~watchful": 176,
    "steel_helm~rare": 110,
+   "steel_helm~rare~farsighted": 110,
+   "steel_helm~rare~furlined": 110,
+   "steel_helm~rare~tempered": 110,
+   "steel_helm~rare~watchful": 110,
    "steel_helm~uncommon": 66,
    "steel_sabre~epic": 184,
+   "steel_sabre~epic~keen": 184,
+   "steel_sabre~epic~rimed": 184,
+   "steel_sabre~epic~serrated": 184,
+   "steel_sabre~epic~thirsting": 184,
+   "steel_sabre~epic~true": 184,
+   "steel_sabre~epic~venomous": 184,
    "steel_sabre~rare": 115,
+   "steel_sabre~rare~keen": 115,
+   "steel_sabre~rare~rimed": 115,
+   "steel_sabre~rare~serrated": 115,
+   "steel_sabre~rare~thirsting": 115,
+   "steel_sabre~rare~true": 115,
+   "steel_sabre~rare~venomous": 115,
    "steel_sabre~uncommon": 69,
    "storm_bow~epic": 232,
+   "storm_bow~epic~keen": 232,
+   "storm_bow~epic~rimed": 232,
+   "storm_bow~epic~serrated": 232,
+   "storm_bow~epic~thirsting": 232,
+   "storm_bow~epic~true": 232,
+   "storm_bow~epic~venomous": 232,
    "storm_bow~rare": 145,
+   "storm_bow~rare~keen": 145,
+   "storm_bow~rare~rimed": 145,
+   "storm_bow~rare~serrated": 145,
+   "storm_bow~rare~thirsting": 145,
+   "storm_bow~rare~true": 145,
+   "storm_bow~rare~venomous": 145,
    "storm_bow~uncommon": 87,
    "sweeping_glaive~epic": 336,
+   "sweeping_glaive~epic~keen": 336,
+   "sweeping_glaive~epic~rimed": 336,
+   "sweeping_glaive~epic~serrated": 336,
+   "sweeping_glaive~epic~thirsting": 336,
+   "sweeping_glaive~epic~true": 336,
+   "sweeping_glaive~epic~venomous": 336,
    "sweeping_glaive~rare": 210,
+   "sweeping_glaive~rare~keen": 210,
+   "sweeping_glaive~rare~rimed": 210,
+   "sweeping_glaive~rare~serrated": 210,
+   "sweeping_glaive~rare~thirsting": 210,
+   "sweeping_glaive~rare~true": 210,
+   "sweeping_glaive~rare~venomous": 210,
    "sweeping_glaive~uncommon": 126,
    "throwing_axes~epic": 136,
+   "throwing_axes~epic~cleansing": 136,
+   "throwing_axes~epic~farsighted": 136,
+   "throwing_axes~epic~keen": 136,
+   "throwing_axes~epic~lucky": 136,
+   "throwing_axes~epic~thirsting": 136,
    "throwing_axes~rare": 85,
+   "throwing_axes~rare~cleansing": 85,
+   "throwing_axes~rare~farsighted": 85,
+   "throwing_axes~rare~keen": 85,
+   "throwing_axes~rare~lucky": 85,
+   "throwing_axes~rare~thirsting": 85,
    "throwing_axes~uncommon": 51,
    "tide_amulet~epic": 144,
+   "tide_amulet~epic~cleansing": 144,
+   "tide_amulet~epic~farsighted": 144,
+   "tide_amulet~epic~lucky": 144,
+   "tide_amulet~epic~wayfarers": 144,
    "tide_amulet~rare": 90,
+   "tide_amulet~rare~cleansing": 90,
+   "tide_amulet~rare~farsighted": 90,
+   "tide_amulet~rare~lucky": 90,
+   "tide_amulet~rare~wayfarers": 90,
    "tide_amulet~uncommon": 54,
    "tide_charm~epic": 160,
+   "tide_charm~epic~cleansing": 160,
+   "tide_charm~epic~farsighted": 160,
+   "tide_charm~epic~lucky": 160,
+   "tide_charm~epic~wayfarers": 160,
    "tide_charm~rare": 100,
+   "tide_charm~rare~cleansing": 100,
+   "tide_charm~rare~farsighted": 100,
+   "tide_charm~rare~lucky": 100,
+   "tide_charm~rare~wayfarers": 100,
    "tide_charm~uncommon": 60,
    "tower_shield~epic": 152,
+   "tower_shield~epic~lucky": 152,
+   "tower_shield~epic~tempered": 152,
+   "tower_shield~epic~thorned": 152,
+   "tower_shield~epic~watchful": 152,
    "tower_shield~rare": 95,
+   "tower_shield~rare~lucky": 95,
+   "tower_shield~rare~tempered": 95,
+   "tower_shield~rare~thorned": 95,
+   "tower_shield~rare~watchful": 95,
    "tower_shield~uncommon": 57,
    "trackers_hood~epic": 144,
+   "trackers_hood~epic~farsighted": 144,
+   "trackers_hood~epic~furlined": 144,
+   "trackers_hood~epic~tempered": 144,
+   "trackers_hood~epic~watchful": 144,
    "trackers_hood~rare": 90,
+   "trackers_hood~rare~farsighted": 90,
+   "trackers_hood~rare~furlined": 90,
+   "trackers_hood~rare~tempered": 90,
+   "trackers_hood~rare~watchful": 90,
    "trackers_hood~uncommon": 54,
    "trappers_gloves~epic": 136,
+   "trappers_gloves~epic~deft": 136,
+   "trappers_gloves~epic~furlined": 136,
+   "trappers_gloves~epic~thorned": 136,
+   "trappers_gloves~epic~true": 136,
    "trappers_gloves~rare": 85,
+   "trappers_gloves~rare~deft": 85,
+   "trappers_gloves~rare~furlined": 85,
+   "trappers_gloves~rare~thorned": 85,
+   "trappers_gloves~rare~true": 85,
    "trappers_gloves~uncommon": 51,
    "vial_launcher~epic": 136,
+   "vial_launcher~epic~keen": 136,
+   "vial_launcher~epic~rimed": 136,
+   "vial_launcher~epic~serrated": 136,
+   "vial_launcher~epic~thirsting": 136,
+   "vial_launcher~epic~true": 136,
+   "vial_launcher~epic~venomous": 136,
    "vial_launcher~rare": 85,
+   "vial_launcher~rare~keen": 85,
+   "vial_launcher~rare~rimed": 85,
+   "vial_launcher~rare~serrated": 85,
+   "vial_launcher~rare~thirsting": 85,
+   "vial_launcher~rare~true": 85,
+   "vial_launcher~rare~venomous": 85,
    "vial_launcher~uncommon": 51,
    "war_hammer~epic": 224,
+   "war_hammer~epic~keen": 224,
+   "war_hammer~epic~rimed": 224,
+   "war_hammer~epic~serrated": 224,
+   "war_hammer~epic~thirsting": 224,
+   "war_hammer~epic~true": 224,
+   "war_hammer~epic~venomous": 224,
    "war_hammer~rare": 140,
+   "war_hammer~rare~keen": 140,
+   "war_hammer~rare~rimed": 140,
+   "war_hammer~rare~serrated": 140,
+   "war_hammer~rare~thirsting": 140,
+   "war_hammer~rare~true": 140,
+   "war_hammer~rare~venomous": 140,
    "war_hammer~uncommon": 84,
    "watch_seal~epic": 280,
+   "watch_seal~epic~cleansing": 280,
+   "watch_seal~epic~farsighted": 280,
+   "watch_seal~epic~keen": 280,
+   "watch_seal~epic~lucky": 280,
+   "watch_seal~epic~thirsting": 280,
    "watch_seal~rare": 175,
+   "watch_seal~rare~cleansing": 175,
+   "watch_seal~rare~farsighted": 175,
+   "watch_seal~rare~keen": 175,
+   "watch_seal~rare~lucky": 175,
+   "watch_seal~rare~thirsting": 175,
    "watch_seal~uncommon": 105,
    "water_staff~epic": 288,
+   "water_staff~epic~keen": 288,
+   "water_staff~epic~rimed": 288,
+   "water_staff~epic~serrated": 288,
+   "water_staff~epic~thirsting": 288,
+   "water_staff~epic~true": 288,
+   "water_staff~epic~venomous": 288,
    "water_staff~rare": 180,
+   "water_staff~rare~keen": 180,
+   "water_staff~rare~rimed": 180,
+   "water_staff~rare~serrated": 180,
+   "water_staff~rare~thirsting": 180,
+   "water_staff~rare~true": 180,
+   "water_staff~rare~venomous": 180,
    "water_staff~uncommon": 108
   },
   "placeStations": {
@@ -33468,6 +34526,10 @@
    "epic": {
     "level": 15
    },
+   "oldText": {
+    "epic": "Epic: +2, and +1 on a skill.",
+    "rare": "Rare: +1, and +1 on a skill."
+   },
    "price": {
     "epic": 4,
     "rare": 2.5,
@@ -33478,8 +34540,8 @@
     "x2Level": 8
    },
    "text": {
-    "epic": "Epic: +2, and +1 on a skill.",
-    "rare": "Rare: +1, and +1 on a skill.",
+    "epic": "Epic: +2, and a stronger trait.",
+    "rare": "Rare: +1, and a trait.",
     "uncommon": "Uncommon: +1."
    },
    "tiers": [
@@ -33487,6 +34549,296 @@
     "rare",
     "epic"
    ],
+   "traits": {
+    "cleansing": {
+     "epic": {
+      "immune": [
+       "poisoned",
+       "blinded"
+      ]
+     },
+     "name": "Cleansing",
+     "rare": {
+      "immune": [
+       "poisoned"
+      ]
+     },
+     "text": "No poison takes hold: no Poisoned."
+    },
+    "deft": {
+     "epic": {
+      "skills": {
+       "craft": 2
+      }
+     },
+     "name": "Deft",
+     "rare": {
+      "skills": {
+       "craft": 1
+      }
+     },
+     "text": "Your hands know the work: crafting comes easier."
+    },
+    "farsighted": {
+     "epic": {
+      "passive": {
+       "foresight": true
+      },
+      "skills": {
+       "lore": 1
+      }
+     },
+     "name": "Far-sighted",
+     "rare": {
+      "passive": {
+       "foresight": true
+      }
+     },
+     "text": "On a check you may look at the next card first."
+    },
+    "furlined": {
+     "epic": {
+      "immune": [
+       "frostbitten"
+      ],
+      "skills": {
+       "survival": 1
+      }
+     },
+     "name": "Fur-lined",
+     "rare": {
+      "immune": [
+       "frostbitten"
+      ]
+     },
+     "text": "The cold cannot bite: no Frostbitten."
+    },
+    "keen": {
+     "epic": {
+      "passive": {
+       "critDmg": 4
+      }
+     },
+     "name": "Keen",
+     "rare": {
+      "passive": {
+       "critDmg": 2
+      }
+     },
+     "text": "A ×2 cuts deeper still."
+    },
+    "lucky": {
+     "epic": {
+      "passive": {
+       "swapCard": true
+      },
+      "skills": {
+       "persuasion": 1
+      }
+     },
+     "name": "Lucky",
+     "rare": {
+      "passive": {
+       "swapCard": true
+      }
+     },
+     "text": "Once a fight you may draw your card again."
+    },
+    "nimble": {
+     "epic": {
+      "passive": {
+       "evasion": 2
+      }
+     },
+     "name": "Nimble",
+     "rare": {
+      "passive": {
+       "evasion": 1
+      }
+     },
+     "text": "Blows miss you more often."
+    },
+    "rimed": {
+     "epic": {
+      "causes": {
+       "frostbitten": "hit"
+      }
+     },
+     "name": "Rime-touched",
+     "rare": {
+      "causes": {
+       "frostbitten": "good"
+      }
+     },
+     "text": "A good hit leaves them Frostbitten."
+    },
+    "serrated": {
+     "epic": {
+      "causes": {
+       "wounded": "hit"
+      }
+     },
+     "name": "Serrated",
+     "rare": {
+      "causes": {
+       "wounded": "good"
+      }
+     },
+     "text": "A good hit leaves them Wounded."
+    },
+    "tempered": {
+     "epic": {
+      "passive": {
+       "dmgReduce": 2
+      }
+     },
+     "name": "Tempered",
+     "rare": {
+      "passive": {
+       "dmgReduce": 1
+      }
+     },
+     "text": "Blows do a little less."
+    },
+    "thirsting": {
+     "epic": {
+      "passive": {
+       "leech": 2
+      }
+     },
+     "name": "Thirsting",
+     "rare": {
+      "passive": {
+       "leech": 1
+      }
+     },
+     "text": "A hit gives you a little health back."
+    },
+    "thorned": {
+     "epic": {
+      "passive": {
+       "riposte": 2
+      }
+     },
+     "name": "Thorned",
+     "rare": {
+      "passive": {
+       "riposte": 1
+      }
+     },
+     "text": "The first blow against you each fight is paid back."
+    },
+    "true": {
+     "epic": {
+      "passive": {
+       "sureHit": 2
+      }
+     },
+     "name": "True",
+     "rare": {
+      "passive": {
+       "sureHit": 1
+      }
+     },
+     "text": "Your blows find their way more often."
+    },
+    "venomous": {
+     "epic": {
+      "causes": {
+       "poisoned": "hit"
+      }
+     },
+     "name": "Venomous",
+     "rare": {
+      "causes": {
+       "poisoned": "good"
+      }
+     },
+     "text": "A good hit leaves them Poisoned."
+    },
+    "watchful": {
+     "epic": {
+      "passive": {
+       "quick": 3
+      }
+     },
+     "name": "Watchful",
+     "rare": {
+      "passive": {
+       "quick": 2
+      }
+     },
+     "text": "You act sooner in a fight."
+    },
+    "wayfarers": {
+     "epic": {
+      "passive": {
+       "roadSafe": 0.2
+      }
+     },
+     "name": "Wayfarer's",
+     "rare": {
+      "passive": {
+       "roadSafe": 0.1
+      }
+     },
+     "text": "Less finds you on the road."
+    }
+   },
+   "traitsFor": {
+    "body": [
+     "thorned",
+     "tempered",
+     "furlined",
+     "watchful",
+     "cleansing"
+    ],
+    "feet": [
+     "wayfarers",
+     "nimble",
+     "furlined",
+     "watchful"
+    ],
+    "hands": [
+     "true",
+     "deft",
+     "furlined",
+     "thorned"
+    ],
+    "head": [
+     "tempered",
+     "furlined",
+     "farsighted",
+     "watchful"
+    ],
+    "main": [
+     "serrated",
+     "rimed",
+     "venomous",
+     "keen",
+     "thirsting",
+     "true"
+    ],
+    "neck": [
+     "lucky",
+     "farsighted",
+     "cleansing",
+     "wayfarers"
+    ],
+    "off": [
+     "thorned",
+     "tempered",
+     "watchful",
+     "lucky"
+    ],
+    "trinket": [
+     "lucky",
+     "farsighted",
+     "cleansing",
+     "keen",
+     "thirsting"
+    ]
+   },
    "uncommon": {
     "margin": 2
    }

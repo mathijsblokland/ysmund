@@ -9,7 +9,7 @@
     save, bindChrome, ensureCraft, knows, coach, levelPct, openView, render, R, L, parchment, isHome, homeBonus,
     passiveFrom, darkChip, cardSign, cardFaceBig, SKILL_STYLE, feel, hear, testDone, missingFor, levelLocked, capNow,
     takeMat, giveMat, passTime, showCheck, cookHelp, craftBonusOf, toolBonus, craftXp, passive, qualityOf, usualPrice, addXp,
-    craftChoices, craftQuestCheck, levelGate, hub, rumourLines, heardOf, hearTowns, tipCard, infoText, bagSlots
+    craftChoices, craftQuestCheck, levelGate, hub, rumourLines, heardOf, hearTowns, tipCard, infoText, bagSlots, iname
   } = E;
   // These come from a part that starts later.
   const goodPic = (...a) => E.goodPic(...a);
@@ -259,14 +259,14 @@
       // Gear gets a quality instead of an extra piece (craften v3): how well the test went, your level, a rare material.
       const q = R_.quality ? qualityOf(R_, res, lvBefore) : null; if (q) fine = false;
       let n = R_.n + (fine ? 1 : 0) + (skilled ? 1 : 0) + (r === 'healing_draught' ? passive(E.S, 'brewMore') || 0 : 0);
-      if (R_.makes) H.give(E.S, q && q !== 'common' ? R_.makes + '~' + q : R_.makes, n);
+      const got = R_.makes && (q && q !== 'common' ? H.withTrait(R_.makes, q) : R_.makes); if (got) H.give(E.S, got, n);
       if (R_.mat) n = giveMat(E.S, R_.mat, n) || R_.n;   // an extra one that does not fit is not counted; makeRecipe checked the room for the plain count
       if (R_.crate) { const c = ensureTrade(E.S), had = c.goods[R_.crate] || 0, worth = T().goods[R_.crate].base * T().made;   // what it would have cost to buy
         c.cost[R_.crate] = Math.round(((c.cost[R_.crate] || 0) * had + worth * n) / (had + n) * 10) / 10; c.goods[R_.crate] = had + n; }
       if (R_.fx === 'harness') { ensureTrade(E.S); E.S.cart.cap += CR().harnessBonus; E.S.cart.harness = true; }
       if (R_.cart) { ensureTrade(E.S); E.S.cart.works = E.S.cart.works || {}; E.S.cart.works[r] = 1; }   // work on your cart (craften v3), for any cart you own
       E.S.stats.crafted = (E.S.stats.crafted || 0) + 1; if (!E.S.made[r]) addXp(E.S, 1); E.S.made[r] = (E.S.made[r] || 0) + 1; if (R_.craft === 'cooking') E.S.flags.craft_cooked = true;
-      msg = esc(R_.crate ? ui(n > 1 ? 'madeCrates' : 'madeCrate', { n, g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : q && q !== 'common' ? ui('madeQuality', { r: recipeName(r), q: ui('q_' + q) }) : R_.makes || R_.mat ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
+      msg = esc(R_.crate ? ui(n > 1 ? 'madeCrates' : 'madeCrate', { n, g: gname(R_.crate) }) : fine ? ui('madeFine', { r: recipeName(r), n }) : q && q !== 'common' ? ui('madeQuality', { r: got ? iname(got) : recipeName(r), q: ui('q_' + q) }) : R_.makes || R_.mat ? ui('madeIt', { r: recipeName(r), n }) : ui('fittedIt', { r: recipeName(r) }));
       if (skilled) msg += ' ' + esc(ui('skilledExtra'));
       const lvNow = craftLevel(R_.craft); if (lvNow > lvBefore) { msg += ' ' + esc(ui('craftLevelUp', { c: ui('craft_' + R_.craft), n: lvNow }));
         const opts = craftChoices(R_.craft, lvNow); if (opts.length) E.S.craftChoice = { craft: R_.craft, lv: lvNow, opts }; }

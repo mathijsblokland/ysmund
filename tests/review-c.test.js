@@ -156,8 +156,8 @@ test('hireling goals count from the day they join, and nobody leaves within 20 d
   g.S.crew[0].since -= 19; H(g).checkGoals(); assert.equal(g.S.crew.length, 1, '19 days is not enough');
   g.S.crew[0].since -= 1; H(g).checkGoals();
   assert.equal(g.S.crew.length, 0, 'now they say goodbye');
-  const mottos = Array.from(g.w.CARAVAN.hire.mottos, m => m.goal.type);
-  assert.deepEqual(mottos.sort(), ['earned', 'places', 'recipes', 'roadFights', 'searches']);
+  const mottos = [...new Set(g.w.CARAVAN.hire.mottos.map(m => m.goal.type))];   // every kind of goal there is
+  assert.deepEqual(mottos.sort(), ['days', 'earned', 'fights', 'places', 'profit', 'recipes', 'roadFights', 'searches']);
 });
 
 test('a fight on the road counts for "Never back down"; a fight in town does not', () => {

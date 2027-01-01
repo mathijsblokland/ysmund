@@ -129,7 +129,7 @@ test('where you learn the new recipes', () => {
   g.S.rep.watch = 1; g.at('w_ys_watch'); g.pick('salve'); assert.ok(H(g).knows(g.S, 'frost_salve')); assert.equal(g.S.items.frost_salve, 1);
   g.S.place = 'saltmere'; g.at('w_sm_market'); g.pick('pack crates'); assert.ok(H(g).knows(g.S, 'fur_bundle'));
   g.S.place = 'greyhold'; g.at('w_gh_forge'); assert.match(g.choices().find(t => /silver blade/.test(t)), /Only for friends of the Guild/);
-  g.S.rep.guild = 1; g.at('w_gh_forge'); g.pick('silver blade'); assert.ok(H(g).knows(g.S, 'silver_blade'));
+  g.S.rep.guild = 1; g.S.gold = 100; g.at('w_gh_forge'); g.pick('silver blade'); assert.ok(H(g).knows(g.S, 'silver_blade'));
   g.S.place = 'camp'; g.at('w_camp_elder'); assert.ok(!g.choices().some(t => /cloaks/.test(t))); g.S.rep.rimeborn = 2; g.at('w_camp_elder'); g.pick('cloaks'); assert.ok(H(g).knows(g.S, 'fur_cloak'));
   g.S.place = 'greyhold'; g.S.skills.survival = 5; g.nextCards('+2'); g.at('w_gh_inn'); g.pick("miner's pie"); assert.ok(H(g).knows(g.S, 'miners_pie'));
   g.S.place = 'saltmere'; g.S.quests.q_letter = 'done'; g.at('w_sm_abbey'); g.pick('tide amulet'); assert.ok(H(g).knows(g.S, 'tide_amulet'));

@@ -186,17 +186,17 @@ STORY({
           go: 'w_gh_forge' },
 
         { id: 'learn-silver-blade',
-          title: 'Ask the smith to teach you a silver blade (25 crowns)',
+          title: 'Ask the smith to teach you a silver blade (70 crowns)',
           show: 'not recipe.silver_blade',
-          need: 'gold >= 25 and rep.guild >= 1',
+          need: 'gold >= 70 and rep.guild >= 1',
           needText: {
             if: 'rep.guild < 1',
             text: 'Only for friends of the Guild',
-            else: 'Needs 25 crowns'
+            else: 'Needs 70 crowns'
           },
           text: `"Silver on the edge, iron in the heart," the smith says. "The hollowed hate it. Do
                  not ask me how I know." **New recipe: Silver Blade.**`,
-          effect: { gold: -25, recipe: 'silver_blade' },
+          effect: { gold: -70, recipe: 'silver_blade' },
           go: 'w_gh_forge' },
 
         { id: 'work-guild-shift',

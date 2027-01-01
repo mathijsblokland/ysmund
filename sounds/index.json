@@ -1,0 +1,292 @@
+{
+ "amb_harbour": {
+  "waar": "Haven, Sunken Quay, wrak, Skerry Point, zoutvlakte",
+  "sec": 30,
+  "bronnen": [
+   {
+    "soort": "proefmix"
+   }
+  ]
+ },
+ "atk_axe": {
+  "waar": "Bijl en War Axe",
+  "sec": 0.75,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A huge viking war axe swung with both hands: a slow heavy whoosh building in power, leather grip creaking. Full-bodied, tactile, clean one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "atk_blade": {
+  "waar": "Zwaard, Silver Blade, Oathblade",
+  "sec": 0.75,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A heroic knight's longsword drawn through the air in one powerful swing: a clear steel ring and a sharp full whoosh. Full-bodied, tactile, clean one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "atk_blast": {
+  "waar": "Firepot en Grand Detonation",
+  "sec": 1.55,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A magical fire bomb explodes: a huge deep boom with a punchy shockwave, roaring flames, and burning debris raining down on stone. Full-bodied, tactile, clean one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "atk_block": {
+  "waar": "Verdedigen en schild",
+  "sec": 0.7,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A sturdy round viking shield raised and braced: solid wood and iron thunk, strong and safe. Full-bodied, tactile, clean one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "atk_blunt": {
+  "waar": "Pestle Mace en blote handen",
+  "sec": 0.7,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A heavy iron mace swung in a wide arc: a deep, weighty, rolling whoosh. Full-bodied, tactile, clean one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "atk_bow": {
+  "waar": "Bogen en alle schoten",
+  "sec": 1.05,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "An elven-style longbow: the wood tightens, the string snaps loose with a strong twang, and the arrow whistles away. Full-bodied, tactile, clean one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "atk_dagger": {
+  "waar": "Dolk, stiletto, aanval uit de schaduw",
+  "sec": 0.4,
+  "bronnen": [
+   {
+    "soort": "proefmix"
+   }
+  ]
+ },
+ "atk_fire": {
+  "waar": "Vuurspreuken en Ember Breath",
+  "sec": 1.1,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A roaring fireball spell: flames ignite with a deep whoof, rush forward like dragon breath, and leave crackling embers. Enchanting, magical, polished one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "atk_frost": {
+  "waar": "Vorstspreuken en Frost Flask",
+  "sec": 1.2,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "An ice spell freezes everything: a glittering blast of cold wind, then crystals growing fast with bright glassy crackles. Enchanting, magical, polished one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "atk_magic": {
+  "waar": "Staf, Ash Wand, gewone spreuk",
+  "sec": 1.3,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A wizard casts an arcane bolt: magic energy gathers in a rising glowing hum, then bursts out with a bright crackling whoosh and a sparkling tail. Enchanting, magical, polished one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "atk_miss": {
+  "waar": "Mis",
+  "sec": 0.4,
+  "bronnen": [
+   {
+    "soort": "proefmix"
+   }
+  ]
+ },
+ "atk_smoke": {
+  "waar": "Rook, afleiden, vluchten",
+  "sec": 1,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A rogue's smoke bomb: a soft pop, a thick magical puff of smoke, and light footsteps running away through snow. Full-bodied, tactile, clean one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "atk_spear": {
+  "waar": "Speer",
+  "sec": 0.45,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A long war spear thrust forward by a warrior: a fast piercing whoosh with a short wooden shaft vibration. Full-bodied, tactile, clean one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "atk_throw": {
+  "waar": "Vial Launcher en gegooide flesjes",
+  "sec": 1.2,
+  "bronnen": [
+   {
+    "soort": "proefmix"
+   }
+  ]
+ },
+ "card_flip": {
+  "waar": "Kaart omdraaien",
+  "sec": 0.68,
+  "bronnen": [
+   {
+    "soort": "proefmix"
+   }
+  ]
+ },
+ "card_shuffle": {
+  "waar": "Kaarten schudden",
+  "sec": 2.08,
+  "bronnen": [
+   {
+    "soort": "proefmix"
+   }
+  ]
+ },
+ "coins": {
+  "waar": "Goud erbij of eraf",
+  "sec": 0.69,
+  "bronnen": [
+   {
+    "soort": "proefmix"
+   }
+  ]
+ },
+ "drink": {
+  "waar": "Drankje of eten",
+  "sec": 1.68,
+  "bronnen": [
+   {
+    "soort": "proefmix"
+   }
+  ]
+ },
+ "foe_wolf_attack": {
+  "waar": "Frost Wolf: aanval",
+  "sec": 1.03,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A giant frost wolf lunges: a savage deep snarl and a snapping bite, icy breath. Believable fantasy creature, powerful, close one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "foe_wolf_end": {
+  "waar": "Frost Wolf: einde",
+  "sec": 1.8,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A giant frost wolf is defeated: a fading howl, then its heavy body drops into soft snow and turns to frost. Believable fantasy creature, powerful, close one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "foe_wolf_hurt": {
+  "waar": "Frost Wolf: geraakt",
+  "sec": 0.88,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A giant frost wolf is wounded: a sharp angry yelp turning into a growl. Believable fantasy creature, powerful, close one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "heal": {
+  "waar": "Genezen",
+  "sec": 1.13,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A healing spell: a warm golden glow rising with soft harp notes and gentle sparkles, like sunlight and a relieved breath, comforting. Enchanting, magical, polished one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "hit_armour": {
+  "waar": "Raak op pantser of schild",
+  "sec": 0.58,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A sword strikes heavy plate armour: a strong metallic clang with a deep punch and a few bright sparks. Full-bodied, tactile, clean one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "hit_body": {
+  "waar": "Raak op mens of dier, en op je held",
+  "sec": 0.43,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A powerful fantasy combat hit on a body in leather and fur: a deep punchy thud with a short snappy attack. Full-bodied, tactile, clean one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "hit_ice": {
+  "waar": "Raak op de Silence en op schubben",
+  "sec": 0.6,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "A weapon smashes into enchanted ice armour: a hard crystal crack, then glittering shards tinkling onto stone. it should be a vibarant crash on the icy armor Full-bodied, tactile, clean one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "level_up": {
+  "waar": "Nieuw level",
+  "sec": 2.24,
+  "bronnen": [
+   {
+    "soort": "proefmix"
+   }
+  ]
+ },
+ "page": {
+  "waar": "Bladzijde of paneel",
+  "sec": 0.98,
+  "bronnen": [
+   {
+    "soort": "proefmix"
+   }
+  ]
+ },
+ "test_bad": {
+  "waar": "Test mislukt",
+  "sec": 1.08,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "Failure cue: two soft descending wooden marimba notes in a minor key, a spark of magic fizzling out like a candle, a gentle and slightly playful let-down. Enchanting, magical, polished one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ },
+ "test_good": {
+  "waar": "Test geslaagd",
+  "sec": 1.08,
+  "bronnen": [
+   {
+    "soort": "elevenlabs",
+    "tekst": "Success reward: a bright, high, ascending sparkle of three crystal bell notes in a major key over a soft warm harp shimmer, joyful, hopeful and gentle on the ears. Enchanting, magical, polished one-shot. Premium sound design for a magical fantasy adventure game. Enchanting, magical, polished one-shot. Premium sound design for a magical fantasy adventure game, set in a frozen medieval harbour full of old legends. Rich, organic, cinematic."
+   }
+  ]
+ }
+}

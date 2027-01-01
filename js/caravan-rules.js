@@ -126,7 +126,7 @@
     for (const [f, w] of all) { if (r < w) { folk = f; break; } r -= w; }
     const kind = Math.random() < 0.5 ? 'm' : 'f', pool = HI.names[folk][kind].filter(n => !taken.has(n)), list = pool.length ? pool : HI.names[folk][kind];
     const name = list[Math.floor(Math.random() * list.length)]; taken.add(name);
-    return { name, folk, face: `portrait_hire_${folk}_${kind}${1 + Math.floor(Math.random() * (HI.faces || 2))}` };
+    return { name, folk, face: `portrait_hire_${name.toLowerCase()}` };   // one face per name: the same person always looks the same
   }
   function hiresAt(place) {
     ensureCaravan(E.S); const HI = CV().hire; let h = E.S.hires[place];

@@ -69,7 +69,7 @@
         ysmund: { human: 3, rimeborn: 1, felari: 1, frogfolk: 1 }, greyhold: { drakkin: 3, human: 2, felari: 1 },
         saltmere: { frogfolk: 2, felari: 2, human: 1, drakkin: 1 }, camp: { rimeborn: 4, human: 1 }
       },
-      // Names per folk, men (m) and women (f). A hire gets a face of their folk and kind: portrait_hire_<folk>_<m|f><1|2>.
+      // Names per folk, men (m) and women (f). Every name has its own face: portrait_hire_<name>.
       names: {
         human: { m: ['Bjarni', 'Odd', 'Halvar', 'Torstein'], f: ['Halla', 'Sigrun', 'Tova', 'Ragna'] },
         rimeborn: { m: ['Toke', 'Ingvi', 'Eiri', 'Solvar'], f: ['Ulla', 'Kaari', 'Sefa', 'Isvi'] },
@@ -77,7 +77,6 @@
         felari: { m: ['Oriel', 'Sarrin', 'Tavish', 'Kesh'], f: ['Mirelle', 'Ashka', 'Vessa', 'Sulai'] },
         drakkin: { m: ['Brakk', 'Dunmar', 'Torgar', 'Vhorn'], f: ['Korra', 'Rhazka', 'Drava', 'Skeld'] }
       },
-      faces: 2,
       roles: { ysmund: ['guard', 'trader', 'cook'], greyhold: ['guard', 'gatherer', 'scout'], saltmere: ['trader', 'cook', 'gatherer'], camp: ['scout', 'gatherer', 'guard'] },
       mottos: [
         // Goals count only from the day they join you, so what you did before does not count.

@@ -257,7 +257,7 @@ test('people for hire: a folk that fits the town, a name of that folk, a face of
       assert.ok(HI.folks[place][m.folk], `${m.folk} belongs in ${place}`);
       const kind = HI.names[m.folk].m.includes(m.name) ? 'm' : 'f';
       assert.ok(HI.names[m.folk][kind].includes(m.name), `${m.name} is a ${m.folk} name`);
-      assert.match(m.face, new RegExp(`^portrait_hire_${m.folk}_${kind}[12]$`));
+      assert.equal(m.face, 'portrait_hire_' + m.name.toLowerCase(), 'one face per name');
       assert.ok(!seen.has(m.name), `${m.name} only once`); seen.add(m.name);
     }
   }

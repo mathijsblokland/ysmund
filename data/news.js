@@ -2,6 +2,11 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'pickpocket', version: '0.1.5', date: '2027-01-01', title: 'Light fingers',
+    items: [
+      'A Thief, or anyone with Light Fingers, can now pick a pocket in every town, a couple of times a week.',
+      'Get caught, and the Watch and the people of that town think less of you.'
+    ] },
   { v: 'factions', version: '0.1.5', date: '2027-01-01', title: 'Friends are hard won',
     items: [
       'The better a faction already thinks of you, the more it takes to rise further. Sometimes a good turn only makes them think a little better of you.',

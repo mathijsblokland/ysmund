@@ -27,3 +27,12 @@ test('standing: slow near the top, a rival that notices, a friend who feels betr
   S.rep.merchants = 2; S.repPart.merchants = 0; S.place = 'saltmere'; S.after = 'w_saltmere';
   g.at('wv_sm_cutpurse'); [...g.w.document.querySelectorAll('#app .choice, #app .evopt')].find(b => /Walk up to the guards/.test(b.textContent)).click(); assert.equal(S.rep.merchants, 2); assert.match(g.q('#app').textContent, /think a little better of you/);
 });
+
+test('a thief picks pockets in town: a few crowns, and when it goes wrong the Watch and the town hear of it', () => {
+  const g = game().start({ bg: 'thief' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  const S = g.S; S.place = 'ysmund'; S.time.phase = 0; S.rep.watch = 0; S.rep.quay = 0; const gold = S.gold;
+  g.at('w_ysmund'); g.nextCards('+2').pick('Pick a pocket'); assert.equal(S.gold, gold + 6);
+  g.at('w_ysmund'); g.nextCards('miss').pick('Pick a pocket'); assert.equal(S.rep.watch, -1); assert.equal(S.rep.quay, -1);
+  g.at('w_ysmund'); const b = [...g.w.document.querySelectorAll('#app .choice')].find(x => /Pick a pocket/.test(x.textContent)); assert.ok(!b || b.disabled, 'twice a week');
+  S.bg = 'sailor'; S.perks = S.perks.filter(p => p !== 'light_fingers'); g.at('w_greyhold'); assert.ok(!g.has('Pick a pocket'), 'only for thieves');
+});

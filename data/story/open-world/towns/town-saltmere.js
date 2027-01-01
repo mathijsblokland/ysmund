@@ -20,6 +20,22 @@ STORY({
           else: 'The market is loud with spices, cloth and arguments.' }
       ],
       choices: [
+        { id: 'pick-a-pocket',
+          title: 'Pick a pocket in the market crowd',
+          show: 'background is thief or learned.light_fingers',
+          day: true, cooldown: 7, limit: 2, time: 1,
+          check: { skill: 'stealth', level: 3, bonus: { if: 'learned.light_fingers', add: 1 } },
+          success: {
+            text: `A merchant haggling over saffron, his purse swinging from his belt. It stops swinging. **+6 crowns.**`,
+            effect: { gold: 6 },
+            go: 'w_saltmere'
+          },
+          failure: {
+            text: `A merchant's guard grabs your collar. You talk your way out of a cell, not out of the gossip.`,
+            effect: { crime: true },
+            go: 'w_saltmere'
+          } },
+
         { id: 'to-market-stalls',
           title: 'Walk through the market',
           day: true,

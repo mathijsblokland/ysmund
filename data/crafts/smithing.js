@@ -353,7 +353,7 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Shieldbreaker',
-        text: 'A hammer for men in armour. +2 damage on weapon attacks, more against people. A good blow leaves them Disarmed.',
+        text: 'A hammer for men in armour. +2 damage on weapon attacks, more against people. A good blow can leave them Disarmed.',
         kind: 'gear', slot: 'main', weaponDmg: 2, vs: { human: 1 }, causes: { disarmed: 'good' } },
       sell: { value: 48 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Steel, a stone head, a leather grip.' } },

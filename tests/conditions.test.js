@@ -25,7 +25,7 @@ test('a good cut with a quick knife leaves a wolf Wounded; every blow on it then
 
 test('a bomb always works; a sunder doubles one blow, then it is gone; the Silence shrugs off poison', () => {
   S.items.acid_flask = 1; let F = fight('road_wolves_w'); const wolf = F.enemies[0]; const i = part.fightActions().findIndex(a => a.item === 'acid_flask'); g.q(`#app [data-f="${i}"]`).click(); through();
-  assert.ok(F.enemies.every(e => e.cond.sundered === true), 'every enemy is Sundered');
+  assert.ok(F.enemies.every(e => e.cond.sundered === true), 'every enemy is Sundered: ' + F.log.map(l => l.t).join(' | '));
   wolf.cond = { sundered: true }; let hp = wolf.hp; part.damage(wolf, 2); assert.equal(hp - wolf.hp, 4); assert.equal(wolf.cond.sundered, undefined, 'once');
   F = fight('night_hollow'); const ghost = F.enemies[0]; S.items.quick_knife = 1; S.gear.main = 'quick_knife';
   attack('+2'); assert.equal((ghost.cond || {}).wounded, undefined, 'the Silence has no blood');
@@ -39,4 +39,10 @@ test('an enemy gives you a condition by chance, never every time; a night in Sal
   assert.equal(S.conditions.wounded, true, 'a wolf can make you bleed'); assert.match(S.fight.log.map(l => l.t).join(' '), /You are Wounded/);
   S.conditions.marked = true; S.place = 'saltmere'; w.H.rest(S); assert.equal(S.conditions.marked, undefined);
   S.conditions.marked = true; S.place = 'ysmund'; w.H.rest(S); assert.equal(S.conditions.marked, true, 'elsewhere it stays');
+});
+
+test('Disarmed comes only now and then, even on a good blow (the Shieldbreaker was too strong)', () => {
+  S.items.shieldbreaker = 1; S.gear.main = 'shieldbreaker'; S.skills.arms = 6;
+  let F = fight('road_wolves_w', 0.99); attack('+2'); assert.equal((F.enemies[0].cond || {}).disarmed, undefined, 'a good blow, but not this time');
+  F = fight('road_wolves_w', 0.99); w.Math.random = () => 0.1; attack('+2'); assert.match(F.log.map(l => l.t).join(' | '), /Frost Wolf: Disarmed\./, 'now and then it does (and its next swing is spent on it)');
 });

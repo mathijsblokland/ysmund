@@ -385,9 +385,10 @@ window.RULES = {
   //   slow    it acts later (initiative)                      weak    its blows do this much less
   //   miss    it misses more often (added to your defence)   half    its next blow does half
   //   after, dmg  after this many of its turns it takes this blow   double  the next blow on it does double
+  //   onGood  a good hit gives it only with this chance (not every time)
   foe: {
     wounded: { hurt: 1 }, poisoned: { tick: 1 }, frostbitten: { slow: 3, weak: 1 }, blinded: { miss: 3 },
-    disarmed: { half: true, once: true }, marked: { after: 3, dmg: 5, once: true }, sundered: { double: true, once: true },
+    disarmed: { half: true, once: true, onGood: 0.35 }, marked: { after: 3, dmg: 5, once: true }, sundered: { double: true, once: true },
     immune: { silence: ['wounded', 'poisoned'] }, bossTurns: 2,
     // How likely an enemy's blow or your weapon gives it: causes: { wounded: 'sometimes' }. good: on a good hit, hit: on every hit.
     chance: { sometimes: 0.25, often: 0.5 }, good: 2

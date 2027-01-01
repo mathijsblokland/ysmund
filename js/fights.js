@@ -222,7 +222,7 @@
   function causes(spec, e, good) {
     if (!spec) return;
     const FC = R.foe, list = typeof spec === 'string' ? { [spec]: 'hit' } : Array.isArray(spec) ? Object.fromEntries(spec.map(c => [c, 'hit'])) : spec;
-    for (const c in list) { const w = list[c]; if (w === 'hit' || (w === 'good' && good) || (FC.chance[w] && Math.random() < FC.chance[w])) afflict(e, c); }
+    for (const c in list) { const w = list[c]; if (w === 'hit' || (w === 'good' && good && (FC[c] || {}).onGood == null) || (w === 'good' && good && Math.random() < FC[c].onGood) || (FC.chance[w] && Math.random() < FC.chance[w])) afflict(e, c); }
   }
   // At the start of an enemy's own turn: poison bites, a mark counts down. Returns false when it fell.
   function foeTurnStarts(e) {

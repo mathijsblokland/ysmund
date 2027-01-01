@@ -76,7 +76,9 @@
     const wayBack = c => !c._back && isBack(c) && !c.txt && !c.fx;
     const rank = c => wayBack(c) ? 4 : ({ '@chapter': -1, '@craft': 1, '@market': 2, '@peace': 2, '@map': 3 })[c.badge || c.go] || 0;
     out.sort((a, b) => rank(a) - rank(b));
-    return out;
+    // instead: 'throw-food' · a choice you have because of a thing you carry can take the place of another one.
+    const gone = new Set(out.map(c => c.instead).filter(Boolean));
+    return gone.size ? out.filter(c => !gone.has(c.id)) : out;
   }
   // A choice marked day: true is closed at night (shops, offices, the abbey).
   const meets = c => (!c.need || c.need(E.S)) && !(c.day && isNight()) && !cooling(c);
@@ -122,6 +124,7 @@
     S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
     if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
     if (c.time && S.world) passTime(S, c.time);
+    if (c.spend && c.uses) window.H.spendOne(S, c.uses);   // spend: it uses up one of what it asks for
     // Tests you can repeat (repeat or cooldown) are practice: they give no test experience. New things do.
     if (c.check) showCheck({ k: c.check[0], dc: storyDc(c), bonus: choiceBonus(c), practice: !!(c.repeat || c.cooldown || (S.tried || {})[S.lastTry]), what: 'choice', p: { at: placeOf(c), before } });
     else { S.lastCheck = null; resolve(c, '', before); }

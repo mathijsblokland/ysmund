@@ -5,6 +5,7 @@ window.NEWS = [
   { v: 'item-choices', version: '0.1.5', date: '2027-01-01', title: 'What you carry opens doors',
     items: [
       'Some things you make now open a way in a story. The choice is only there when you carry it, and says "With your …".',
+      'What is in your supplies counts too: throw wolves the meat you carry instead of paying for food, bind a cracked axle with an iron bar, give a stranded merchant your rivets, cover your crates with an oilskin, walk through a whiteout on snowshoes. The choice says what it uses.',
       'Show rovers the Watch Seal, speak to the Hollowed with a spirit rune, read an old forge with a reading rune, set the Gate Key against a milestone, look through a seeing stone in the bog, let a tide charm lead you on the beach, or show the assayer in Greyhold a chain of office.'
     ] },
   { v: 'traits', version: '0.1.5', date: '2027-01-01', title: 'Every fine piece its own',

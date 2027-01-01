@@ -67,3 +67,12 @@ test('the Watch Seal sends the rovers off, a reading rune reads the forge; only 
   S.items.reading_rune = 1; g.at('wv_ps_forge'); g.pick('Read the door post'); g.settle(); assert.equal(g.w.H.knows(S, 'steel_bar'), true);
   assert.equal(g.w.H.has(S, 'watch_seal'), 1); assert.equal(g.w.H.has(S, 'gate_key'), 0);
 });
+
+test('meat from your supplies takes the place of paying for food, and is used up; without it you pay as before', () => {
+  const g = game().start({ cls: 'fighter' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  const S = g.S; S.gold = 20; S.mats = {};
+  g.at('wv_sn_tracks'); assert.ok(g.has('crowns of food'), 'no meat: you pay');
+  S.mats.venison = 2; g.at('wv_sn_tracks');
+  assert.ok(!g.has('crowns of food'), 'the paid choice gives way'); assert.ok(g.choices().some(c => /look the other wayUses 1 Venison/.test(c)), "it says what it uses");
+  g.pick('from your supplies'); g.settle(); assert.equal(S.mats.venison, 1, 'one venison used'); assert.equal(S.gold, 20, 'no crowns');
+});

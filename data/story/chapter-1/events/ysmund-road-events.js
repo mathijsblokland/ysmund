@@ -125,6 +125,12 @@ STORY({
           text: 'You toss dried fish into the snow. They take it and fall back. Cheap at the price.',
           go: '@after' },
 
+        { id: 'throw-your-meat',
+          title: 'Throw them meat or fish from your supplies',
+          uses: ['venison', 'bear_meat', 'smoked_cod', 'cod', 'pemmican'], spend: true, instead: 'throw-food',
+          text: 'You toss it into the snow. They take it and fall back.',
+          go: '@after' },
+
         { id: 'calm-wolves',
           title: 'Calm them',
           need: 'learned.calm_the_wild or class is ranger', needText: 'Rangers only',

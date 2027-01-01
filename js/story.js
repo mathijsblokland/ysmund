@@ -228,7 +228,7 @@
   const told = new WeakMap(), tell = (f, kind, x, price) => { if (typeof f === 'function') told.set(f, { kind, x, price }); return f; };
   // go: 'a_scene' · '@here' stays · '@town' is the middle of the town where you are · '@after' is where you were going.
   const where = x => tell(way(x), 'go', x), way = x => { if (x === '@here') return HERE; const C = CHAPTER, to = y => y === '@town' ? S => C.hub(S) : () => y; if (typeof x === 'string') return x === '@town' ? S => C.hub(S) : x; const f = pick(x, 'go', y => { if (typeof y !== 'string') throw wrong('go', JSON.stringify(y)); return to(y); }); return S => f(S); };
-  const SAME = ['id', 'once', 'repeat', 'starts', 'badge', 'day', 'stay', 'crew', 'cooldown', 'limit', 'cost', 'time', 'fight', 'xp', 'main', 'event', 'noReach'];
+  const SAME = ['spend', 'instead', 'id', 'once', 'repeat', 'starts', 'badge', 'day', 'stay', 'crew', 'cooldown', 'limit', 'cost', 'time', 'fight', 'xp', 'main', 'event', 'noReach'];
   const yes = text => { const f = condition(text); return S => f(S); };   // a function of its own: the same words can stand in two places
   function result(x, price, pay) {
     const o = {}; if (x.text != null) o.txt = tell(words(x.text, price), 'text', x.text, x.price);

@@ -142,7 +142,13 @@ STORY({
             text: 'You wander for hours and arrive **Exhausted**.',
             effect: { condition: 'exhausted' },
             go: '@after'
-          } }
+          } },
+
+        { id: 'walk-on-the-snow',
+          title: 'Strap on your snowshoes and walk on the snow',
+          uses: ['snowshoes', 'climbing_spikes', 'crampons'],
+          text: 'Where the road is gone, the snow carries you. You come out the other side tired, but on time.',
+          go: '@after' }
       ]
     },
 
@@ -175,6 +181,15 @@ STORY({
           },
           text: `You leave your spare socks. It takes you longer to write the note than to take off
                  the pack. **+1 Blessing card.**`,
+          effect: { card: 'blessing' },
+          go: '@after' },
+
+        { id: 'leave-a-pelt',
+          title: 'Leave something warm from your pack',
+          uses: ['wolf_pelt', 'fur_mittens', 'seal_hide'], spend: true, instead: 'leave-something',
+          need: 'blessings < 3', needText: 'Your deck holds no more Blessings',
+          text: `You fold it neatly under the stone, where the snow cannot reach it. It takes you
+                 longer to write the note than to leave it. **+1 Blessing card.**`,
           effect: { card: 'blessing' },
           go: '@after' },
 
@@ -211,6 +226,12 @@ STORY({
             effect: { loseCargo: 1, cart: 'damaged' },
             go: '@after'
           } },
+
+        { id: 'bind-with-iron',
+          title: 'Bind the axle with an iron bar from your supplies',
+          uses: ['iron_bar', 'steel_bar'], spend: true,
+          text: 'An iron bar, two straps and some hammering. It will hold until the next smith, and further.',
+          go: '@after' },
 
         { id: 'lighten-load',
           title: 'Lighten the load and push on',
@@ -277,6 +298,13 @@ STORY({
             else: 'Water gets into one crate and ruins it. **Lost: {flag.lost_cargo}.**'
           },
           effect: { if: 'not cart_covered', loseCargo: 1 },
+          go: '@after' },
+
+        { id: 'cover-the-load',
+          title: 'Throw your oilskin over the crates',
+          uses: ['oilskin_coat', 'sealskin_cloak'],
+          text: 'You are soaked to the bone, but the crates stay dry.',
+          effect: { condition: 'exhausted' },
           go: '@after' },
 
         { id: 'shelter-under-trees',
@@ -571,6 +599,13 @@ STORY({
           effect: { do: 'find-a-recipe' },
           go: '@after' },
 
+        { id: 'search-the-pack',
+          title: 'Pick the lock of the torn pack as well',
+          uses: 'lockpicks',
+          text: 'A false bottom, and in it a few coins somebody never came back for. **+5 crowns.**',
+          effect: { gold: 5, do: 'find-a-recipe' },
+          go: '@after' },
+
         { id: 'leave-it',
           title: 'Leave it alone',
           go: '@after' }
@@ -597,6 +632,14 @@ STORY({
             text: 'The wheel falls off again. You both laugh about it, eventually.',
             go: '@after'
           } },
+
+        { id: 'give-rivets',
+          title: 'Give him rivets from your supplies',
+          uses: ['rivets', 'iron_bar'], spend: true,
+          text: 'With proper rivets the wheel is fixed in no time. He pays you more than they are worth. **+8 crowns.**',
+          effect: { gold: 8 },
+          xp: 1,
+          go: '@after' },
 
         { id: 'wish-him-luck',
           title: 'Wish him luck',
@@ -634,6 +677,15 @@ STORY({
         { id: 'fight',
           title: 'Go straight at the wolves',
           fight: 'road_wolves_w' },
+
+        { id: 'throw-meat',
+          title: 'Run ahead and throw the wolves meat from your supplies',
+          uses: ['venison', 'bear_meat', 'smoked_cod', 'cod', 'pemmican'], spend: true,
+          text: `The wolves take the meat and argue about it among themselves. A salt girl of fourteen
+                 stands in the road with a stick. "That was my supper too," she says, but she walks
+                 with you to the next milestone.`,
+          xp: 2,
+          go: '@after' },
 
         { id: 'walk-slower',
           title: 'Walk a little slower',
@@ -678,6 +730,13 @@ STORY({
         { id: 'put-down-food',
           title: 'Put down some fish and look the other way ({price} crowns of food)',
           price: 3,
+          text: `You look at a very interesting tree. Behind you something eats with surprisingly
+                 good manners. When you turn round, the snow has been licked clean.`,
+          go: '@after' },
+
+        { id: 'put-down-your-fish',
+          title: 'Put down some meat or fish from your supplies and look the other way',
+          uses: ['venison', 'bear_meat', 'smoked_cod', 'cod', 'pemmican'], spend: true, instead: 'put-down-food',
           text: `You look at a very interesting tree. Behind you something eats with surprisingly
                  good manners. When you turn round, the snow has been licked clean.`,
           go: '@after' },
@@ -744,7 +803,7 @@ STORY({
 
         { id: 'stand-still-with-light',
           title: 'Stand still and hold up a light',
-          need: 'item.keepers_lantern or learned.firebolt or race is drakkin',
+          need: 'item.keepers_lantern or item.seal_oil_lantern or item.glow_rune or item.sun_in_a_bottle or learned.firebolt or race is drakkin',
           needText: 'Needs a light of your own',
           text: 'The lights stop, flicker, and drift away from your flame.',
           xp: 2,

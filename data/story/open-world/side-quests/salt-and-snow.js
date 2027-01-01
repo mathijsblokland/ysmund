@@ -325,19 +325,18 @@ STORY({
              like a branch in winter, and a cheer goes up from both sides at once, because this
              time everybody saw it, and everybody agrees what it was.`,
             `An aunt is asleep on an uncle's shoulder. He is sitting very straight, so as not to
-             wake her. **+15 crowns, +1 Rimeborn Clans, +1 Ysmund Watch, +1 Smoked Whale.**`
+             wake her. **+15 crowns, +1 Smoked Whale.**`
           ] },
         { if: 'flag.wed_end is salt',
           text: `It is a good party. There is singing, and there is pepper. The uncles clap in the
                  right places. But before dawn you see them standing outside in a row, in the cold,
                  with Ivri, saying nothing. Nils sees it too. He puts down his mug, and goes out,
-                 and stands next to her. **+15 crowns, +1 Ysmund Watch, +1 Hearty Fish Stew.**` },
+                 and stands next to her. **+15 crowns, +1 Hearty Fish Stew.**` },
         { if: 'flag.wed_end is snow',
           text: `It is very beautiful, and very cold, and nobody says a word for nine hours. When
                  the sun comes up, the smallest aunt takes something out of her sleeve. It is a
                  bread roll. She has kept it warm all night. She breaks it, and gives them each a
-                 half, and looks round as if she would like to see somebody object. **+15 crowns,
-                 +1 Rimeborn Clans, +1 Hearty Fish Stew.**` }
+                 half, and looks round as if she would like to see somebody object. **+15 crowns, +1 Hearty Fish Stew.**` }
       ] },
       choices: [ { id: 'find-your-bed', title: 'Go and find your bed', go: 'w_ys_harbour' } ]
     }

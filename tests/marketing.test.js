@@ -230,3 +230,33 @@ test('generated plans are independent, keep approvals separate and survive reloa
   assert.equal(q('#bundle').disabled,false)
   window.close()
 })
+
+test('agent uses source events without inventory alternatives or outcome text',async()=>{
+  const {campaign}=await import('../marketing/campaign.mjs')
+  const {posts,reserve}=campaign(root)
+  assert.equal(reserve.filter(p=>p.layout?.event).length,6)
+  assert.equal(reserve.filter(p=>p.id.startsWith('class_')).length,4)
+  assert.match(reserve.find(p=>p.id==='event_raven').caption,/Give it a coin/)
+  assert.doesNotMatch(JSON.stringify([...posts,...reserve]),/Throw them meat or fish|Lucky, surely/)
+})
+
+test('carousel reserves each slide, honors cooldowns and cannot consume the last planned slot',async()=>{
+  const {generate,dayNumber,topics,review}=require('../marketing/planner.js')
+  const {campaign}=await import('../marketing/campaign.mjs')
+  const {posts,reserve}=campaign(root)
+  const seeds=[...posts,...reserve]
+  const date='2027-01-01'
+  const cfg={weekly:4,stories:true,gap:30,carousel:true,topics:Object.keys(topics)}
+  const [plan]=generate(seeds,cfg,date)
+  const group=plan.posts.find(p=>p.slides.length)
+  assert.equal(group.format,'feed')
+  assert.equal(group.slides.length,2)
+  assert.equal(new Set(plan.posts.flatMap(p=>[p.id,...p.slides])).size,19)
+  const history=group.slides.map(id=>({id,date:dayNumber(date)}))
+  const [next]=generate(seeds,cfg,date,history)
+  assert.ok(next.posts.flatMap(p=>[p.id,...p.slides]).every(id=>!group.slides.includes(id)))
+  const [few]=generate(seeds,{...cfg,topics:['people']},date)
+  assert.equal(few.posts.length,5)
+  assert.equal(few.gaps.length,12)
+  assert.ok(review({...group,caption:'Available now'},[],history,dayNumber(date),30).length>=2)
+})

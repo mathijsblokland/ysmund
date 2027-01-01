@@ -213,3 +213,57 @@ test('a workshop on your cart: crafting on the road, at the cost of crate room',
   g.q('#crleave').click();
   assert.equal(g.q('[data-htab=caravan]').getAttribute('aria-selected'), 'true', 'back to your caravan');
 });
+
+test('the cart wears on the road: more by danger, night and load; the map warns before you go, without numbers', () => {
+  const g = inWorld(100), S = g.S, road = (days, danger, night) => H(g).cartRoad(S, { days, danger }, night);
+  H(g).trade.ensure(); H(g).repairCart(S); S.place = 'ysmund'; S.time.phase = 0;
+  assert.equal(road(3, 0).cost, 3); assert.equal(road(2, 2).cost, 6); assert.equal(road(2, 2, true).cost, 7);
+  S.cart.goods.salt = 4; assert.equal(road(2, 2).cost, 9, 'heavy'); assert.equal(road(2, 2).risk, 0, 'a sound cart never breaks');
+  g.q('[data-nav=map]').click(); g.q('[data-sel="place:saltmere"]').click();
+  assert.equal(g.q('.cartnote'), null, 'a sound cart: nothing to say');
+  g.q('#mapgo').click(); g.settle(); assert.equal(S.cart.hp, 27); assert.equal(S.cart.goods.salt, 4);
+  // A rickety cart: the map gives the risk. Grease helps a little, a repair makes it sound again.
+  S.cart.hp = 10; g.q('[data-nav=map]').click(); g.q('[data-sel="place:ysmund"]').click(); assert.match(g.q('.cartnote').textContent, /may break down on your next journey/); assert.doesNotMatch(g.q('.cartnote').textContent, /\d/);
+  H(g).giveMat(S, 'whale_fat', 1); assert.match(caravan(g), /Rickety/); g.q('#cvgrease').click(); assert.equal(S.cart.hp, 14); assert.equal(H(g).mat(S, 'whale_fat'), 0);
+  assert.ok(g.q('#cvgrease').disabled);
+});
+
+test('a worn-out cart breaks down: be ready, be handy, or lose part of the load', () => {
+  const g = inWorld(100), S = g.S;
+  const crash = () => { S.inter = null; S.arrival = null; S.pendingCity = false; S.place = 'ysmund'; S.time.phase = 0; Object.assign(S.cart, { cond: 'intact', hp: 1, goods: { salt: 5 }, cost: {} }); S.mats = { iron_ore: 1, pine_resin: 1, kelp: 9 }; g.at('w_ysmund'); toPlace(g, 'saltmere'); assert.equal(S.scene, 'wv_rd_breakdown'); };
+  crash(); g.pick('Mend it with what you brought');
+  assert.deepEqual([S.cart.cond, S.cart.hp, S.cart.goods.salt, H(g).mat(S, 'iron_ore')], ['intact', 15, 5, 0]);
+  crash(); g.nextCards('miss').pick('Jump in and prop it up');
+  assert.equal(S.cart.cond, 'damaged'); assert.equal(S.cart.goods.salt, 3, 'one crate, and what no longer fits'); assert.equal(Object.values(S.mats).reduce((a, b) => a + b, 0), 6);
+  assert.match(S.flags.lost_all, /Salt/);
+  // Dragging a broken cart along: now and then something falls off.
+  g.w.Math.random = () => 0; S.inter = null; S.arrival = null; const before = S.cart.goods.salt; g.w.__ysmund.part.travel(S.place === 'saltmere' ? 'ysmund' : 'saltmere'); assert.equal(S.cart.goods.salt, before - 1);
+});
+
+test('Hallvard and the smith of Greyhold mend a worn cart for less; an old save begins with a sound cart', () => {
+  const g = inWorld(100), S = g.S; delete S.cart.hp; const r = g.reload(); caravan(r); assert.equal(r.S.cart.hp, 30);
+  r.S.cart.hp = 12; r.at('w_ys_wright'); r.pick('Have Hallvard tighten your worn cart'); assert.equal(r.S.cart.hp, 30); assert.equal(r.S.gold, 96);
+  assert.ok(!r.choices().some(c => /tighten|repair your cart/.test(c)));
+  H(r).damageCart(r.S); r.S.place = 'greyhold'; r.at('w_gh_forge'); r.pick('Have the smith repair your broken cart'); assert.deepEqual([r.S.cart.cond, r.S.cart.hp, r.S.gold], ['intact', 30, 84]);
+});
+
+test('people for hire: a folk that fits the town, a name of that folk, a face of their own, and no name twice along the coast', () => {
+  const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  const w = g.w, HI = w.CARAVAN.hire, seen = new Set();
+  assert.ok(HI.mottos.length >= 12, 'enough mottos');
+  for (let round = 0; round < 6; round++) {
+    g.S.hires = {}; seen.clear();
+    for (const place of Object.keys(HI.places)) for (const m of w.H.hires(g.S, place)) {
+      assert.ok(HI.folks[place][m.folk], `${m.folk} belongs in ${place}`);
+      const kind = HI.names[m.folk].m.includes(m.name) ? 'm' : 'f';
+      assert.ok(HI.names[m.folk][kind].includes(m.name), `${m.name} is a ${m.folk} name`);
+      assert.equal(m.face, 'portrait_hire_' + m.name.toLowerCase(), 'one face per name');
+      assert.ok(!seen.has(m.name), `${m.name} only once`); seen.add(m.name);
+    }
+  }
+  // Their folk is named in the inn, and the crew card shows their face once the picture exists.
+  g.S.hires = {}; g.S.place = 'camp'; const m = w.H.hires(g.S, 'camp')[0]; g.S.hireBack = 'w_camp_fire'; g.at('w_hire');
+  assert.ok(g.q('#app').textContent.includes(`${m.name}, ${w.LANG.en.races[m.folk].name}`));
+  w.IMAGES[m.face] = 'images/race_' + m.folk + '.webp'; g.at('w_hire'); assert.ok(g.q('#app img[src="images/race_' + m.folk + '.webp"]'), 'face in the inn');
+  delete w.IMAGES[m.face];
+});

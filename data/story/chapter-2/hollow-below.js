@@ -206,7 +206,7 @@ STORY({
         { id: 'side-with-guild',
           title: 'Side with the Guild: dig, and find the lads on the way',
           text: `Orsa smiles and counts out thirty crowns. "Half now. A Guild friend never goes
-                 hungry." Hesk walks out without a word. **+30 crowns, +1 Greyhold Guild.**`,
+                 hungry." Hesk walks out without a word. **+30 crowns.**`,
           effect: { flag: { c2_side: 'guild' }, gold: 30, rep: { guild: 1 } },
           xp: 2,
           go: 'c2_mouth' },
@@ -434,7 +434,7 @@ STORY({
           show: 'not flag.doran_up',
           time: 2,
           text: `It takes hours. At the top, Brann takes the boy in his arms without a word, and
-                 Orsa, for once, has nothing to say. You go back down. **+1 Greyhold Guild.**`,
+                 Orsa, for once, has nothing to say. You go back down.`,
           effect: { flag: 'doran_up', rep: { guild: 1 } },
           xp: 3,
           go: 'c2_gallery' },
@@ -696,8 +696,7 @@ STORY({
               'Doran tells everyone who will listen. Pell is not found.'
             ] },
           `The Guild has nothing left to dig. Orsa will not forgive you soon. Hesk, they say,
-           laughed for the first time in years. **+40 crowns, +2 trust with the clan, +1 Rimeborn,
-           −1 Greyhold Guild.**`
+           laughed for the first time in years. **+40 crowns, +2 trust with the clan.**`
         ]
       ],
       choices: [ { id: 'climb-back-up', title: 'Climb back up into the light', go: 'c2_after' } ]
@@ -730,8 +729,7 @@ STORY({
               'Pell is not found.'
             ] },
           `Greyhold is safe, and poorer. The light is still down there, still waiting. Some day,
-           someone will open the jar again. **+30 crowns, +2 trust with the clan, −2 Greyhold
-           Guild.**`
+           someone will open the jar again. **+30 crowns, +2 trust with the clan.**`
         ]
       ],
       choices: [ { id: 'climb-back-up', title: 'Climb back up', go: 'c2_after' } ]
@@ -768,8 +766,7 @@ STORY({
            miners run. Mist comes up out of the mine, thick and white, and settles over Greyhold
            like snow that will not melt.`,
           `The town is not lost. Not yet. But every night now, the lamps burn lower, and people
-           talk less. The Silence has found a door, and someone left it open. **+20 crowns, +2
-           Greyhold Guild, −3 trust with the clan.**`
+           talk less. The Silence has found a door, and someone left it open. **+20 crowns, −3 trust with the clan.**`
         ],
         else: [
           [
@@ -779,7 +776,7 @@ STORY({
           ],
           `But the miners say the crystal is warm when it comes out of the rock, and cold by the
            time it reaches the cart. And out on the Frostsea, the fishermen of Ysmund say the mist
-           is a little closer every week. **+80 crowns, +2 Greyhold Guild, −3 trust with the
+           is a little closer every week. **+80 crowns, −3 trust with the
            clan.**`
         ]
       },

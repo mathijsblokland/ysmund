@@ -37,6 +37,8 @@ Klaar? Draai `npm run verhaalcontrole`. Die zegt wat er fout is, met bestand, re
 | `'@after'` | waar je heen ging, voordat een gebeurtenis je ophield |
 | `'@map'`, `'@market'`, `'@craft'` | de kaart, de markt, de werkbank |
 
+`dark: 'een_beeld'` maakt het scherm zwart met één beeld over de hele pagina, zoals na het derde drankspel.
+
 Een scène kan ook zelf doorsturen met `redirect`: `redirect: { if: 'flag.wolves_cleared', go: 'shrine' }`. Dan zijn `text` en `choices` niet nodig als er altijd iets past. Met `event: 'city'` kan er bij binnenkomst eerst een gebeurtenis zijn, als er een nieuwe dag is begonnen. Staat er in een scène een keuze die alles kan beëindigen, zet er dan `fatal: true` bij: dan waarschuwt het spel. Een laatste scène krijgt `end: true`, met `next: 'world'` of `passed: { how: '...', why: '...' }`.
 
 Het midden van een stad krijgt `town: 'camp'`: dan weet het spel dat je er bent geweest en kan er later iets op straat gebeuren. `art: '@town'` is het beeld van de stad waar je bent.
@@ -56,13 +58,16 @@ Een gebeurtenis is een scène met `deck`: de stapel waar het spel hem uit trekt.
 | `id` | Vaste naam, zoals `'ask-rurik'`. Nooit meer veranderen: helden onthouden hem |
 | `title` | Wat er op de knop staat |
 | `show` | Voorwaarde: anders zie je de keuze niet |
+| `uses` | `uses: 'watch_seal'` of een lijst: de keuze is er alleen als je het voorwerp bij je hebt (ook een rare of epic versie), en op de knop staat "With your Watch Seal". Een materiaal uit je voorraad telt ook |
+| `spend` | `spend: true` bij `uses`: de keuze gebruikt er één van op (het eerste dat je hebt). Op de knop: "Uses 1 Venison" |
+| `instead` | `instead: 'throw-food'`: als deze keuze er is, verdwijnt die andere. Voor een event waar geen plek is voor nog een keuze, of als de oude keuze niet meer past (betalen voor eten dat je al bij je hebt) |
 | `need`, `needText` | Voorwaarde: anders staat de keuze op slot, met deze uitleg |
 | `price` | Kost kronen. `{price}` in de tekst wordt het bedrag, en te weinig geld zet de keuze op slot |
 | `text`, `effect`, `xp`, `go` | Wat je leest, wat er verandert, de ervaring en waar je heen gaat |
 | `check`, `success`, `failure` | Een test: `check: { skill: 'persuasion', level: 3, bonus: { if: '...', add: 1 } }`. Tekst, effect, xp en go staan dan in `success` en `failure` |
 | `bet` | Een weddenschap bij een test: je hebt het bedrag nodig, wint het als de test lukt en verliest het anders. `{price}` is het bedrag vooraf, `{flag.stake}` achteraf |
 | `shop` | `{ id: 'buy-and-sell', shop: 'greta1' }` opent een winkel uit `data/shops.js` |
-| `service` | `{ id: 'look-for-people', service: 'hire' }`: een keuze die de spelregels maken: `hire`, `search` (zoektocht) of `pool` |
+| `service` | `{ id: 'look-for-people', service: 'hire' }`: een keuze die de spelregels maken: `hire` of `search` (zoektocht) |
 | `gather` | Materialen zoeken: `{ id: 'gather_ysmund', title, gather: { place: 'ysmund', skill: 'survival' }, found, nothing, closed, bonus }`. De regels (drie keer per week) doet het spel |
 | `once` | Eén keer; de naam is een vlag die aangaat |
 | `repeat: true` | Mag altijd opnieuw |
@@ -92,11 +97,12 @@ Zonder `once`, `repeat` of `cooldown` onthoudt het spel een keuze met tekst of e
 | `quest.q_coffin is active` (of `done`, `started`, `not started`) | het zo met de taak staat |
 | `item.firepot` · `item.firepot >= 2` · `material.salt` · `recipe.fish_stew` | je dat hebt of kent |
 | `made.lockpicks >= 3` · `craft.smithing >= 2` | zo vaak goed gemaakt · je craftlevel in dat vak |
+| `picture.scene_x` | dat beeld zit al in de game. Handig voor een eigen beeld met een reserve: `art: { if: 'picture.scene_x', art: 'scene_x', else: 'scene_oud' }` |
 | `learned.velvet_purse` · `skill.lore >= 3` · `rep.watch >= 1` · `condition.wounded` · `known.ruin` | |
 | `gold >= 10` · ook `health`, `max_health`, `level`, `act`, `nights`, `day`, `journeys`, `blessings`, `nights_left`, `open_tasks` | met `>=`, `<=`, `>`, `<` of `is` |
 | `class is mage` · `race is felari` · `background is hunter` · `place is ysmund` · `scene is chapter_end` | |
 | `visited.camp` · `market.camp` | je er geweest bent · ze daar nog met je handelen |
-| `cart is handcart` · `cart_damaged` · `cart_loaded` · `cart_covered` · `seat_free` | het zo met je kar staat |
+| `cart is handcart` · `cart_damaged` · `cart_worn` (versleten, maar niet kapot) · `cart_loaded` · `cart_covered` · `seat_free` | het zo met je kar staat |
 | `rurik can join` · `rurik fell` | hij nog mee kan · hij onderweg is gesneuveld |
 | `strain.spire >= 3` | je zo vaak iets zwaars probeerde; rust maakt het weer 0 |
 | `tries.armwrestle < 3` | hoe vaak je die keuze deze week al deed (alleen in de scène waar hij staat) |
@@ -109,6 +115,18 @@ Achter `>=` en `<` kan ook iets anders van de held staan: `flag.wed_salt > flag.
 
 Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 
+### Woorden van de spelregels
+
+Sommige dingen rekent het spel uit, zoals de inzet aan een speeltafel. Daar heeft een verhaal woorden voor, met een punt erin. Ze werken in een voorwaarde (`show: 'game.on'`), in tekst (`{game.rival}`), als getal (`price: 'game.stake'`) en in een test (`check: { skill: 'game.throw_with', level: 'game.grip_level' }`).
+
+| Woorden | Waarover | Staan in |
+|---|---|---|
+| `game.` · `drink.` | de kroegspellen | `js/tavern.js` |
+| `pool.` | de Still Pool: opnieuw skills kiezen | `js/world-rules.js` |
+| `fall.` | wat een verloren gevecht je kost | `js/world-rules.js` |
+
+Een nieuw woord erbij is één regel in dat bestand (`STORY_RULES`). De verhaalcontrole kent het dan meteen.
+
 ## Effecten
 
 | Voorbeeld | Wat het doet |
@@ -120,14 +138,15 @@ Verbinden met `and`, `or`, `not` en haakjes. `and` gaat voor `or`.
 | `flag: 'a'` · `flag: ['a', 'b']` · `flag: { end: 'up', a: false, n: { add: 1 }, wed_day: { inDays: 2 }, was: { sameAs: 'end' } }` | aan, een waarde, uit, tellen, een dag onthouden, hetzelfde als een andere vlag |
 | `quest: { q_coffin: 'active' }` | een taak begint of is klaar (`'done'`) |
 | `item: 'firepot'` · `item: { firepot: 2, rope: -1 }` · `material: { salt: 1 }` · `rep: { watch: 1 }` | erbij of eraf |
-| `recipe: 'fish_stew'` · `card: 'blessing'` · `condition: 'wounded'` · `condition: { well_fed: 3 }` (dagen) · `cure: 'wounded'` · `known: 'ruin'` · `join: 'rurik'` | |
+| `recipe: 'fish_stew'` · `rumour: 'fish_stew'` (je hoort er alleen van: een vage hint in het Recipe Book) · `card: 'blessing'` · `condition: 'wounded'` · `condition: { well_fed: 3 }` (dagen) · `cure: 'wounded'` (ook `blinded` en `marked`; een mark gaat weg met rust in Saltmere of een ward) · `known: 'ruin'` · `join: 'rurik'` | |
 | `deck: { city: 'ev_oskar' }` | de gebeurtenis gaat terug in de stapel, zodat hij nog eens kan komen |
 | `time: 'next morning'` · `time: 'sleep'` · `time: 'night'` · `time: 1` · `rest: true` | tijd en rust |
-| `cart: 'repaired'` · `cart: 'damaged'` · `cart: 'mule_cart'` · `loseCargo: 1` | je kar; `{flag.lost_cargo}` is wat er van de kar viel |
+| `crime: true` | een diefstal die opvalt: de Watch en de groep van deze stad vinden je minder (`repRules.crime` in data/rules.js) |
+| `cart: 'repaired'` · `cart: 'patched'` (rijdt weer, half zo sterk) · `cart: 'damaged'` · `cart: 'crashed'` (kapot, en `{flag.lost_all}` is alles wat eraf viel) · `cart: 'mule_cart'` · `loseCargo: 1` | je kar; `{flag.lost_cargo}` is wat er van de kar viel |
 | `falls: { who: 'holder', flag: 'c2_fell' }` | iemand van je crew sterft hier; de vlag onthoudt de naam |
 | `chapterDone: { number: 2, title, ending: 'outcome2', stars: { 'The Sealed Deep': 3 } }` | een hoofdstuk in de open wereld is klaar |
 | `strain: 'spire'` | je wordt er moe van, tot je rust |
 | `act: 2` · `nights: 0` · `nights: { add: 1 }` · `day: { add: 1 }` · `cityEvent: true` | de tijd in hoofdstuk 1; bij `cityEvent` kan er iets gebeuren als je weer in de stad komt |
-| `do: 'naam'` | de nooduitgang: code met een naam in `js/story-code.js` |
+| `do: 'naam'` · `do: 'bet low'` | de nooduitgang: code met een naam in `js/story-code.js` (kroegspellen: `js/tavern.js`). Een tweede woord gaat mee naar die code |
 
 Een getal kan ook `{ if: '...', is: 30, else: 20 }` zijn. Een lijst van effecten gebeurt op volgorde, en `{ if: '...', gold: 5, else: { gold: 1 } }` gebeurt alleen soms. Van `{ first: [ { if: '...', gold: 5 }, { gold: 1 } ] }` gebeurt alleen het eerste dat past.

@@ -26,7 +26,7 @@ test('creation: four steps, each explains the choice', () => {
   const steps = [];
   for (let i = 0; i < 3; i++) {
     const t = g.q('.main').textContent;
-    for (const part of ['Who they are', 'How it plays', 'Bonuses', 'In the story']) assert.match(t, new RegExp(part, 'i'), `step ${i + 1}: ${part}`);
+    for (const part of i ? ['Your hero so far', 'Your story'] : ['Racial branch', 'Who they are']) assert.match(t, new RegExp(part, 'i'), `step ${i + 1}: ${part}`);
     steps.push(g.q('h1').textContent); g.q('#cnext').click();
   }
   steps.push(g.q('h1').textContent);

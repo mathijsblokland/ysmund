@@ -26,6 +26,8 @@ Een speler mag alleen zijn eigen rijen lezen. Schrijven kan niet rechtstreeks, a
 | `delete_hero` | Wist een held en zijn kopieën. Alleen het nummer blijft, zodat een ander toestel hem niet terugzet |
 | `tally`, `tally_off`, `tally_left`, `tally_forget` | Cijfers over een held zonder account bewaren, losmaken (uitgezet of held verwijderd) en wissen. Ook zonder in te loggen |
 | `is_admin` | Zegt of je een beheerder bent. Alleen dan toont het spel de knoppen om een held als bestand te bewaren en terug te halen |
+| `report_fault` | Een fout in het spel melden, zonder wie het was. Ook zonder account |
+| `faults`, `fault_solved` | De fouten bekijken en weghalen. Alleen voor beheerders |
 | `dashboard`, `find_hero` | De cijfers, en één held opzoeken met zijn heldcode. Alleen voor beheerders |
 | `delete_account` | Wist het account en alles wat erbij hoort |
 
@@ -99,6 +101,8 @@ select id from auth.users where email = 'jouw@adres.nl';
 
 Alleen accounts in die lijst zien de cijfers. De database geeft nooit e-mailadressen of nummers van spelers mee. Een naam zie je alleen als vijf spelers hem kozen, of als je een held opzoekt.
 
+**Fouten in het spel:** gaat er bij een speler iets stuk, dan staat dat bij *Fouten in het spel*, met de plek in de code, de scène en het soort telefoon. Je ziet niet bij wie. Is een fout opgelost, haal hem dan weg; anders verdwijnt hij 30 dagen nadat hij voor het laatst gebeurde. De fouten zitten niet in de backup.
+
 **Een speler helpen:** vraag om de heldcode, die onderaan in het menu van het spel staat, en zoek hem op in het logboek. Van een speler met een account kun je de held downloaden en in je eigen spel openen met *Bring back a hero from a file*. Die knop zien alleen beheerders.
 
 **7. Turnstile: alleen mensen krijgen een code**
@@ -114,7 +118,35 @@ Zonder dit kan een robot duizenden codes laten mailen, naar wie hij wil en op jo
 
 Doe je stap 5 te vroeg, dan kan niemand een code krijgen. Zet de controle in Supabase dan weer uit. Het spel op je eigen computer en in de app gebruikt dezelfde pagina op `test.ysmund.app`. Zet daarom geen slot (Cloudflare Access) op `/check`.
 
-**8. Backups**
+**8. Inloggen met Apple (alleen in de iPhone-app)**
+
+Nodig: het betaalde Apple-account, en het lidmaatschap moet actief zijn.
+
+*Bij Apple*, op [developer.apple.com/account](https://developer.apple.com/account):
+
+1. Schrijf je **Team ID** op (*Membership details*).
+2. Ga naar *Certificates, Identifiers & Profiles → Identifiers*. Staat `app.ysmund.beacon` er nog niet, kies dan *+ → App IDs → App*, met *Explicit* en `app.ysmund.beacon`.
+3. Zet bij die App ID **Sign in with Apple** aan en sla op.
+4. Ga naar *Keys → +*. Naam: `Ysmund Sign in with Apple`. Vink *Sign in with Apple* aan, kies bij *Configure* `app.ysmund.beacon` en sla op.
+5. Schrijf de **Key ID** op en download het `.p8`-bestand. Dat kan maar **één keer**. Bewaar het in je wachtwoordkluis, nooit in de repo of in een chat.
+
+*In Supabase*, in `ysmund-test`:
+
+6. *Authentication → Sign In / Providers → Apple*: zet aan, en vul bij **Client IDs** `app.ysmund.beacon` in. De *Secret Key* blijft leeg: die is alleen voor inloggen op het web.
+7. *Edge Functions → Secrets*: voeg toe `APPLE_TEAM_ID`, `APPLE_KEY_ID` en `APPLE_PRIVATE_KEY`. In de laatste plak je de hele tekst van het `.p8`-bestand.
+8. Zet op je Mac de functie erop: `npx supabase functions deploy apple-revoke`. Die laat Apple weten dat iemand zijn account verwijderde.
+
+Daarna de app opnieuw op je iPhone zetten, met het nieuwe team: zie [app/README.md](../app/README.md).
+
+Goed om te weten:
+
+- Hetzelfde e-mailadres is hetzelfde account, of je nu met een code of met Apple inlogt.
+- Verbergt een speler zijn adres bij Apple, dan komt hij alleen in de iPhone-app bij zijn account. Voor het web en Android moet er nog een knop komen om een eigen adres toe te voegen.
+- Na een wijziging in `supabase/functions/` zet je de functie opnieuw online met de opdracht van stap 8. `git pull` alleen doet dat niet.
+- Kan de functie Apple niet bereiken, dan wordt het account toch verwijderd. De speler leest dan hoe hij Ysmund zelf bij Apple weghaalt.
+- Voor het echte project herhaal je stap 6 tot en met 8. Dezelfde sleutel kan.
+
+**9. Backups**
 
 Zie [BACKUP.md](BACKUP.md).
 
@@ -145,7 +177,7 @@ Bij de volgende keer dat het spel online kijkt, zijn de plekken er.
 
 - **Mag in het spel en in de chat:** de *Project URL* en de *publishable key*.
 - **Mag ook:** de *Site Key* van Turnstile.
-- **Nooit in de repo of in de chat:** de *secret key*, het databasewachtwoord, het API-token van Cloudflare, de *Secret Key* van Turnstile, de sleutels van R2 en het wachtwoord van de backups.
+- **Nooit in de repo of in de chat:** de *secret key*, het databasewachtwoord, het API-token van Cloudflare, de *Secret Key* van Turnstile, het `.p8`-bestand van Apple, de sleutels van R2 en het wachtwoord van de backups.
 
 ## Iets veranderen
 

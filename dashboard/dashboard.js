@@ -7,13 +7,13 @@
   const total = (l, f) => l.reduce((t, x) => t + f(x), 0), middle = l => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length ? s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 : 0; };
   const time = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : m < 6000 ? nl(m / 60, 1) + ' uur' : nl(m / 60) + ' uur'; };
   const date = t => new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }), ago = t => { const d = Math.floor((Date.now() - new Date(t)) / 864e5); return d < 1 ? 'vandaag' : d === 1 ? 'gisteren' : d < 30 ? d + ' dagen geleden' : date(t); };
-  const LANG = window.LANG.en, name = (set, k) => (LANG[set] && Object.prototype.hasOwnProperty.call(LANG[set], k) ? LANG[set][k].name.replace(' (Northfolk)', '') : 'Onbekend');
+  const LANG = window.LANG.en, name = (set, k) => (LANG[set] && Object.prototype.hasOwnProperty.call(LANG[set], k) ? LANG[set][k].name : 'Onbekend');
   const PLACES = { ysmund: 'Ysmund', camp: 'Hvitmark', greyhold: 'Greyhold', saltmere: 'Saltmere', ruin: 'The Drowned Spire' };
   const where = h => !h.world ? 'Hoofdstuk 1' : Object.prototype.hasOwnProperty.call(PLACES, h.place) ? PLACES[h.place] : 'Onderweg';
   const STEPS = ['Held gemaakt', 'Hoofdstuk 1 uitgespeeld', 'Begonnen aan hoofdstuk 2', 'Hoofdstuk 2 uitgespeeld', 'Begonnen aan hoofdstuk 3', 'Hoofdstuk 3 uitgespeeld'];
   const ERR = { offline: 'Geen verbinding. Controleer je internet en probeer het opnieuw.', wait: 'Te veel pogingen. Wacht een paar minuten.', email: 'Dit e-mailadres klopt niet.', code: 'Deze code werkt niet. Vraag een nieuwe aan.', human: 'We konden niet nagaan of je een mens bent. Zet je adblocker uit voor deze pagina en probeer het opnieuw.', ended: 'Log opnieuw in.', other: 'Er ging iets mis. Probeer het later opnieuw.' };
   const SCHEMA = 7;   // what this page needs from the database (public.dashboard)
-  const view = { mine: true, since: 0, who: '' }; let DATA = null, DEMO = false, FIND = { code: '', err: '', list: null };
+  const view = { mine: true, since: 0, who: '' }; let DATA = null, DEMO = false, FIND = { code: '', err: '', list: null }, FAULTS = null;   // FAULTS: a list, or 'behind' when the database does not know it yet
 
   const head = more => `<header><span class="lab">Voor de makers</span><h1>Het logboek van Ysmund</h1><div class="rule"></div>${more || ''}</header>`;
   const card = (title, sub, body, wide) => `<section class="card ${wide ? 'wide' : ''}"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>${body}</section>`;
@@ -47,11 +47,12 @@
         ${card('Levels', '', rows(levels))}${card('Klassen', '', rows(tally(H, h => name('classes', h.cls))))}${card('Volken', '', rows(tally(H, h => name('races', h.race))))}${card('Achtergronden', '', rows(tally(H, h => name('backgrounds', h.bg))))}
         ${[1, 2, 3].map(c => card(`Einde van hoofdstuk ${c}`, '', rows(tally(H, h => h['end' + c])))).join('')}${card('Hoe staat het verhaal ervoor?', '', rows([['Nog onderweg', H.filter(h => !h.ended).length], ['Verhaal voorgoed voorbij', H.filter(h => h.ended).length]]))}
         ${card('Weggegooide helden', 'Hoe ver ze waren toen de speler ze verwijderde', rows(STEPS.map((s, i) => [s, LOST.filter(h => h.step === i).length]).filter(x => x[1])))}${card('Populaire namen', 'Vanaf 5 verschillende spelers, van iedereen met een account', rows((DATA.names || []).map(x => [x.name, x.players])))}
+        ${card('Fouten in het spel', 'Wat er stukging bij spelers, zonder wie het was. Dezelfde fout staat er één keer.', '<div id="faults"></div>', true)}
         ${card('Een held opzoeken', 'Met de heldcode die een speler je stuurt. Die staat onderaan in het menu van het spel.', '<div id="find"></div>', true)}
         ${card('Laatst gespeeld', 'De 25 nieuwste, zonder naam', `<div class="scroll"><table><tr><th>Held</th><th class="n">Level</th><th>Waar</th><th>Verhaal</th><th class="n">Kronen</th><th class="n">Speeltijd</th><th class="n">Keren</th><th>Laatst</th></tr>${H.slice(0, 25).map(h => `<tr><td>${esc(name('races', h.race))} ${esc(name('classes', h.cls))}${h.mine ? ' (jij)' : h.gone ? ' (losgemaakt)' : h.guest ? ' (zonder account)' : ''}</td><td class="n">${nl(h.level)}</td><td>${esc(where(h))}</td><td>${h.ended ? 'Voorbij' : STEPS[h.step]}</td><td class="n">${nl(h.gold)}</td><td class="n">${time(h.played)}</td><td class="n">${h.times ? nl(h.times) : '–'}</td><td>${ago(h.last)}</td></tr>`).join('')}</table></div>`, true)}</div>`
       + `<div class="bar"><button class="chip" id="again">Ververs</button>${((window.ONLINE || {}).live || {}).url ? `<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="${dev ? '?db=live' : './'}">${dev ? 'Naar het echte spel' : 'Naar de testversie'}</a>` : ''}${DEMO ? '' : '<button class="chip" id="out">Uitloggen</button>'}</div><p class="sub" style="text-align:center">Spelers met een account tellen mee, en spelers zonder account die het niet uitzetten. E-mailadressen komen hier nooit in beeld, en een naam alleen als vijf spelers hem kozen of als je een held opzoekt met zijn code.</p>`;
     document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set; if (k === 'mine') view.mine = !view.mine; else if (k.startsWith('who')) view.who = k.slice(3); else view.since = +k.slice(5); const y = scrollY; show(); scrollTo(0, y); });
-    finder(); $('#again').onclick = load; if ($('#out')) $('#out').onclick = async () => { await NET.signOut(); login(); };
+    finder(); faults(); $('#again').onclick = load; if ($('#out')) $('#out').onclick = async () => { await NET.signOut(); login(); };
     document.querySelectorAll('[data-tip]').forEach(c => { const t = $('#tip'), on = () => { const r = c.getBoundingClientRect(); t.innerHTML = c.dataset.tip; t.style.display = 'block'; t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left + r.width / 2 - t.offsetWidth / 2)) + 'px'; t.style.top = Math.max(8, r.top - t.offsetHeight + 24) + 'px'; }, off = () => { t.style.display = 'none'; }; c.onmouseenter = on; c.onfocus = on; c.onclick = on; c.onmouseleave = off; c.onblur = off; });
   }
   // One hero, by the code a player sends along with a question. With an account the whole save comes too, to play it yourself.
@@ -67,6 +68,15 @@
     $('#seek').onclick = seek; $('#code').onkeydown = e => { if (e.key === 'Enter') seek(); };
     document.querySelectorAll('[data-get]').forEach(b => b.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ game: 'ysmund', format: 1, hero: F.list[+b.dataset.get].save })], { type: 'application/json' })); a.download = 'ysmund-' + F.code.replace(/[^0-9a-f]/gi, '') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
   }
+  // What broke in the game (js/faults.js), the newest first.
+  function faults() {
+    const box = $('#faults'); if (!box) return; const L = Array.isArray(FAULTS) ? FAULTS : [];
+    if (FAULTS === 'behind') { box.innerHTML = '<p class="sub">De database kent dit nog niet. Haal de nieuwste versie op en draai in de map van het spel: <b>npx supabase db push --remote</b></p>'; return; }
+    if (!Array.isArray(FAULTS)) { box.innerHTML = '<p class="sub">De fouten konden niet worden opgehaald. Klik op Ververs.</p>'; return; }
+    box.innerHTML = L.length ? L.map((f, i) => `<details class="fault"><summary><span><b>${esc(f.message)}</b><small>${esc(f.place)} · ${nl(f.times)}× · ${ago(f.last_at)} · versie ${esc(f.version)}</small></span></summary>
+      <div class="sub"><p>Scène of scherm: ${esc((f.scenes || []).join(', ') || 'onbekend')}</p><p>Op: ${esc((f.browsers || []).join(', ') || 'onbekend')}</p><p>Voor het eerst: ${date(f.first_at)}</p>${f.trail ? `<code>${esc(f.trail)}</code>` : ''}<button class="chip" data-solved="${i}" style="margin-top:10px">Opgelost, haal weg</button></div></details>`).join('') : '<p class="sub">Geen fouten in de laatste 30 dagen.</p>';
+    box.querySelectorAll('[data-solved]').forEach(b => b.onclick = async () => { const f = L[+b.dataset.solved]; b.disabled = true; try { if (!DEMO) await NET.run('fault_solved', { p_key: f.key }); FAULTS = L.filter(x => x !== f); faults(); } catch (e) { b.disabled = false; b.textContent = 'Lukte niet, probeer opnieuw'; } });
+  }
   // ---------- signing in: the same account as in the game ----------
   function login(step = 'email', email = NET.email, err = '', busy = false) {
     $('#page').innerHTML = head() + `<section class="card login"><div><h2>${step === 'email' ? 'Inloggen' : 'Code invullen'}</h2><p>${step === 'email' ? 'Met het account dat je ook in het spel gebruikt.' : 'We stuurden een code naar ' + esc(email) + '.'}</p></div>
@@ -77,9 +87,9 @@
   }
   function stuck(text, more) { $('#page').innerHTML = head() + `<section class="card login"><p>${text}</p>${more || ''}<button class="gold" id="go">Probeer opnieuw</button><button class="chip" id="out">Uitloggen</button></section>`; $('#go').onclick = load; $('#out').onclick = async () => { await NET.signOut(); login(); }; }
   async function load() {
-    if (DEMO) { DATA = demo(); return show(); } if (!NET.user) return login();
+    if (DEMO) { DATA = demo(); FAULTS = [{ key: 'a', message: 'Cannot read properties of null (reading price)', place: 'js/trade.js:88', version: '0.1.5', times: 4, last_at: new Date(), first_at: new Date(Date.now() - 2 * 864e5), scenes: ['market:sell in w_ysmund'], browsers: ['iPhone Safari 26'], trail: 'sellAll js/trade.js:88' }]; return show(); } if (!NET.user) return login();
     if (!DATA) $('#page').innerHTML = head('<p class="sub">Even tellen…</p>');
-    try { DATA = await NET.run('dashboard'); show(); } catch (e) {
+    try { DATA = await NET.run('dashboard'); FAULTS = await NET.run('faults').catch(e => e.status === 404 ? 'behind' : null); show(); } catch (e) {
       if (e.kind === 'ended') return login('email', NET.email, 'ended');
       if (e.message === 'not_allowed') return stuck('Je bent ingelogd, maar dit account mag het logboek nog niet zien. Voer dit één keer uit in de SQL Editor van Supabase:', `<code>insert into private.admins\nselect id from auth.users where email = '${esc(NET.email.replace(/'/g, "''"))}';</code>`);
       stuck(ERR[e.kind] || ERR.other);

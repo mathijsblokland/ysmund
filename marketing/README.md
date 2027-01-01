@@ -46,7 +46,7 @@ Gebruik `pilot` voor de interne campagne en reserveer `public` voor uitdrukkelij
 
 ### Optionele tekstvariant via Ollama
 
-Wie al een lokaal model in Ollama heeft kan op macOS starten met `MARKETING_MODEL=naam-van-je-lokale-model npm run marketing`. Gebruik de geïnstalleerde modelnaam. De knop **Lokale AI** stuurt uitsluitend de oorspronkelijke campagnetekst bij het beeld naar de lokale dienst op 127.0.0.1:11434. Alleen de 20 bronberichten hebben zo’n tekst. Eén aanvraag tegelijk, maximaal 60 seconden. Er is geen betaalde API of automatische terugval naar een cloudmodel ingebouwd. Bij fouten blijft de tekst staan. Controleer gegenereerde inhoud altijd zelf.
+Wie al een lokaal model in Ollama heeft kan op macOS starten met `MARKETING_MODEL=naam-van-je-lokale-model npm run marketing`. Gebruik de geïnstalleerde modelnaam. De knop **Lokale AI** stuurt uitsluitend de oorspronkelijke campagnetekst bij het beeld naar de lokale dienst op 127.0.0.1:11434. Alleen de 30 bronberichten hebben zo’n tekst. Eén aanvraag tegelijk, maximaal 60 seconden. Er is geen betaalde API of automatische terugval naar een cloudmodel ingebouwd. Bij fouten blijft de tekst staan. Controleer gegenereerde inhoud altijd zelf.
 
 ## Volksportretten en Road Events
 
@@ -67,8 +67,19 @@ Road Events gebruiken altijd de spelkaart. Het atelier leest het frame en de keu
 Kies eerst de startdatum. **Genereer 30 dagen** maakt telkens een apart plan. De voorbeeldcampagne en bestaande plannen blijven via de keuzelijst bij die startdatum bereikbaar. Gebruik dezelfde browser en poort. De planner onthoudt instellingen, concepten en beslissingen in lokale browseropslag.
 
 - Standaard vier berichten per week, omgerekend naar 17 in 30 dagen. Elke derde plaats is een Story. Onderwerpen, frequentie en herhaaltermijn zijn instelbaar.
-- De planner kiest uit de 20 gecontroleerde bronberichten met hun eigen beelden. Ontbrekende beelden en open herzieningen vallen af. Per plan komt elk beeld maximaal één keer voor. Bij onvoldoende aanbod blijven plaatsen open. Nieuwe plannen wisselen de volgorde.
+- De planner kiest uit de 30 gecontroleerde bronberichten met hun eigen beelden. Ontbrekende beelden en open herzieningen vallen af. Per plan komt elk beeld maximaal één keer voor. Bij onvoldoende aanbod blijven plaatsen open. Nieuwe plannen wisselen de volgorde.
 - De Engelse basisteksten krijgen hashtags per onderwerp. Bij een ingesteld MARKETING_MODEL kun je een maximumaantal lokale herschrijvingen kiezen. Mislukte aanvragen behouden de lokale tekst. Controleer feiten, spoilers en formulering voor goedkeuring.
 - De kalender toont de 30 dagen vanaf de startdatum of één week tegelijk. Klik om een datum te bewerken of sleep naar een dag. Meerdere berichten op één dag zijn toegestaan. Een wijziging vraagt nieuwe goedkeuring.
 - De historie begint bij ZIP-exports vanaf deze versie. De planner meet de afstand tot de geplande datum van elk geëxporteerd beeld, ook in andere campagnes. Losse PNG’s worden niet meegeteld. Een export zegt niets over echte Instagram-publicatie.
 - **Test 90 dagen** berekent drie opeenvolgende perioden, inclusief de onderlinge herhaaltermijn. De prognose slaat geen berichten op en gebruikt geen AI. De bestaande simulatie controleert de goedgekeurde selectie van het geopende plan. Beide verzenden niets.
+
+## Agentcontrole en carrousels
+
+De voorbeeldcampagne blijft 20 berichten bevatten. De generator heeft daarnaast zes Road Events en vier klassen als reserve. Alle tien extra beelden zijn alleen vrijgegeven voor de interne proef. Het atelier leest van Road Events uit hoofdstuk 1 alleen de introductie en de standaardkeuzes. Vervangende opties met `instead` horen bij specifieke inventarissen. Het atelier laat deze opties en alle uitkomsten weg.
+
+Voor andere afbeeldingen uit het register kun je in `marketing/rights.json` naast `use` en `spoiler` een gecontroleerde Engelse `title` (maximaal 52 tekens) en `caption` (maximaal 1900 tekens) opnemen. Herstart daarna het atelier. Ontbrekende beelden, open herzieningen, niet-vrijgegeven bronnen en onbekende spoilers blijven geblokkeerd.
+
+- **Agentcontrole** toont het aanbod en aandachtspunten. Open bij een bericht **Waarom dit bericht?** voor de bron, variatie en het aantal kandidaten bij de oorspronkelijke selectie.
+- Datumbotsingen, herhaald beeld, dezelfde tekst zonder hashtags, lange titels en mogelijke releaseclaims zijn waarschuwingen. Deze controle beoordeelt geen beeldkwaliteit of feitelijke juistheid. Vergelijk de inhoud altijd met de bron.
+- De planner probeert per periode één feedcarrousel met drie verschillende klassen of volkeren te maken. Hij reserveert de beelden alleen bij voldoende aanbod. Uitzetten kan onder de planninginstellingen. De vaste reeks is zichtbaar op de kaart. De editor toont het omslagbeeld. De ZIP bevat drie genummerde PNG’s en één caption. De herhaaltermijn geldt voor elk beeld apart.
+- De selectie gebruikt vaste regels. Het optionele lokale taalmodel herschrijft alleen afzonderlijke captions. Carrousels hebben een gezamenlijke tekst. Handmatige goedkeuring blijft nodig.

@@ -16,7 +16,7 @@
   const shopOf = sc => (window.SHOPS || {})[sc.shop];
   const shopPlace = sh => E.S.world ? E.S.place : sh.place || 'ysmund';
   const packUsed = () => Object.values(E.S.items).reduce((n, v) => n + (v > 0 ? v : 0), 0);
-  const packCap = () => R.packSize || 24;
+  const packCap = () => (R.packSize || 24) + (H.passive(E.S, 'packRoom') || 0);   // a bigger pack (craften v3: passive packRoom)
   function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
   function shopMax(sh, side, k) {
     const S = E.S;
@@ -25,7 +25,7 @@
   }
   function shopCell(sh, side, k) {
     const S = E.S;
-    const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})['item_' + k];
+    const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})[H.itemPicId(k)];
     const price = side === 'buy' ? shopCost(sh, k) : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
     const n = side === 'sell' ? S.items[k] : 0;
     return `<button class="pcell ${side === 'buy' ? 'scell' : ''} ${side === 'sell' && !price ? 'nosale' : ''}" data-shop="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${n > 1 ? ' ×' + n : ''}${price ? ' · ' + price : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid ' + (side === 'buy' ? '#2B2118' : '#F3EBDA') + ';outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${n > 1 ? `<span class="pqty">${n}</span>` : ''}${price ? `<span class="ptag">${price}</span>` : ''}</button>`;
@@ -198,7 +198,7 @@
   function befriend(f) {
     const S = E.S;
     if (!f || (S.rep[f] || 0) >= 2) return;
-    S.rep[f] = (S.rep[f] || 0) + 1; REPNOTE.push([f, 1]);
+    S.rep[f] = (S.rep[f] || 0) + 1; REPNOTE.push([f, 1]); S.repSeen = S.repSeen || {}; S.repSeen[f] = S.time ? S.time.day : (S.day || 1);   // a friend you trade with does not slip back
     const r = passive(S, 'noRival') ? null : T().rivals[f];
     if (r && (S.rep[r] || 0) > T().rivalFloor) { S.rep[r] = (S.rep[r] || 0) - 1; REPNOTE.push([r, -1]); }
   }

@@ -72,6 +72,8 @@ for (const [, id, src] of images[1].replace(/\/\/[^\n]*/g, '').matchAll(
   assert(!src.includes('..'), 'Ongeldig pad ' + src);
   paths.set(id, src);
 }
+// The app icon is not a game picture: it lives in app/ (and its sizes in icons/), not in data/images.js.
+if (!paths.has('app_icon') && existsSync(file('../app/app_icon.png'))) paths.set('app_icon', 'app/app_icon.png');
 const assets = {};
 const proposals = {};
 for (const { f, state } of entries) {

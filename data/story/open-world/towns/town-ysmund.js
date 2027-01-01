@@ -34,6 +34,22 @@ STORY({
           else: 'Fishermen chop at the harbour ice and children drag sleds through the snow.' }
       ],
       choices: [
+        { id: 'pick-a-pocket',
+          title: 'Pick a pocket in the square',
+          show: 'background is thief or learned.light_fingers',
+          day: true, cooldown: 7, limit: 2, time: 1,
+          check: { skill: 'stealth', level: 3, bonus: { if: 'learned.light_fingers', add: 1 } },
+          success: {
+            text: `A sailor with a fat purse, drunk before noon. It comes away as if it wanted to. **+6 crowns.**`,
+            effect: { gold: 6 },
+            go: 'w_ysmund'
+          },
+          failure: {
+            text: `A fishwife sees your hand go in and screams loud enough for the whole harbour. A Watch patrol takes your name, and the Quay hears of it by evening.`,
+            effect: { crime: true },
+            go: 'w_ysmund'
+          } },
+
         { id: 'to-kettle',
           title: 'Go to the Frozen Kettle',
           go: 'w_ys_kettle' },
@@ -134,9 +150,89 @@ STORY({
                  don't have sense. Be careful anyway."`,
           go: 'w_ys_kettle' },
 
+        { id: 'visit-w-ys-greta-kitchen',
+          title: 'Ask Greta to show you her kitchen',
+          badge: '@learn',
+          show: 'flag.craft_open',
+          go: 'w_ys_greta_kitchen' },
+
         { id: 'back-to-square',
           title: 'Back to the square',
           go: 'w_ysmund' }
+      ]
+    },
+
+    // A master of cooking (1 January): crowns for ordinary lessons, a favour for the finest.
+    w_ys_greta_kitchen: {
+      title: `Greta's Kitchen`,
+      art: { if: 'picture.scene_greta_kitchen', art: 'scene_greta_kitchen', else: 'scene_frozen_kettle' },
+      text: `Greta's kitchen is hotter than the bar and smaller than your cart. Pots hang from every
+             beam. "I'll teach you," she says. "But not for nothing. The Kettle has to eat too."`,
+      choices: [
+        { id: 'learn-mulled-wine',
+          title: 'Learn Mulled Spiced Wine ({price} crowns)',
+          show: 'not recipe.mulled_wine',
+          price: 20,
+          need: 'craft.cooking >= 1',
+          needText: { if: 'craft.cooking < 1', text: 'Come back when you can cook without burning it', else: 'Needs {price} crowns' },
+          text: `Wine, spices and berries from the snow, warmed on the back of the stove. "Never let it boil," Greta says, and lets yours boil to show you why. **New recipe: Mulled Spiced Wine.**`,
+          effect: { recipe: 'mulled_wine' },
+          xp: 1,
+          go: 'w_ys_greta_kitchen' },
+
+        { id: 'learn-honey-cakes',
+          title: 'Learn Honey Cakes ({price} crowns)',
+          show: 'not recipe.honey_cakes',
+          price: 25,
+          need: 'craft.cooking >= 1',
+          needText: { if: 'craft.cooking < 1', text: 'Come back when you can cook without burning it', else: `Needs {price} crowns` },
+          text: `Barley flour, honey and a hot stone. She slaps your hand away from the first batch. **New recipe: Honey Cakes.**`,
+          effect: { recipe: 'honey_cakes' },
+          xp: 1,
+          go: 'w_ys_greta_kitchen' },
+
+        { id: 'learn-hunters-roast',
+          title: `Learn Hunter's Roast ({price} crowns)`,
+          show: 'not recipe.hunters_roast',
+          price: 45,
+          need: 'craft.cooking >= 4',
+          needText: { if: 'craft.cooking < 4', text: 'Come back when you can cook without burning it', else: `Needs {price} crowns` },
+          text: `Venison, fat and spice, turned slowly. "Slowly," she says again. **New recipe: Hunter's Roast.**`,
+          effect: { recipe: 'hunters_roast' },
+          xp: 1,
+          go: 'w_ys_greta_kitchen' },
+
+        { id: 'learn-crew-feast',
+          title: 'Learn Feast for the Crew ({price} crowns)',
+          show: 'not recipe.crew_feast',
+          price: 65,
+          need: 'craft.cooking >= 6',
+          needText: { if: 'craft.cooking < 6', text: 'Come back when you can cook without burning it', else: `Needs {price} crowns` },
+          text: `A feast for a whole crew from one pot. "The trick is to start early and lie about it." **New recipe: Feast for the Crew.**`,
+          effect: { recipe: 'crew_feast' },
+          xp: 1,
+          go: 'w_ys_greta_kitchen' },
+
+        { id: 'earn-captains-table',
+          title: `Bring her two Hunter's Roasts you cooked`,
+          show: 'not recipe.captains_table',
+          need: 'craft.cooking >= 12 and item.hunters_roast >= 2',
+          needText: { if: 'craft.cooking < 12', text: 'Come back when you can cook without burning it', else: `Bring her two Hunter's Roasts of your own` },
+          text: `She tastes, chews, and says nothing for a long time. Then she tells you how the old captains ate, when there was still money in Ysmund. **New recipe: Captain's Table.**`,
+          effect: { item: { hunters_roast: -2 }, recipe: 'captains_table' },
+          xp: 3,
+          go: 'w_ys_greta_kitchen' },
+
+        { id: 'ask-what-else',
+          title: 'Ask what else Greta could teach you',
+          once: 'w_ys_greta_kitchen_asked',
+          text: `"Some things cannot be bought," Greta says, and tells you about one of them. **A rumour in your Recipe Book.**`,
+          effect: { rumour: 'captains_table' },
+          go: 'w_ys_greta_kitchen' },
+
+        { id: 'back',
+          title: 'Back',
+          go: 'w_ys_kettle' }
       ]
     },
 
@@ -190,6 +286,16 @@ STORY({
         { id: 'salt-the-catch',
           title: 'Help salt the catch on the quay',
           show: 'flag.craft_open and not recipe.salted_crate',
+          repeat: true, day: true, cooldown: 1, time: 2,
+          text: `Barrels, brine, and kelp, and the old woman at the next barrel slapping your hand when you pack it wrong. You are starting to see how it is done. **+4 crowns.**`,
+          effect: { gold: 4, flag: { shifts_salting: { add: 1 } } },
+          xp: 1,
+          go: 'w_ys_harbour' },
+
+        { id: 'salt-the-catch-learn',
+          title: 'Help salt the catch on the quay',
+          show: 'flag.craft_open and not recipe.salted_crate and flag.shifts_salting >= 2',
+          instead: 'salt-the-catch',
           day: true, time: 2,
           text: `Barrels, brine, and kelp packed between the layers so the fish do not touch. By
                  evening you smell like the sea and know how it is done. **+4 crowns. New recipe: a
@@ -254,6 +360,9 @@ STORY({
               { if: 'cart_damaged',
                 text: `He crouches by your cart and whistles. "Who did this to her? Give me an
                        hour."` },
+              { if: 'cart_worn',
+                text: `He pushes against a wheel and it wobbles. "You heard her creak, did you not?
+                       Everybody hears it. Nobody comes in time."` },
               { if: 'cart is mule_cart or cart is covered_wagon',
                 text: `He pats the side of your cart. "Still rolling? Good. Bring it back if it
                        squeaks."` },
@@ -263,21 +372,21 @@ STORY({
         ]
       ],
       choices: [
-        { id: 'learn-cart-harness',
-          title: 'Pay Hallvard to teach you a cart harness ({price} crowns)',
-          show: 'not recipe.cart_harness',
-          price: 10,
-          text: `"Three hides, a bit of resin to keep it supple, and you pull two crates more
-                 without breaking your back." **New recipe: Cart Harness.** Make it at a workbench.`,
-          effect: { recipe: 'cart_harness' },
-          go: 'w_ys_wright' },
-
         { id: 'repair-cart',
           title: 'Have Hallvard repair your cart ({price} crowns)',
           show: 'cart_damaged',
           repeat: true, time: 1,
           price: 10,
           text: 'An hour of hammering and swearing later, your cart rolls like new. **Repaired.**',
+          effect: { cart: 'repaired' },
+          go: 'w_ys_wright' },
+
+        { id: 'mend-worn-cart',
+          title: 'Have Hallvard tighten your worn cart ({price} crowns)',
+          show: 'cart_worn',
+          repeat: true, time: 1,
+          price: 4,
+          text: 'New pegs, a straight axle, fat on the wheels. **Your cart is as good as new.**',
           effect: { cart: 'repaired' },
           go: 'w_ys_wright' },
 
@@ -317,7 +426,7 @@ STORY({
           title: 'Report: the pass is clear of rovers',
           show: 'flag.hedda_rovers and flag.rovers_beaten',
           text: `Hedda counts the scarves you took from the rovers and pays without a word. Then,
-                 almost, she smiles. **+15 crowns, +1 Watch.**`,
+                 almost, she smiles. **+15 crowns.**`,
           effect: { gold: 15, rep: { watch: 1 } },
           xp: 3,
           go: 'w_ys_watch' },
@@ -329,7 +438,7 @@ STORY({
           text: `Hedda reads it standing up, then sits down. "Twelve ships in thirty years. And
                  every one of them steering for a light they thought was ours." She tears a page
                  from her own map and marks Skerry Point in red. "Whoever kept that lamp was paid.
-                 I want to know by whom." **+15 crowns, +2 Watch.**`,
+                 I want to know by whom." **+15 crowns.**`,
           effect: { gold: 15, rep: { watch: 2 }, flag: 'false_light' },
           xp: 3,
           go: 'w_ys_watch' },

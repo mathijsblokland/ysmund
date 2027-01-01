@@ -12,7 +12,8 @@ test('one app id everywhere: it can never change after the first upload', () => 
 test('every phone function the game asks for is in the app, for both phones', () => {
   const used = [...fs.readFileSync(path.join(root, 'js/device.js'), 'utf8').matchAll(/plugin\('(\w+)'\)/g)].map(m => m[1]), have = Object.keys(JSON.parse(read('package.json')).dependencies);
   assert.match(read('ios/App/App/CapacitorView.swift'), /jsName = "Taps"[\s\S]*name: "ready"[\s\S]*name: "play"/, 'our own plugin'); assert.match(read('ios/App/App/CapacitorView.swift'), /registerPluginInstance\(TapsPlugin\(\)\)/);
-  for (const n of new Set(used)) { if (n === 'Taps') continue; const p = '@capacitor/' + n.replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase(); assert.ok(have.includes(p), p); assert.ok(read('ios/App/CapApp-SPM/Package.swift').includes(p), p + ' iPhone'); assert.ok(read('android/capacitor.settings.gradle').includes(p), p + ' Android'); }
+  assert.match(read('ios/App/App/CapacitorView.swift'), /registerPluginInstance\(ApplePlugin\(\)\)[\s\S]*jsName = "Apple"[\s\S]*name: "signIn"/); assert.match(read('ios/App/App/App.entitlements'), /applesignin/); assert.equal(read('ios/App/App.xcodeproj/project.pbxproj').match(/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/g).length, 2);
+  for (const n of new Set(used)) { if (n === 'Taps' || n === 'Apple') continue; const p = '@capacitor/' + n.replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase(); assert.ok(have.includes(p), p); assert.ok(read('ios/App/CapApp-SPM/Package.swift').includes(p), p + ' iPhone'); assert.ok(read('android/capacitor.settings.gradle').includes(p), p + ' Android'); }
 });
 
 test('the app stays upright, says what it uses, and the built game is not in the repository', () => {

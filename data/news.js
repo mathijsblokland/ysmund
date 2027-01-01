@@ -2,6 +2,170 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'hirelings', version: '0.1.5', date: '2027-01-01', title: 'New faces at the inns',
+    items: [
+      'People for hire now come from all the folk of the coast, each with a name of their own people, and you meet different folk in different towns.',
+      'There are more of them, with more reasons to travel with you, and soon every one will have a face of their own.'
+    ] },
+  { v: 'lantern-night', version: '0.1.5', date: '2027-01-01', title: 'Lantern Night will not wait for ever',
+    items: [
+      'In the first chapter Ysmund still waits for you from day 3, but people get restless, and after two weeks Lantern Night begins with you or without you.'
+    ] },
+  { v: 'pickpocket', version: '0.1.5', date: '2027-01-01', title: 'Light fingers',
+    items: [
+      'A Thief, or anyone with Light Fingers, can now pick a pocket in every town, a couple of times a week.',
+      'Get caught, and the Watch and the people of that town think less of you.'
+    ] },
+  { v: 'factions', version: '0.1.5', date: '2027-01-01', title: 'Friends are hard won',
+    items: [
+      'The better a faction already thinks of you, the more it takes to rise further. Sometimes a good turn only makes them think a little better of you.',
+      'Winning one faction over makes its rival a little colder. Friends you do nothing for slowly forget you, and letting a friend down costs more than it would with a stranger.',
+      'Stories no longer say how much your standing changed: the notes under the story show who thinks better or worse of you.'
+    ] },
+  { v: 'hero-creation', version: '0.1.5', date: '2027-01-01', title: 'Watch your hero take shape',
+    items: [
+      'Making a hero looks new. The folks stand in a row and the one you pick steps forward, with everything about your choice right below.',
+      'Your hero stays on the screen while you choose an origin and a class. The colour of each point shows where it comes from: gold for your folk, purple for your origin, green for your class.',
+      'At the end you can read the full backstory of your hero.',
+      'Two new names: Human is now Northfolk, and the Hunter origin is now Trapper, who starts with a snare in place of a bow. Heroes you already have keep everything they had.'
+    ] },
+  { v: 'masters', version: '0.1.5', date: '2027-01-01', title: 'Masters who teach',
+    items: [
+      'Five masters now teach their craft: the smith in Greyhold, Greta in her kitchen at the Frozen Kettle, Old Hakon the bowyer in Hvitmark, and Sister Maren and Brother Tomas at Saltmere Abbey.',
+      'They teach ordinary recipes for crowns, once your craft is good enough. Their finest recipe they only share for a favour: bring them something you made or gathered yourself.',
+      'Your Recipe Book tells you which master teaches what.',
+      'Recipes are harder to come by. A day of work on the quay, at the fur dealer or at the Guild anvil teaches you only after a few shifts, and recipes are no longer sold loose in the market: the masters teach them, and the bar of an inn sometimes has a blueprint for sale.'
+    ] },
+  { v: 'item-choices', version: '0.1.5', date: '2027-01-01', title: 'What you carry opens doors',
+    items: [
+      'Some things you make now open a way in a story. The choice is only there when you carry it, and says "With your …".',
+      'What is in your supplies counts too: throw wolves the meat you carry instead of paying for food, bind a cracked axle with an iron bar, give a stranded merchant your rivets, cover your crates with an oilskin, walk through a whiteout on snowshoes. The choice says what it uses.',
+      'Show rovers the Watch Seal, speak to the Hollowed with a spirit rune, read an old forge with a reading rune, set the Gate Key against a milestone, look through a seeing stone in the bog, let a tide charm lead you on the beach, or show the assayer in Greyhold a chain of office.'
+    ] },
+  { v: 'traits', version: '0.1.5', date: '2027-01-01', title: 'Every fine piece its own',
+    items: [
+      'Rare and epic gear you make now carries a trait, as luck gives it, in place of a plain bonus on a skill. It stands before the name: a Serrated Quick Knife, a Fur-lined Hauberk, a Lucky Silver Ring.',
+      'Weapons can be Serrated, Rime-touched or Venomous, Keen, Thirsting or True. Armour can be Thorned, Tempered, Fur-lined, Watchful or Cleansing. Charms, boots and gloves have traits of their own.',
+      'Epic gear has the stronger form of its trait. Gear you made before keeps what it had.'
+    ] },
+  { v: 'conditions', version: '0.1.5', date: '2027-01-01', title: 'Wounds, poison and frost, both ways',
+    items: [
+      'Enemies now suffer conditions too, with the same names as yours: Wounded, Poisoned, Frostbitten and Blinded, and in a fight Disarmed, Sundered and Marked. Tap the mark under an enemy to see what it does.',
+      'A good blow with the right weapon gives one: a quick knife or a spear makes them bleed, a frost staff chills them, a war hammer sunders them. Bombs and flasks always do.',
+      'Enemies give you conditions by chance now, not with every blow: wolves and bears can wound you, crawlers poison you, and the Silence can mark you. A night at Saltmere Abbey lifts a mark.',
+      'New: Blinded. You cannot see well until you rest or use a remedy.'
+    ] },
+  { v: 'faults', version: '0.1.5', date: '2026-12-31', title: 'We hear it when something breaks',
+    items: [
+      'If the game goes wrong, it now tells us what broke and where, so we can repair it. Never who you are, or your save. Rather not? There is a switch in the menu.'
+    ] },
+  { v: 'privacy', version: '0.1.5', date: '2026-12-31', title: 'Your data, in plain words',
+    items: [
+      'The menu now has a privacy statement: what the game keeps, why, for how long, and what you can ask us.'
+    ] },
+  { v: 'explained', version: '0.1.4', date: '2026-12-31', title: 'What it says is what it does',
+    items: [
+      'How to play, tips and recipe cards are checked against the game. Your materials are the supplies on your cart: Hero, Caravan.',
+      'A recipe card now shows about how many crowns a keeper gives for what you make.',
+      'With full supplies nothing gets lost without a word. You cannot gather or take a thing apart until there is room, and you are told when not everything you found would fit.'
+    ] },
+  { v: 'recipe-stories', version: '0.1.4', date: '2026-12-31', title: 'People who show you how',
+    items: [
+      'Seventeen new events in the towns and on the road. A smith\'s boy, a whaler\'s widow, the abbey kitchen, a bowyer at the herders\' fire, a trapper\'s camp, a cold forge in the pass: some teach you a recipe, some tell you of one.',
+      'Others bring you something to take apart: a potion belt, a seeing stone, crampons under the snow, fishhooks on the beach.',
+      'Taking a thing apart is no longer a test, but luck. If it comes apart well, you keep some of its parts, and you may see how it was made. If not, one piece is all you keep. More Craft helps. What you did not learn stays a rumour in your Recipe Book.',
+      'Events come less often, on the road and in town. A dangerous road and the night still bring more.'
+    ] },
+  { v: 'craft-answers', version: '0.1.4', date: '2026-12-31', title: 'Fine-tuning the workshop',
+    items: [
+      'Made materials come one at a time now: one iron bar, one cured leather, one glass vial. Road food still comes in a batch.',
+      'Things you made that shorten a journey save one day at most together. A skill you chose still saves its own day.',
+      'Iron-bound wheels and the mending rune no longer make your cart unbreakable. Iron wears too, only slower: your cart wears half as fast on the road.',
+      'Tasting: somebody shares a dish of their own place. Fish and eel in Ysmund, pies and cheese in Saltmere, game at the Hvitmark camp.'
+    ] },
+  { v: 'cart-wear', version: '0.1.4', date: '2026-12-31', title: 'Look after your cart',
+    items: [
+      'Your cart now wears on every journey: more on a dangerous road, at night, and with a heavy load. The Caravan tab shows its condition, and the map warns you when it may not last the journey.',
+      'A rickety cart can break down on the way. Then you may lose crates and supplies, so mend it in time.',
+      'Grease the wheels with whale fat in the Caravan tab, repair the cart yourself, or go to Hallvard in Ysmund or the smith in Greyhold. Bigger carts last longer.',
+      'Your cart starts as good as new.'
+    ] },
+  { v: 'runecraft-50', version: '0.1.4', date: '2026-12-31', title: 'Every rune',
+    items: [
+      'Runecraft now has 54 recipes. Rune stones, silver inlay, rune paper and spell glass go into the rest.',
+      'Runes to read aloud: warmth, light, silence, a shield of slate or steel, fortune, a storm.',
+      'Staffs of frost, flame, tide and light for the Mage, a runed dagger, a frostbrand sword and runed mail.',
+      'Charms with a knack: draw your card again, see the next card first, a spirit that fights with you, a mirror that strikes back.',
+      'A wayfinder rune and the gate key make every journey a day shorter. Runes on your cart mend it in the night and keep the road quiet.'
+    ] },
+  { v: 'leatherwork-50', version: '0.1.4', date: '2026-12-31', title: 'A full workbench',
+    items: [
+      'Leatherwork now has 54 recipes. Straps, bowstrings, waxed cord, parchment and hard leather go into the rest.',
+      'Bows that strike first or hunt beasts, a sling, boots and hoods for the quiet way, coats of bear and seal and white bear.',
+      'Gear with a knack: a potion belt (your first draught in a fight costs no turn), a battle harness (you always act first), a hound that bites when you hit.',
+      'A traveller\'s pack with 4 more places, a fur bedroll, and work on your cart: a canopy, netting, a fur blanket for the mule (every journey a day shorter), a tarp.'
+    ] },
+  { v: 'smithing-50', version: '0.1.4', date: '2026-12-31', title: 'A full forge',
+    items: [
+      'Smithing now has 49 recipes. Rivets, blade blanks, steel, mail rings, copper wire and frost steel go into everything else.',
+      'Weapons with a character: a quick knife that lets you act first, a spear that strikes first, a hammer for men in armour, a glaive that hits the next one too, a silver mace for the dead.',
+      'Armour up to 3, with shields that take the edge off every blow. Heavy plate makes you slower.',
+      'Tools: an axe, a pick and fishhooks for one more find, an anvil and a master\'s toolkit for your tests.',
+      'Work on your cart: ice shoes for the mule, iron-bound wheels that wear slowly, storm ironwork.'
+    ] },
+  { v: 'alchemy-50', version: '0.1.4', date: '2026-12-31', title: 'A full laboratory',
+    items: [
+      'Alchemy now has 49 recipes. Run a still for spirit, cook lamp oil and sulphur powder, and work your way up to Dragon\'s Breath and the Phoenix Draught.',
+      'Bombs from 3 to 10 damage, flasks of ice and storm that freeze your enemies, and draughts that make you Swift, Stoneskin, Shadowed or Hardy for a day.',
+      'Fortune: an Elixir of Fate lets you draw two cards on every check, and keep the better one.',
+      'Tools for the alchemist: a retort, an alembic, a lantern for the mines. They work from your Pack.'
+    ] },
+  { v: 'craft-effects', version: '0.1.4', date: '2026-12-31', title: 'Things that make a difference',
+    items: [
+      'Gear you make can carry an edge, like a skill: a blade that strikes back, a coat that helps you act first.',
+      'Tools: they work from your Pack. +1 on the tests of their craft, one more find when you gather.',
+      'New draughts and dishes can make you Stoneskin, Swift, Shadowed or Hardy for a day. Fortune lets you draw two cards and keep the better one. Phoenix fire gets you up again once.',
+      'A draught that does something to you now works in a fight too.',
+      'Work on your cart, once: more room, or iron that wears slowly.'
+    ] },
+  { v: 'cooking-50', version: '0.1.4', date: '2026-12-30', title: 'A full kitchen',
+    items: [
+      'Cooking now has 48 recipes. Grind barley into flour, bake trail bread, smoke cod and venison, stew bear, brew ale and mead, and set a captain\'s table.',
+      'Road food: trail bread, smoked cod, pemmican, ship biscuit, spiced sausage, ice-packed fish and the wayfarer ration. Your crew eat it on the road before the raw food.',
+      'Most new recipes come as a choice at a cooking level up. A few you find as a blueprint.',
+      'Tasting: a cook\'s stall in the towns, supper with the herders, bread with pilgrims on the road. Eat with them and a dish you do not know becomes a rumour in your Recipe Book.'
+    ] },
+  { v: 'new-materials', version: '0.1.4', date: '2026-12-30', title: 'New things to find',
+    items: [
+      'Twenty-five new materials: wood and venison at Hvitmark, copper ore, lead and sulphur in Greyhold, barley and honey in Saltmere, eel and seabird eggs on the coast, bone and nightshade in the ruins, and more.',
+      'Beaten enemies leave things behind in the open world. Wolves give a pelt and bone, the great white bear meat, hide and sometimes its heart, robbers an iron bar or cured leather. The battle report tells you what you took.',
+      'Search parties can bring back rarer things now: quicksilver from the Seventh Shaft, gold leaf from the Salt Shoals, a white bear pelt from the Ice Barrows.',
+      'Most of these are for recipes still to come.'
+    ] },
+  { v: 'quality', version: '0.1.4', date: '2026-12-30', title: 'Uncommon, rare and epic',
+    items: [
+      'Weapons, armour, jewellery and tools you make now come in a quality. Beat the test by 2, or draw a ×2: uncommon, +1. By 4, or a ×2 from craft level 8: rare, +1 and +1 on a skill.',
+      'Epic: rare work from craft level 15, with silver, a frost crystal, a pearl or sea glass in it. +2, and +1 on a skill.',
+      'Each quality has its own colour in your Pack, and sells for more: half again for uncommon, two and a half times for rare, four times for epic.'
+    ] },
+  { v: 'take-apart-2', version: '0.1.4', date: '2026-12-30', title: 'Take it apart',
+    items: [
+      'Any weapon or armour in your Pack can now be taken apart, and most things you can make too. You see what you would get first: a sword gives an iron bar and cured leather.',
+      'What you keep is luck, and more Craft helps. Some things still teach you their recipe when you take them apart.',
+      'Blueprints: a great search can bring back the notes of a recipe you do not know. Read them in your Pack with a Lore test. A blueprint you carry is also a rumour in your Recipe Book.'
+    ] },
+  { v: 'craft-levels-25', version: '0.1.4', date: '2026-12-30', title: 'Craft levels up to 25',
+    items: [
+      'Every craft now goes up to level 25. Each level takes a little longer than the one before.',
+      'You get +1 on the test from level 3, +2 from 6, +3 from 12 and +4 from 20.',
+      'Open a craft in the Recipe Book to see your path: how far to the next level, and how many recipes up to your level you know, have heard of, or have still to find.'
+    ] },
+  { v: 'made-materials', version: '0.1.4', date: '2026-12-30', title: 'Materials you make',
+    items: [
+      'Every crafter now knows how to make six materials: iron bars and silver blanks at a forge, cured leather at a workbench, tallow at a campfire, glass vials at an alchemy table and rune chalk at a rune stone.',
+      'Finer work needs them. The silver blade wants iron bars and a silver blank, the fur cloak cured leather and tallow, a firepot a glass vial. The crafts need each other now.',
+      'From the Hero page, the Recipe Book takes you back to your caravan.'
+    ] },
   { v: 'rumours', version: '0.1.4', date: '2026-12-30', title: 'Rumours in the Recipe Book',
     items: [
       'The Recipe Book no longer tells you where to learn what you have never heard of. Those recipes are only counted.',
@@ -27,7 +191,7 @@ window.NEWS = [
     items: [
       'At a campfire or workplace you now see every recipe you know, the ones you can make right now first. Tap one for its card: what it does, what it needs and what it is worth.',
       'Making something has three steps: the ingredients go into the pot, a card from your Fate Deck decides, and you see what came of it, with your craft level.',
-      'Experiment is a tab of its own, next to the workplaces, and tries every craft you can do here. Your bag shows six to a row, as in the Pack, and the fire remembers what you tried.',
+      'Experiment is a tab of its own, next to the workplaces, and tries every craft you can do here. Your supplies stand six to a row, as in the Pack, and the fire remembers what you tried.',
       'The Recipe Book has a section for every craft that opens and closes, with your level and how many recipes you know. A recipe opens the same card: Cook it when you are at the fire, or Go to the campfire from the book.'
     ] },
   { v: 'wake-up', version: '0.1.4', date: '2026-12-30', title: 'You can wake up again',

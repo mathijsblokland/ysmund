@@ -379,13 +379,13 @@ STORY({
       text: { first: [
         { if: 'flag.biz_end is burned',
           text: `There is a little ash on the silver. You wipe it off, and it leaves a grey mark on
-                 your thumb that takes days to go away. **+60 crowns, +2 Saltmere Merchants.**` },
+                 your thumb that takes days to go away. **+60 crowns.**` },
         { if: 'flag.biz_end is read',
           text: `Within a month, twelve families along the coast get a purse of old silver and a
                  letter with no name on it. An old net-mender in the harbour shows you hers. She
                  has not opened the purse. She has read the letter so often that the folds are
                  breaking. "It says *sorry*," she says. "Who writes a thing like that?" **+60
-                 crowns, +2 Saltmere Merchants, +1 Sunken Quay.**` },
+                 crowns.**` },
         { if: 'flag.biz_end is refused',
           text: `On the stair you look back. She is still standing by the candle, with her back
                  very straight, and she is looking at her father's portrait. The next time you come
@@ -397,8 +397,7 @@ STORY({
         { if: 'flag.biz_end is hedda',
           text: `Hedda reads it out on the quay, in front of everybody, in her flat Watch voice. It
                  helps, in a way. People finally know whose hand it was. But you think about a
-                 woman in a high room who heard it from the street. **+30 crowns, +2 Watch, −2
-                 Saltmere Merchants.**` }
+                 woman in a high room who heard it from the street. **+30 crowns.**` }
       ] },
       choices: [
         { id: 'back-to-harbour',

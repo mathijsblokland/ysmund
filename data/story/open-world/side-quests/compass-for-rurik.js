@@ -57,7 +57,7 @@ STORY({
           repeat: true,
           text: `Rurik turns the compass over in his big hands and does not say anything for a
                  while. "He would have liked you," he says at last. "Keep your crowns. Next time
-                 you need a boat, you have one." **+1 Sunken Quay.**`,
+                 you need a boat, you have one."`,
           effect: {
             item: { brass_compass: -1 },
             quest: { q_compass: 'done' },

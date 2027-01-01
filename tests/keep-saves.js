@@ -52,7 +52,7 @@ function midway() {
       S.hp = S.baseHp;
       if (S.fight) { const f = g.all('#app [data-f]').filter(b => !b.disabled); f[Math.floor(rnd() * f.length)].click(); g.settle(); continue; }
       if (S.scene.startsWith(story) && Object.keys(S.mem).filter(k => k.startsWith(story)).length >= 3 + n * (ch - 1)) { deep = 1; break; }
-      const sc = w.CHAPTERS.world.scenes[S.scene], seen = w.visibleChoices(sc), key = b => S.scene + '|' + b.textContent.trim(); let b = g.all('#app [data-c]').filter(x => !x.disabled);
+      const sc = w.CHAPTERS.world.scenes[S.scene], seen = w.__ysmund.visibleChoices(sc), key = b => S.scene + '|' + b.textContent.trim(); let b = g.all('#app [data-c]').filter(x => !x.disabled);
       if (!b.length || S.flags['outcome' + ch]) break;
       const go = x => { const c = seen[+x.dataset.c]; return c && typeof c.go === 'string' ? c.go : ''; };
       if (!S.scene.startsWith(story)) { const into = b.filter(x => (go(x).startsWith(story) || x.classList.contains('start') || go(x) === 'w_gh_seam') && !(count[key(x)] > 2)); if (into.length) b = into; else { const towns = ['w_saltmere', 'w_sm_tavern', 'w_sm_market', 'w_ysmund', 'w_ys_harbour', 'w_ys_watch', 'w_ys_kettle', 'w_gh_mine', 'w_gh_seam'], to = towns[Math.floor(rnd() * (ch === 3 ? 7 : towns.length))]; S.place = /_(sm|sa)|saltmere/.test(to) ? 'saltmere' : /_gh/.test(to) ? 'greyhold' : 'ysmund'; S.time.phase = Math.floor(rnd() * 4); S.pendingCity = false; g.at(to); continue; } }

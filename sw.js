@@ -20,9 +20,9 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;   // the account and your heroes online: never kept here, always asked again
   // A copy of the game in a deeper folder (the test version) looks after itself.
   if (url.origin === location.origin && !url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
-  // A picture with a version (?v=, tools/build.mjs) never changes: the kept copy is enough, nothing is fetched again.
+  // A picture or the game itself with a version (?v=, tools/build.mjs) never changes: the kept copy is enough, nothing is fetched again.
   // A new version takes the place of the old one. Without a connection an older version is better than none.
-  if (url.origin === location.origin && url.searchParams.has('v') && /\.(webp|png|jpe?g|svg)$/.test(url.pathname)) {
+  if (url.origin === location.origin && url.searchParams.has('v') && /\.(webp|png|jpe?g|svg|js)$/.test(url.pathname)) {
     return e.respondWith(caches.open(CACHE).then(async c => {
       const hit = await c.match(req); if (hit) return hit;
       try {

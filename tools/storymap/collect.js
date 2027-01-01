@@ -7,6 +7,7 @@ function collect() {
   const { game } = require('../../tests/game');
   const w = game().w, R = reader(w), files = {};
   for (const f of fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.js') && f !== 'choice-names.js')) files['data/' + f] = fs.readFileSync(path.join(root, 'data', f), 'utf8');
+  files['js/world-rules.js'] = fs.readFileSync(path.join(root, 'js', 'world-rules.js'), 'utf8');   // hiring and search parties
   const paths = require('../storycheck/world').storyPaths();
   // The stories in files of their own (data/story): what they say is read from the file, not from code.
   const L = w.STORY_LANGUAGE, say = require('./words')(L), story = {}, storyAt = (file, word, from = 0) => { const s = story[file].src, i = s.indexOf(word, from); return { file, line: lineOf(s, Math.max(0, i)) }; };
@@ -25,7 +26,7 @@ function collect() {
   const storyGroups = one => { for (const file in story) { if (partOf(file) !== one) continue; const { def, src } = story[file], head = src.split('\n').filter((l, i, a) => l.startsWith('//') && a.slice(0, i).every(x => x.startsWith('//'))).map(l => l.slice(3));
     story[file].group = group('st-' + tidy(def.title || (def.quest ? def.quest.title : def.id)), def.title || (def.quest ? def.quest.title : def.id), partOf(file), head.slice(1).join(' ') + (def.facts ? ' Voorwaarden met een eigen naam: ' + Object.entries(def.facts).map(([k, v]) => `${k} = ${v}`).join('; ') + '.' : '')).id; } };
   storyGroups('Hoofdstuk 1'); storyGroups('Open wereld');
-  group('world', 'Regels van de open wereld', 'Open wereld'); sections['data/world.js'] = [[1, 'world']];
+  group('world', 'Regels van de open wereld', 'Open wereld'); sections['js/world-rules.js'] = [[1, 'world']];
   storyGroups('Zijverhalen in de open wereld');
   for (const part of [...new Set(paths.map(partOf))].sort()) if (/^Hoofdstuk/.test(part) && part !== 'Hoofdstuk 1') storyGroups(part);
   group('rules', 'Winkels, spelletjes en dreigingen', 'Spelregels', 'Deze scènes horen bij de regels van het spel en blijven code.');
@@ -56,7 +57,7 @@ function collect() {
       for (const f in story) if ((story[f].def.scenes || {})[own] && L.told(s) === story[f].def.scenes[own]) here = { file: f, line: lineOf(story[f].src, Math.max(0, story[f].src.search(new RegExp(`\\b${own}\\s*:`)))) };
       if (!here) for (const f in files) { if (/^data\/chapter1/.test(f) !== (ch === '1')) continue; const m = files[f].match(new RegExp(`^[ \\t{]*(?:(?:sc|C\\.scenes|scenes|S)\\.)?${own}(?:: | = )\\{`, 'm')); if (m) { here = { file: f, line: lineOf(files[f], m.index) }; break; } }
       if (!here) { const f = [s.text, ...(s.choices || []).map(c => c.fx || c.show)].find(x => typeof x === 'function'); here = f ? R.where(f) : { file: '', line: 0 }; if (here.file && !/^data\/(tavern|shops|threats|peace|expeditions|trade)/.test(here.file) && /_shop$/.test(id)) here = { file: 'data/shops.js', line: 1 }; }
-      const g = /_shop$|^w_(hire|exped|exped_site|th_\w+|peace|game_end)$/.test(id) ? 'rules' : groupAt(here.file, here.line);
+      const g = /_shop$|^w_(hire|exped|exped_site|th_\w+|peace)$/.test(id) ? 'rules' : groupAt(here.file, here.line);
       const o = scenes[id] = { id, ch, title: typeof s.title === 'string' ? s.title : id, group: g, file: here.file, line: here.line, art: typeof s.art === 'string' ? s.art : '', text: text(s.text, { scene: id }), choices: [], in: [] };
       const start = effect(s.enter, { scene: id }); for (const x of effect(s.open, { scene: id })) if (!start.some(y => JSON.stringify(y) === JSON.stringify(x))) start.push(x); if (start.length) o.enter = start;
       if (s.redirect) { const go = goOf(s.redirect, { scene: id }).filter(x => allScenes[x.to]), lit = literal(s.redirect).filter(x => !go.some(y => y.to === x)).map(to => ({ to })); o.redirect = [...go, ...lit]; if (/drawEvent|arrive|cityIn/.test(String(s.redirect))) o.events = true; }

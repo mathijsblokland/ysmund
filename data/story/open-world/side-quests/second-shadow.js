@@ -233,8 +233,7 @@ STORY({
       text: { first: [
         { if: 'flag.double_end is share',
           text: `A child stops you on the quay. "You are not him," she says, after a long look. "He
-                 is much braver." You give her a coin. It seems only fair. **+30 crowns, +1
-                 Saltmere Merchants.**` },
+                 is much braver." You give her a coin. It seems only fair. **+30 crowns.**` },
         { if: 'flag.double_end is truth',
           text: `The new play has no dragons. At the end, somebody stands alone at the foot of a
                  stair, and is afraid, and goes up. It is so quiet in the inn that you can hear the

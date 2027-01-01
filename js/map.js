@@ -4,7 +4,7 @@
 // E is what the engine lends: E.S is the hero being played. See PART in js/engine.js.
 (window.PARTS = window.PARTS || {}).map = function (E) {
   const { ensureTrade, ensureCraft, save, go, W, passive, deadlyRoad, esc, ui, condLossAhead, renderInter, passTime,
-    ensureCaravan, CV, crewWith, drawEvent, roadFinds, PHASES, crewTravel, checkGoals, backToStep, T, gname, chapter,
+    ensureCaravan, CV, crewWith, drawEvent, roadFinds, PHASES, crewTravel, rideCart, cartRoad, meetEvent, checkGoals, backToStep, T, gname, chapter,
     slot, goldBtn, $, screen, hud, coach, nav, openView, bindSel, bindChrome, today, mname, L, threat, ename } = E;
 
   // ---------- the open world: map and travel ----------
@@ -38,7 +38,7 @@
     const legs = []; for (let p = to; p !== from; p = prev[p].from) legs.unshift(prev[p].r);
     // Pathfinder: a day less, never less than one. Secret Roads: one step safer.
     const coast = legs.some(l => l.days > 1 && [l.a, l.b].includes('ysmund') && [l.a, l.b].includes('saltmere'));   // Sea Legs: the road along the sea
-    return { days: Math.max(1, dist[to] - (S.perks ? (passive(S, 'fastRoad') || 0) + (coast ? passive(S, 'coastRoad') || 0 : 0) : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
+    return { days: Math.max(1, dist[to] - (S.perks ? window.H.roadLess(S, 'fastRoad') + (coast ? window.H.roadLess(S, 'coastRoad') : 0) : 0)), legs, danger: Math.max(0, Math.max(...legs.map(l => l.danger)) - (passive(S, 'safeRoad') || 0)) };
   }
   const DANGER = ['low', 'moderate', 'high'];
   function travel(to) {
@@ -52,18 +52,21 @@
     S.stats = S.stats || {}; S.stats.journeys = (S.stats.journeys || 0) + 1; S.stats.roadDays = (S.stats.roadDays || 0) + route.days;
     ensureCaravan(S);
     const less = Object.keys(CV().eventLess).reduce((n, r) => n + (crewWith(S, r) ? CV().eventLess[r] : 0), 0);
-    const chance = [0.35, 0.6, 0.85][route.danger] + (night && !crewWith(S, 'scout') && !passive(S, 'nightRoad') ? 0.25 : 0) - less - (passive(S, 'roadSafe') || 0);
+    const RE = W().roadEvent, chance = RE.danger[route.danger] + (night && !crewWith(S, 'scout') && !passive(S, 'nightRoad') ? RE.night : 0) - less - (passive(S, 'roadSafe') || 0);
     // At night the deck of the night comes first. Then the deck of this road or the one of every road: the one with more events has
     // more chance, so that you see both.
     const size = d => ((chapter().decks || {})[d] || []).length, own = [...new Set([...route.legs.map(l => l.deck).filter(Boolean), 'road'])].map(d => [Math.random() ** (1 / Math.max(1, size(d))), d]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
     const decks = [...(night ? ['night'] : []), ...own];
-    let ev = null;
-    if (Math.random() < chance) for (const d of decks) { ev = drawEvent(d, W().places[to].hub); if (ev) break; }
+    // The cart wears; a cart that breaks down is what happens on this road.
+    const ride = rideCart(route, night);
+    let ev = ride.broke ? meetEvent('wv_rd_breakdown', W().places[to].hub) : null;
+    if (!ev && Math.random() < chance) for (const d of decks) { ev = drawEvent(d, W().places[to].hub); if (ev) break; }
     E.VIEW = 'story'; E.SEL = null;
     S.scene = 'w_travel'; S.lastCheck = null; S.interChanges = [];
     const found = S.flags.craft_open ? roadFinds(route.legs) : '';
     S.inter = ui(night ? 'travelNight' : 'travelDay', { a: W().places[from].name, b: W().places[to].name, n: route.days, d: route.days === 1 ? ui('dayWord') : ui('daysWord'), p: ui('ph_' + PHASES[S.time.phase]).toLowerCase() });
     if (found) S.inter += ' ' + ui('foundOnRoad', { g: found });
+    if (ride.note) S.inter += ' ' + ride.note;
     const crewNews = crewTravel(route.days, to); if (crewNews) S.inter += ' ' + crewNews;
     checkGoals();
     // A road event happens on the road, so it comes first; the travel log waits until you arrive (render: S.arrival).
@@ -97,7 +100,7 @@
     E.SCREEN = 'map';
     E.VIEW = 'map';
     const P = W().places;
-    const ids = Object.keys(P).filter(id => S.known[id] || P[id].rumour && P[id].rumour(S));
+    const ids = Object.keys(P).filter(id => S.known[id] || (P[id].rumour || []).some(q => (S.quests || {})[q] === 'active'));
     const TH = chapter().threats || {}, thIds = Object.keys(TH).filter(id => S.known[TH[id].near]);
     const thSel = E.SEL && E.SEL.startsWith('threat:') && thIds.includes(E.SEL.slice(7)) ? E.SEL.slice(7) : null;
     if (!thSel && (!E.SEL || !E.SEL.startsWith('place:'))) E.SEL = 'place:' + S.place;
@@ -125,9 +128,12 @@
     const back = Math.min(...out.map(m => m.away.back));
     const partyNote = !out.length ? '' : `<span class="partynote" style="position:relative;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(127,192,193,0.18);border:1px solid rgba(46,101,102,0.35);font-size:13.5px;line-height:1.4;color:#1F4A4D">${icoIn('party', 15, '#2E6566')}<span>${ui(out.length > 1 ? 'partyAwayN' : 'partyAway1', { n: out.map(m => m.name).join(` ${ui('and')} `), p: P[out[0].away.from].name, d: back })}${route && selId !== out[0].away.from ? ' ' + ui('partyLeave', { p: P[out[0].away.from].name }) : ''}</span></span>`;
     const nightNote = route && S.time.phase >= 2 && !passive(S, 'nightRoad') && !crewWith(S, 'scout') ? `<span style="position:relative;font-size:13px;color:#8E3524">${icoIn('moon', 13, '#8E3524')}${ui('nightRoad')}</span>` : '';
+    // The same warning as on the Caravan tab, without numbers: those stand there. It looks ahead to the end of this road.
+    const wear = route && !deadly ? cartRoad(S, route, S.time.phase >= 2) : null, warn = !wear ? '' : wear.dmg ? 'roadDamaged' : wear.risk ? 'ricketyHelp' : window.H.cartWorn(S) && wear.cost ? 'wornHelp' : '';
+    const cartCol = warn === 'wornHelp' ? '#6A5440' : '#8E3524', cartNote = warn ? `<span class="cartnote" style="position:relative;font-size:13px;color:${cartCol}">${icoIn('bolt', 13, cartCol)}${esc(ui(warn))}</span>` : '';
     const placeSheet = thSel ? '' : `<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(sp.kind)}</span><h1 class="h1" style="font-size:26px;color:#231A12">${esc(sp.name)}</h1></div>
             <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--sc);font-weight:700;font-size:12px;color:#5A4632"><span style="display:flex;align-items:center;gap:4px">${ico('clock', 14, '#8A5A1A')}${travelTxt}</span><span style="display:flex;align-items:center;gap:4px">${ico('swords', 14, '#8A5A1A')}${dangerTxt}</span></div></div>
-          ${mapTrade(selId, sp)}${via}${nightNote}${partyNote}
+          ${mapTrade(selId, sp)}${via}${nightNote}${cartNote}${partyNote}
           <div style="position:relative">${cta}</div>`;
     const th = thSel ? threatSheet(thSel) : null;
     $('#app').innerHTML = screen(`${hud('solid')}${coach('map') ? `<div style="padding:8px 16px 0">${coach('map')}</div>` : ''}<div class="mapwrap">

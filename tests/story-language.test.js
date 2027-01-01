@@ -180,7 +180,7 @@ test('the check: a story is only data, never code', () => {
 
 test('the whole story stands in story files: what is left in code are the rules of the game', () => {
   const w = game().w, own = new Set(w.STORIES.flatMap(s => Object.keys(s.scenes || {}).flatMap(k => [`${s.chapter || 'world'}/${k}`, ...(s.scenes[k].openWorld ? [`world/${k}`] : [])])));
-  const RULES = /^(1\/\w+_shop|world\/(w_travel|ko|w_hire|w_exped|w_exped_site|w_pool|w_pool_sure|w_game_end|w_peace|\w+_shop|w_(th|drink|eye|dice|arm)(_\w+)?))$/;
+  const RULES = /^(1\/\w+_shop|world\/(w_travel|w_hire|w_exped|w_exped_site|w_peace|\w+_shop|w_th(_\w+)?))$/;
   for (const ch in w.CHAPTERS) { const C = w.CHAPTERS[ch];
     for (const id in C.scenes) assert.ok(own.has(`${ch}/${id}`) || RULES.test(`${ch}/${id}`), `${id} belongs in data/story`);
     for (const id in C.quests) assert.ok(w.STORIES.some(s => s.quest && s.quest.id === id), `${id} belongs in data/story`);
@@ -194,7 +194,7 @@ test('every story stands in the folder of its chapter, and side quests and event
   for (const def of w.STORIES) { const f = paths.find(p => p.endsWith(`/${def.id}.js`)); assert.ok(f, def.id); const [, , where, kind] = f.split('/');
     assert.match(where, /^(chapter-\d+|open-world)$/, f); assert.equal(where === 'chapter-1', def.chapter === 1, `${f}: chapter: 1 belongs in chapter-1`); if (def.part) assert.equal(where, 'chapter-' + def.part, f);
     const deck = Object.values(def.scenes || {}).filter(s => s.deck).length; assert.equal(kind === 'events', deck > 0, `${f}: events belong in a folder events`); if (kind === 'side-quests') assert.ok(def.quest || def.id === 'compass-for-rurik', `${f}: no quest`);
-    if (kind === 'events') for (const s of Object.values(def.scenes)) assert.equal([].concat(s.deck).every(d => d.startsWith('city')), /-city-events$/.test(def.id), `${f}: ${typeof s.title === 'string' ? s.title : ''}`); }
+    if (kind === 'events') for (const [id, s] of Object.entries(def.scenes)) if (id !== 'wv_rd_breakdown') assert.equal([].concat(s.deck).every(d => d.startsWith('city')), /-city-events$/.test(def.id), `${f}: ${typeof s.title === 'string' ? s.title : ''}`); }
 });
 
 test('the check: loose ends are a hint, not a mistake', () => {

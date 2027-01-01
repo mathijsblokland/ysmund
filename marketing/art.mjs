@@ -22,11 +22,13 @@ export function artwork(registry,story) {
     if([x,y,size].every(Number.isFinite) && size>0) result[id]={face:{x,y,size}}
   }
   const scenes = field(tree(story).find(n=>n?.callee?.name==='STORY')?.arguments[0],'scenes')
-  for(const [index,id] of Object.keys(roadDays).entries()) {
+  for(const [index,id] of Object.keys(roadDays).concat(scenes.properties.map(p=>p.key.name.replace(/^ev_/,'event_'))
+    .filter(id=>!(id in roadDays))).entries()) {
     const scene = field(scenes,id.replace(/^event_/,'ev_'))
+    if(literal(field(scene,'deck'))!=='road') continue
     const title = literal(field(scene,'title'))?.replace(/^Road Event: /,'')
     const intro = literal(field(scene,'text')?.elements?.[0])?.replace(/\s+/g,' ').trim()
-    const choices = field(scene,'choices')?.elements?.map(c=>literal(field(c,'title')))
+    const choices = field(scene,'choices')?.elements?.filter(c=>!field(c,'instead')).map(c=>literal(field(c,'title')))
     if(title && intro && choices?.length && choices.length<=3 && choices.every(Boolean))
       result[id]={event:{title,intro,choices,number:index+1}}
   }

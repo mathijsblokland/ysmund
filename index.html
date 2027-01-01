@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ysmund: The Dark Beacon</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141A22">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=e17a6141"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ysmund">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=b41ee157"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ysmund">
 <meta name="claude:search" content="A story-driven fantasy game, written in English. Create a hero from five folk, six backgrounds and five classes, make choices that steer the story, pass checks with a Fate Deck and grow through a skill tree. Interactive fiction, choose-your-own-adventure, role-playing game with city and road events and several endings.">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
@@ -87,6 +87,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .foeart .ph{background:transparent}.foeart .ph img{object-fit:contain!important;object-position:50% 100%}
 .foeart.flip .ph img{transform:scaleX(-1)}
 .foetag{display:flex;min-height:22px}.foetag .chip{max-width:100%}
+.fconds{display:flex;flex-wrap:wrap;gap:4px}.fcond{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;border:1px solid;background:rgba(14,19,26,0.85);font:700 10.5px/1.2 var(--sc);letter-spacing:0.04em;cursor:pointer}
+.fnote{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;border-radius:10px;background:#18212A;border:1px solid #2A3440;color:#DCE3E8;font-size:13.5px;line-height:1.35}.fnote b{color:#F3EBDA}
 .foe.lunge{animation:lunge 0.55s ease 0.45s both}
 @keyframes lunge{0%{transform:none}40%{transform:translateY(14px) scale(1.04)}100%{transform:none}}
 .foe.struck .foeart{animation:struck 0.45s ease 0.12s both}
@@ -124,9 +126,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 #app img.loaded{opacity:1}
 /* an icon in the place of a picture that cannot be fetched (engine.js: standIn) */
 .nopic{align-items:center;justify-content:center;flex-shrink:0;color:#EDE3CC}.nopic svg{width:58%;height:58%;max-width:56px;max-height:56px}
-.ph>.nopic{color:#5B6E7C}.chip .nopic,.actpic.nopic{color:inherit}.chip.tap .nopic{width:18px;height:18px;margin:-2px 0}.chip .nopic svg,.actpic.nopic svg{width:80%;height:80%}
-.pickcard.on .nopic{color:#5A3A10}.pickcard.on .nopic.face{color:#8FA3B0}.nopic[data-pic=title]{visibility:hidden}
-.nopic.face{inset:0;width:auto!important;height:auto!important;left:0!important;top:0!important;color:#8FA3B0}.nopic.folkfig{display:none!important}.pickemblem .nopic{width:85%;height:85%}
+.ph>.nopic{color:#5B6E7C}.chip .nopic,.actpic.nopic{color:inherit}.chip .nopic svg,.actpic.nopic svg{width:80%;height:80%}
+.nopic[data-pic=title]{visibility:hidden}
+.nopic.face{inset:0;width:auto!important;height:auto!important;left:0!important;top:0!important;color:#8FA3B0}.mktile .nopic{width:44px;height:44px}
 #offhint{position:fixed;left:16px;right:16px;bottom:calc(94px + env(safe-area-inset-bottom, 0px));max-width:398px;margin:0 auto;z-index:20}.coach>svg{flex-shrink:0}
 @media (prefers-reduced-motion:reduce){#app img{transition:none}}
 .fxrim{position:absolute;inset:0;pointer-events:none;z-index:60;border-radius:inherit}
@@ -285,16 +287,82 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .dots span{width:8px;height:8px;transform:rotate(45deg);border:1.5px solid #C99A4A}
 .dots span.on{background:#E0A040;border-color:#E0A040;box-shadow:0 0 8px rgba(224,160,64,0.6)}
 /* creation */
-.lorebox{display:flow-root}
-.lorebox .lab{display:block;margin-bottom:10px}
-.lorebox p+.lab{margin-top:10px}
-.lorebox .folkfig~.lab+p~p{clear:right}
-.folkfig{float:right;width:43%;max-width:158px;height:auto;margin:0 0 6px 8px;transform:scaleX(-1)}
-.picklist{display:flex;flex-direction:column;gap:8px}
-.pickemblem{width:52px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
-.pickemblem img{width:85%;height:85%;object-fit:contain;display:block}
-.pickcard{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:12px;background:#18212A;border:1px solid #2A3440;text-align:left}
-.pickcard.on{background:#FBF5E8;border-color:#C99A4A;box-shadow:0 0 0 3px rgba(224,160,64,0.28)}
+.dia{display:inline-block;flex:none;width:9px;height:9px;transform:rotate(45deg);border:1.5px solid transparent}
+.dia.folk{background:#CF8A1C;border-color:#CF8A1C}.dia.origin{background:#7B5FB5;border-color:#7B5FB5}.dia.class{background:#2F7D42;border-color:#2F7D42}.dia.own{background:#231A12;border-color:#231A12}.dia.none{border-color:#B9A47C}
+.mk{--mkstage:322px;--mkback:radial-gradient(ellipse at 50% 38%,#50687E 0%,#2A3845 80%)}
+.mkstage{position:relative;flex:none;display:flex;height:var(--mkstage);padding:12px 12px 0;background:#10161E}
+.mkfig{position:absolute;left:50%;top:11px;max-width:none;height:calc(var(--mkstage) - 42px);aspect-ratio:3/4;object-fit:contain;transform:translateX(-50%)}
+.mknopic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8FA3B0}
+.mkline{gap:5px}
+.mkstrip{position:relative;flex:1 1 0;min-width:0;padding:0;overflow:hidden;border:0;border-radius:14px 14px 0 0;background:#1E2832;transition:flex-grow 0.42s cubic-bezier(0.3,0.9,0.3,1)}
+.mkstrip::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--mkback);box-shadow:inset 0 3px 0 #E0A040;opacity:0;transition:opacity 0.35s}
+.mkstrip.on::before{opacity:1}
+.mkstrip.on{flex-grow:3.6}
+.mkstrip .mkfig{filter:brightness(0.72)}#app .mkstrip .mkfig{transition:opacity 0.28s,filter 0.35s}.mkstrip.on .mkfig{filter:none}
+.mkname{position:absolute;left:0;right:0;bottom:0;height:160px;display:flex;align-items:center;justify-content:flex-start;padding-top:32px;writing-mode:vertical-rl;transform:rotate(180deg);background:linear-gradient(0deg,rgba(16,22,30,0) 0%,rgba(16,22,30,0.94) 58%);font-family:var(--sc);font-weight:800;font-size:15px;letter-spacing:0.06em;color:#DCE5EA}
+.mkname{transition:opacity 0.3s}.mkstrip.on .mkname{opacity:0}
+.mkfresh{display:flex;flex-direction:column;gap:12px;animation:mkfresh 0.35s ease-out}
+@keyframes mkfresh{from{opacity:0;transform:translateY(6px)}}
+.mkstage button:focus-visible{outline-offset:-3px}
+.mkbuild{gap:8px}
+.mkhero{position:relative;flex:none;width:158px;overflow:hidden;border-radius:14px 14px 0 0;background:var(--mkback);box-shadow:inset 0 3px 0 #E0A040}
+.mkhero .mkfig{top:9px;height:calc(var(--mkstage) - 87px)}
+.mkslots{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center;gap:12px}
+.mkslot{display:flex;align-items:center;justify-content:center;flex:none;width:58px;height:58px;border-radius:50%;background:#1A232D;border:2px solid #AE97E3;box-shadow:0 4px 10px rgba(0,0,0,0.45);font-family:var(--fell);font-size:29px;color:#EDE3CC}
+.mkslot.class{border-color:#79C686}.mkslot.empty{border:2px dashed #5B6E7C;color:#7F93A2}
+.mkslot img{width:62%;height:62%;object-fit:contain}
+.mktiles{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:6px;padding-bottom:24px}
+.mktile{min-width:0;min-height:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:12px;background:#1E2832;color:#C9D6DE;font-family:var(--sc);font-weight:800;font-size:13.5px;line-height:1.1;white-space:nowrap}
+.mktile:last-child:nth-child(odd){grid-column:span 2}
+.mktile.on{background:#3A4B5A;box-shadow:inset 0 0 0 2px #E0A040;color:#F7EFDF}
+.mktile img{width:50px;height:50px;min-height:0;flex-shrink:1;object-fit:contain}
+.mkbust{height:212px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#50687E 0%,#2A3845 62%,#1B2530 100%)}
+.mkbust .mkfig{top:6px;height:448px}
+.mkside{position:absolute;left:8px;top:58px;width:88px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--sc);font-weight:800;font-size:14px;color:#F3EBDA;text-shadow:0 1px 4px #10161E}
+.mkside.class{left:auto;right:8px}.mkside .mkslot{width:68px;height:68px}
+.mkpaper{position:relative;flex:1 1 auto;min-height:0;margin-top:-4px;display:flex;flex-direction:column;background:#EFE6D2;color:#2B2118;filter:drop-shadow(0 -5px 9px rgba(0,0,0,0.38))}
+.mktorn{position:absolute;left:0;right:0;top:-17px;pointer-events:none}
+.mkpaper::before,.mkpaper::after{content:'';position:absolute;z-index:1;left:0;right:0;top:0;height:9px;background:linear-gradient(180deg,#EFE6D2,rgba(239,230,210,0));pointer-events:none}
+.mkpaper::after{top:auto;bottom:0;height:34px;background:linear-gradient(0deg,#EFE6D2,rgba(239,230,210,0))}
+.mkpaper .main{position:relative;padding:9px 18px 34px;gap:12px}
+.mkpaper .main>*{flex-shrink:0}
+.mkpaper p{margin:0;font-size:16px;line-height:1.42}
+.mkpaper section{display:flex;flex-direction:column;gap:6px}
+.mkpaper .mklab{margin:0;color:#8A5A1A}
+.mkh{margin:0;font-family:var(--fell);font-weight:400;font-size:30px;line-height:1.05;color:#231A12;outline:none}
+.mkpaper .mkdesc{margin-top:4px;color:#5A4632}.mkpaper .mkstory{font-style:italic;color:#5A4632}.mkpaper .mkskill{font-size:15px;line-height:1.38}
+.mkchip{background:rgba(214,196,158,0.55);border:1px solid rgba(140,105,55,0.3);color:#5A3A10}.mkchip.gold{background:rgba(224,160,64,0.25);border-color:rgba(138,90,26,0.45)}.mkchip.hp{background:rgba(176,74,52,0.12);border-color:rgba(142,53,36,0.4);color:#8E3524}
+.mkpaper .chiprow+.chiprow{margin-top:6px}
+.mkpaper .mksofar{margin:0 -6px;padding:10px 14px 12px;border-radius:10px;background:#E3D5B6;border:1px solid #C9B283}
+.mklegend,.mktotals{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;font-family:var(--sc);font-weight:800;font-size:13.5px;color:#3A2C1E}
+.mksofar .mklegend{gap:4px 9px;font-size:13px}.mksofar .mklegend span{gap:5px}.mksofar .mklegend em{font-size:14px}
+@media (max-width:385px){.mksofar .mklegend{gap:4px 7px;font-size:12px}.mksofar .mklegend span{gap:4px}.mksofar .mklegend em{font-size:13px}}
+.mklegend em{font-family:var(--body);font-weight:400;font-style:normal;font-size:15px;color:#5A4632}
+.mklegend span,.mktotals span{display:inline-flex;align-items:center;gap:7px}
+/* small capitals stand high on their line: lower the names to the middle of the diamonds and the baseline of the text before them */
+.mklegend span{position:relative;top:2px}.mklegend .dia{position:relative;top:-2px}
+.mktotals{font-family:var(--body);font-weight:400;font-size:16px;color:#231A12}
+.mkname4{display:flex;gap:8px;margin-top:6px}
+.mkname4 input{flex:1 1 auto;min-width:0;height:50px;padding:0 12px;border-radius:10px;border:1.5px solid #A97C34;background:#FBF5E6;color:#231A12;font-family:var(--fell);font-size:23px}
+.mkname4 input[aria-invalid=true]{border-color:#B04A34}
+.mkname4 button{flex:none;height:50px;padding:0 16px;border-radius:10px;border:1px solid #A97C34;background:none;font-family:var(--sc);font-weight:800;font-size:15px;color:#6A4210}
+.mkpaper #nmerr{font-size:14px;color:#8E3524}.mkpaper #nmerr:not(:empty){margin-top:5px}
+.mklineage{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;font-size:17px;color:#5A4632}
+.mklink{align-self:flex-start;min-height:44px;margin:-8px 0;padding:0;border:0;background:none;font-family:var(--sc);font-weight:800;font-size:15px;color:#7A4E14;text-decoration:underline;text-underline-offset:3px}
+.mkpoints{display:flex;align-items:center;justify-content:space-between}
+.mkpoints>span{padding:4px 11px;border-radius:13px;background:#E0A040;color:#1B1208;font-family:var(--sc);font-weight:800;font-size:13px}
+.mkrow{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid #D9C9A3}
+.mkab{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;color:#231A12}.mkab b{font-weight:400;font-size:17px;line-height:1.15}.mkab small{font-size:12.5px;line-height:1.2;color:#6A5440}
+.mkdots{flex:none;display:flex;gap:7px;padding:0 6px}
+.mkrow .pmbtn{width:44px;height:44px}.mkminus{background:none;border:1px solid #B9A47C}.mkplus{background:#231A12;border:0}
+.mkpaper #tale{gap:16px;padding-top:18px;border-top:1px solid #D9C9A3}
+.mkpart{display:flex;flex-direction:column;gap:6px}
+.mkparthead{display:flex;align-items:center;gap:10px}.mkparthead h3{margin:0;font-family:var(--fell);font-weight:400;font-size:21px;line-height:1.1;color:#231A12}
+.mkparthead .mkslot{width:42px;height:42px;box-shadow:none}.mkface{flex:none;border-radius:50%;border:2px solid #F0B048}
+/* short phones: a smaller stage leaves room to read */
+@media (max-height:740px){.mk{--mkstage:262px}.mkhero .mkfig{top:5px;height:calc(var(--mkstage) - 72px)}.mkslots{bottom:20px}.mkslot{width:48px;height:48px;font-size:24px}.mktiles{gap:5px;padding-bottom:20px}.mktile img{width:38px;height:38px}.mkbust{height:172px}.mkbust .mkfig{height:380px}.mkside{top:40px}}
+/* With less motion asked for, the row of folks still opens: it is small, short and only answers a tap. The text fades without moving. */
+@media (prefers-reduced-motion:reduce){#app .mkstrip .mkfig{transition:opacity 0.28s,filter 0.35s}@keyframes mkfresh{from{opacity:0}}}
 .pmbtn{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pmbtn:disabled{opacity:0.4}
 /* scene: way back */
@@ -354,9 +422,11 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .cstation.on{background:#22303C;color:#F2C46E;border-color:#E0A040;box-shadow:0 0 14px rgba(224,160,64,0.2)}
 .cslot{position:relative;width:58px;height:58px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2C3A47 0%,#18212A 75%);border:1.5px solid #7D8C97;flex-shrink:0}
 .ccard{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 14px;border-radius:12px;background:#18212A;border:1px solid #2A3440;box-shadow:inset 0 1px 0 rgba(201,154,74,0.12)}
-.chip.tap{position:relative;min-height:30px;padding:3px 10px 3px 6px;cursor:pointer}
-.chip.tap::after{content:'';position:absolute;inset:-6px 0}
-.chip.tap img{width:22px;height:22px;object-fit:contain;flex-shrink:0;margin:-2px 0}
+/* the picture sits in a medallion that stands out above and below, so that the chip stays as high as one without a picture */
+.chip.tap{position:relative;cursor:pointer}
+.chip.tap::after{content:'';position:absolute;inset:-9px 0}
+.chip.tap img,.chip.tap .nopic{box-sizing:border-box;width:28px;height:28px;padding:3px;object-fit:contain;flex-shrink:0;margin:-5px 0 -5px -9px;border-radius:50%;background:#FBF5E6;border:1.5px solid #B08A4E}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px}.chiprow.items{gap:12px 8px;padding:5px 0 4px}
 .cbox{display:flex;flex-direction:column;align-items:center;gap:4px;width:86px;padding:0;border:0;background:none;font:inherit;color:inherit}
 .mgood.sm{width:40px;height:40px}
 .actpic{width:28px;height:28px;object-fit:contain;margin:-2px 0}
@@ -393,6 +463,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .stfit:disabled{opacity:0.45}
 .stfitpic{width:100%;height:64px;border-radius:8px;overflow:hidden;background:#22303C;display:flex;align-items:center;justify-content:center}
 .stfitpic img{width:100%;height:100%;object-fit:cover}
+.bpath{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;background:rgba(14,19,26,0.5);border:1px solid #2A3440;font-size:12.5px;line-height:1.35;color:#C9D6DE}
+.bpath span:first-child{color:#F2C46E}
 .rumpic{background:rgba(214,196,158,0.45)!important;border:1.5px dashed #B9A47C!important;box-shadow:none!important}
 .rumpic img{filter:grayscale(1) sepia(0.4) blur(1.6px) contrast(0.8);opacity:0.55}
 .rumpic svg{opacity:0.45}
@@ -476,12 +548,35 @@ button.brow{width:100%;align-items:center;background:transparent;border:0;border
 #overlay.on{display:flex}
 .dialog{width:100%;max-width:340px}
 @media (prefers-reduced-motion:reduce){.flipper{transition:none}.cshown.cturning{animation:none}}
-</style></head><body><div id="app"><p style="padding:20px">Loading…</p></div><div id="overlay"></div><div id="turn" role="status"><i aria-hidden="true"></i><span>Turn your phone upright to play.</span></div>
+
+/* The first game render replaces this placeholder inside #app. */
+.ys-boot{position:relative;isolation:isolate;width:100%;height:100%;overflow:hidden;background:#081729;color:#fff4db}
+.ys-boot::before{content:"";position:absolute;inset:0;background:linear-gradient(#08172955,#08172911),url("icons/loading-harbour.webp") center 34%/cover no-repeat}
+.ys-boot-title{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(65vw,49vh);text-align:center;filter:drop-shadow(0 3px 12px #020d20)}
+.ys-boot-title::before{content:"";display:block;aspect-ratio:580/430;background:url("icons/loading-title.svg") center/contain no-repeat}
+.ys-boot-label{margin:clamp(10px,2.4vh,20px) auto;font:italic 17px Georgia,serif;letter-spacing:.04em}
+.ys-boot-label span{display:inline-block;animation:ys-dot 1.2s ease-in-out infinite}
+.ys-boot-label span:nth-child(2){animation-delay:.15s}
+.ys-boot-label span:nth-child(3){animation-delay:.3s}
+@keyframes ys-dot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+.ys-boot-title::after{content:"";display:block;margin:auto;width:55%;height:12px;background:linear-gradient(90deg,transparent,#e9bd73,transparent) center/100% 1px no-repeat}
+.ys-boot-label::after{content:"";position:absolute;bottom:2.5px;left:calc(50% - 3.5px);width:7px;height:7px;background:#ffca66;transform:rotate(45deg);box-shadow:0 0 12px #ffad2e;animation:ys-glow 2s infinite alternate ease-in-out}
+@keyframes ys-glow{from{opacity:.5}to{box-shadow:0 0 18px 4px #ffad2e}}
+@media(max-aspect-ratio:1/1){
+  .ys-boot::before{top:auto;height:max(100vw,59%);background:linear-gradient(to bottom,#081729 0%,rgba(8,23,41,.99) 6%,rgba(8,23,41,.90) 15%,rgba(8,23,41,.68) 25%,rgba(8,23,41,.37) 36%,rgba(8,23,41,.1) 47%,rgba(8,23,41,0) 58%),url("icons/loading-harbour.webp") 70% bottom/cover no-repeat}
+  .ys-boot-title{top:31%;width:min(68vw,42vh)}
+}
+@media(prefers-reduced-motion:reduce){.ys-boot-label span,.ys-boot-label::after{animation:none}}
+</style></head><body><div id="app"><div class="ys-boot" role="status" aria-label="Ysmund — Loading"><div class="ys-boot-title" aria-hidden="true"><div class="ys-boot-label">Loading<span>.</span><span>.</span><span>.</span></div></div></div></div><div id="overlay"></div><div id="turn" role="status"><i aria-hidden="true"></i><span>Turn your phone upright to play.</span></div>
 <script src="data/version.js"></script>
-<script src="data/choice-names.js"></script>
 <script src="data/online.js"></script>
+<script src="js/faults.js"></script>
+<script src="data/choice-names.js"></script>
+<script src="data/privacy-en.js"></script>
 <script src="data/rules.js"></script>
 <script src="data/lang-en.js"></script>
+<script src="js/enemies.js"></script>
+<script src="data/enemies.js"></script>
 <script src="data/images.js"></script>
 <script src="data/news.js"></script>
 <script src="data/help-en.js"></script>
@@ -490,6 +585,7 @@ button.brow{width:100%;align-items:center;background:transparent;border:0;border
 <script src="data/chapter1.js"></script>
 <script src="data/intro-en.js"></script>
 <script src="data/world.js"></script>
+<script src="js/world-rules.js"></script>
 <script src="js/story-code.js"></script>
 <script src="js/story.js"></script>
 <!-- the stories, each in a file of its own (docs/story-language.md). The open world comes first: the files below add to it -->
@@ -524,6 +620,10 @@ button.brow{width:100%;align-items:center;background:transparent;border:0;border
 <script src="data/shops.js"></script>
 <script src="data/threats.js"></script>
 <script src="data/tavern.js"></script>
+<script src="js/tavern.js"></script>
+<script src="data/story/open-world/places/inn-games.js"></script>
+<script src="data/story/open-world/places/carried-to-safety.js"></script>
+<script src="data/story/open-world/places/still-pool.js"></script>
 <script src="data/peace.js"></script>
 <!-- more stories: chapter 1 and the small ones -->
 <script src="data/story/chapter-1/ysmund-places.js"></script>
@@ -557,6 +657,14 @@ button.brow{width:100%;align-items:center;background:transparent;border:0;border
 <script src="js/tally.js"></script>
 <script src="js/gestures.js"></script>
 <script src="js/scenes.js"></script>
+<script src="js/old-saves.js"></script>
+<script src="js/caravan-rules.js"></script>
+<script src="js/caravan-view.js"></script>
+<script src="js/craft-rules.js"></script>
+<script src="js/craft-view.js"></script>
+<script src="js/create-view.js"></script>
+<script src="js/tree-view.js"></script>
+<script src="js/account-view.js"></script>
 <script src="js/fights.js"></script>
 <script src="js/trade.js"></script>
 <script src="js/map.js"></script>

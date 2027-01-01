@@ -2,6 +2,8 @@
 
 Runen in Saltmere en de ruïne. Toets: Arcana. Een rune maakt een wapen, harnas of je kar beter. *Schuin* = bestaat al. Lv = het craftlevel dat je minstens nodig hebt.
 
+> **In de game (stap 8):** 54 recepten staan in `data/crafts/runecraft.js`. Effecten die alleen een verhaal kan geven (geesten spreken, gate stones, de Wacht laat je door, terugreizen) zijn vertaald naar wat bestaat: Lore en Arcana, kortere reizen, minder wegevents. De twee legendes komen later.
+
 | Lv | Recept | Wat het doet | Vraagt | Leren via | Deel |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Rune Chalk | Bewerkt: elke rune | 1 frost crystal, 1 kelp | Start | Wereld |

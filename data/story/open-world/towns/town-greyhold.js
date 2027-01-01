@@ -21,6 +21,22 @@ STORY({
           else: 'Carts of grey ore rumble down the steep street.' }
       ],
       choices: [
+        { id: 'pick-a-pocket',
+          title: `Pick a pocket in the miners' crowd`,
+          show: 'background is thief or learned.light_fingers',
+          day: true, cooldown: 7, limit: 2, time: 1,
+          check: { skill: 'stealth', level: 3, bonus: { if: 'learned.light_fingers', add: 1 } },
+          success: {
+            text: `A foreman counting his pay in the street. He counts it again later, and wonders. **+6 crowns.**`,
+            effect: { gold: 6 },
+            go: 'w_greyhold'
+          },
+          failure: {
+            text: `A miner's hand closes round your wrist like a vice. "Guild town," he says, and drags you to the clerk. Your name goes in a book.`,
+            effect: { crime: true },
+            go: 'w_greyhold'
+          } },
+
         { id: 'to-inn',
           title: 'Go to the Lamp and Pick',
           go: 'w_gh_inn' },
@@ -55,15 +71,6 @@ STORY({
              shifts.`,
       choices: [
         { id: 'look-for-people', service: 'hire' },
-
-        { id: 'buy-lockpick-blueprint',
-          title: 'Buy a lockpick blueprint from the Guild clerk ({price} crowns)',
-          show: 'not recipe.lockpicks',
-          price: 12,
-          text: `The clerk looks left, looks right, and slides a folded paper across the table.
-                 "For opening your own chests, of course." **New recipe: Iron Lockpicks.**`,
-          effect: { recipe: 'lockpicks' },
-          go: 'w_gh_inn' },
 
         { id: 'sleep',
           title: 'Take a room {bed_time} ({price} crowns)',
@@ -166,23 +173,52 @@ STORY({
             go: 'w_gh_forge'
           } },
 
+        { id: 'mend-worn-cart',
+          title: 'Have the smith mend your worn cart ({price} crowns)',
+          show: 'cart_worn',
+          repeat: true, time: 1,
+          price: 5,
+          text: `She bends an iron band around each wheel without looking up. **Your cart is as
+                 good as new.**`,
+          effect: { cart: 'repaired' },
+          go: 'w_gh_forge' },
+
+        { id: 'repair-cart',
+          title: 'Have the smith repair your broken cart ({price} crowns)',
+          show: 'cart_damaged',
+          repeat: true, time: 1,
+          price: 12,
+          text: `"This was a cart?" she says. Then she repairs it. **Repaired.**`,
+          effect: { cart: 'repaired' },
+          go: 'w_gh_forge' },
+
         { id: 'learn-silver-blade',
-          title: 'Ask the smith to teach you a silver blade (25 crowns)',
+          title: 'Ask the smith to teach you a silver blade (70 crowns)',
           show: 'not recipe.silver_blade',
-          need: 'gold >= 25 and rep.guild >= 1',
+          need: 'gold >= 70 and rep.guild >= 1',
           needText: {
             if: 'rep.guild < 1',
             text: 'Only for friends of the Guild',
-            else: 'Needs 25 crowns'
+            else: 'Needs 70 crowns'
           },
           text: `"Silver on the edge, iron in the heart," the smith says. "The hollowed hate it. Do
                  not ask me how I know." **New recipe: Silver Blade.**`,
-          effect: { gold: -25, recipe: 'silver_blade' },
+          effect: { gold: -70, recipe: 'silver_blade' },
           go: 'w_gh_forge' },
 
         { id: 'work-guild-shift',
           title: 'Work a shift at the Guild anvil',
           show: 'flag.craft_open and not recipe.tools_crate',
+          repeat: true, day: true, cooldown: 1, time: 2,
+          text: `Two pigs of ore, a shovel of coal, and the foreman counting every blow. He does not let you near the grips yet. **+3 crowns.**`,
+          effect: { gold: 3, flag: { shifts_guild: { add: 1 } } },
+          xp: 1,
+          go: 'w_gh_forge' },
+
+        { id: 'work-guild-shift-learn',
+          title: 'Work a shift at the Guild anvil',
+          show: 'flag.craft_open and not recipe.tools_crate and flag.shifts_guild >= 2',
+          instead: 'work-guild-shift',
           day: true, time: 2,
           text: `Two pigs of ore, a shovel of coal, resin to glue the grips, and the foreman
                  counting every blow. By evening there is a crate of picks and chisels, and you
@@ -191,10 +227,81 @@ STORY({
           xp: 1,
           go: 'w_gh_forge' },
 
+        { id: 'visit-w-gh-master',
+          title: 'Ask the smith what she teaches',
+          badge: '@learn',
+          show: 'flag.craft_open',
+          go: 'w_gh_master' },
+
         { id: 'back-to-street',
           title: 'Back to the street',
           go: 'w_greyhold' }
       ]
+    },
+
+    // A master of smithing (1 January): crowns for ordinary lessons, a favour for the finest.
+    w_gh_master: {
+      title: `The Smith's Back Room`,
+      art: { if: 'picture.scene_smith_back_room', art: 'scene_smith_back_room', else: 'scene_greyhold_forge' },
+      text: `Behind the forge is a narrow room with a bench, a window black with soot and a row of
+             tools that nobody else may touch. The smith wipes her hands. "I teach what I know to
+             those who come back. Crowns for the ordinary things. The rest, you earn." `,
+      choices: [
+        { id: 'learn-balanced-sword',
+          title: 'Learn Balanced Sword ({price} crowns)',
+          show: 'not recipe.balanced_sword',
+          price: 60,
+          need: 'craft.smithing >= 3',
+          needText: { if: 'craft.smithing < 3', text: 'Come back when the forge knows your hands better', else: `Needs {price} crowns` },
+          text: `She makes you balance a blank on one finger until you feel where a blade wants its weight. **New recipe: Balanced Sword.**`,
+          effect: { recipe: 'balanced_sword' },
+          xp: 1,
+          go: 'w_gh_master' },
+
+        { id: 'learn-steel-bar',
+          title: 'Learn Steel Bar ({price} crowns)',
+          show: 'not recipe.steel_bar',
+          price: 75,
+          need: 'craft.smithing >= 5',
+          needText: { if: 'craft.smithing < 5', text: 'Come back when the forge knows your hands better', else: `Needs {price} crowns` },
+          text: `Iron, folded and folded again in the coal until it rings. She counts the folds under her breath. **New recipe: Steel Bar.**`,
+          effect: { recipe: 'steel_bar' },
+          xp: 1,
+          go: 'w_gh_master' },
+
+        { id: 'learn-hauberk',
+          title: 'Learn Hauberk ({price} crowns)',
+          show: 'not recipe.hauberk',
+          price: 110,
+          need: 'craft.smithing >= 8',
+          needText: { if: 'craft.smithing < 8', text: 'Come back when the forge knows your hands better', else: `Needs {price} crowns` },
+          text: `Ring after ring, riveted shut. By the end your fingers know the pattern without you. **New recipe: Hauberk.**`,
+          effect: { recipe: 'hauberk' },
+          xp: 1,
+          go: 'w_gh_master' },
+
+        { id: 'earn-masters-toolkit',
+          title: 'Bring her three steel bars of your own',
+          show: 'not recipe.masters_toolkit',
+          need: 'craft.smithing >= 15 and material.steel_bar >= 3',
+          needText: { if: 'craft.smithing < 15', text: 'Come back when the forge knows your hands better', else: `Bring her three steel bars` },
+          text: `She rings each bar against the anvil and listens. Then she opens the drawer under the bench and gives you what is in it: the way to make a toolkit for every trade. **New recipe: Master's Toolkit.**`,
+          effect: { material: { steel_bar: -3 }, recipe: 'masters_toolkit' },
+          xp: 3,
+          go: 'w_gh_master' },
+
+        { id: 'ask-what-else',
+          title: 'Ask what else the smith could teach you',
+          once: 'w_gh_master_asked',
+          text: `"Some things cannot be bought," the smith says, and tells you about one of them. **A rumour in your Recipe Book.**`,
+          effect: { rumour: 'masters_toolkit' },
+          go: 'w_gh_master' },
+
+        { id: 'back',
+          title: 'Back',
+          go: 'w_gh_forge' }
+      ]
     }
+
   }
 });

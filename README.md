@@ -4,7 +4,11 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 
 ## Structure
 - `index.html`: the page, including all styles. The UI follows the Ysmund UI design study exactly.
-- `js/engine.js`: the rules and the other screens (saving, Fate Deck, levelling, hero, crafting, caravan). It starts the parts below and lends them what they need (`PART`).
+- `js/engine.js`: the rules and the other screens (saving, Fate Deck, levelling, hero, story screens). It starts the parts below and lends them what they need (`PART`).
+- `js/old-saves.js`: puts heroes from older versions right when you open them. New events for running worlds are one line here.
+- `js/caravan-rules.js` and `js/caravan-view.js`: your cart, supplies, crew and search parties, the rules and the screens.
+- `js/craft-rules.js` and `js/craft-view.js`: crafting, its rules and its screens.
+- `js/create-view.js`: making a hero. `js/tree-view.js`: the Skills page. `js/account-view.js`: signing in and out.
 - `js/fights.js`: fights, their screen and the battle report. `js/trade.js`: shops and markets. `js/map.js`: the map, travelling and threats.
 - `js/scenes.js`: the course of the story: which choices you see, what they bring, events, and what the hero remembers.
 - `app/`: the game as an app for iPhone and Android (Capacitor), with its own README (in Dutch).
@@ -16,13 +20,14 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `js/icons.js`: icons and ornaments taken from the design (dividers, corners, shields, seals).
 - `docs/ui-colours.md`: which colour belongs to which skill and kind of choice.
 - `docs/release-plan.md`: the plan and decision log for releasing the game as an app (in Dutch).
-- `data/rules.js`: folk, backgrounds, classes, skills, talents, items and enemies.
+- `data/rules.js`: folk, backgrounds, classes, skills, talents and items.
+- `data/enemies.js`: every enemy as one block: its name, numbers, and what it leaves behind (read by `js/enemies.js`).
 - `data/lang-en.js`: all English text. To add another language, copy this file.
 - `data/intro-en.js`: the story intro shown before you create your hero.
 - `data/chapter1.js`: how chapter 1 works (nights, the middle of the town, dealing the events). Its story is in `data/story`.
-- `data/world.js`: how the Rimewild works, the open world after chapter 1: the map, day and night, gathering, hiring and search parties. Its towns, tasks and events are in `data/story`.
+- `data/world.js`: the map of the Rimewild, the open world after chapter 1: places, roads and numbers. `js/world-rules.js`: how it works: arriving in a town, gathering, hiring and search parties. Its towns, tasks and events are in `data/story`.
 - `data/peace.js`: the puzzle that opens a market that shut you out, new every time, with one right order
-- `data/tavern.js`: games at the inns, played with the Fate Deck: the drinking contest (Ysmund), Goblin's Eye (Greyhold), Dragon's Dice (Saltmere) and arm wrestling (Hvitmark).
+- `data/tavern.js` (stakes, rivals, what a game pays), `js/tavern.js` (the rules) and `data/story/open-world/places/inn-games.js` (the texts): games at the inns, played with the Fate Deck: the drinking contest (Ysmund), Goblin's Eye (Greyhold), Dragon's Dice (Saltmere) and arm wrestling (Hvitmark).
 - `data/story/`: all the stories, one file each, without code. A folder per chapter and one for the open world, each with its own `side-quests` and `events`. Start one with `npm run nieuw-verhaal -- "The Frozen Bell"` (docs/nieuw-verhaal.md, all words in docs/story-language.md). `js/story.js` turns them into scenes.
 - `data/mapterrain.js` and `js/mapart.js`: the map of the Rimewild, drawn by code instead of one big picture: coast, land, ice, names, little drawings and fog. Change the land in `data/mapterrain.js`; each place gets a round picture (`place_<id>`, a full square: the game cuts the circle and draws the rim) above its pin. Never scale the map at rest: Safari blurs a scaled layer, so everything gets its real size (`--s`).
 - `data/trade.js`: trade in the Rimewild: goods, markets, how prices move, the cart, market news and delivery jobs.
@@ -54,9 +59,9 @@ npm test           # regression tests (tests/*.test.js), one per fixed bug
 npm run playtest   # plays the game 40 times with random choices (npm run playtest -- 100 for more)
 npm run verhaalcontrole        # is every story file right? (docs/story-language.md)
 npm run verhaalkaart           # the whole story on one page, on your own computer only (docs/story-plan.md)
-npm run receptenkaart          # every recipe and material on one page, on your own computer only (docs/craft-plan.md)
+npm run receptenkaart          # every recipe and material on one page, on your own computer only (docs/crafting-plan.md)
 npm run story-diff -- v0.1.2   # what changed in the story since that version (docs/story-plan.md)
-npm run craft-record           # after a change to crafting that you wanted: make its recording again (docs/craft-plan.md)
+npm run craft-record           # after a change to crafting that you wanted: make its recording again (docs/crafting-plan.md)
 npm run story-record           # after a change to the story that you wanted: make the recording again
 ```
 A normal pull request needs `npm run snel` only. Run `npm run alles` before a release and after a risky change (saves, sync, fights, the engine). On GitHub the tests run only when you put the label `run-tests` on a pull request, or by hand (Actions → Tests → Run workflow, `.github/workflows/tests.yml`).

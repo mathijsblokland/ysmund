@@ -23,12 +23,12 @@ test('your own craft uses your own ability', () => {
 });
 
 test('a fighter forges a spiked shield with Arms, and Steady Hand helps', () => {
-  const g = world('fighter'); g.w.H.giveMat(g.S, 'iron_ore', 2); g.w.H.giveMat(g.S, 'hide', 1); g.w.H.giveMat(g.S, 'coal', 1);
+  const g = world('fighter'); g.w.H.giveMat(g.S, 'iron_bar', 2); g.w.H.giveMat(g.S, 'cured_leather', 1);
   g.pick('Cook and craft'); g.q('[data-st=forge]').click(); g.make('spiked_shield');
   const n = () => +g.q('#crgo').textContent.match(/Arms (\d+) vs 3/)[1], a = n();
   assert.match(g.q('main').textContent, /own work: you use Arms/);
   g.S.perks.push('steady_hand'); g.q('#crlist').click(); g.make('spiked_shield'); assert.equal(n(), a + 1);
-  g.nextCards('0'); g.q('#crgo').click(); g.settle(); assert.equal(g.S.items.spiked_shield, 1);
+  g.nextCards('0'); g.q('#crgo').click(); g.settle(); assert.equal(Object.keys(g.S.items).filter(k => k.split('~')[0] === 'spiked_shield').length, 1, 'one shield, of whatever quality');
 });
 
 test('the Recipe Book shows the work of other classes as theirs', () => {

@@ -6,8 +6,8 @@ import { campaign } from './campaign.mjs'
 
 const root = new URL('../', import.meta.url)
 const plan = campaign(root)
-const ready = plan.posts.filter(p => !p.reason)
-console.log(plan.total, 'beelden in register •', ready.length, 'van', plan.posts.length, 'bruikbaar')
+const ready = [...plan.posts,...plan.reserve].filter(p => !p.reason)
+console.log(plan.total, 'beelden in register •', ready.length, 'van', plan.posts.length+plan.reserve.length, 'bruikbaar')
 if (process.argv.includes('--simulate')) {
   for (const p of plan.posts) console.log(p.day, p.title, p.reason || 'Concept')
   console.log('Proefcontrole zonder publicatie. Simuleer je goedkeuringen in het dashboard.')

@@ -19,6 +19,7 @@ Een nieuw verhaal is één nieuw bestand. Aan de motor hoeft niets te veranderen
 | `chapter-2/side-quests/` | Zijverhalen die je pas krijgt in of na dat hoofdstuk |
 | `chapter-1/events/` | Gebeurtenissen die bij dat hoofdstuk horen: `...-city-events.js` in de stad, `...-road-events.js` onderweg |
 | `open-world/towns/` | De steden zelf: één bestand per stad |
+| `open-world/places/` | Plekken met eigen regels: de kroegspellen, de Still Pool, wakker worden na een val |
 | `open-world/side-quests/` | Zijverhalen die je kunt doen zodra hoofdstuk 1 klaar is |
 | `open-world/events/` | Gebeurtenissen in de steden en onderweg, in de hele open wereld |
 

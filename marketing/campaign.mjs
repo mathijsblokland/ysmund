@@ -63,12 +63,27 @@ export function campaign(root, read = path => readFileSync(new URL(path, root), 
     return {id,...asset,...styles[id],use,spoiler,preview,reason,digest}
   }).sort((a,b)=>Number(a.number ?? Infinity)-Number(b.number ?? Infinity))
   const byId = new Map(catalog.map(asset=>[asset.id,asset]))
-  const events = Object.entries(roadDays).map(([id,day])=>{
+  const extra = [
+    ['class_fighter','The Fighter','A shield or a blade? Which would you trust on the road from Ysmund?'],
+    ['class_mage','The Mage','Fire or frost? Choose the first rune you would learn as a mage.'],
+    ['class_ranger','The Ranger','A steady bow, a bond with beasts or a knack for finding the way. Which would you choose?'],
+    ['class_rogue','The Rogue','Talk your way past the guard or slip through the shadows? How would you play a rogue?']
+  ].map(([id,title,caption])=>[0,id,title,caption])
+  const events = [...new Set([...Object.keys(roadDays),...catalog.filter(a=>a.event && a.use!=='unknown').map(a=>a.id)])].map(id=>{
+    const day=roadDays[id] || 0
     const event=styles[id]?.event
     return [day,id,event?.title || id,event ? event.intro+'\n\nWhat would you do?\n'+
       event.choices.map((choice,i)=>'ABC'[i]+' · '+choice).join('\n') : '',roadFile]
   })
-  const posts = [...schedule,...events].sort((a,b)=>a[0]-b[0]).map(([day,id,title,caption,story]) => {
+  // Other registered artwork enters automatic selection only with reviewed copy.
+  const curated = new Set([...schedule,...events,...extra].map(row=>row[1]))
+  const additions = catalog.filter(a=>!a.reason && !curated.has(a.id)).flatMap(({id})=>{
+    const {title,caption}=rights[id]
+    if(typeof title!=='string' || typeof caption!=='string' || !title.trim() || !caption.trim()
+       || title.length>52 || caption.length>1900) return []
+    return [[0,id,title.trim(),caption.trim()]]
+  })
+  const all = [...schedule,...events,...extra,...additions].sort((a,b)=>a[0]-b[0]).map(([day,id,title,caption,story]) => {
     const asset = byId.get(id)
     const file = asset?.preview
     const reason = (asset?.reason ?? 'Onbekend beeld') ||
@@ -82,5 +97,5 @@ export function campaign(root, read = path => readFileSync(new URL(path, root), 
     }
     return post
   })
-  return {total:images.size,posts,catalog}
+  return {total:images.size,posts:all.filter(p=>p.day),reserve:all.filter(p=>!p.day),catalog}
 }

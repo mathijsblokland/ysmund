@@ -28,7 +28,7 @@ window.RULES = {
   backgrounds: {
     sailor:   { skills: { survival: 1, arms: 1 }, gold: 25, items: {}, perk: 'sea_legs' },
     merchant: { skills: { persuasion: 1, lore: 1 }, gold: 60, items: {}, perk: 'ledger_mind' },
-    hunter:   { skills: { survival: 1, stealth: 1 }, gold: 20, items: { bow: 1 }, perk: 'tracker' },
+    hunter:   { skills: { survival: 1, stealth: 1 }, gold: 20, items: { hunters_snare: 1 }, perk: 'tracker' },
     acolyte:  { skills: { lore: 1, arcana: 1 }, gold: 15, items: { healing_draught: 2 }, perk: 'minor_mending' },
     thief:    { skills: { stealth: 1, deceit: 1 }, gold: 15, items: { smokebomb: 1 }, perk: 'light_fingers' },
     noble:    { skills: { persuasion: 1, intimidation: 1 }, gold: 40, items: { signet_ring: 1 }, perk: 'old_blood' }
@@ -336,48 +336,38 @@ window.RULES = {
   packSize: 24,         // World Bible: a Pack holds 24
   maxBlessings: 3,      // a deck never holds more; a good night's sleep only gives one when you have none left
 
-  enemies: {
-    frost_wolf:  { type: 'beast', hp: 4, dmg: 2, dc: 3 },
-    quay_thug:   { type: 'human', hp: 7, dmg: 2, dc: 3 },
-    mira_crew:   { type: 'human', hp: 6, dmg: 2, dc: 3 },
-    rimeborn_spear: { type: 'human', hp: 6, dmg: 3, dc: 4 },
-    jorik:       { type: 'human', hp: 6, dmg: 2, dc: 2 },
-    road_reaver: { type: 'human', hp: 7, dmg: 2, dc: 3 },
-    drowned_thug:{ type: 'human', hp: 6, dmg: 2, dc: 3 },
-    hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
-    pale_silence:{ type: 'silence', hp: 30, dmg: 3, dc: 3, boss: true, hit: 'frostbitten', phase: { at: 0.5, heal: 5, dmg: 1 } },
-    ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
-    deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' },
-    barrow_shade:{ type: 'silence', hp: 8, dmg: 3, dc: 3, hit: 'frostbitten' },   // the Restless Barrow: a hollowed that is easier to hit, for the first threat near Ysmund
-    hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' },
-    // chapter 3: House Corvane's men on Skerry Point, and the keeper of the black lamp
-    lampwarden:  { type: 'human', hp: 6, dmg: 2, dc: 3 },
-    lamplighter: { type: 'human', hp: 20, dmg: 3, dc: 3, boss: true, phase: { at: 0.5, heal: 4, dmg: 1 } }
-  },
-
-  // Variants: enemies of the same kind are not all alike. Each ordinary enemy has a chance to be a variant
-  // of its type (never a boss or a named enemy); two of the same kind in one fight are never the same variant.
-  // hp: part of its health added or taken (0.3 = +30%), dmg and dc: added. Bosses and named enemies: unique.
-  variantChance: 0.5,
-  unique: ['jorik', 'pale_silence', 'lamplighter'],
-  variants: {
-    beast:   { young: { hp: -0.3, dmg: -1 }, scarred: { hp: 0.3 }, savage: { dmg: 1 }, alpha: { hp: 0.2, dmg: 1, dc: 1, rare: true } },
-    human:   { green: { hp: -0.3, dc: -1 }, veteran: { hp: 0.3, dc: 1 }, brutal: { dmg: 1 } },
-    silence: { faded: { hp: -0.3 }, deep: { hp: 0.2, dmg: 1 } }
-  },
+  // enemies, unique and variants: every enemy stands as one block in data/enemies.js.
+  variantChance: 0.5,   // how often an ordinary enemy is a variant (young, scarred, veteran...)
 
   // Health lost on each new day with this condition: day 1, day 2, day 3, and from day 4 on.
   condTicks: { frostbitten: [1, 2, 4, 6], poisoned: [1, 2, 4, 6] },
 
   // good: helps you, so it shows in green where it begins (What changed).
   conditions: {
-    wounded: { maxhp: -2 },
+    wounded: { maxhp: -2, hurt: 1 },   // hurt: in a fight every blow on you does this much more
     frostbitten: { skills: { arms: -1, stealth: -1 } },
     poisoned: { tick: 1 },
     exhausted: { all: -1 },
     inspired: { next: 1, good: true },
     well_fed: { maxhp: 3, good: true },
     warm: { immune: ['frostbitten'], good: true },
+    // Conditions, 1 January: blinded and marked. Enemies and stories give them; data below (foe) says what they do to an enemy.
+    blinded: { skills: { arms: -1, survival: -1, stealth: -1 } },
+    marked: { passive: { roadSafe: -0.2 }, lasting: true },   // the Silence finds you: more road events. A blessing or a ward takes it away.
+    // From draughts, runes and dishes (craften v3). passive works like a talent's (js/engine.js: gearFx).
+    stoneskin: { passive: { dmgReduce: 2 }, good: true },
+    battle_fury: { skills: { arms: 2 }, good: true },
+    fortune: { passive: { twoCards: true }, good: true },
+    shadowed: { skills: { stealth: 2 }, passive: { snowGhost: true }, good: true },
+    poison_ward: { immune: ['poisoned'], good: true },
+    night_eyes: { passive: { nightRoad: true }, good: true },
+    quiet_road: { passive: { roadSafe: 1 }, good: true },
+    phoenix: { passive: { phoenix: true }, good: true },
+    clear_mind: { skills: { lore: 1, arcana: 1 }, good: true },
+    silver_tongue: { skills: { persuasion: 2, deceit: 1 }, good: true },
+    hardy: { maxhp: 5, good: true },
+    swift: { passive: { quick: 2, evasion: 1 }, good: true },
+    warded: { passive: { ward: true }, immune: ['frostbitten', 'poisoned'], good: true },
     // After you fall: nothing cures it, not rest, not a remedy. It passes after `death.days` days.
     near_death: { maxhp: -4, all: -1, lasting: true },
     // Drink (data/tavern.js): tipsy after one game, drunk after two, a hangover if you slept it off. Only time helps.
@@ -388,9 +378,30 @@ window.RULES = {
   // When you fall (health 0): you wake up in an inn, patched up to full health and rid of what the fight did to
   // you, with a Brush with Death. It costs no money, but the people who patched you up think less of you: `rep`
   // with the faction of that place (rules: factionHome; the Watch in Ysmund).
-  death: { days: 3, rep: -2, floor: -4, cures: ['wounded', 'poisoned', 'frostbitten', 'exhausted'] },
+  death: { days: 3, rep: -2, floor: -4, cures: ['wounded', 'poisoned', 'frostbitten', 'exhausted', 'blinded'] },
+  // Conditions on an enemy (1 January), the same names as yours. An enemy keeps one until the fight ends, a boss only for
+  // bossTurns of its own turns. once: gone after it did its work. The Silence has no blood to lose and no body to poison.
+  //   hurt    every blow on it does this much more          tick    it loses this much at the start of each of its turns
+  //   slow    it acts later (initiative)                      weak    its blows do this much less
+  //   miss    it misses more often (added to your defence)   half    its next blow does half
+  //   after, dmg  after this many of its turns it takes this blow   double  the next blow on it does double
+  //   onGood  a good hit gives it only with this chance (not every time)
+  foe: {
+    wounded: { hurt: 1 }, poisoned: { tick: 1 }, frostbitten: { slow: 3, weak: 1 }, blinded: { miss: 3 },
+    disarmed: { half: true, once: true, onGood: 0.35 }, marked: { after: 3, dmg: 5, once: true }, sundered: { double: true, once: true },
+    immune: { silence: ['wounded', 'poisoned'] }, bossTurns: 2,
+    // How likely an enemy's blow or your weapon gives it: causes: { wounded: 'sometimes' }. good: on a good hit, hit: on every hit.
+    chance: { sometimes: 0.25, often: 0.5 }, good: 2
+  },
 
   factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants'],
+  // Reputation is hard won and easily lost (1 January). Mild on purpose: a friend costs work, an enemy is rare.
+  //   slow      from this standing on, one point needs this many good turns (Friendly 2, Devoted 3)
+  //   rivalEvery  every so many points you win with a faction, its rival (TRADE.rivals) trusts you one less, never below TRADE.rivalFloor
+  //   betrayed  a loss while you are at least Friendly costs one more
+  //   fade      a friend you do nothing for slips back: one point after so many days, never below 'to' (only in the Rimewild)
+  //   crime     a theft that is noticed: the Watch and the faction of the town where it happened
+  repRules: { slow: [[2, 2], [4, 3]], rivalEvery: 2, betrayed: { from: 2, extra: 1 }, fade: { from: 2, days: 12, to: 1 }, crime: { watch: -1, home: -1 } },
   // Where you meet a faction, if you have not dealt with it before (Reputation shows only factions you met).
   factionHome: { quay: 'ysmund', rimeborn: 'camp', guild: 'greyhold', merchants: 'saltmere' }
 };

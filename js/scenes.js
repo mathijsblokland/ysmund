@@ -14,7 +14,7 @@
   function go(id) {
     const S = E.S;
     const CH = E.CH = chapter(), sc = CH.scenes[id];
-    if (!sc) { console.error('Unknown scene', id); return; }
+    if (!sc) { console.error('Unknown scene', id); FAULTS.note('Unknown scene ' + id, new Error().stack); return; }
     if (sc.redirect) { const r = sc.redirect(S); if (r) return go(r); }
     if (S.via && S.via.dest === id && S.via.scene !== id) { S.mem = S.mem || {}; S.mem['reach|' + S.via.scene + '|' + id] = 1; }
     if (S.via && S.via.scene !== id) S.via = null;
@@ -76,7 +76,9 @@
     const wayBack = c => !c._back && isBack(c) && !c.txt && !c.fx;
     const rank = c => wayBack(c) ? 4 : ({ '@chapter': -1, '@craft': 1, '@market': 2, '@peace': 2, '@map': 3 })[c.badge || c.go] || 0;
     out.sort((a, b) => rank(a) - rank(b));
-    return out;
+    // instead: 'throw-food' · a choice you have because of a thing you carry can take the place of another one.
+    const gone = new Set(out.map(c => c.instead).filter(Boolean));
+    return gone.size ? out.filter(c => !gone.has(c.id)) : out;
   }
   // A choice marked day: true is closed at night (shops, offices, the abbey).
   const meets = c => (!c.need || c.need(E.S)) && !(c.day && isNight()) && !cooling(c);
@@ -94,14 +96,15 @@
   const cooling = c => !!(c.cooldown && coolState(coolKey(c)).n >= (c.limit || 1));
   // How many times a choice was taken in its current period (for stakes that rise each try).
   H.tries = (S_, scene, id) => coolState(scene + '#' + id).n;
-  function snapshot() { const S = E.S; return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
+  function snapshot() { const S = E.S; return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), repPart: Object.assign({}, S.repPart || {}), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
   function changes(a) {
     const S = E.S;
     const out = [];
     if (S.gold !== a.gold) out.push([S.gold > a.gold ? 'good' : 'bad', `${S.gold > a.gold ? '+' : '−'}${Math.abs(S.gold - a.gold)} ${ui('gold').toLowerCase()}`]);
     if (S.hp < a.hp) out.push(['bad', `−${a.hp - S.hp} ${ui('hp').toLowerCase()}`]);
     if (S.hp > a.hp) out.push(['good', `+${S.hp - a.hp} ${ui('hp').toLowerCase()}`]);
-    R.factions.forEach(f => { const d = S.rep[f] - a.rep[f]; if (d) out.push([d > 0 ? 'good' : 'bad', `${d > 0 ? '+' : '−'} ${L().ui.factions[f]}`]); });
+    R.factions.forEach(f => { const d = S.rep[f] - a.rep[f]; if (d) out.push([d > 0 ? 'good' : 'bad', `${d > 0 ? '+' : '−'} ${L().ui.factions[f]}`]);
+      else if (((S.repPart || {})[f] || 0) > ((a.repPart || {})[f] || 0)) out.push(['good', ui('repALittle', { f: L().ui.factions[f] })]); });
     Object.keys(S.items).forEach(k => { const d = (S.items[k] || 0) - (a.items[k] || 0); if (d > 0) out.push(['gain', `${ui('gained')}: ${iname(k)}`, 'item:' + k]); });
     Object.keys(a.items).forEach(k => { if ((S.items[k] || 0) < a.items[k]) out.push(['bad', `${ui('lost')}: ${iname(k)}`, 'item:' + k]); });
     (chapter().clues || []).forEach(k => { if (S.flags[k] && !a.flags[k]) out.push(['clue', `${ui('newClue')}: ${L().clues[k] || k}`]); });
@@ -122,6 +125,7 @@
     S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
     if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
     if (c.time && S.world) passTime(S, c.time);
+    if (c.spend && c.uses) window.H.spendOne(S, c.uses);   // spend: it uses up one of what it asks for
     // Tests you can repeat (repeat or cooldown) are practice: they give no test experience. New things do.
     if (c.check) showCheck({ k: c.check[0], dc: storyDc(c), bonus: choiceBonus(c), practice: !!(c.repeat || c.cooldown || (S.tried || {})[S.lastTry]), what: 'choice', p: { at: placeOf(c), before } });
     else { S.lastCheck = null; resolve(c, '', before); }
@@ -161,6 +165,12 @@
       S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
     }
     return null;
+  }
+  // An event that comes for a reason of its own, not out of a deck (the cart breaks down). A new meeting, like above.
+  function meetEvent(id, after) {
+    const S = E.S; for (const box of ['mem', 'tried']) for (const k in S[box] || {}) if (k.startsWith(id + '#')) delete S[box][k];
+    for (const k in S.lessons || {}) if (k.startsWith(id + '|')) delete S.lessons[k];
+    S.after = after; return id;
   }
   H.drawEvent = (S_, deck, after) => drawEvent(deck, after);
   H.deckAdd = (S_, deck, id) => { S_.decks = S_.decks || {}; S_.decks[deck] = S_.decks[deck] || []; if (!S_.decks[deck].includes(id)) { S_.decks[deck].push(id); shuffle(S_.decks[deck]); } };
@@ -211,5 +221,5 @@
     return !!hubScene && hubScene !== S.scene && successDest(c) === hubScene && !c.txt && !c.cost;
   }
 
-  return { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, tryAgain, resolve, backToStep, isBack };
+  return { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, meetEvent, tryAgain, resolve, backToStep, isBack };
 };

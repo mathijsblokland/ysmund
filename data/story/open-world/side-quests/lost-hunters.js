@@ -45,8 +45,7 @@ STORY({
           title: 'Tell Siv her hunters are safe',
           show: 'quest.q_hunt is active and flag.hunters_found',
           text: `Siv closes her eyes and breathes out for a long time. Then she presses a bone
-                 charm into your hand. "From now on, you have a place at our fires." **+15 crowns,
-                 +2 Rimeborn.**`,
+                 charm into your hand. "From now on, you have a place at our fires." **+15 crowns.**`,
           effect: { quest: { q_hunt: 'done' }, gold: 15, rep: { rimeborn: 2 } },
           xp: 5,
           go: 'w_camp_elder' }
@@ -128,6 +127,15 @@ STORY({
             go: 'w_camp_saved'
           },
           failure: { text: 'The bear is not impressed. It turns towards you.', fight: 'ice_bear' } },
+
+        { id: 'lure-with-your-meat',
+          title: 'Lay a trail with the meat from your supplies',
+          uses: ['bear_meat', 'venison', 'smoked_cod'], spend: true, instead: 'lure-with-meat',
+          text: `Real meat, and plenty of it. The bear follows the trail down the ravine without a
+                 look back. The hunters climb down while it eats.`,
+          effect: { flag: 'hunters_found' },
+          xp: 3,
+          go: 'w_camp_saved' },
 
         { id: 'lure-with-meat',
           title: 'Lure it away with a trail of meat',

@@ -5,7 +5,7 @@
   "scripts": {
     "marketing": "node marketing/server.mjs",
     "marketing:simulate": "node marketing/server.mjs --simulate",
-    "check": "for f in js/*.js data/*.js $(find data/story -name '*.js'); do node --check $f || exit 1; done",
+    "check": "for f in $(find js data -name '*.js'); do node --check $f || exit 1; done",
     "test": "node --test tests/*.test.js",
     "playtest": "node tests/playtest.js",
     "snel": "node tests/quick.mjs",

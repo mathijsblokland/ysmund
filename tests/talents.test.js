@@ -178,7 +178,7 @@ test('Velvet Purse works with the merchant houses of Saltmere, and nowhere else'
 });
 test('no talent promises something that nothing in the game does', () => {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), R = game().start().w.RULES;
-  const src = [...['engine', 'fights', 'trade', 'map'].map(f => `js/${f}.js`), ...fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.js') && !/^(rules|lang|help|news)/.test(f)).map(f => 'data/' + f), ...require('../tools/storycheck/world').storyPaths()].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+  const src = [...fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f), ...fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.js') && !/^(rules|lang|help|news)/.test(f)).map(f => 'data/' + f), ...require('../tools/storycheck/world').storyPaths()].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
   for (const id in R.perks) { const fx = R.perks[id].fx || {}; for (const k in fx.passive || {}) assert.ok(new RegExp(`\\b${k}\\b`).test(src), `${id}: ${k}`);
     if (Object.keys(fx).join() === 'key') assert.ok(new RegExp(`['"]${fx.key}['"]|learned\\.${fx.key}\\b`).test(src), `${id} does nothing`); }
 });

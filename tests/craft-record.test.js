@@ -1,5 +1,5 @@
 // Plays the recording of crafting against the game: every recipe, material and rule must still do exactly the same.
-// How it works and what to do when it fails: tests/craft-record.js and docs/craft-plan.md.
+// How it works and what to do when it fails: tests/craft-record.js and docs/crafting-plan.md.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs');
 const { FILE, record } = require('./craft-record');
 const HELP = 'Did you mean to change crafting? Make the recording again with "npm run craft-record" and put it in the same pull request.\nDid you only move recipes into data/crafts/? Then the move changed something: fix the move, not the recording.';

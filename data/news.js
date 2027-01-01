@@ -2,6 +2,10 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'faults', version: '0.1.5', date: '2026-12-31', title: 'We hear it when something breaks',
+    items: [
+      'If the game goes wrong, it now tells us what broke and where, so we can repair it. Never who you are, or your save. Rather not? There is a switch in the menu.'
+    ] },
   { v: 'privacy', version: '0.1.5', date: '2026-12-31', title: 'Your data, in plain words',
     items: [
       'The menu now has a privacy statement: what the game keeps, why, for how long, and what you can ask us.'

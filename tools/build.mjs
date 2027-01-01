@@ -60,7 +60,9 @@ if (DEV) {
 // download has them behind each other in one file, in the same order. Its version changes only when the game changes.
 // The files themselves stay too: the dashboard and check.html use a few of them.
 edit('index.html', (s) => {
-  const tags = [...s.matchAll(/<script src="([^"]+)"><\/script>\n?/g)], code = tags.map((m) => `// ${m[1]}\n${readFileSync(join(to, m[1]), 'utf8').trimEnd()}\n;\n`).join('');
+  const tags = [...s.matchAll(/<script src="([^"]+)"><\/script>\n?/g)], texts = tags.map((m) => `// ${m[1]}\n${readFileSync(join(to, m[1]), 'utf8').trimEnd()}\n;\n`);
+  // The first line says where each file begins, so that a fault in game.js:21480 is told as js/engine.js:312 (js/faults.js).
+  let line = 3; const lines = tags.map((m, i) => { const at = [line, m[1]]; line += texts[i].split('\n').length - 1; return at; }), code = `window.GAME_LINES = ${JSON.stringify(lines)};\n${texts.join('')}`;
   writeFileSync(join(to, 'game.js'), code); const hash = createHash('sha256').update(code).digest('hex').slice(0, 10); let first = true;
   return s.replace(/<script src="[^"]+"><\/script>\n?/g, () => { if (!first) return ''; first = false; return `<script src="game.js?v=${hash}"></script>\n`; });
 });

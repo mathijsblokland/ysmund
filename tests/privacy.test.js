@@ -24,12 +24,13 @@ test('the page on the web shows the same text, and the build takes it along', ()
 });
 
 test('the version is a date, and the date above the text is the same day', () => {
-  assert.match(P.version, /^\d{4}-\d\d-\d\d$/); const [y, m, d] = P.version.split('-').map(Number);
+  assert.match(P.version, /^\d{4}-\d\d-\d\d(\.\d)?$/); const [y, m, d] = P.version.split('.')[0].split('-').map(Number);
   assert.equal(P.date, `${d} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`);
 });
 
 test('the terms in the statement are those of the database and the backups', () => {
   assert.match(sql, /interval '45 days'/); assert.match(plain, /at least 45 days/);
+  assert.match(sql, /last_at < now\(\) - interval '30 days'/); assert.match(plain, /until 30 days after a fault last happened/);
   assert.match(sql, /order by x\.id desc limit 5/); assert.match(plain, /at most ten earlier saves: five daily ones, and five/);
   assert.match(read('supabase/BACKUP.md'), /na \*\*30 dagen\*\*/); assert.match(plain, /30 days, encrypted/);
   assert.match(sql, /'names'[\s\S]*>= 5|count\([^)]*\) >= 5/); assert.match(plain, /at least five players/);

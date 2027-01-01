@@ -7,7 +7,7 @@
   const total = (l, f) => l.reduce((t, x) => t + f(x), 0), middle = l => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length ? s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 : 0; };
   const time = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : m < 6000 ? nl(m / 60, 1) + ' uur' : nl(m / 60) + ' uur'; };
   const date = t => new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }), ago = t => { const d = Math.floor((Date.now() - new Date(t)) / 864e5); return d < 1 ? 'vandaag' : d === 1 ? 'gisteren' : d < 30 ? d + ' dagen geleden' : date(t); };
-  const LANG = window.LANG.en, name = (set, k) => (LANG[set] && Object.prototype.hasOwnProperty.call(LANG[set], k) ? LANG[set][k].name.replace(' (Northfolk)', '') : 'Onbekend');
+  const LANG = window.LANG.en, name = (set, k) => (LANG[set] && Object.prototype.hasOwnProperty.call(LANG[set], k) ? LANG[set][k].name : 'Onbekend');
   const PLACES = { ysmund: 'Ysmund', camp: 'Hvitmark', greyhold: 'Greyhold', saltmere: 'Saltmere', ruin: 'The Drowned Spire' };
   const where = h => !h.world ? 'Hoofdstuk 1' : Object.prototype.hasOwnProperty.call(PLACES, h.place) ? PLACES[h.place] : 'Onderweg';
   const STEPS = ['Held gemaakt', 'Hoofdstuk 1 uitgespeeld', 'Begonnen aan hoofdstuk 2', 'Hoofdstuk 2 uitgespeeld', 'Begonnen aan hoofdstuk 3', 'Hoofdstuk 3 uitgespeeld'];

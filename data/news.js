@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'hero-creation', version: '0.1.5', date: '2027-01-01', title: 'Watch your hero take shape',
+    items: [
+      'Making a hero looks new. The folks stand in a row and the one you pick steps forward, with everything about your choice right below.',
+      'Your hero stays on the screen while you choose an origin and a class. The colour of each point shows where it comes from: gold for your folk, purple for your origin, green for your class.',
+      'At the end you can read the full backstory of your hero.',
+      'Two new names: Human is now Northfolk, and the Hunter origin is now Trapper. Heroes you already have keep everything they had.'
+    ] },
   { v: 'item-choices', version: '0.1.5', date: '2027-01-01', title: 'What you carry opens doors',
     items: [
       'Some things you make now open a way in a story. The choice is only there when you carry it, and says "With your …".',

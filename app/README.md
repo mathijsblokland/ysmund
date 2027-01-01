@@ -64,7 +64,7 @@ Geluid zit in de game zelf en heeft geen plugin nodig. Alles loopt via `js/devic
 
 - [ ] Het app-ID nog een keer bevestigen: `app.ysmund.beacon`, van het domein `ysmund.app`; na de eerste upload kan het nooit meer veranderen. Het staat in `capacitor.config.json`, het Xcode-project, `android/app/build.gradle` en `strings.xml`.
 - [ ] Een dienst voor live updates kiezen en de plugin inbouwen. Dat kan niet meer met een live update zelf.
-- [ ] Het icoon opnieuw maken uit het origineel van 1024 pixels: `node pictures.mjs pad/naar/app_icon.png`. Nu is het vergroot uit 512.
+- [x] Het havenicoon is gemaakt met de bron van 1024 pixels. Genereer de native iconen en opstartschermen met `node pictures.mjs` vanuit `app/`.
 - [ ] De live database aanmaken, invullen in `data/online.js`, en bouwen met `--app --live`. Nu gebruikt de app de testdatabase.
 - [ ] Privacyverklaring op de website, met een link in het spel (*What we keep*) en in beide winkels.
 - [ ] iPhone: vooraf toestemming vragen voor *Count my heroes*. Apple vraagt dat ook voor anonieme gegevens (richtlijn 5.1.1). Op het web is het nu een melding.

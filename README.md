@@ -8,7 +8,7 @@ A story-driven fantasy game inspired by Gloomhaven and Frosthaven. You create a 
 - `js/old-saves.js`: puts heroes from older versions right when you open them. New events for running worlds are one line here.
 - `js/caravan-rules.js` and `js/caravan-view.js`: your cart, supplies, crew and search parties, the rules and the screens.
 - `js/craft-rules.js` and `js/craft-view.js`: crafting, its rules and its screens.
-- `js/tree-view.js`: the Skills page. `js/account-view.js`: signing in and out.
+- `js/create-view.js`: making a hero. `js/tree-view.js`: the Skills page. `js/account-view.js`: signing in and out.
 - `js/fights.js`: fights, their screen and the battle report. `js/trade.js`: shops and markets. `js/map.js`: the map, travelling and threats.
 - `js/scenes.js`: the course of the story: which choices you see, what they bring, events, and what the hero remembers.
 - `app/`: the game as an app for iPhone and Android (Capacitor), with its own README (in Dutch).

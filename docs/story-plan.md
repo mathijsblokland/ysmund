@@ -40,6 +40,7 @@ In `data/story/` staat alleen tekst, getallen, lijsten en `{ ... }`. Staat er to
 | `js/old-saves.js` | Oude helden herstellen als je ze opent, en nieuwe gebeurtenissen in lopende werelden |
 | `js/caravan-rules.js`, `js/caravan-view.js` | Kar, voorraad, crew en zoektochten: de regels en de schermen |
 | `js/craft-rules.js`, `js/craft-view.js` | Craften: de regels en de schermen (zie [motor-plan.md](motor-plan.md)) |
+| `js/create-view.js` | Een held maken: volk, afkomst, klasse, naam |
 | `js/tree-view.js`, `js/account-view.js` | De skillpagina, en de schermen van je account |
 | `js/fights.js` | De gevechten, met hun scherm en verslag |
 | `js/trade.js` | Winkels en markten |

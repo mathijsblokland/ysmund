@@ -2,7 +2,7 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
-  { v: 'conditions', version: '0.1.4', date: '2027-01-01', title: 'Wounds, poison and frost, both ways',
+  { v: 'conditions', version: '0.1.5', date: '2027-01-01', title: 'Wounds, poison and frost, both ways',
     items: [
       'Enemies now suffer conditions too, with the same names as yours: Wounded, Poisoned, Frostbitten and Blinded, and in a fight Disarmed, Sundered and Marked. Tap the mark under an enemy to see what it does.',
       'A good blow with the right weapon gives one: a quick knife or a spear makes them bleed, a frost staff chills them, a war hammer sunders them. Bombs and flasks always do.',

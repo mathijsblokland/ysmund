@@ -416,7 +416,47 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .cvstat{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;background:#18212A;border:1px solid #2A3440}
 .cvcard{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:#18212A;border:1px solid #2A3440}
 .cvicon{flex-shrink:0;width:56px;height:56px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2C3A47 0%,#18212A 75%);border:1.5px solid #7D8C97}
-.cvcrew{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:12px;background:#18212A;border:1px solid #2A3440;width:100%}
+.crpic{position:relative;flex:none;display:block;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#50687E 0%,#2A3845 80%)}
+.crpic img,.crpic .nopic{position:absolute;left:50%;transform:translateX(-50%);max-width:none;aspect-ratio:3/4;object-fit:contain}
+.crpic b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fell);font-weight:400;color:#EDE3CC}
+/* looking someone over */
+.crstage{position:relative;flex:none;height:calc(216px + var(--top));overflow:hidden;background:radial-gradient(ellipse at 72% 42%,#50687E 0%,#2A3845 52%,#151D26 100%)}
+.crbig{position:absolute;right:-10px;top:max(7px,calc(var(--top) - 38px));width:222px;height:296px;background:none}.crbig img,.crbig .nopic{top:0;height:100%}
+.crbig b{inset:58px 46px auto auto;width:132px;height:132px;border-radius:50%;border:2px solid #C99A4A;background:#2C3A47;font-size:66px}
+.crwho{position:absolute;left:18px;top:var(--top);width:178px;display:flex;flex-direction:column;gap:8px}.crwho .lab{font-size:13px;letter-spacing:0.08em;text-transform:none;color:#F2C46E}.crwho h1{font-size:42px;line-height:1;color:#F3EBDA}.crwho p{margin:0;font-size:16.5px;line-height:1.35;font-style:italic;color:#DCE5EA}
+.crlook .mkpaper .main{gap:15px}.crlook .crgives{gap:9px}
+.mkpaper .crline{display:flex;align-items:center;gap:11px;line-height:1.3}.crline>span:first-child{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#FBF5E6;border:1.5px solid #B08A4E}
+.crcosts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:2px}.crcosts>span{display:flex;align-items:center;gap:9px;font-size:16px;line-height:1.2}.crcosts svg{flex:none}
+.mkpaper .crpurse{margin-top:3px;padding-top:8px;border-top:1px solid #C9B283;font-size:15px;line-height:1.35;color:#5A4632}.mkpaper .crpurse.low{color:#8E3524}
+.mkpaper .crsoft,.crsheet .crsoft{color:#5A4632}
+.crfoot{position:relative;flex-shrink:0;display:flex;flex-direction:column;gap:9px;padding:11px 16px 28px;background:#0C1117;border-top:1px solid #3A2E1C}.crfoot>span{text-align:center;font-size:14px;line-height:1.3;color:#B9C6CF}.crfoot>div{display:flex;gap:10px}
+.crno{flex:none;min-height:50px;padding:0 20px;border-radius:10px;border:1px solid #5B6E7C;background:none;color:#DCE5EA;font-family:var(--sc);font-weight:800;font-size:15px;letter-spacing:0.05em}
+@media (max-height:740px){.crstage{height:calc(160px + var(--top))}.crbig{width:176px;height:235px;right:0}.crbig b{inset:46px 26px auto auto;width:108px;height:108px;font-size:54px}}
+/* rows that the tile, the card and the people at the inn share */
+.crrow{display:flex;align-items:flex-start;gap:8px;font-size:16px;line-height:1.3}.crrow svg{flex:none;margin-top:2px}.crrow.soft{font-size:15px;color:#5A4632}
+.crtop{display:flex;align-items:center;gap:12px}.crname{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}.crname>span{font-family:var(--fell);font-size:24px;line-height:1.05;color:#231A12}.crname small,.crtile small,.crfeel small,.crtwo small{font-family:var(--sc);font-weight:800;font-size:13px}.crname small{color:#7A4E14}.crname em{font-style:normal;font-size:15px;color:#5A4632}
+.choice.crinn{flex-direction:column;align-items:stretch;gap:9px;padding:13px 14px;border-radius:12px;background:#FBF5E6;border-color:#C9B283}
+.crround{width:52px;height:52px;border-radius:50%;border:2px solid #C99A4A;background:#2C3A47}.crround b{font-size:25px}.crround img{top:2px;height:150%}
+.crwage{flex:none;display:flex;flex-direction:column;align-items:center;font-family:var(--sc);font-weight:800;font-size:13px;line-height:1.15;color:#5A3A10}.crwage b{display:flex;align-items:center;gap:5px;font-size:19px}
+.crtalk{align-self:flex-end;display:flex;align-items:center;gap:6px;font-family:var(--sc);font-weight:800;font-size:14px;color:#7A4E14}
+/* the crew on the Caravan tab */
+.crstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.crstat{justify-content:flex-start;text-align:center}.crstat>span{display:flex;align-items:center;gap:6px;font-family:var(--fell);font-size:21px;line-height:1;color:#F3EBDA}.crstat small{font-size:13.5px;line-height:1.2;color:#B9C6CF}
+.crtile{display:flex;width:100%;padding:0;overflow:hidden;text-align:left;border-radius:14px;background:#18212A;border:1px solid #2F3B48;color:#E7ECEF;font-family:var(--body)}
+.crside{width:108px}.crside img,.crside .nopic{top:8px;height:208px}.crside b{font-size:52px}
+.crin{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:9px;padding:12px 13px 13px}
+.crhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.crhead>span{font-family:var(--fell);font-size:24px;line-height:1;color:#F3EBDA}.crhead small{color:#9FB0BC;white-space:nowrap}
+.crfeel{display:flex;align-items:center;gap:9px}.crmood{flex:1 1 auto;display:flex;gap:3px}.crmood i{flex:1 1 0;height:8px;border-radius:2px;background:#2C3A47}
+.crrows{display:flex;flex-direction:column;gap:5px}.crrows .crrow{gap:7px;font-size:15px;line-height:1.25}
+.crgoal{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:9px;border-top:1px solid #2F3B48}.crgoal>span:first-child{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font-size:14px;line-height:1.25;color:#B9C6CF}.crgoal b{flex:none;color:#F2C46E}
+.crbar{display:block;height:6px;flex:none;border-radius:3px;overflow:hidden;background:#2C3A47}.crbar span{display:block;height:100%;background:#E0A040}.crbar.paper{background:#CDBB90}.crbar.paper span{background:#B9791F}
+.crempty{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;border:1.5px dashed #3A4856;color:#B9C6CF;font-size:15px;line-height:1.35}.crempty svg{flex:none}
+.crnote{margin:0;font-size:14px;line-height:1.4;color:#9FB0BC}
+.crsheet{max-height:92%;gap:13px}.crsheet section{display:flex;flex-direction:column;gap:7px}.crsheet section+section:not(.mksofar){padding-top:11px;border-top:1px solid #D0BE93}.crsheet p{margin:0;font-size:15px;line-height:1.35}.crsheet .mklab{margin:0;color:#7A4E14}
+.crsheet .mksofar{margin:0 -6px;padding:11px 12px 12px;border-radius:10px;background:#E3D5B6;border:1px solid #C9B283}.crsheet .crmood i{height:11px;background:#D2C19A}.crsheet .crquote{font-style:italic}
+.crcard{width:92px;height:104px;border-radius:12px;border:2px solid #C99A4A}.crcard img,.crcard .nopic{top:-3px;height:152px}.crcard b{font-size:46px}.crsheet .crname>span{font-size:31px}
+.crtwo{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:16px;line-height:1.3}.crtwo>b{flex:none}
+.creff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 22px;font-size:15px;line-height:1.35}.creff>span{display:flex;justify-content:space-between;gap:10px}
+.crpart{align-self:center;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid #A97C34;background:none;color:#7A4E14;font-family:var(--sc);font-weight:800;font-size:14px}.crpart.sure{border-color:#8E3524;background:#8E3524;color:#FBF5E6}
 /* cook & craft (B3) */
 .cstation{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;background:#18212A;color:#9FB0BC;border:1px solid #2A3440;font-family:var(--sc);font-weight:800;font-size:12px;letter-spacing:0.05em}
 .cstation.on{background:#22303C;color:#F2C46E;border-color:#E0A040;box-shadow:0 0 14px rgba(224,160,64,0.2)}
@@ -659,6 +699,7 @@ button.brow{width:100%;align-items:center;background:transparent;border:0;border
 <script src="js/scenes.js"></script>
 <script src="js/old-saves.js"></script>
 <script src="js/caravan-rules.js"></script>
+<script src="js/crew-view.js"></script>
 <script src="js/caravan-view.js"></script>
 <script src="js/craft-rules.js"></script>
 <script src="js/craft-view.js"></script>

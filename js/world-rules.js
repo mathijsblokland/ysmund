@@ -4,8 +4,6 @@
 (function () {
   const W = window.WORLD, U = window.LANG.en.ui;
   const fill = (k, o) => U[k].replace(/\{(\w+)\}/g, (m, n) => o[n]), days = n => fill(n === 1 ? 'oneDayLong' : 'moreDaysLong', { n });
-  // A hire's face when it exists (data/images.js), next to their name.
-  const face = m => { const src = m.face && (window.IMAGES || {})[m.face]; return src ? `<img src="${src}" alt="" style="float:left;width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 15%;margin:2px 10px 4px 0;box-shadow:0 0 0 2px #C99A4A">` : ''; };
   const hub = S => W.places[S.place || 'ysmund'].hub, names = l => l.map(m => m.name).join(U.andWord);
 
   // ---------- gathering: at its own place, up to W.gather.perWeek tries a week, and a failed try finds nothing ----------
@@ -39,8 +37,8 @@
   const scenes = {
     w_travel: { art: 'scene_road_coast', title: U.onTheRoad, text: () => '', choices: [] },
     w_hire: { art: S => (scenes[S.hireBack] || {}).art || 'scene_frozen_kettle', title: U.hireTitle,
-      text: S => { const h = H.hires(S, S.place); return `<p>${U[h.length ? h.length === 1 ? 'hireOne' : 'hireTwo' : 'hireNobody']}</p>${h.map(m => `<p>${face(m)}<b>${m.name}</b>, ${fill('hireWho', { r: H.roleName(m.role), f: m.folk ? window.LANG.en.races[m.folk].name : '', l: m.lv, m: m.motto }).replace(/^, /, '')}</p>`).join('')}`; },
-      choices: [0, 1].map(i => ({ t: S => { const m = hand(S, i); return m ? fill('hireHim', { n: m.name, r: H.roleName(m.role), w: m.wage }) : ''; }, show: S => !!hand(S, i), repeat: true,
+      text: S => { const h = H.hires(S, S.place); return `<p>${U[h.length ? h.length === 1 ? 'hireOne' : 'hireTwo' : 'hireNobody']}</p>`; },
+      choices: [0, 1].map(i => ({ t: S => { const m = hand(S, i); return m ? fill('talkTo', { n: m.name }) : ''; }, meet: S => hand(S, i), show: S => !!hand(S, i), repeat: true,
         need: S => H.seatFree(S), needTxt: U.hireNoSeat, txt: S => fill('hireDone', { n: S.lastHire }),
         fx: S => { S.lastHire = hand(S, i).name; H.hire(S, i); }, go: 'w_hire' })).concat([{ t: U.goBack, go: S => S.hireBack || 'w_ysmund' }]) },
     w_exped: { art: hubArt, title: U.exTitle,

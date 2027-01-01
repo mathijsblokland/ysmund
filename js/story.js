@@ -266,6 +266,8 @@
       if (price || x.effect) c.fx = result({ effect: x.effect, price: x.price }, price, !!price).fx;
       c.ok = result(Object.assign({ price: x.price }, x.success), price); c.fail = result(Object.assign({ price: x.price }, x.failure), price);
     } else Object.assign(c, result(x, price, !!price));
+    // Someone comes along: first you look them over (js/crew-view.js). An effect can be a list, and every list has a join of its own.
+    const along = [].concat(x.effect || []).find(e => typeof e.join === 'string'); if (along) c.meet = along.join;
     return c;
   }
   function scene(x, choices = x.choices) {

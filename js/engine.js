@@ -522,7 +522,7 @@ const timeLabel = () => `${ui('dayN', { n: S.time.day })} · ${ui('ph_' + PHASES
 const { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, meetEvent, tryAgain, resolve, backToStep, isBack } = window.PARTS.scenes({
   get S() { return S; }, set CH(c) { CH = c; },
   R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft: (...a) => openCraft(...a), openStables: () => openStables(), showCheck, storyDc, choiceBonus: c => choiceBonus(c),
-  crewWith: (S_, role) => crewWith(S_, role), startFight: (...a) => startFight(...a), openMarket: (...a) => openMarket(...a)   // these start later
+  crewWith: (S_, role) => crewWith(S_, role), startFight: (...a) => startFight(...a), openMarket: (...a) => openMarket(...a), lookOver: (...a) => lookOver(...a)   // these start later
 });
 // ---------- design tokens per skill ----------
 // One colour per skill. Used for the shield on a choice, its test chip, the label above it,
@@ -924,7 +924,8 @@ function render() {
   const list = visibleChoices(sc);
   const when = S.world ? timeLabel() : S.act === 2 ? ui('nightN', { n: S.nights + 1 }) : ui('dayN', { n: S.day || 1 });
   let shieldN = 0;
-  const choices = list.map((c, i) => { const { ok, chips } = choiceParts(c); const sk = c.check ? SKILL_STYLE[c.check[0]] : null;
+  const choices = list.map((c, i) => { if (typeof c.meet === 'function') return innCard(c.meet(S), i);
+    const { ok, chips } = choiceParts(c); const sk = c.check ? SKILL_STYLE[c.check[0]] : null;
     const kind = ok ? choiceKind(c) : null, act = kind && (ACTION_BADGE[kind] || KIND_BADGE[kind]);
     const badge = act ? `<span class="backbadge actbadge" aria-hidden="true" style="${badgeStyle(act)}">${ico(act[0], 18, act[1], 1.8)}</span>` : kind === '@back' ? `<span class="backbadge" aria-hidden="true">${ico('goback', 18, '#F2C46E', 2)}</span>` : ok ? `<span class="shield" style="width:34px;height:38px">${shieldBadge(34, 38, sk ? sk.badge : c.fight ? FIGHT_COLOUR : PLAIN_COLOUR)}<span class="shn">${++shieldN}</span></span>` : `<span style="flex-shrink:0;width:34px;height:38px;display:flex;align-items:center;justify-content:center">${ico('lock', 20, '#6B6257')}</span>`;
     const lab = act && act[3] ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${act[2]}">${ui(act[3])}</span>` : act ? '' : c.check ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? sk.label : '#5A4F45'}">${c.crew ? esc(H.crewName(S, c.crew)) + ' · ' : ''}${esc(sname(c.check[0]))}${startsQuest(c) ? ' · ' + ui('actQuest') : ''}</span>` : c.fight ? `<span class="lab" style="font-size:11px;letter-spacing:0.1em;color:${ok ? '#8E3524' : '#5A4F45'}">${ui('fight')}</span>` : '';
@@ -1743,6 +1744,7 @@ const { fixup, freshMarks } = Object.assign(PART, window.PARTS.oldSaves(PART));
 const {
   choiceBonus, crewWith, settleWages, returnParties, moodAll, CV
 } = Object.assign(PART, window.PARTS.caravanRules(PART));
+const { lookOver, innCard } = Object.assign(PART, window.PARTS.crewView(PART));
 const {
   openStables, repaired, stablesView, caravanTab, bindCaravan
 } = Object.assign(PART, window.PARTS.caravanView(PART));

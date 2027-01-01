@@ -22,9 +22,9 @@ test('a save from before the caravan (no crew, the old cart) loads and plays on'
   const g2 = game({ 0: old }); g2.q('[data-load="0"]').click(); g2.settle();
   assert.deepEqual(g2.errors, []);
   const t = caravan(g2);
-  assert.match(t, /Mule Cart/); assert.match(t, /2\/12\s*Cargo/, 'the old cart keeps its space');
+  assert.match(t, /Mule Cart/); assert.match(t, /Cargo · 2\/12/, 'the old cart keeps its space');
   g2.q('[data-nav=story]').click();
-  g2.pick('Go to the Frozen Kettle'); g2.pick('Look for people to hire'); g2.pick('Hire ');
+  g2.pick('Go to the Frozen Kettle'); g2.pick('Look for people to hire'); g2.pick('Talk to ');
   assert.equal(g2.S.crew.length, 1); assert.deepEqual(g2.errors, []);
 });
 
@@ -156,8 +156,8 @@ test('hireling goals count from the day they join, and nobody leaves within 20 d
   g.S.crew[0].since -= 19; H(g).checkGoals(); assert.equal(g.S.crew.length, 1, '19 days is not enough');
   g.S.crew[0].since -= 1; H(g).checkGoals();
   assert.equal(g.S.crew.length, 0, 'now they say goodbye');
-  const mottos = Array.from(g.w.CARAVAN.hire.mottos, m => m.goal.type);
-  assert.deepEqual(mottos.sort(), ['earned', 'places', 'recipes', 'roadFights', 'searches']);
+  const mottos = [...new Set(g.w.CARAVAN.hire.mottos.map(m => m.goal.type))];   // every kind of goal there is
+  assert.deepEqual(mottos.sort(), ['days', 'earned', 'fights', 'places', 'profit', 'recipes', 'roadFights', 'searches']);
 });
 
 test('a fight on the road counts for "Never back down"; a fight in town does not', () => {

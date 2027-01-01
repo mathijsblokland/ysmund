@@ -74,11 +74,22 @@ STORY({
       title: 'Ysmund',
       art: 'scene_ysmund_square',
       event: 'city',
+      // Lantern Night waits for you from day 3, but not for ever: on day 15 it begins without asking (GAME-ISSUES BAL-02).
+      redirect: { if: 'day >= 15', go: 'lantern_called' },
       text: [
         `Snow drifts between crooked houses. Children string paper lanterns across the street for
          **Lantern Night**. Up on the cliff, the Beacon flickers: bright, dim, bright again.`,
-        `Nobody is counting the days yet. Explore, help people, and go to Lantern Night when you
-         are ready.`
+        { if: 'day < 3',
+          text: `Lantern Night begins on day 3. Until then, explore, help people, and get ready.` },
+        { if: 'day >= 3 and day < 10',
+          text: `The lanterns are strung and the cliff path is swept. The town waits for a clear night,
+                 and for you. Go up when you are ready, but do not keep them waiting too long.` },
+        { if: 'day >= 10 and day < 14',
+          text: `People are getting restless. The paper lanterns sag with old snow. "If our guest will
+                 not come," Greta says to nobody in particular, "we light them without them."` },
+        { if: 'day >= 14',
+          text: `Children are carrying the lanterns up the cliff path already. **Tomorrow night Lantern
+                 Night begins, with you or without you.**` }
       ],
       choices: [
         { id: 'to-watchtower',
@@ -223,6 +234,27 @@ STORY({
         { id: 'back-to-ysmund',
           title: 'Return to Ysmund',
           go: 'town' }
+      ]
+    },
+
+    // Day 15: the town would not wait any longer.
+    lantern_called: {
+      title: 'The Lanterns Are Lit',
+      art: 'scene_ysmund_square',
+      text: [
+        `At dusk the bells ring. The whole town is on the cliff path, lanterns swinging, and the
+         crowd carries you with it.`,
+        { if: 'flag.rurik',
+          text: `Rurik finds you halfway up. "There you are. They started without asking anyone," he
+                 says. "Come on. Nobody misses Lantern Night."`,
+          else: `A Watchman holds his lantern up to your face and grins. "Thought you'd miss it? Nobody
+                 misses Lantern Night."` }
+      ],
+      choices: [
+        { id: 'go-up',
+          title: 'Go up to the cliff',
+          main: true,
+          go: 'lantern1' }
       ]
     },
 

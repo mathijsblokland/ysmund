@@ -2,6 +2,10 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'lantern-night', version: '0.1.5', date: '2027-01-01', title: 'Lantern Night will not wait for ever',
+    items: [
+      'In the first chapter Ysmund still waits for you from day 3, but people get restless, and after two weeks Lantern Night begins with you or without you.'
+    ] },
   { v: 'pickpocket', version: '0.1.5', date: '2027-01-01', title: 'Light fingers',
     items: [
       'A Thief, or anyone with Light Fingers, can now pick a pocket in every town, a couple of times a week.',

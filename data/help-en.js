@@ -95,11 +95,11 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>Every journey <b>wears your cart</b>: more on a dangerous road, at night, and with a heavy load. The Caravan tab shows its condition, and the map warns you when it may not last the journey. A rickety cart can break down, and then you lose part of your load. Grease the wheels in the Caravan tab, repair it there with iron ore and pine resin, or have it mended by Hallvard in Ysmund or the smith in Greyhold.</li>
 <li>Hallvard the wainwright in Ysmund sells bigger carts: more crates, more stacks of supplies, more crew. From a mule cart on, he can also build a <b>workshop</b> on the back: a forge, an alchemist's chest or a workbench. It takes crate room, and lets you craft on the road. Cooking you can always do at your cart.</li></ul>` },
     { id: 'crew', icon: 'party', title: 'Crew',
-      body: `<p>Crew travel with you on your cart. Each has a <b>role</b>, a wage per day and a mood. Look for people at the inns: now and then there are new faces. A bigger cart has seats for more.</p>
+      body: `<p>Crew travel with you on your cart. Each has a <b>role</b>, a wage per day and a mood. Look for people at the inns: now and then there are new faces. You first see what someone does, costs and wants, and then decide. A bigger cart has seats for more.</p>
 <ul><li><b>Guard</b>: fewer road events, and strikes first in a fight. <b>Scout</b>: fewer road events, and the night is no worse. <b>Trader</b>: better prices. <b>Gatherer</b>: one more find on the road and when you gather. <b>Cook</b>: the crew eat well, and helps you cook.</li>
 <li>Wages are paid every day, in town or on the road. Not paying hurts their mood badly.</li>
 <li>On the road the crew eat one food a day from your stores. Road food you cooked goes first (trail bread, smoked cod, pemmican, ship biscuit and more), then raw cod, kelp, snowberries or whale fat. A hungry day makes everyone unhappier. With a cook along they eat well and are happier after every journey.</li>
-<li>Unhappy crew leave. Every crew member has a goal of their own. Help them reach it and they say goodbye as a friend, with something to thank you. Nobody does that in the first weeks.</li>
+<li>Unhappy crew leave. Every crew member has a goal of their own. Help them reach it and they say goodbye as a friend, with something to thank you. Nobody does that in the first weeks. Tap someone in the Caravan tab to see how far along they are, and what changes their mood.</li>
 <li>Crew can also go on <b>search parties</b> for you.</li></ul>` },
     { id: 'craft', icon: 'hammer', title: 'Cooking and crafting',
       body: `<p>Under <b>Cook &amp; Craft</b> you make food, remedies, gear and trade goods from <b>materials</b>.</p>

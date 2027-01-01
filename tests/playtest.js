@@ -146,6 +146,7 @@ for (let run = 0; run < TOTAL; run++) {
         q('[data-nav=story]').click(); q('#lvok').click(); continue; }
       if (q('#lvok')) { q('#lvok').click(); continue; }
       if (q('#restart')) { const t = w.__ysmund.S.flags.outcome || '?', e = smart && !worldRun ? careful : endings; e[t] = (e[t] || 0) + 1; steps.push(n); break; }
+      if (q('#hireno')) { const t = q('#hiretake:not([disabled])'); if (t && Math.random() < 0.7) t.click(); else q('#hireno').click(); continue; }   // looking someone over
       if (q('#cont')) { q('#cont').click(); continue; }
       if (q('#repgo')) { q('#repgo').click(); continue; }
       // Carts & Workshops (Hallvard, the wright in Greyhold): sometimes buy what is picked, then leave.

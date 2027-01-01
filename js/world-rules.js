@@ -37,8 +37,8 @@
   const scenes = {
     w_travel: { art: 'scene_road_coast', title: U.onTheRoad, text: () => '', choices: [] },
     w_hire: { art: S => (scenes[S.hireBack] || {}).art || 'scene_frozen_kettle', title: U.hireTitle,
-      text: S => { const h = H.hires(S, S.place); return `<p>${U[h.length ? h.length === 1 ? 'hireOne' : 'hireTwo' : 'hireNobody']}</p>${h.map(m => `<p><b>${m.name}</b>, ${fill('hireWho', { r: H.roleName(m.role), l: m.lv, m: m.motto })}</p>`).join('')}`; },
-      choices: [0, 1].map(i => ({ t: S => { const m = hand(S, i); return m ? fill('hireHim', { n: m.name, r: H.roleName(m.role), w: m.wage }) : ''; }, show: S => !!hand(S, i), repeat: true,
+      text: S => { const h = H.hires(S, S.place); return `<p>${U[h.length ? h.length === 1 ? 'hireOne' : 'hireTwo' : 'hireNobody']}</p>`; },
+      choices: [0, 1].map(i => ({ t: S => { const m = hand(S, i); return m ? fill('talkTo', { n: m.name }) : ''; }, meet: S => hand(S, i), show: S => !!hand(S, i), repeat: true,
         need: S => H.seatFree(S), needTxt: U.hireNoSeat, txt: S => fill('hireDone', { n: S.lastHire }),
         fx: S => { S.lastHire = hand(S, i).name; H.hire(S, i); }, go: 'w_hire' })).concat([{ t: U.goBack, go: S => S.hireBack || 'w_ysmund' }]) },
     w_exped: { art: hubArt, title: U.exTitle,

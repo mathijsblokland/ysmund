@@ -22,9 +22,9 @@ test('a save from before the caravan (no crew, the old cart) loads and plays on'
   const g2 = game({ 0: old }); g2.q('[data-load="0"]').click(); g2.settle();
   assert.deepEqual(g2.errors, []);
   const t = caravan(g2);
-  assert.match(t, /Mule Cart/); assert.match(t, /2\/12\s*Cargo/, 'the old cart keeps its space');
+  assert.match(t, /Mule Cart/); assert.match(t, /Cargo · 2\/12/, 'the old cart keeps its space');
   g2.q('[data-nav=story]').click();
-  g2.pick('Go to the Frozen Kettle'); g2.pick('Look for people to hire'); g2.pick('Hire ');
+  g2.pick('Go to the Frozen Kettle'); g2.pick('Look for people to hire'); g2.pick('Talk to ');
   assert.equal(g2.S.crew.length, 1); assert.deepEqual(g2.errors, []);
 });
 

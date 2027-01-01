@@ -4,7 +4,7 @@
 //
 // E is what the engine lends: E.S is the hero being played, E.CH takes the chapter that is on the page.
 (window.PARTS = window.PARTS || {}).scenes = function (E) {
-  const H = window.H, { R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, startFight, openView, openMarket, openCraft, openStables, showCheck, storyDc, choiceBonus, crewWith } = E;
+  const H = window.H, { R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, startFight, openView, openMarket, openCraft, openStables, showCheck, storyDc, choiceBonus, crewWith, lookOver } = E;
 
   function chapter() { const S = E.S; return S && S.world ? window.CHAPTERS.world : window.CHAPTERS[S.chapter]; }
   // Is there a chapter with this number? The chapters in the open world say so themselves (part: 3 in a story file).
@@ -81,7 +81,8 @@
     return gone.size ? out.filter(c => !gone.has(c.id)) : out;
   }
   // A choice marked day: true is closed at night (shops, offices, the abbey).
-  const meets = c => (!c.need || c.need(E.S)) && !(c.day && isNight()) && !cooling(c);
+  // Someone you can take along (meet) you can always look over, also without a free seat.
+  const meets = c => (c.meet || !c.need || c.need(E.S)) && !(c.day && isNight()) && !cooling(c);
   // Choices with a cooldown can be taken `limit` times (default 1); then they rest for `cooldown` days.
   // The days count from the first try. Keeps gold farms out (arm-wrestling, dice). A choice with an id is
   // counted by its id, so its text can change (a rising stake).
@@ -113,9 +114,11 @@
     const nb = (S.extra || []).length - a.extra.length; if (nb > 0) { const c = S.extra[S.extra.length - 1]; out.push([c === 'blessing' ? 'good' : 'bad', `+ ${L().cards[c]} ${ui('card')}`]); }
     return out;
   }
-  function choose(i) {
+  // sure: you looked them over, and they come along.
+  function choose(i, sure) {
     const S = E.S;
     const sc = chapter().scenes[S.scene]; const c = visibleChoices(sc)[i]; if (!c || !meets(c)) return;
+    if (c.meet && !sure) return lookOver(val(c.meet, S), () => choose(i, true));
     const before = snapshot();
     if (c.once) S.flags[c.once] = true;
     if (c.cooldown) S.pendingCool = { key: coolKey(c), days: c.cooldown };   // counted once the outcome is in

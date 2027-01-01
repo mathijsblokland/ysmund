@@ -29,6 +29,22 @@ STORY({
         ]
       ],
       choices: [
+        { id: 'pick-a-pocket',
+          title: 'Pick a pocket in the camp',
+          show: 'background is thief or learned.light_fingers',
+          day: true, cooldown: 7, limit: 2, time: 1,
+          check: { skill: 'stealth', level: 3, bonus: { if: 'learned.light_fingers', add: 1 } },
+          success: {
+            text: `A trader from the south, come to buy furs. His purse is lighter when he leaves the fire. **+6 crowns.**`,
+            effect: { gold: 6 },
+            go: 'w_camp'
+          },
+          failure: {
+            text: `A child sees it and tells everyone. In a camp this small, nobody forgets a thief, and the Watch hears of it too.`,
+            effect: { crime: true },
+            go: 'w_camp'
+          } },
+
         { id: 'to-elder',
           title: `Go to the elder's tent`,
           go: 'w_camp_elder' },

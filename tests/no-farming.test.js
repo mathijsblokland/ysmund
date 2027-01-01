@@ -21,7 +21,11 @@ const ALLOWED = {
   'w_ys_harbour|give-compass': 'takes the compass',
   'w_ys_harbour|salt-the-catch': 'one shift a day, a few crowns, gone after the second shift (then the recipe)',
   'w_gh_forge|work-guild-shift': 'one shift a day, a few crowns, gone after the second shift (then the recipe)',
-  'w_sm_market|help-pack-crates': 'one shift a day, a few crowns, gone after the second shift (then the recipe)'
+  'w_sm_market|help-pack-crates': 'one shift a day, a few crowns, gone after the second shift (then the recipe)',
+  'w_ysmund|pick-a-pocket': 'thieves only, twice a week per town, a few crowns, a noticed theft costs standing with the Watch and the town',
+  'w_greyhold|pick-a-pocket': 'thieves only, twice a week per town, a few crowns, a noticed theft costs standing with the Watch and the town',
+  'w_camp|pick-a-pocket': 'thieves only, twice a week per town, a few crowns, a noticed theft costs standing with the Watch and the town',
+  'w_saltmere|pick-a-pocket': 'thieves only, twice a week per town, a few crowns, a noticed theft costs standing with the Watch and the town',
 };
 
 // Does an effect give something? In a story file it stands in words, elsewhere in code.

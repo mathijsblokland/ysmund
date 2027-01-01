@@ -210,6 +210,8 @@
     // A chapter in the open world is done: { number: 2, title: '...', ending: 'outcome2', stars: { 'The Sealed Deep': 3 } }
     chapterDone: x => { if (!x || !x.number || !x.ending || !x.stars) throw wrong('effect-value', 'chapterDone'); const n = Object.fromEntries(Object.entries(x.stars).map(([k, v]) => [k, amount(v)])); return S => { const e = S.flags[x.ending]; window.H.snapChapter(S, x.number, x.title, e, (n[e] ? n[e](S) : 0) || 2); }; },
     rest: x => { if (x !== true) throw wrong('effect-value', 'rest'); return S => window.H.rest(S); },
+    // crime: true · a theft that is noticed: the Watch, and whoever holds this town, think less of you (rules.js repRules.crime)
+    crime: x => { if (x !== true) throw wrong('effect-value', 'crime'); return S => window.H.crime(S); },
     // The way out for what has no words: a function with a name in js/story-code.js (or js/tavern.js). 'bet low' gives it the word low.
     do: x => { const l = list(x).map(k => { const [name, about] = String(k).split(' '), f = (window.STORY_CODE || {})[name]; if (!f) throw wrong('do', name); return S => f(S, about); }); return S => l.forEach(f => f(S)); }
   };

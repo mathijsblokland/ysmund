@@ -21,6 +21,22 @@ STORY({
           else: 'Carts of grey ore rumble down the steep street.' }
       ],
       choices: [
+        { id: 'pick-a-pocket',
+          title: `Pick a pocket in the miners' crowd`,
+          show: 'background is thief or learned.light_fingers',
+          day: true, cooldown: 7, limit: 2, time: 1,
+          check: { skill: 'stealth', level: 3, bonus: { if: 'learned.light_fingers', add: 1 } },
+          success: {
+            text: `A foreman counting his pay in the street. He counts it again later, and wonders. **+6 crowns.**`,
+            effect: { gold: 6 },
+            go: 'w_greyhold'
+          },
+          failure: {
+            text: `A miner's hand closes round your wrist like a vice. "Guild town," he says, and drags you to the clerk. Your name goes in a book.`,
+            effect: { crime: true },
+            go: 'w_greyhold'
+          } },
+
         { id: 'to-inn',
           title: 'Go to the Lamp and Pick',
           go: 'w_gh_inn' },

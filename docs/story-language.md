@@ -140,6 +140,7 @@ Een nieuw woord erbij is één regel in dat bestand (`STORY_RULES`). De verhaalc
 | `recipe: 'fish_stew'` · `rumour: 'fish_stew'` (je hoort er alleen van: een vage hint in het Recipe Book) · `card: 'blessing'` · `condition: 'wounded'` · `condition: { well_fed: 3 }` (dagen) · `cure: 'wounded'` (ook `blinded` en `marked`; een mark gaat weg met rust in Saltmere of een ward) · `known: 'ruin'` · `join: 'rurik'` | |
 | `deck: { city: 'ev_oskar' }` | de gebeurtenis gaat terug in de stapel, zodat hij nog eens kan komen |
 | `time: 'next morning'` · `time: 'sleep'` · `time: 'night'` · `time: 1` · `rest: true` | tijd en rust |
+| `crime: true` | een diefstal die opvalt: de Watch en de groep van deze stad vinden je minder (`repRules.crime` in data/rules.js) |
 | `cart: 'repaired'` · `cart: 'patched'` (rijdt weer, half zo sterk) · `cart: 'damaged'` · `cart: 'crashed'` (kapot, en `{flag.lost_all}` is alles wat eraf viel) · `cart: 'mule_cart'` · `loseCargo: 1` | je kar; `{flag.lost_cargo}` is wat er van de kar viel |
 | `falls: { who: 'holder', flag: 'c2_fell' }` | iemand van je crew sterft hier; de vlag onthoudt de naam |
 | `chapterDone: { number: 2, title, ending: 'outcome2', stars: { 'The Sealed Deep': 3 } }` | een hoofdstuk in de open wereld is klaar |

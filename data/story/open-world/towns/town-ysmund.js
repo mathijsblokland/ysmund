@@ -34,6 +34,22 @@ STORY({
           else: 'Fishermen chop at the harbour ice and children drag sleds through the snow.' }
       ],
       choices: [
+        { id: 'pick-a-pocket',
+          title: 'Pick a pocket in the square',
+          show: 'background is thief or learned.light_fingers',
+          day: true, cooldown: 7, limit: 2, time: 1,
+          check: { skill: 'stealth', level: 3, bonus: { if: 'learned.light_fingers', add: 1 } },
+          success: {
+            text: `A sailor with a fat purse, drunk before noon. It comes away as if it wanted to. **+6 crowns.**`,
+            effect: { gold: 6 },
+            go: 'w_ysmund'
+          },
+          failure: {
+            text: `A fishwife sees your hand go in and screams loud enough for the whole harbour. A Watch patrol takes your name, and the Quay hears of it by evening.`,
+            effect: { crime: true },
+            go: 'w_ysmund'
+          } },
+
         { id: 'to-kettle',
           title: 'Go to the Frozen Kettle',
           go: 'w_ys_kettle' },

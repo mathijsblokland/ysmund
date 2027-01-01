@@ -151,7 +151,7 @@ STORY({
       title: `Greta's Kitchen`,
       art: 'scene_frozen_kettle',
       text: `Greta's kitchen is hotter than the bar and smaller than your cart. Pots hang from every
-             beam. "I'll teach you," she says. "But not for nothing. The Kettle has to eat too." `,
+             beam. "I'll teach you," she says. "But not for nothing. The Kettle has to eat too."`,
       choices: [
         { id: 'learn-mulled-wine',
           title: 'Learn Mulled Spiced Wine ({price} crowns)',
@@ -410,7 +410,7 @@ STORY({
           title: 'Report: the pass is clear of rovers',
           show: 'flag.hedda_rovers and flag.rovers_beaten',
           text: `Hedda counts the scarves you took from the rovers and pays without a word. Then,
-                 almost, she smiles. **+15 crowns, +1 Watch.**`,
+                 almost, she smiles. **+15 crowns.**`,
           effect: { gold: 15, rep: { watch: 1 } },
           xp: 3,
           go: 'w_ys_watch' },
@@ -422,7 +422,7 @@ STORY({
           text: `Hedda reads it standing up, then sits down. "Twelve ships in thirty years. And
                  every one of them steering for a light they thought was ours." She tears a page
                  from her own map and marks Skerry Point in red. "Whoever kept that lamp was paid.
-                 I want to know by whom." **+15 crowns, +2 Watch.**`,
+                 I want to know by whom." **+15 crowns.**`,
           effect: { gold: 15, rep: { watch: 2 }, flag: 'false_light' },
           xp: 3,
           go: 'w_ys_watch' },

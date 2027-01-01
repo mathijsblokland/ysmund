@@ -89,7 +89,7 @@ STORY({
           show: 'item.frostward_charm',
           once: 'siv_charm',
           text: `Siv holds it up to the light for a long time. "The old sign. Our grandmothers wore
-                 it." She touches her forehead to yours. **+1 Rimeborn.**`,
+                 it." She touches her forehead to yours.`,
           effect: { rep: { rimeborn: 1 } },
           xp: 2,
           go: 'w_camp_elder' },
@@ -194,7 +194,7 @@ STORY({
       art: 'scene_hvitmark',
       text: `Old Hakon works under a lean-to of hides behind the hunters' fire. Bows hang from the
              poles, half finished, waiting for the right day. He does not look up. "Sit. Watch. Pay
-             if you want to learn faster." `,
+             if you want to learn faster."`,
       choices: [
         { id: 'learn-rangers-bracer',
           title: `Learn Ranger's Bracer ({price} crowns)`,

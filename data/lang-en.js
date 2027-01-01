@@ -167,7 +167,7 @@ window.LANG.en = {
     talentPoints: 'Skill points: {n}', learn: 'Learn ({n})', owned: 'Learned', needLevel: 'Level {n}', needPrev: 'Needs the skill above', notEnough: 'Not enough points',
     classTree: 'Class', raceTree: 'Folk', bgPerk: 'Background', tier: 'Tier',
     skills: 'Abilities', talents: 'Skills', none: 'None yet.', equipment: 'Equipment', inventory: 'Pack', use: 'Use', equip: 'Equip',
-    reputation: 'Reputation', clues: 'Clues', conditions: 'Conditions', nothingYet: 'Nothing discovered yet.',
+    reputation: 'Reputation', repALittle: '{f} think a little better of you', clues: 'Clues', conditions: 'Conditions', nothingYet: 'Nothing discovered yet.',
     deckHelp: 'Every check draws a card and adds it to your ability. MISS always fails and ×2 doubles. After a MISS or ×2 the deck is reshuffled. Skills can improve your deck.',
     fightStart: 'The fight begins!', youHit: 'Hit! {e} takes {n}.', youMiss: 'You miss.', hitsYou: '{e} hits you for {n}.', defeated: '{e} falls.',
     flees: '{e} flees!', laughed: 'They laugh at you.', escaped: 'You slip away and flee back to the square.', stumbled: 'You stumble as you try to run. The next try is easier.',

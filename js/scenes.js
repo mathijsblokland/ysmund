@@ -96,14 +96,15 @@
   const cooling = c => !!(c.cooldown && coolState(coolKey(c)).n >= (c.limit || 1));
   // How many times a choice was taken in its current period (for stakes that rise each try).
   H.tries = (S_, scene, id) => coolState(scene + '#' + id).n;
-  function snapshot() { const S = E.S; return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
+  function snapshot() { const S = E.S; return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), repPart: Object.assign({}, S.repPart || {}), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
   function changes(a) {
     const S = E.S;
     const out = [];
     if (S.gold !== a.gold) out.push([S.gold > a.gold ? 'good' : 'bad', `${S.gold > a.gold ? '+' : '−'}${Math.abs(S.gold - a.gold)} ${ui('gold').toLowerCase()}`]);
     if (S.hp < a.hp) out.push(['bad', `−${a.hp - S.hp} ${ui('hp').toLowerCase()}`]);
     if (S.hp > a.hp) out.push(['good', `+${S.hp - a.hp} ${ui('hp').toLowerCase()}`]);
-    R.factions.forEach(f => { const d = S.rep[f] - a.rep[f]; if (d) out.push([d > 0 ? 'good' : 'bad', `${d > 0 ? '+' : '−'} ${L().ui.factions[f]}`]); });
+    R.factions.forEach(f => { const d = S.rep[f] - a.rep[f]; if (d) out.push([d > 0 ? 'good' : 'bad', `${d > 0 ? '+' : '−'} ${L().ui.factions[f]}`]);
+      else if (((S.repPart || {})[f] || 0) > ((a.repPart || {})[f] || 0)) out.push(['good', ui('repALittle', { f: L().ui.factions[f] })]); });
     Object.keys(S.items).forEach(k => { const d = (S.items[k] || 0) - (a.items[k] || 0); if (d > 0) out.push(['gain', `${ui('gained')}: ${iname(k)}`, 'item:' + k]); });
     Object.keys(a.items).forEach(k => { if ((S.items[k] || 0) < a.items[k]) out.push(['bad', `${ui('lost')}: ${iname(k)}`, 'item:' + k]); });
     (chapter().clues || []).forEach(k => { if (S.flags[k] && !a.flags[k]) out.push(['clue', `${ui('newClue')}: ${L().clues[k] || k}`]); });

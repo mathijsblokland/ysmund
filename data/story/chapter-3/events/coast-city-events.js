@@ -64,7 +64,7 @@ STORY({
           check: { skill: 'arms', level: 3 },
           success: {
             text: `You come out coughing, with your eyes streaming and a sack on each shoulder. The
-                   owner kisses you on both cheeks. **+1 Saltmere Merchants, +2 Spices.**`,
+                   owner kisses you on both cheeks. **+2 Spices.**`,
             effect: { rep: { merchants: 1 }, material: { spices: 2 } },
             xp: 2,
             go: '@after'
@@ -84,7 +84,7 @@ STORY({
             go: '@after'
           },
           failure: {
-            text: 'Everybody is looking. **−1 Saltmere Merchants.**',
+            text: 'Everybody is looking. ',
             effect: { rep: { merchants: -1 } },
             go: '@after'
           } }
@@ -128,7 +128,7 @@ STORY({
           check: { skill: 'persuasion', level: 2 },
           success: {
             text: `Your voice is not good, but it is loud. One by one the boats come out of the
-                   fog. **+1 Sunken Quay.**`,
+                   fog.`,
             effect: { rep: { quay: 1 } },
             xp: 1,
             go: '@after'
@@ -158,7 +158,7 @@ STORY({
           check: { skill: 'lore', level: 2 },
           success: {
             text: `You write it the way he says it, and leave out the part about the cave-in. He
-                   pays you in coal. **+1 Greyhold Guild, +2 Coal.**`,
+                   pays you in coal. **+2 Coal.**`,
             effect: { rep: { guild: 1 }, material: { coal: 2 } },
             xp: 1,
             go: '@after'

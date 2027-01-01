@@ -320,22 +320,22 @@ STORY({
         { if: 'flag.leak_end is truth',
           text: `Harke leaves in the morning with a bag over his shoulder and a small boy by the
                  hand. The boy coughs once, and waves at the boats. Mira is standing where nobody
-                 can see her. You can see her. **+40 crowns, +2 Sunken Quay.**` },
+                 can see her. You can see her. **+40 crowns.**` },
         { if: 'flag.leak_end is kept',
           text: `Weeks later a small boy you have never met runs up to you on the harbour, puts a
                  carved wooden boat in your hand and runs away again without a word. He is not
-                 coughing. **+40 crowns, +2 Sunken Quay.**` },
+                 coughing. **+40 crowns.**` },
         { if: 'flag.leak_end is caught',
           text: `You do not hear what they say to each other at the end of the quay. When Mira
                  comes back she is alone, and she eats her apple, all of it, with the core. "Next
                  time," she says, "just tell me." **+20 crowns.**` },
         { if: 'flag.leak_end is tobbe',
           text: `The purse is heavy. Nobody round the lamp looks at you when you leave. Siska
-                 closes her book without a sound. **+40 crowns, −1 Sunken Quay.**` },
+                 closes her book without a sound. **+40 crowns.**` },
         { if: 'flag.leak_end is watch',
           text: `There are lanterns on the beach that night, many of them. In the morning Hedda
                  pays you in front of everybody, and says your name clearly, and you understand
-                 that she did that on purpose. **+50 crowns, +2 Watch, −3 Sunken Quay.**` }
+                 that she did that on purpose. **+50 crowns.**` }
       ] },
       choices: [
         { id: 'back-to-harbour',

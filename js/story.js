@@ -188,7 +188,7 @@
     quest: x => { const l = Object.keys(x); l.forEach(k => { if (!/^[a-z_]+$/.test(x[k])) throw wrong('quest-state', String(x[k])); }); return S => l.forEach(k => window.H.quest(S, k, x[k])); },
     item: x => counted(x, (S, k, n) => n < 0 ? window.H.take(S, k, -n) : n && window.H.give(S, k, n)),
     material: x => counted(x, (S, k, n) => n < 0 ? window.H.takeMat(S, k, -n) : window.H.giveMat(S, k, n)),
-    rep: x => { if (typeof x !== 'object') throw wrong('effect-value', 'rep'); return counted(x, (S, k, n) => { S.rep[k] = (S.rep[k] || 0) + n; }); },
+    rep: x => { if (typeof x !== 'object') throw wrong('effect-value', 'rep'); return counted(x, (S, k, n) => window.H.repChange(S, k, n)); },
     recipe: x => each(x, (S, k) => window.H.learn(S, k)),
     // rumour: 'oathblade' · a story only tells you of a recipe: it shows up in the Recipe Book with a vague hint (craften v3)
     rumour: x => each(x, (S, k) => window.H.hear(S, k, 'story', S.place || 1)), card: x => each(x, (S, k) => window.H.addCard(S, k)),

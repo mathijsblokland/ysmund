@@ -145,7 +145,10 @@ ${window.ONLINE_API.on() ? `<li>With <b>an account</b>, in the menu, your heroes
 <li>The <b>menu</b> is behind the cog in the top bar. There you find <b>Save and go to the title screen</b>, and switches for vibration, sound and the tips${window.DEVICE.native ? ', and for one reminder when you have not played for three days' : ''}.${window.ONLINE_API.on() ? ' Without an account you can also switch off <b>Count my heroes</b>: the numbers without names that help us make the game better.' : ''}</li></ul>` },
     { id: 'reputation', icon: 'flag', title: 'Reputation and factions',
       body: `<p>The people of the coast belong to <b>factions</b>: the Watch, the Sunken Quay, the Rimeborn Clans, the Greyhold Guild and the Saltmere Merchants. You see a faction once you have met them.</p>
-<ul><li>Your choices, deliveries and hunts change your <b>reputation</b> with them. Helping one can anger its rival.</li>
+<ul><li>Your choices, deliveries and hunts change your <b>reputation</b> with them. Helping one angers its rival, a little.</li>
+<li>Friends are hard won. The better they already think of you, the more it takes to rise further. Sometimes a good turn only makes them think <i>a little</i> better of you.</li>
+<li>Friends expect something. Do nothing for them for a long time and your standing slips back, though never below neutral. Let a friend down and it costs more than it would with a stranger.</li>
+<li>Theft that is noticed angers the Watch, and whoever holds the town.</li>
 <li>Good standing gives better prices in their town and opens choices; bad standing closes doors.</li>
 <li>At <b>Hostile</b> their market is closed to you: the Quay for Ysmund, the clans for Hvitmark, the Guild for Greyhold, the merchants for Saltmere. Make your peace in that town, by day, with a puzzle. The Watch has no market.</li>
 <li>Falling costs reputation with the faction that patched you up.</li></ul>

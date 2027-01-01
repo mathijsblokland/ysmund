@@ -198,7 +198,7 @@
   function befriend(f) {
     const S = E.S;
     if (!f || (S.rep[f] || 0) >= 2) return;
-    S.rep[f] = (S.rep[f] || 0) + 1; REPNOTE.push([f, 1]);
+    S.rep[f] = (S.rep[f] || 0) + 1; REPNOTE.push([f, 1]); S.repSeen = S.repSeen || {}; S.repSeen[f] = S.time ? S.time.day : (S.day || 1);   // a friend you trade with does not slip back
     const r = passive(S, 'noRival') ? null : T().rivals[f];
     if (r && (S.rep[r] || 0) > T().rivalFloor) { S.rep[r] = (S.rep[r] || 0) - 1; REPNOTE.push([r, -1]); }
   }

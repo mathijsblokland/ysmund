@@ -480,7 +480,7 @@ const H = window.H = {
   addCard, addXp, blessings,
   addCondition(S, c) { if (immuneTo(S, c)) return; if (!S.conditions[c]) { S.condFrom = S.condFrom || {}; S.condFrom[c] = nowDayOf(S); } S.conditions[c] = true; reconcile(S); },
   removeCondition(S, c) { delete S.conditions[c]; },
-  rest(S) { ['wounded', 'exhausted', 'frostbitten', 'poisoned', 'blinded'].forEach(c => delete S.conditions[c]); if (S.place === 'saltmere') delete S.conditions.marked; /* a night under the abbey's roof lifts a mark */ S.hp = maxhp(S); delete S.sore; }   // sore: tries that need a rest first (the Spire chest)
+  rest(S) { H.repFade(S); ['wounded', 'exhausted', 'frostbitten', 'poisoned', 'blinded'].forEach(c => delete S.conditions[c]); if (S.place === 'saltmere') delete S.conditions.marked; /* a night under the abbey's roof lifts a mark */ S.hp = maxhp(S); delete S.sore; }   // sore: tries that need a rest first (the Spire chest)
 };
 
 // ---------- new hero ----------
@@ -1475,6 +1475,45 @@ function questCard(id, q, isDone) {
 // ---------- falling, conditions that last a while, and using what is in your Pack ----------
 // You fell (health 0). Wherever you wake up: patched up to full health, rid of what the fight did to you, with a
 // Brush with Death that nothing cures, and less liked by the faction of that place (rules: death). Counted.
+// ---------- reputation (data/rules.js repRules) ----------
+// Every change of standing from the story goes through here: slow to win near the top, a rival that notices, a friend
+// who feels betrayed. S.repPart[f] holds the good turns towards the next point; S.repSeen[f] the day you last won some.
+H.repChange = (S_, f, n, opt) => {
+  const RR = R.repRules || {}, T = window.TRADE || {}; opt = opt || {};
+  S_.repPart = S_.repPart || {}; S_.repSeen = S_.repSeen || {}; S_.repGrudge = S_.repGrudge || {};
+  if (n > 0) {
+    S_.repSeen[f] = nowDayOf(S_);
+    for (let i = 0; i < n; i++) {
+      const v = S_.rep[f] || 0, need = (RR.slow || []).reduce((m, [from, k]) => v >= from ? k : m, 1);
+      S_.repPart[f] = (S_.repPart[f] || 0) + 1;
+      if (S_.repPart[f] >= need) { S_.rep[f] = v + 1; S_.repPart[f] = 0; }
+    }
+    const r = opt.rival === false || H.passive(S_, 'noRival') ? null : (T.rivals || {})[f];
+    if (r && RR.rivalEvery) {
+      S_.repGrudge[r] = (S_.repGrudge[r] || 0) + n;
+      while (S_.repGrudge[r] >= RR.rivalEvery) { S_.repGrudge[r] -= RR.rivalEvery; if ((S_.rep[r] || 0) > (T.rivalFloor ?? -2)) S_.rep[r] = (S_.rep[r] || 0) - 1; }
+    }
+  } else if (n < 0) {
+    const v = S_.rep[f] || 0, B = RR.betrayed;
+    S_.rep[f] = v + n - (B && v >= B.from ? B.extra : 0); S_.repPart[f] = 0;
+  }
+};
+// A friend you do nothing for slips back, one point at a time (checked when you rest).
+H.repFade = S_ => {
+  const F = (R.repRules || {}).fade; if (!F || !S_.world || !S_.rep) return;
+  const today = nowDayOf(S_); S_.repSeen = S_.repSeen || {};
+  for (const f of R.factions) {
+    if ((S_.rep[f] || 0) < F.from) continue;
+    if (S_.repSeen[f] == null) { S_.repSeen[f] = today; continue; }   // an old save: the clock starts now
+    if (today - S_.repSeen[f] >= F.days) { S_.rep[f] = Math.max(F.to, S_.rep[f] - 1); S_.repSeen[f] = today; (S_.repPart || {})[f] = 0; }
+  }
+};
+// A theft that is noticed: the Watch, and whoever holds the town where it happened.
+H.crime = S_ => {
+  const C = (R.repRules || {}).crime || {}, home = S_.world && Object.keys(R.factionHome || {}).find(k => R.factionHome[k] === S_.place);
+  if (C.watch) H.repChange(S_, 'watch', C.watch);
+  if (C.home && home && home !== 'watch') H.repChange(S_, home, C.home);
+};
 H.knockedOut = S_ => {
   const D = R.death; D.cures.forEach(c => { delete S_.conditions[c]; });
   H.addTimed(S_, 'near_death', D.days); S_.hp = maxhp(S_);

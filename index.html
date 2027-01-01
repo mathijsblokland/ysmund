@@ -361,7 +361,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 .mkparthead .mkslot{width:42px;height:42px;box-shadow:none}.mkface{flex:none;border-radius:50%;border:2px solid #F0B048}
 /* short phones: a smaller stage leaves room to read */
 @media (max-height:740px){.mk{--mkstage:262px}.mkhero .mkfig{top:5px;height:calc(var(--mkstage) - 72px)}.mkslots{bottom:20px}.mkslot{width:48px;height:48px;font-size:24px}.mktiles{gap:5px;padding-bottom:20px}.mktile img{width:38px;height:38px}.mkbust{height:172px}.mkbust .mkfig{height:380px}.mkside{top:40px}}
-@media (prefers-reduced-motion:reduce){.mkstrip,.mkstrip::before,#app .mkstrip .mkfig,.mkname{transition:none}.mkfresh{animation:none}}
+/* With less motion asked for, the row of folks still opens: it is small, short and only answers a tap. The text fades without moving. */
+@media (prefers-reduced-motion:reduce){#app .mkstrip .mkfig{transition:opacity 0.28s,filter 0.35s}@keyframes mkfresh{from{opacity:0}}}
 .pmbtn{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pmbtn:disabled{opacity:0.4}
 /* scene: way back */

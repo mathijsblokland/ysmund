@@ -1,12 +1,12 @@
 // Makes the icons and start screens of the app from the icon of the game. Run again when the icon changes:
-//   node pictures.mjs            (uses ../icons/icon-512.png)
+//   node pictures.mjs            (uses app_icon.png, 1024 pixels)
 //   node pictures.mjs big.png    (better: the original, 1024 pixels or more)
 import { createRequire } from 'node:module';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const sharp = createRequire(new URL('../package.json', import.meta.url))('sharp');
-const here = dirname(fileURLToPath(import.meta.url)), src = process.argv[2] || join(here, '../icons/icon-512.png'), DARK = '#0B0F14';
+const here = dirname(fileURLToPath(import.meta.url)), src = process.argv[2] || join(here, 'app_icon.png'), DARK = '#0B0F14';
 const icon = (n) => sharp(src).resize(n, n, { kernel: 'lanczos3' }).removeAlpha();
 const round = (n, r) => Buffer.from(`<svg width="${n}" height="${n}"><rect width="${n}" height="${n}" rx="${r}"/></svg>`);
 const cut = async (n, r) => sharp(await icon(n).png().toBuffer()).ensureAlpha().composite([{ input: round(n, r), blend: 'dest-in' }]).png().toBuffer();

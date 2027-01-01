@@ -55,3 +55,24 @@ test('the smith\'s boy teaches the Quick Knife and tells of iron wheels; the stu
   assert.equal(S.items.quick_knife, 1);
   assert.ok(['wv_ct_spilled', 'wv_ct_widow'].every(id => g.w.CHAPTERS.world.decks.city_ysmund.includes(id)));
 });
+
+// D (1 January): some choices are only there when you carry a certain thing, and say so.
+test('the Watch Seal sends the rovers off, a reading rune reads the forge; only when you carry one, finer versions too', () => {
+  const g = game().start({ cls: 'fighter' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  const S = g.S;
+  g.at('wv_rd_rovers'); assert.ok(!g.has('Show them the Watch Seal'), 'not without the seal');
+  S.items['watch_seal~rare~lucky'] = 1; g.at('wv_rd_rovers'); assert.ok(g.has('Show them the Watch Seal'), 'a Lucky Watch Seal is a Watch Seal too');
+  assert.ok(g.choices().some(c => /Show them the Watch SealWith your Lucky Watch Seal/.test(c)), 'it says which one');
+  const rep = (S.rep || {}).watch || 0; g.pick('Show them the Watch Seal'); g.settle(); assert.equal(S.fight, null, 'no fight'); assert.equal(S.rep.watch, rep + 1);
+  S.items.reading_rune = 1; g.at('wv_ps_forge'); g.pick('Read the door post'); g.settle(); assert.equal(g.w.H.knows(S, 'steel_bar'), true);
+  assert.equal(g.w.H.has(S, 'watch_seal'), 1); assert.equal(g.w.H.has(S, 'gate_key'), 0);
+});
+
+test('meat from your supplies takes the place of paying for food, and is used up; without it you pay as before', () => {
+  const g = game().start({ cls: 'fighter' }).at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  const S = g.S; S.gold = 20; S.mats = {};
+  g.at('wv_sn_tracks'); assert.ok(g.has('crowns of food'), 'no meat: you pay');
+  S.mats.venison = 2; g.at('wv_sn_tracks');
+  assert.ok(!g.has('crowns of food'), 'the paid choice gives way'); assert.ok(g.choices().some(c => /look the other wayUses 1 Venison/.test(c)), "it says what it uses");
+  g.pick('from your supplies'); g.settle(); assert.equal(S.mats.venison, 1, 'one venison used'); assert.equal(S.gold, 20, 'no crowns');
+});

@@ -129,6 +129,15 @@ STORY({
           },
           failure: { text: 'The bear is not impressed. It turns towards you.', fight: 'ice_bear' } },
 
+        { id: 'lure-with-your-meat',
+          title: 'Lay a trail with the meat from your supplies',
+          uses: ['bear_meat', 'venison', 'smoked_cod'], spend: true, instead: 'lure-with-meat',
+          text: `Real meat, and plenty of it. The bear follows the trail down the ravine without a
+                 look back. The hunters climb down while it eats.`,
+          effect: { flag: 'hunters_found' },
+          xp: 3,
+          go: 'w_camp_saved' },
+
         { id: 'lure-with-meat',
           title: 'Lure it away with a trail of meat',
           check: { skill: 'survival', level: 4 },

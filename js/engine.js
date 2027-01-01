@@ -880,6 +880,7 @@ function storyDc(c) { if (c.noReach) return c.check[1]; return Math.min(c.check[
 function choiceParts(c) {
   const ok = meets(c); const chips = [];
   if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + choiceBonus(c), d: storyDc(c) }), 'skill:' + c.check[0], 'deck'));
+  if (c.uses) { const k = c.uses.find(x => H.has(S, x)), own = k && (Object.keys(S.items).find(x => (x === k || baseOf(x) === k) && S.items[x] > 0) || ((S.mats || {})[k] > 0 && 'mat:' + k)); if (own) chips.push(own.startsWith('mat:') ? chip(ui(c.spend ? 'spendsChip' : 'usesChip', { i: (L().mats[k] || [k])[0] }), 'reward', 'leaf') : chip(ui(c.spend ? 'spendsChip' : 'usesChip', { i: iname(own) }), 'reward', itemIcon(own))); }   // a choice you have because of a thing you carry
   if (c.fight) chips.push(chip(ui('fight'), 'bad', 'swords'));
   if (c.cost) chips.push(chip(S.act === 2 ? (c.cost === 1 ? ui('oneNight') : ui('nightsN', { n: c.cost })) : (c.cost === 1 ? ui('oneDay') : ui('daysN', { n: c.cost })), 'cost', S.act === 2 ? 'moon' : 'sun'));
   if (c.time && S.world) chips.push(chip(c.time === 1 ? ui('onePart') : ui('nParts', { n: c.time }), 'cost', 'clock'));
@@ -1155,6 +1156,10 @@ const ITEM_ICON = { miners_pie: 'flame', frost_salve: 'flask', silver_blade: 'sw
 function itemIcon(k) { const it = R.items[k] || {}; return ITEM_ICON[String(k).split('~')[0]] || (it.kind === 'use' ? (k === 'smokebomb' ? 'run' : k === 'firepot' ? 'flame' : 'flask') : it.kind === 'tool' ? 'hammer' : it.kind === 'gear' ? ({ body: 'armour', head: 'hood', hands: 'glove', feet: 'boot', off: 'shield', neck: 'amulet', trinket: 'gem' }[it.slot] || (it.bow ? 'eye' : 'sword')) : 'scroll'); }
 // The picture of an item, a material or a trade good; as long as it has none, its icon. Every screen uses these.
 const baseOf = k => String(k).split('~')[0];
+// How many you carry of a thing, its finer versions (name~rare~serrated) counted too.
+H.has = (S_, k) => Object.keys(S_.items || {}).reduce((n, x) => n + (x === k || baseOf(x) === k ? S_.items[x] || 0 : 0), 0) + ((S_.mats || {})[k] || 0);   // a material in your supplies counts too
+// Uses up one of the things a choice asks for (uses … spend: true): the first one you have, from your Pack or your supplies.
+H.spendOne = (S_, list) => { for (const k of [].concat(list)) { const own = Object.keys(S_.items || {}).find(x => (x === k || baseOf(x) === k) && S_.items[x] > 0); if (own) return H.take(S_, own), own; if ((S_.mats || {})[k] > 0) { S_.mats[k]--; if (!S_.mats[k]) delete S_.mats[k]; return k; } } };
 // Rare and epic gear gets a trait at random, from what suits its slot (data/crafting.js: quality.traitsFor).
 H.withTrait = (k, q) => { const pool = q === 'uncommon' ? [] : (((CR().quality || {}).traitsFor || {})[(R.items[k] || {}).slot] || []).filter(t => R.items[k + '~' + q + '~' + t]);
   return pool.length ? k + '~' + q + '~' + pickOne(pool) : k + '~' + q; };   // an item's quality variant ('silver_blade~rare') has the picture of the thing itself

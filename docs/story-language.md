@@ -58,6 +58,9 @@ Een gebeurtenis is een scène met `deck`: de stapel waar het spel hem uit trekt.
 | `id` | Vaste naam, zoals `'ask-rurik'`. Nooit meer veranderen: helden onthouden hem |
 | `title` | Wat er op de knop staat |
 | `show` | Voorwaarde: anders zie je de keuze niet |
+| `uses` | `uses: 'watch_seal'` of een lijst: de keuze is er alleen als je het voorwerp bij je hebt (ook een rare of epic versie), en op de knop staat "With your Watch Seal". Een materiaal uit je voorraad telt ook |
+| `spend` | `spend: true` bij `uses`: de keuze gebruikt er één van op (het eerste dat je hebt). Op de knop: "Uses 1 Venison" |
+| `instead` | `instead: 'throw-food'`: als deze keuze er is, verdwijnt die andere. Voor een event waar geen plek is voor nog een keuze, of als de oude keuze niet meer past (betalen voor eten dat je al bij je hebt) |
 | `need`, `needText` | Voorwaarde: anders staat de keuze op slot, met deze uitleg |
 | `price` | Kost kronen. `{price}` in de tekst wordt het bedrag, en te weinig geld zet de keuze op slot |
 | `text`, `effect`, `xp`, `go` | Wat je leest, wat er verandert, de ervaring en waar je heen gaat |

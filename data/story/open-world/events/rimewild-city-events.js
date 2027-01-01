@@ -186,6 +186,15 @@ STORY({
             go: '@after'
           } },
 
+        { id: 'show-the-chain',
+          title: 'Show him your chain of office',
+          uses: 'diplomats_chain',
+          text: `He takes you for someone from the Guild, and becomes very polite. You weigh nothing at
+                 all: you sign the book, take the fee for it, and he tells you, quietly, about the
+                 alchemists who turned lead into silver. **You hear of Transmuted Silver.**`,
+          effect: { gold: 6, rumour: 'transmuted_silver' },
+          go: '@after' },
+
         { id: 'leave',
           title: 'Leave him to it',
           go: '@after' }

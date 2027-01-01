@@ -12,7 +12,9 @@ test('making a hero: the picture, the places on it and the colour of each point 
     g.q(`[data-r="${id.slice(5)}"]`).click();
     assert.equal(g.q('.mkstrip.on .mkfig').getAttribute('src'), g.w.IMAGES[id]);
   }
-  g.q('[data-r=drakkin]').click(); g.q('#cnext').click(); g.q('[data-b=hunter]').click();
+  const strip = g.q('[data-r=drakkin]'); strip.click();
+  assert.equal(g.q('[data-r=drakkin]'), strip, 'the row is not drawn again, or it cannot move'); assert.equal(g.q('.mkpaper .mkh').textContent, 'Drakkin');
+  g.q('#cnext').click(); g.q('[data-b=hunter]').click();
   assert.ok(g.q('.mkhero .mkfig').src.endsWith('race_drakkin.webp'), 'your hero stays on the screen');
   assert.ok(g.q('.mkslot.origin img').src.includes('origin_hunter')); assert.equal(g.q('.mkslot.class').textContent, '?');
   g.q('#cnext').click(); g.q('[data-c=mage]').click();

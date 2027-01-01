@@ -72,6 +72,10 @@
       <section id="tale"><h2 class="mkh" id="talename" tabindex="-1">${esc(ui('storyOf', { n: taleName() }))}</h2>${SOURCES.map(k => `<div class="mkpart"><div class="mkparthead">${k === 'folk' ? `<span class="mkface">${faceSlot(st, 38, 9, words(k).name)}</span>` : slotOf(k)}<h3>${esc(words(k).name)}</h3></div>${tale(words(k))}</div>`).join('')}<button id="totop" class="mklink">${esc(ui('backToHero'))}</button></section>`;
 
     const glide = y => { const m = $('.main'), calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (m.scrollTo) m.scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); else m.scrollTop = y; };
+    // Another folk: the row stays where it is, so that one strip can close while the other opens. Only the text is new.
+    const pickFolk = id => { if (id === st.race) return; st.race = id; trim();
+      document.querySelectorAll('[data-r]').forEach(b => { const on = b.dataset.r === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      const m = $('.main'), y = m.scrollTop; m.innerHTML = `<div class="mkfresh">${choice()}</div>`; m.scrollTop = y; };
     const paint = () => {
       E.SCREEN = 'create:' + st.step; trim();
       const ready = st.step < 4 || validName(st.name);
@@ -81,7 +85,7 @@
         <div class="mkpaper"><div class="mktorn">${TORN}</div><main class="main">${st.step < 4 ? choice() : last()}</main></div>
         <div style="position:relative;flex-shrink:0;padding:12px 16px 28px;background:#0C1117;border-top:1px solid #3A2E1C">${st.step < 4 ? goldBtn(ui('continueTo', { t: titles[st.step] }), 'cnext') : `<button class="btn-gold" id="go" aria-disabled="${!ready}" style="${ready ? '' : 'opacity:0.55'}">${ico('arrow', 18, '#1B1208')}${ui('beginJourney')}</button>`}</div></div>`;
       const each = (q, f) => document.querySelectorAll(q).forEach(x => x.onclick = () => { f(x.dataset); paint(); });
-      each('[data-r]', d => { st.race = d.r; }); each('[data-b]', d => { st.bg = d.b; }); each('[data-c]', d => { st.cls = d.c; });
+      document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => pickFolk(b.dataset.r)); each('[data-b]', d => { st.bg = d.b; }); each('[data-c]', d => { st.cls = d.c; });
       each('[data-p]', d => { st.extra[d.p] = (st.extra[d.p] || 0) + 1; }); each('[data-m]', d => { st.extra[d.m]--; });
       $('#cback').onclick = () => { if (st.step > 1) { st.step--; paint(); } else title(); };
       if (st.step < 4) { $('#cnext').onclick = () => { st.step++; paint(); }; return; }

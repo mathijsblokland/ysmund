@@ -279,3 +279,11 @@ Healing Draught is dus nuttig, maar vraagt een reis. Dieven kennen Lockpicks en 
 **Besluit.** Niets aangepast. Gewone handel blijft lonend en vraagt reistijd.
 
 **Hertest van beide punten.** `tests/worth.test.js`: 5 tests. **Resterend risico.** De oorspronkelijke sessie met seed 2147551648 is niet exact nagespeeld.
+
+## Voor later · beelden die er zijn maar niet worden getoond
+
+Vastgelegd op 1 januari 2027 (#236). Geen fout, wel iets om later op te pakken.
+
+- [ ] **Portretten van personages.** Vijftien portretten staan in de game, maar worden nergens getoond: Greta, Hedda, Mira, Jorik, Jorik (zuid), Ottelien, Brann, Ada, Edda, Hesk, Ismay, Orsa, Ottar, Siv en Wenna. Alleen je crew krijgt een gezicht (Rurik, Lies, Aslak, straks de huurlingen). Idee: een scène zegt wie er spreekt, en dan staat er een rond portret bij de tekst. Nog niet besloten hoe we de personages inzetten.
+- [ ] **Speelkaarten.** `card_back`, `card_blessing` en `card_curse` bestaan, maar de kaarten van het Fate Deck worden getekend. Besluit (1 januari): de getekende achterkant is voorlopig goed genoeg.
+- [ ] **Hoofdstuk 4.** `scene_murkwater`, `enemy_bog_lurker` en `enemy_silence_wisp` zijn gemaakt voor Murkwater en komen met hoofdstuk 4 in beeld.

@@ -10,11 +10,11 @@ test('the smith in Greyhold teaches for crowns once you are good enough, and the
   const S = g.S; S.place = 'greyhold'; S.flags.craft_open = true;
   g.at('w_gh_forge'); g.pick('Ask the smith what she teaches'); assert.equal(S.scene, 'w_gh_master');
   // Too new at the anvil: the lesson waits, whatever you have in your purse.
-  S.gold = 100; S.craftXp = {}; g.at('w_gh_master');
+  S.gold = 200; S.craftXp = {}; g.at('w_gh_master');
   assert.ok(button(g, 'Learn Balanced Sword').disabled, 'locked without craft');
   // Good enough: the lesson costs crowns.
   S.craftXp = { smithing: 1e6 }; g.at('w_gh_master'); g.pick('Learn Balanced Sword');
-  assert.ok(S.recipes['balanced_sword']); assert.equal(S.gold, 90); assert.ok(!g.has('Learn Balanced Sword'));
+  assert.ok(S.recipes['balanced_sword']); assert.equal(S.gold, 140); assert.ok(!g.has('Learn Balanced Sword'));
   // The favour: three steel bars of your own.
   assert.ok(button(g, 'Bring her three steel bars').disabled, 'locked without the bars');
   S.mats = Object.assign({}, S.mats, { steel_bar: 3 }); g.at('w_gh_master'); g.pick('Bring her three steel bars');

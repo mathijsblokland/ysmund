@@ -139,14 +139,14 @@ RECIPES({
       level: 2,
       needs: { flour: 1, honey: 1 },
       test: 1,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 2,
       item: {
         name: 'Honey Cakes',
         text: 'Sticky and sweet. Heals 1, and you are Inspired: +1 on your next test.',
         kind: 'use', food: true, heal: 1, cond: 'inspired' },
       sell: { value: 9, likes: ['saltmere'] },
-      learn: { how: 'It may come to you as your cooking grows.', hint: 'Something sweet, baked.' } },
+      learn: { how: 'Greta at the Frozen Kettle teaches it, for crowns. It may come to you as your cooking grows.', hint: 'Something sweet, baked.' } },
 
     venison_stew: {
       level: 3,
@@ -220,14 +220,14 @@ RECIPES({
       level: 6,
       needs: { venison: 2, spices: 1, tallow: 1 },
       test: 2,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 2,
       item: {
         name: 'Hunter\'s Roast',
         text: 'Heals 6 and you are Inspired: +1 on your next test.',
         kind: 'use', food: true, heal: 6, cond: 'inspired' },
       sell: { value: 14, likes: ['camp'] },
-      learn: { how: 'It may come to you as your cooking grows.', hint: 'A big piece of deer, spiced and roasted.' } },
+      learn: { how: 'Greta at the Frozen Kettle teaches it, for crowns. It may come to you as your cooking grows.', hint: 'A big piece of deer, spiced and roasted.' } },
 
     frostcap_soup: {
       level: 6,
@@ -288,14 +288,14 @@ RECIPES({
       level: 8,
       needs: { venison: 2, cod: 2, wine: 1, flour: 1 },
       test: 3,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 1,
       item: {
         name: 'Feast for the Crew',
         text: 'Heals 7, makes you Well-fed for 3 days, and your crew is happier (+2 mood).',
         kind: 'use', food: true, heal: 7, cond: 'well_fed', days: 3, crewMood: 2 },
       sell: { value: 22 },
-      learn: { how: 'It may come to you as your cooking grows.', hint: 'Meat, fish, bread and wine: everything at once.' } },
+      learn: { how: 'Greta at the Frozen Kettle teaches it, for crowns. It may come to you as your cooking grows.', hint: 'Meat, fish, bread and wine: everything at once.' } },
 
     saltmere_pie: {
       level: 9,
@@ -447,14 +447,14 @@ RECIPES({
       level: 15,
       needs: { venison: 2, wine: 2, flour: 1, spices: 1 },
       test: 4,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 1,
       item: {
         name: 'Captain\'s Table',
         text: 'A meal for a whole crew. Heals 4, makes you Well-fed for 3 days, and your crew is much happier (+3 mood).',
         kind: 'use', food: true, heal: 4, cond: 'well_fed', days: 3, crewMood: 3 },
       sell: { value: 32 },
-      learn: { how: 'It may come to you as your cooking grows.', hint: 'Meat, wine, bread and spice: a captain\'s spread.' } },
+      learn: { how: 'Greta at the Frozen Kettle teaches it, for a favour. It may come to you as your cooking grows.', hint: 'Meat, wine, bread and spice: a captain\'s spread.' } },
 
     abbey_cheese: {
       level: 15,

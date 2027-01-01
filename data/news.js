@@ -9,6 +9,12 @@ window.NEWS = [
       'At the end you can read the full backstory of your hero.',
       'Two new names: Human is now Northfolk, and the Hunter origin is now Trapper. Heroes you already have keep everything they had.'
     ] },
+  { v: 'masters', version: '0.1.5', date: '2027-01-01', title: 'Masters who teach',
+    items: [
+      'Five masters now teach their craft: the smith in Greyhold, Greta in her kitchen at the Frozen Kettle, Old Hakon the bowyer in Hvitmark, and Sister Edda and Brother Tomas at Saltmere Abbey.',
+      'They teach ordinary recipes for crowns, once your craft is good enough. Their finest recipe they only share for a favour: bring them something you made or gathered yourself.',
+      'Your Recipe Book tells you which master teaches what.'
+    ] },
   { v: 'item-choices', version: '0.1.5', date: '2027-01-01', title: 'What you carry opens doors',
     items: [
       'Some things you make now open a way in a story. The choice is only there when you carry it, and says "With your …".',

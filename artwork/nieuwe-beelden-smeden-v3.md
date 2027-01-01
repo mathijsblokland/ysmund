@@ -47,43 +47,43 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Smeden aan. De game toont nu e
 ## Nieuwe tabelrijen
 
 ```text
-| 419 | P3 | `mat_rivets.png` | Grondstof | 1:1 | Te maken | 115 |
-| 420 | P3 | `mat_blade_blank.png` | Grondstof | 1:1 | Te maken | 115 |
-| 421 | P3 | `item_quick_knife.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 422 | P3 | `item_woodsmans_axe.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 423 | P3 | `item_crampons.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 424 | P3 | `item_balanced_sword.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 425 | P3 | `item_hunting_spear.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 426 | P3 | `mat_shield_boss.png` | Grondstof | 1:1 | Te maken | 115 |
-| 427 | P3 | `item_spiked_mail.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 428 | P3 | `item_miners_pick.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 429 | P3 | `mat_steel_bar.png` | Grondstof | 1:1 | Te maken | 115 |
-| 430 | P3 | `item_steel_sabre.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 431 | P3 | `item_tower_shield.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 432 | P3 | `mat_mail_rings.png` | Grondstof | 1:1 | Te maken | 115 |
-| 433 | P3 | `item_hauberk.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 434 | P3 | `item_silver_mace.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 435 | P3 | `mat_copper_wire.png` | Grondstof | 1:1 | Te maken | 115 |
-| 436 | P3 | `item_fishhook_set.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 437 | P3 | `item_throwing_axes.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 438 | P3 | `item_shieldbreaker.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 439 | P3 | `item_steel_helm.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 440 | P3 | `item_silver_ring.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 441 | P3 | `item_war_hammer.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 442 | P3 | `item_climbing_spikes.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 443 | P3 | `item_plate_cuirass.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 444 | P3 | `item_travelling_anvil.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 445 | P3 | `item_greatsword.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 446 | P3 | `item_gold_brooch.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 447 | P3 | `item_runed_blade.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 448 | P3 | `item_bulwark_shield.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 449 | P3 | `item_masters_toolkit.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 450 | P3 | `item_full_plate.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 451 | P3 | `mat_frost_steel.png` | Grondstof | 1:1 | Te maken | 115 |
-| 452 | P3 | `item_diplomats_chain.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 453 | P3 | `item_sweeping_glaive.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 454 | P3 | `item_frostbane.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 455 | P3 | `item_grandmasters_hammer.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 419 | P3 | `mat_rivets.png` | Grondstof | 1:1 | In de game | 115 |
+| 420 | P3 | `mat_blade_blank.png` | Grondstof | 1:1 | In de game | 115 |
+| 421 | P3 | `item_quick_knife.png` | Voorwerp | 1:1 | In de game | 115 |
+| 422 | P3 | `item_woodsmans_axe.png` | Voorwerp | 1:1 | In de game | 115 |
+| 423 | P3 | `item_crampons.png` | Voorwerp | 1:1 | In de game | 115 |
+| 424 | P3 | `item_balanced_sword.png` | Voorwerp | 1:1 | In de game | 115 |
+| 425 | P3 | `item_hunting_spear.png` | Voorwerp | 1:1 | In de game | 115 |
+| 426 | P3 | `mat_shield_boss.png` | Grondstof | 1:1 | In de game | 115 |
+| 427 | P3 | `item_spiked_mail.png` | Voorwerp | 1:1 | In de game | 115 |
+| 428 | P3 | `item_miners_pick.png` | Voorwerp | 1:1 | In de game | 115 |
+| 429 | P3 | `mat_steel_bar.png` | Grondstof | 1:1 | In de game | 115 |
+| 430 | P3 | `item_steel_sabre.png` | Voorwerp | 1:1 | In de game | 115 |
+| 431 | P3 | `item_tower_shield.png` | Voorwerp | 1:1 | In de game | 115 |
+| 432 | P3 | `mat_mail_rings.png` | Grondstof | 1:1 | In de game | 115 |
+| 433 | P3 | `item_hauberk.png` | Voorwerp | 1:1 | In de game | 115 |
+| 434 | P3 | `item_silver_mace.png` | Voorwerp | 1:1 | In de game | 115 |
+| 435 | P3 | `mat_copper_wire.png` | Grondstof | 1:1 | In de game | 115 |
+| 436 | P3 | `item_fishhook_set.png` | Voorwerp | 1:1 | In de game | 115 |
+| 437 | P3 | `item_throwing_axes.png` | Voorwerp | 1:1 | In de game | 115 |
+| 438 | P3 | `item_shieldbreaker.png` | Voorwerp | 1:1 | In de game | 115 |
+| 439 | P3 | `item_steel_helm.png` | Voorwerp | 1:1 | In de game | 115 |
+| 440 | P3 | `item_silver_ring.png` | Voorwerp | 1:1 | In de game | 115 |
+| 441 | P3 | `item_war_hammer.png` | Voorwerp | 1:1 | In de game | 115 |
+| 442 | P3 | `item_climbing_spikes.png` | Voorwerp | 1:1 | In de game | 115 |
+| 443 | P3 | `item_plate_cuirass.png` | Voorwerp | 1:1 | In de game | 115 |
+| 444 | P3 | `item_travelling_anvil.png` | Voorwerp | 1:1 | In de game | 115 |
+| 445 | P3 | `item_greatsword.png` | Voorwerp | 1:1 | In de game | 115 |
+| 446 | P3 | `item_gold_brooch.png` | Voorwerp | 1:1 | In de game | 115 |
+| 447 | P3 | `item_runed_blade.png` | Voorwerp | 1:1 | In de game | 115 |
+| 448 | P3 | `item_bulwark_shield.png` | Voorwerp | 1:1 | In de game | 115 |
+| 449 | P3 | `item_masters_toolkit.png` | Voorwerp | 1:1 | In de game | 115 |
+| 450 | P3 | `item_full_plate.png` | Voorwerp | 1:1 | In de game | 115 |
+| 451 | P3 | `mat_frost_steel.png` | Grondstof | 1:1 | In de game | 115 |
+| 452 | P3 | `item_diplomats_chain.png` | Voorwerp | 1:1 | In de game | 115 |
+| 453 | P3 | `item_sweeping_glaive.png` | Voorwerp | 1:1 | In de game | 115 |
+| 454 | P3 | `item_frostbane.png` | Voorwerp | 1:1 | In de game | 115 |
+| 455 | P3 | `item_grandmasters_hammer.png` | Voorwerp | 1:1 | In de game | 115 |
 ```
 
 ## Nieuwe opdrachten

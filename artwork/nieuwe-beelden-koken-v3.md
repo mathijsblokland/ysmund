@@ -49,45 +49,45 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Koken aan tot 48 recepten. De 
 ## Nieuwe tabelrijen
 
 ```text
-| 341 | P3 | `mat_flour.png` | Grondstof | 1:1 | Te maken | 115 |
-| 342 | P3 | `mat_trail_bread.png` | Grondstof | 1:1 | Te maken | 115 |
-| 343 | P3 | `item_kelp_broth.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 344 | P3 | `mat_smoked_cod.png` | Grondstof | 1:1 | Te maken | 115 |
-| 345 | P3 | `item_honey_cakes.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 346 | P3 | `item_venison_stew.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 347 | P3 | `item_reindeer_porridge.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 348 | P3 | `mat_pemmican.png` | Grondstof | 1:1 | Te maken | 115 |
-| 349 | P3 | `item_fried_eggs.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 350 | P3 | `item_barley_ale.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 351 | P3 | `item_hunters_roast.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 352 | P3 | `item_frostcap_soup.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 353 | P3 | `mat_ship_biscuit.png` | Grondstof | 1:1 | Te maken | 115 |
-| 354 | P3 | `item_honey_mead.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 355 | P3 | `item_snowberry_tart.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 356 | P3 | `mat_spiced_sausage.png` | Grondstof | 1:1 | Te maken | 115 |
-| 357 | P3 | `item_crew_feast.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 358 | P3 | `item_saltmere_pie.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 359 | P3 | `item_smoked_eel.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 360 | P3 | `mat_wayfarer_ration.png` | Grondstof | 1:1 | Te maken | 115 |
-| 361 | P3 | `item_herb_tea.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 362 | P3 | `item_pickled_herring.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 363 | P3 | `item_cloudberry_jam.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 364 | P3 | `mat_ice_cellar_fish.png` | Grondstof | 1:1 | Te maken | 115 |
-| 365 | P3 | `item_hearth_bread.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 366 | P3 | `item_whalers_supper.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 367 | P3 | `item_mushroom_ragout.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 368 | P3 | `item_smoked_venison.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 369 | P3 | `item_bear_steak.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 370 | P3 | `item_captains_table.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 371 | P3 | `item_abbey_cheese.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 372 | P3 | `item_golden_broth.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 373 | P3 | `item_festival_cake.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 374 | P3 | `item_deepwater_chowder.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 375 | P3 | `item_sailors_remedy.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 376 | P3 | `item_eel_pie.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 377 | P3 | `item_banquet.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 378 | P3 | `item_rime_honey.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 379 | P3 | `item_heros_breakfast.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 341 | P3 | `mat_flour.png` | Grondstof | 1:1 | In de game | 115 |
+| 342 | P3 | `mat_trail_bread.png` | Grondstof | 1:1 | In de game | 115 |
+| 343 | P3 | `item_kelp_broth.png` | Voorwerp | 1:1 | In de game | 115 |
+| 344 | P3 | `mat_smoked_cod.png` | Grondstof | 1:1 | In de game | 115 |
+| 345 | P3 | `item_honey_cakes.png` | Voorwerp | 1:1 | In de game | 115 |
+| 346 | P3 | `item_venison_stew.png` | Voorwerp | 1:1 | In de game | 115 |
+| 347 | P3 | `item_reindeer_porridge.png` | Voorwerp | 1:1 | In de game | 115 |
+| 348 | P3 | `mat_pemmican.png` | Grondstof | 1:1 | In de game | 115 |
+| 349 | P3 | `item_fried_eggs.png` | Voorwerp | 1:1 | In de game | 115 |
+| 350 | P3 | `item_barley_ale.png` | Voorwerp | 1:1 | In de game | 115 |
+| 351 | P3 | `item_hunters_roast.png` | Voorwerp | 1:1 | In de game | 115 |
+| 352 | P3 | `item_frostcap_soup.png` | Voorwerp | 1:1 | In de game | 115 |
+| 353 | P3 | `mat_ship_biscuit.png` | Grondstof | 1:1 | In de game | 115 |
+| 354 | P3 | `item_honey_mead.png` | Voorwerp | 1:1 | In de game | 115 |
+| 355 | P3 | `item_snowberry_tart.png` | Voorwerp | 1:1 | In de game | 115 |
+| 356 | P3 | `mat_spiced_sausage.png` | Grondstof | 1:1 | In de game | 115 |
+| 357 | P3 | `item_crew_feast.png` | Voorwerp | 1:1 | In de game | 115 |
+| 358 | P3 | `item_saltmere_pie.png` | Voorwerp | 1:1 | In de game | 115 |
+| 359 | P3 | `item_smoked_eel.png` | Voorwerp | 1:1 | In de game | 115 |
+| 360 | P3 | `mat_wayfarer_ration.png` | Grondstof | 1:1 | In de game | 115 |
+| 361 | P3 | `item_herb_tea.png` | Voorwerp | 1:1 | In de game | 115 |
+| 362 | P3 | `item_pickled_herring.png` | Voorwerp | 1:1 | In de game | 115 |
+| 363 | P3 | `item_cloudberry_jam.png` | Voorwerp | 1:1 | In de game | 115 |
+| 364 | P3 | `mat_ice_cellar_fish.png` | Grondstof | 1:1 | In de game | 115 |
+| 365 | P3 | `item_hearth_bread.png` | Voorwerp | 1:1 | In de game | 115 |
+| 366 | P3 | `item_whalers_supper.png` | Voorwerp | 1:1 | In de game | 115 |
+| 367 | P3 | `item_mushroom_ragout.png` | Voorwerp | 1:1 | In de game | 115 |
+| 368 | P3 | `item_smoked_venison.png` | Voorwerp | 1:1 | In de game | 115 |
+| 369 | P3 | `item_bear_steak.png` | Voorwerp | 1:1 | In de game | 115 |
+| 370 | P3 | `item_captains_table.png` | Voorwerp | 1:1 | In de game | 115 |
+| 371 | P3 | `item_abbey_cheese.png` | Voorwerp | 1:1 | In de game | 115 |
+| 372 | P3 | `item_golden_broth.png` | Voorwerp | 1:1 | In de game | 115 |
+| 373 | P3 | `item_festival_cake.png` | Voorwerp | 1:1 | In de game | 115 |
+| 374 | P3 | `item_deepwater_chowder.png` | Voorwerp | 1:1 | In de game | 115 |
+| 375 | P3 | `item_sailors_remedy.png` | Voorwerp | 1:1 | In de game | 115 |
+| 376 | P3 | `item_eel_pie.png` | Voorwerp | 1:1 | In de game | 115 |
+| 377 | P3 | `item_banquet.png` | Voorwerp | 1:1 | In de game | 115 |
+| 378 | P3 | `item_rime_honey.png` | Voorwerp | 1:1 | In de game | 115 |
+| 379 | P3 | `item_heros_breakfast.png` | Voorwerp | 1:1 | In de game | 115 |
 ```
 
 ## Nieuwe opdrachten

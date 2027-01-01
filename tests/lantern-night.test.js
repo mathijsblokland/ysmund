@@ -13,3 +13,13 @@ test('Lantern Night: not before day 3, restless after day 10, and on day 15 the 
   S.day = 15; g.at('watch_a1'); g.pick('Back into town'); assert.equal(S.scene, 'lantern_called');
   g.pick('Go up to the cliff'); assert.equal(S.scene, 'lantern1');
 });
+
+test('Lantern Night on day 15: Rurik comes to find you if you know him, a Watchman if you do not', () => {
+  const g = game().start(), S = g.S, text = () => g.q('#app').textContent;
+  S.day = 15; S.flags.rurik = true; g.at('watch_a1'); g.pick('Back into town');
+  assert.equal(S.scene, 'lantern_called'); assert.ok(text().includes('Rurik finds you')); assert.ok(!text().includes('Watchman'));
+  delete S.flags.rurik; g.at('watch_a1'); g.pick('Back into town');
+  assert.equal(S.scene, 'lantern_called'); assert.ok(text().includes('Watchman')); assert.ok(!text().includes('Rurik finds you'));
+  // Before day 15 the square is still the square.
+  S.day = 14; g.at('watch_a1'); g.pick('Back into town'); assert.equal(S.scene, 'town');
+});

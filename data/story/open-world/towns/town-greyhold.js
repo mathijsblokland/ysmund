@@ -186,17 +186,17 @@ STORY({
           go: 'w_gh_forge' },
 
         { id: 'learn-silver-blade',
-          title: 'Ask the smith to teach you a silver blade (25 crowns)',
+          title: 'Ask the smith to teach you a silver blade (70 crowns)',
           show: 'not recipe.silver_blade',
-          need: 'gold >= 25 and rep.guild >= 1',
+          need: 'gold >= 70 and rep.guild >= 1',
           needText: {
             if: 'rep.guild < 1',
             text: 'Only for friends of the Guild',
-            else: 'Needs 25 crowns'
+            else: 'Needs 70 crowns'
           },
           text: `"Silver on the edge, iron in the heart," the smith says. "The hollowed hate it. Do
                  not ask me how I know." **New recipe: Silver Blade.**`,
-          effect: { gold: -25, recipe: 'silver_blade' },
+          effect: { gold: -70, recipe: 'silver_blade' },
           go: 'w_gh_forge' },
 
         { id: 'work-guild-shift',
@@ -210,10 +210,81 @@ STORY({
           xp: 1,
           go: 'w_gh_forge' },
 
+        { id: 'visit-w-gh-master',
+          title: 'Ask the smith what she teaches',
+          badge: '@visit',
+          show: 'flag.craft_open',
+          go: 'w_gh_master' },
+
         { id: 'back-to-street',
           title: 'Back to the street',
           go: 'w_greyhold' }
       ]
+    },
+
+    // A master of smithing (1 January): crowns for ordinary lessons, a favour for the finest.
+    w_gh_master: {
+      title: `The Smith's Back Room`,
+      art: 'scene_greyhold_forge',
+      text: `Behind the forge is a narrow room with a bench, a window black with soot and a row of
+             tools that nobody else may touch. The smith wipes her hands. "I teach what I know to
+             those who come back. Crowns for the ordinary things. The rest, you earn." `,
+      choices: [
+        { id: 'learn-balanced-sword',
+          title: 'Learn Balanced Sword ({price} crowns)',
+          show: 'not recipe.balanced_sword',
+          price: 60,
+          need: 'craft.smithing >= 3',
+          needText: { if: 'craft.smithing < 3', text: 'Come back when the forge knows your hands better', else: `Needs {price} crowns` },
+          text: `She makes you balance a blank on one finger until you feel where a blade wants its weight. **New recipe: Balanced Sword.**`,
+          effect: { recipe: 'balanced_sword' },
+          xp: 1,
+          go: 'w_gh_master' },
+
+        { id: 'learn-steel-bar',
+          title: 'Learn Steel Bar ({price} crowns)',
+          show: 'not recipe.steel_bar',
+          price: 75,
+          need: 'craft.smithing >= 5',
+          needText: { if: 'craft.smithing < 5', text: 'Come back when the forge knows your hands better', else: `Needs {price} crowns` },
+          text: `Iron, folded and folded again in the coal until it rings. She counts the folds under her breath. **New recipe: Steel Bar.**`,
+          effect: { recipe: 'steel_bar' },
+          xp: 1,
+          go: 'w_gh_master' },
+
+        { id: 'learn-hauberk',
+          title: 'Learn Hauberk ({price} crowns)',
+          show: 'not recipe.hauberk',
+          price: 110,
+          need: 'craft.smithing >= 8',
+          needText: { if: 'craft.smithing < 8', text: 'Come back when the forge knows your hands better', else: `Needs {price} crowns` },
+          text: `Ring after ring, riveted shut. By the end your fingers know the pattern without you. **New recipe: Hauberk.**`,
+          effect: { recipe: 'hauberk' },
+          xp: 1,
+          go: 'w_gh_master' },
+
+        { id: 'earn-masters-toolkit',
+          title: 'Bring her three steel bars of your own',
+          show: 'not recipe.masters_toolkit',
+          need: 'craft.smithing >= 15 and material.steel_bar >= 3',
+          needText: { if: 'craft.smithing < 15', text: 'Come back when the forge knows your hands better', else: `Bring her three steel bars` },
+          text: `She rings each bar against the anvil and listens. Then she opens the drawer under the bench and gives you what is in it: the way to make a toolkit for every trade. **New recipe: Master's Toolkit.**`,
+          effect: { material: { steel_bar: -3 }, recipe: 'masters_toolkit' },
+          xp: 3,
+          go: 'w_gh_master' },
+
+        { id: 'ask-what-else',
+          title: 'Ask what else the smith could teach you',
+          once: 'w_gh_master_asked',
+          text: `"Some things cannot be bought," the smith says, and tells you about one of them. **A rumour in your Recipe Book.**`,
+          effect: { rumour: 'masters_toolkit' },
+          go: 'w_gh_master' },
+
+        { id: 'back',
+          title: 'Back',
+          go: 'w_gh_forge' }
+      ]
     }
+
   }
 });

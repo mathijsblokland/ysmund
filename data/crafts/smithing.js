@@ -170,14 +170,14 @@ RECIPES({
       level: 5,
       needs: { blade_blank: 1, cured_leather: 1, rivets: 1 },
       test: 2,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 1,
       item: {
         name: 'Balanced Sword',
         text: 'It sits in the hand as if it grew there. +2 damage on weapon attacks.',
         kind: 'gear', slot: 'main', weaponDmg: 2 },
       sell: { value: 34 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'A blade, a leather grip, rivets.' } },
+      learn: { how: 'The smith in Greyhold teaches it, for crowns. It may come to you as your craft grows.', hint: 'A blade, a leather grip, rivets.' } },
 
     hunting_spear: {
       level: 5,
@@ -238,9 +238,9 @@ RECIPES({
       level: 7,
       needs: { iron_bar: 2, coal: 2 },
       test: 3,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: { mat: 'steel_bar', count: 1 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Iron, folded in a lot of coal.' } },
+      learn: { how: 'The smith in Greyhold teaches it, for crowns. It may come to you as your craft grows.', hint: 'Iron, folded in a lot of coal.' } },
 
     steel_sabre: {
       level: 8,
@@ -288,14 +288,14 @@ RECIPES({
       level: 10,
       needs: { mail_rings: 2, cured_leather: 1 },
       test: 4,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 1,
       item: {
         name: 'Hauberk',
         text: 'A long coat of steel rings. Armour 2.',
         kind: 'gear', slot: 'body', armour: 2 },
       sell: { value: 50 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Rings on a leather coat.' } },
+      learn: { how: 'The smith in Greyhold teaches it, for crowns. It may come to you as your craft grows.', hint: 'Rings on a leather coat.' } },
 
     silver_mace: {
       level: 10,
@@ -500,14 +500,14 @@ RECIPES({
       level: 19,
       needs: { steel_bar: 1, copper_wire: 1, cured_leather: 1 },
       test: 7,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 1,
       item: {
         name: 'Master\'s Toolkit',
         text: 'A roll of tools for every trade. +1 on the tests of every craft while it is in your Pack.',
         kind: 'tool', craft: { all: 1 } },
       sell: { value: 60 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Steel tools, wire and a leather roll.' } },
+      learn: { how: 'The smith in Greyhold teaches it, for a favour. It may come to you as your craft grows.', hint: 'Steel tools, wire and a leather roll.' } },
 
     full_plate: {
       level: 20,

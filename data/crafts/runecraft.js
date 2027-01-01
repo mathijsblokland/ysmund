@@ -157,22 +157,22 @@ RECIPES({
       level: 4,
       needs: { rune_stone: 1, sea_glass: 1 },
       test: 2,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 2,
       item: {
         name: 'Glow Rune',
         text: 'A soft light that does not flicker. Night eyes for 3 days: the dark is no worse than the day on the road.',
         kind: 'use', cond: 'night_eyes', days: 3 },
       sell: { value: 14 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'A rune behind sea glass.' } },
+      learn: { how: 'Brother Tomas in Saltmere teaches it, for crowns. It may come to you as your craft grows.', hint: 'A rune behind sea glass.' } },
 
     rune_inlay: {
       level: 5,
       needs: { rune_stone: 1, silver_blank: 1 },
       test: 2,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: { mat: 'rune_inlay', count: 1 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Silver laid into a carved rune.' } },
+      learn: { how: 'Brother Tomas in Saltmere teaches it, for crowns. It may come to you as your craft grows.', hint: 'Silver laid into a carved rune.' } },
 
     camp_ward: {
       level: 5,
@@ -296,9 +296,9 @@ RECIPES({
       level: 9,
       needs: { parchment: 1, rune_chalk: 1 },
       test: 4,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: { mat: 'rune_paper', count: 1 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Runes on parchment.' } },
+      learn: { how: 'Brother Tomas in Saltmere teaches it, for crowns. It may come to you as your craft grows.', hint: 'Runes on parchment.' } },
 
     mending_rune: {
       level: 10,
@@ -541,14 +541,14 @@ RECIPES({
       level: 20,
       needs: { rune_inlay: 1, gold_leaf: 1, sea_glass: 1 },
       test: 7,
-      unlock: ['level'],
+      unlock: ['level', 'master'],
       makes: 1,
       item: {
         name: 'Seer\'s Circlet',
         text: 'You see what a choice will ask of you. +1 Lore and Arcana, and on a check you may look at the next card first.',
         kind: 'gear', slot: 'head', skills: { lore: 1, arcana: 1 }, passive: { foresight: true } },
       sell: { value: 80 },
-      learn: { how: 'It may come to you as your craft grows.', hint: 'Gold, glass and a silver rune.' } },
+      learn: { how: 'Brother Tomas in Saltmere teaches it, for a favour. It may come to you as your craft grows.', hint: 'Gold, glass and a silver rune.' } },
 
     light_staff: {
       level: 20,

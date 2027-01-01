@@ -2,6 +2,12 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'masters', version: '0.1.5', date: '2027-01-01', title: 'Masters who teach',
+    items: [
+      'Five masters now teach their craft: the smith in Greyhold, Greta in her kitchen at the Frozen Kettle, Old Hakon the bowyer in Hvitmark, and Sister Edda and Brother Tomas at Saltmere Abbey.',
+      'They teach ordinary recipes for crowns, once your craft is good enough. Their finest recipe they only share for a favour: bring them something you made or gathered yourself.',
+      'Your Recipe Book tells you which master teaches what.'
+    ] },
   { v: 'item-choices', version: '0.1.5', date: '2027-01-01', title: 'What you carry opens doors',
     items: [
       'Some things you make now open a way in a story. The choice is only there when you carry it, and says "With your …".',

@@ -40,7 +40,17 @@ function broken(w) {
 const FREE = RUNS + Math.ceil(RUNS / 2);
 // async: jsdom frees a closed page only once Node gets a moment (await below). Without it, 120 pages stay in memory.
 (async () => {
-for (let run = 0; run < FREE + 2 * LATER; run++) {
+// Progress on stderr, so you can see it is still going: one line that updates on a terminal, a line per tenth elsewhere.
+const TOTAL = FREE + 2 * LATER, began = Date.now(), tty = process.stderr.isTTY;
+const mmss = ms => { const t = Math.round(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+const progress = done => {
+  const spent = Date.now() - began, left = done ? spent / done * (TOTAL - done) : 0;
+  const line = `Playtest ${done}/${TOTAL} heroes · ${mmss(spent)} so far${done < TOTAL ? ` · about ${mmss(left)} left` : ''}`;
+  if (tty) process.stderr.write('\r' + line + (done === TOTAL ? '\n' : ''));
+  else if (done === TOTAL || done % Math.max(1, Math.round(TOTAL / 10)) === 0) process.stderr.write(line + '\n');
+};
+progress(0);
+for (let run = 0; run < TOTAL; run++) {
   const worldRun = run >= RUNS, chapter = run < FREE ? 0 : run < FREE + LATER ? 2 : 3;
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/' });
   const w = dom.window; w.scrollTo = () => {}; w.setTimeout = f => f();
@@ -167,6 +177,7 @@ for (let run = 0; run < FREE + 2 * LATER; run++) {
     if (n >= 3000) errors.push('Endless loop at: ' + (q('h1') || {}).textContent);
   } catch (e) { errors.push(e.stack); }
   w.close(); await new Promise(r => setTimeout(r, 0));   // free the page
+  progress(run + 1);
 }
 steps.sort((a, b) => a - b);
 if (process.env.WHERE) console.log(later.where);

@@ -34,7 +34,9 @@ Besluiten van 31 december:
 - [x] Condities voor jou en vijanden (1 januari): Wounded, Poisoned, Frostbitten, Blinded, Disarmed, Sundered, Marked (`foe` in data/rules.js); wapens, bommen en vijanden geven ze (`causes`).
 - [x] Eigenschappen (1 januari): rare en epic gear krijgt een willekeurige eigenschap die bij het slot past (`quality.traits` en `traitsFor` in data/crafting.js), in plaats van +1 op een skill. Nieuwe passives `critDmg`, `leech`, `sureHit`.
 - [x] D (1 januari): voorwerpen in verhalen. Het keuzewoord `uses` toont een keuze alleen als je het voorwerp bij je hebt (ook rare/epic), met "With your …". Zeven keuzes: Watch Seal, spirit rune/bell, reading rune/Elder Script, Gate Key, seeing stone/Seer's Circlet, Tide Charm, Diplomat's Chain. `item.x` telt finere versies mee.
-- [ ] Daarna: de legendes (H4), de meesters en de verhalen die recepten leren of er een gerucht over geven (`rumour`). alchemie, smeden, leerwerk en runen vullen, met de verhalen die ze leren en de meesters.
+- [x] Meesters (1 januari, #227): vijf meesters (smid in Greyhold, Greta, Old Hakon in Hvitmark, Sister Edda en Brother Tomas in Saltmere). Drie lessen voor crowns (25 tot 110, vanaf een craftlevel), het mooiste recept voor een gunst. Recepten krijgen `unlock: 'master'`.
+- [x] Recepten minder makkelijk (1 januari): werk op de kade, bij de bonthandelaar en aan het gilde-aambeeld leert het recept pas na twee dagen werk (`shifts_*`, één dienst per dag). Verkochte recepten zijn duurder, de blauwdruk voor lockpicks en het verband van de jagers alleen voor vrienden (rep). Drie events zijn een toets: mislukt geeft een gerucht.
+- [ ] Daarna: de legendes (H4), met beacon ash en de legend-kwaliteit; ze hangen aan hoofdstuk 4.
 
 ## Besluiten
 

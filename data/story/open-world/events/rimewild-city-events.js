@@ -264,11 +264,20 @@ STORY({
       choices: [
         { id: 'ask-about-the-stone',
           title: 'Ask about the stone',
-          text: `"A reading rune," he says. "Any fool can cut one. Most fools cut it wrong." He shows
-                 you the right way. **You learn the Reading Rune.**`,
-          effect: { recipe: 'reading_rune' },
-          xp: 1,
-          go: '@after' },
+          check: { skill: 'lore', level: 3 },
+          success: {
+            text: `"A reading rune," he says. "Any fool can cut one. Most fools cut it wrong." You ask
+                   the right questions, and he shows you the right way. **You learn the Reading Rune.**`,
+            effect: { recipe: 'reading_rune' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: `"A reading rune," he says, and waits. You do not know what to ask, and he goes back
+                   to his work. **A rumour in your Recipe Book.**`,
+            effect: { rumour: 'reading_rune' },
+            go: '@after'
+          } },
 
         { id: 'let-him-work',
           title: 'Let him work',
@@ -319,13 +328,22 @@ STORY({
       choices: [
         { id: 'sit-and-watch',
           title: 'Sit down and watch him work',
-          text: `He does not talk much. He twists sinew between his palms, greases it and strings the
-                 bow, then hands you the rest of the sinew. "Again," he says, until you get it right.
-                 Later he tells you of the short, fierce bows of his youth.
-                 **You learn Bowstring, and hear of the Recurve Bow.**`,
-          effect: { recipe: 'bowstring', rumour: 'recurve_bow' },
-          xp: 1,
-          go: '@after' },
+          check: { skill: 'survival', level: 3 },
+          success: {
+            text: `He does not talk much. He twists sinew between his palms, greases it and strings the
+                   bow, then hands you the rest of the sinew. "Again," he says, until you get it right.
+                   Later he tells you of the short, fierce bows of his youth.
+                   **You learn Bowstring, and hear of the Recurve Bow.**`,
+            effect: { recipe: 'bowstring', rumour: 'recurve_bow' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: `He twists sinew between his palms and hands you some. Yours snaps, twice. He shrugs and
+                   strings his bow alone. **Two rumours in your Recipe Book.**`,
+            effect: { rumour: ['bowstring', 'recurve_bow'] },
+            go: '@after'
+          } },
 
         { id: 'leave-them',
           title: 'Leave them in peace',

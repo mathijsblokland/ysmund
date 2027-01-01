@@ -62,7 +62,7 @@ STORY({
         { id: 'buy-wine-recipe',
           title: 'Buy the recipe for mulled wine ({price} crowns)',
           show: 'not recipe.mulled_wine',
-          price: 6,
+          price: 20,
           text: `"Wine, spices, and berries from the snow," the stallholder says. "Never let it
                  boil." **New recipe: Mulled Spiced Wine.**`,
           effect: { recipe: 'mulled_wine' },
@@ -71,7 +71,7 @@ STORY({
         { id: 'buy-draught-recipe',
           title: 'Buy the recipe for healing draughts ({price} crowns)',
           show: 'not recipe.healing_draught',
-          price: 10,
+          price: 25,
           text: `A herb-seller writes it down for you, slowly, with her tongue between her teeth.
                  **New recipe: Healing Draught.** Brew it at an alchemy table.`,
           effect: { recipe: 'healing_draught' },
@@ -95,6 +95,16 @@ STORY({
         { id: 'help-pack-crates',
           title: 'Help the fur dealer pack crates for a ship',
           show: 'flag.craft_open and not recipe.fur_bundle',
+          repeat: true, day: true, cooldown: 1, time: 1,
+          text: `Three hides to a crate, folded fur-in. She unties half of yours and does them again. "Come back," she says. "You will get it." **+3 crowns.**`,
+          effect: { gold: 3, flag: { shifts_furs: { add: 1 } } },
+          xp: 1,
+          go: 'w_sm_market' },
+
+        { id: 'help-pack-crates-learn',
+          title: 'Help the fur dealer pack crates for a ship',
+          show: 'flag.craft_open and not recipe.fur_bundle and flag.shifts_furs >= 2',
+          instead: 'help-pack-crates',
           day: true, time: 1,
           text: `Three hides to a crate, folded fur-in, tied tight, for the ships going south. She
                  pays you in coin and know-how. **+3 crowns. New recipe: a crate of furs.**`,
@@ -174,13 +184,13 @@ STORY({
 
         { id: 'visit-w-sm-infirmary',
           title: 'Visit Sister Edda in the infirmary',
-          badge: '@visit',
+          badge: '@learn',
           show: 'flag.craft_open',
           go: 'w_sm_infirmary' },
 
         { id: 'visit-w-sm-stones',
           title: 'Visit Brother Tomas at the rune stones',
-          badge: '@visit',
+          badge: '@learn',
           show: 'flag.craft_open',
           go: 'w_sm_stones' },
 

@@ -166,6 +166,8 @@ STORY({
         { id: 'ask-binding-wounds',
           title: 'Ask the hunters how they bind their wounds',
           show: 'not recipe.resin_bandage',
+          need: 'rep.rimeborn >= 1',
+          needText: 'Only for friends of the Rimeborn',
           time: 1,
           text: `An old hunter cuts a strip of hide, warms a lump of pine resin in the fire, chews
                  a frostcap leaf and paints it all on. "Sticks, keeps the cold out, and the wound
@@ -176,7 +178,7 @@ STORY({
 
         { id: 'visit-w-camp-bowyer',
           title: 'Visit Old Hakon, the bowyer',
-          badge: '@visit',
+          badge: '@learn',
           show: 'flag.craft_open',
           go: 'w_camp_bowyer' },
 

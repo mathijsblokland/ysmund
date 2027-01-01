@@ -59,7 +59,9 @@ STORY({
         { id: 'buy-lockpick-blueprint',
           title: 'Buy a lockpick blueprint from the Guild clerk ({price} crowns)',
           show: 'not recipe.lockpicks',
-          price: 12,
+          price: 30,
+          need: 'rep.guild >= 1',
+          needText: { if: 'rep.guild < 1', text: 'Only for friends of the Guild', else: 'Needs {price} crowns' },
           text: `The clerk looks left, looks right, and slides a folded paper across the table.
                  "For opening your own chests, of course." **New recipe: Iron Lockpicks.**`,
           effect: { recipe: 'lockpicks' },
@@ -202,6 +204,16 @@ STORY({
         { id: 'work-guild-shift',
           title: 'Work a shift at the Guild anvil',
           show: 'flag.craft_open and not recipe.tools_crate',
+          repeat: true, day: true, cooldown: 1, time: 2,
+          text: `Two pigs of ore, a shovel of coal, and the foreman counting every blow. He does not let you near the grips yet. **+3 crowns.**`,
+          effect: { gold: 3, flag: { shifts_guild: { add: 1 } } },
+          xp: 1,
+          go: 'w_gh_forge' },
+
+        { id: 'work-guild-shift-learn',
+          title: 'Work a shift at the Guild anvil',
+          show: 'flag.craft_open and not recipe.tools_crate and flag.shifts_guild >= 2',
+          instead: 'work-guild-shift',
           day: true, time: 2,
           text: `Two pigs of ore, a shovel of coal, resin to glue the grips, and the foreman
                  counting every blow. By evening there is a crate of picks and chisels, and you
@@ -212,7 +224,7 @@ STORY({
 
         { id: 'visit-w-gh-master',
           title: 'Ask the smith what she teaches',
-          badge: '@visit',
+          badge: '@learn',
           show: 'flag.craft_open',
           go: 'w_gh_master' },
 

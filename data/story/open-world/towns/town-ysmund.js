@@ -136,7 +136,7 @@ STORY({
 
         { id: 'visit-w-ys-greta-kitchen',
           title: 'Ask Greta to show you her kitchen',
-          badge: '@visit',
+          badge: '@learn',
           show: 'flag.craft_open',
           go: 'w_ys_greta_kitchen' },
 
@@ -259,6 +259,16 @@ STORY({
         { id: 'salt-the-catch',
           title: 'Help salt the catch on the quay',
           show: 'flag.craft_open and not recipe.salted_crate',
+          repeat: true, day: true, cooldown: 1, time: 2,
+          text: `Barrels, brine, and kelp, and the old woman at the next barrel slapping your hand when you pack it wrong. You are starting to see how it is done. **+4 crowns.**`,
+          effect: { gold: 4, flag: { shifts_salting: { add: 1 } } },
+          xp: 1,
+          go: 'w_ys_harbour' },
+
+        { id: 'salt-the-catch-learn',
+          title: 'Help salt the catch on the quay',
+          show: 'flag.craft_open and not recipe.salted_crate and flag.shifts_salting >= 2',
+          instead: 'salt-the-catch',
           day: true, time: 2,
           text: `Barrels, brine, and kelp packed between the layers so the fish do not touch. By
                  evening you smell like the sea and know how it is done. **+4 crowns. New recipe: a
@@ -338,7 +348,7 @@ STORY({
         { id: 'learn-cart-harness',
           title: 'Pay Hallvard to teach you a cart harness ({price} crowns)',
           show: 'not recipe.cart_harness',
-          price: 10,
+          price: 30,
           text: `"Three hides, a bit of resin to keep it supple, and you pull two crates more
                  without breaking your back." **New recipe: Cart Harness.** Make it at a workbench.`,
           effect: { recipe: 'cart_harness' },

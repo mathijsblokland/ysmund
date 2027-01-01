@@ -160,7 +160,7 @@ test('learning in the story: tasting Greta\'s stew, buying a blueprint', () => {
   g.pick('Go to the Frozen Kettle'); g.nextCards('+2').pick("Eat a bowl of Greta's fish stew");
   assert.equal(H(g).knows(g.S, 'fish_stew'), true);
   assert.equal(g.has("Eat a bowl of Greta's fish stew"), false);
-  g.S.place = 'greyhold'; g.at('w_gh_inn'); g.pick('Buy a lockpick blueprint');
+  g.S.place = 'greyhold'; g.S.gold = 100; g.S.rep.guild = 1; g.at('w_gh_inn'); g.pick('Buy a lockpick blueprint');
   assert.equal(H(g).knows(g.S, 'lockpicks'), true);
 });
 

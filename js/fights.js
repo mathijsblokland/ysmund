@@ -166,6 +166,7 @@
     if (a.id === 'intimidate') dc = Math.max(...living().map(eDc)) + 2;
     else if (a.id === 'flee') return Math.max(0, Math.min(Math.max(...living().map(eDc)) - 1, sk + R.combat.fleeReach) - (F.fleeTries || 0));
     else if (a.guard || a.inspire || a.heal) dc = a.dc != null && a.dc > 0 ? a.dc : 2;
+    if ((a.dmg || a.execute) && a.id !== 'intimidate' && passive(S, 'sureHit')) dc = Math.max(0, dc - passive(S, 'sureHit'));   // a True weapon (trait)
     return a.skill ? Math.min(dc, sk + ((a.dmg || a.execute) && !isBoss() ? R.combat.hitReach : R.combat.reach)) : dc;
   }
   function log(t, k) { const S = E.S; S.fight.log.unshift({ r: S.fight.round, t, k: k || '' }); }
@@ -321,7 +322,9 @@
     if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }
     if (a.heal) { S.hp = Math.min(maxhp(S), S.hp + a.heal); log(ui('healed', { n: a.heal }), 'good'); return end(); }
     if (a.leaves) { leaves(aimed()); return end(); }
-    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)), first = aimed(), twice = r.card === 'x2' || r.card === 'blessing';   // a Blessing is a ×2 too
+    const first = aimed(), twice = r.card === 'x2' || r.card === 'blessing';   // a Blessing is a ×2 too
+    const extra = Math.min(2, Math.max(0, (r.total || 0) - dc)) + (twice && passive(S, 'critDmg') ? passive(S, 'critDmg') : 0);   // Keen (trait): a ×2 cuts deeper
+    if (twice && passive(S, 'critDmg')) passiveFrom(S, 'critDmg').forEach(edge);
     // A ×2 can turn one arrow or one spell into a storm.
     const storm = twice && !a.aoe && (passive(S, 'arrowStorm') && a.skill === 'arms' && (R.items[S.gear.main] || {}).bow && a.dmg ? 'arrowStorm' : passive(S, 'wildfire') && isSpell(a) ? 'wildfire' : '');
     if (storm) passiveFrom(S, storm).forEach(edge);
@@ -350,6 +353,7 @@
     const held = R.items[(S.gear || {}).main] || {};
     if (attack && held.causes && first && first.hp > 0 && (a.weapon || isSpell(a))) causes(held.causes, first, twice || (r.total || 0) - dc >= R.foe.good);
     if (attack) cardEffect(r.card, first, dealt);
+    const lee = attack && dealt && passive(S, 'leech'); if (lee && S.hp < maxhp(S)) { const h = Math.min(lee, maxhp(S) - S.hp); S.hp += h; log(ui('healed', { n: h }), 'good'); passiveFrom(S, 'leech').forEach(edge); }   // Thirsting (trait)
     if (attack) beastBite();
     // Perfect Strike and Chain Reaction: a ×2 gives your basic attack once more, at once. Never more than one.
     if (twice && !free && living().length && ((passive(S, 'perfectStrike') && attack) || (passive(S, 'chainReaction') && isVial(a)))) {

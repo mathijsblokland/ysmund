@@ -227,7 +227,7 @@ test('a blueprint gives a rumour, and reading it (Lore) teaches the recipe', () 
 test('gear you make has a quality: uncommon, rare or epic, by the test, your level and a rare material', () => {
   const g = inWorld({ cls: 'fighter' }), R = g.w.RULES.items, C = g.w.CRAFT;
   assert.equal(R['silver_blade~rare'].weaponDmg, R.silver_blade.weaponDmg + 1); assert.equal(R['silver_blade~epic'].weaponDmg, R.silver_blade.weaponDmg + 2);
-  assert.equal(R['fur_cloak~rare'].skills.survival, R.fur_cloak.skills.survival + 1, 'rare: +1 and +1 on a skill');
+  assert.equal(R['fur_cloak~rare'].skills.survival, R.fur_cloak.skills.survival + 1, 'rare made before traits: +1 and +1 on a skill');
   assert.equal(C.sell.value['silver_blade~epic'], C.sell.value.silver_blade * 4);
   const B = C.recipes.silver_blade, Q = (total, card, lv) => H(g).qualityOf(B, { total, card }, lv);
   assert.equal(Q(B.dc, '0', 1), 'common'); assert.equal(Q(B.dc + 2, '+2', 1), 'uncommon'); assert.equal(Q(B.dc, 'x2', 1), 'uncommon');
@@ -236,9 +236,11 @@ test('gear you make has a quality: uncommon, rare or epic, by the test, your lev
   // On the screen: a well-made blade goes in your Pack as a rare one, in its own colour.
   H(g).learn(g.S, 'silver_blade'); g.S.mats = { iron_bar: 2, silver_blank: 1 }; g.S.craftXp = { smithing: 30 }; g.S.skills.craft = 6;
   g.pick('Cook and craft'); g.q('[data-st=forge]').click(); g.make('silver_blade'); g.nextCards('+2'); g.q('#crgo').click(); g.settle();
-  assert.equal(g.S.items['silver_blade~rare'], 1); assert.match(g.q('main').textContent, /You made a Rare Silver Blade/);
-  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q('[data-sel="pack:silver_blade~rare"]').click();
-  assert.match(g.q('main').textContent, /Rare Gear/);
+  // It gets a trait at random, one that suits a weapon (1 January): here the last of the list, True.
+  const made = Object.keys(g.S.items).find(k => k.startsWith('silver_blade~rare~')); assert.equal(made, 'silver_blade~rare~true');
+  assert.match(g.q('main').textContent, /You made a Rare True Silver Blade/);
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=pack]').click(); g.q(`[data-sel="pack:${made}"]`).click();
+  assert.match(g.q('main').textContent, /Rare Gear/); assert.match(g.q('main').textContent, /True: Your blows find their way more often/);
 });
 
 // Craften v3, step 8: somebody shares a dish (a rumour you tasted), and a story can tell you of a recipe.
@@ -285,4 +287,18 @@ test('three things that shorten a journey still save one day; a dish you taste b
   g.at('wv_ct_cookstall'); g.pick('Pay and taste it'); g.settle();
   const r = Object.keys(S.heard || {}).find(x => S.heard[x].taste);
   assert.ok(g.w.CRAFT.taste.ysmund.includes(r), `${r} is a Ysmund dish`);
+});
+
+// Traits (1 January): rare and epic gear gets one at random from what suits its slot; epic is stronger.
+test('a trait suits the slot, is stronger on epic, and works in a fight: Keen, Thirsting and True', () => {
+  const g = inWorld({ cls: 'fighter' }), R = g.w.RULES.items, Q = g.w.CRAFT.quality, S = g.S;
+  assert.deepEqual(Object.keys(R).filter(k => k.startsWith('quick_knife~rare~')).map(k => k.split('~')[2]).sort(), [...Q.traitsFor.main].sort());
+  assert.equal(R['quick_knife~rare~keen'].passive.critDmg < R['quick_knife~epic~keen'].passive.critDmg, true);
+  assert.equal(R['fur_cloak~rare~furlined'].immune.includes('frostbitten'), true);
+  S.gear.main = 'quick_knife~epic~true'; assert.equal(g.w.H.passive(S, 'sureHit'), 2, 'a True blade');
+  S.gear.main = 'quick_knife~rare~thirsting'; assert.equal(g.w.H.passive(S, 'leech'), 1);
+  S.gear.main = 'quick_knife~rare~keen'; assert.equal(g.w.H.passive(S, 'critDmg'), 2);
+  let seen = new Set(); for (let i = 0; i < 40; i++) { g.w.Math.random = () => i / 40; seen.add(g.w.H.withTrait('hauberk', 'rare').split('~')[2]); }
+  assert.deepEqual([...seen].sort(), [...Q.traitsFor.body].sort(), 'every trait of the slot can come');
+  assert.equal(g.w.H.withTrait('hauberk', 'uncommon'), 'hauberk~uncommon', 'uncommon has no trait');
 });

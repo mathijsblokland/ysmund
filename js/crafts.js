@@ -90,7 +90,8 @@
 
   // Quality (craften v3, step 6): gear a recipe makes comes as common (the thing itself) or uncommon, rare and epic
   // variants, item ids like 'silver_blade~rare'. A variant is an item of its own, so everything that reads items works
-  // with it: +1 on its main number (uncommon), +1 and a trait (rare), +2 and a trait (epic). The trait is +1 on a skill.
+  // with it: +1 on its main number (uncommon), +1 and a trait (rare), +2 and a stronger trait (epic): name~rare~serrated,
+  // a trait from quality.traitsFor. name~rare and name~epic (+1 on a skill in place of a trait) stay for gear made before.
   function addQualities(C, R, L) {
     const Q = C.quality; if (!Q) return;
     const trait = { main: 'arms', off: 'survival', body: 'survival', neck: 'lore', trinket: 'lore', head: 'survival', hands: 'craft', feet: 'survival' };
@@ -107,10 +108,26 @@
         if (q !== 'uncommon') { const s = (v.skills && Object.keys(v.skills)[0]) || trait[v.slot] || 'arms'; v.skills = Object.assign({}, v.skills); v.skills[s] = (v.skills[s] || 0) + 1; }
         v.quality = q; v.base = k;
         const id = k + '~' + q; R.items[id] = v;
-        L.items[id] = [L.items[k][0], L.items[k][1] + ' ' + Q.text[q]];
+        L.items[id] = [L.items[k][0], L.items[k][1] + ' ' + ((Q.oldText || {})[q] || Q.text[q])];
         if (C.sell.value[k] != null) C.sell.value[id] = Math.round(C.sell.value[k] * Q.price[q]);
         for (const t in C.sell.likes) if (C.sell.likes[t].includes(k)) C.sell.likes[t].push(id);
         if (C.dismantle[k]) C.dismantle[id] = C.dismantle[k];
+        // The same tier with a trait in place of the skill (name~rare~serrated): this is what you make now.
+        if (q === 'uncommon') continue;
+        for (const t of (Q.traitsFor || {})[it.slot] || []) {
+          const T = Q.traits[t] || wrong(`quality, traitsFor ${it.slot}`, `there is no trait "${t}"`), tv = JSON.parse(JSON.stringify(it)), add = T[q];
+          if (tv.weaponDmg > 0) tv.weaponDmg += up; else if (tv.armour > 0) tv.armour += up; else if (tv.skillDmg) { const s = Object.keys(tv.skillDmg)[0]; tv.skillDmg[s] += up; } else if (tv.skills) { const s = Object.keys(tv.skills)[0]; tv.skills[s] += up; }
+          if (add.passive) tv.passive = Object.assign({}, tv.passive, add.passive);
+          if (add.causes) tv.causes = Object.assign({}, typeof tv.causes === 'object' && !Array.isArray(tv.causes) ? tv.causes : {}, add.causes);
+          if (add.immune) tv.immune = [...new Set([...(tv.immune || []), ...add.immune])];
+          if (add.skills) { tv.skills = Object.assign({}, tv.skills); for (const s in add.skills) tv.skills[s] = (tv.skills[s] || 0) + add.skills[s]; }
+          tv.quality = q; tv.base = k; tv.trait = t;
+          const tid = id + '~' + t; R.items[tid] = tv;
+          L.items[tid] = [T.name + ' ' + L.items[k][0], L.items[k][1] + ' ' + Q.text[q].split(',')[0] + '. ' + T.name + ': ' + T.text];
+          if (C.sell.value[k] != null) C.sell.value[tid] = C.sell.value[id];
+          for (const town in C.sell.likes) if (C.sell.likes[town].includes(k)) C.sell.likes[town].push(tid);
+          if (C.dismantle[k]) C.dismantle[tid] = C.dismantle[k];
+        }
       }
     }
   }

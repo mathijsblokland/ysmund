@@ -2,6 +2,12 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'traits', version: '0.1.5', date: '2027-01-01', title: 'Every fine piece its own',
+    items: [
+      'Rare and epic gear you make now carries a trait, as luck gives it, in place of a plain bonus on a skill. It stands before the name: a Serrated Quick Knife, a Fur-lined Hauberk, a Lucky Silver Ring.',
+      'Weapons can be Serrated, Rime-touched or Venomous, Keen, Thirsting or True. Armour can be Thorned, Tempered, Fur-lined, Watchful or Cleansing. Charms, boots and gloves have traits of their own.',
+      'Epic gear has the stronger form of its trait. Gear you made before keeps what it had.'
+    ] },
   { v: 'conditions', version: '0.1.5', date: '2027-01-01', title: 'Wounds, poison and frost, both ways',
     items: [
       'Enemies now suffer conditions too, with the same names as yours: Wounded, Poisoned, Frostbitten and Blinded, and in a fight Disarmed, Sundered and Marked. Tap the mark under an enemy to see what it does.',

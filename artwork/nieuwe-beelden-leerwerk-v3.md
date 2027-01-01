@@ -48,44 +48,44 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Leerwerk aan. De game toont nu
 ## Nieuwe tabelrijen
 
 ```text
-| 456 | P3 | `mat_leather_straps.png` | Grondstof | 1:1 | Te maken | 115 |
-| 457 | P3 | `mat_bowstring.png` | Grondstof | 1:1 | Te maken | 115 |
-| 458 | P3 | `item_field_dressing.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 459 | P3 | `item_hidden_sheath.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 460 | P3 | `item_rangers_bracer.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 461 | P3 | `mat_waxed_cord.png` | Grondstof | 1:1 | Te maken | 115 |
-| 462 | P3 | `item_leatherworkers_awl.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 463 | P3 | `item_craftsmans_apron.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 464 | P3 | `item_sealskin_boots.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 465 | P3 | `item_soft_jerkin.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 466 | P3 | `item_sling.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 467 | P3 | `mat_parchment.png` | Grondstof | 1:1 | Te maken | 115 |
-| 468 | P3 | `mat_hard_leather.png` | Grondstof | 1:1 | Te maken | 115 |
-| 469 | P3 | `item_fur_mittens.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 470 | P3 | `item_snowshoes.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 471 | P3 | `item_shadow_boots.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 472 | P3 | `item_brigandine.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 473 | P3 | `item_recurve_bow.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 474 | P3 | `item_fur_bedroll.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 475 | P3 | `item_trackers_hood.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 476 | P3 | `item_sealskin_cloak.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 477 | P3 | `item_archers_vest.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 478 | P3 | `item_trappers_gloves.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 479 | P3 | `item_bear_hide_coat.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 480 | P3 | `item_hunters_longbow.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 481 | P3 | `item_potion_belt.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 482 | P3 | `item_ranger_coat.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 483 | P3 | `item_battle_harness.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 484 | P3 | `item_masterwork_bow.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 485 | P3 | `item_silent_boots.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 486 | P3 | `item_hound_harness.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 487 | P3 | `item_frostworkers_gloves.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 488 | P3 | `item_nightstalker_armour.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 489 | P3 | `item_endless_quiver.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 490 | P3 | `item_travellers_pack.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 491 | P3 | `item_ice_bear_mantle.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 492 | P3 | `item_ghost_walkers.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 493 | P3 | `item_master_awl.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 456 | P3 | `mat_leather_straps.png` | Grondstof | 1:1 | In de game | 115 |
+| 457 | P3 | `mat_bowstring.png` | Grondstof | 1:1 | In de game | 115 |
+| 458 | P3 | `item_field_dressing.png` | Voorwerp | 1:1 | In de game | 115 |
+| 459 | P3 | `item_hidden_sheath.png` | Voorwerp | 1:1 | In de game | 115 |
+| 460 | P3 | `item_rangers_bracer.png` | Voorwerp | 1:1 | In de game | 115 |
+| 461 | P3 | `mat_waxed_cord.png` | Grondstof | 1:1 | In de game | 115 |
+| 462 | P3 | `item_leatherworkers_awl.png` | Voorwerp | 1:1 | In de game | 115 |
+| 463 | P3 | `item_craftsmans_apron.png` | Voorwerp | 1:1 | In de game | 115 |
+| 464 | P3 | `item_sealskin_boots.png` | Voorwerp | 1:1 | In de game | 115 |
+| 465 | P3 | `item_soft_jerkin.png` | Voorwerp | 1:1 | In de game | 115 |
+| 466 | P3 | `item_sling.png` | Voorwerp | 1:1 | In de game | 115 |
+| 467 | P3 | `mat_parchment.png` | Grondstof | 1:1 | In de game | 115 |
+| 468 | P3 | `mat_hard_leather.png` | Grondstof | 1:1 | In de game | 115 |
+| 469 | P3 | `item_fur_mittens.png` | Voorwerp | 1:1 | In de game | 115 |
+| 470 | P3 | `item_snowshoes.png` | Voorwerp | 1:1 | In de game | 115 |
+| 471 | P3 | `item_shadow_boots.png` | Voorwerp | 1:1 | In de game | 115 |
+| 472 | P3 | `item_brigandine.png` | Voorwerp | 1:1 | In de game | 115 |
+| 473 | P3 | `item_recurve_bow.png` | Voorwerp | 1:1 | In de game | 115 |
+| 474 | P3 | `item_fur_bedroll.png` | Voorwerp | 1:1 | In de game | 115 |
+| 475 | P3 | `item_trackers_hood.png` | Voorwerp | 1:1 | In de game | 115 |
+| 476 | P3 | `item_sealskin_cloak.png` | Voorwerp | 1:1 | In de game | 115 |
+| 477 | P3 | `item_archers_vest.png` | Voorwerp | 1:1 | In de game | 115 |
+| 478 | P3 | `item_trappers_gloves.png` | Voorwerp | 1:1 | In de game | 115 |
+| 479 | P3 | `item_bear_hide_coat.png` | Voorwerp | 1:1 | In de game | 115 |
+| 480 | P3 | `item_hunters_longbow.png` | Voorwerp | 1:1 | In de game | 115 |
+| 481 | P3 | `item_potion_belt.png` | Voorwerp | 1:1 | In de game | 115 |
+| 482 | P3 | `item_ranger_coat.png` | Voorwerp | 1:1 | In de game | 115 |
+| 483 | P3 | `item_battle_harness.png` | Voorwerp | 1:1 | In de game | 115 |
+| 484 | P3 | `item_masterwork_bow.png` | Voorwerp | 1:1 | In de game | 115 |
+| 485 | P3 | `item_silent_boots.png` | Voorwerp | 1:1 | In de game | 115 |
+| 486 | P3 | `item_hound_harness.png` | Voorwerp | 1:1 | In de game | 115 |
+| 487 | P3 | `item_frostworkers_gloves.png` | Voorwerp | 1:1 | In de game | 115 |
+| 488 | P3 | `item_nightstalker_armour.png` | Voorwerp | 1:1 | In de game | 115 |
+| 489 | P3 | `item_endless_quiver.png` | Voorwerp | 1:1 | In de game | 115 |
+| 490 | P3 | `item_travellers_pack.png` | Voorwerp | 1:1 | In de game | 115 |
+| 491 | P3 | `item_ice_bear_mantle.png` | Voorwerp | 1:1 | In de game | 115 |
+| 492 | P3 | `item_ghost_walkers.png` | Voorwerp | 1:1 | In de game | 115 |
+| 493 | P3 | `item_master_awl.png` | Voorwerp | 1:1 | In de game | 115 |
 ```
 
 ## Nieuwe opdrachten

@@ -49,45 +49,45 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Alchemie aan. De game toont nu
 ## Nieuwe tabelrijen
 
 ```text
-| 380 | P3 | `mat_distilled_spirit.png` | Grondstof | 1:1 | Te maken | 115 |
-| 381 | P3 | `mat_lamp_oil.png` | Grondstof | 1:1 | Te maken | 115 |
-| 382 | P3 | `item_smelling_salts.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 383 | P3 | `mat_sulphur_powder.png` | Grondstof | 1:1 | Te maken | 115 |
-| 384 | P3 | `item_strong_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 385 | P3 | `item_alchemists_retort.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 386 | P3 | `item_blinding_dust.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 387 | P3 | `item_calming_tonic.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 388 | P3 | `item_acid_flask.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 389 | P3 | `item_night_eyes_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 390 | P3 | `item_ice_flask.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 391 | P3 | `item_greater_firepot.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 392 | P3 | `item_hares_tonic.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 393 | P3 | `item_truth_serum.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 394 | P3 | `item_panacea_drops.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 395 | P3 | `item_fire_oil.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 396 | P3 | `item_elixir_of_fate.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 397 | P3 | `item_sleeping_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 398 | P3 | `item_bottled_storm.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 399 | P3 | `item_seal_oil_lantern.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 400 | P3 | `item_antivenom.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 401 | P3 | `item_liquid_courage.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 402 | P3 | `item_ghostlight_vial.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 403 | P3 | `item_iron_salve.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 404 | P3 | `item_restoring_tonic.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 405 | P3 | `item_smoke_barrel.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 406 | P3 | `item_philter_of_tongues.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 407 | P3 | `item_fireproof_salve.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 408 | P3 | `item_dragons_breath.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 409 | P3 | `item_elixir_of_vigor.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 410 | P3 | `item_mind_ward.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 411 | P3 | `item_rimewater.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 380 | P3 | `mat_distilled_spirit.png` | Grondstof | 1:1 | In de game | 115 |
+| 381 | P3 | `mat_lamp_oil.png` | Grondstof | 1:1 | In de game | 115 |
+| 382 | P3 | `item_smelling_salts.png` | Voorwerp | 1:1 | In de game | 115 |
+| 383 | P3 | `mat_sulphur_powder.png` | Grondstof | 1:1 | In de game | 115 |
+| 384 | P3 | `item_strong_draught.png` | Voorwerp | 1:1 | In de game | 115 |
+| 385 | P3 | `item_alchemists_retort.png` | Voorwerp | 1:1 | In de game | 115 |
+| 386 | P3 | `item_blinding_dust.png` | Voorwerp | 1:1 | In de game | 115 |
+| 387 | P3 | `item_calming_tonic.png` | Voorwerp | 1:1 | In de game | 115 |
+| 388 | P3 | `item_acid_flask.png` | Voorwerp | 1:1 | In de game | 115 |
+| 389 | P3 | `item_night_eyes_draught.png` | Voorwerp | 1:1 | In de game | 115 |
+| 390 | P3 | `item_ice_flask.png` | Voorwerp | 1:1 | In de game | 115 |
+| 391 | P3 | `item_greater_firepot.png` | Voorwerp | 1:1 | In de game | 115 |
+| 392 | P3 | `item_hares_tonic.png` | Voorwerp | 1:1 | In de game | 115 |
+| 393 | P3 | `item_truth_serum.png` | Voorwerp | 1:1 | In de game | 115 |
+| 394 | P3 | `item_panacea_drops.png` | Voorwerp | 1:1 | In de game | 115 |
+| 395 | P3 | `item_fire_oil.png` | Voorwerp | 1:1 | In de game | 115 |
+| 396 | P3 | `item_elixir_of_fate.png` | Voorwerp | 1:1 | In de game | 115 |
+| 397 | P3 | `item_sleeping_draught.png` | Voorwerp | 1:1 | In de game | 115 |
+| 398 | P3 | `item_bottled_storm.png` | Voorwerp | 1:1 | In de game | 115 |
+| 399 | P3 | `item_seal_oil_lantern.png` | Voorwerp | 1:1 | In de game | 115 |
+| 400 | P3 | `item_antivenom.png` | Voorwerp | 1:1 | In de game | 115 |
+| 401 | P3 | `item_liquid_courage.png` | Voorwerp | 1:1 | In de game | 115 |
+| 402 | P3 | `item_ghostlight_vial.png` | Voorwerp | 1:1 | In de game | 115 |
+| 403 | P3 | `item_iron_salve.png` | Voorwerp | 1:1 | In de game | 115 |
+| 404 | P3 | `item_restoring_tonic.png` | Voorwerp | 1:1 | In de game | 115 |
+| 405 | P3 | `item_smoke_barrel.png` | Voorwerp | 1:1 | In de game | 115 |
+| 406 | P3 | `item_philter_of_tongues.png` | Voorwerp | 1:1 | In de game | 115 |
+| 407 | P3 | `item_fireproof_salve.png` | Voorwerp | 1:1 | In de game | 115 |
+| 408 | P3 | `item_dragons_breath.png` | Voorwerp | 1:1 | In de game | 115 |
+| 409 | P3 | `item_elixir_of_vigor.png` | Voorwerp | 1:1 | In de game | 115 |
+| 410 | P3 | `item_mind_ward.png` | Voorwerp | 1:1 | In de game | 115 |
+| 411 | P3 | `item_rimewater.png` | Voorwerp | 1:1 | In de game | 115 |
 | 412 | P3 | `item_grand_firepot.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 413 | P3 | `item_bottled_fog.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 414 | P3 | `item_elixir_of_fortune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 415 | P3 | `item_masters_alembic.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 416 | P3 | `item_alkahest.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 417 | P3 | `item_sun_in_a_bottle.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 418 | P3 | `item_phoenix_draught.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 413 | P3 | `item_bottled_fog.png` | Voorwerp | 1:1 | In de game | 115 |
+| 414 | P3 | `item_elixir_of_fortune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 415 | P3 | `item_masters_alembic.png` | Voorwerp | 1:1 | In de game | 115 |
+| 416 | P3 | `item_alkahest.png` | Voorwerp | 1:1 | In de game | 115 |
+| 417 | P3 | `item_sun_in_a_bottle.png` | Voorwerp | 1:1 | In de game | 115 |
+| 418 | P3 | `item_phoenix_draught.png` | Voorwerp | 1:1 | In de game | 115 |
 ```
 
 ## Nieuwe opdrachten

@@ -5,23 +5,23 @@ Seventien city- en road events uit craften v3 (31 december): verhalen die een re
 ## Nieuwe tabelrijen
 
 ```text
-| 542 | P5 | `event_ct_spilled.png` | Scène | 16:9 | Te maken | 08 |
-| 543 | P5 | `event_ct_widow.png` | Scène | 16:9 | Te maken | 43 |
-| 544 | P5 | `event_gh_assayer.png` | Scène | 16:9 | Te maken | 62 |
-| 545 | P5 | `event_gh_belt.png` | Scène | 16:9 | Te maken | 62 |
-| 546 | P5 | `event_sm_kitchen.png` | Scène | 16:9 | Te maken | 63 |
-| 547 | P5 | `event_sm_vellum.png` | Scène | 16:9 | Te maken | 63 |
-| 548 | P5 | `event_sm_pawn.png` | Scène | 16:9 | Te maken | 63 |
-| 549 | P5 | `event_cp_bowyer.png` | Scène | 16:9 | Te maken | 38 |
-| 550 | P5 | `event_cp_tales.png` | Scène | 16:9 | Te maken | 38 |
-| 551 | P5 | `event_rd_peddler.png` | Scène | 16:9 | Te maken | 74 |
-| 552 | P5 | `event_rd_milestone.png` | Scène | 16:9 | Te maken | 41 |
-| 553 | P5 | `event_sn_trapper.png` | Scène | 16:9 | Te maken | 36 |
-| 554 | P5 | `event_sn_crampons.png` | Scène | 16:9 | Te maken | 36 |
-| 555 | P5 | `event_ps_forge.png` | Scène | 16:9 | Te maken | 41 |
-| 556 | P5 | `event_cs_saltpans.png` | Scène | 16:9 | Te maken | 74 |
-| 557 | P5 | `event_cs_driftwood.png` | Scène | 16:9 | Te maken | 74 |
-| 558 | P5 | `event_nt_boglights.png` | Scène | 16:9 | Te maken | 74 |
+| 542 | P5 | `event_ct_spilled.png` | Scène | 16:9 | In de game | 08 |
+| 543 | P5 | `event_ct_widow.png` | Scène | 16:9 | In de game | 43 |
+| 544 | P5 | `event_gh_assayer.png` | Scène | 16:9 | In de game | 62 |
+| 545 | P5 | `event_gh_belt.png` | Scène | 16:9 | In de game | 62 |
+| 546 | P5 | `event_sm_kitchen.png` | Scène | 16:9 | In de game | 63 |
+| 547 | P5 | `event_sm_vellum.png` | Scène | 16:9 | In de game | 63 |
+| 548 | P5 | `event_sm_pawn.png` | Scène | 16:9 | In de game | 63 |
+| 549 | P5 | `event_cp_bowyer.png` | Scène | 16:9 | In de game | 38 |
+| 550 | P5 | `event_cp_tales.png` | Scène | 16:9 | In de game | 38 |
+| 551 | P5 | `event_rd_peddler.png` | Scène | 16:9 | In de game | 74 |
+| 552 | P5 | `event_rd_milestone.png` | Scène | 16:9 | In de game | 41 |
+| 553 | P5 | `event_sn_trapper.png` | Scène | 16:9 | In de game | 36 |
+| 554 | P5 | `event_sn_crampons.png` | Scène | 16:9 | In de game | 36 |
+| 555 | P5 | `event_ps_forge.png` | Scène | 16:9 | In de game | 41 |
+| 556 | P5 | `event_cs_saltpans.png` | Scène | 16:9 | In de game | 74 |
+| 557 | P5 | `event_cs_driftwood.png` | Scène | 16:9 | In de game | 74 |
+| 558 | P5 | `event_nt_boglights.png` | Scène | 16:9 | In de game | 74 |
 ```
 
 ## Nieuwe opdrachten

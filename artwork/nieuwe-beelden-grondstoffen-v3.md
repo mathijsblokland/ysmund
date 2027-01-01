@@ -35,31 +35,31 @@ Craften v3 (`docs/crafting-plan.md`, stap 7) voegt 25 grondstoffen toe: van vija
 ## Nieuwe tabelrijen
 
 ```text
-| 316 | P3 | `mat_wood.png` | Grondstof | 1:1 | Te maken | 115 |
-| 317 | P3 | `mat_stone.png` | Grondstof | 1:1 | Te maken | 115 |
-| 318 | P3 | `mat_barley.png` | Grondstof | 1:1 | Te maken | 115 |
-| 319 | P3 | `mat_honey.png` | Grondstof | 1:1 | Te maken | 115 |
-| 320 | P3 | `mat_reindeer_milk.png` | Grondstof | 1:1 | Te maken | 115 |
-| 321 | P3 | `mat_venison.png` | Grondstof | 1:1 | Te maken | 115 |
-| 322 | P3 | `mat_bone.png` | Grondstof | 1:1 | Te maken | 115 |
-| 323 | P3 | `mat_sinew.png` | Grondstof | 1:1 | Te maken | 115 |
-| 324 | P3 | `mat_feather.png` | Grondstof | 1:1 | Te maken | 115 |
-| 325 | P3 | `mat_seabird_eggs.png` | Grondstof | 1:1 | Te maken | 115 |
-| 326 | P3 | `mat_eel.png` | Grondstof | 1:1 | Te maken | 115 |
-| 327 | P3 | `mat_seal_hide.png` | Grondstof | 1:1 | Te maken | 115 |
-| 328 | P3 | `mat_seal_oil.png` | Grondstof | 1:1 | Te maken | 115 |
-| 329 | P3 | `mat_bear_meat.png` | Grondstof | 1:1 | Te maken | 115 |
-| 330 | P3 | `mat_bear_hide.png` | Grondstof | 1:1 | Te maken | 115 |
-| 331 | P3 | `mat_bear_heart.png` | Grondstof | 1:1 | Te maken | 115 |
-| 332 | P3 | `mat_wolf_pelt.png` | Grondstof | 1:1 | Te maken | 115 |
-| 333 | P3 | `mat_ice_bear_pelt.png` | Grondstof | 1:1 | Te maken | 115 |
-| 334 | P3 | `mat_copper_ore.png` | Grondstof | 1:1 | Te maken | 115 |
-| 335 | P3 | `mat_lead.png` | Grondstof | 1:1 | Te maken | 115 |
-| 336 | P3 | `mat_sulphur.png` | Grondstof | 1:1 | Te maken | 115 |
-| 337 | P3 | `mat_nightshade.png` | Grondstof | 1:1 | Te maken | 115 |
-| 338 | P3 | `mat_snake_venom.png` | Grondstof | 1:1 | Te maken | 115 |
-| 339 | P3 | `mat_quicksilver.png` | Grondstof | 1:1 | Te maken | 115 |
-| 340 | P3 | `mat_gold_leaf.png` | Grondstof | 1:1 | Te maken | 115 |
+| 316 | P3 | `mat_wood.png` | Grondstof | 1:1 | In de game | 115 |
+| 317 | P3 | `mat_stone.png` | Grondstof | 1:1 | In de game | 115 |
+| 318 | P3 | `mat_barley.png` | Grondstof | 1:1 | In de game | 115 |
+| 319 | P3 | `mat_honey.png` | Grondstof | 1:1 | In de game | 115 |
+| 320 | P3 | `mat_reindeer_milk.png` | Grondstof | 1:1 | In de game | 115 |
+| 321 | P3 | `mat_venison.png` | Grondstof | 1:1 | In de game | 115 |
+| 322 | P3 | `mat_bone.png` | Grondstof | 1:1 | In de game | 115 |
+| 323 | P3 | `mat_sinew.png` | Grondstof | 1:1 | In de game | 115 |
+| 324 | P3 | `mat_feather.png` | Grondstof | 1:1 | In de game | 115 |
+| 325 | P3 | `mat_seabird_eggs.png` | Grondstof | 1:1 | In de game | 115 |
+| 326 | P3 | `mat_eel.png` | Grondstof | 1:1 | In de game | 115 |
+| 327 | P3 | `mat_seal_hide.png` | Grondstof | 1:1 | In de game | 115 |
+| 328 | P3 | `mat_seal_oil.png` | Grondstof | 1:1 | In de game | 115 |
+| 329 | P3 | `mat_bear_meat.png` | Grondstof | 1:1 | In de game | 115 |
+| 330 | P3 | `mat_bear_hide.png` | Grondstof | 1:1 | In de game | 115 |
+| 331 | P3 | `mat_bear_heart.png` | Grondstof | 1:1 | In de game | 115 |
+| 332 | P3 | `mat_wolf_pelt.png` | Grondstof | 1:1 | In de game | 115 |
+| 333 | P3 | `mat_ice_bear_pelt.png` | Grondstof | 1:1 | In de game | 115 |
+| 334 | P3 | `mat_copper_ore.png` | Grondstof | 1:1 | In de game | 115 |
+| 335 | P3 | `mat_lead.png` | Grondstof | 1:1 | In de game | 115 |
+| 336 | P3 | `mat_sulphur.png` | Grondstof | 1:1 | In de game | 115 |
+| 337 | P3 | `mat_nightshade.png` | Grondstof | 1:1 | In de game | 115 |
+| 338 | P3 | `mat_snake_venom.png` | Grondstof | 1:1 | In de game | 115 |
+| 339 | P3 | `mat_quicksilver.png` | Grondstof | 1:1 | In de game | 115 |
+| 340 | P3 | `mat_gold_leaf.png` | Grondstof | 1:1 | In de game | 115 |
 ```
 
 ## Nieuwe opdrachten

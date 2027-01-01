@@ -18,12 +18,12 @@ Zet daarna `picture: 'mat_…'` bij het materiaal in `data/crafts/materials.js`.
 ## Nieuwe tabelrijen
 
 ```text
-| 310 | P3 | `mat_iron_bar.png` | Grondstof | 1:1 | Te maken | 115 |
-| 311 | P3 | `mat_silver_blank.png` | Grondstof | 1:1 | Te maken | 115 |
-| 312 | P3 | `mat_cured_leather.png` | Grondstof | 1:1 | Te maken | 115 |
-| 313 | P3 | `mat_tallow.png` | Grondstof | 1:1 | Te maken | 115 |
-| 314 | P3 | `mat_glass_vial.png` | Grondstof | 1:1 | Te maken | 115 |
-| 315 | P3 | `mat_rune_chalk.png` | Grondstof | 1:1 | Te maken | 115 |
+| 310 | P3 | `mat_iron_bar.png` | Grondstof | 1:1 | In de game | 115 |
+| 311 | P3 | `mat_silver_blank.png` | Grondstof | 1:1 | In de game | 115 |
+| 312 | P3 | `mat_cured_leather.png` | Grondstof | 1:1 | In de game | 115 |
+| 313 | P3 | `mat_tallow.png` | Grondstof | 1:1 | In de game | 115 |
+| 314 | P3 | `mat_glass_vial.png` | Grondstof | 1:1 | In de game | 115 |
+| 315 | P3 | `mat_rune_chalk.png` | Grondstof | 1:1 | In de game | 115 |
 ```
 
 ## Nieuwe opdrachten

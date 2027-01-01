@@ -54,50 +54,50 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Runen aan. De game toont nu ee
 ## Nieuwe tabelrijen
 
 ```text
-| 494 | P3 | `mat_rune_stone.png` | Grondstof | 1:1 | Te maken | 115 |
-| 495 | P3 | `item_spark_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 496 | P3 | `item_reading_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 497 | P3 | `item_warmth_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 498 | P3 | `item_glow_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 499 | P3 | `mat_rune_inlay.png` | Grondstof | 1:1 | Te maken | 115 |
-| 500 | P3 | `item_camp_ward.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 501 | P3 | `item_tide_charm.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 502 | P3 | `item_fire_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 503 | P3 | `item_runed_dagger.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 504 | P3 | `item_seeing_stone.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 505 | P3 | `item_rune_chisel.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 506 | P3 | `item_runed_vest.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 507 | P3 | `item_listening_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 508 | P3 | `item_frost_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 509 | P3 | `mat_rune_paper.png` | Grondstof | 1:1 | Te maken | 115 |
-| 510 | P3 | `item_mending_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 511 | P3 | `item_luck_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 512 | P3 | `item_weatherglass.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 513 | P3 | `item_spirit_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 514 | P3 | `item_silent_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 515 | P3 | `item_flame_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 516 | P3 | `item_wayfinder_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 517 | P3 | `item_frostbrand.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 518 | P3 | `item_shield_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 519 | P3 | `item_courage_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 520 | P3 | `item_spirit_bell.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 521 | P3 | `item_arcane_band.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 522 | P3 | `item_water_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 523 | P3 | `item_null_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 524 | P3 | `item_echo_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 525 | P3 | `item_storm_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 526 | P3 | `item_mirror_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 527 | P3 | `item_seers_circlet.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 528 | P3 | `item_light_staff.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 529 | P3 | `item_watch_seal.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 530 | P3 | `item_aegis_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 531 | P3 | `mat_spell_glass.png` | Grondstof | 1:1 | Te maken | 115 |
-| 532 | P3 | `item_dawn_rune.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 533 | P3 | `item_runed_mail.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 534 | P3 | `item_elder_script.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 535 | P3 | `item_gate_key.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 536 | P3 | `item_sages_torc.png` | Voorwerp | 1:1 | Te maken | 115 |
-| 537 | P3 | `item_rune_masters_chisel.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 494 | P3 | `mat_rune_stone.png` | Grondstof | 1:1 | In de game | 115 |
+| 495 | P3 | `item_spark_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 496 | P3 | `item_reading_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 497 | P3 | `item_warmth_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 498 | P3 | `item_glow_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 499 | P3 | `mat_rune_inlay.png` | Grondstof | 1:1 | In de game | 115 |
+| 500 | P3 | `item_camp_ward.png` | Voorwerp | 1:1 | In de game | 115 |
+| 501 | P3 | `item_tide_charm.png` | Voorwerp | 1:1 | In de game | 115 |
+| 502 | P3 | `item_fire_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 503 | P3 | `item_runed_dagger.png` | Voorwerp | 1:1 | In de game | 115 |
+| 504 | P3 | `item_seeing_stone.png` | Voorwerp | 1:1 | In de game | 115 |
+| 505 | P3 | `item_rune_chisel.png` | Voorwerp | 1:1 | In de game | 115 |
+| 506 | P3 | `item_runed_vest.png` | Voorwerp | 1:1 | In de game | 115 |
+| 507 | P3 | `item_listening_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 508 | P3 | `item_frost_staff.png` | Voorwerp | 1:1 | In de game | 115 |
+| 509 | P3 | `mat_rune_paper.png` | Grondstof | 1:1 | In de game | 115 |
+| 510 | P3 | `item_mending_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 511 | P3 | `item_luck_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 512 | P3 | `item_weatherglass.png` | Voorwerp | 1:1 | In de game | 115 |
+| 513 | P3 | `item_spirit_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 514 | P3 | `item_silent_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 515 | P3 | `item_flame_staff.png` | Voorwerp | 1:1 | In de game | 115 |
+| 516 | P3 | `item_wayfinder_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 517 | P3 | `item_frostbrand.png` | Voorwerp | 1:1 | In de game | 115 |
+| 518 | P3 | `item_shield_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 519 | P3 | `item_courage_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 520 | P3 | `item_spirit_bell.png` | Voorwerp | 1:1 | In de game | 115 |
+| 521 | P3 | `item_arcane_band.png` | Voorwerp | 1:1 | In de game | 115 |
+| 522 | P3 | `item_water_staff.png` | Voorwerp | 1:1 | In de game | 115 |
+| 523 | P3 | `item_null_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 524 | P3 | `item_echo_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 525 | P3 | `item_storm_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 526 | P3 | `item_mirror_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 527 | P3 | `item_seers_circlet.png` | Voorwerp | 1:1 | In de game | 115 |
+| 528 | P3 | `item_light_staff.png` | Voorwerp | 1:1 | In de game | 115 |
+| 529 | P3 | `item_watch_seal.png` | Voorwerp | 1:1 | In de game | 115 |
+| 530 | P3 | `item_aegis_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 531 | P3 | `mat_spell_glass.png` | Grondstof | 1:1 | In de game | 115 |
+| 532 | P3 | `item_dawn_rune.png` | Voorwerp | 1:1 | In de game | 115 |
+| 533 | P3 | `item_runed_mail.png` | Voorwerp | 1:1 | In de game | 115 |
+| 534 | P3 | `item_elder_script.png` | Voorwerp | 1:1 | In de game | 115 |
+| 535 | P3 | `item_gate_key.png` | Voorwerp | 1:1 | In de game | 115 |
+| 536 | P3 | `item_sages_torc.png` | Voorwerp | 1:1 | In de game | 115 |
+| 537 | P3 | `item_rune_masters_chisel.png` | Voorwerp | 1:1 | In de game | 115 |
 ```
 
 ## Nieuwe opdrachten

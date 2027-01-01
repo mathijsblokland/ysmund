@@ -5,10 +5,10 @@ Vier events hebben nog geen eigen beeld: de drie events waar je proeft (craften 
 ## Nieuwe tabelrijen
 
 ```text
-| 538 | P5 | `event_ct_cookstall.png` | Scène | 16:9 | Te maken | 08 |
-| 539 | P5 | `event_cp_supper.png` | Scène | 16:9 | Te maken | 38 |
-| 540 | P5 | `event_rd_shared.png` | Scène | 16:9 | Te maken | 74 |
-| 541 | P5 | `event_rd_breakdown.png` | Scène | 16:9 | Te maken | 41 |
+| 538 | P5 | `event_ct_cookstall.png` | Scène | 16:9 | In de game | 08 |
+| 539 | P5 | `event_cp_supper.png` | Scène | 16:9 | In de game | 38 |
+| 540 | P5 | `event_rd_shared.png` | Scène | 16:9 | In de game | 74 |
+| 541 | P5 | `event_rd_breakdown.png` | Scène | 16:9 | In de game | 41 |
 ```
 
 ## Nieuwe opdrachten

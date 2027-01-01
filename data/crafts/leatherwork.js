@@ -13,7 +13,7 @@ RECIPES({
       makes: { effect: 'harness' },
       learn: {
         where: 'ysmund',
-        how: 'A blueprint for it is sold at the bar of the Frozen Kettle. Hallvard the wainwright in Ysmund teaches it, for a price.',
+        how: 'A blueprint for it is sold at the bar of the Frozen Kettle: Hallvard left it there to pay his tab.',
         hint: 'More leather, and something to make it supple.' } },
 
     hunters_snare: {

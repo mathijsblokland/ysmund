@@ -48,7 +48,7 @@ RECIPES({
       sell: { value: 7, likes: ['camp'] },
       learn: {
         where: 'saltmere',
-        how: 'Greta at the Frozen Kettle teaches it, for crowns. Sold in Saltmere, where they drink it every winter.',
+        how: 'Greta at the Frozen Kettle teaches it, for crowns. In Saltmere they drink it every winter.',
         hint: 'Something warm and sweet is still missing.' } },
 
     miners_pie: {

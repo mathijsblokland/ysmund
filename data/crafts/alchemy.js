@@ -15,7 +15,7 @@ RECIPES({
       known: ['alchemist'],
       learn: {
         where: 'saltmere',
-        how: 'Sister Edda in Saltmere teaches it, for crowns. Alchemists know it. The Salt Exchange sells the recipe.',
+        how: 'Sister Edda in Saltmere teaches it, for crowns. Alchemists know it.',
         hint: 'The herb wants something sweet from the snow.' } },
 
     antidote: {

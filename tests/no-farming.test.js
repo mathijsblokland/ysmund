@@ -18,7 +18,10 @@ const ALLOWED = {
   'w_sm_abbey|study-the-charts': 'gone once it worked',
   'w_spire_in|force-the-chest': 'gone once it worked',
   'w_spire_in|guardchest': 'gone once it worked',
-  'w_ys_harbour|give-compass': 'takes the compass'
+  'w_ys_harbour|give-compass': 'takes the compass',
+  'w_ys_harbour|salt-the-catch': 'one shift a day, a few crowns, gone after the second shift (then the recipe)',
+  'w_gh_forge|work-guild-shift': 'one shift a day, a few crowns, gone after the second shift (then the recipe)',
+  'w_sm_market|help-pack-crates': 'one shift a day, a few crowns, gone after the second shift (then the recipe)'
 };
 
 // Does an effect give something? In a story file it stands in words, elsewhere in code.

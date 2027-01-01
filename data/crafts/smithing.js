@@ -21,7 +21,7 @@ RECIPES({
       rogue: true,
       learn: {
         where: 'greyhold',
-        how: 'A blueprint for it is sold at the bar of the Lamp and Pick. The Greyhold Guild sells the blueprint. Thieves are born knowing it.',
+        how: 'A Guild clerk sells the blueprint at the bar of the Lamp and Pick. Thieves are born knowing it.',
         hint: 'The iron needs a fire hot enough to shape it.' } },
 
     iron_spikes: {

@@ -24486,7 +24486,7 @@
    "recipe": {
     "craft": "alchemy",
     "dc": 5,
-    "how": "It may come to you as your craft grows.",
+    "how": "Sister Edda in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
     "level": 12,
     "makes": "antivenom",
     "n": 2,
@@ -24495,7 +24495,8 @@
      "snake_venom": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -24587,7 +24588,7 @@
    "recipe": {
     "craft": "smithing",
     "dc": 2,
-    "how": "It may come to you as your craft grows.",
+    "how": "The smith in Greyhold teaches it, for crowns. It may come to you as your craft grows.",
     "level": 5,
     "makes": "balanced_sword",
     "n": 1,
@@ -24598,7 +24599,8 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -25082,7 +25084,7 @@
    "recipe": {
     "craft": "cooking",
     "dc": 4,
-    "how": "It may come to you as your cooking grows.",
+    "how": "Greta at the Frozen Kettle teaches it, for a favour. It may come to you as your cooking grows.",
     "level": 15,
     "makes": "captains_table",
     "n": 1,
@@ -25093,7 +25095,8 @@
      "wine": 2
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -25168,17 +25171,18 @@
    "knownBy": [],
    "likedIn": [],
    "recipe": {
+    "blueprint": "bp_cart_harness",
     "craft": "leatherwork",
     "dc": 3,
     "fx": "harness",
-    "how": "Hallvard the wainwright in Ysmund teaches it, for a price.",
+    "how": "A blueprint for it is sold at the bar of the Frozen Kettle: Hallvard left it there to pay his tab.",
     "n": 1,
     "needs": {
      "cured_leather": 2,
      "tallow": 1
     },
     "unlock": [
-     "story",
+     "blueprint",
      "experiment"
     ],
     "where": "ysmund"
@@ -25509,7 +25513,7 @@
    "recipe": {
     "craft": "cooking",
     "dc": 3,
-    "how": "It may come to you as your cooking grows.",
+    "how": "Greta at the Frozen Kettle teaches it, for crowns. It may come to you as your cooking grows.",
     "level": 8,
     "makes": "crew_feast",
     "n": 1,
@@ -25520,7 +25524,8 @@
      "wine": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -27071,7 +27076,7 @@
    "recipe": {
     "craft": "runecraft",
     "dc": 2,
-    "how": "It may come to you as your craft grows.",
+    "how": "Brother Tomas in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
     "level": 4,
     "makes": "glow_rune",
     "n": 2,
@@ -27080,7 +27085,8 @@
      "sea_glass": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -27307,7 +27313,7 @@
    "recipe": {
     "craft": "leatherwork",
     "dc": 4,
-    "how": "It may come to you as your craft grows.",
+    "how": "Old Hakon in Hvitmark teaches it, for crowns. It may come to you as your craft grows.",
     "level": 9,
     "mat": "hard_leather",
     "n": 1,
@@ -27317,7 +27323,8 @@
      "tallow": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -27367,7 +27374,7 @@
    "recipe": {
     "craft": "smithing",
     "dc": 4,
-    "how": "It may come to you as your craft grows.",
+    "how": "The smith in Greyhold teaches it, for crowns. It may come to you as your craft grows.",
     "level": 10,
     "makes": "hauberk",
     "n": 1,
@@ -27377,7 +27384,8 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -27403,7 +27411,7 @@
    "recipe": {
     "craft": "alchemy",
     "dc": 2,
-    "how": "Alchemists know it. The Salt Exchange sells the recipe.",
+    "how": "Sister Edda in Saltmere teaches it, for crowns. Alchemists know it.",
     "makes": "healing_draught",
     "n": 1,
     "needs": {
@@ -27413,6 +27421,7 @@
     "unlock": [
      "start",
      "story",
+     "master",
      "experiment"
     ],
     "where": "saltmere"
@@ -27623,7 +27632,7 @@
    "recipe": {
     "craft": "cooking",
     "dc": 1,
-    "how": "It may come to you as your cooking grows.",
+    "how": "Greta at the Frozen Kettle teaches it, for crowns. It may come to you as your cooking grows.",
     "level": 2,
     "makes": "honey_cakes",
     "n": 2,
@@ -27632,7 +27641,8 @@
      "honey": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -27767,7 +27777,7 @@
    "recipe": {
     "craft": "cooking",
     "dc": 2,
-    "how": "It may come to you as your cooking grows.",
+    "how": "Greta at the Frozen Kettle teaches it, for crowns. It may come to you as your cooking grows.",
     "level": 6,
     "makes": "hunters_roast",
     "n": 2,
@@ -27777,7 +27787,8 @@
      "venison": 2
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -28368,9 +28379,10 @@
     "saltmere"
    ],
    "recipe": {
+    "blueprint": "bp_lockpicks",
     "craft": "smithing",
     "dc": 3,
-    "how": "The Greyhold Guild sells the blueprint. Thieves are born knowing it.",
+    "how": "A Guild clerk sells the blueprint at the bar of the Lamp and Pick. Thieves are born knowing it.",
     "makes": "lockpicks",
     "n": 1,
     "needs": {
@@ -28379,8 +28391,8 @@
     "unlock": [
      "start",
      "rogue",
-     "story",
      "apart",
+     "blueprint",
      "experiment"
     ],
     "where": "greyhold"
@@ -28504,7 +28516,7 @@
    "recipe": {
     "craft": "alchemy",
     "dc": 7,
-    "how": "It may come to you as your craft grows.",
+    "how": "Sister Edda in Saltmere teaches it, for a favour. It may come to you as your craft grows.",
     "level": 20,
     "makes": "masters_alembic",
     "n": 1,
@@ -28514,7 +28526,8 @@
      "gold_leaf": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -28537,7 +28550,7 @@
    "recipe": {
     "craft": "smithing",
     "dc": 7,
-    "how": "It may come to you as your craft grows.",
+    "how": "The smith in Greyhold teaches it, for a favour. It may come to you as your craft grows.",
     "level": 19,
     "makes": "masters_toolkit",
     "n": 1,
@@ -28547,7 +28560,8 @@
      "steel_bar": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -28575,7 +28589,7 @@
    "recipe": {
     "craft": "leatherwork",
     "dc": 7,
-    "how": "It may come to you as your craft grows.",
+    "how": "Old Hakon in Hvitmark teaches it, for a favour. It may come to you as your craft grows.",
     "level": 18,
     "makes": "masterwork_bow",
     "n": 1,
@@ -28586,7 +28600,8 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -28848,7 +28863,7 @@
    "recipe": {
     "craft": "cooking",
     "dc": 2,
-    "how": "Sold in Saltmere, where they drink it every winter.",
+    "how": "Greta at the Frozen Kettle teaches it, for crowns. In Saltmere they drink it every winter.",
     "makes": "mulled_wine",
     "n": 2,
     "needs": {
@@ -28858,6 +28873,7 @@
     },
     "unlock": [
      "story",
+     "master",
      "experiment"
     ],
     "where": "saltmere"
@@ -29144,7 +29160,7 @@
    "recipe": {
     "craft": "alchemy",
     "dc": 4,
-    "how": "It may come to you as your craft grows.",
+    "how": "Sister Edda in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
     "level": 9,
     "makes": "panacea_drops",
     "n": 1,
@@ -29154,7 +29170,8 @@
      "honey": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -29575,7 +29592,7 @@
    "recipe": {
     "craft": "leatherwork",
     "dc": 3,
-    "how": "It may come to you as your craft grows.",
+    "how": "Old Hakon in Hvitmark teaches it, for crowns. It may come to you as your craft grows.",
     "level": 6,
     "makes": "rangers_bracer",
     "n": 1,
@@ -29585,7 +29602,8 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -29939,7 +29957,7 @@
    "recipe": {
     "craft": "runecraft",
     "dc": 2,
-    "how": "It may come to you as your craft grows.",
+    "how": "Brother Tomas in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
     "level": 5,
     "mat": "rune_inlay",
     "n": 1,
@@ -29948,7 +29966,8 @@
      "silver_blank": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -30034,7 +30053,7 @@
    "recipe": {
     "craft": "runecraft",
     "dc": 4,
-    "how": "It may come to you as your craft grows.",
+    "how": "Brother Tomas in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
     "level": 9,
     "mat": "rune_paper",
     "n": 1,
@@ -30043,7 +30062,8 @@
      "rune_chalk": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -30516,7 +30536,7 @@
    "recipe": {
     "craft": "runecraft",
     "dc": 7,
-    "how": "It may come to you as your craft grows.",
+    "how": "Brother Tomas in Saltmere teaches it, for a favour. It may come to you as your craft grows.",
     "level": 20,
     "makes": "seers_circlet",
     "n": 1,
@@ -30527,7 +30547,8 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -31311,7 +31332,7 @@
    "recipe": {
     "craft": "leatherwork",
     "dc": 4,
-    "how": "It may come to you as your craft grows.",
+    "how": "Old Hakon in Hvitmark teaches it, for crowns. It may come to you as your craft grows.",
     "level": 10,
     "makes": "snowshoes",
     "n": 1,
@@ -31322,7 +31343,8 @@
     },
     "quality": true,
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -31633,7 +31655,7 @@
    "recipe": {
     "craft": "smithing",
     "dc": 3,
-    "how": "It may come to you as your craft grows.",
+    "how": "The smith in Greyhold teaches it, for crowns. It may come to you as your craft grows.",
     "level": 7,
     "mat": "steel_bar",
     "n": 1,
@@ -31642,7 +31664,8 @@
      "iron_bar": 2
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],
@@ -31834,7 +31857,7 @@
    "recipe": {
     "craft": "alchemy",
     "dc": 2,
-    "how": "It may come to you as your craft grows.",
+    "how": "Sister Edda in Saltmere teaches it, for crowns. It may come to you as your craft grows.",
     "level": 4,
     "makes": "strong_draught",
     "n": 1,
@@ -31844,7 +31867,8 @@
      "glass_vial": 1
     },
     "unlock": [
-     "level"
+     "level",
+     "master"
     ]
    },
    "takeApart": [],

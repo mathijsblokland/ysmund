@@ -240,7 +240,7 @@ STORY({
     // Day 15: the town would not wait any longer.
     lantern_called: {
       title: 'The Lanterns Are Lit',
-      art: 'scene_ysmund_square',
+      art: { if: 'picture.scene_lanterns_lit', art: 'scene_lanterns_lit', else: 'scene_ysmund_square' },
       text: [
         `At dusk the bells ring. The whole town is on the cliff path, lanterns swinging, and the
          crowd carries you with it.`,

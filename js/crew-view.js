@@ -6,13 +6,14 @@
 //
 // E is what the engine lends: E.S is the hero being played. See PART in js/engine.js.
 (window.PARTS = window.PARTS || {}).crewView = function (E) {
-  const { CV, H, ui, esc, $, W, sname, section, crewSkill, goalProgress, moodKey, roleName, siteName, wages, passive, render } = E;
+  const { CV, H, L, ui, esc, $, W, sname, section, crewSkill, goalProgress, moodKey, roleName, siteName, wages, passive, render } = E;
 
   const MOOD = { content: ['#A9D6D2', '#3F7778', '#27615F'], restless: ['#F2C46E', '#B9791F', '#7A4E14'], unhappy: ['#F0A592', '#B04A34', '#8E3524'] };   // on dark, on paper, as text on paper
-  const pic = m => (window.IMAGES || {})['portrait_' + m.id];
-  // People from an inn have no portrait: their initial stands in its place.
+  // Their own portrait, or for someone from an inn the face that goes with their name. Without a picture their initial stands in its place.
+  const pic = m => (window.IMAGES || {})['portrait_' + m.id] || (m.face && (window.IMAGES || {})[m.face]);
   const face = (m, cls) => `<span class="crpic ${cls}">${pic(m) ? `<img src="${esc(pic(m))}" alt="">` : `<b>${esc(m.name.charAt(0))}</b>`}</span>`;
   const roleLine = m => `${esc(roleName(m.role))} · ${esc(ui('lvW'))} ${m.lv}`;
+  const whoLine = m => (m.folk ? esc(L().races[m.folk].name) + ' · ' : '') + roleLine(m);   // where there is room: their folk too
   const seats = () => (CV().carts[E.S.cart.kind] || CV().carts.handcart).seats;
   const day = () => E.S.time ? E.S.time.day : 1;
   const count = (n, one, many) => ui(n === 1 ? one : many, { n });
@@ -41,7 +42,7 @@
     const cart = ui('cart_' + S.cart.kind).toLowerCase(), purse = ui(had ? 'purseAll' : 'purseOne', { w: all, g: S.gold, d: count(days, 'dayOne', 'dayMany') });
     E.SCREEN = 'lookover:' + m.id;
     $('#app').innerHTML = `<div class="screen mk crlook">
-      <div class="crstage">${face(m, 'crbig')}<div class="crwho"><span class="lab">${roleLine(m)}</span><h1 class="h1">${esc(m.name)}</h1><p>${esc(m.motto)}</p></div></div>
+      <div class="crstage">${face(m, 'crbig')}<div class="crwho"><span class="lab">${whoLine(m)}</span><h1 class="h1">${esc(m.name)}</h1><p>${esc(m.motto)}</p></div></div>
       <div class="mkpaper"><div class="mktorn">${TORN}</div><main class="main">
         <section class="crgives">${head(ui('doesForYou', { n: m.name }))}${gives(m).map(g => line(g[0], g[1], g[2])).join('')}${line('flag', ui('give_searchB'), ui('give_search', { n: m.name }))}
           <div class="chiprow">${skillsOf(m).map(t => `<span class="chip mkchip"><span class="ct">${esc(t)}</span></span>`).join('')}</div></section>
@@ -54,7 +55,7 @@
     $('#hiretake').onclick = () => { if (H.seatFree(E.S)) take(); };
   }
   // Someone who came over to your table at an inn, as a choice in the story.
-  const innCard = (m, i) => `<button class="choice crinn" data-c="${i}"><span class="crtop">${face(m, 'crround')}<span class="crname"><span>${esc(m.name)}</span><small>${roleLine(m)}</small></span><span class="crwage"><b>${ico('coin', 17, '#8A5A1A')}${m.wage}</b>${esc(ui('aDay'))}</span></span>
+  const innCard = (m, i) => `<button class="choice crinn" data-c="${i}"><span class="crtop">${face(m, 'crround')}<span class="crname"><span>${esc(m.name)}</span><small>${whoLine(m)}</small></span><span class="crwage"><b>${ico('coin', 17, '#8A5A1A')}${m.wage}</b>${esc(ui('aDay'))}</span></span>
     ${gives(m).slice(0, 1).map(g => `<span class="crrow">${ico(g[0], 17, '#8A5A1A')}<span><b>${esc(g[1])}</b> ${esc(g[2])}</span></span>`).join('')}<span class="crrow soft">${ico('star', 17, '#8A5A1A')}<span>${esc(m.goalTxt)}</span></span>
     <span class="crtalk">${esc(ui('talkTo', { n: m.name }))}${ico('arrow', 15, '#7A4E14')}</span></button>`;
 
@@ -82,7 +83,7 @@
     const eff = (k, n) => `<span><span>${esc(ui(k))}</span><b style="color:${n > 0 ? '#27615F' : '#8E3524'}">${sg(n)}</b></span>`, row = (t, v) => `<span class="crtwo"><span>${esc(t)}</span><b>${esc(v)}</b></span>`;
     return `<div class="csheet" role="dialog" aria-label="${esc(m.name)}"><button type="button" class="csheetbg" id="shclose" aria-label="${ui('close')}"></button>
       <div class="csheetin crsheet"><span class="cgrip"></span>
-      <div class="crtop">${face(m, 'crcard')}<span class="crname"><span>${esc(m.name)}</span><small>${roleLine(m)}</small><em>${esc(ui('withYouFor', { d: count(d, 'dayOne', 'dayMany') }))}</em></span></div>
+      <div class="crtop">${face(m, 'crcard')}<span class="crname"><span>${esc(m.name)}</span><small>${whoLine(m)}</small><em>${esc(ui('withYouFor', { d: count(d, 'dayOne', 'dayMany') }))}</em></span></div>
       <section><div class="crtwo">${head(ui('moodW'))}<small style="color:${MOOD[mk][2]}">${esc(ui('mood_' + mk))} · ${m.mood} / ${M.max}</small></div>${moodBar(m, true)}
         <div class="creff">${eff('effMeal', M.meal)}${eff('effHungry', CV().rations.hungry)}${eff('effLost', M.lostFight)}${eff('effUnpaid', M.unpaid + soft)}</div><p class="crsoft">${esc(ui('leavesAt', { n: m.name, m: M.leaves }))}</p></section>
       <section>${head(ui('doesForYou', { n: m.name }))}${gives(m).map(g => `<span class="crrow">${ico(g[0], 18, '#8A5A1A')}<span><b>${esc(g[1])}</b> ${esc(g[2])}</span></span>`).join('')}<span class="crrow">${ico('flag', 18, '#8A5A1A')}<span><b>${esc(ui('give_searchB'))}</b> ${esc(skillsOf(m).join(', '))}</span></span></section>

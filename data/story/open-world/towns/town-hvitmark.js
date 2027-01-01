@@ -207,7 +207,7 @@ STORY({
     // A master of leatherwork (1 January): crowns for ordinary lessons, a favour for the finest.
     w_camp_bowyer: {
       title: `Old Hakon's Lean-to`,
-      art: 'scene_hvitmark',
+      art: { if: 'picture.scene_hakon_bowyer', art: 'scene_hakon_bowyer', else: 'scene_hvitmark' },
       text: `Old Hakon works under a lean-to of hides behind the hunters' fire. Bows hang from the
              poles, half finished, waiting for the right day. He does not look up. "Sit. Watch. Pay
              if you want to learn faster."`,

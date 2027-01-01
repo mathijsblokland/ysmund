@@ -3,7 +3,10 @@ node_modules
 artwork/inbox/*
 !artwork/inbox/LEESMIJ.md
 _bundle.html
-playtests/ai/
+/playtests/
+# The studio for sounds works here; it also holds the ElevenLabs key.
+/soundwork/werk/
+.DS_Store
 /playthroughs/
 /nightly-playtest.log
 .cache/

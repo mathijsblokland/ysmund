@@ -25,10 +25,12 @@
       stock: { healing_draught: 8, firepot: 12, antidote: 10, resin_bandage: 6, frost_salve: 11 }, buys: true },
     greta: { chapter: 'world', host: 'w_ys_kettle', open: 'Buy and sell at the bar',
       title: 'At the Bar', hello: 'Greta leans on the bar. "Something for the road? And if you made anything worth eating, I will take it off your hands."',
-      stock: { healing_draught: 9 }, buys: true },
+      // A blueprint Hallvard left behind the bar to pay his tab.
+      stock: { healing_draught: 9, bp_cart_harness: 35 }, buys: true },
     lamp_pick: { chapter: 'world', host: 'w_gh_inn', open: 'Buy and sell at the bar',
       title: 'At the Bar', hello: 'The cook of the Lamp and Pick wipes her hands on her apron. "Miners eat like wolves. Got any food? Pies? I pay for pies."',
-      stock: { healing_draught: 9, firepot: 13 }, buys: true },
+      // The Guild clerk drinks here, and sells a few blueprints under the counter.
+      stock: { healing_draught: 9, firepot: 13, bp_lockpicks: 30 }, buys: true },
     striped_sail: { chapter: 'world', host: 'w_sm_tavern', open: 'Buy and sell at the bar',
       title: 'At the Bar', hello: 'The landlady of the Striped Sail looks you over. "Southern prices, northern customers. Let us see what you have."',
       stock: { healing_draught: 9, antidote: 10 }, buys: true },

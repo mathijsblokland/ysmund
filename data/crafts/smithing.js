@@ -9,7 +9,7 @@ RECIPES({
     lockpicks: {
       needs: { iron_bar: 1 },
       test: 3,
-      unlock: ['start', 'rogue', 'story', 'apart', 'experiment'],
+      unlock: ['start', 'rogue', 'apart', 'blueprint', 'experiment'],
       makes: 1,
       item: {
         name: 'Iron Lockpicks',
@@ -21,7 +21,7 @@ RECIPES({
       rogue: true,
       learn: {
         where: 'greyhold',
-        how: 'The Greyhold Guild sells the blueprint. Thieves are born knowing it.',
+        how: 'A blueprint for it is sold at the bar of the Lamp and Pick. The Greyhold Guild sells the blueprint. Thieves are born knowing it.',
         hint: 'The iron needs a fire hot enough to shape it.' } },
 
     iron_spikes: {

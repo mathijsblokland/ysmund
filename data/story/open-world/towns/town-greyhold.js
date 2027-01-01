@@ -56,17 +56,6 @@ STORY({
       choices: [
         { id: 'look-for-people', service: 'hire' },
 
-        { id: 'buy-lockpick-blueprint',
-          title: 'Buy a lockpick blueprint from the Guild clerk ({price} crowns)',
-          show: 'not recipe.lockpicks',
-          price: 30,
-          need: 'rep.guild >= 1',
-          needText: { if: 'rep.guild < 1', text: 'Only for friends of the Guild', else: 'Needs {price} crowns' },
-          text: `The clerk looks left, looks right, and slides a folded paper across the table.
-                 "For opening your own chests, of course." **New recipe: Iron Lockpicks.**`,
-          effect: { recipe: 'lockpicks' },
-          go: 'w_gh_inn' },
-
         { id: 'sleep',
           title: 'Take a room {bed_time} ({price} crowns)',
           repeat: true,

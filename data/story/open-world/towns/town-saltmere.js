@@ -59,24 +59,6 @@ STORY({
       text: `Stalls of saffron, silk, oranges and dried fish. Trade will come later; for now you
              look, listen and try not to buy everything.`,
       choices: [
-        { id: 'buy-wine-recipe',
-          title: 'Buy the recipe for mulled wine ({price} crowns)',
-          show: 'not recipe.mulled_wine',
-          price: 20,
-          text: `"Wine, spices, and berries from the snow," the stallholder says. "Never let it
-                 boil." **New recipe: Mulled Spiced Wine.**`,
-          effect: { recipe: 'mulled_wine' },
-          go: 'w_sm_market' },
-
-        { id: 'buy-draught-recipe',
-          title: 'Buy the recipe for healing draughts ({price} crowns)',
-          show: 'not recipe.healing_draught',
-          price: 25,
-          text: `A herb-seller writes it down for you, slowly, with her tongue between her teeth.
-                 **New recipe: Healing Draught.** Brew it at an alchemy table.`,
-          effect: { recipe: 'healing_draught' },
-          go: 'w_sm_market' },
-
         { id: 'haggle-for-draught',
           title: 'Haggle for a healing draught ({price} crowns)',
           repeat: true,
@@ -272,6 +254,17 @@ STORY({
              tray of small bottles. "If you want to learn, you pay the abbey," she says. "If you want
              to learn everything, you help the sick." `,
       choices: [
+        { id: 'learn-healing-draught',
+          title: 'Learn Healing Draught ({price} crowns)',
+          show: 'not recipe.healing_draught',
+          price: 25,
+          need: 'craft.alchemy >= 1',
+          needText: { if: 'craft.alchemy < 1', text: 'Come back when you know your herbs', else: 'Needs {price} crowns' },
+          text: `The draught every bed in the infirmary has seen. Sister Edda makes you brew it until you can do it with your eyes shut. **New recipe: Healing Draught.**`,
+          effect: { recipe: 'healing_draught' },
+          xp: 1,
+          go: 'w_sm_infirmary' },
+
         { id: 'learn-strong-draught',
           title: 'Learn Strong Draught ({price} crowns)',
           show: 'not recipe.strong_draught',

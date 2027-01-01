@@ -19,6 +19,10 @@ test('the smith in Greyhold teaches for crowns once you are good enough, and the
   assert.ok(button(g, 'Bring her three steel bars').disabled, 'locked without the bars');
   S.mats = Object.assign({}, S.mats, { steel_bar: 3 }); g.at('w_gh_master'); g.pick('Bring her three steel bars');
   assert.ok(S.recipes['masters_toolkit']); assert.equal(S.mats.steel_bar || 0, 0);
+  // The recipes that used to be sold loose in the market are with the masters now.
+  S.gold = 100; S.craftXp = { cooking: 1e6, alchemy: 1e6 }; S.place = 'ysmund'; g.at('w_ys_greta_kitchen'); g.pick('Learn Mulled Spiced Wine'); assert.ok(S.recipes['mulled_wine']);
+  S.place = 'saltmere'; g.at('w_sm_infirmary'); if (!S.recipes['healing_draught']) { g.pick('Learn Healing Draught'); assert.ok(S.recipes['healing_draught']); }
+  g.at('w_sm_market'); assert.ok(!g.has('Buy the recipe'), 'no loose recipes in the market');
 });
 
 test('every master can be reached from the place where they live', () => {

@@ -155,13 +155,13 @@ test('taking a firepot apart may teach you to make one, by luck that Craft helps
   g.w.Math.random = () => 0.3; apart(); assert.equal(H(g).knows(g.S, 'firepot'), true); assert.match(main(g), /learned how it is made: Firepot/);
 });
 
-test('learning in the story: tasting Greta\'s stew, buying a blueprint', () => {
+test('learning in the story: tasting Greta\'s stew; blueprints at the bar', () => {
   const g = inWorld({ cls: 'fighter' });
   g.pick('Go to the Frozen Kettle'); g.nextCards('+2').pick("Eat a bowl of Greta's fish stew");
   assert.equal(H(g).knows(g.S, 'fish_stew'), true);
   assert.equal(g.has("Eat a bowl of Greta's fish stew"), false);
-  g.S.place = 'greyhold'; g.S.gold = 100; g.S.rep.guild = 1; g.at('w_gh_inn'); g.pick('Buy a lockpick blueprint');
-  assert.equal(H(g).knows(g.S, 'lockpicks'), true);
+  // Blueprints are sold at the bar of an inn; reading them is a Lore test (tests/recipes.test.js).
+  assert.equal(g.w.SHOPS.lamp_pick.stock.bp_lockpicks, 30); assert.equal(g.w.SHOPS.greta.stock.bp_cart_harness, 35);
 });
 
 test('crafted items open story choices: spikes on the causeway, lockpicks on the Spire chest, the charm for Siv', () => {

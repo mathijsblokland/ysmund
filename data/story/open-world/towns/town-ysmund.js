@@ -153,6 +153,17 @@ STORY({
       text: `Greta's kitchen is hotter than the bar and smaller than your cart. Pots hang from every
              beam. "I'll teach you," she says. "But not for nothing. The Kettle has to eat too." `,
       choices: [
+        { id: 'learn-mulled-wine',
+          title: 'Learn Mulled Spiced Wine ({price} crowns)',
+          show: 'not recipe.mulled_wine',
+          price: 20,
+          need: 'craft.cooking >= 1',
+          needText: { if: 'craft.cooking < 1', text: 'Come back when you can cook without burning it', else: 'Needs {price} crowns' },
+          text: `Wine, spices and berries from the snow, warmed on the back of the stove. "Never let it boil," Greta says, and lets yours boil to show you why. **New recipe: Mulled Spiced Wine.**`,
+          effect: { recipe: 'mulled_wine' },
+          xp: 1,
+          go: 'w_ys_greta_kitchen' },
+
         { id: 'learn-honey-cakes',
           title: 'Learn Honey Cakes ({price} crowns)',
           show: 'not recipe.honey_cakes',
@@ -345,15 +356,6 @@ STORY({
         ]
       ],
       choices: [
-        { id: 'learn-cart-harness',
-          title: 'Pay Hallvard to teach you a cart harness ({price} crowns)',
-          show: 'not recipe.cart_harness',
-          price: 30,
-          text: `"Three hides, a bit of resin to keep it supple, and you pull two crates more
-                 without breaking your back." **New recipe: Cart Harness.** Make it at a workbench.`,
-          effect: { recipe: 'cart_harness' },
-          go: 'w_ys_wright' },
-
         { id: 'repair-cart',
           title: 'Have Hallvard repair your cart ({price} crowns)',
           show: 'cart_damaged',

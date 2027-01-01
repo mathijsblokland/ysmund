@@ -9,11 +9,11 @@ RECIPES({
     cart_harness: {
       needs: { cured_leather: 2, tallow: 1 },
       test: 3,
-      unlock: ['story', 'experiment'],
+      unlock: ['blueprint', 'experiment'],
       makes: { effect: 'harness' },
       learn: {
         where: 'ysmund',
-        how: 'Hallvard the wainwright in Ysmund teaches it, for a price.',
+        how: 'A blueprint for it is sold at the bar of the Frozen Kettle. Hallvard the wainwright in Ysmund teaches it, for a price.',
         hint: 'More leather, and something to make it supple.' } },
 
     hunters_snare: {

@@ -569,6 +569,14 @@ window.FACES = {
   race_drakkin: { x: 50.4, y: -2, size: 31 },
 };
 window.PICTURE_TEXT = {
+  scene_smith_back_room: 'Watercolour scene: a narrow back room behind a mountain forge, a bench, a soot-black window and a row of fine tools',
+  scene_greta_kitchen: 'Watercolour scene: a small, hot inn kitchen with pots hanging from every beam and a big iron stove',
+  scene_hakon_bowyer: 'Watercolour scene: a lean-to of hides behind a hunters\' fire, half-finished bows hanging from the poles',
+  scene_abbey_infirmary: 'Watercolour scene: a bright abbey infirmary with white beds, herbs drying from the ceiling and shelves of small bottles',
+  scene_abbey_stones: 'Watercolour scene: a ring of old carved standing stones in a walled abbey garden, kept free of moss',
+  scene_lanterns_lit: 'Watercolour scene: a whole town climbing a cliff path at dusk, hundreds of paper lanterns swinging',
+  item_blueprint: 'Watercolour item: a rolled sheet of parchment with a blueprint drawing, tied with string',
+  enemy_hollow_miner: 'Watercolour enemy: a miner emptied by the Silence, frost on his helmet and pick',
   scene_store_bodil: 'Watercolour scene: a scrubbed storeroom counter in a cold harbour town, a broad Watch corporal with inky fingers behind a ledger',
   scene_corvane_house: 'Watercolour scene: a high room in a Saltmere merchant house, full of southern light through tall windows',
   scene_drying_sheds: 'Watercolour scene: the inside of a long wooden fish-drying shed behind a harbour, in half-dark',

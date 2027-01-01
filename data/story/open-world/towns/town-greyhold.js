@@ -242,7 +242,7 @@ STORY({
     // A master of smithing (1 January): crowns for ordinary lessons, a favour for the finest.
     w_gh_master: {
       title: `The Smith's Back Room`,
-      art: 'scene_greyhold_forge',
+      art: { if: 'picture.scene_smith_back_room', art: 'scene_smith_back_room', else: 'scene_greyhold_forge' },
       text: `Behind the forge is a narrow room with a bench, a window black with soot and a row of
              tools that nobody else may touch. The smith wipes her hands. "I teach what I know to
              those who come back. Crowns for the ordinary things. The rest, you earn." `,

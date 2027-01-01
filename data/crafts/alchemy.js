@@ -15,7 +15,7 @@ RECIPES({
       known: ['alchemist'],
       learn: {
         where: 'saltmere',
-        how: 'Sister Edda in Saltmere teaches it, for crowns. Alchemists know it.',
+        how: 'Sister Maren in Saltmere teaches it, for crowns. Alchemists know it.',
         hint: 'The herb wants something sweet from the snow.' } },
 
     antidote: {
@@ -162,7 +162,7 @@ RECIPES({
         text: 'A healing draught with a kick. Heals 10.',
         kind: 'use', heal: 10 },
       sell: { value: 14, likes: ['greyhold'] },
-      learn: { how: 'Sister Edda in Saltmere teaches it, for crowns. It may come to you as your craft grows.', hint: 'Bog herb in strong spirit.' } },
+      learn: { how: 'Sister Maren in Saltmere teaches it, for crowns. It may come to you as your craft grows.', hint: 'Bog herb in strong spirit.' } },
 
     alchemists_retort: {
       level: 5,
@@ -292,7 +292,7 @@ RECIPES({
         text: 'Bitter, then sweet, then nothing at all. Cures Wounded, Exhausted, Frostbitten, Poisoned, Blinded and a hangover.',
         kind: 'use', heal: 2, cures: ['wounded', 'exhausted', 'frostbitten', 'poisoned', 'hungover', 'drunk', 'blinded'] },
       sell: { value: 18, likes: ['ysmund'] },
-      learn: { how: 'Sister Edda in Saltmere teaches it, for crowns. It may come to you as your craft grows.', hint: 'The three herbs every healer keeps, and honey.' } },
+      learn: { how: 'Sister Maren in Saltmere teaches it, for crowns. It may come to you as your craft grows.', hint: 'The three herbs every healer keeps, and honey.' } },
 
     fire_oil: {
       level: 9,
@@ -370,7 +370,7 @@ RECIPES({
         text: 'Venom against venom. Cures Poisoned, and Poison ward for 2 days.',
         kind: 'use', cures: ['poisoned'], cond: 'poison_ward', days: 2 },
       sell: { value: 20 },
-      learn: { how: 'Sister Edda in Saltmere teaches it, for crowns. It may come to you as your craft grows.', hint: 'The venom itself, and a bog herb.' } },
+      learn: { how: 'Sister Maren in Saltmere teaches it, for crowns. It may come to you as your craft grows.', hint: 'The venom itself, and a bog herb.' } },
 
     liquid_courage: {
       level: 12,
@@ -573,7 +573,7 @@ RECIPES({
         text: 'Gilded glass that never cracks. +1 on Alchemy tests, and your alchemy can be epic without a rare material.',
         kind: 'tool', craft: { alchemy: 1 }, epic: ['alchemy'] },
       sell: { value: 80 },
-      learn: { how: 'Sister Edda in Saltmere teaches it, for a favour. It may come to you as your craft grows.', hint: 'Copper, gold and glass.' } },
+      learn: { how: 'Sister Maren in Saltmere teaches it, for a favour. It may come to you as your craft grows.', hint: 'Copper, gold and glass.' } },
 
     alkahest: {
       level: 21,

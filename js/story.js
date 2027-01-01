@@ -21,6 +21,7 @@
     tries: (S, k, here) => window.H.tries(S, here, k),
     visited: (S, k) => (S.visited || {})[k], market: (S, k) => !window.H.tradeClosed(S, k),      // market.ysmund: the people there still trade with you
     strain: (S, k) => (S.sore || {})[k],                                                           // strain.spire: how sore you are, until you rest
+    picture: (S, k) => !!(window.IMAGES || {})[k],                                                  // picture.scene_x: that picture is in the game
     made: (S, k) => (S.made || {})[k] || 0,                                                        // made.lockpicks: how often you made it well
     craft: (S, k) => window.H.craftLevel(S, k)                                                     // craft.smithing: your craft level in it
   };

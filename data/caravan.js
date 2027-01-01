@@ -64,10 +64,20 @@
     hire: {
       places: { ysmund: 'w_ys_kettle', greyhold: 'w_gh_inn', saltmere: 'w_sm_tavern', camp: 'w_camp_fire' },
       refresh: 3,
-      names: {
-        ysmund: ['Halla', 'Bjarni', 'Sigrun', 'Odd', 'Tova'], greyhold: ['Korra', 'Dunmar', 'Ashka', 'Brakk', 'Vessa'],
-        saltmere: ['Mirelle', 'Tamsin', 'Pell', 'Oriel', 'Fen'], camp: ['Ulla', 'Kaari', 'Toke', 'Ingvi', 'Sefa']
+      // Who you meet where: folk and how often (a weight), per town.
+      folks: {
+        ysmund: { human: 3, rimeborn: 1, felari: 1, frogfolk: 1 }, greyhold: { drakkin: 3, human: 2, felari: 1 },
+        saltmere: { frogfolk: 2, felari: 2, human: 1, drakkin: 1 }, camp: { rimeborn: 4, human: 1 }
       },
+      // Names per folk, men (m) and women (f). A hire gets a face of their folk and kind: portrait_hire_<folk>_<m|f><1|2>.
+      names: {
+        human: { m: ['Bjarni', 'Odd', 'Halvar', 'Torstein'], f: ['Halla', 'Sigrun', 'Tova', 'Ragna'] },
+        rimeborn: { m: ['Toke', 'Ingvi', 'Eiri', 'Solvar'], f: ['Ulla', 'Kaari', 'Sefa', 'Isvi'] },
+        frogfolk: { m: ['Burrok', 'Fen', 'Quill', 'Mudd'], f: ['Tamsin', 'Lilka', 'Reeda', 'Cressa'] },
+        felari: { m: ['Oriel', 'Sarrin', 'Tavish', 'Kesh'], f: ['Mirelle', 'Ashka', 'Vessa', 'Sulai'] },
+        drakkin: { m: ['Brakk', 'Dunmar', 'Torgar', 'Vhorn'], f: ['Korra', 'Rhazka', 'Drava', 'Skeld'] }
+      },
+      faces: 2,
       roles: { ysmund: ['guard', 'trader', 'cook'], greyhold: ['guard', 'gatherer', 'scout'], saltmere: ['trader', 'cook', 'gatherer'], camp: ['scout', 'gatherer', 'guard'] },
       mottos: [
         // Goals count only from the day they join you, so what you did before does not count.
@@ -75,7 +85,14 @@
         { motto: '"Never back down."', goal: { type: 'roadFights', n: 10 }, goalTxt: 'Win 10 fights on the road with them along', reward: 'gold' },
         { motto: '"I want to see the whole coast before I settle."', goal: { type: 'places', n: 5 }, goalTxt: 'Arrive at all 5 places of the coast together, the Drowned Spire too', reward: 'gold' },
         { motto: '"I\'ll earn enough to buy my mother a house."', goal: { type: 'earned', n: 150 }, goalTxt: 'Pay them 150 crowns in wages', reward: 'gold' },
-        { motto: '"Somewhere out there is something nobody has seen."', goal: { type: 'searches', n: 6 }, goalTxt: 'Send them on 6 good search parties', reward: 'gold' }
+        { motto: '"Somewhere out there is something nobody has seen."', goal: { type: 'searches', n: 6 }, goalTxt: 'Send them on 6 good search parties', reward: 'gold' },
+        { motto: '"The road owes me a fortune."', goal: { type: 'profit', n: 150 }, goalTxt: 'Make 150 crowns trading profit while they travel with you', reward: 'gold' },
+        { motto: '"I have never lost a fight I finished."', goal: { type: 'fights', n: 8 }, goalTxt: 'Win 8 fights with them along', reward: 'gold' },
+        { motto: '"Just get me through the winter."', goal: { type: 'days', n: 20 }, goalTxt: 'Travel 20 days together', reward: 'gold' },
+        { motto: '"My grandmother\'s recipes were lost. I will find new ones."', goal: { type: 'recipes', n: 3 }, goalTxt: 'Learn 3 new recipes while they travel with you', reward: 'recipe' },
+        { motto: '"I want to sleep under every roof on this coast."', goal: { type: 'places', n: 4 }, goalTxt: 'Arrive at 4 places of the coast together', reward: 'gold' },
+        { motto: '"I lost something out there. I will know it when I see it."', goal: { type: 'searches', n: 4 }, goalTxt: 'Send them on 4 good search parties', reward: 'gold' },
+        { motto: '"Pay me fair and I will follow you anywhere."', goal: { type: 'earned', n: 100 }, goalTxt: 'Pay them 100 crowns in wages', reward: 'gold' }
       ]
     }
   };

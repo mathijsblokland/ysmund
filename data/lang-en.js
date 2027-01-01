@@ -229,7 +229,7 @@ window.LANG.en = {
     gatherLeft: '{t} ({n} of {m} left this week)', gatherAgain: '{t}. Again on day {d}', gatherFound: '{t} <b>Found: {f}.</b>', gatherNothing: '{t} <b>You come back empty-handed.</b>',
     hireLook: 'Look for people to hire', hireTitle: 'Looking for Hands', hireNobody: 'Nobody here is looking for work right now. Try again in a few days.',
     hireOne: 'Word gets round that you are hiring. Someone comes over to your table.', hireTwo: 'Word gets round that you are hiring. Two people come over to your table.',
-    hireWho: '{r}, level {l}. {m}', hireHim: 'Hire {n} ({r}, {w} crowns a day)', hireNoSeat: 'No seat left on your cart',
+    hireWho: '{f}, {r}, level {l}. {m}', hireHim: 'Hire {n} ({r}, {w} crowns a day)', hireNoSeat: 'No seat left on your cart',
     hireDone: '{n} throws a bag on your cart. <b>{n} joins your crew.</b> Wages are due every day, in town and on the road.',
     exLook: 'Send out a search party', exTitle: 'Search Parties', exSiteTitle: 'Planning the Search',
     exIntro: 'Your crew gathers round. There are places near {p} where nobody goes any more, and that is exactly why there may be something left to find.',

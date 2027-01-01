@@ -119,14 +119,23 @@
   H.covered = S_ => !!(CV().carts[ensureCaravan(S_).cart.kind] || {}).covered;
   H.buyCart = (S_, kind) => { const c = ensureCaravan(S_).cart, K = CV().carts[kind]; c.kind = kind; c.cap = K.cap + (c.harness ? CR().harnessBonus : 0); c.cond = 'intact'; c.hp = K.tough; if (c.fit && !CV().fitFrom.includes(kind)) delete c.fit; };
   // People for hire at an inn: a new pair every few days.
+  // A person for hire: a folk that fits the town (by weight), a name of that folk nobody on your cart has, and a face.
+  function someone(place, taken) {
+    const HI = CV().hire, W_ = HI.folks[place] || { human: 1 }, all = Object.entries(W_), sum = all.reduce((a, [, w]) => a + w, 0);
+    let r = Math.random() * sum, folk = all[0][0];
+    for (const [f, w] of all) { if (r < w) { folk = f; break; } r -= w; }
+    const kind = Math.random() < 0.5 ? 'm' : 'f', pool = HI.names[folk][kind].filter(n => !taken.has(n)), list = pool.length ? pool : HI.names[folk][kind];
+    const name = list[Math.floor(Math.random() * list.length)]; taken.add(name);
+    return { name, folk, face: `portrait_hire_${folk}_${kind}${1 + Math.floor(Math.random() * (HI.faces || 2))}` };
+  }
   function hiresAt(place) {
     ensureCaravan(E.S); const HI = CV().hire; let h = E.S.hires[place];
     if (!h || h.day + HI.refresh <= today(E.S)) {
       // Never sort with a random answer: how often sort asks differs per phone and per Node version.
-      const names = shuffle(HI.names[place].slice());
       const mottos = shuffle(HI.mottos.slice()), roles = shuffle(HI.roles[place].slice());   // two different people
-      h = E.S.hires[place] = { day: today(E.S), list: [0, 1].map(i => { const mt = mottos[i % mottos.length], lv = 1 + Math.floor(Math.random() * 3);
-        return { id: `h_${place}_${today(E.S)}_${i}`, name: names[i], role: roles[i % roles.length], lv, wage: lv + 1, motto: mt.motto, goal: Object.assign({}, mt.goal), goalTxt: mt.goalTxt, reward: mt.reward, from: place }; }) }; save();   // the same two people when you open the game again
+      const taken = new Set(E.S.crew.map(x => x.name).concat(...Object.values(E.S.hires).map(o => (o.list || []).map(x => x.name))));   // nobody twice along the coast
+      h = E.S.hires[place] = { day: today(E.S), list: [0, 1].map(i => { const mt = mottos[i % mottos.length], lv = 1 + Math.floor(Math.random() * 3), who = someone(place, taken);
+        return { id: `h_${place}_${today(E.S)}_${i}`, name: who.name, folk: who.folk, face: who.face, role: roles[i % roles.length], lv, wage: lv + 1, motto: mt.motto, goal: Object.assign({}, mt.goal), goalTxt: mt.goalTxt, reward: mt.reward, from: place }; }) }; save();   // the same two people when you open the game again
     }
     return h.list.filter(m => !E.S.crew.some(x => x.id === m.id) && !(E.S.flags.parted || {})[m.id]);
   }

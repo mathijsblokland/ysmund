@@ -97,6 +97,7 @@ Zonder `once`, `repeat` of `cooldown` onthoudt het spel een keuze met tekst of e
 | `quest.q_coffin is active` (of `done`, `started`, `not started`) | het zo met de taak staat |
 | `item.firepot` · `item.firepot >= 2` · `material.salt` · `recipe.fish_stew` | je dat hebt of kent |
 | `made.lockpicks >= 3` · `craft.smithing >= 2` | zo vaak goed gemaakt · je craftlevel in dat vak |
+| `picture.scene_x` | dat beeld zit al in de game. Handig voor een eigen beeld met een reserve: `art: { if: 'picture.scene_x', art: 'scene_x', else: 'scene_oud' }` |
 | `learned.velvet_purse` · `skill.lore >= 3` · `rep.watch >= 1` · `condition.wounded` · `known.ruin` | |
 | `gold >= 10` · ook `health`, `max_health`, `level`, `act`, `nights`, `day`, `journeys`, `blessings`, `nights_left`, `open_tasks` | met `>=`, `<=`, `>`, `<` of `is` |
 | `class is mage` · `race is felari` · `background is hunter` · `place is ysmund` · `scene is chapter_end` | |

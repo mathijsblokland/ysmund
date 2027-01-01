@@ -246,3 +246,24 @@ test('Hallvard and the smith of Greyhold mend a worn cart for less; an old save 
   assert.ok(!r.choices().some(c => /tighten|repair your cart/.test(c)));
   H(r).damageCart(r.S); r.S.place = 'greyhold'; r.at('w_gh_forge'); r.pick('Have the smith repair your broken cart'); assert.deepEqual([r.S.cart.cond, r.S.cart.hp, r.S.gold], ['intact', 30, 84]);
 });
+
+test('people for hire: a folk that fits the town, a name of that folk, a face of their own, and no name twice along the coast', () => {
+  const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
+  const w = g.w, HI = w.CARAVAN.hire, seen = new Set();
+  assert.ok(HI.mottos.length >= 12, 'enough mottos');
+  for (let round = 0; round < 6; round++) {
+    g.S.hires = {}; seen.clear();
+    for (const place of Object.keys(HI.places)) for (const m of w.H.hires(g.S, place)) {
+      assert.ok(HI.folks[place][m.folk], `${m.folk} belongs in ${place}`);
+      const kind = HI.names[m.folk].m.includes(m.name) ? 'm' : 'f';
+      assert.ok(HI.names[m.folk][kind].includes(m.name), `${m.name} is a ${m.folk} name`);
+      assert.match(m.face, new RegExp(`^portrait_hire_${m.folk}_${kind}[12]$`));
+      assert.ok(!seen.has(m.name), `${m.name} only once`); seen.add(m.name);
+    }
+  }
+  // Their folk is named in the inn, and the crew card shows their face once the picture exists.
+  g.S.hires = {}; g.S.place = 'camp'; const m = w.H.hires(g.S, 'camp')[0]; g.S.hireBack = 'w_camp_fire'; g.at('w_hire');
+  assert.ok(g.q('#app').textContent.includes(`${m.name}, ${w.LANG.en.races[m.folk].name}`));
+  w.IMAGES[m.face] = 'images/race_' + m.folk + '.webp'; g.at('w_hire'); assert.ok(g.q('#app img[src="images/race_' + m.folk + '.webp"]'), 'face in the inn');
+  delete w.IMAGES[m.face];
+});

@@ -284,14 +284,13 @@ STORY({
             `At noon they cut the snow down in blocks, and Greyhold makes up for lost time. Every
              hammer, every bell, every miner. Somebody is beating a pan with a spoon only because
              it is allowed.`,
-            `Dagna shouts something in your ear. You think it is *thank you*. **+30 crowns, +2
-             Greyhold Guild.**`
+            `Dagna shouts something in your ear. You think it is *thank you*. **+30 crowns.**`
           ] },
         { if: 'flag.quiet_end is powder',
           text: `Eleven families stand in front of a white field. An old man points out where his
                  door was. Then they get shovels. "Nobody is under it," says Dagna. "I have done
                  this for thirty years, and I have never before been able to say that." **+20
-                 crowns, +1 Greyhold Guild.**` },
+                 crowns.**` },
         { if: 'flag.quiet_end is fell',
           text: `You drink something hot that tastes of soot. Round you, people are counting. They
                  count twice. Everybody is there. "Then it is only roofs," says Dagna. "I *like*

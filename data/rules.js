@@ -395,6 +395,13 @@ window.RULES = {
   },
 
   factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants'],
+  // Reputation is hard won and easily lost (1 January). Mild on purpose: a friend costs work, an enemy is rare.
+  //   slow      from this standing on, one point needs this many good turns (Friendly 2, Devoted 3)
+  //   rivalEvery  every so many points you win with a faction, its rival (TRADE.rivals) trusts you one less, never below TRADE.rivalFloor
+  //   betrayed  a loss while you are at least Friendly costs one more
+  //   fade      a friend you do nothing for slips back: one point after so many days, never below 'to' (only in the Rimewild)
+  //   crime     a theft that is noticed: the Watch and the faction of the town where it happened
+  repRules: { slow: [[2, 2], [4, 3]], rivalEvery: 2, betrayed: { from: 2, extra: 1 }, fade: { from: 2, days: 12, to: 1 }, crime: { watch: -1, home: -1 } },
   // Where you meet a faction, if you have not dealt with it before (Reputation shows only factions you met).
   factionHome: { quay: 'ysmund', rimeborn: 'camp', guild: 'greyhold', merchants: 'saltmere' }
 };

@@ -2,6 +2,12 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'factions', version: '0.1.5', date: '2027-01-01', title: 'Friends are hard won',
+    items: [
+      'The better a faction already thinks of you, the more it takes to rise further. Sometimes a good turn only makes them think a little better of you.',
+      'Winning one faction over makes its rival a little colder. Friends you do nothing for slowly forget you, and letting a friend down costs more than it would with a stranger.',
+      'Stories no longer say how much your standing changed: the notes under the story show who thinks better or worse of you.'
+    ] },
   { v: 'hero-creation', version: '0.1.5', date: '2027-01-01', title: 'Watch your hero take shape',
     items: [
       'Making a hero looks new. The folks stand in a row and the one you pick steps forward, with everything about your choice right below.',

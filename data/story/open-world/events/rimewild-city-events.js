@@ -452,7 +452,7 @@ STORY({
         { id: 'buy-her-a-drink',
           title: 'Buy her a drink ({price} crowns)',
           price: 3,
-          text: '"Smart," she says, and tells you which inns on the pass are safe. **+1 Quay.**',
+          text: '"Smart," she says, and tells you which inns on the pass are safe. ',
           effect: { rep: { quay: 1 } },
           go: '@after' },
 
@@ -474,7 +474,7 @@ STORY({
           title: 'Race them',
           check: { skill: 'survival', level: 3 },
           success: {
-            text: 'You win by a nose and fall off at the finish. The camp roars. **+1 Rimeborn.**',
+            text: 'You win by a nose and fall off at the finish. The camp roars. ',
             effect: { rep: { rimeborn: 1 } },
             xp: 2,
             go: '@after'
@@ -524,7 +524,7 @@ STORY({
           check: { skill: 'arms', level: 3 },
           success: {
             text: `You throw him into a snowdrift. He climbs out laughing and offers you his hand.
-                   **+1 Rimeborn.**`,
+                   `,
             effect: { rep: { rimeborn: 1 } },
             xp: 2,
             go: '@after'
@@ -703,7 +703,7 @@ STORY({
             text: `The grey hood does not notice. A little later there is a shout behind you, and
                    somebody turns out her pockets, and stares at what is in them. She looks round,
                    and finds you, and bows. That evening six crowns lie on your windowsill. **+6
-                   crowns, +1 Sunken Quay.**`,
+                   crowns.**`,
             effect: { gold: 6, rep: { quay: 1 } },
             xp: 1,
             go: '@after'
@@ -718,8 +718,7 @@ STORY({
         { id: 'give-to-guards',
           title: 'Walk up to the guards and hand it over',
           text: `They look at the ring, and at you, and are almost sorry that it is so simple.
-                 "Which way did they go?" You point. It is not quite the right way. **+1 Saltmere
-                 Merchants.**`,
+                 "Which way did they go?" You point. It is not quite the right way.`,
           effect: { rep: { merchants: 1 } },
           go: '@after' }
       ]

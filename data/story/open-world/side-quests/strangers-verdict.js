@@ -272,14 +272,14 @@ STORY({
       text: { first: [
         { if: 'flag.verdict_end is vinna or flag.verdict_end is eivin',
           text: `"It was just," says Siv. "Just is not the same as good. But we asked for just."
-                 She gives you smoked whale for the road. **+1 Rimeborn Clans, +1 Smoked Whale.**` },
+                 She gives you smoked whale for the road. **+1 Smoked Whale.**` },
         { if: 'flag.verdict_end is line',
           text: [
             `The next morning, somebody has hung a skin between the two halves, to keep the wind
              off the dog. By evening there is a second skin. Nobody in the camp says a word about
              it. They are all looking at it.`,
             `Siv puts a fur hat on your head herself. "Come and judge again," she says. "When we
-             have cut something else." **+2 Rimeborn Clans, +1 Fur Hat.**`
+             have cut something else." **+1 Fur Hat.**`
           ] },
         { if: 'flag.verdict_end is camp',
           text: [
@@ -288,7 +288,7 @@ STORY({
                same ears. Last night, Siv tells you, they came at the same time. They blamed the
                weather.`,
               { if: 'flag.verdict_firm',
-                text: '**+1 Rimeborn Clans, +1 Smoked Whale.**',
+                text: '**+1 Smoked Whale.**',
                 else: '**+1 Smoked Whale.**' }
             ]
           ] }

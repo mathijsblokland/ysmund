@@ -45,8 +45,7 @@ STORY({
           title: 'Tell Siv her hunters are safe',
           show: 'quest.q_hunt is active and flag.hunters_found',
           text: `Siv closes her eyes and breathes out for a long time. Then she presses a bone
-                 charm into your hand. "From now on, you have a place at our fires." **+15 crowns,
-                 +2 Rimeborn.**`,
+                 charm into your hand. "From now on, you have a place at our fires." **+15 crowns.**`,
           effect: { quest: { q_hunt: 'done' }, gold: 15, rep: { rimeborn: 2 } },
           xp: 5,
           go: 'w_camp_elder' }

@@ -284,7 +284,7 @@ STORY({
           show: 'flag.false_light',
           once: 'c3_accuse',
           text: `For a heartbeat the smile slips. Then it is back. "My grandmother's business,"
-                 Ismay says. "And she paid for it, in a way. Good day." **−1 Saltmere Merchants.**
+                 Ismay says. "And she paid for it, in a way. Good day." 
                  But you saw her face.`,
           effect: { rep: { merchants: -1 }, flag: 'c3_accused' },
           xp: 2,

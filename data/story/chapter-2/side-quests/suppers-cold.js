@@ -452,7 +452,7 @@ STORY({
                 text: 'Pell talks the whole time.',
                 else: `Pell wakes up on the third day, in the middle of the soup, and asks why
                        everybody is staring.` },
-              'Runa has put your bowl next to hers. **+30 crowns, +2 Greyhold Guild.**'
+              'Runa has put your bowl next to hers. **+30 crowns.**'
             ]
           ] },
         { if: 'flag.supper_end is four',
@@ -463,7 +463,7 @@ STORY({
               { if: 'flag.pell_home',
                 text: 'Pell sits between Runa and the fire and holds on to both.',
                 else: 'Pell wakes up on the third day, and asks for turnip.' },
-              '**+20 crowns, +1 Greyhold Guild.**'
+              '**+20 crowns.**'
             ]
           ] },
         { if: 'flag.supper_end is one',

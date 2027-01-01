@@ -11,7 +11,8 @@
   //   health      at level 1; it grows with the level of the fight (data/rules.js: scale)
   //   damage      what a blow of it costs you
   //   difficulty  how hard it is to hit
-  //   causes      a condition it can give you: 'frostbitten', 'poisoned' (data/rules.js: conditions)
+  //   causes      what its blow can give you, and how often: { wounded: 'sometimes' } or { poisoned: 'often' }
+//               (data/rules.js: conditions, and foe.chance). Never every time.
   //   boss        true: a boss. It is never a variant and cannot be stunned
   //   unique      true: there is only one of it, so it is never a variant
   //   phase       { below: 0.5, heals: 5, damage: 1 }: once, when it has less than this part of its health left, it heals and hits harder
@@ -30,7 +31,8 @@
     if (!e.name) wrong(id, 'an enemy needs a name');
     if (!KINDS.includes(e.kind)) wrong(id, `kind is one of ${KINDS.join(', ')}`);
     for (const k of ['health', 'damage', 'difficulty']) if (typeof e[k] !== 'number') wrong(id, `${k} must be a number`);
-    if (e.causes && !R.conditions[e.causes]) wrong(id, `the condition "${e.causes}" does not exist`);
+    if (e.causes) { if (typeof e.causes !== 'object') wrong(id, "causes is { condition: 'sometimes' } or 'often'");
+      for (const [c, w] of Object.entries(e.causes)) { if (!R.conditions[c]) wrong(id, `the condition "${c}" does not exist`); if (!R.foe.chance[w]) wrong(id, `how often "${c}": ${Object.keys(R.foe.chance).join(' or ')}`); } }
     const out = { type: e.kind, hp: e.health, dmg: e.damage, dc: e.difficulty };
     if (e.boss) out.boss = true;
     if (e.causes) out.hit = e.causes;

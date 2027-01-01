@@ -480,7 +480,7 @@ const H = window.H = {
   addCard, addXp, blessings,
   addCondition(S, c) { if (immuneTo(S, c)) return; if (!S.conditions[c]) { S.condFrom = S.condFrom || {}; S.condFrom[c] = nowDayOf(S); } S.conditions[c] = true; reconcile(S); },
   removeCondition(S, c) { delete S.conditions[c]; },
-  rest(S) { ['wounded', 'exhausted', 'frostbitten', 'poisoned'].forEach(c => delete S.conditions[c]); S.hp = maxhp(S); delete S.sore; }   // sore: tries that need a rest first (the Spire chest)
+  rest(S) { ['wounded', 'exhausted', 'frostbitten', 'poisoned', 'blinded'].forEach(c => delete S.conditions[c]); if (S.place === 'saltmere') delete S.conditions.marked; /* a night under the abbey's roof lifts a mark */ S.hp = maxhp(S); delete S.sore; }   // sore: tries that need a rest first (the Spire chest)
 };
 
 // ---------- new hero ----------
@@ -541,7 +541,7 @@ const SKILL_STYLE = {
 };
 const FIGHT_COLOUR = '#5E1F1A';   // dark maroon: a choice that starts a fight
 const PLAIN_COLOUR = '#2B2118';   // ink: a choice without a test
-const COND_STYLE = { tipsy: ['#E9C46A', 'mug'], drunk: ['#F0A04B', 'mug'], hungover: ['#C9A55A', 'drop'], near_death: ['#B9A6D6', 'moon'], well_fed: ['#8FB56A', 'leaf'], warm: ['#E0A040', 'flame'], wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'], stoneskin: ['#9FB0BC', 'shield'], battle_fury: ['#E0806A', 'swords'], fortune: ['#F2C46E', 'dice'], shadowed: ['#B9A6D6', 'mask'], poison_ward: ['#8FB56A', 'drop'], night_eyes: ['#A9B6E0', 'eye'], quiet_road: ['#7FC0C1', 'compass'], phoenix: ['#F0A04B', 'flame'], clear_mind: ['#A9D6D2', 'book'], silver_tongue: ['#E9C46A', 'talk'], hardy: ['#8FB56A', 'heart'], swift: ['#7FC0C1', 'run'], warded: ['#A9D6D2', 'diamondgem'] };
+const COND_STYLE = { tipsy: ['#E9C46A', 'mug'], drunk: ['#F0A04B', 'mug'], hungover: ['#C9A55A', 'drop'], near_death: ['#B9A6D6', 'moon'], well_fed: ['#8FB56A', 'leaf'], warm: ['#E0A040', 'flame'], wounded: ['#E0806A', 'heart'], frostbitten: ['#5E9A9B', 'drop'], poisoned: ['#8FB56A', 'leaf'], exhausted: ['#B9A6D6', 'moon'], inspired: ['#F2C46E', 'star'], blinded: ['#9FB0BC', 'eye'], marked: ['#B9A6D6', 'moon'], disarmed: ['#E0A040', 'sword'], sundered: ['#A9D6D2', 'shield'], stunned: ['#A9D6D2', 'frost'], stoneskin: ['#9FB0BC', 'shield'], battle_fury: ['#E0806A', 'swords'], fortune: ['#F2C46E', 'dice'], shadowed: ['#B9A6D6', 'mask'], poison_ward: ['#8FB56A', 'drop'], night_eyes: ['#A9B6E0', 'eye'], quiet_road: ['#7FC0C1', 'compass'], phoenix: ['#F0A04B', 'flame'], clear_mind: ['#A9D6D2', 'book'], silver_tongue: ['#E9C46A', 'talk'], hardy: ['#8FB56A', 'heart'], swift: ['#7FC0C1', 'run'], warded: ['#A9D6D2', 'diamondgem'] };
 
 // ---------- pictures: real image, or its description in a placeholder ----------
 // below: the picture starts under the top bar, so the bar does not hide the top of it (faces). placeArt puts it
@@ -1728,7 +1728,7 @@ const PART = {
   get PACKMSG() { return PACKMSG; }, set PACKMSG(v) { PACKMSG = v; },
   get KVSHEET() { return KVSHEET; }, set KVSHEET(v) { KVSHEET = v; },
   get ACC() { return ACC; }, set ACC(v) { ACC = v; },
-  blessings, reshuffle, classTalents, forgetTalents, reconcile, R, addXp, chapter, ui, passive, foeName, save,
+  COND_STYLE, blessings, reshuffle, classTalents, forgetTalents, reconcile, R, addXp, chapter, ui, passive, foeName, save,
   levelGate, render, skill, iname, pname, L, sname, maxhp, passiveFrom, edge, H, clamp, showCheck, isClassCard, val, W,
   parchment, esc, chip, goldBtn, $, go, screen, hud, nav, bindChrome, tryAgain, backToStep, ename, darkChip, slot,
   itemIcon, refPic, coach, buzz, itemColour, tipCard, tipLab, itemKind, tipName, tipText, idesc, matPic, section,

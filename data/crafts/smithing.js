@@ -134,8 +134,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Quick Knife',
-        text: 'Short, light and always first. +1 damage on weapon attacks, +1 Stealth, and you act sooner in a fight.',
-        kind: 'gear', slot: 'main', weaponDmg: 1, skills: { stealth: 1 }, passive: { quick: 1 } },
+        text: 'Short, light and always first. +1 damage on weapon attacks, +1 Stealth, and you act sooner in a fight. A good cut leaves them Wounded.',
+        kind: 'gear', slot: 'main', weaponDmg: 1, skills: { stealth: 1 }, passive: { quick: 1 }, causes: { wounded: 'good' } },
       sell: { value: 22 },
       learn: { how: 'It may come to you as your craft grows, or somebody on the road may show you or you may see it when you take one apart.', hint: 'A blade with a bone grip.' } },
 
@@ -187,8 +187,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Hunting Spear',
-        text: 'Long enough to strike before they reach you. +1 damage on weapon attacks, +2 more in the first round.',
-        kind: 'gear', slot: 'main', weaponDmg: 1, passive: { firstRoundDmg: 2 } },
+        text: 'Long enough to strike before they reach you. +1 damage on weapon attacks, more in the first round. A good thrust leaves them Wounded.',
+        kind: 'gear', slot: 'main', weaponDmg: 1, passive: { firstRoundDmg: 2 }, causes: { wounded: 'good' } },
       sell: { value: 24 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'A blade on a long haft.' } },
 
@@ -353,8 +353,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Shieldbreaker',
-        text: 'A hammer for men in armour. +2 damage on weapon attacks, +1 more against people.',
-        kind: 'gear', slot: 'main', weaponDmg: 2, vs: { human: 1 } },
+        text: 'A hammer for men in armour. +2 damage on weapon attacks, more against people. A good blow can leave them Disarmed.',
+        kind: 'gear', slot: 'main', weaponDmg: 2, vs: { human: 1 }, causes: { disarmed: 'good' } },
       sell: { value: 48 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Steel, a stone head, a leather grip.' } },
 
@@ -400,8 +400,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'War Hammer',
-        text: 'Slow to swing and impossible to stop. Two hands. +3 damage on weapon attacks, but you act later.',
-        kind: 'gear', slot: 'main', weaponDmg: 3, twoHanded: true, passive: { quick: -1 } },
+        text: 'Slow to swing and impossible to stop. Two hands. +3 damage on weapon attacks, but you act later. A good blow leaves them Sundered.',
+        kind: 'gear', slot: 'main', weaponDmg: 3, twoHanded: true, passive: { quick: -1 }, causes: { sundered: 'good' } },
       sell: { value: 56 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'A lot of steel on a long haft.' } },
 
@@ -551,8 +551,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Sweeping Glaive',
-        text: 'A blade on a pole, for crowds. Two hands. +3 damage on weapon attacks, and each swing also hits the next enemy for 2.',
-        kind: 'gear', slot: 'main', weaponDmg: 3, twoHanded: true, passive: { cleave: 2 } },
+        text: 'A blade on a pole, for crowds. Two hands. +3 damage on weapon attacks, and each swing also hits the next enemy. A good cut leaves them Wounded.',
+        kind: 'gear', slot: 'main', weaponDmg: 3, twoHanded: true, passive: { cleave: 2 }, causes: { wounded: 'good' } },
       sell: { value: 84 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Steel on a long pole.' } },
 
@@ -564,8 +564,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Frostbane',
-        text: 'Cold steel that remembers the Beacon. +3 damage on weapon attacks, +2 more against the Silence, +1 against beasts.',
-        kind: 'gear', slot: 'main', weaponDmg: 3, vs: { silence: 2, beast: 1 } },
+        text: 'Cold steel that remembers the Beacon. +3 damage on weapon attacks, +2 more against the Silence, more against beasts, and every hit leaves them Frostbitten.',
+        kind: 'gear', slot: 'main', weaponDmg: 3, vs: { silence: 2, beast: 1 }, causes: { frostbitten: 'hit' } },
       sell: { value: 100 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Frost steel and silver.' } },
 

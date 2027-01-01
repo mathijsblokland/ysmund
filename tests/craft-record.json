@@ -24312,6 +24312,7 @@
    "hint": "Yellow powder in spirit, in glass.",
    "item": {
     "aoe": true,
+    "causes": "sundered",
     "dmg": 4,
     "kind": "use"
    },
@@ -24337,7 +24338,7 @@
    "value": 14,
    "words": [
     "Acid Flask",
-    "It eats through mail and locks alike. Thrown: 4 damage to every enemy."
+    "It eats through mail and locks alike. Thrown: it burns every enemy, and leaves them Sundered: the next blow does double."
    ]
   },
   "aegis_rune": {
@@ -24812,8 +24813,8 @@
   "blinding_dust": {
    "hint": "Salt and yellow powder, thrown in the eyes.",
    "item": {
-    "kind": "use",
-    "stun": true
+    "causes": "blinded",
+    "kind": "use"
    },
    "knownBy": [],
    "likedIn": [],
@@ -24836,7 +24837,7 @@
    "value": 9,
    "words": [
     "Blinding Dust",
-    "Thrown in their eyes: every ordinary enemy loses its next turn."
+    "Thrown in their eyes: every enemy is Blinded and swings wild."
    ]
   },
   "bottled_fog": {
@@ -25377,6 +25378,9 @@
    "hint": "A paper rune, made sweet.",
    "item": {
     "cond": "warded",
+    "cures": [
+     "marked"
+    ],
     "days": 3,
     "kind": "use"
    },
@@ -25401,7 +25405,7 @@
    "value": 40,
    "words": [
     "Courage Rune",
-    "Nothing gets in. Warded for 3 days: the first blow in each fight does nothing, and neither cold nor poison takes hold."
+    "Nothing gets in. It lifts a Mark, and you are Warded for 3 days: the first blow in each fight does nothing, and neither cold nor poison takes hold."
    ]
   },
   "craftsmans_apron": {
@@ -26453,6 +26457,9 @@
   "frost_staff": {
    "hint": "Wood, a rune, a frost crystal.",
    "item": {
+    "causes": {
+     "frostbitten": "good"
+    },
     "kind": "gear",
     "skillDmg": {
      "arcana": 2
@@ -26483,7 +26490,7 @@
    "value": 50,
    "words": [
     "Frost Staff",
-    "Rime grows along it. Two hands. +2 damage on Arcana spells."
+    "Rime grows along it. Two hands. +2 damage on Arcana spells. A good spell leaves them Frostbitten."
    ]
   },
   "frost_steel": {
@@ -26513,6 +26520,9 @@
   "frostbane": {
    "hint": "Frost steel and silver.",
    "item": {
+    "causes": {
+     "frostbitten": "hit"
+    },
     "kind": "gear",
     "slot": "main",
     "vs": {
@@ -26543,12 +26553,15 @@
    "value": 100,
    "words": [
     "Frostbane",
-    "Cold steel that remembers the Beacon. +3 damage on weapon attacks, +2 more against the Silence, +1 against beasts."
+    "Cold steel that remembers the Beacon. +3 damage on weapon attacks, +2 more against the Silence, more against beasts, and every hit leaves them Frostbitten."
    ]
   },
   "frostbrand": {
    "hint": "Steel and a silver rune.",
    "item": {
+    "causes": {
+     "frostbitten": "good"
+    },
     "kind": "gear",
     "skills": {
      "arcana": 1
@@ -26581,7 +26594,7 @@
    "value": 58,
    "words": [
     "Frostbrand",
-    "A sword with a rune of cold. +2 damage on weapon attacks, +1 more against beasts, and +1 Arcana."
+    "A sword with a rune of cold. +2 damage on weapon attacks, +1 more against beasts, and +1 Arcana. A good cut leaves them Frostbitten."
    ]
   },
   "frostcap_soup": {
@@ -26982,6 +26995,9 @@
    "hint": "Sea glass and rune chalk in a vial.",
    "item": {
     "cond": "warded",
+    "cures": [
+     "marked"
+    ],
     "days": 1,
     "kind": "use"
    },
@@ -27007,7 +27023,7 @@
    "value": 30,
    "words": [
     "Ghostlight Vial",
-    "A pale light the dead do not see past. Warded for a day: the first blow in each fight does nothing, and neither cold nor poison takes hold."
+    "A pale light the dead do not see past. It lifts a Mark, and you are Warded for a day: the first blow in each fight does nothing, and neither cold nor poison takes hold."
    ]
   },
   "glass_vial": {
@@ -27793,6 +27809,9 @@
   "hunting_spear": {
    "hint": "A blade on a long haft.",
    "item": {
+    "causes": {
+     "wounded": "good"
+    },
     "kind": "gear",
     "passive": {
      "firstRoundDmg": 2
@@ -27822,7 +27841,7 @@
    "value": 24,
    "words": [
     "Hunting Spear",
-    "Long enough to strike before they reach you. +1 damage on weapon attacks, +2 more in the first round."
+    "Long enough to strike before they reach you. +1 damage on weapon attacks, more in the first round. A good thrust leaves them Wounded."
    ]
   },
   "ice_bear_mantle": {
@@ -27891,9 +27910,9 @@
    "hint": "A frost crystal, shut in glass.",
    "item": {
     "aoe": true,
+    "causes": "frostbitten",
     "dmg": 1,
-    "kind": "use",
-    "stun": true
+    "kind": "use"
    },
    "knownBy": [],
    "likedIn": [],
@@ -27916,7 +27935,7 @@
    "value": 18,
    "words": [
     "Ice Flask",
-    "It bursts into rime. 1 damage to every enemy, and every ordinary one loses its next turn."
+    "It bursts into rime. A little damage to every enemy, and leaves them Frostbitten: slow and weak."
    ]
   },
   "iron_bar": {
@@ -28214,6 +28233,9 @@
   "light_staff": {
    "hint": "Wood, gold and a rune.",
    "item": {
+    "causes": {
+     "blinded": "good"
+    },
     "kind": "gear",
     "passive": {
      "spellSilence": 2
@@ -28247,7 +28269,7 @@
    "value": 90,
    "words": [
     "Staff of Light",
-    "It burns white. Two hands. +3 damage on Arcana spells, and +2 more against the Silence."
+    "It burns white. Two hands. +3 damage on Arcana spells, and +2 more against the Silence. A good spell leaves them Blinded."
    ]
   },
   "liquid_courage": {
@@ -28594,6 +28616,9 @@
    "hint": "Honey, chalk and a herb.",
    "item": {
     "cond": "warded",
+    "cures": [
+     "marked"
+    ],
     "days": 2,
     "kind": "use"
    },
@@ -28619,7 +28644,7 @@
    "value": 36,
    "words": [
     "Mind Ward",
-    "Nothing gets in. Warded for 2 days: the first blow in each fight does nothing, and neither cold nor poison takes hold."
+    "Nothing gets in. It lifts a Mark, and you are Warded for 2 days: the first blow in each fight does nothing, and neither cold nor poison takes hold."
    ]
   },
   "miners_pick": {
@@ -29088,7 +29113,8 @@
      "frostbitten",
      "poisoned",
      "hungover",
-     "drunk"
+     "drunk",
+     "blinded"
     ],
     "heal": 2,
     "kind": "use"
@@ -29117,7 +29143,7 @@
    "value": 18,
    "words": [
     "Panacea Drops",
-    "Bitter, then sweet, then nothing at all. Cures Wounded, Exhausted, Frostbitten, Poisoned and a hangover."
+    "Bitter, then sweet, then nothing at all. Cures Wounded, Exhausted, Frostbitten, Poisoned, Blinded and a hangover."
    ]
   },
   "parchment": {
@@ -29375,6 +29401,9 @@
   "quick_knife": {
    "hint": "A blade with a bone grip.",
    "item": {
+    "causes": {
+     "wounded": "good"
+    },
     "kind": "gear",
     "passive": {
      "quick": 1
@@ -29414,7 +29443,7 @@
    "value": 22,
    "words": [
     "Quick Knife",
-    "Short, light and always first. +1 damage on weapon attacks, +1 Stealth, and you act sooner in a fight."
+    "Short, light and always first. +1 damage on weapon attacks, +1 Stealth, and you act sooner in a fight. A good cut leaves them Wounded."
    ]
   },
   "quicksilver_coat": {
@@ -29565,6 +29594,9 @@
    "hint": "Wood and bone, and a good string.",
    "item": {
     "bow": true,
+    "causes": {
+     "wounded": "good"
+    },
     "kind": "gear",
     "passive": {
      "firstRoundDmg": 1
@@ -29596,7 +29628,7 @@
    "value": 44,
    "words": [
     "Recurve Bow",
-    "Short and fierce. Two hands. +2 damage on weapon attacks, +1 more in the first round."
+    "Short and fierce. Two hands. +2 damage on weapon attacks, more in the first round. A good shot leaves them Wounded."
    ]
   },
   "reindeer_porridge": {
@@ -29746,7 +29778,8 @@
      "wounded",
      "exhausted",
      "frostbitten",
-     "poisoned"
+     "poisoned",
+     "blinded"
     ],
     "heal": 8,
     "kind": "use"
@@ -29773,7 +29806,7 @@
    "value": 34,
    "words": [
     "Rimewater",
-    "Water from under the ice, alive. Heals 8 and cures Wounded, Exhausted, Frostbitten and Poisoned."
+    "Water from under the ice, alive. Heals 8 and cures Wounded, Exhausted, Frostbitten, Poisoned and Blinded."
    ]
   },
   "rivets": {
@@ -30557,6 +30590,9 @@
   "shieldbreaker": {
    "hint": "Steel, a stone head, a leather grip.",
    "item": {
+    "causes": {
+     "disarmed": "good"
+    },
     "kind": "gear",
     "slot": "main",
     "vs": {
@@ -30587,7 +30623,7 @@
    "value": 48,
    "words": [
     "Shieldbreaker",
-    "A hammer for men in armour. +2 damage on weapon attacks, +1 more against people."
+    "A hammer for men in armour. +2 damage on weapon attacks, more against people. A good blow can leave them Disarmed."
    ]
   },
   "ship_biscuit": {
@@ -30889,6 +30925,9 @@
   "sling": {
    "hint": "A strap, and something to throw.",
    "item": {
+    "causes": {
+     "blinded": "good"
+    },
     "kind": "gear",
     "skills": {
      "survival": 1
@@ -30918,7 +30957,7 @@
    "value": 18,
    "words": [
     "Sling",
-    "A strap and a stone, and a good eye. +1 damage on weapon attacks and +1 Survival."
+    "A strap and a stone, and a good eye. +1 damage on weapon attacks and +1 Survival. A good shot to the head leaves them Blinded."
    ]
   },
   "smelling_salts": {
@@ -31835,6 +31874,9 @@
   "sweeping_glaive": {
    "hint": "Steel on a long pole.",
    "item": {
+    "causes": {
+     "wounded": "good"
+    },
     "kind": "gear",
     "passive": {
      "cleave": 2
@@ -31866,7 +31908,7 @@
    "value": 84,
    "words": [
     "Sweeping Glaive",
-    "A blade on a pole, for crowds. Two hands. +3 damage on weapon attacks, and each swing also hits the next enemy for 2."
+    "A blade on a pole, for crowds. Two hands. +3 damage on weapon attacks, and each swing also hits the next enemy. A good cut leaves them Wounded."
    ]
   },
   "tallow": {
@@ -32363,6 +32405,9 @@
   "war_hammer": {
    "hint": "A lot of steel on a long haft.",
    "item": {
+    "causes": {
+     "sundered": "good"
+    },
     "kind": "gear",
     "passive": {
      "quick": -1
@@ -32394,7 +32439,7 @@
    "value": 56,
    "words": [
     "War Hammer",
-    "Slow to swing and impossible to stop. Two hands. +3 damage on weapon attacks, but you act later."
+    "Slow to swing and impossible to stop. Two hands. +3 damage on weapon attacks, but you act later. A good blow leaves them Sundered."
    ]
   },
   "warmth_rune": {

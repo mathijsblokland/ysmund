@@ -21956,7 +21956,8 @@
     "saltmere": 2
    },
    "mat": {
-    "icon": "leaf"
+    "icon": "leaf",
+    "img": "mat_barley"
    },
    "rareSale": null,
    "road": [],
@@ -21970,6 +21971,7 @@
    "market": {},
    "mat": {
     "icon": "heart",
+    "img": "mat_bear_heart",
     "rare": true
    },
    "rareSale": 14,
@@ -21983,7 +21985,8 @@
    "gather": {},
    "market": {},
    "mat": {
-    "icon": "hood"
+    "icon": "hood",
+    "img": "mat_bear_hide"
    },
    "rareSale": null,
    "road": [],
@@ -21996,7 +21999,8 @@
    "gather": {},
    "market": {},
    "mat": {
-    "icon": "heart"
+    "icon": "heart",
+    "img": "mat_bear_meat"
    },
    "rareSale": null,
    "road": [],
@@ -22010,6 +22014,7 @@
    "market": {},
    "mat": {
     "icon": "sword",
+    "img": "mat_blade_blank",
     "made": true
    },
    "rareSale": null,
@@ -22046,7 +22051,8 @@
    "gather": {},
    "market": {},
    "mat": {
-    "icon": "pin"
+    "icon": "pin",
+    "img": "mat_bone"
    },
    "rareSale": null,
    "road": [
@@ -22062,6 +22068,7 @@
    "market": {},
    "mat": {
     "icon": "target",
+    "img": "mat_bowstring",
     "made": true
    },
    "rareSale": null,
@@ -22128,7 +22135,8 @@
     "greyhold": 5
    },
    "mat": {
-    "icon": "gem"
+    "icon": "gem",
+    "img": "mat_copper_ore"
    },
    "rareSale": null,
    "road": [],
@@ -22142,6 +22150,7 @@
    "market": {},
    "mat": {
     "icon": "gem",
+    "img": "mat_copper_wire",
     "made": true
    },
    "rareSale": null,
@@ -22156,6 +22165,7 @@
    "market": {},
    "mat": {
     "icon": "hood",
+    "img": "mat_cured_leather",
     "made": true
    },
    "rareSale": null,
@@ -22170,6 +22180,7 @@
    "market": {},
    "mat": {
     "icon": "flask",
+    "img": "mat_distilled_spirit",
     "made": true
    },
    "rareSale": null,
@@ -22183,7 +22194,8 @@
    "gather": {},
    "market": {},
    "mat": {
-    "icon": "fish"
+    "icon": "fish",
+    "img": "mat_eel"
    },
    "rareSale": null,
    "road": [
@@ -22198,7 +22210,8 @@
    "gather": {},
    "market": {},
    "mat": {
-    "icon": "arrow"
+    "icon": "arrow",
+    "img": "mat_feather"
    },
    "rareSale": null,
    "road": [
@@ -22215,6 +22228,7 @@
    "market": {},
    "mat": {
     "icon": "leaf",
+    "img": "mat_flour",
     "made": true
    },
    "rareSale": null,
@@ -22249,6 +22263,7 @@
    "market": {},
    "mat": {
     "icon": "frost",
+    "img": "mat_frost_steel",
     "made": true
    },
    "rareSale": null,
@@ -22280,6 +22295,7 @@
    "market": {},
    "mat": {
     "icon": "flask",
+    "img": "mat_glass_vial",
     "made": true
    },
    "rareSale": null,
@@ -22294,6 +22310,7 @@
    "market": {},
    "mat": {
     "icon": "coin",
+    "img": "mat_gold_leaf",
     "rare": true
    },
    "rareSale": 22,
@@ -22308,6 +22325,7 @@
    "market": {},
    "mat": {
     "icon": "armour",
+    "img": "mat_hard_leather",
     "made": true
    },
    "rareSale": null,
@@ -22346,7 +22364,8 @@
     "saltmere": 4
    },
    "mat": {
-    "icon": "drop"
+    "icon": "drop",
+    "img": "mat_honey"
    },
    "rareSale": null,
    "road": [],
@@ -22360,6 +22379,7 @@
    "market": {},
    "mat": {
     "icon": "frost",
+    "img": "mat_ice_bear_pelt",
     "rare": true
    },
    "rareSale": 20,
@@ -22374,6 +22394,7 @@
    "market": {},
    "mat": {
     "icon": "frost",
+    "img": "mat_ice_cellar_fish",
     "made": true
    },
    "rareSale": null,
@@ -22388,6 +22409,7 @@
    "market": {},
    "mat": {
     "icon": "hammer",
+    "img": "mat_iron_bar",
     "made": true
    },
    "rareSale": null,
@@ -22451,6 +22473,7 @@
    "market": {},
    "mat": {
     "icon": "flame",
+    "img": "mat_lamp_oil",
     "made": true
    },
    "rareSale": null,
@@ -22469,7 +22492,8 @@
    },
    "market": {},
    "mat": {
-    "icon": "diamondgem"
+    "icon": "diamondgem",
+    "img": "mat_lead"
    },
    "rareSale": null,
    "road": [],
@@ -22483,6 +22507,7 @@
    "market": {},
    "mat": {
     "icon": "belt",
+    "img": "mat_leather_straps",
     "made": true
    },
    "rareSale": null,
@@ -22497,6 +22522,7 @@
    "market": {},
    "mat": {
     "icon": "armour",
+    "img": "mat_mail_rings",
     "made": true
    },
    "rareSale": null,
@@ -22510,7 +22536,8 @@
    "gather": {},
    "market": {},
    "mat": {
-    "icon": "leaf"
+    "icon": "leaf",
+    "img": "mat_nightshade"
    },
    "rareSale": null,
    "road": [
@@ -22526,6 +22553,7 @@
    "market": {},
    "mat": {
     "icon": "scroll",
+    "img": "mat_parchment",
     "made": true
    },
    "rareSale": null,
@@ -22564,6 +22592,7 @@
    "market": {},
    "mat": {
     "icon": "pack",
+    "img": "mat_pemmican",
     "made": true
    },
    "rareSale": null,
@@ -22595,6 +22624,7 @@
    "market": {},
    "mat": {
     "icon": "drop",
+    "img": "mat_quicksilver",
     "rare": true
    },
    "rareSale": 18,
@@ -22610,7 +22640,8 @@
     "camp": 3
    },
    "mat": {
-    "icon": "mug"
+    "icon": "mug",
+    "img": "mat_reindeer_milk"
    },
    "rareSale": null,
    "road": [],
@@ -22624,6 +22655,7 @@
    "market": {},
    "mat": {
     "icon": "hammer",
+    "img": "mat_rivets",
     "made": true
    },
    "rareSale": null,
@@ -22638,6 +22670,7 @@
    "market": {},
    "mat": {
     "icon": "star",
+    "img": "mat_rune_chalk",
     "made": true
    },
    "rareSale": null,
@@ -22652,6 +22685,7 @@
    "market": {},
    "mat": {
     "icon": "gem",
+    "img": "mat_rune_inlay",
     "made": true
    },
    "rareSale": null,
@@ -22666,6 +22700,7 @@
    "market": {},
    "mat": {
     "icon": "scroll",
+    "img": "mat_rune_paper",
     "made": true
    },
    "rareSale": null,
@@ -22680,6 +22715,7 @@
    "market": {},
    "mat": {
     "icon": "star",
+    "img": "mat_rune_stone",
     "made": true
    },
    "rareSale": null,
@@ -22744,7 +22780,8 @@
    "gather": {},
    "market": {},
    "mat": {
-    "icon": "moon"
+    "icon": "moon",
+    "img": "mat_seabird_eggs"
    },
    "rareSale": null,
    "road": [
@@ -22759,7 +22796,8 @@
    "gather": {},
    "market": {},
    "mat": {
-    "icon": "hood"
+    "icon": "hood",
+    "img": "mat_seal_hide"
    },
    "rareSale": null,
    "road": [
@@ -22776,7 +22814,8 @@
     "ysmund": 3
    },
    "mat": {
-    "icon": "drop"
+    "icon": "drop",
+    "img": "mat_seal_oil"
    },
    "rareSale": null,
    "road": [],
@@ -22790,6 +22829,7 @@
    "market": {},
    "mat": {
     "icon": "shield",
+    "img": "mat_shield_boss",
     "made": true
    },
    "rareSale": null,
@@ -22804,6 +22844,7 @@
    "market": {},
    "mat": {
     "icon": "pack",
+    "img": "mat_ship_biscuit",
     "made": true
    },
    "rareSale": null,
@@ -22838,6 +22879,7 @@
    "market": {},
    "mat": {
     "icon": "coin",
+    "img": "mat_silver_blank",
     "made": true
    },
    "rareSale": null,
@@ -22851,7 +22893,8 @@
    "gather": {},
    "market": {},
    "mat": {
-    "icon": "belt"
+    "icon": "belt",
+    "img": "mat_sinew"
    },
    "rareSale": null,
    "road": [
@@ -22867,6 +22910,7 @@
    "market": {},
    "mat": {
     "icon": "fish",
+    "img": "mat_smoked_cod",
     "made": true
    },
    "rareSale": null,
@@ -22881,6 +22925,7 @@
    "market": {},
    "mat": {
     "icon": "drop",
+    "img": "mat_snake_venom",
     "rare": true
    },
    "rareSale": 12,
@@ -22916,6 +22961,7 @@
    "market": {},
    "mat": {
     "icon": "diamondgem",
+    "img": "mat_spell_glass",
     "made": true
    },
    "rareSale": null,
@@ -22930,6 +22976,7 @@
    "market": {},
    "mat": {
     "icon": "pack",
+    "img": "mat_spiced_sausage",
     "made": true
    },
    "rareSale": null,
@@ -22960,6 +23007,7 @@
    "market": {},
    "mat": {
     "icon": "hammer",
+    "img": "mat_steel_bar",
     "made": true
    },
    "rareSale": null,
@@ -22975,7 +23023,8 @@
     "greyhold": 2
    },
    "mat": {
-    "icon": "diamondgem"
+    "icon": "diamondgem",
+    "img": "mat_stone"
    },
    "rareSale": null,
    "road": [
@@ -22998,7 +23047,8 @@
     "greyhold": 4
    },
    "mat": {
-    "icon": "flame"
+    "icon": "flame",
+    "img": "mat_sulphur"
    },
    "rareSale": null,
    "road": [],
@@ -23012,6 +23062,7 @@
    "market": {},
    "mat": {
     "icon": "flame",
+    "img": "mat_sulphur_powder",
     "made": true
    },
    "rareSale": null,
@@ -23026,6 +23077,7 @@
    "market": {},
    "mat": {
     "icon": "drop",
+    "img": "mat_tallow",
     "made": true
    },
    "rareSale": null,
@@ -23040,6 +23092,7 @@
    "market": {},
    "mat": {
     "icon": "pack",
+    "img": "mat_trail_bread",
     "made": true
    },
    "rareSale": null,
@@ -23058,7 +23111,8 @@
    },
    "market": {},
    "mat": {
-    "icon": "heart"
+    "icon": "heart",
+    "img": "mat_venison"
    },
    "rareSale": null,
    "road": [
@@ -23074,6 +23128,7 @@
    "market": {},
    "mat": {
     "icon": "pack",
+    "img": "mat_waxed_cord",
     "made": true
    },
    "rareSale": null,
@@ -23088,6 +23143,7 @@
    "market": {},
    "mat": {
     "icon": "pack",
+    "img": "mat_wayfarer_ration",
     "made": true
    },
    "rareSale": null,
@@ -23154,7 +23210,8 @@
    "gather": {},
    "market": {},
    "mat": {
-    "icon": "hood"
+    "icon": "hood",
+    "img": "mat_wolf_pelt"
    },
    "rareSale": null,
    "road": [],
@@ -23174,7 +23231,8 @@
     "camp": 2
    },
    "mat": {
-    "icon": "leaf"
+    "icon": "leaf",
+    "img": "mat_wood"
    },
    "rareSale": null,
    "road": [

@@ -135,7 +135,7 @@
   function addMaterial(C, L, id, m) {
     const at = `materials, ${id}`; only(at, m, MATERIAL);
     if (C.mats[id]) wrong(at, 'this material is written twice');
-    C.mats[id] = Object.assign({ icon: m.icon }, m.picture ? { img: m.picture } : {}, m.rare ? { rare: true } : {}, m.made ? { made: true } : {});
+    C.mats[id] = Object.assign({ icon: m.icon }, { img: m.picture || 'mat_' + id }, m.rare ? { rare: true } : {}, m.made ? { made: true } : {});
     (L.mats = L.mats || {})[id] = [m.name, m.text];
     for (const [place, n] of Object.entries(m.gather || {})) {
       const G = C.gather[place] || wrong(at, `"${place}" has no gathering (data/crafting.js, gather)`);

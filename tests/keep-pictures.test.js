@@ -35,3 +35,12 @@ test('the last blow shows on the enemy, with the victory under it', () => {
   strike(g, '+2');
   assert.ok(g.q('.foe.struck.falls .dmgpop')); assert.ok(g.q('#victory #repgo')); assert.ok(!/Infinity/.test(g.q('.main').textContent));
 });
+
+test('every material picture in data/images.js is shown by a material or a trade good (58 materials had lost theirs)', () => {
+  const { game } = require('./game');
+  const w = game().w, M = w.CRAFT.mats, IM = w.IMAGES;
+  const used = new Set([...Object.values(M).map(m => m.img), ...Object.values(w.TRADE.goods).map(g => g.img)]);
+  const lost = Object.keys(IM).filter(k => k.startsWith('mat_') && !used.has(k));
+  assert.deepEqual(lost, [], 'these pictures are never shown');
+  for (const [k, m] of Object.entries(M)) if (IM['mat_' + k]) assert.equal(m.img, 'mat_' + k, k);
+});

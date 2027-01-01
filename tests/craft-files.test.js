@@ -36,7 +36,7 @@ test('a recipe in words becomes the recipe, the item, its name, its worth and wh
   assert.equal(C.dismantle.firepot, 'firepot'); assert.deepEqual(plain(C.home.rogue.recipes), ['firepot']);
   assert.deepEqual(plain(C.recipes.cart_harness), { craft: 'smithing', needs: { hide: 3 }, dc: 3, fx: 'harness', n: 1 });
   assert.deepEqual(plain(C.recipes.spiked_shield), { craft: 'smithing', needs: { iron_ore: 2 }, dc: 5, cls: 'fighter', level: 3, makes: 'spiked_shield', n: 1 });
-  assert.deepEqual(plain(C.mats.cod), { icon: 'fish', img: 'mat_cod' }); assert.deepEqual(plain(C.mats.silver), { icon: 'amulet', rare: true });
+  assert.deepEqual(plain(C.mats.cod), { icon: 'fish', img: 'mat_cod' }); assert.deepEqual(plain(C.mats.silver), { icon: 'amulet', img: 'mat_silver', rare: true });   // every material looks for mat_<id>
   assert.deepEqual(plain(L.mats.cod), ['Cod', 'Fresh.']);
   assert.deepEqual(plain(C.gather.ysmund.common), ['cod', 'cod']); assert.deepEqual(plain(C.gather.greyhold.rare), ['silver']);
   assert.deepEqual(plain(C.roads.coast), ['cod']); assert.equal(C.supplies.ysmund.cod, 2); assert.equal(C.matSale.rare.silver, 12);

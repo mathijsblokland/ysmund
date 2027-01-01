@@ -335,6 +335,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #F2C46E;outline-offse
 @media (max-width:385px){.mksofar .mklegend{gap:4px 7px;font-size:12px}.mksofar .mklegend span{gap:4px}.mksofar .mklegend em{font-size:13px}}
 .mklegend em{font-family:var(--body);font-weight:400;font-style:normal;font-size:15px;color:#5A4632}
 .mklegend span,.mktotals span{display:inline-flex;align-items:center;gap:7px}
+/* small capitals stand high on their line: lower the names to the middle of the diamonds and the baseline of the text before them */
+.mklegend span{position:relative;top:2px}.mklegend .dia{position:relative;top:-2px}
 .mktotals{font-family:var(--body);font-weight:400;font-size:16px;color:#231A12}
 .mkname4{display:flex;gap:8px;margin-top:6px}
 .mkname4 input{flex:1 1 auto;min-width:0;height:50px;padding:0 12px;border-radius:10px;border:1.5px solid #A97C34;background:#FBF5E6;color:#231A12;font-family:var(--fell);font-size:23px}

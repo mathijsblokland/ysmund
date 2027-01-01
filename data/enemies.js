@@ -9,6 +9,7 @@ ENEMIES({
     name: 'Frost Wolf',
     kind: 'beast',
     health: 4, damage: 2, difficulty: 3,
+    causes: { wounded: 'sometimes' },
     drops: { wolf_pelt: 0.7, bone: 0.4, sinew: 0.4 } },
 
   quay_thug: {
@@ -27,6 +28,7 @@ ENEMIES({
     name: 'Rimeborn Spear',
     kind: 'human',
     health: 6, damage: 3, difficulty: 4,
+    causes: { wounded: 'sometimes' },
     drops: { iron_bar: 0.3, wolf_pelt: 0.3 } },
 
   jorik: {
@@ -38,6 +40,7 @@ ENEMIES({
     name: 'Road Reaver',
     kind: 'human',
     health: 7, damage: 2, difficulty: 3,
+    causes: { wounded: 'sometimes' },
     drops: { iron_bar: 0.4, cured_leather: 0.4 } },
 
   drowned_thug: {
@@ -50,27 +53,28 @@ ENEMIES({
     name: 'Hollowed',
     kind: 'silence',
     health: 8, damage: 3, difficulty: 4,
-    causes: 'frostbitten',
+    causes: { frostbitten: 'sometimes' },
     drops: { bone: 0.5, frost_crystal: 0.1 } },
 
   pale_silence: {
     name: 'The Pale Silence',
     kind: 'silence', boss: true, unique: true,
     health: 30, damage: 3, difficulty: 3,
-    causes: 'frostbitten',
+    causes: { frostbitten: 'sometimes', marked: 'sometimes' },
     phase: { below: 0.5, heals: 5, damage: 1 } },
 
   ice_bear: {
     name: 'Great White Bear',
     kind: 'beast',
     health: 12, damage: 3, difficulty: 4,
+    causes: { wounded: 'often' },
     drops: { bear_meat: { count: 2, chance: 1 }, bear_hide: 0.6, ice_bear_pelt: 0.25, bear_heart: 0.3 } },
 
   deepcrawler: {
     name: 'Deepcrawler',
     kind: 'beast',
     health: 5, damage: 2, difficulty: 3,
-    causes: 'poisoned',
+    causes: { poisoned: 'often' },
     drops: { snake_venom: 0.6, bone: 0.3 } },
 
   // The Restless Barrow: a Hollowed that is easier to hit, for the first threat near Ysmund.
@@ -78,14 +82,14 @@ ENEMIES({
     name: 'Barrow Shade',
     kind: 'silence',
     health: 8, damage: 3, difficulty: 3,
-    causes: 'frostbitten',
+    causes: { frostbitten: 'sometimes' },
     drops: { bone: 0.6, gold_leaf: 0.05 } },
 
   hollow_miner: {
     name: 'Hollowed Miner',
     kind: 'silence',
     health: 7, damage: 2, difficulty: 4,
-    causes: 'frostbitten',
+    causes: { frostbitten: 'sometimes' },
     drops: { bone: 0.4, copper_ore: 0.3, lead: 0.2 } },
 
   // Chapter 3: House Corvane's men on Skerry Point.

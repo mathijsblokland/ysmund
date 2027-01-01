@@ -46,6 +46,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>In a big group, ordinary enemies are each a little weaker. Bosses are not. A boss may gather itself halfway, and hit harder after that; but every boss has its own way past.</li>
 <li>No test is out of reach, in a fight or in the story: the best card always does it.</li>
 <li>An enemy that is <b>stunned</b> loses its next turn. Right after that it is on its guard, and you cannot stun it again at once.</li>
+<li>Enemies can suffer the same <b>conditions</b> as you: Wounded, Poisoned, Frostbitten, Blinded, and in a fight also Disarmed, Sundered and Marked. A good blow with the right weapon gives one, a bomb or a flask always does. Tap the mark under an enemy to see what it does. The Silence has no blood to lose and no body to poison.</li>
 <li><b>Run for it</b> uses your best of Stealth and Survival, and every try that fails makes the next one easier. You cannot run from a boss.</li>
 <li>Enemies grow with the place, with your level, and a little with your gear.</li></ul>` },
     { id: 'falling', icon: 'heart', title: 'Falling, and how you feel',
@@ -56,7 +57,8 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>In the <b>last fight of Chapter 1</b> nobody carries you home. You can stand up once, at full health, and have a Brush with Death afterwards. If you fall again, that hero's story ends.</li>
 <li>A few choices, late in a chapter, can end a story for good as well. The game warns you there.</li></ul>
 <p><b>Conditions</b> show at the top of the screen. Tap one on the Gear page to see what it does and what helps.</p>
-<ul><li>A <b>night's sleep</b> at an inn or by the clan's fire gives you full health, and takes away Wounded, Frostbitten, Poisoned and Exhausted. A remedy or a warm meal can help on the road.</li>
+<ul><li>A <b>night's sleep</b> at an inn or by the clan's fire gives you full health, and takes away Wounded, Frostbitten, Poisoned, Blinded and Exhausted. A remedy or a warm meal can help on the road.</li>
+<li>Some enemies can give you a condition with their blows, but not every time: a wolf may leave you <b>Wounded</b>, a crawler <b>Poisoned</b>, the Silence <b>Frostbitten</b> or even <b>Marked</b>. A mark stays until a blessing at Saltmere Abbey or a ward lifts it.</li>
 <li><b>Frostbitten</b> and <b>Poisoned</b> cost health every new day, more the longer they last. They never kill you, but you cannot set out on a journey that you would not survive.</li>
 <li>Some conditions are good, like <b>Inspired</b>, <b>Well-fed</b> and <b>Warm inside</b>.</li></ul>` },
     { id: 'gear', icon: 'armour', title: 'Gear and the Gear page',

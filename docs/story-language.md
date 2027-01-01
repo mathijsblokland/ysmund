@@ -134,7 +134,7 @@ Een nieuw woord erbij is één regel in dat bestand (`STORY_RULES`). De verhaalc
 | `flag: 'a'` · `flag: ['a', 'b']` · `flag: { end: 'up', a: false, n: { add: 1 }, wed_day: { inDays: 2 }, was: { sameAs: 'end' } }` | aan, een waarde, uit, tellen, een dag onthouden, hetzelfde als een andere vlag |
 | `quest: { q_coffin: 'active' }` | een taak begint of is klaar (`'done'`) |
 | `item: 'firepot'` · `item: { firepot: 2, rope: -1 }` · `material: { salt: 1 }` · `rep: { watch: 1 }` | erbij of eraf |
-| `recipe: 'fish_stew'` · `rumour: 'fish_stew'` (je hoort er alleen van: een vage hint in het Recipe Book) · `card: 'blessing'` · `condition: 'wounded'` · `condition: { well_fed: 3 }` (dagen) · `cure: 'wounded'` · `known: 'ruin'` · `join: 'rurik'` | |
+| `recipe: 'fish_stew'` · `rumour: 'fish_stew'` (je hoort er alleen van: een vage hint in het Recipe Book) · `card: 'blessing'` · `condition: 'wounded'` · `condition: { well_fed: 3 }` (dagen) · `cure: 'wounded'` (ook `blinded` en `marked`; een mark gaat weg met rust in Saltmere of een ward) · `known: 'ruin'` · `join: 'rurik'` | |
 | `deck: { city: 'ev_oskar' }` | de gebeurtenis gaat terug in de stapel, zodat hij nog eens kan komen |
 | `time: 'next morning'` · `time: 'sleep'` · `time: 'night'` · `time: 1` · `rest: true` | tijd en rust |
 | `cart: 'repaired'` · `cart: 'patched'` (rijdt weer, half zo sterk) · `cart: 'damaged'` · `cart: 'crashed'` (kapot, en `{flag.lost_all}` is alles wat eraf viel) · `cart: 'mule_cart'` · `loseCargo: 1` | je kar; `{flag.lost_cargo}` is wat er van de kar viel |

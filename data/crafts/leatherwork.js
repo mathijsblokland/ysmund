@@ -287,8 +287,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Sling',
-        text: 'A strap and a stone, and a good eye. +1 damage on weapon attacks and +1 Survival.',
-        kind: 'gear', slot: 'main', weaponDmg: 1, skills: { survival: 1 } },
+        text: 'A strap and a stone, and a good eye. +1 damage on weapon attacks and +1 Survival. A good shot to the head leaves them Blinded.',
+        kind: 'gear', slot: 'main', weaponDmg: 1, skills: { survival: 1 }, causes: { blinded: 'good' } },
       sell: { value: 18 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'A strap, and something to throw.' } },
 
@@ -376,8 +376,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Recurve Bow',
-        text: 'Short and fierce. Two hands. +2 damage on weapon attacks, +1 more in the first round.',
-        kind: 'gear', slot: 'main', weaponDmg: 2, twoHanded: true, bow: true, passive: { firstRoundDmg: 1 } },
+        text: 'Short and fierce. Two hands. +2 damage on weapon attacks, more in the first round. A good shot leaves them Wounded.',
+        kind: 'gear', slot: 'main', weaponDmg: 2, twoHanded: true, bow: true, passive: { firstRoundDmg: 1 }, causes: { wounded: 'good' } },
       sell: { value: 44 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Wood and bone, and a good string.' } },
 

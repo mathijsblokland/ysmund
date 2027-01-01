@@ -287,8 +287,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Frost Staff',
-        text: 'Rime grows along it. Two hands. +2 damage on Arcana spells.',
-        kind: 'gear', slot: 'main', twoHanded: true, skillDmg: { arcana: 2 } },
+        text: 'Rime grows along it. Two hands. +2 damage on Arcana spells. A good spell leaves them Frostbitten.',
+        kind: 'gear', slot: 'main', twoHanded: true, skillDmg: { arcana: 2 }, causes: { frostbitten: 'good' } },
       sell: { value: 50 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Wood, a rune, a frost crystal.' } },
 
@@ -399,8 +399,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Frostbrand',
-        text: 'A sword with a rune of cold. +2 damage on weapon attacks, +1 more against beasts, and +1 Arcana.',
-        kind: 'gear', slot: 'main', weaponDmg: 2, vs: { beast: 1 }, skills: { arcana: 1 } },
+        text: 'A sword with a rune of cold. +2 damage on weapon attacks, +1 more against beasts, and +1 Arcana. A good cut leaves them Frostbitten.',
+        kind: 'gear', slot: 'main', weaponDmg: 2, vs: { beast: 1 }, skills: { arcana: 1 }, causes: { frostbitten: 'good' } },
       sell: { value: 58 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Steel and a silver rune.' } },
 
@@ -425,8 +425,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Courage Rune',
-        text: 'Nothing gets in. Warded for 3 days: the first blow in each fight does nothing, and neither cold nor poison takes hold.',
-        kind: 'use', cond: 'warded', days: 3 },
+        text: 'Nothing gets in. It lifts a Mark, and you are Warded for 3 days: the first blow in each fight does nothing, and neither cold nor poison takes hold.',
+        kind: 'use', cond: 'warded', cures: ['marked'], days: 3 },
       sell: { value: 40 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'A paper rune, made sweet.' } },
 
@@ -558,8 +558,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Staff of Light',
-        text: 'It burns white. Two hands. +3 damage on Arcana spells, and +2 more against the Silence.',
-        kind: 'gear', slot: 'main', twoHanded: true, skillDmg: { arcana: 3 }, passive: { spellSilence: 2 } },
+        text: 'It burns white. Two hands. +3 damage on Arcana spells, and +2 more against the Silence. A good spell leaves them Blinded.',
+        kind: 'gear', slot: 'main', twoHanded: true, skillDmg: { arcana: 3 }, passive: { spellSilence: 2 }, causes: { blinded: 'good' } },
       sell: { value: 90 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Wood, gold and a rune.' } },
 

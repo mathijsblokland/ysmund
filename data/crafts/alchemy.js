@@ -185,8 +185,8 @@ RECIPES({
       makes: 2,
       item: {
         name: 'Blinding Dust',
-        text: 'Thrown in their eyes: every ordinary enemy loses its next turn.',
-        kind: 'use', stun: true },
+        text: 'Thrown in their eyes: every enemy is Blinded and swings wild.',
+        kind: 'use', causes: 'blinded' },
       sell: { value: 9 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Salt and yellow powder, thrown in the eyes.' } },
 
@@ -211,8 +211,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Acid Flask',
-        text: 'It eats through mail and locks alike. Thrown: 4 damage to every enemy.',
-        kind: 'use', dmg: 4, aoe: true },
+        text: 'It eats through mail and locks alike. Thrown: it burns every enemy, and leaves them Sundered: the next blow does double.',
+        kind: 'use', dmg: 4, aoe: true, causes: 'sundered' },
       sell: { value: 14 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Yellow powder in spirit, in glass.' } },
 
@@ -237,8 +237,8 @@ RECIPES({
       makes: 2,
       item: {
         name: 'Ice Flask',
-        text: 'It bursts into rime. 1 damage to every enemy, and every ordinary one loses its next turn.',
-        kind: 'use', dmg: 1, aoe: true, stun: true },
+        text: 'It bursts into rime. A little damage to every enemy, and leaves them Frostbitten: slow and weak.',
+        kind: 'use', dmg: 1, aoe: true, causes: 'frostbitten' },
       sell: { value: 18 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'A frost crystal, shut in glass.' } },
 
@@ -289,8 +289,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Panacea Drops',
-        text: 'Bitter, then sweet, then nothing at all. Cures Wounded, Exhausted, Frostbitten, Poisoned and a hangover.',
-        kind: 'use', heal: 2, cures: ['wounded', 'exhausted', 'frostbitten', 'poisoned', 'hungover', 'drunk'] },
+        text: 'Bitter, then sweet, then nothing at all. Cures Wounded, Exhausted, Frostbitten, Poisoned, Blinded and a hangover.',
+        kind: 'use', heal: 2, cures: ['wounded', 'exhausted', 'frostbitten', 'poisoned', 'hungover', 'drunk', 'blinded'] },
       sell: { value: 18, likes: ['ysmund'] },
       learn: { how: 'It may come to you as your craft grows.', hint: 'The three herbs every healer keeps, and honey.' } },
 
@@ -393,8 +393,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Ghostlight Vial',
-        text: 'A pale light the dead do not see past. Warded for a day: the first blow in each fight does nothing, and neither cold nor poison takes hold.',
-        kind: 'use', cond: 'warded', days: 1 },
+        text: 'A pale light the dead do not see past. It lifts a Mark, and you are Warded for a day: the first blow in each fight does nothing, and neither cold nor poison takes hold.',
+        kind: 'use', cond: 'warded', cures: ['marked'], days: 1 },
       sell: { value: 30 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Sea glass and rune chalk in a vial.' } },
 
@@ -505,8 +505,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Mind Ward',
-        text: 'Nothing gets in. Warded for 2 days: the first blow in each fight does nothing, and neither cold nor poison takes hold.',
-        kind: 'use', cond: 'warded', days: 2 },
+        text: 'Nothing gets in. It lifts a Mark, and you are Warded for 2 days: the first blow in each fight does nothing, and neither cold nor poison takes hold.',
+        kind: 'use', cond: 'warded', cures: ['marked'], days: 2 },
       sell: { value: 36 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'Honey, chalk and a herb.' } },
 
@@ -518,8 +518,8 @@ RECIPES({
       makes: 1,
       item: {
         name: 'Rimewater',
-        text: 'Water from under the ice, alive. Heals 8 and cures Wounded, Exhausted, Frostbitten and Poisoned.',
-        kind: 'use', heal: 8, cures: ['wounded', 'exhausted', 'frostbitten', 'poisoned'] },
+        text: 'Water from under the ice, alive. Heals 8 and cures Wounded, Exhausted, Frostbitten, Poisoned and Blinded.',
+        kind: 'use', heal: 8, cures: ['wounded', 'exhausted', 'frostbitten', 'poisoned', 'blinded'] },
       sell: { value: 34 },
       learn: { how: 'It may come to you as your craft grows.', hint: 'A frost crystal, honey and a herb.' } },
 

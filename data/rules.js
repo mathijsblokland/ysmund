@@ -344,13 +344,16 @@ window.RULES = {
 
   // good: helps you, so it shows in green where it begins (What changed).
   conditions: {
-    wounded: { maxhp: -2 },
+    wounded: { maxhp: -2, hurt: 1 },   // hurt: in a fight every blow on you does this much more
     frostbitten: { skills: { arms: -1, stealth: -1 } },
     poisoned: { tick: 1 },
     exhausted: { all: -1 },
     inspired: { next: 1, good: true },
     well_fed: { maxhp: 3, good: true },
     warm: { immune: ['frostbitten'], good: true },
+    // Conditions, 1 January: blinded and marked. Enemies and stories give them; data below (foe) says what they do to an enemy.
+    blinded: { skills: { arms: -1, survival: -1, stealth: -1 } },
+    marked: { passive: { roadSafe: -0.2 }, lasting: true },   // the Silence finds you: more road events. A blessing or a ward takes it away.
     // From draughts, runes and dishes (craften v3). passive works like a talent's (js/engine.js: gearFx).
     stoneskin: { passive: { dmgReduce: 2 }, good: true },
     battle_fury: { skills: { arms: 2 }, good: true },
@@ -375,7 +378,20 @@ window.RULES = {
   // When you fall (health 0): you wake up in an inn, patched up to full health and rid of what the fight did to
   // you, with a Brush with Death. It costs no money, but the people who patched you up think less of you: `rep`
   // with the faction of that place (rules: factionHome; the Watch in Ysmund).
-  death: { days: 3, rep: -2, floor: -4, cures: ['wounded', 'poisoned', 'frostbitten', 'exhausted'] },
+  death: { days: 3, rep: -2, floor: -4, cures: ['wounded', 'poisoned', 'frostbitten', 'exhausted', 'blinded'] },
+  // Conditions on an enemy (1 January), the same names as yours. An enemy keeps one until the fight ends, a boss only for
+  // bossTurns of its own turns. once: gone after it did its work. The Silence has no blood to lose and no body to poison.
+  //   hurt    every blow on it does this much more          tick    it loses this much at the start of each of its turns
+  //   slow    it acts later (initiative)                      weak    its blows do this much less
+  //   miss    it misses more often (added to your defence)   half    its next blow does half
+  //   after, dmg  after this many of its turns it takes this blow   double  the next blow on it does double
+  foe: {
+    wounded: { hurt: 1 }, poisoned: { tick: 1 }, frostbitten: { slow: 3, weak: 1 }, blinded: { miss: 3 },
+    disarmed: { half: true, once: true }, marked: { after: 3, dmg: 5, once: true }, sundered: { double: true, once: true },
+    immune: { silence: ['wounded', 'poisoned'] }, bossTurns: 2,
+    // How likely an enemy's blow or your weapon gives it: causes: { wounded: 'sometimes' }. good: on a good hit, hit: on every hit.
+    chance: { sometimes: 0.25, often: 0.5 }, good: 2
+  },
 
   factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants'],
   // Where you meet a faction, if you have not dealt with it before (Reputation shows only factions you met).

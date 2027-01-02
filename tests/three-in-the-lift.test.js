@@ -29,5 +29,5 @@ test('Three in the Lift: every ending is fair, pays, and leaves something behind
 
 test('Three in the Lift: the rope can be climbed once, and it matters', () => {
   let g = down(); g.nextCards('+2').pick('Climb the rope'); g.settle(); assert.equal(g.S.scene, 'st_stuck'); assert.equal(g.has('Climb the rope'), false); assert.match(text(g), /ticks on the roof/); g.pick('Let it burn'); g.pick('Say nothing'); assert.match(text(g), /quicker than Brann thought/);
-  g = down(); const hp = g.S.hp; g.nextCards('miss').pick('Climb the rope'); g.settle(); assert.equal(g.S.hp, hp - 2); assert.equal(g.has('Climb the rope'), false); g.pick('Blow out'); g.pick('Say nothing'); assert.match(text(g), /another hour/); assert.deepEqual(g.errors, []);
+  g = down(); const hp = g.S.hp; g.nextCards('miss').pick('Climb the rope'); g.settle(); assert.equal(g.S.hp, hp - 3, 'two, and one more at level 6'); assert.equal(g.has('Climb the rope'), false); g.pick('Blow out'); g.pick('Say nothing'); assert.match(text(g), /another hour/); assert.deepEqual(g.errors, []);
 });

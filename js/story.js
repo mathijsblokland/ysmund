@@ -6,23 +6,27 @@
 // `npm run verhaalcontrole` reads the story files with the same code and tells what is wrong, in plain words.
 (function () {
   const TIMES = ['morning', 'midday', 'evening', 'night'];
+  // Words of the rules: 'game.stake', 'pool.open'. The files with the rules (js/tavern.js, js/world-rules.js) say what they mean in
+  // window.STORY_RULES; a story can use them in a condition, a text ({game.rival}), a number (price: 'game.stake') and a check.
+  const RULE = window.STORY_RULES = window.STORY_RULES || {}, ruled = x => { const m = typeof x === 'string' && /^(\w+)\.(\w+)$/.exec(x), r = m && Object.prototype.hasOwnProperty.call(RULE, m[1]) && RULE[m[1]]; return r && Object.prototype.hasOwnProperty.call(r, m[2]) ? r[m[2]] : null; };
   // A mistake in a story: a code for the check, and the word it is about.
   const wrong = (code, word, more) => Object.assign(new Error(`${code}: ${word}`), { code, word, more });
 
   // ---------- conditions: 'flag.coffin_open and not quest.q_coffin is done' ----------
   // What the hero has or is. Behind the dot stands a name.
   const NAMED = {
-    flag: (S, k) => S.flags[k], quest: (S, k) => (S.quests || {})[k], item: (S, k) => S.items[k], material: (S, k) => (S.mats || {})[k], recipe: (S, k) => (S.recipes || {})[k],
+    flag: (S, k) => S.flags[k], quest: (S, k) => (S.quests || {})[k], item: (S, k) => window.H.has(S, k), material: (S, k) => (S.mats || {})[k], recipe: (S, k) => (S.recipes || {})[k],
     learned: (S, k) => S.perks.includes(k), skill: (S, k) => S.skills[k], rep: (S, k) => S.rep[k], condition: (S, k) => S.conditions[k], known: (S, k) => (S.known || {})[k],
     // How often this choice was taken in its current week. Only in the scene where that choice stands.
     tries: (S, k, here) => window.H.tries(S, here, k),
     visited: (S, k) => (S.visited || {})[k], market: (S, k) => !window.H.tradeClosed(S, k),      // market.ysmund: the people there still trade with you
     strain: (S, k) => (S.sore || {})[k],                                                           // strain.spire: how sore you are, until you rest
+    picture: (S, k) => !!(window.IMAGES || {})[k],                                                  // picture.scene_x: that picture is in the game
     made: (S, k) => (S.made || {})[k] || 0,                                                        // made.lockpicks: how often you made it well
     craft: (S, k) => window.H.craftLevel(S, k)                                                     // craft.smithing: your craft level in it
   };
   // Something that is so, or not: a word on its own.
-  const FACT = { seat_free: S => window.H.seatFree(S), cart_damaged: S => window.H.cartDamaged(S), cart_loaded: S => window.H.cargo(S) > 0, cart_covered: S => window.H.covered(S) };
+  const FACT = { seat_free: S => window.H.seatFree(S), cart_damaged: S => window.H.cartDamaged(S), cart_worn: S => window.H.cartWorn(S), cart_loaded: S => window.H.cargo(S) > 0, cart_covered: S => window.H.covered(S) };
   const NUMBER = {
     gold: S => S.gold, health: S => S.hp, max_health: S => window.H.maxhp(S), level: S => S.level, act: S => S.act, nights: S => S.nights, day: S => S.time ? S.time.day : (S.day || 1), journeys: S => (S.stats || {}).journeys,
     blessings: S => window.H.blessings(S), time: S => S.time ? S.time.phase : 0,
@@ -53,6 +57,7 @@
     // One name: what kind it is and how to get it from the hero.
     const term = t => {
       const dot = t.indexOf('.'), kind = dot > 0 ? t.slice(0, dot) : t, name = dot > 0 ? t.slice(dot + 1) : '';
+      if (ruled(t)) { const x = { kind: 'rule', name: t, get: ruled(t) }; names.push(x); return x; }
       if (dot > 0) { if (!NAMED[kind]) throw wrong('word', t); if (!/^\w+$/.test(name)) throw wrong('word', t); const f = NAMED[kind], here = HERE, x = { kind, name, get: S => f(S, name, here) }; names.push(x); return x; }
       if (NUMBER[t]) return { kind: 'number', name: t, get: NUMBER[t] };
       if (WORD[t]) { const x = { kind: t, name: '', get: WORD[t] }; names.push(x); return x; }
@@ -114,7 +119,7 @@
   // ---------- numbers: 10, { if: 'learned.velvet_purse', is: 6, else: 10 }, or a list that is added up ----------
   function amount(x, word = 'is') {
     if (Array.isArray(x)) { const l = x.map(y => amount(y, word)); return S => l.reduce((n, f) => n + f(S), 0); }
-    const f = pick(x, word, v => { if (typeof v !== 'number') throw wrong('number', JSON.stringify(v)); return () => v; }); return S => f(S) || 0;
+    const f = pick(x, word, v => { if (ruled(v)) return ruled(v); if (typeof v !== 'number') throw wrong('number', JSON.stringify(v)); return () => v; }); return S => f(S) || 0;
   }
 
   // ---------- texts ----------
@@ -138,6 +143,7 @@
     if (NUMBER[t]) return S => String(NUMBER[t](S));
     if (/^crew\.\w+$/.test(t)) return S => window.H.crewName(S, t.slice(5));
     if (/^flag\.\w+$/.test(t)) { const plain = PLAIN; return S => { const v = String(S.flags[t.slice(5)] ?? ''); return plain ? v : window.H.esc(v); }; }
+    if (ruled(t)) return S => String(ruled(t)(S) ?? '');
     throw wrong('slot', `{${t}}`);
   }
   const marks = t => { const s = t.replace(/\s+/g, ' ').trim().replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>'); if (s.includes('*')) throw wrong('stars', t.trim().slice(0, 60)); return s; };
@@ -183,8 +189,10 @@
     quest: x => { const l = Object.keys(x); l.forEach(k => { if (!/^[a-z_]+$/.test(x[k])) throw wrong('quest-state', String(x[k])); }); return S => l.forEach(k => window.H.quest(S, k, x[k])); },
     item: x => counted(x, (S, k, n) => n < 0 ? window.H.take(S, k, -n) : n && window.H.give(S, k, n)),
     material: x => counted(x, (S, k, n) => n < 0 ? window.H.takeMat(S, k, -n) : window.H.giveMat(S, k, n)),
-    rep: x => { if (typeof x !== 'object') throw wrong('effect-value', 'rep'); return counted(x, (S, k, n) => { S.rep[k] = (S.rep[k] || 0) + n; }); },
-    recipe: x => each(x, (S, k) => window.H.learn(S, k)), card: x => each(x, (S, k) => window.H.addCard(S, k)),
+    rep: x => { if (typeof x !== 'object') throw wrong('effect-value', 'rep'); return counted(x, (S, k, n) => window.H.repChange(S, k, n)); },
+    recipe: x => each(x, (S, k) => window.H.learn(S, k)),
+    // rumour: 'oathblade' · a story only tells you of a recipe: it shows up in the Recipe Book with a vague hint (craften v3)
+    rumour: x => each(x, (S, k) => window.H.hear(S, k, 'story', S.place || 1)), card: x => each(x, (S, k) => window.H.addCard(S, k)),
     // { city: 'ev_oskar' } an event goes back between the others, so you can meet it again
     deck: x => { if (!x || typeof x !== 'object' || Array.isArray(x)) throw wrong('effect-value', 'deck'); return S => Object.keys(x).forEach(k => list(x[k]).forEach(id => window.H.deckAdd(S, k, id))); },
     // 'wounded' · { well_fed: 3 } for so many days
@@ -193,8 +201,9 @@
     time: x => { if (x === 'next morning') return S => window.H.untilMorning(S); if (x === 'sleep') return S => window.H.sleep(S); if (typeof x === 'number') return S => window.H.passTime(S, x); if (TIMES.includes(x)) return S => { S.time.phase = TIMES.indexOf(x); }; throw wrong('time', String(x)); },
     // Chapter 1 counts days and nights: act: 2 · nights: 0 · day: { add: 1 }. cityEvent: true = something can happen when you come back in town.
     act: x => count('act', x), nights: x => count('nights', x), day: x => count('day', x), cityEvent: x => { if (typeof x !== 'boolean') throw wrong('effect-value', 'cityEvent'); return S => { S.pendingCity = x; }; },
+    // cart: 'patched' holds again, at half its strength · 'crashed' damaged, and {flag.lost_all} says what fell off it.
     // cart: 'repaired' · 'damaged' · 'mule_cart' (a new one). loseCargo: 1 crate falls off; {flag.lost_cargo} says what, {flag.lost_more} what no longer fits.
-    cart: x => x === 'repaired' ? S => window.H.repairCart(S) : x === 'damaged' ? S => { S.flags.lost_more = window.H.damageCart(S); } : S => window.H.buyCart(S, x),
+    cart: x => x === 'repaired' ? S => window.H.repairCart(S) : x === 'patched' ? S => window.H.patchCart(S) : x === 'crashed' ? S => window.H.breakCart(S) : x === 'damaged' ? S => { S.flags.lost_more = window.H.damageCart(S); } : S => window.H.buyCart(S, x),
     loseCargo: x => { const n = amount(x); return S => { S.flags.lost_cargo = window.H.loseCargo(S, n(S)); }; },
     strain: x => each(x, (S, k) => { S.sore = S.sore || {}; S.sore[k] = (S.sore[k] || 0) + 1; }),
     // falls: 'holder' · that one of your crew dies here. {fallen} is the name, and this flag keeps it.
@@ -202,8 +211,10 @@
     // A chapter in the open world is done: { number: 2, title: '...', ending: 'outcome2', stars: { 'The Sealed Deep': 3 } }
     chapterDone: x => { if (!x || !x.number || !x.ending || !x.stars) throw wrong('effect-value', 'chapterDone'); const n = Object.fromEntries(Object.entries(x.stars).map(([k, v]) => [k, amount(v)])); return S => { const e = S.flags[x.ending]; window.H.snapChapter(S, x.number, x.title, e, (n[e] ? n[e](S) : 0) || 2); }; },
     rest: x => { if (x !== true) throw wrong('effect-value', 'rest'); return S => window.H.rest(S); },
-    // The way out for what has no words: a function with a name in js/story-code.js.
-    do: x => { const l = list(x).map(k => { const f = (window.STORY_CODE || {})[k]; if (!f) throw wrong('do', k); return f; }); return S => l.forEach(f => f(S)); }
+    // crime: true · a theft that is noticed: the Watch, and whoever holds this town, think less of you (rules.js repRules.crime)
+    crime: x => { if (x !== true) throw wrong('effect-value', 'crime'); return S => window.H.crime(S); },
+    // The way out for what has no words: a function with a name in js/story-code.js (or js/tavern.js). 'bet low' gives it the word low.
+    do: x => { const l = list(x).map(k => { const [name, about] = String(k).split(' '), f = (window.STORY_CODE || {})[name]; if (!f) throw wrong('do', name); return S => f(S, about); }); return S => l.forEach(f => f(S)); }
   };
   function effect(x) {
     if (Array.isArray(x)) { const l = x.map(effect); return S => l.forEach(f => f(S)); }
@@ -220,7 +231,7 @@
   const told = new WeakMap(), tell = (f, kind, x, price) => { if (typeof f === 'function') told.set(f, { kind, x, price }); return f; };
   // go: 'a_scene' · '@here' stays · '@town' is the middle of the town where you are · '@after' is where you were going.
   const where = x => tell(way(x), 'go', x), way = x => { if (x === '@here') return HERE; const C = CHAPTER, to = y => y === '@town' ? S => C.hub(S) : () => y; if (typeof x === 'string') return x === '@town' ? S => C.hub(S) : x; const f = pick(x, 'go', y => { if (typeof y !== 'string') throw wrong('go', JSON.stringify(y)); return to(y); }); return S => f(S); };
-  const SAME = ['id', 'once', 'repeat', 'starts', 'badge', 'day', 'stay', 'crew', 'cooldown', 'limit', 'cost', 'time', 'fight', 'xp', 'main', 'event', 'noReach'];
+  const SAME = ['spend', 'instead', 'id', 'once', 'repeat', 'starts', 'badge', 'day', 'stay', 'crew', 'cooldown', 'limit', 'cost', 'time', 'fight', 'xp', 'main', 'event', 'noReach'];
   const yes = text => { const f = condition(text); return S => f(S); };   // a function of its own: the same words can stand in two places
   function result(x, price, pay) {
     const o = {}; if (x.text != null) o.txt = tell(words(x.text, price), 'text', x.text, x.price);
@@ -233,22 +244,30 @@
     return { ok: one(x.success, true), fail: one(x.failure, false) };
   }
   function choice(x) {
-    // Choices that the rules of the game make: hiring, search parties, gathering (window.SERVICES in data/world.js).
+    // Choices that the rules of the game make: hiring, search parties, gathering (window.SERVICES in js/world-rules.js).
     if (x.service || x.gather) { const f = (window.SERVICES || {})[x.gather ? 'gather' : x.service]; if (!f) throw wrong('service', x.service); const c = f(HERE, x, x.gather && { found: words(x.found), nothing: words(x.nothing), closed: words(x.closed), bonus: x.bonus == null ? null : tell(amount(x.bonus, 'add'), 'bonus', x.bonus) }); told.set(c, x); return c; }
     if (x.shop) { if (!(window.SHOPS || {})[x.shop]) throw wrong('shop', x.shop); const c = window.openShop(CHAPTER, x.shop, HERE, ART); told.set(c, x); return c; }
     const price = x.price != null ? amount(x.price) : x.bet != null ? amount(x.bet) : null, pay = x.price != null, cost = pay ? x.price : x.bet, c = { t: tell(words(x.title, price), 'text', x.title, cost) };
     for (const k of SAME) if (x[k] != null) c[k] = x[k];
     told.set(c, x); if (x.show) c.show = tell(yes(x.show), 'condition', x.show);
+    // uses: 'watch_seal' (or a list: one of them is enough) · the choice is only there when you carry it, and says so.
+    if (x.uses) { const l = [].concat(x.uses), shown = c.show; c.uses = l; c.show = tell(S => l.some(k => window.H.has(S, k)) && (!shown || shown(S)), 'condition', (x.show ? '(' + x.show + ') and ' : '') + '(' + l.map(k => 'item.' + k).join(' or ') + ')'); }
     const need = x.need ? condition(x.need) : null; if (need || price) c.need = tell(S => (!need || need(S)) && (!price || S.gold >= price(S)), 'condition', x.need, cost);
     if (x.needText != null) c.needTxt = tell(words(x.needText, price), 'text', x.needText, cost); else if (price && !need) c.needTxt = tell(S => `Needs ${price(S)} crowns`, 'text', 'Needs {price} crowns', cost);
     if (x.again) c.again = x.again;
     if (x.check) {
-      c.check = [x.check.skill, x.check.level]; if (x.check.bonus != null) c.bonus = tell(amount(x.check.bonus, 'add'), 'bonus', x.check.bonus);
+      // A skill or a level that the rules decide ('game.grip_level') is asked for when the choice is shown and when it is played.
+      const skill = ruled(x.check.skill), level = ruled(x.check.level);
+      if (skill || level) Object.defineProperty(c, 'check', { enumerable: true, get() { const S = window.__ysmund && window.__ysmund.S; return [skill ? skill(S) : x.check.skill, level ? level(S) : x.check.level]; } });
+      else c.check = [x.check.skill, x.check.level];
+      if (x.check.bonus != null) c.bonus = tell(amount(x.check.bonus, 'add'), 'bonus', x.check.bonus);
       // The price is paid before the test, whatever comes out of it.
       if (x.bet != null) return Object.assign(c, wager(x));
       if (price || x.effect) c.fx = result({ effect: x.effect, price: x.price }, price, !!price).fx;
       c.ok = result(Object.assign({ price: x.price }, x.success), price); c.fail = result(Object.assign({ price: x.price }, x.failure), price);
     } else Object.assign(c, result(x, price, !!price));
+    // Someone comes along: first you look them over (js/crew-view.js). An effect can be a list, and every list has a join of its own.
+    const along = [].concat(x.effect || []).find(e => typeof e.join === 'string'); if (along) c.meet = along.join;
     return c;
   }
   function scene(x, choices = x.choices) {
@@ -257,8 +276,8 @@
     told.set(s, x); if (x.enter) s.enter = tell(S => enter(S), 'effect', x.enter); if (x.when) s.req = tell(yes(x.when), 'condition', x.when); if (x.redirect) s.redirect = where(x.redirect);
     // event: 'city' · when a new day has begun, something can happen before you see this scene
     if (x.event) { const id = HERE, next = s.redirect; s.redirect = tell(S => { if (S.pendingCity) { S.pendingCity = false; const e = window.H.drawEvent(S, x.event, id); if (e) return e; } return typeof next === 'function' ? next(S) : next; }, 'go', x.redirect); }
-    if (x.town) window.asTown(s, x.town);   // the middle of a town: data/world.js
-    for (const k of ['end', 'passed', 'next', 'fatal', 'chapterNo', 'chapterTitle']) if (x[k]) s[k] = x[k]; if (x.starts) s.starts = true; return s;
+    if (x.town) window.asTown(s, x.town);   // the middle of a town: js/world-rules.js
+    for (const k of ['dark', 'end', 'passed', 'next', 'fatal', 'chapterNo', 'chapterTitle']) if (x[k]) s[k] = x[k]; if (x.starts) s.starts = true; return s;
   }
   const quest = x => asPlain(() => questOf(x));
   function questOf(x) {
@@ -309,5 +328,5 @@
       for (const id in def.fights || {}) if (JSON.stringify(again.map(k => def.scenes[k])).includes(`"fight":"${id}"`)) O.encounters[id] = fight(def.fights[id], O); }
   });
   window.STORIES = stories;
-  window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, choice, scene, quest, fight, within, isOne, additions, open, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), SLOT: Object.keys(SLOT), WORD: Object.keys(WORD), FACT: Object.keys(FACT), EFFECT: Object.keys(EFFECT), SAME };
+  window.STORY_LANGUAGE = { condition, amount, effect, line, page, words, where, ruled, choice, scene, quest, fight, within, isOne, additions, open, told: x => told.get(x), TIMES, NAMED: Object.keys(NAMED), NUMBER: Object.keys(NUMBER), SLOT: Object.keys(SLOT), WORD: Object.keys(WORD), FACT: Object.keys(FACT), EFFECT: Object.keys(EFFECT), SAME };
 })();

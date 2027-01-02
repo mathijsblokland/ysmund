@@ -37,7 +37,7 @@ test('armour never takes off more than half a blow', () => {
   const g = inWorld({ cls: 'fighter' }); g.w.RULES.variantChance = 0;
   Object.assign(g.S.gear, { body: 'scale_mail', off: 'round_shield', head: 'iron_helm' });   // armour 4
   g.w.H.startFight('c3_wardens'); g.settle(); const F = g.S.fight;
-  F.enemies.forEach(e => { e.dmg = 6; e.hp = 99; }); g.S.baseHp = g.S.hp = 40; g.w.RULES.combat.defence = 0;
+  F.enemies.forEach(e => { e.dmg = 6; e.hp = 99; }); g.S.baseHp = g.S.hp = 40; g.w.RULES.combat.defence = 0; g.w.Math.random = () => 0.85;
   g.all('#app [data-f]')[0].click(); g.settle();
   assert.equal(40 - g.S.hp, 6, 'two blows of 6: each 3, not 2');
 });
@@ -63,7 +63,9 @@ test('loose materials can be sold back at a market, for half what they are worth
 test('a road event comes first; the travel log follows once you are in town', () => {
   const g = inWorld({ cls: 'fighter' }); g.w.Math.random = () => 0.01;
   g.q('[data-nav=map]').click(); g.q('[data-sel="place:camp"]').click(); g.q('#mapgo').click();
-  assert.match(g.S.scene, /^wv_/, 'straight into the road event'); assert.ok(g.S.arrival, 'the travel log waits');
+  // A road event of the open world (wv_) or one of Chapter 1 that can happen on the road too (ev_): which one depends
+  // on the dice of the hero's start, so the test only asks that it is a road event.
+  assert.match(g.S.scene, /^(wv|ev)_/, 'straight into the road event'); assert.ok(g.S.arrival, 'the travel log waits');
   g.S.scene = 'w_camp'; g.q('[data-nav=hero]').click(); g.q('[data-nav=story]').click();
   assert.match(g.q('#app').textContent, /Ysmund|Hvitmark/); assert.equal(g.S.arrival, null);
 });

@@ -11,7 +11,9 @@ window.RULES = {
   saveSlots: 3, guestSlots: 1,   // heroes at a time, with and without an account
   cityEventsPerStay: 2,               // no more city events than this while you stay in one town
 
-  deck: ['0', '0', '0', '0', '0', '0', '+1', '+1', '+1', '+1', '+1', '-1', '-1', '-1', '-1', '-1', '-2', '+2', 'miss', 'x2'],
+  // The Fate Deck, 20 cards. Two misses, and two each of +2 and -2 (2 January; it was one of each): a strong hero fails now
+  // and then, a weak one has a better chance of a lucky card. Skill 2 above the difficulty: 90%. Equal: 60%. 2 below: 15%.
+  deck: ['0', '0', '0', '0', '0', '+1', '+1', '+1', '+1', '-1', '-1', '-1', '-1', '+2', '+2', '-2', '-2', 'miss', 'miss', 'x2'],
 
   // Class cards: from skills that swap ordinary 0 cards for these. They count as 0 in every test, so you do not
   // hit more often, but in a fight they do something extra (see cardEffect in the engine).
@@ -28,7 +30,7 @@ window.RULES = {
   backgrounds: {
     sailor:   { skills: { survival: 1, arms: 1 }, gold: 25, items: {}, perk: 'sea_legs' },
     merchant: { skills: { persuasion: 1, lore: 1 }, gold: 60, items: {}, perk: 'ledger_mind' },
-    hunter:   { skills: { survival: 1, stealth: 1 }, gold: 20, items: { bow: 1 }, perk: 'tracker' },
+    hunter:   { skills: { survival: 1, stealth: 1 }, gold: 20, items: { hunters_snare: 1 }, perk: 'tracker' },
     acolyte:  { skills: { lore: 1, arcana: 1 }, gold: 15, items: { healing_draught: 2 }, perk: 'minor_mending' },
     thief:    { skills: { stealth: 1, deceit: 1 }, gold: 15, items: { smokebomb: 1 }, perk: 'light_fingers' },
     noble:    { skills: { persuasion: 1, intimidation: 1 }, gold: 40, items: { signet_ring: 1 }, perk: 'old_blood' }
@@ -37,10 +39,10 @@ window.RULES = {
   // strike: the skill of your class's own basic attack, when it is better than Arms (see actions.attack_<class>).
   classes: {
     fighter:   { skills: { arms: 3, intimidation: 1 }, hp: 14, gear: { main: 'sword', body: 'chain_mail' }, items: { healing_draught: 1 }, branches: ['blade', 'shield', 'warlord'], colour: '#8a3b34' },
-    mage:      { strike: 'arcana', skills: { arcana: 3, lore: 1 }, hp: 13, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
+    mage:      { strike: 'arcana', skills: { arcana: 3, lore: 1 }, hp: 14, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
     rogue:     { strike: 'stealth', skills: { deceit: 2, persuasion: 1, stealth: 2 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 1, smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
     ranger:    { skills: { survival: 3, arms: 1, stealth: 1 }, hp: 13, gear: { main: 'bow', body: 'leather_armour' }, items: { healing_draught: 1 }, branches: ['archery', 'beastbond', 'wayfinding'], colour: '#4f6b3a' },
-    alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 13, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
+    alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 15, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
   },
 
   // Each path has four steps, and at each step you choose ONE of two skills; the other closes for good (or until
@@ -80,7 +82,7 @@ window.RULES = {
     bulwark: { type: 'passive', fx: { maxhp: 5 } },
     brace: { type: 'action', fx: { action: 'brace' } },
     shield_slam: { type: 'card', fx: { deck: { swap: ['0', 'c_slam', 2] } } },
-    unbroken: { type: 'card', fx: { deck: { remove: ['-2'] } } },
+    unbroken: { type: 'card', fx: { deck: { remove: ['-2', '-2'] } } },
     stand_firm: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
     shield_wall: { type: 'action', fx: { passive: { shieldWall: true } } },
     last_stand: { type: 'action', fx: { passive: { lastStand: true } } },
@@ -225,7 +227,7 @@ window.RULES = {
     // The basic attack of a class that does not fight with Arms. Always there, as often as you like.
     attack_rogue: { skill: 'stealth', dmg: 4, weapon: true, safe: true },   // a quick cut from the dark: hits harder, and harder to hit back
     attack_mage: { skill: 'arcana', dmg: 3 },                       // a bolt of raw arcane force
-    attack_alchemist: { skill: 'craft', dmg: 3, aoe: false },       // a stinging vial
+    attack_alchemist: { skill: 'craft', dmg: 4, aoe: false },       // a stinging vial
     whirlwind: { skill: 'arms', dmg: 3, aoe: true, weapon: true, uses: 1 },
     brace: { skill: 'arms', guard: true, dc: -1 },
     rally: { skill: 'intimidation', inspire: true, dc: -1 },
@@ -237,7 +239,7 @@ window.RULES = {
     backstab: { skill: 'stealth', dmg: 9, weapon: true, safe: true, firstRound: true },   // about twice a plain cut, whatever your knife
     assassins_mark: { skill: 'stealth', execute: 5 },
     smoke_and_mirrors: { auto: true, escape: true, uses: 1 },
-    aimed_shot: { skill: 'arms', dmg: 4, weapon: true, safe: true, needs: 'bow' },   // the damage of your bow counts, as it does for a plain shot
+    aimed_shot: { skill: 'arms', dmg: 3, weapon: true, safe: true, needs: 'bow' },   // the damage of your bow counts, as it does for a plain shot
     volley: { skill: 'arms', dmg: 1, weapon: true, aoe: true, safe: true, needs: 'bow' },   // 2 with the bow you start with
     heartseeker: { auto: true, skill: 'arms', dmg: 6, weapon: true, uses: 1, needs: 'bow' },   // 7 with the bow you start with
     firepot_toss: { skill: 'craft', dmg: 3, aoe: true, fire: true, uses: 1 },
@@ -318,66 +320,58 @@ window.RULES = {
   },
 
   // How strong enemies are (see threat() in the engine). A fight's level is the place's level or your own
-  // level plus 1 for every 2 points your gear is better than your class's start (armour, and the weapon and
-  // skill damage your class really fights with), whichever is higher; and every point of that gear gives enemies 6% more health (gearHp).
+  // level plus 1 for every 4 points your gear is better than your class's start (armour, and the weapon and
+  // skill damage your class really fights with), whichever is higher; and every point of that gear gives enemies 3% more health (gearHp).
+  // (2 January: it was 2 points, 6% and +1 damage every 2 levels. Simulated, that made you weaker with every level and every good sword.)
+  // tough: an ordinary enemy from this level on hits harder at once, so that a fight stays tense when you start to buy gear.
   // Per level above 1: +hp%, and +1 damage / difficulty every few levels.
   // threatEdge: dens and camps on the map (data/threats.js) fight this many levels above the place, and a pack
   // there is not weakened as a crowd (combat.crowd).
-  scale: { hp: 0.22, threatEdge: 1, gearEvery: 2, gearHp: 0.06, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
+  scale: { hp: 0.22, threatEdge: 1, gearEvery: 4, gearHp: 0.03, dmgEvery: 4, tough: { from: 4, dmg: 1 }, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
     places: { ysmund: 1, camp: 2, saltmere: 2, greyhold: 3, ruin: 3 } },
 
   // Turns. Initiative: a die of this size, minus your best skill of `you`, or minus `quick` for the kind of enemy.
   // The lowest number goes first (as in Gloomhaven), never below 1.
   // An enemy on its turn rolls the same die and hits when it rolls above your `defence` (5 on a die of 10 = half
   // the time); `safe` is added to it after a shot from a distance or a cut from the dark.
-  combat: { die: 10, reach: 2, /* no test, in a fight or in the story, above your skill +2 */ hitReach: 1, /* and no attack on an ordinary enemy above your skill +1 */ fleeReach: 1, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2, armourCap: 0.5,
+  combat: { die: 10, reach: 2, /* no test, in a fight or in the story, above your skill +2 */ hitReach: 1, /* and no attack on an ordinary enemy above your skill +1 */ fleeReach: 1, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2, armourCap: 0.5, hardBlow: 2, /* an enemy that rolls the highest number of the die hits this many times as hard */
     crowd: { from: 3, dmg: -1, hp: 0.8 } },   // three or more ordinary enemies: each −1 damage and 80% health
 
   packSize: 24,         // World Bible: a Pack holds 24
   maxBlessings: 3,      // a deck never holds more; a good night's sleep only gives one when you have none left
 
-  enemies: {
-    frost_wolf:  { type: 'beast', hp: 4, dmg: 2, dc: 3 },
-    quay_thug:   { type: 'human', hp: 7, dmg: 2, dc: 3 },
-    mira_crew:   { type: 'human', hp: 6, dmg: 2, dc: 3 },
-    rimeborn_spear: { type: 'human', hp: 6, dmg: 3, dc: 4 },
-    jorik:       { type: 'human', hp: 6, dmg: 2, dc: 2 },
-    road_reaver: { type: 'human', hp: 7, dmg: 2, dc: 3 },
-    drowned_thug:{ type: 'human', hp: 6, dmg: 2, dc: 3 },
-    hollowed:    { type: 'silence', hp: 8, dmg: 3, dc: 4, hit: 'frostbitten' },
-    pale_silence:{ type: 'silence', hp: 30, dmg: 3, dc: 3, boss: true, hit: 'frostbitten', phase: { at: 0.5, heal: 5, dmg: 1 } },
-    ice_bear:    { type: 'beast', hp: 12, dmg: 3, dc: 4 },
-    deepcrawler: { type: 'beast', hp: 5, dmg: 2, dc: 3, hit: 'poisoned' },
-    barrow_shade:{ type: 'silence', hp: 8, dmg: 3, dc: 3, hit: 'frostbitten' },   // the Restless Barrow: a hollowed that is easier to hit, for the first threat near Ysmund
-    hollow_miner:{ type: 'silence', hp: 7, dmg: 2, dc: 4, hit: 'frostbitten' },
-    // chapter 3: House Corvane's men on Skerry Point, and the keeper of the black lamp
-    lampwarden:  { type: 'human', hp: 6, dmg: 2, dc: 3 },
-    lamplighter: { type: 'human', hp: 20, dmg: 3, dc: 3, boss: true, phase: { at: 0.5, heal: 4, dmg: 1 } }
-  },
-
-  // Variants: enemies of the same kind are not all alike. Each ordinary enemy has a chance to be a variant
-  // of its type (never a boss or a named enemy); two of the same kind in one fight are never the same variant.
-  // hp: part of its health added or taken (0.3 = +30%), dmg and dc: added. Bosses and named enemies: unique.
-  variantChance: 0.5,
-  unique: ['jorik', 'pale_silence', 'lamplighter'],
-  variants: {
-    beast:   { young: { hp: -0.3, dmg: -1 }, scarred: { hp: 0.3 }, savage: { dmg: 1 }, alpha: { hp: 0.2, dmg: 1, dc: 1, rare: true } },
-    human:   { green: { hp: -0.3, dc: -1 }, veteran: { hp: 0.3, dc: 1 }, brutal: { dmg: 1 } },
-    silence: { faded: { hp: -0.3 }, deep: { hp: 0.2, dmg: 1 } }
-  },
+  // enemies, unique and variants: every enemy stands as one block in data/enemies.js.
+  variantChance: 0.5,   // how often an ordinary enemy is a variant (young, scarred, veteran...)
 
   // Health lost on each new day with this condition: day 1, day 2, day 3, and from day 4 on.
   condTicks: { frostbitten: [1, 2, 4, 6], poisoned: [1, 2, 4, 6] },
 
   // good: helps you, so it shows in green where it begins (What changed).
   conditions: {
-    wounded: { maxhp: -2 },
+    wounded: { maxhp: -2, hurt: 1 },   // hurt: in a fight every blow on you does this much more
     frostbitten: { skills: { arms: -1, stealth: -1 } },
     poisoned: { tick: 1 },
     exhausted: { all: -1 },
     inspired: { next: 1, good: true },
     well_fed: { maxhp: 3, good: true },
     warm: { immune: ['frostbitten'], good: true },
+    // Conditions, 1 January: blinded and marked. Enemies and stories give them; data below (foe) says what they do to an enemy.
+    blinded: { skills: { arms: -1, survival: -1, stealth: -1 } },
+    marked: { passive: { roadSafe: -0.2 }, lasting: true },   // the Silence finds you: more road events. A blessing or a ward takes it away.
+    // From draughts, runes and dishes (craften v3). passive works like a talent's (js/engine.js: gearFx).
+    stoneskin: { passive: { dmgReduce: 2 }, good: true },
+    battle_fury: { skills: { arms: 2 }, good: true },
+    fortune: { passive: { twoCards: true }, good: true },
+    shadowed: { skills: { stealth: 2 }, passive: { snowGhost: true }, good: true },
+    poison_ward: { immune: ['poisoned'], good: true },
+    night_eyes: { passive: { nightRoad: true }, good: true },
+    quiet_road: { passive: { roadSafe: 1 }, good: true },
+    phoenix: { passive: { phoenix: true }, good: true },
+    clear_mind: { skills: { lore: 1, arcana: 1 }, good: true },
+    silver_tongue: { skills: { persuasion: 2, deceit: 1 }, good: true },
+    hardy: { maxhp: 5, good: true },
+    swift: { passive: { quick: 2, evasion: 1 }, good: true },
+    warded: { passive: { ward: true }, immune: ['frostbitten', 'poisoned'], good: true },
     // After you fall: nothing cures it, not rest, not a remedy. It passes after `death.days` days.
     near_death: { maxhp: -4, all: -1, lasting: true },
     // Drink (data/tavern.js): tipsy after one game, drunk after two, a hangover if you slept it off. Only time helps.
@@ -388,9 +382,30 @@ window.RULES = {
   // When you fall (health 0): you wake up in an inn, patched up to full health and rid of what the fight did to
   // you, with a Brush with Death. It costs no money, but the people who patched you up think less of you: `rep`
   // with the faction of that place (rules: factionHome; the Watch in Ysmund).
-  death: { days: 3, rep: -2, floor: -4, cures: ['wounded', 'poisoned', 'frostbitten', 'exhausted'] },
+  death: { days: 3, rep: -2, floor: -4, cures: ['wounded', 'poisoned', 'frostbitten', 'exhausted', 'blinded'] },
+  // Conditions on an enemy (1 January), the same names as yours. An enemy keeps one until the fight ends, a boss only for
+  // bossTurns of its own turns. once: gone after it did its work. The Silence has no blood to lose and no body to poison.
+  //   hurt    every blow on it does this much more          tick    it loses this much at the start of each of its turns
+  //   slow    it acts later (initiative)                      weak    its blows do this much less
+  //   miss    it misses more often (added to your defence)   half    its next blow does half
+  //   after, dmg  after this many of its turns it takes this blow   double  the next blow on it does double
+  //   onGood  a good hit gives it only with this chance (not every time)
+  foe: {
+    wounded: { hurt: 1 }, poisoned: { tick: 1 }, frostbitten: { slow: 3, weak: 1 }, blinded: { miss: 3 },
+    disarmed: { half: true, once: true, onGood: 0.35 }, marked: { after: 3, dmg: 5, once: true }, sundered: { double: true, once: true },
+    immune: { silence: ['wounded', 'poisoned'] }, bossTurns: 2,
+    // How likely an enemy's blow or your weapon gives it: causes: { wounded: 'sometimes' }. good: on a good hit, hit: on every hit.
+    chance: { sometimes: 0.25, often: 0.5 }, good: 2
+  },
 
   factions: ['watch', 'quay', 'rimeborn', 'guild', 'merchants'],
+  // Reputation is hard won and easily lost (1 January). Mild on purpose: a friend costs work, an enemy is rare.
+  //   slow      from this standing on, one point needs this many good turns (Friendly 2, Devoted 3)
+  //   rivalEvery  every so many points you win with a faction, its rival (TRADE.rivals) trusts you one less, never below TRADE.rivalFloor
+  //   betrayed  a loss while you are at least Friendly costs one more
+  //   fade      a friend you do nothing for slips back: one point after so many days, never below 'to' (only in the Rimewild)
+  //   crime     a theft that is noticed: the Watch and the faction of the town where it happened
+  repRules: { slow: [[2, 2], [4, 3]], rivalEvery: 2, betrayed: { from: 2, extra: 1 }, fade: { from: 2, days: 12, to: 1 }, crime: { watch: -1, home: -1 } },
   // Where you meet a faction, if you have not dealt with it before (Reputation shows only factions you met).
   factionHome: { quay: 'ysmund', rimeborn: 'camp', guild: 'greyhold', merchants: 'saltmere' }
 };

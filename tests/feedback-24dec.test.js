@@ -16,11 +16,11 @@ test('locks: the events are in the town and road decks, also of a world already 
   const g = world(), D = g.w.CHAPTERS.world.decks; for (const d of ['city_ysmund', 'city_greyhold', 'city_saltmere']) assert.ok(D[d].includes('wv_ct_strongbox')); assert.ok(D.road.includes('wv_rd_sledge'));
   g.S.decks.road = ['wv_rd_rain']; delete g.S.evV; const h = g.reload(); assert.ok(h.S.decks.road.includes('wv_rd_sledge')); h.S.decks.road = []; assert.ok(!h.reload().S.decks.road.includes('wv_rd_sledge'), 'once');
 });
-test('city events come three times in ten', () => { assert.equal(game().w.WORLD.cityEvent, 0.3); });
+test('city events come twice in ten, road events less often on a safer road (31 December)', () => { const W = game().w.WORLD; assert.equal(W.cityEvent, 0.2); assert.deepEqual([...W.roadEvent.danger], [0.15, 0.25, 0.4]); });
 test('three at once are each weaker, also in a fight from the map, and the map shows the level you meet', () => {
   const g = world({ cls: 'rogue' }), S = g.S; S.level = 7; S.place = 'greyhold'; g.w.RULES.variantChance = 0; g.w.H.startFight('th_reaver_camp');
   const R = g.w.RULES, e = S.fight.enemies[0], lv = S.fight.lv, full = Math.round(R.enemies.road_reaver.hp * (1 + R.scale.hp * (lv - 1)));
-  assert.ok(e.max < full); assert.equal(e.dmg, R.enemies.road_reaver.dmg + Math.floor((lv - 1) / R.scale.dmgEvery) - 1);
+  assert.ok(e.max < full); assert.equal(e.dmg, R.enemies.road_reaver.dmg + Math.floor((lv - 1) / R.scale.dmgEvery) + R.scale.tough.dmg - 1);
 });
 test('an attack on an ordinary enemy is never harder than your ability +1', () => {
   const g = world({ cls: 'rogue' }), S = g.S; S.level = 20; S.skills.stealth = 2; S.skills.arms = 0; S.place = 'greyhold'; g.w.H.startFight('th_reaver_camp'); g.settle();

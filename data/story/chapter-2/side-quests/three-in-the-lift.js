@@ -254,7 +254,7 @@ STORY({
           text: `"Of course," says Orsa. "Somebody has to look after the lift." She sits down on her
                  ledger. She sits very neatly. From the basket you see her get smaller, and just
                  before the bend in the shaft you hear her begin to say the prices of last winter,
-                 one after the other, out loud. **−1 Greyhold Guild.**`,
+                 one after the other, out loud.`,
           effect: {
             flag: { lift_end: 'orsa' },
             quest: { q_lift: 'done' },
@@ -274,7 +274,7 @@ STORY({
             },
             `"Go," says Hesk. Half way up you hear her sing. It is an old song, and very slow, and
              the rock hums along with it. You have never heard anybody hold on to a song so hard.
-             **+1 Greyhold Guild.**`
+             `
           ],
           effect: {
             flag: { lift_end: 'hesk' },

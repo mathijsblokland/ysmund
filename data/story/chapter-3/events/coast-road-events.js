@@ -127,7 +127,7 @@ STORY({
         { id: 'carry-post-bag',
           title: 'Carry the post bag for him',
           text: `You hand the bag in at the next town. The post master pays the carrier's fee. **+6
-                 crowns, +1 Ysmund Watch.**`,
+                 crowns.**`,
           effect: { gold: 6, rep: { watch: 1 } },
           xp: 1,
           go: '@after' },

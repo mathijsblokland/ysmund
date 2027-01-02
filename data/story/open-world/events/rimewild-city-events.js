@@ -56,6 +56,331 @@ STORY({
       ]
     },
 
+    wv_ct_cookstall: {
+      title: 'City Event: The Cook\'s Stall',
+      art: '@town',
+      deck: ['city_ysmund', 'city_greyhold', 'city_saltmere'],
+      text: `Steam rolls out of a stall at the edge of the market. The cook ladles something brown
+             and fragrant into a wooden bowl and holds it up. "Two crowns. You will not find it
+             anywhere else."`,
+      choices: [
+        { id: 'taste-it',
+          title: 'Pay and taste it (2 crowns)',
+          need: 'gold >= 2', needText: 'Needs 2 crowns',
+          text: '{found}',
+          effect: { gold: -2, do: 'taste-a-dish' },
+          go: '@after' },
+
+        { id: 'ask-the-cook',
+          title: 'Ask the cook what is in it',
+          check: { skill: 'persuasion', level: 3 },
+          success: {
+            text: `The cook laughs. "Not this one. But I will tell you of a pie they make in
+                   Saltmere, with pork and fat in a pastry crust." **A rumour in your Recipe Book.**`,
+            effect: { rumour: 'saltmere_pie' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: '"Ask my mother," says the cook. "She has been dead for nine years."',
+            go: '@after'
+          } },
+
+        { id: 'walk-on',
+          title: 'Walk on',
+          text: 'The smell follows you for two streets.',
+          go: '@after' }
+      ]
+    },
+
+    wv_cp_supper: {
+      title: 'City Event: Supper with the Herders',
+      art: 'scene_hvitmark',
+      deck: 'city_camp',
+      text: `A herding family waves you over to their fire. A pot hangs over it, and the old woman
+             has already filled a bowl for you.`,
+      choices: [
+        { id: 'eat-with-them',
+          title: 'Sit down and eat',
+          text: '{found}',
+          effect: { do: 'taste-a-dish', rep: { rimeborn: 1 } },
+          go: '@after' },
+
+        { id: 'thank-them',
+          title: 'Thank them and move on',
+          text: 'The old woman shrugs and eats your bowl herself.',
+          go: '@after' }
+      ]
+    },
+
+    // Craften v3, stories that teach a recipe or tell you of one (31 December). Some only bring a thing to take apart.
+    wv_ct_spilled: {
+      title: 'City Event: The Spilled Sack',
+      art: 'scene_ysmund_square',
+      deck: 'city_ysmund',
+      text: `A boy in a leather apron trips on the ice and a sack of copper rivets bursts across the
+             street. They roll everywhere: under carts, into the gutter, between your boots.`,
+      choices: [
+        { id: 'help-him',
+          title: 'Help him pick them up',
+          text: `It takes a while. The smith comes out to see where his boy has gone, counts the rivets
+                 and grunts. "Not one missing. Come in." He shows you how he makes his short knives,
+                 bone grip and all, and talks about the iron he puts on cart wheels.
+                 **You learn the Quick Knife, and hear of Iron-bound Wheels.**`,
+          effect: { recipe: 'quick_knife', rumour: 'iron_bound_wheels' },
+          xp: 1,
+          go: '@after' },
+
+        { id: 'walk-on',
+          title: 'Step over them and walk on',
+          text: 'Behind you, the boy is still on his knees in the snow.',
+          go: '@after' }
+      ]
+    },
+
+    wv_ct_widow: {
+      title: 'City Event: The Whaler\'s Widow',
+      art: 'scene_harbour',
+      deck: 'city_ysmund',
+      text: `An old woman sits on a crate by the harbour with a book on her knees. "My husband\'s,"
+             she says. "Forty years of whaling, and every supper he ever liked is in here. I need
+             coal more than I need a book."`,
+      choices: [
+        { id: 'buy-a-page',
+          title: 'Buy the page with his supper on it (5 crowns)',
+          need: 'gold >= 5', needText: 'Needs 5 crowns',
+          text: `She tears it out carefully and smooths it flat. Fat, barley and cod, and a note in
+                 the margin: *more pepper than you think*. **You learn Whaler\'s Supper.**`,
+          effect: { gold: -5, recipe: 'whalers_supper' },
+          go: '@after' },
+
+        { id: 'listen',
+          title: 'Sit with her a while and listen',
+          text: 'She tells you about the whales, and the cold, and him. When you leave, she is smiling.',
+          effect: { condition: 'inspired' },
+          go: '@after' }
+      ]
+    },
+
+    wv_gh_assayer: {
+      title: 'City Event: The Assayer\'s Scales',
+      art: 'scene_greyhold_mine',
+      deck: 'city_greyhold',
+      text: `The assayer of Greyhold has ore on his scales and a queue of angry miners at his door.
+             "Lead," he says to each of them. "Lead, lead, lead." He looks up at you. "Can you read
+             a number? Then help me, for once."`,
+      choices: [
+        { id: 'help-weigh',
+          title: 'Help him weigh and write',
+          check: { skill: 'lore', level: 3 },
+          success: {
+            text: `By noon the queue is gone. The assayer pours two cups and tells you, quietly,
+                   about the old alchemists who said they could turn lead into silver.
+                   "Nonsense, of course. Mostly." **You hear of Transmuted Silver.**`,
+            effect: { rumour: 'transmuted_silver', gold: 3 },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: 'You add up a column wrong, and a miner nearly hits you for it. The assayer sighs.',
+            go: '@after'
+          } },
+
+        { id: 'show-the-chain',
+          title: 'Show him your chain of office',
+          uses: 'diplomats_chain',
+          text: `He takes you for someone from the Guild, and becomes very polite. You weigh nothing at
+                 all: you sign the book, take the fee for it, and he tells you, quietly, about the
+                 alchemists who turned lead into silver. **You hear of Transmuted Silver.**`,
+          effect: { gold: 6, rumour: 'transmuted_silver' },
+          go: '@after' },
+
+        { id: 'leave',
+          title: 'Leave him to it',
+          go: '@after' }
+      ]
+    },
+
+    wv_gh_belt: {
+      title: 'City Event: A Miner\'s Debt',
+      art: 'scene_greyhold_mine',
+      deck: 'city_greyhold',
+      text: `A miner with a bandaged hand holds out a leather belt with loops for vials.
+             "My brother made it. I owe the company store. Four crowns and it is yours."`,
+      choices: [
+        { id: 'buy-the-belt',
+          title: 'Buy the belt (4 crowns)',
+          need: 'gold >= 4', needText: 'Needs 4 crowns',
+          text: `He counts the coins twice. The belt is good work: you could take it apart and see how
+                 it was done. **A Potion Belt is in your Pack.**`,
+          effect: { gold: -4, item: 'potion_belt' },
+          go: '@after' },
+
+        { id: 'no',
+          title: 'Shake your head',
+          text: 'He tries the next stranger.',
+          go: '@after' }
+      ]
+    },
+
+    wv_sm_kitchen: {
+      title: 'City Event: The Abbey Kitchen',
+      art: 'scene_saltmere',
+      deck: 'city_saltmere',
+      text: `Brother Anselm runs the abbey kitchen, and today half his novices have a fever.
+             "You have hands," he says. "Wash them."`,
+      choices: [
+        { id: 'work-a-day',
+          title: 'Work a day in the kitchen',
+          text: `You stir, cut, carry and salt until your back aches. At the end of the day he shows you
+                 how the abbey makes its pale, sharp cheese. **You learn Abbey Cheese.**`,
+          effect: { recipe: 'abbey_cheese', time: 2 },
+          xp: 1,
+          go: '@after' },
+
+        { id: 'ask-about-the-cellar',
+          title: 'Ask what the monks keep in the locked cellar',
+          check: { skill: 'persuasion', level: 4 },
+          success: {
+            text: `He hesitates, then laughs. "Wine, and one bottle that is not wine. A philter.
+                   They say you understand every tongue for a day." **You hear of the Philter of Tongues.**`,
+            effect: { rumour: 'philter_of_tongues' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: '"Potatoes," he says, and hands you a knife.',
+            go: '@after'
+          } }
+      ]
+    },
+
+    wv_sm_vellum: {
+      title: 'City Event: Ink and Vellum',
+      art: 'scene_saltmere',
+      deck: 'city_saltmere',
+      text: `A scribe in the abbey cloister is copying a page so faded that you cannot see any
+             writing on it at all. He can. He holds a flat stone over it, with a rune cut in.`,
+      choices: [
+        { id: 'ask-about-the-stone',
+          title: 'Ask about the stone',
+          check: { skill: 'lore', level: 3 },
+          success: {
+            text: `"A reading rune," he says. "Any fool can cut one. Most fools cut it wrong." You ask
+                   the right questions, and he shows you the right way. **You learn the Reading Rune.**`,
+            effect: { recipe: 'reading_rune' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: `"A reading rune," he says, and waits. You do not know what to ask, and he goes back
+                   to his work. **A rumour in your Recipe Book.**`,
+            effect: { rumour: 'reading_rune' },
+            go: '@after'
+          } },
+
+        { id: 'let-him-work',
+          title: 'Let him work',
+          go: '@after' }
+      ]
+    },
+
+    wv_sm_pawn: {
+      title: 'City Event: The Pawnbroker',
+      art: 'scene_saltmere',
+      deck: 'city_saltmere',
+      text: `The pawnbroker\'s window is full of things that people did not come back for. Among the
+             rings and the knives lies a disc of sea glass set in silver.`,
+      choices: [
+        { id: 'buy-the-stone',
+          title: 'Buy the glass disc (8 crowns)',
+          need: 'gold >= 8', needText: 'Needs 8 crowns',
+          text: `"A seeing stone," he says. "Or so the sailor said." It is cold in your hand.
+                 **A Seeing Stone is in your Pack.**`,
+          effect: { gold: -8, item: 'seeing_stone' },
+          go: '@after' },
+
+        { id: 'haggle',
+          title: 'Haggle',
+          check: { skill: 'persuasion', level: 4 },
+          success: {
+            text: 'He gives in at four crowns, and looks as if he has lost a tooth. **A Seeing Stone is in your Pack.**',
+            effect: { gold: -4, item: 'seeing_stone' },
+            go: '@after'
+          },
+          failure: {
+            text: 'He puts the disc back in the window, further from the glass.',
+            go: '@after'
+          } },
+
+        { id: 'look-and-leave',
+          title: 'Only look',
+          go: '@after' }
+      ]
+    },
+
+    wv_cp_bowyer: {
+      title: 'City Event: The Bowyer\'s Fire',
+      art: 'scene_hvitmark',
+      deck: 'city_camp',
+      text: `An old herder sits by the fire bending a short bow of wood and bone, testing it, bending
+             it again. His grandchildren are asleep against his back.`,
+      choices: [
+        { id: 'sit-and-watch',
+          title: 'Sit down and watch him work',
+          check: { skill: 'survival', level: 3 },
+          success: {
+            text: `He does not talk much. He twists sinew between his palms, greases it and strings the
+                   bow, then hands you the rest of the sinew. "Again," he says, until you get it right.
+                   Later he tells you of the short, fierce bows of his youth.
+                   **You learn Bowstring, and hear of the Recurve Bow.**`,
+            effect: { recipe: 'bowstring', rumour: 'recurve_bow' },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: `He twists sinew between his palms and hands you some. Yours snaps, twice. He shrugs and
+                   strings his bow alone. **Two rumours in your Recipe Book.**`,
+            effect: { rumour: ['bowstring', 'recurve_bow'] },
+            go: '@after'
+          } },
+
+        { id: 'leave-them',
+          title: 'Leave them in peace',
+          go: '@after' }
+      ]
+    },
+
+    wv_cp_tales: {
+      title: 'City Event: The Tale-Teller',
+      art: 'scene_hvitmark',
+      deck: 'city_camp',
+      text: `In the big tent, an old woman is telling the story of the first winter, when the sun did
+             not come back. The children know it by heart and say the best lines with her.`,
+      choices: [
+        { id: 'listen',
+          title: 'Listen to the end',
+          text: `When the sun comes back in the story, everyone cheers, and so do you.
+                 You walk out feeling lighter. **You are Inspired.**`,
+          effect: { condition: 'inspired' },
+          go: '@after' },
+
+        { id: 'tell-one',
+          title: 'Tell a story of your own',
+          check: { skill: 'persuasion', level: 3 },
+          success: {
+            text: 'They laugh in the right places. A herder fills your cup and will not take a coin.',
+            effect: { rep: { rimeborn: 1 }, condition: { well_fed: 1 } },
+            xp: 1,
+            go: '@after'
+          },
+          failure: {
+            text: 'A child explains politely where your story went wrong.',
+            go: '@after'
+          } }
+      ]
+    },
+
     wv_ys_song: {
       title: 'City Event: A New Song',
       art: 'scene_ysmund_square',
@@ -127,7 +452,7 @@ STORY({
         { id: 'buy-her-a-drink',
           title: 'Buy her a drink ({price} crowns)',
           price: 3,
-          text: '"Smart," she says, and tells you which inns on the pass are safe. **+1 Quay.**',
+          text: '"Smart," she says, and tells you which inns on the pass are safe. ',
           effect: { rep: { quay: 1 } },
           go: '@after' },
 
@@ -149,7 +474,7 @@ STORY({
           title: 'Race them',
           check: { skill: 'survival', level: 3 },
           success: {
-            text: 'You win by a nose and fall off at the finish. The camp roars. **+1 Rimeborn.**',
+            text: 'You win by a nose and fall off at the finish. The camp roars. ',
             effect: { rep: { rimeborn: 1 } },
             xp: 2,
             go: '@after'
@@ -199,7 +524,7 @@ STORY({
           check: { skill: 'arms', level: 3 },
           success: {
             text: `You throw him into a snowdrift. He climbs out laughing and offers you his hand.
-                   **+1 Rimeborn.**`,
+                   `,
             effect: { rep: { rimeborn: 1 } },
             xp: 2,
             go: '@after'
@@ -378,7 +703,7 @@ STORY({
             text: `The grey hood does not notice. A little later there is a shout behind you, and
                    somebody turns out her pockets, and stares at what is in them. She looks round,
                    and finds you, and bows. That evening six crowns lie on your windowsill. **+6
-                   crowns, +1 Sunken Quay.**`,
+                   crowns.**`,
             effect: { gold: 6, rep: { quay: 1 } },
             xp: 1,
             go: '@after'
@@ -393,8 +718,7 @@ STORY({
         { id: 'give-to-guards',
           title: 'Walk up to the guards and hand it over',
           text: `They look at the ring, and at you, and are almost sorry that it is so simple.
-                 "Which way did they go?" You point. It is not quite the right way. **+1 Saltmere
-                 Merchants.**`,
+                 "Which way did they go?" You point. It is not quite the right way.`,
           effect: { rep: { merchants: 1 } },
           go: '@after' }
       ]

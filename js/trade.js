@@ -16,7 +16,7 @@
   const shopOf = sc => (window.SHOPS || {})[sc.shop];
   const shopPlace = sh => E.S.world ? E.S.place : sh.place || 'ysmund';
   const packUsed = () => Object.values(E.S.items).reduce((n, v) => n + (v > 0 ? v : 0), 0);
-  const packCap = () => R.packSize || 24;
+  const packCap = () => (R.packSize || 24) + (H.passive(E.S, 'packRoom') || 0);   // a bigger pack (craften v3: passive packRoom)
   function sellTotal(place, k, n) { let t = 0; for (let i = 0; i < n; i++) t += makePrice(place, k, i); return t; }
   function shopMax(sh, side, k) {
     const S = E.S;
@@ -25,7 +25,7 @@
   }
   function shopCell(sh, side, k) {
     const S = E.S;
-    const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})['item_' + k];
+    const key = side + ':' + k, sel = SHOPSEL === key, c = itemColour(k), img = (window.IMAGES || {})[H.itemPicId(k)];
     const price = side === 'buy' ? shopCost(sh, k) : sh.buys && itemValue(k) ? makePrice(shopPlace(sh), k) : 0;
     const n = side === 'sell' ? S.items[k] : 0;
     return `<button class="pcell ${side === 'buy' ? 'scell' : ''} ${side === 'sell' && !price ? 'nosale' : ''}" data-shop="${key}" aria-expanded="${sel}" aria-label="${esc(iname(k))}${n > 1 ? ' ×' + n : ''}${price ? ' · ' + price : ''}" style="border:1.5px solid ${c};box-shadow:inset 0 0 12px ${c}40${sel ? ';outline:2px solid ' + (side === 'buy' ? '#2B2118' : '#F3EBDA') + ';outline-offset:2px' : ''}">${img ? `<img src="${esc(img)}" alt="" style="width:80%;height:80%;object-fit:contain">` : ico(itemIcon(k), 24, '#EDE3CC')}<span class="pgem" style="background:${c}"></span>${n > 1 ? `<span class="pqty">${n}</span>` : ''}${price ? `<span class="ptag">${price}</span>` : ''}</button>`;
@@ -127,6 +127,7 @@
       m.day++;
       for (const g in m.p) { const d = Math.max(1, Math.round(Math.abs(m.p[g]) * 0.25)); m.p[g] = m.p[g] > 0 ? Math.max(0, m.p[g] - d) : Math.min(0, m.p[g] + d); if (!m.p[g]) delete m.p[g]; }
       for (const g in M.makes) m.stock[g] = Math.min(Math.max(M.makes[g], m.stock[g] || 0), (m.stock[g] || 0) + Math.max(1, Math.ceil(M.makes[g] / 4)));
+      if (m.loose) { const LS = CR().loose; for (const x in m.loose) m.loose[x] = Math.min(LS.start, m.loose[x] + LS.refill); }
       if (m.ev && m.ev.until <= m.day) m.ev = null;
       const list = T().events[place] || [];
       const can = list.filter(e => !e.req || e.req(S));   // some news only happens while a story runs (req)
@@ -146,7 +147,7 @@
   const modsOf = place => (T().mods || []).filter(x => x.place === place && (!x.when || x.when(E.S)));
   const modFactor = (place, g) => modsOf(place).filter(x => x.good === g).reduce((f, x) => f * x.factor, 1);
   function repOf(place) { const S = E.S; const f = T().markets[place].faction; return f ? (S.rep[f] || 0) : 0; }
-  function repAdj(place, side) { const S = E.S; const r = Math.max(-2, Math.min(4, repOf(place))); const t = (S.crew || []).some(m => m.role === 'trader') || (place === 'ysmund' && S.flags.rurik_harbourmaster) ? CV().traderBonus : 0;
+  function repAdj(place, side) { const S = E.S; const r = Math.max(-2, Math.min(4, repOf(place))); const t = H.crewWith(S, 'trader') || (place === 'ysmund' && S.flags.rurik_harbourmaster) ? CV().traderBonus : 0;
     const t2 = t + (passive(S, 'haggle') || 0) + (T().markets[place].faction === 'merchants' ? passive(S, 'houseHaggle') || 0 : 0) + (side === 'sell' ? passive(S, 'tradeSell') || 0 : 0);
     return side === 'buy' ? (1 - 0.04 * r) * (1 - t2) : (1 + 0.03 * r) * (1 + t2); }
   // One crate, after n crates already in the same deal.
@@ -194,12 +195,14 @@
   }
   // Winning a friend: +1 with a faction (up to Friendly), and its rival trusts you a little less.
   let REPNOTE = [];
-  function befriend(f) {
+  function befriend(f, why) {
     const S = E.S;
     if (!f || (S.rep[f] || 0) >= 2) return;
-    S.rep[f] = (S.rep[f] || 0) + 1; REPNOTE.push([f, 1]);
+    const w0 = H.repShown(S, f);
+    S.rep[f] = (S.rep[f] || 0) + 1; REPNOTE.push([f, 1]); S.repSeen = S.repSeen || {}; S.repSeen[f] = S.time ? S.time.day : (S.day || 1);   // a friend you trade with does not slip back
+    H.repNote(S, f, w0, why ? why[0] : 'trade', why ? why[1] : S.place);
     const r = passive(S, 'noRival') ? null : T().rivals[f];
-    if (r && (S.rep[r] || 0) > T().rivalFloor) { S.rep[r] = (S.rep[r] || 0) - 1; REPNOTE.push([r, -1]); }
+    if (r && (S.rep[r] || 0) > T().rivalFloor) { const w1 = H.repShown(S, r); S.rep[r] = (S.rep[r] || 0) - 1; REPNOTE.push([r, -1]); H.repNote(S, r, w1, 'rival', f); }
   }
   const repNoteText = () => REPNOTE.map(([f, d]) => `${d > 0 ? '+' : '−'}1 ${L().ui.factions[f].replace(/^The /, '')}`).join(', ');
   function sellGoods(place, g, qty) {
@@ -212,6 +215,8 @@
     c.goods[g] -= qty; if (!c.goods[g]) { delete c.goods[g]; delete c.cost[g]; }
     m.p[g] = (m.p[g] || 0) - qty; if (m.stock[g] != null) m.stock[g] += qty;
     S.stats.tradeProfit = (S.stats.tradeProfit || 0) + profit; S.stats.deals = (S.stats.deals || 0) + 1;
+    // The logbook: profit per good, and per town where it was sold (a loss counts as nothing).
+    if (profit > 0) { const by = (n, k) => { const o = (S.stats[n] = S.stats[n] || {}); o[k] = (o[k] || 0) + profit; }; by('profitBy', g); by('soldAt', place); }
     if (profit > 0) { S.tradeXp = (S.tradeXp || 0) + profit; const n = Math.floor(S.tradeXp / T().xpPerProfit); if (n) { S.tradeXp -= n * T().xpPerProfit; addXp(S, n); } }
     const f = T().markets[place].faction;            // steady trade makes friends, up to Friendly
     m.vol = (m.vol || 0) + total;
@@ -247,8 +252,8 @@
     const o = S.cart.orders[i]; if (!o || o.to !== S.place) return 0;
     const late = today(S) > o.due, pay = late ? Math.floor(o.pay / 2) : o.pay, f = T().markets[o.from].faction;
     S.gold += pay; S.cart.orders.splice(i, 1);
-    if (late) { if (f) S.rep[f] = (S.rep[f] || 0) + T().orders.lateRep; }
-    else { befriend(f); addXp(S, T().orders.xp); }
+    if (late) { if (f) { const w0 = H.repShown(S, f); S.rep[f] = (S.rep[f] || 0) + T().orders.lateRep; H.repNote(S, f, w0, 'late', o.from); } }
+    else { befriend(f, ['order', o.from]); addXp(S, T().orders.xp); }
     S.stats.orders = (S.stats.orders || 0) + 1; return pay;
   }
   // For story files: losing crates on the road, a bigger cart.
@@ -262,7 +267,23 @@
   // ---------- market screen ----------
   let mktTab = 'buy', BASKET = {}, DEAL = '';   // BASKET: crates by good, loose materials as 'm:<mat>'
   // What a loose material fetches at a market (crafting.js: matSale).
-  const matSalePrice = m => { const MS = CR().matSale; let v = MS.rare[m] || 0; if (!v) for (const p in CR().supplies) v = Math.max(v, CR().supplies[p][m] || 0); return Math.max(1, Math.floor((v || MS.other) * MS.share * (1 + (passive(E.S, 'matSale') || 0)))); };
+  // Loose materials on a market (craften v3): a price and a stock that follow the news about the trade good they
+  // belong to (data/crafts/materials.js, follows). The harbour iced up: no cod. Whale oil in the gutters: cheap.
+  function looseOf(place, x) {
+    const base = (CR().supplies[place] || {})[x]; if (base == null) return null;
+    const m = market(place), LS = CR().loose, g = (CR().follows || {})[x], e = evOf(place);
+    const f = g && e && e.good === g ? e.factor : 1;
+    m.loose = m.loose || {}; if (m.loose[x] == null) m.loose[x] = LS.start;
+    const max = f >= LS.scarce ? 0 : f < 1 ? LS.start * 2 : LS.start;
+    return { price: Math.max(1, Math.round(base * Math.min(f, LS.scarce))), stock: Math.min(max, f < 1 ? m.loose[x] + LS.start : m.loose[x]), scarce: f >= LS.scarce };
+  }
+  function takeLoose(place, x, n) { const m = market(place); m.loose = m.loose || {}; m.loose[x] = Math.max(0, (m.loose[x] == null ? CR().loose.start : m.loose[x]) - n); }
+  // What a crate is worth per piece when you open it: selling the loose ones back never pays more than the crate.
+  const crateOf = x => Object.keys(T().goods).find(g => T().goods[g].opens === x) || null;
+  const matSalePrice = m => { const MS = CR().matSale; let v = MS.rare[m] || 0; if (!v) for (const p in CR().supplies) v = Math.max(v, CR().supplies[p][m] || 0); const each = Math.max(1, Math.floor((v || MS.other) * MS.share * (1 + (passive(E.S, 'matSale') || 0))));
+    // From a crate: a tenth of what a fresh crate is worth, so opening one and selling it loose never makes money.
+    const g = crateOf(m); return g ? Math.min(each, Math.max(0.1, Math.floor(T().goods[g].base * T().made / CV().crate * 10) / 10)) : each; };
+  const coins = v => Number.isInteger(v) ? String(v) : v.toFixed(1);   // a price under one crown: 0.5
   function goodPic(g, size) { const src = (window.IMAGES || {})[T().goods[g].img]; return src ? `<img src="${esc(src)}" alt="" style="width:86%;height:86%;object-fit:contain">` : ico(T().goods[g].icon, size || 22, '#EDE3CC'); }
   function marketView() {
     const S = E.S;
@@ -276,8 +297,10 @@
     // One market, two holds (Karavaan v2): crates go on your cargo, loose materials in your supplies.
     const isMat = k => k.startsWith('m:');
     const basketN = Object.values(BASKET).reduce((a, b) => a + b, 0), crateN = Object.keys(BASKET).filter(k => !isMat(k)).reduce((a, k) => a + BASKET[k], 0);
-    const SUP = (window.CRAFT && S.flags.craft_open && CR().supplies[place]) || {};
-    const total = Object.keys(BASKET).reduce((t, k) => t + (isMat(k) ? (side === 'sell' ? matSalePrice(k.slice(2)) : SUP[k.slice(2)]) * BASKET[k] : dealTotal(place, k, side, BASKET[k])), 0);
+    const LO = {}; if (window.CRAFT && S.flags.craft_open) for (const x in CR().supplies[place] || {}) LO[x] = looseOf(place, x);
+    const SUP = {}; for (const x in LO) SUP[x] = LO[x].price;
+    const looseT = k => Math.floor((side === 'sell' ? matSalePrice(k.slice(2)) : SUP[k.slice(2)]) * BASKET[k]);
+    const total = Object.keys(BASKET).reduce((t, k) => t + (isMat(k) ? looseT(k) : dealTotal(place, k, side, BASKET[k])), 0);
     // The supplies as they would be after this basket: stacks used now and after.
     const stacksOf = mats => Object.values(mats).reduce((a, n) => a + Math.ceil(n / CR().bag.stack), 0);
     const after = () => { const T_ = JSON.parse(JSON.stringify({ mats: S.mats || {}, condUntil: {}, recipes: {}, world: S.world, cart: S.cart })); for (const k in BASKET) if (isMat(k)) { if (side === 'buy') giveMat(T_, k.slice(2), BASKET[k]); else T_.mats[k.slice(2)] -= BASKET[k]; } return T_; };
@@ -310,16 +333,16 @@
       tip = tipCard(`${tipLab(ui('goodsW'))}${tipName(esc(gname(g)))}${tipText(esc(gdesc(g)))}${tipText(`${ui('madeIn')}: ${esc(makers.join(', ') || '—')}<br>${ui('wantedIn')}: ${esc(wanters.join(', ') || '—')}`)}`, gname(g)); }
     let body;
     const supRow = m => { const q = BASKET['m:' + m] || 0, room = giveMat(after(), m, 1);
-      const canMore = room && S.gold >= total + SUP[m];
+      const left = LO[m].stock - q, canMore = room && left > 0 && S.gold >= total + SUP[m];
       return `<div class="mrow"><button type="button" class="mgood" data-info="mat:${m}" aria-label="${esc(mname(m))}" style="border-color:#A9894E">${matPic(m, 22)}</button>
-        <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:#6A5440">${esc(ui('inSupplies', { n: H.mat(S, m) }))}</span></span>
+        <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:${LO[m].scarce ? '#8E3524' : '#6A5440'}">${esc(LO[m].scarce ? ui('looseNone') : ui('inSupplies', { n: H.mat(S, m) }) + ' · ' + ui('forSaleN', { n: Math.max(0, left) }))}</span></span>
         <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${SUP[m]}</span>
           <span class="mstep"><button data-mq="m:${m}" data-d="-1" aria-label="${ui('less')} ${esc(mname(m))}" ${q ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" data-mq="m:${m}" data-d="1" aria-label="${ui('more')} ${esc(mname(m))}" ${canMore ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span></span></div>`; };
     // Selling loose materials: everything in your bag, at half what it is worth (matSalePrice).
     const sellRow = m => { const q = BASKET['m:' + m] || 0, have = H.mat(S, m);
       return `<div class="mrow"><button type="button" class="mgood" data-info="mat:${m}" aria-label="${esc(mname(m))}" style="border-color:#A9894E">${matPic(m, 22)}</button>
         <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:#6A5440">${esc(ui('inSupplies', { n: have }))}</span></span>
-        <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${matSalePrice(m)}</span>
+        <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${coins(matSalePrice(m))}</span>
           <span class="mstep"><button data-mq="m:${m}" data-d="-1" aria-label="${ui('less')} ${esc(mname(m))}" ${q ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" data-mq="m:${m}" data-d="1" aria-label="${ui('more')} ${esc(mname(m))}" ${q < have ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span></span></div>`; };
     if (mktTab === 'orders') {
       const o = offerAt(place), mine = c.orders;
@@ -365,8 +388,8 @@
     const ok = $('#mktok'); if (ok) ok.onclick = () => {
       let n = 0, sum = 0; const names = []; REPNOTE = [];
       for (const k in BASKET) { if (!isMat(k)) continue; const m = k.slice(2);
-        if (side === 'sell') { const q = Math.min(BASKET[k], H.mat(S, m)); if (q) { takeMat(S, m, q); const t = matSalePrice(m) * q; S.gold += t; n += q; sum += t; names.push(`${q} ${mname(m)}`); } }
-        else { const got = giveMat(S, m, BASKET[k]); if (got) { S.gold -= SUP[m] * got; n += got; sum += SUP[m] * got; names.push(`${got} ${mname(m)}`); } }
+        if (side === 'sell') { const q = Math.min(BASKET[k], H.mat(S, m)); if (q) { takeMat(S, m, q); const t = Math.floor(matSalePrice(m) * q); S.gold += t; n += q; sum += t; names.push(`${q} ${mname(m)}`); } }
+        else { const got = giveMat(S, m, Math.min(BASKET[k], LO[m] ? LO[m].stock : 0)); if (got) { takeLoose(place, m, got); S.gold -= SUP[m] * got; n += got; sum += SUP[m] * got; names.push(`${got} ${mname(m)}`); } }
         delete BASKET[k]; }
       for (const g in BASKET) { const q = BASKET[g], t = side === 'buy' ? buyGoods(place, g, q) : sellGoods(place, g, q); if (t) { n += q; sum += t; names.push(`${q} ${gname(g)}`); } }
       BASKET = {}; DEAL = n ? ui(side === 'buy' ? 'boughtDeal' : 'soldDeal', { g: names.join(', '), n: sum }) + (REPNOTE.length ? ' ' + repNoteText() + '.' : '') : '';

@@ -73,6 +73,7 @@ function game(saves, opts = {}) {
       for (let i = 0; i < 10; i++) {
         if (q('#flipcard') && !q('#ckgo')) { q('#flipcard').click(); continue; }
         if (q('#ckgo')) { q('#ckgo').click(); continue; }
+        if (q('#hiretake:not([disabled])')) { q('#hiretake').click(); continue; }   // you looked someone over: take them along
         if (q('#cont')) { q('#cont').click(); continue; }
         if (q('#repgo')) { q('#repgo').click(); continue; }
         if (q('#lvok')) { q('#lvok').click(); continue; }

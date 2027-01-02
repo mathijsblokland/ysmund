@@ -9,10 +9,10 @@ De nulmeting is `night-1798258370796` op commit `2cdec1d`, game `808d96b6e954`, 
 **Status** Reproduceerbaar. De ontwerpvraag is hoeveel winst deze activiteit mag opleveren.
 
 - [x] Het patroon teruggevonden bij twee verschillende speelstijlen.
-- [ ] Beslis of de smid een budget, veranderende moeilijkheid of afnemende beloning moet krijgen.
-- [ ] Test een sterke en een zwakke held gedurende minstens drie speelweken met winst én verlies.
-- [ ] Controleer of een gewone speler de activiteit nog zinvol kan uitvoeren.
-- [ ] Sluit af na hertest.
+- [x] Beslis of de smid een budget, veranderende moeilijkheid of afnemende beloning moet krijgen. **Besluit (1 januari 2027): niet nodig.** Het is al begrensd (drie keer per week, de inzet verdubbelt) en levert hooguit zo'n 35 kronen per week op. Het probleem was dat hoofdstuk 1 eindeloos kon duren, en dat is opgelost bij BAL-02.
+- [ ] Test een sterke en een zwakke held gedurende minstens drie speelweken met winst én verlies. Vervalt: hoofdstuk 1 duurt nu hooguit 15 dagen vóór het feest.
+- [x] Controleer of een gewone speler de activiteit nog zinvol kan uitvoeren. Ja, het blijft een kleine gok in de Kettle.
+- [x] Sluit af na hertest. Gesloten via BAL-02.
 
 | Taak | Seed | Armworstelpogingen | Bed gehuurd | Eindgoud | Dag |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -31,10 +31,10 @@ Hertest en besluit — nog open.
 - [ ] Controleer in dezelfde twee traces wanneer het feest beschikbaar wordt en wanneer de speler daadwerkelijk gaat.
 - [ ] Stel het feest vanaf dag 3 uit via slapen, winkelen en nevenmissies. Meet goud, XP en dekveranderingen.
 - [ ] Controleer na de overgang naar de tweede akte dat de HUD zes nachten toont. Test tijdkosten, knock-out, de laatste nacht en terugkeer naar de stad met en zonder steen of rune.
-- [ ] Beslis of vrije voorbereiding gewenst is en of de spelers voldoende uitleg krijgen over beide fases.
-- [ ] Sluit af na hertest.
+- [x] Beslis of vrije voorbereiding gewenst is en of de spelers voldoende uitleg krijgen over beide fases. **Besluit (1 januari 2027):** vrij voorbereiden mag van dag 3 tot en met dag 14. Vanaf dag 3 zegt de stad dat je niet te lang moet wachten, vanaf dag 10 wordt men onrustig, en op dag 14 staat er "tomorrow night … with you or without you". Op dag 15 stuurt het plein je naar `lantern_called` en neemt de stad je mee naar de klif.
+- [x] Sluit af na hertest. `tests/lantern-night.test.js`.
 
-Hertest en besluit — nog open.
+Besloten en gebouwd (1 januari 2027).
 
 ## Hertesten
 
@@ -279,3 +279,11 @@ Healing Draught is dus nuttig, maar vraagt een reis. Dieven kennen Lockpicks en 
 **Besluit.** Niets aangepast. Gewone handel blijft lonend en vraagt reistijd.
 
 **Hertest van beide punten.** `tests/worth.test.js`: 5 tests. **Resterend risico.** De oorspronkelijke sessie met seed 2147551648 is niet exact nagespeeld.
+
+## Voor later · beelden die er zijn maar niet worden getoond
+
+Vastgelegd op 1 januari 2027 (#236). Geen fout, wel iets om later op te pakken.
+
+- [ ] **Portretten van personages.** Vijftien portretten staan in de game, maar worden nergens getoond: Greta, Hedda, Mira, Jorik, Jorik (zuid), Ottelien, Brann, Ada, Edda, Hesk, Ismay, Orsa, Ottar, Siv en Wenna. Alleen je crew krijgt een gezicht (Rurik, Lies, Aslak, straks de huurlingen). Idee: een scène zegt wie er spreekt, en dan staat er een rond portret bij de tekst. Nog niet besloten hoe we de personages inzetten.
+- [ ] **Speelkaarten.** `card_back`, `card_blessing` en `card_curse` bestaan, maar de kaarten van het Fate Deck worden getekend. Besluit (1 januari): de getekende achterkant is voorlopig goed genoeg.
+- [ ] **Hoofdstuk 4.** `scene_murkwater`, `enemy_bog_lurker` en `enemy_silence_wisp` zijn gemaakt voor Murkwater en komen met hoofdstuk 4 in beeld.

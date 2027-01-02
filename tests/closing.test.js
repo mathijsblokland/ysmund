@@ -57,9 +57,10 @@ test('crafting: the ingredients are in the pot, and the stew is there when you c
   assert.ok(g.S.items.fish_stew > had); assert.equal(JSON.stringify(g.S.mats), cod); assert.equal(g.S.xp, xp + 3); assert.deepEqual(g.errors, []);
 });
 
-test('looking in your pack in the middle of a test, and taking something apart there, loses neither test', () => {
+test('looking in your pack in the middle of a test, taking something apart and repairing your cart there, loses neither test', () => {
   const g = hero(); g.w.H.giveMat(g.S, 'cod', 1); g.at('c2_deep'); g.nextCards('+2'); click(g, /Call Pell/);
-  g.q('[data-nav=hero]').click(); g.S.items.lockpicks = 1; g.w.eval('takeApart')('lockpicks'); assert.equal(g.S.tests.length, 2); flip(g); next(g); assert.equal(g.S.tests.length, 1);
+  g.q('[data-nav=hero]').click(); g.S.items.lockpicks = 1; g.w.eval('takeApart')('lockpicks'); assert.ok(!g.S.items.lockpicks); assert.equal(g.S.tests.length, 1, 'taking apart is no test: the one of the story waits');
+  const H = g.w.H; H.damageCart(g.S); H.giveMat(g.S, 'iron_ore', 1); H.giveMat(g.S, 'pine_resin', 1); g.q('[data-htab=caravan]').click(); g.q('#cvrepair').click(); assert.equal(g.S.tests.length, 2); flip(g); next(g); assert.equal(g.S.tests.length, 1);
   g.q('[data-nav=story]').click(); assert.ok(g.q('#flipcard')); flip(g); next(g); assert.equal(g.S.flags.pell_saved, true);
 });
 

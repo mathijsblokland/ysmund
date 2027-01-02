@@ -14,10 +14,10 @@ Bij het spelen op de telefoon vielen vier plekken op waar een beeld niet klopt o
 ## Nieuwe tabelrijen
 
 ```text
-| 304 | P3 | `scene_road_south.png` | Scène | 16:9 | Te maken | 01, 41 |
-| 305 | P3 | `scene_store_bodil.png` | Scène | 16:9 | Te maken | 18 |
-| 306 | P3 | `item_good_wine.png` | Voorwerp | 1:1 | Te maken | — |
-| 307 | P3 | `item_ship_ticket.png` | Voorwerp | 1:1 | Te maken | — |
+| 304 | P3 | `scene_road_south.png` | Scène | 16:9 | In de game | 01, 41 |
+| 305 | P3 | `scene_store_bodil.png` | Scène | 16:9 | In de game | 18 |
+| 306 | P3 | `item_good_wine.png` | Voorwerp | 1:1 | In de game | — |
+| 307 | P3 | `item_ship_ticket.png` | Voorwerp | 1:1 | In de game | — |
 ```
 
 ## Nieuwe opdrachten

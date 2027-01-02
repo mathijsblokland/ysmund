@@ -28,10 +28,10 @@ test('enemies grow with the place and with you', () => {
   g.S.place = 'ysmund'; g.S.level = 1; g.w.H.startFight('night_hollow');
   const base = g.S.fight.enemies[0]; const lv1 = { hp: base.hp, dmg: base.dmg }; assert.equal(g.S.fight.lv, 1);
   g.S.fight = null; g.S.place = 'greyhold'; g.w.H.startFight('night_hollow');
-  assert.equal(g.S.fight.lv, 3); assert.ok(g.S.fight.enemies[0].hp > lv1.hp); assert.equal(g.S.fight.enemies[0].dmg, lv1.dmg + 1);
+  assert.equal(g.S.fight.lv, 3); assert.ok(g.S.fight.enemies[0].hp > lv1.hp); assert.equal(g.S.fight.enemies[0].dmg, lv1.dmg + Math.floor(2 / g.w.RULES.scale.dmgEvery));
   assert.match(g.S.fight.log.map(l => l.t).join(' '), /level 3/);
   g.S.fight = null; g.S.place = 'ysmund'; g.S.level = 6; g.w.H.startFight('night_hollow');
-  assert.equal(g.S.fight.lv, 6, 'a strong hero meets strong enemies, even at home');
+  assert.equal(g.S.fight.lv, 6, 'a strong hero meets strong enemies, even at home'); assert.ok(g.S.fight.enemies[0].dmg > lv1.dmg, 'who hit harder');
   g.S.fight = null; g.S.level = 1; g.w.RULES.items.test_blade = { kind: 'gear', slot: 'main', weaponDmg: 6 }; g.S.gear.main = 'test_blade';
   g.w.H.startFight('night_hollow');
   const extra = 6 - (g.w.RULES.items[g.w.RULES.classes[g.S.cls].gear.main] || {}).weaponDmg;

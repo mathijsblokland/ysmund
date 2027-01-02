@@ -10,13 +10,13 @@
         common: ['salt', 'kelp', 'whale_oil', 'cod'], rare: ['pearl', 'sea_glass'], gold: [4, 12],
         known: S => !!S.flags.spire_done, unique: 'skerry_point' },
       seventh_shaft: { from: 'greyhold', days: 2, skill: 'arms', roles: ['guard', 'gatherer'], dc: 5, danger: 2,
-        common: ['iron_ore', 'coal', 'coal', 'iron_ore'], rare: ['silver', 'frost_crystal'], gold: [2, 8],
+        common: ['iron_ore', 'coal', 'coal', 'iron_ore'], rare: ['silver', 'frost_crystal', 'quicksilver'], gold: [2, 8],
         known: S => !!(S.visited || {}).greyhold, unique: 'seventh_shaft' },
       ice_barrows: { from: 'camp', days: 1, skill: 'survival', roles: ['scout', 'gatherer'], dc: 4, danger: 1,
-        common: ['hide', 'snowberries', 'pine_resin', 'frostcap'], rare: ['frost_crystal'], gold: [0, 4],
+        common: ['hide', 'snowberries', 'pine_resin', 'frostcap', 'bone'], rare: ['frost_crystal', 'ice_bear_pelt'], gold: [0, 4],
         known: S => (S.rep.rimeborn || 0) >= 1, unique: 'ice_barrows' },
       salt_shoals: { from: 'saltmere', days: 1, skill: 'survival', roles: ['scout', 'trader'], dc: 3, danger: 0,
-        common: ['salt', 'kelp', 'spices', 'wine'], rare: ['pearl'], gold: [6, 16],
+        common: ['salt', 'kelp', 'spices', 'wine'], rare: ['pearl', 'gold_leaf'], gold: [6, 16],
         known: S => !!(S.visited || {}).saltmere, unique: 'salt_shoals' }
     },
     finds: 3, regrow: 10,      // good searches per site, then days until it has something again

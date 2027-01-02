@@ -29,6 +29,22 @@ STORY({
         ]
       ],
       choices: [
+        { id: 'pick-a-pocket',
+          title: 'Pick a pocket in the camp',
+          show: 'background is thief or learned.light_fingers',
+          day: true, cooldown: 7, limit: 2, time: 1,
+          check: { skill: 'stealth', level: 3, bonus: { if: 'learned.light_fingers', add: 1 } },
+          success: {
+            text: `A trader from the south, come to buy furs. His purse is lighter when he leaves the fire. **+6 crowns.**`,
+            effect: { gold: 6 },
+            go: 'w_camp'
+          },
+          failure: {
+            text: `A child sees it and tells everyone. In a camp this small, nobody forgets a thief, and the Watch hears of it too.`,
+            effect: { crime: true },
+            go: 'w_camp'
+          } },
+
         { id: 'to-elder',
           title: `Go to the elder's tent`,
           go: 'w_camp_elder' },
@@ -89,7 +105,7 @@ STORY({
           show: 'item.frostward_charm',
           once: 'siv_charm',
           text: `Siv holds it up to the light for a long time. "The old sign. Our grandmothers wore
-                 it." She touches her forehead to yours. **+1 Rimeborn.**`,
+                 it." She touches her forehead to yours.`,
           effect: { rep: { rimeborn: 1 } },
           xp: 2,
           go: 'w_camp_elder' },
@@ -166,6 +182,8 @@ STORY({
         { id: 'ask-binding-wounds',
           title: 'Ask the hunters how they bind their wounds',
           show: 'not recipe.resin_bandage',
+          need: 'rep.rimeborn >= 1',
+          needText: 'Only for friends of the Rimeborn',
           time: 1,
           text: `An old hunter cuts a strip of hide, warms a lump of pine resin in the fire, chews
                  a frostcap leaf and paints it all on. "Sticks, keeps the cold out, and the wound
@@ -174,10 +192,81 @@ STORY({
           xp: 1,
           go: 'w_camp_fire' },
 
+        { id: 'visit-w-camp-bowyer',
+          title: 'Visit Old Hakon, the bowyer',
+          badge: '@learn',
+          show: 'flag.craft_open',
+          go: 'w_camp_bowyer' },
+
         { id: 'back-to-camp',
           title: 'Back to the camp',
           go: 'w_camp' }
       ]
+    },
+
+    // A master of leatherwork (1 January): crowns for ordinary lessons, a favour for the finest.
+    w_camp_bowyer: {
+      title: `Old Hakon's Lean-to`,
+      art: { if: 'picture.scene_hakon_bowyer', art: 'scene_hakon_bowyer', else: 'scene_hvitmark' },
+      text: `Old Hakon works under a lean-to of hides behind the hunters' fire. Bows hang from the
+             poles, half finished, waiting for the right day. He does not look up. "Sit. Watch. Pay
+             if you want to learn faster."`,
+      choices: [
+        { id: 'learn-rangers-bracer',
+          title: `Learn Ranger's Bracer ({price} crowns)`,
+          show: 'not recipe.rangers_bracer',
+          price: 55,
+          need: 'craft.leatherwork >= 4',
+          needText: { if: 'craft.leatherwork < 4', text: 'Come back when your hands know leather', else: `Needs {price} crowns` },
+          text: `A strip of leather for your arm. He burns a mark into it so you remember whose it was. **New recipe: Ranger's Bracer.**`,
+          effect: { recipe: 'rangers_bracer' },
+          xp: 1,
+          go: 'w_camp_bowyer' },
+
+        { id: 'learn-snowshoes',
+          title: 'Learn Snowshoes ({price} crowns)',
+          show: 'not recipe.snowshoes',
+          price: 80,
+          need: 'craft.leatherwork >= 7',
+          needText: { if: 'craft.leatherwork < 7', text: 'Come back when your hands know leather', else: `Needs {price} crowns` },
+          text: `Bent wood, sinew and leather. He makes you walk in them round the fire until the children laugh. **New recipe: Snowshoes.**`,
+          effect: { recipe: 'snowshoes' },
+          xp: 1,
+          go: 'w_camp_bowyer' },
+
+        { id: 'learn-hard-leather',
+          title: 'Learn Hard Leather ({price} crowns)',
+          show: 'not recipe.hard_leather',
+          price: 70,
+          need: 'craft.leatherwork >= 7',
+          needText: { if: 'craft.leatherwork < 7', text: 'Come back when your hands know leather', else: `Needs {price} crowns` },
+          text: `Leather boiled in fat until it is nearly wood. It smells terrible and lasts for ever. **New recipe: Hard Leather.**`,
+          effect: { recipe: 'hard_leather' },
+          xp: 1,
+          go: 'w_camp_bowyer' },
+
+        { id: 'earn-masterwork-bow',
+          title: 'Bring him two wolf pelts and a bowstring',
+          show: 'not recipe.masterwork_bow',
+          need: 'craft.leatherwork >= 15 and material.wolf_pelt >= 2 and material.bowstring >= 1',
+          needText: { if: 'craft.leatherwork < 15', text: 'Come back when your hands know leather', else: `Bring him two wolf pelts and a bowstring` },
+          text: `He feels the pelts, pulls the string, and for the first time he looks at you. Then he shows you the bow he has never sold. **New recipe: Masterwork Bow.**`,
+          effect: { material: { wolf_pelt: -2, bowstring: -1 }, recipe: 'masterwork_bow' },
+          xp: 3,
+          go: 'w_camp_bowyer' },
+
+        { id: 'ask-what-else',
+          title: 'Ask what else Old Hakon could teach you',
+          once: 'w_camp_bowyer_asked',
+          text: `"Some things cannot be bought," Old Hakon says, and tells you about one of them. **A rumour in your Recipe Book.**`,
+          effect: { rumour: 'masterwork_bow' },
+          go: 'w_camp_bowyer' },
+
+        { id: 'back',
+          title: 'Back',
+          go: 'w_camp_fire' }
+      ]
     }
+
   }
 });

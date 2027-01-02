@@ -1,0 +1,69 @@
+# Every night a backup of the online database goes to Cloudflare R2, encrypted (supabase/BACKUP.md).
+# Every backup is tried at once: it is opened and put in an empty database. If that fails, this run fails and GitHub mails you.
+# Does nothing for a project without its address (variable DATABASE_TEST or DATABASE_LIVE).
+# The repository is public: never keep a backup as an artifact of a run.
+name: Backup
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        project: [test, live]
+    steps:
+      - name: Is this project set up?
+        id: "on"
+        env:
+          DATABASE: ${{ matrix.project == 'test' && vars.DATABASE_TEST || vars.DATABASE_LIVE }}
+        run: if [ -n "$DATABASE" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "No address for ${{ matrix.project }} yet, so there is nothing to do."; fi
+      - if: steps.on.outputs.yes
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.project == 'test' && 'develop' || 'main' }}   # the tables of that version
+          persist-credentials: false
+      - if: steps.on.outputs.yes
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - if: steps.on.outputs.yes
+        run: npm ci --no-audit --no-fund
+      - name: Make the backup
+        if: steps.on.outputs.yes
+        env:
+          DATABASE: ${{ matrix.project == 'test' && vars.DATABASE_TEST || vars.DATABASE_LIVE }}
+          DATABASE_PASSWORD: ${{ matrix.project == 'test' && secrets.DATABASE_PASSWORD_TEST || secrets.DATABASE_PASSWORD_LIVE }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: node tools/database.mjs backup "$RUNNER_TEMP/backup.ysb"
+      - name: Does it open, and does everything come back?
+        if: steps.on.outputs.yes
+        env:
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: node tools/database.mjs check "$RUNNER_TEMP/backup.ysb"
+      - name: Bring it to R2
+        if: steps.on.outputs.yes
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          PROJECT: ${{ matrix.project }}
+        run: |
+          to="$PROJECT/$(date -u +%Y-%m-%d-%H%M).ysb"
+          aws s3 cp "$RUNNER_TEMP/backup.ysb" "s3://ysmund-backups/$to" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          echo "✓ $to" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -11,7 +11,7 @@ Tot het beeld er is, blijft het scherm zwart. Zodra `scene_blackout` in `data/im
 ## Nieuwe tabelrijen
 
 ```text
-| 308 | P3 | `scene_blackout.png` | Scène | 9:16 | Te maken | 10, 257 |
+| 308 | P3 | `scene_blackout.png` | Scène | 9:16 | In de game | 10, 257 |
 ```
 
 ## Nieuwe opdrachten

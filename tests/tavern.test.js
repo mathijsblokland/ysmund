@@ -1,4 +1,4 @@
-// Games at the inns (data/tavern.js): the drinking contest at the Frozen Kettle.
+// Games at the inns (js/tavern.js, data/story/open-world/places/inn-games.js): the drinking contest at the Frozen Kettle.
 // Run: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -102,8 +102,8 @@ test("Dragon's Dice: a loaded die pays double, once an evening; caught, it costs
 
 test('the dice are a gamble: the house wins in the long run, however you bet', () => {
   const B = game().w.TAVERN.dice, p = f => { let n = 0; for (let a = 1; a < 7; a++) for (let b = 1; b < 7; b++) n += f(a, b) ? 1 : 0; return n / 36; };
-  for (const k in B.bets) assert.ok(p(B.bets[k][2]) * B.bets[k][1] < 1, k);
-  let read = 0; for (let a = 1; a < 7; a++) read += Math.max(...['low', 'high'].map(k => [1, 2, 3, 4, 5, 6].filter(b => B.bets[k][2](a, b)).length / 6)) / 6; assert.ok(read * B.changed <= 1.001, 'also when you read the first die');
+  for (const k in B.pays) assert.ok(p(B.wins[k]) * B.pays[k] < 1, k);
+  let read = 0; for (let a = 1; a < 7; a++) read += Math.max(...['low', 'high'].map(k => [1, 2, 3, 4, 5, 6].filter(b => B.wins[k](a, b)).length / 6)) / 6; assert.ok(read * B.changed <= 1.001, 'also when you read the first die');
 });
 
 test('arm wrestling: best of three, and a stare that loosens their grip', () => {
@@ -132,4 +132,11 @@ test('every bed on the coast works while you are drunk or hungover, morning or e
     const b = g.all('#app .choice').find(x => re.test(x.textContent)); assert.ok(b && !b.disabled, scene); b.click(); g.settle();
     assert.deepEqual({ ...g.S.time }, { day: 6, phase: 0 }, `${scene} ${phase} ${c}`);
   }
+});
+
+test('words of the rules in a story: they say something, and the check knows a typing error', () => {
+  const { check } = require('../tools/storycheck/check'), { world, storyFiles } = require('../tools/storycheck/world'), files = storyFiles(), W = world(), f = 'data/story/open-world/places/inn-games.js';
+  const wrong = (a, b, re) => { assert.ok(files[f].includes(a), a); const e = check(Object.assign({}, files, { [f]: files[f].replace(a, b) }), W).errors; assert.ok(e.some(x => x.file === f && re.test(x.text)), JSON.stringify(e.slice(0, 2))); };
+  wrong('{game.rival} shrugs', '{game.rivall} shrugs', /\{game\.rivall\} ken ik niet/); wrong("show: 'game.on and not game.read'", "show: 'game.on and not game.red'", /game\.red/);
+  wrong("price: 'game.stake'", "price: 'game.steak'", /game\.steak/); wrong("level: 'game.grip_level'", "level: 'game.grip'+'x'", /./); wrong("do: 'bet low'", "do: 'bett low'", /De code "bett"/);
 });

@@ -4,10 +4,10 @@
 (function () {
   window.CARAVAN = {
     carts: {
-      // cap: crates of cargo. stacks: places for supplies, the loose materials (10 to a stack).
-      handcart: { cap: 6, stacks: 12, seats: 1, price: 0, img: 'cart_handcart' },
-      mule_cart: { cap: 10, stacks: 18, seats: 2, price: 40, img: 'cart_mule' },
-      covered_wagon: { cap: 14, stacks: 24, seats: 3, price: 120, img: 'cart_covered', covered: true }  // weather cannot spoil the load
+      // cap: crates of cargo. stacks: places for supplies, the loose materials (10 to a stack). tough: how much wear it takes.
+      handcart: { cap: 6, stacks: 12, seats: 1, price: 0, tough: 30, img: 'cart_handcart' },
+      mule_cart: { cap: 10, stacks: 18, seats: 2, price: 40, tough: 44, img: 'cart_mule' },
+      covered_wagon: { cap: 14, stacks: 24, seats: 3, price: 120, tough: 60, img: 'cart_covered', covered: true }  // weather cannot spoil the load
     },
     // A workshop on the back of your cart: you craft that craft wherever you are, also on the road. It takes crates of
     // room. From a mule cart on; one at a time. Bought from Hallvard the wainwright in Ysmund (his carts and workshops).
@@ -19,7 +19,12 @@
     fitFrom: ['mule_cart', 'covered_wagon'],
     crate: 10,   // a crate of a trade good that is also a loose material (trade.js: opens) holds this many
     // Repairs: at Hallvard's in Ysmund for crowns, or yourself (Craft test) with materials.
-    repair: { price: 10, self: { iron_ore: 1, pine_resin: 1 }, dc: 3 },
+    repair: { self: { iron_ore: 1, pine_resin: 1 }, dc: 3 },
+    // Wear (2 January: a third of what it was, it went far too fast): every journey costs the cart condition, `day` per day by the danger of the road (low, moderate, high), `night` more
+    // when you set off in the dark, times `heavy` when it is loaded for `heavyFrom` of its room or more. The map warns first, without numbers.
+    // Under `risk` of its toughness it may break down on the road: the emptier, the more likely, and at 0 for certain.
+    // grease: a little work with a little fat, no test. A damaged cart that you drag along anyway loses something now and then.
+    wear: { day: [1 / 3, 2 / 3, 1], night: 1, heavy: 1.25, heavyFrom: 0.66, risk: 0.4, most: 0.8, worn: 0.75, patched: 0.5, grease: { needs: { whale_fat: 1 }, gives: 4 }, drag: { chance: 0.35, supplies: 4 }, crash: { crates: 1, supplies: 5 } },
 
     // What each role does. skill: what they use in a test they do for you.
     roles: {
@@ -34,10 +39,13 @@
 
     // Mood runs from 0 to 10. Below `leaves` they walk away when you next arrive somewhere.
     // Mood: paying wages keeps the crew with you, but it is food that keeps them happy (see rations).
-    mood: { start: 7, paid: 0, unpaid: -3, meal: 1, lostFight: -1, leaves: 2, max: 10 },
+    // One journey, however bad, costs at most `worstJourney`: no wages and no food together are two bad journeys to leave.
+    mood: { start: 7, paid: 0, unpaid: -2, meal: 1, lostFight: -1, leaves: 2, max: 10, worstJourney: -2 },
     // On the road the crew eat from your stores: one raw food a day for the whole crew, in this order.
-    // A hungry day costs every crew member mood. With a cook along, they eat well: mood up once a journey.
-    rations: { food: ['cod', 'kelp', 'snowberries', 'whale_fat'], hungry: -1, cookCheer: 1 },
+    // A hungry day costs every crew member mood, but never more than `hungryMost` in one journey (2 January: one bad
+    // journey no longer empties your cart of people). A journey with food every day cheers them (`fed`), a cook even more.
+    rations: { food: ['wayfarer_ration', 'trail_bread', 'smoked_cod', 'pemmican', 'ship_biscuit', 'spiced_sausage', 'ice_cellar_fish', 'cod', 'kelp', 'snowberries', 'whale_fat'],   // cooked road food first (craften v3)
+      hungry: -1, hungryMost: -2, fed: 1, cookCheer: 1 },
     // Nobody says goodbye before they have been with you this many days, even when their goal is reached.
     minDays: 20,
 
@@ -58,9 +66,18 @@
     hire: {
       places: { ysmund: 'w_ys_kettle', greyhold: 'w_gh_inn', saltmere: 'w_sm_tavern', camp: 'w_camp_fire' },
       refresh: 3,
+      // Who you meet where: folk and how often (a weight), per town.
+      folks: {
+        ysmund: { human: 3, rimeborn: 1, felari: 1, frogfolk: 1 }, greyhold: { drakkin: 3, human: 2, felari: 1 },
+        saltmere: { frogfolk: 2, felari: 2, human: 1, drakkin: 1 }, camp: { rimeborn: 4, human: 1 }
+      },
+      // Names per folk, men (m) and women (f). Every name has its own face: portrait_hire_<name>.
       names: {
-        ysmund: ['Halla', 'Bjarni', 'Sigrun', 'Odd', 'Tova'], greyhold: ['Korra', 'Dunmar', 'Ashka', 'Brakk', 'Vessa'],
-        saltmere: ['Mirelle', 'Tamsin', 'Pell', 'Oriel', 'Fen'], camp: ['Ulla', 'Kaari', 'Toke', 'Ingvi', 'Sefa']
+        human: { m: ['Bjarni', 'Odd', 'Halvar', 'Torstein'], f: ['Halla', 'Sigrun', 'Tova', 'Ragna'] },
+        rimeborn: { m: ['Toke', 'Ingvi', 'Eiri', 'Solvar'], f: ['Ulla', 'Kaari', 'Sefa', 'Isvi'] },
+        frogfolk: { m: ['Burrok', 'Fen', 'Quill', 'Mudd'], f: ['Tamsin', 'Lilka', 'Reeda', 'Cressa'] },
+        felari: { m: ['Oriel', 'Sarrin', 'Tavish', 'Kesh'], f: ['Mirelle', 'Ashka', 'Vessa', 'Sulai'] },
+        drakkin: { m: ['Brakk', 'Dunmar', 'Torgar', 'Vhorn'], f: ['Korra', 'Rhazka', 'Drava', 'Skeld'] }
       },
       roles: { ysmund: ['guard', 'trader', 'cook'], greyhold: ['guard', 'gatherer', 'scout'], saltmere: ['trader', 'cook', 'gatherer'], camp: ['scout', 'gatherer', 'guard'] },
       mottos: [
@@ -69,7 +86,14 @@
         { motto: '"Never back down."', goal: { type: 'roadFights', n: 10 }, goalTxt: 'Win 10 fights on the road with them along', reward: 'gold' },
         { motto: '"I want to see the whole coast before I settle."', goal: { type: 'places', n: 5 }, goalTxt: 'Arrive at all 5 places of the coast together, the Drowned Spire too', reward: 'gold' },
         { motto: '"I\'ll earn enough to buy my mother a house."', goal: { type: 'earned', n: 150 }, goalTxt: 'Pay them 150 crowns in wages', reward: 'gold' },
-        { motto: '"Somewhere out there is something nobody has seen."', goal: { type: 'searches', n: 6 }, goalTxt: 'Send them on 6 good search parties', reward: 'gold' }
+        { motto: '"Somewhere out there is something nobody has seen."', goal: { type: 'searches', n: 6 }, goalTxt: 'Send them on 6 good search parties', reward: 'gold' },
+        { motto: '"The road owes me a fortune."', goal: { type: 'profit', n: 150 }, goalTxt: 'Make 150 crowns trading profit while they travel with you', reward: 'gold' },
+        { motto: '"I have never lost a fight I finished."', goal: { type: 'fights', n: 8 }, goalTxt: 'Win 8 fights with them along', reward: 'gold' },
+        { motto: '"Just get me through the winter."', goal: { type: 'days', n: 20 }, goalTxt: 'Travel 20 days together', reward: 'gold' },
+        { motto: '"My grandmother\'s recipes were lost. I will find new ones."', goal: { type: 'recipes', n: 3 }, goalTxt: 'Learn 3 new recipes while they travel with you', reward: 'recipe' },
+        { motto: '"I want to sleep under every roof on this coast."', goal: { type: 'places', n: 4 }, goalTxt: 'Arrive at 4 places of the coast together', reward: 'gold' },
+        { motto: '"I lost something out there. I will know it when I see it."', goal: { type: 'searches', n: 4 }, goalTxt: 'Send them on 4 good search parties', reward: 'gold' },
+        { motto: '"Pay me fair and I will follow you anywhere."', goal: { type: 'earned', n: 100 }, goalTxt: 'Pay them 100 crowns in wages', reward: 'gold' }
       ]
     }
   };

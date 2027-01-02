@@ -1,5 +1,5 @@
 // A recording of all crafting: every recipe, material and rule, and what making each recipe does to a hero.
-// While crafting moves out of data/crafting.js into data/crafts/ (docs/craft-plan.md), nothing of this may change.
+// While crafting moves out of data/crafting.js into data/crafts/ (docs/crafting-plan.md), nothing of this may change.
 //
 //   npm run craft-record      make the recording again, after a change to crafting that you wanted
 //   npm test                  plays the recording against the game (tests/craft-record.test.js)
@@ -50,9 +50,9 @@ function record() {
   out.rules.otherLikes = Object.fromEntries(Object.entries(C.sell.likes).map(([t, l]) => [t, l.filter(k => !Object.values(recipes).some(r => r.makes === k)).sort()]));
 
   // ---------- what it does ----------
-  const S = g.S; S.world = true; S.place = 'ysmund'; S.time = { day: 5, phase: 0 }; w.ensureCraft(S); w.H.trade.ensure();
+  const S = g.S; S.world = true; S.place = 'ysmund'; S.time = { day: 5, phase: 0 }; w.__ysmund.part.ensureCraft(S); w.H.trade.ensure();
   const base = copy(S);
-  for (const place of Object.keys(C.sell.likes)) out.prices[place] = Object.fromEntries(Object.values(recipes).filter(r => r.makes).map(r => [r.makes, w.makePrice(place, r.makes)]));
+  for (const place of Object.keys(C.sell.likes)) out.prices[place] = Object.fromEntries(Object.values(recipes).filter(r => r.makes).map(r => [r.makes, w.__ysmund.part.makePrice(place, r.makes)]));
   const reset = () => { for (const k of Object.keys(S)) delete S[k]; w.Object.assign(S, w.JSON.parse(JSON.stringify(base))); S.made = {}; };
   const watch = () => JSON.stringify({ items: S.items, goods: S.cart && S.cart.goods, cap: S.cart && S.cart.cap, harness: S.cart && S.cart.harness, craftXp: S.craftXp, xp: S.xp, made: S.made, crafted: S.stats.crafted, cooked: !!S.flags.craft_cooked, bonus: S.craftBonus });
   const cases = { well: [true, r => ({ card: '+0', total: r.dc }), 0.99], fine: [true, r => ({ card: 'x2', total: r.dc + 4 }), 0.99], skilled: [true, r => ({ card: '+0', total: r.dc }), 0.01], failed: [false, () => null, 0.99] };
@@ -60,8 +60,8 @@ function record() {
     out.making[id] = {};
     for (const [name, [ok, res, roll]] of Object.entries(cases)) {
       reset(); if (name === 'skilled') S.craftXp = { [r.craft]: C.levels.at[C.levels.extraFrom - 1] };
-      w.Math.random = () => roll; const lv = w.craftLevel(r.craft);
-      let after; try { w.cooked(id, lv, ok, res(r)); after = JSON.parse(watch()); } catch (e) { after = '(not possible: ' + e.message + ')'; }
+      w.Math.random = () => roll; const lv = w.__ysmund.part.craftLevel(r.craft);
+      let after; try { w.__ysmund.part.cooked(id, lv, ok, res(r)); after = JSON.parse(watch()); } catch (e) { after = '(not possible: ' + e.message + ')'; }
       out.making[id][name] = after;
     }
   }

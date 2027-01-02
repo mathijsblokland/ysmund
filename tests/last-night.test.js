@@ -40,5 +40,5 @@ test('every class starts with something that heals', () => {
 });
 
 test('Aimed Shot is never weaker than a plain shot, whatever the bow', () => {
-  const R = game().start().w.RULES; assert.ok(R.actions.aimed_shot.weapon); assert.ok(R.actions.aimed_shot.dmg > R.actions.attack.dmg);
+  const R = game().start().w.RULES; assert.ok(R.actions.aimed_shot.weapon); assert.ok(R.actions.aimed_shot.dmg >= R.actions.attack.dmg); assert.ok(R.actions.aimed_shot.safe, 'and safer');
 });

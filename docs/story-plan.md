@@ -37,6 +37,12 @@ In `data/story/` staat alleen tekst, getallen, lijsten en `{ ... }`. Staat er to
 |---|---|
 | `js/story.js` | Maakt van een verhaalbestand scènes en keuzes |
 | `js/scenes.js` | Het verloop: welke scène, welke keuzes je ziet, wat een keuze brengt, welke gebeurtenis er komt en wat de held onthoudt |
+| `js/old-saves.js` | Oude helden herstellen als je ze opent, en nieuwe gebeurtenissen in lopende werelden |
+| `js/crew-view.js` | Iemand bekijken voor die meegaat, en je crew op de karavaanpagina |
+| `js/caravan-rules.js`, `js/caravan-view.js` | Kar, voorraad, crew en zoektochten: de regels en de schermen |
+| `js/craft-rules.js`, `js/craft-view.js` | Craften: de regels en de schermen (zie [motor-plan.md](motor-plan.md)) |
+| `js/create-view.js` | Een held maken: volk, afkomst, klasse, naam |
+| `js/tree-view.js`, `js/account-view.js` | De skillpagina, en de schermen van je account |
 | `js/fights.js` | De gevechten, met hun scherm en verslag |
 | `js/trade.js` | Winkels en markten |
 | `js/map.js` | De kaart, reizen en dreigingen |
@@ -47,7 +53,7 @@ Het spel onthoudt een keuze op zijn naam (`id: 'ask-rurik'`), niet meer op zijn 
 
 - Een naam is kort, in het Engels, met streepjes, en maar één keer gebruikt in een scène.
 - Verander een naam nooit meer: opgeslagen helden kennen hem.
-- Oude helden gaan over zodra je ze opent (`nameChoices` in `js/engine.js`, met de lijst in `data/choice-names.js`). Die lijst verandert niet meer. Wat er eerst stond, blijft nog een paar versies bewaard in `memOld`.
+- Oude helden gaan over zodra je ze opent (`nameChoices` in `js/old-saves.js`, met de lijst in `data/choice-names.js`). Die lijst verandert niet meer. Wat er eerst stond, blijft nog een paar versies bewaard in `memOld`.
 - De save heeft nu versie 4. Een ouder spel laat zo'n held staan en zegt dat er een update nodig is.
 
 ## De verhaalkaart
@@ -90,8 +96,8 @@ Nog niets aan veranderd: dat doen we na de ombouw.
 - **Conflict in `story-record.json`:** voeg eerst de code samen en maak dan een nieuwe opname. Kies niet met de hand regels.
 
 ## Wat code blijft
-In `data/world.js` staan nog vier scènes die meer regel zijn dan verhaal: onderweg zijn, wakker worden na een nederlaag, en de twee scènes van de Still Pool (opnieuw skills kiezen).
+In `js/world-rules.js` staan nog vier scènes die de regels zelf vullen: onderweg zijn, mensen inhuren en zoektochten. Hun zinnen staan in `data/lang-en.js`. Vrede sluiten, winkels en dreigingen zijn ook regels.
 
 ## Wat de opname niet ziet
 - **Oude saves**: die hebben hun eigen test (`tests/saves/`).
-- **Kroegspellen, vrede sluiten, zoektochten en winkels** maar voor een deel: dat zijn regels van het spel, ze blijven code en hebben hun eigen tests.
+- **Vrede sluiten, zoektochten en winkels** maar voor een deel: dat zijn regels van het spel, ze blijven code en hebben hun eigen tests.

@@ -12,7 +12,7 @@ function inWorld(gold = 100) {
   return g;
 }
 const H = g => g.w.H;
-const hireOne = g => { g.pick('Go to the Frozen Kettle'); g.pick('Look for people to hire'); g.pick('Hire '); g.pick('Back'); g.pick('Back to the square'); };
+const hireOne = g => { g.pick('Go to the Frozen Kettle'); g.pick('Look for people to hire'); g.pick('Talk to '); g.pick('Back'); g.pick('Back to the square'); };
 const caravan = g => { g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); return g.q('main').textContent.replace(/\s+/g, ' '); };
 
 test('no crew, or no known site: no search party', () => {

@@ -4,7 +4,7 @@
 //
 // E is what the engine lends: E.S is the hero being played, E.CH takes the chapter that is on the page.
 (window.PARTS = window.PARTS || {}).scenes = function (E) {
-  const H = window.H, { R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, startFight, openView, openMarket, openCraft, openStables, showCheck, storyDc, choiceBonus, crewWith } = E;
+  const H = window.H, { R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, startFight, openView, openMarket, openCraft, openStables, showCheck, storyDc, choiceBonus, crewWith, lookOver } = E;
 
   function chapter() { const S = E.S; return S && S.world ? window.CHAPTERS.world : window.CHAPTERS[S.chapter]; }
   // Is there a chapter with this number? The chapters in the open world say so themselves (part: 3 in a story file).
@@ -14,7 +14,7 @@
   function go(id) {
     const S = E.S;
     const CH = E.CH = chapter(), sc = CH.scenes[id];
-    if (!sc) { console.error('Unknown scene', id); return; }
+    if (!sc) { console.error('Unknown scene', id); FAULTS.note('Unknown scene ' + id, new Error().stack); return; }
     if (sc.redirect) { const r = sc.redirect(S); if (r) return go(r); }
     if (S.via && S.via.dest === id && S.via.scene !== id) { S.mem = S.mem || {}; S.mem['reach|' + S.via.scene + '|' + id] = 1; }
     if (S.via && S.via.scene !== id) S.via = null;
@@ -76,10 +76,13 @@
     const wayBack = c => !c._back && isBack(c) && !c.txt && !c.fx;
     const rank = c => wayBack(c) ? 4 : ({ '@chapter': -1, '@craft': 1, '@market': 2, '@peace': 2, '@map': 3 })[c.badge || c.go] || 0;
     out.sort((a, b) => rank(a) - rank(b));
-    return out;
+    // instead: 'throw-food' · a choice you have because of a thing you carry can take the place of another one.
+    const gone = new Set(out.map(c => c.instead).filter(Boolean));
+    return gone.size ? out.filter(c => !gone.has(c.id)) : out;
   }
   // A choice marked day: true is closed at night (shops, offices, the abbey).
-  const meets = c => (!c.need || c.need(E.S)) && !(c.day && isNight()) && !cooling(c);
+  // Someone you can take along (meet) you can always look over, also without a free seat.
+  const meets = c => (c.meet || !c.need || c.need(E.S)) && !(c.day && isNight()) && !cooling(c);
   // Choices with a cooldown can be taken `limit` times (default 1); then they rest for `cooldown` days.
   // The days count from the first try. Keeps gold farms out (arm-wrestling, dice). A choice with an id is
   // counted by its id, so its text can change (a rising stake).
@@ -94,14 +97,15 @@
   const cooling = c => !!(c.cooldown && coolState(coolKey(c)).n >= (c.limit || 1));
   // How many times a choice was taken in its current period (for stakes that rise each try).
   H.tries = (S_, scene, id) => coolState(scene + '#' + id).n;
-  function snapshot() { const S = E.S; return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
+  function snapshot() { const S = E.S; return { gold: S.gold, hp: S.hp, rep: Object.assign({}, S.rep), repPart: Object.assign({}, S.repPart || {}), items: Object.assign({}, S.items), flags: Object.assign({}, S.flags), quests: Object.assign({}, S.quests || {}), conds: Object.assign({}, S.conditions), extra: (S.extra || []).slice() }; }
   function changes(a) {
     const S = E.S;
     const out = [];
     if (S.gold !== a.gold) out.push([S.gold > a.gold ? 'good' : 'bad', `${S.gold > a.gold ? '+' : '−'}${Math.abs(S.gold - a.gold)} ${ui('gold').toLowerCase()}`]);
     if (S.hp < a.hp) out.push(['bad', `−${a.hp - S.hp} ${ui('hp').toLowerCase()}`]);
     if (S.hp > a.hp) out.push(['good', `+${S.hp - a.hp} ${ui('hp').toLowerCase()}`]);
-    R.factions.forEach(f => { const d = S.rep[f] - a.rep[f]; if (d) out.push([d > 0 ? 'good' : 'bad', `${d > 0 ? '+' : '−'} ${L().ui.factions[f]}`]); });
+    R.factions.forEach(f => { const d = S.rep[f] - a.rep[f]; if (d) out.push([d > 0 ? 'good' : 'bad', `${d > 0 ? '+' : '−'} ${L().ui.factions[f]}`]);
+      else if (((S.repPart || {})[f] || 0) > ((a.repPart || {})[f] || 0)) out.push(['good', ui('repALittle', { f: L().ui.factions[f] })]); });
     Object.keys(S.items).forEach(k => { const d = (S.items[k] || 0) - (a.items[k] || 0); if (d > 0) out.push(['gain', `${ui('gained')}: ${iname(k)}`, 'item:' + k]); });
     Object.keys(a.items).forEach(k => { if ((S.items[k] || 0) < a.items[k]) out.push(['bad', `${ui('lost')}: ${iname(k)}`, 'item:' + k]); });
     (chapter().clues || []).forEach(k => { if (S.flags[k] && !a.flags[k]) out.push(['clue', `${ui('newClue')}: ${L().clues[k] || k}`]); });
@@ -110,10 +114,13 @@
     const nb = (S.extra || []).length - a.extra.length; if (nb > 0) { const c = S.extra[S.extra.length - 1]; out.push([c === 'blessing' ? 'good' : 'bad', `+ ${L().cards[c]} ${ui('card')}`]); }
     return out;
   }
-  function choose(i) {
+  // sure: you looked them over, and they come along.
+  function choose(i, sure) {
     const S = E.S;
     const sc = chapter().scenes[S.scene]; const c = visibleChoices(sc)[i]; if (!c || !meets(c)) return;
+    if (c.meet && !sure) return lookOver(val(c.meet, S), () => choose(i, true));
     const before = snapshot();
+    H.repWhy = String(val(c.t, S) || '').replace(/<[^>]*>|\*\*?/g, '').replace(/\s*\(\d+ crowns?\)$/, '').trim();   // the reason under Reputation
     if (c.once) S.flags[c.once] = true;
     if (c.cooldown) S.pendingCool = { key: coolKey(c), days: c.cooldown };   // counted once the outcome is in
     S.mem = S.mem || {};
@@ -122,6 +129,7 @@
     S.via = c._i != null && isApproach(c) ? { scene: S.scene, dest: successDest(c) } : null;
     if (c.cost) { S.day = (S.day || 1) + c.cost; if (S.act === 2) S.nights += c.cost; S.pendingCity = true; }
     if (c.time && S.world) passTime(S, c.time);
+    if (c.spend && c.uses) window.H.spendOne(S, c.uses);   // spend: it uses up one of what it asks for
     // Tests you can repeat (repeat or cooldown) are practice: they give no test experience. New things do.
     if (c.check) showCheck({ k: c.check[0], dc: storyDc(c), bonus: choiceBonus(c), practice: !!(c.repeat || c.cooldown || (S.tried || {})[S.lastTry]), what: 'choice', p: { at: placeOf(c), before } });
     else { S.lastCheck = null; resolve(c, '', before); }
@@ -135,6 +143,12 @@
   // In a town, events are few: never more than two for as long as you stay (rules: cityEventsPerStay). A stay ends when you
   // travel on; in chapter 1, where every trip leads back to Ysmund, it lasts until the story moves on (act 1, 2, 3).
   const cityStay = () => { const k = E.S.world ? `${E.S.place}#${(E.S.stats || {}).journeys || 0}` : `act${E.S.act}`; if (!E.S.cityEv || E.S.cityEv.k !== k) E.S.cityEv = { k, n: 0 }; return E.S.cityEv; };
+  // Meeting the same event again is a new meeting: every choice is open, also the ones that are approaches (reach|: without this,
+  // whoever once beat the wolves could simply walk past them the next time), and there is something to learn again.
+  function newMeeting(id) {
+    const S = E.S; for (const k in S.mem || {}) if (k.startsWith(id + '#') || k.startsWith('reach|' + id + '|')) delete S.mem[k];
+    for (const k in S.tried || {}) if (k.startsWith(id + '#')) delete S.tried[k]; for (const k in S.lessons || {}) if (k.startsWith(id + '|')) delete S.lessons[k];
+  }
   function drawEvent(deck, after) {
     const S = E.S;
     const stay = /^city/.test(deck) ? cityStay() : null; if (stay && stay.n >= R.cityEventsPerStay) return null;
@@ -155,12 +169,15 @@
     for (let i = d.length - 1; i >= 0; i--) {
       const id = d[i], ev = sc[id];
       if (!ev || (ev.req && !ev.req(S))) continue;
-      d.splice(i, 1); for (const m in S.mem || {}) if (m.startsWith(id + '#')) delete S.mem[m];   // a new meeting: every choice is open again
-      for (const k in S.tried || {}) if (k.startsWith(id + '#')) delete S.tried[k]; for (const k in S.lessons || {}) if (k.startsWith(id + '|')) delete S.lessons[k];   // and there is something to learn again
+      d.splice(i, 1); newMeeting(id);
       if (stay) stay.n++;
       S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
     }
     return null;
+  }
+  // An event that comes for a reason of its own, not out of a deck (the cart breaks down). A new meeting, like above.
+  function meetEvent(id, after) {
+    newMeeting(id); E.S.after = after; return id;
   }
   H.drawEvent = (S_, deck, after) => drawEvent(deck, after);
   H.deckAdd = (S_, deck, id) => { S_.decks = S_.decks || {}; S_.decks[deck] = S_.decks[deck] || []; if (!S_.decks[deck].includes(id)) { S_.decks[deck].push(id); shuffle(S_.decks[deck]); } };
@@ -211,5 +228,5 @@
     return !!hubScene && hubScene !== S.scene && successDest(c) === hubScene && !c.txt && !c.cost;
   }
 
-  return { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, tryAgain, resolve, backToStep, isBack };
+  return { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, meetEvent, tryAgain, resolve, backToStep, isBack };
 };

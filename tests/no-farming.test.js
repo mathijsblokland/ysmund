@@ -9,6 +9,7 @@ const { game } = require('./game');
 const ALLOWED = {
   'kettle|armwrestle': 'three tries a week, the stake doubles each try (10, 20, 40)',
   'w_sm_market|haggle-for-draught': 'costs gold',
+  'w_ys_watch|night-watch': 'a whole night, once every three days, a test, a few crowns: a way to win the Watch (data/reputation.js)',
   'w_ys_harbour|gather_ysmund': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
   'w_camp_fire|gather_camp': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
   'w_gh_mine|gather_greyhold': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
@@ -18,7 +19,14 @@ const ALLOWED = {
   'w_sm_abbey|study-the-charts': 'gone once it worked',
   'w_spire_in|force-the-chest': 'gone once it worked',
   'w_spire_in|guardchest': 'gone once it worked',
-  'w_ys_harbour|give-compass': 'takes the compass'
+  'w_ys_harbour|give-compass': 'takes the compass',
+  'w_ys_harbour|salt-the-catch': 'one shift a day, a few crowns, gone after the second shift (then the recipe)',
+  'w_gh_forge|work-guild-shift': 'one shift a day, a few crowns, gone after the second shift (then the recipe)',
+  'w_sm_market|help-pack-crates': 'one shift a day, a few crowns, gone after the second shift (then the recipe)',
+  'w_ysmund|pick-a-pocket': 'thieves only, twice a week per town, a few crowns, a noticed theft costs standing with the Watch and the town',
+  'w_greyhold|pick-a-pocket': 'thieves only, twice a week per town, a few crowns, a noticed theft costs standing with the Watch and the town',
+  'w_camp|pick-a-pocket': 'thieves only, twice a week per town, a few crowns, a noticed theft costs standing with the Watch and the town',
+  'w_saltmere|pick-a-pocket': 'thieves only, twice a week per town, a few crowns, a noticed theft costs standing with the Watch and the town',
 };
 
 // Does an effect give something? In a story file it stands in words, elsewhere in code.

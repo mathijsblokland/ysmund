@@ -1,0 +1,97 @@
+# Puts a backup of the online database back. Only by hand: Actions > Restore > Run workflow (supabase/BACKUP.md).
+# Before anything changes, the backup is tried in an empty database and a new backup is made of how it is now.
+# All or nothing: with any mistake the database stays as it was.
+name: Restore
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Welke database?
+        type: choice
+        options: [test, live]
+        default: test
+      what:
+        description: Wat wil je doen?
+        type: choice
+        options:
+          - Alleen bekijken
+          - Aanvullen wat ontbreekt
+          - Helden terug naar de backup
+        default: Alleen bekijken
+      backup:
+        description: "Welke backup? Leeg is de nieuwste. Of bijvoorbeeld 2026-12-29-0317"
+        default: ""
+      sure:
+        description: "Bij aanvullen of terugzetten: typ de naam van de database (test of live)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PROJECT: ${{ inputs.project }}
+      WHAT: ${{ inputs.what }}
+      BACKUP: ${{ inputs.backup }}
+      SURE: ${{ inputs.sure }}
+      R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - name: Are you sure?
+        run: |
+          if [ "$WHAT" != "Alleen bekijken" ] && [ "$SURE" != "$PROJECT" ]; then echo "::error::Typ bij de laatste vraag '$PROJECT'. Er is niets veranderd."; exit 1; fi
+          if [ -n "$BACKUP" ] && ! echo "$BACKUP" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}(-voor-herstel)?$'; then echo "::error::Schrijf de backup als 2026-12-29-0317."; exit 1; fi
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.project == 'test' && 'develop' || 'main' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - name: Get the backup
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          list=$(aws s3 ls "s3://ysmund-backups/$PROJECT/" --endpoint-url "$R2_ENDPOINT" | awk '{print $4}' | sort)
+          { echo "Backups van $PROJECT:"; echo "$list" | sed 's/\.ysb$//; s/^/- /'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          name="$BACKUP"; [ -n "$name" ] || name=$(echo "$list" | grep -v voor-herstel | tail -1 | sed 's/\.ysb$//')
+          [ -n "$name" ] || { echo "::error::Er is nog geen backup."; exit 1; }
+          aws s3 cp "s3://ysmund-backups/$PROJECT/$name.ysb" "$RUNNER_TEMP/old.ysb" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          echo "Gekozen: $name" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What is in it?
+        env:
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: node tools/database.mjs check "$RUNNER_TEMP/old.ysb" | tee "$RUNNER_TEMP/out.txt"; s=${PIPESTATUS[0]}; { echo '```'; cat "$RUNNER_TEMP/out.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; exit $s
+      - name: First a backup of how it is now
+        if: inputs.what != 'Alleen bekijken'
+        env:
+          DATABASE: ${{ inputs.project == 'test' && vars.DATABASE_TEST || vars.DATABASE_LIVE }}
+          DATABASE_PASSWORD: ${{ inputs.project == 'test' && secrets.DATABASE_PASSWORD_TEST || secrets.DATABASE_PASSWORD_LIVE }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          node tools/database.mjs backup "$RUNNER_TEMP/now.ysb"
+          to="$PROJECT/$(date -u +%Y-%m-%d-%H%M)-voor-herstel.ysb"
+          aws s3 cp "$RUNNER_TEMP/now.ysb" "s3://ysmund-backups/$to" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          echo "Zo was het voor het terugzetten: $to" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Put it back
+        if: inputs.what != 'Alleen bekijken'
+        env:
+          DATABASE: ${{ inputs.project == 'test' && vars.DATABASE_TEST || vars.DATABASE_LIVE }}
+          DATABASE_PASSWORD: ${{ inputs.project == 'test' && secrets.DATABASE_PASSWORD_TEST || secrets.DATABASE_PASSWORD_LIVE }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          how=--fill; [ "$WHAT" = "Helden terug naar de backup" ] && how=--replace
+          node tools/database.mjs restore "$RUNNER_TEMP/old.ysb" "$how" --project "$PROJECT" | tee "$RUNNER_TEMP/out.txt"; s=${PIPESTATUS[0]}; { echo '```'; cat "$RUNNER_TEMP/out.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; exit $s

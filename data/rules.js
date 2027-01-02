@@ -37,10 +37,10 @@ window.RULES = {
   // strike: the skill of your class's own basic attack, when it is better than Arms (see actions.attack_<class>).
   classes: {
     fighter:   { skills: { arms: 3, intimidation: 1 }, hp: 14, gear: { main: 'sword', body: 'chain_mail' }, items: { healing_draught: 1 }, branches: ['blade', 'shield', 'warlord'], colour: '#8a3b34' },
-    mage:      { strike: 'arcana', skills: { arcana: 3, lore: 1 }, hp: 13, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
+    mage:      { strike: 'arcana', skills: { arcana: 3, lore: 1 }, hp: 14, gear: { main: 'staff', body: 'wool_robes' }, items: { healing_draught: 1 }, branches: ['flame', 'frost', 'runelore'], colour: '#3d6fa8' },
     rogue:     { strike: 'stealth', skills: { deceit: 2, persuasion: 1, stealth: 2 }, hp: 12, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 1, smokebomb: 1 }, branches: ['shadow', 'silvertongue', 'trickery'], colour: '#5a4a7a' },
     ranger:    { skills: { survival: 3, arms: 1, stealth: 1 }, hp: 13, gear: { main: 'bow', body: 'leather_armour' }, items: { healing_draught: 1 }, branches: ['archery', 'beastbond', 'wayfinding'], colour: '#4f6b3a' },
-    alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 13, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
+    alchemist: { strike: 'craft', skills: { craft: 3, lore: 1, arcana: 1 }, hp: 15, gear: { main: 'dagger', body: 'leather_armour' }, items: { healing_draught: 2, firepot: 1 }, branches: ['brewing', 'bombs', 'transmutation'], colour: '#a0702a' }
   },
 
   // Each path has four steps, and at each step you choose ONE of two skills; the other closes for good (or until
@@ -225,7 +225,7 @@ window.RULES = {
     // The basic attack of a class that does not fight with Arms. Always there, as often as you like.
     attack_rogue: { skill: 'stealth', dmg: 4, weapon: true, safe: true },   // a quick cut from the dark: hits harder, and harder to hit back
     attack_mage: { skill: 'arcana', dmg: 3 },                       // a bolt of raw arcane force
-    attack_alchemist: { skill: 'craft', dmg: 3, aoe: false },       // a stinging vial
+    attack_alchemist: { skill: 'craft', dmg: 4, aoe: false },       // a stinging vial
     whirlwind: { skill: 'arms', dmg: 3, aoe: true, weapon: true, uses: 1 },
     brace: { skill: 'arms', guard: true, dc: -1 },
     rally: { skill: 'intimidation', inspire: true, dc: -1 },
@@ -237,7 +237,7 @@ window.RULES = {
     backstab: { skill: 'stealth', dmg: 9, weapon: true, safe: true, firstRound: true },   // about twice a plain cut, whatever your knife
     assassins_mark: { skill: 'stealth', execute: 5 },
     smoke_and_mirrors: { auto: true, escape: true, uses: 1 },
-    aimed_shot: { skill: 'arms', dmg: 4, weapon: true, safe: true, needs: 'bow' },   // the damage of your bow counts, as it does for a plain shot
+    aimed_shot: { skill: 'arms', dmg: 3, weapon: true, safe: true, needs: 'bow' },   // the damage of your bow counts, as it does for a plain shot
     volley: { skill: 'arms', dmg: 1, weapon: true, aoe: true, safe: true, needs: 'bow' },   // 2 with the bow you start with
     heartseeker: { auto: true, skill: 'arms', dmg: 6, weapon: true, uses: 1, needs: 'bow' },   // 7 with the bow you start with
     firepot_toss: { skill: 'craft', dmg: 3, aoe: true, fire: true, uses: 1 },
@@ -318,12 +318,13 @@ window.RULES = {
   },
 
   // How strong enemies are (see threat() in the engine). A fight's level is the place's level or your own
-  // level plus 1 for every 2 points your gear is better than your class's start (armour, and the weapon and
-  // skill damage your class really fights with), whichever is higher; and every point of that gear gives enemies 6% more health (gearHp).
+  // level plus 1 for every 4 points your gear is better than your class's start (armour, and the weapon and
+  // skill damage your class really fights with), whichever is higher; and every point of that gear gives enemies 3% more health (gearHp).
+  // (2 January: it was 2 points, 6% and +1 damage every 2 levels. Simulated, that made you weaker with every level and every good sword.)
   // Per level above 1: +hp%, and +1 damage / difficulty every few levels.
   // threatEdge: dens and camps on the map (data/threats.js) fight this many levels above the place, and a pack
   // there is not weakened as a crowd (combat.crowd).
-  scale: { hp: 0.22, threatEdge: 1, gearEvery: 2, gearHp: 0.06, dmgEvery: 2, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
+  scale: { hp: 0.22, threatEdge: 1, gearEvery: 4, gearHp: 0.03, dmgEvery: 3, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
     places: { ysmund: 1, camp: 2, saltmere: 2, greyhold: 3, ruin: 3 } },
 
   // Turns. Initiative: a die of this size, minus your best skill of `you`, or minus `quick` for the kind of enemy.

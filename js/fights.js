@@ -163,7 +163,7 @@
     const S = E.S;
     const F = S.fight, t = aimed(), sk = a.skill ? skill(S, a.skill, true) : 0;
     let dc = t ? eDc(t) : 3;
-    if (a.id === 'intimidate') dc = Math.max(...living().map(eDc)) + 2;
+    if (a.id === 'intimidate') dc = Math.max(...living().map(eDc)) + 2 + living().length - 1;   // the more there are, the braver they feel
     else if (a.id === 'flee') return Math.max(0, Math.min(Math.max(...living().map(eDc)) - 1, sk + R.combat.fleeReach) - (F.fleeTries || 0));
     else if (a.guard || a.inspire || a.heal) dc = a.dc != null && a.dc > 0 ? a.dc : 2;
     if ((a.dmg || a.execute) && a.id !== 'intimidate' && passive(S, 'sureHit')) dc = Math.max(0, dc - passive(S, 'sureHit'));   // a True weapon (trait)
@@ -271,6 +271,8 @@
     });
   }
   const beastBite = () => { const d = passive(E.S, 'companion'); if (d && aimed()) damage(aimed(), d); };   // your beast bites whenever you hit
+  // The one that Intimidate scares off: the one with the least health left. The Silence fears nothing.
+  const weakest = () => living().filter(e => R.enemies[e.id].type !== 'silence').reduce((a, b) => b.hp < a.hp ? b : a);
   const leaves = t => { log(ui('flees', { e: foeName(t) }), 'good'); t.hp = 0; };   // an enemy walks away
   function fightAct(i) {
     const S = E.S;
@@ -316,7 +318,7 @@
     if (r.card === 'c_refresh') { const h = Math.min(2, maxhp(S) - S.hp); S.hp += h; log(ui('healed', { n: h }), 'good'); }
     if (r.card === 'c_drums') { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); }
     if (a.id === 'flee') { if (ok) return flee(); F.fleeTries = (F.fleeTries || 0) + 1; log(ui('stumbled'), 'bad'); return end(); }
-    if (a.id === 'intimidate') { if (ok) { living().forEach(leaves); return end(); } log(ui('laughed'), 'bad'); return end(); }
+    if (a.id === 'intimidate') { if (ok) { leaves(weakest()); return end(); } log(ui('laughed'), 'bad'); return end(); }
     if (!ok) { log(ui('youMiss'), 'bad'); (F.fx = F.fx || { foes: {} }).miss = aimed().n; return end(); }
     if (a.guard) { F.guard = true; log(ui('guard'), 'good'); return end(); }
     if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }

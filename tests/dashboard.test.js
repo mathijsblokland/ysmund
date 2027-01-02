@@ -117,3 +117,14 @@ test('the new cards show on the page, in Dutch, without loose ends', () => {
   for (const title of ['Welke versie spelen ze?', 'Waar haken ze af?', 'Welke gevechten verliezen ze?', 'Welke toetsen lukken niet?', 'Wat maken ze het meest?', 'Waar levert handel op?']) assert.ok(t.includes(title), title);
   assert.match(t, /Versie 0\.1\.5/); assert.match(t, /mislukt/); assert.match(t, /Survival|Arms/); assert.doesNotMatch(t, /undefined|NaN|\[object/); assert.deepEqual(p.errors, []);
 });
+
+test('the top of the logbook leaves out the makers too: accounts, heroes and playing time', async () => {
+  const A = await player('maker2@example.com', [{ ...old('fighter-world'), played: 99 * 36e5 }]); await player('speler2@example.com', [{ ...old('mage-world'), played: 36e5 }]);
+  await s.db.query("insert into private.admins select id from auth.users where email = 'maker2@example.com'");
+  const d = plain(await A.run('dashboard')), admins = +(await s.db.query('select count(*) n from private.admins')).rows[0].n;
+  assert.equal(d.others.all, d.accounts.all - admins); assert.equal(d.count - d.countOthers, +(await s.db.query('select count(*) n from public.heroes h join private.admins a on a.user_id = h.user_id where h.save is not null')).rows[0].n);
+  const p = page(), tile = l => [...p.w.document.querySelectorAll('.tile')].find(t => t.textContent.includes(l)).textContent.replace(/\s+/g, ' ');
+  const off = [tile('Accounts'), tile('Helden'), tile('Speeltijd')]; assert.match(off[2], /zonder de jouwe/);
+  p.q('[data-set="mine"]').click(); const on = [tile('Accounts'), tile('Helden'), tile('Speeltijd')];
+  assert.notEqual(on[0], off[0]); assert.notEqual(on[1], off[1]); assert.doesNotMatch(on[2], /zonder de jouwe/); assert.deepEqual(p.errors, []);
+});

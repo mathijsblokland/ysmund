@@ -39,7 +39,7 @@ STORY({
           show: 'pool.open', repeat: true,
           price: 'pool.price',
           text: `The water is not cold. It is not anything. When you climb out, your hands feel new, as if they are waiting to
-                 hear what they are good at. **Your skill points are back. Spend them on the Skills page.**`,
+                 hear what they are good at. **Your skill points are back. Spend them under Hero → Skills.**`,
           effect: { do: 'choose-skills-again' },
           go: 'w_sm_abbey' },
 

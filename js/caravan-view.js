@@ -25,7 +25,10 @@
   const openCraft = (...a) => E.openCraft(...a);
 
   // ---------- hero: the caravan tab ----------
-  function caravanTab() {
+  // Redraw the page you are on: the Caravan view, or Hero when a card was opened from there.
+  const redraw = () => E.VIEW === 'caravan' ? E.caravanView() : heroView();
+  // part: 'cart' (your cart, cargo and supplies) or 'crew' (who travels with you): the two tabs under Caravan.
+  function caravanTab(which) {
     ensureCaravan(E.S);
     const c = E.S.cart, K = CV().carts[c.kind] || CV().carts.handcart, dmg = c.cond === 'damaged';
     const W_ = CV().wear, tough = toughOf(c), part = c.hp / tough, state = dmg ? 'damaged' : part < W_.risk ? 'rickety' : part < W_.worn ? 'worn' : 'sound', stCol = { damaged: '#F0A592', rickety: '#F0A592', worn: '#F2C46E', sound: '#A9D6D2' }[state], stLine = { damaged: '#B04A34', rickety: '#B04A34', worn: '#C99A4A', sound: '#3F7778' }[state];
@@ -72,13 +75,14 @@
     }
     if (E.SEL && E.SEL.startsWith('crew:')) { const m = E.S.crew.find(x => x.id === E.SEL.slice(5)); if (m) sheet = crewSheet(m, DISMISS === m.id); }
     const msg = E.PACKMSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(E.PACKMSG)}</span></div>` : ''; E.PACKMSG = '';
+    if (which === 'crew') return `${msg}${crewSection()}${(E.KVSHEET = sheet, '')}`;
     return `${msg}${slot(K.img, 'height:170px;border-radius:12px;background:#22303C;font-size:12px', ui('cartPh_' + c.kind))}
     ${section(ui('yourCart'), cartCard)}
     ${section(`${ui('cargoW')} · ${cartUsed()}/${capNow()}`, cargo, `<span style="font-size:12px;color:#9FB0BC">${ui('forMarket')}</span>`)}
     ${section(`${ui('suppliesW')} · ${bagSlots(E.S)}/${supplyCap()}`, supplies, `<span style="font-size:12px;color:#9FB0BC">${ui('forCrafting')}</span>`)}
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${E.S.flags.craft_open ? `<button class="btn-gold" id="kvcraft" style="min-height:48px">${ico('flame', 16, '#1B1208')}${ui('cookCraft')}</button>` : ''}<button class="btn-dark" id="openbook" style="min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px">${ico('book', 16, '#F2C46E')}${ui('recipeBook')}</button></div>
     <p style="margin:0;font-size:12.5px;line-height:1.4;color:#7D8C97;text-align:center">${esc(fitting() ? ui('fitNote', { f: ui('fit_' + fitting()), c: ui('craft_' + CR().stations[CV().fittings[fitting()].station].craft) }) : ui(CV().fitFrom.includes(c.kind) ? 'fitNoneYet' : 'fitNeedsCart'))}</p>
-    ${crewSection()}${(E.KVSHEET = sheet, '')}`;
+    ${(E.KVSHEET = sheet, '')}`;
   }
   let DISMISS = null;
   // ---------- the wainwright: carts and workshops (Karavaan v2) ----------
@@ -128,17 +132,17 @@
       ${lines.map(l => `<span style="font-size:13.5px;line-height:1.35;color:#5A4632">${esc(l)}</span>`).join('')}${btn}` });
   }
   function bindCaravan() {
-    bindSheet(() => { E.SEL = null; DISMISS = null; heroView(); });
-    const op = $('#kvopen'); if (op) op.onclick = () => { const g = E.SEL.slice(6), m = T().goods[g].opens; if (H.openCrate(E.S, g)) E.PACKMSG = ui('openedCrate', { n: CV().crate, m: mname(m).toLowerCase() }); E.SEL = null; save(); heroView(); };
-    const pk = $('#kvpack'); if (pk) pk.onclick = () => { const m = E.SEL.slice(4); if (H.packCrate(E.S, m)) E.PACKMSG = ui('packedCrate', { n: CV().crate, m: mname(m).toLowerCase() }); E.SEL = null; save(); heroView(); };
+    bindSheet(() => { E.SEL = null; DISMISS = null; redraw(); });
+    const op = $('#kvopen'); if (op) op.onclick = () => { const g = E.SEL.slice(6), m = T().goods[g].opens; if (H.openCrate(E.S, g)) E.PACKMSG = ui('openedCrate', { n: CV().crate, m: mname(m).toLowerCase() }); E.SEL = null; save(); redraw(); };
+    const pk = $('#kvpack'); if (pk) pk.onclick = () => { const m = E.SEL.slice(4); if (H.packCrate(E.S, m)) E.PACKMSG = ui('packedCrate', { n: CV().crate, m: mname(m).toLowerCase() }); E.SEL = null; save(); redraw(); };
     const cc = $('#kvcraft'); if (cc) cc.onclick = () => openCraft({ cart: true });
-    const gr = $('#cvgrease'); if (gr) gr.onclick = () => { const G = CV().wear.grease, c = E.S.cart; for (const m in G.needs) takeMat(E.S, m, G.needs[m]); c.hp = Math.min(toughOf(c), c.hp + G.gives); E.PACKMSG = ui('greased'); save(); heroView(); };
+    const gr = $('#cvgrease'); if (gr) gr.onclick = () => { const G = CV().wear.grease, c = E.S.cart; for (const m in G.needs) takeMat(E.S, m, G.needs[m]); c.hp = Math.min(toughOf(c), c.hp + G.gives); E.PACKMSG = ui('greased'); save(); redraw(); };
     const r = $('#cvrepair'); if (r) r.onclick = () => showCheck({ k: 'craft', dc: CV().repair.dc, bonus: 0, practice: true, label: ui('repairCart'), what: 'repair', p: {} });
-    const d = $('#cvdismiss'); if (d) d.onclick = () => { const id = E.SEL.slice(5); if (DISMISS === id) { leaveCrew(id); E.S.flags.parted = E.S.flags.parted || {}; E.S.flags.parted[id] = 'dismissed'; DISMISS = null; E.SEL = null; save(); } else DISMISS = id; heroView(); };
+    const d = $('#cvdismiss'); if (d) d.onclick = () => { const id = E.SEL.slice(5); if (DISMISS === id) { leaveCrew(id); E.S.flags.parted = E.S.flags.parted || {}; E.S.flags.parted[id] = 'dismissed'; DISMISS = null; E.SEL = null; save(); } else DISMISS = id; redraw(); };
   }
 
   // You mended the cart yourself: the materials and a part of the day are spent, whether it worked or not.
-  function repaired(ok) { const n = CV().repair.self; for (const m in n) takeMat(E.S, m, n[m]); if (E.S.world) passTime(E.S, 1); if (ok) H.repairCart(E.S); E.PACKMSG = ui(ok ? 'repaired' : 'repairFailed'); save(); heroView(); }
+  function repaired(ok) { const n = CV().repair.self; for (const m in n) takeMat(E.S, m, n[m]); if (E.S.world) passTime(E.S, 1); if (ok) H.repairCart(E.S); E.PACKMSG = ui(ok ? 'repaired' : 'repairFailed'); save(); redraw(); }
 
   return {
     openStables, repaired, stablesView, caravanTab, bindCaravan

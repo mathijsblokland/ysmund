@@ -156,7 +156,7 @@ for (let run = 0; run < TOTAL; run++) {
       if (Math.random() < 0.04) { // visit a tab, poke around, come back
         rnd(all('[data-nav]')).click();
         if (q('[data-sel]') && Math.random() < 0.6) { rnd(all('[data-sel]')).click(); const a = q('#learn') || q('#tipact'); if (a && Math.random() < 0.5) a.click(); }
-        for (const t of ['[data-qtab]', '[data-htab]', '[data-ttab]', '[data-qopen]']) if (q(t) && Math.random() < 0.3) rnd(all(t)).click();
+        for (const t of ['[data-qtab]', '[data-htab]', '[data-ctab]', '[data-ttab]', '[data-qopen]']) if (q(t) && Math.random() < 0.3) rnd(all(t)).click();
         q('[data-nav=story]').click(); continue;
       }
       const bs = all('#app [data-c]:not([disabled]),#app [data-f]');

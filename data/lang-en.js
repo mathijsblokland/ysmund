@@ -16,7 +16,7 @@ window.LANG.en = {
     drop: 'Throw away', dropSure: 'Throw away for good?', needKeep: 'A story item. Keep it, it will matter later.', needQuest: 'Someone here still needs this.', needNone: 'Nothing here needs this any more.',
     againOnDay: 'Again on day {n}', tryNofM: 'Try {n} of {m}',
     // caravan and crew (C1)
-    caravanW: 'Caravan', cartPh_handcart: 'Watercolour: a two-wheeled handcart in the snow', cartPh_mule_cart: 'Watercolour: a mule cart with one grey mule', cartPh_covered_wagon: 'Watercolour: a covered wagon with oiled canvas and two mules', yourCart: 'Your cart', crewW: 'Crew', cargoW: 'Cargo', 
+    caravanW: 'Caravan', cartW: 'Cart', cartPh_handcart: 'Watercolour: a two-wheeled handcart in the snow', cartPh_mule_cart: 'Watercolour: a mule cart with one grey mule', cartPh_covered_wagon: 'Watercolour: a covered wagon with oiled canvas and two mules', yourCart: 'Your cart', crewW: 'Crew', cargoW: 'Cargo', 
     cartDesc_handcart: 'Two handles, two wheels and your own back. 6 crates, 12 stacks of supplies, room for 1 companion.', cartDesc_mule_cart: 'A sturdy cart and a stubborn mule. 10 crates, 18 stacks of supplies, 2 seats for crew. Lasts longer than a handcart.',
     cartDesc_covered_wagon: 'Oiled canvas over oak ribs. 14 crates, 24 stacks of supplies, 3 seats for crew. The toughest cart of all, and rain and snow cannot spoil the load.', withHarness: 'Your harness adds 2 crates.',
     cart_sound: 'Sound', cart_worn: 'Worn', cart_rickety: 'Rickety', cartCond: 'Condition {a} of {b}', damaged: 'Damaged', damagedHelp: 'A damaged cart carries half: {n} of {m} crates. What did not fit fell off. Hallvard in Ysmund or the smith in Greyhold can repair it, or you can try yourself.',
@@ -172,7 +172,7 @@ window.LANG.en = {
     continueBtn: 'Continue', success: 'Success', failure: 'Failure', total: 'Total {n}', need: 'need {n} or more',
     reshuffle: 'The deck is reshuffled after this check.', tempGone: 'This card leaves your deck.',
     locked: 'Locked', requires: 'Requires', fight: 'fight', night: 'night', nightsN: '{n} nights',
-    levelUp: 'Level {n}!', levelUpText: 'You gain 1 ability point and 1 skill point. Spend your skill point now or later on the Skills page.',
+    levelUp: 'Level {n}!', levelUpText: 'You gain 1 ability point and 1 skill point. Spend your skill point now or later under Hero → Skills.',
     pickSkill: 'Raise one ability', confirm: 'Confirm', later: 'Later',
     talentPoints: 'Skill points: {n}', learn: 'Learn ({n})', owned: 'Learned', needLevel: 'Level {n}', needPrev: 'Needs the skill above', notEnough: 'Not enough points',
     classTree: 'Class', raceTree: 'Folk', bgPerk: 'Background', tier: 'Tier',

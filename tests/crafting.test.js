@@ -21,11 +21,11 @@ test('in the open world your materials are the supplies on your cart, empty at f
   const g = inWorld({ cls: 'fighter' });
   g.q('[data-nav=hero]').click();
   assert.equal(g.q('[data-htab=mats]'), null, 'no separate Materials tab: it is part of Caravan');
-  g.q('[data-htab=caravan]').click();
+  (g.q('[data-nav=caravan]').click(), g.q('[data-ctab=cart]').click());
   assert.match(main(g), /Supplies · 0\/12/);
   assert.match(main(g), /Gather in towns/);
   H(g).giveMat(g.S, 'cod', 12);
-  g.q('[data-htab=caravan]').click();
+  (g.q('[data-nav=caravan]').click(), g.q('[data-ctab=cart]').click());
   assert.match(main(g), /Supplies · 2\/12/, 'stacks of 10');
   assert.equal(g.all('.pgrid .pcell:not(.empty)').length, 2);
 });
@@ -276,12 +276,12 @@ test('craft levels: experience from making things, +1 from level 3, an extra pie
 
 test('the recipe book from your bag: Go to the campfire where you can cook, and no button where you cannot', () => {
   const g = inWorld({ cls: 'fighter' }); H(g).learn(g.S, 'fish_stew'); H(g).learn(g.S, 'rune_of_light'); g.S.mats = { cod: 2, salt: 1 };
-  g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); g.q('#openbook').click();
+  g.q('[data-nav=caravan]').click(); g.q('[data-ctab=cart]').click(); g.q('#openbook').click();
   g.q('[data-bk=cooking]').click(); g.q('[data-br=fish_stew]').click();
   assert.equal(g.q('#crmake'), null, 'not at the fire: no Cook it');
   g.q('#crgoto').click();
   assert.ok(g.q('#crleave'), 'Go to the campfire opens Cook & Craft'); assert.equal(g.q('[data-st=campfire]').getAttribute('aria-pressed'), 'true');
-  g.q('#crleave').click(); g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); g.q('#openbook').click();
+  g.q('#crleave').click(); g.q('[data-nav=caravan]').click(); g.q('[data-ctab=cart]').click(); g.q('#openbook').click();
   g.q('[data-bk=runecraft]').click(); g.q('[data-br=rune_of_light]').click();
   assert.equal(g.q('#crgoto'), null); assert.match(g.q('.csheet').textContent, /Make it at: The Drowned Spire, Saltmere/);
 });

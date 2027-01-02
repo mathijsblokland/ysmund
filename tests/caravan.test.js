@@ -12,7 +12,7 @@ function inWorld(gold = 100, o) {
   return g;
 }
 const H = g => g.w.H;
-const caravan = g => { g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); return g.q('main').textContent.replace(/\s+/g, ' '); };
+const caravan = g => { g.q('[data-nav=caravan]').click(); g.q('[data-ctab=crew]').click(); const crew = g.q('main').textContent; g.q('[data-ctab=cart]').click(); return (crew + ' ' + g.q('main').textContent).replace(/\s+/g, ' '); }   // both tabs: crew, then cart (left open);
 const toPlace = (g, id) => { g.S.pendingCity = false; g.q('[data-nav=map]').click(); g.q(`[data-sel="place:${id}"]`).click(); g.q('#mapgo').click(); g.settle(); return g; };
 const hireFirst = g => { g.pick('Go to the Frozen Kettle'); g.pick('Look for people to hire'); const t = g.choices().find(c => c.includes('Talk to ')); g.pick('Talk to '); return t; };
 
@@ -172,7 +172,7 @@ test('you look someone over before they come along: what they do, cost and want'
 
 test('the tile and the card of someone in your crew: mood, wage and how far their goal is', () => {
   const g = inWorld(40); H(g).buyCart(g.S, 'mule_cart'); H(g).joinNamed(g.S, 'rurik'); H(g).joinNamed(g.S, 'lies');
-  g.S.stats.tradeProfit = 120; g.S.crew[1].mood = 4; caravan(g);
+  g.S.stats.tradeProfit = 120; g.S.crew[1].mood = 4; caravan(g); g.q('[data-ctab=crew]').click();
   const tile = g.q('[data-sel="crew:lies"]').textContent.replace(/\s+/g, ' ');
   assert.match(tile, /Restless/); assert.match(tile, /Costs 3 crowns a day/); assert.match(tile, /120 \/ 300/);
   assert.match(g.q('.crstats').textContent, /2 \/ 2.*5 a day.*8 days of wages/);
@@ -184,7 +184,7 @@ test('the tile and the card of someone in your crew: mood, wage and how far thei
 
 test('parting ways with a crew member', () => {
   const g = inWorld(); H(g).joinNamed(g.S, 'aslak');
-  caravan(g); g.q('[data-sel="crew:aslak"]').click(); g.q('#cvdismiss').click(); g.q('#cvdismiss').click();
+  caravan(g); g.q('[data-ctab=crew]').click(); g.q('[data-sel="crew:aslak"]').click(); g.q('#cvdismiss').click(); g.q('#cvdismiss').click();
   assert.equal(g.S.crew.length, 0);
 });
 
@@ -248,7 +248,7 @@ test('a workshop on your cart: crafting on the road, at the cost of crate room',
   assert.match(g.q('[data-st=forge]').textContent, /Cart/);
   assert.match(g.q('main').textContent, /At your cart/);
   g.q('#crleave').click();
-  assert.equal(g.q('[data-htab=caravan]').getAttribute('aria-selected'), 'true', 'back to your caravan');
+  assert.equal(g.q('[data-ctab=cart]').getAttribute('aria-selected'), 'true', 'back to your caravan');
 });
 
 test('the cart wears on the road: more by danger, night and load; the map warns before you go, without numbers', () => {
@@ -302,6 +302,6 @@ test('people for hire: a folk that fits the town, a name of that folk, a face of
   g.S.hires = {}; g.S.place = 'camp'; const m = w.H.hires(g.S, 'camp')[0]; g.S.hireBack = 'w_camp_fire'; g.at('w_hire');
   assert.ok(g.q('.crinn').textContent.includes(m.name) && g.q('.crinn').textContent.includes(w.LANG.en.races[m.folk].name));
   w.IMAGES[m.face] = 'images/race_' + m.folk + '.webp'; g.at('w_hire'); assert.ok(g.q('#app img[src="images/race_' + m.folk + '.webp"]'), 'face in the inn');
-  g.q('.crinn').click(); assert.ok(g.q('.crbig img'), 'and when you look them over'); g.q('#hiretake').click(); g.settle(); caravan(g); assert.ok(g.q('.crtile img'), 'and on the Caravan tab');
+  g.q('.crinn').click(); assert.ok(g.q('.crbig img'), 'and when you look them over'); g.q('#hiretake').click(); g.settle(); caravan(g); g.q('[data-ctab=crew]').click(); assert.ok(g.q('.crtile img'), 'and on the Caravan tab');
   delete w.IMAGES[m.face];
 });

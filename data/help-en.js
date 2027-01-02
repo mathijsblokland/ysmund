@@ -88,6 +88,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <ul><li>A town sells what it makes cheaply and pays well for what it wants. Buy where a good is made, sell where it is wanted.</li>
 <li>Every crate of the same good costs a little more to buy and fetches a little less to sell. A mixed load pays better.</li>
 <li>Prices settle back over a few days. The map remembers what you saw at each market.</li>
+<li>Every town with a market has a <b>storehouse</b>. Rent a room for fifty days, with as many crates and stacks as you choose, and leave goods there. You can sell straight from it at the market of that town. Friends of the town pay less. Let the rent run out and the door stays locked until you pay, with a fine. Caravan → Storehouse shows what you keep where.</li>
 <li><b>Orders</b> ask you to deliver something somewhere, for crowns and reputation. The crates take room on your cart. Too late, and you get half the pay and lose some goodwill.</li>
 <li>What you cooked or made, you sell to a keeper in town: at the bar, the smith's, the hunters' fire. Some towns like a thing more and pay extra. Every piece you sell lowers the price there for a while.</li>
 <li>Under Buy, <b>Loose</b> materials for cooking and crafting go in your supplies. A market has only so much of each, and it refills every day. The news moves them too: when ice closes the harbour, there is no cod. Under Sell, the market buys them back, for less.</li>

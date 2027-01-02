@@ -4,7 +4,7 @@
 //
 // E is what the engine lends: E.S is the hero being played, E.CH takes the chapter that is on the page.
 (window.PARTS = window.PARTS || {}).scenes = function (E) {
-  const H = window.H, { R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, startFight, openView, openMarket, openCraft, openStables, showCheck, storyDc, storyGrown, choiceBonus, crewWith, lookOver } = E;
+  const H = window.H, { R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, startFight, openView, openMarket, openCraft, openStables, openStore, showCheck, storyDc, storyGrown, choiceBonus, crewWith, lookOver } = E;
 
   function chapter() { const S = E.S; return S && S.world ? window.CHAPTERS.world : window.CHAPTERS[S.chapter]; }
   // Is there a chapter with this number? The chapters in the open world say so themselves (part: 3 in a story file).
@@ -74,7 +74,7 @@
     // Craft, trade and travel open other screens: always at the bottom, in that order.
     // The way back always stands last, below everything else.
     const wayBack = c => !c._back && isBack(c) && !c.txt && !c.fx;
-    const rank = c => wayBack(c) ? 4 : ({ '@chapter': -1, '@craft': 1, '@market': 2, '@peace': 2, '@map': 3 })[c.badge || c.go] || 0;
+    const rank = c => wayBack(c) ? 4 : ({ '@chapter': -1, '@craft': 1, '@market': 2, '@store': 2, '@peace': 2, '@map': 3 })[c.badge || c.go] || 0;
     out.sort((a, b) => rank(a) - rank(b));
     // instead: 'throw-food' · a choice you have because of a thing you carry can take the place of another one.
     const gone = new Set(out.map(c => c.instead).filter(Boolean));
@@ -214,6 +214,7 @@
     if (dest === '@market') return openMarket();
     if (dest === '@craft') return openCraft();
     if (dest === '@wright') return openStables();
+    if (dest === '@store') return openStore();
     if (o.event) { const ev = drawEvent(o.event, dest); if (ev) dest = ev; }
     go(dest);
   }

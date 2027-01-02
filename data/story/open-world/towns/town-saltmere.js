@@ -49,6 +49,8 @@ STORY({
           day: true,
           go: '@market' },
 
+        { id: 'storehouse', service: 'store' },
+
         { id: 'to-salt-flats',
           title: 'Walk out to the salt flats',
           day: true,

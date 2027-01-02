@@ -75,6 +75,8 @@ STORY({
           day: true,
           go: '@market' },
 
+        { id: 'storehouse', service: 'store' },
+
         { id: 'to-wainwright',
           title: 'Visit the wainwright',
           day: true,

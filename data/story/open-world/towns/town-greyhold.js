@@ -58,6 +58,8 @@ STORY({
           day: true,
           go: '@market' },
 
+        { id: 'storehouse', service: 'store' },
+
         { id: 'take-the-road',
           title: 'Take the road',
           go: '@map' }

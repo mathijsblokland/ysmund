@@ -3,6 +3,11 @@
 // and a life motto: a goal of their own. When it is fulfilled they leave as friends, with a lasting reward.
 (function () {
   window.CARAVAN = {
+    // A storeroom in a town (the storehouse): rented for `days` at a time, as many crates and stacks as you like.
+    // Price per crate or stack per day; friends of the town's faction (Friendly or better) pay less. Unpaid when it ends:
+    // locked until you pay a new contract and a fine. More room during a contract costs only the days that are left.
+    store: { days: 50, crate: 0.12, stack: 0.06, friend: 0.2, fine: 10, max: { crates: 24, stacks: 30 } },
+
     carts: {
       // cap: crates of cargo. stacks: places for supplies, the loose materials (10 to a stack). tough: how much wear it takes.
       handcart: { cap: 6, stacks: 12, seats: 1, price: 0, tough: 30, img: 'cart_handcart' },

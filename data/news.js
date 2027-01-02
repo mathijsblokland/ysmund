@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'storehouse', version: '0.1.5', date: '2027-01-02', title: 'A storehouse in every market town',
+    items: [
+      'Rent a room in a storehouse for fifty days and choose how many crates and stacks it holds. Tap to move things between your cart and the storehouse.',
+      'At the market of that town you can sell straight from your storehouse, the same way as from your cart.',
+      'Friends of the town pay less. If the rent runs out, the door stays locked until you pay, with a fine. Food does not spoil there.',
+      'Caravan → Storehouse shows what you keep in each town.'
+    ] },
   { v: 'caravan-tab', version: '0.1.5', date: '2027-01-02', title: 'Your caravan has a tab of its own',
     items: [
       'In the open world, Caravan sits in the bar at the bottom, with two tabs: Cart for your cart, cargo and supplies, and Crew for the people who travel with you.',

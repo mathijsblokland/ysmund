@@ -37,7 +37,7 @@ test('the Recipe Book shows the work of other classes as theirs', () => {
 });
 
 test('enemies grow only with gear that helps your class', () => {
-  const lv = (cls, gear) => { const g = world(cls); Object.assign(g.S.gear, gear); g.S.level = 5; g.w.RULES.variantChance = 0; g.w.H.startFight('c3_wardens'); return g.S.fight.enemies[0].max; };
+  const lv = (cls, gear) => { const g = world(cls); Object.assign(g.S.gear, gear); g.S.level = 9; g.w.RULES.variantChance = 0; g.w.H.startFight('c3_wardens'); return g.S.fight.enemies[0].max; };
   assert.equal(lv('mage', { main: 'steel_sword', body: 'wool_robes' }), lv('mage', {}), 'a sword does nothing for a mage');
   assert.ok(lv('fighter', { main: 'oathblade' }) > lv('fighter', {}));
 });

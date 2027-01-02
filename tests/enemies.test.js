@@ -19,6 +19,6 @@ test('a typing error in an enemy is told at once', () => {
 
 test('what enemies leave behind exists, and every enemy has a picture', () => {
   for (const [id, list] of Object.entries(w.CRAFT.drops)) for (const [m, n, chance] of list) { assert.ok(w.CRAFT.mats[m], `${id}: ${m}`); assert.ok(n >= 1 && chance > 0 && chance <= 1, `${id}: ${m}`); }
-  const TO_DRAW = ['hollow_miner'];   // still without a picture: take it off this list when it has one
+  const TO_DRAW = [];   // still without a picture: take it off this list when it has one
   assert.deepEqual(Object.keys(w.RULES.enemies).filter(id => !w.IMAGES['enemy_' + id]), TO_DRAW);
 });

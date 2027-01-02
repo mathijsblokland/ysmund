@@ -89,3 +89,16 @@ test('Intimidate scares off one enemy, the weakest; the more there are, the hard
   g.nextCards('-1'); g.q(`[data-f="${P.fightActions().findIndex(a => a.id === 'intimidate')}"]`).click(); g.q('#flipcard').click(); assert.equal(g.q('#cspark'), null); g.q('#ckgo').click(); g.settle();
   assert.deepEqual(F.enemies.map(e => e.hp > 0), F.enemies.map((e, i) => i > 0), 'only the weakest ran'); assert.equal(dc(), most - 1);
 });
+
+test('the highest roll of an enemy is a hard blow, for double damage; an ordinary enemy from level 4 on hits harder, a boss does not', () => {
+  const g = hero(), P = g.w.__ysmund.part, R = g.w.RULES, blow = roll => { start(g, 'c2_deep', 'ice_bear'); g.S.conditions = {}; g.S.gear = {}; const e = g.S.fight.enemies[0]; e.hp = e.max = 900; const hp = g.S.hp; g.w.Math.random = () => roll; move(g, 'attack', 'miss'); const t = g.S.fight.log.map(l => l.t).join(' '); return { lost: hp - g.S.hp, dmg: e.dmg, t }; };
+  const plain = blow(0.85), hard = blow(0.99);
+  assert.equal(plain.lost, plain.dmg); assert.doesNotMatch(plain.t, /hard blow/); assert.equal(hard.lost, hard.dmg * R.combat.hardBlow); assert.match(hard.t, /A hard blow!/);
+  const at = lv => { g.S.level = lv; g.S.place = 'ysmund'; g.S.gear = {}; g.w.H.startFight('night_hollow'); assert.equal(g.S.fight.lv, lv); return g.S.fight.enemies[0].dmg; };
+  assert.equal(at(4) - at(3), R.scale.tough.dmg);
+});
+
+test('the Fate Deck: twenty cards, as many good as bad, and two that miss', () => {
+  const D = game().start().w.RULES.deck, n = c => D.filter(x => x === c).length;
+  assert.equal(D.length, 20); assert.equal(n('miss'), 2); assert.equal(n('+1'), n('-1')); assert.equal(n('+2'), n('-2'));
+});

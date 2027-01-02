@@ -377,7 +377,7 @@ function baseDeck(S) {
     if (!fx.deck) return;
     (fx.deck.remove || []).forEach(c => { const i = d.indexOf(c); if (i > -1) d.splice(i, 1); });
     if (fx.deck.add) d.push(...fx.deck.add);
-    if (fx.deck.swap) for (let n = 0; n < fx.deck.swap[2]; n++) { const i = d.indexOf(fx.deck.swap[0]); if (i > -1) d[i] = fx.deck.swap[1]; }
+    if (fx.deck.swap) for (let n = 0; n < fx.deck.swap[2]; n++) { const i = [fx.deck.swap[0], ...(fx.deck.swap[0] === '0' ? ['-1', '+1'] : [])].map(c => d.indexOf(c)).find(x => x > -1); if (i != null) d[i] = fx.deck.swap[1]; }   // three class cards in one deck: when the 0 cards are used up, a -1 makes room
   });
   return d;
 }

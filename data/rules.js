@@ -11,7 +11,9 @@ window.RULES = {
   saveSlots: 3, guestSlots: 1,   // heroes at a time, with and without an account
   cityEventsPerStay: 2,               // no more city events than this while you stay in one town
 
-  deck: ['0', '0', '0', '0', '0', '0', '+1', '+1', '+1', '+1', '+1', '-1', '-1', '-1', '-1', '-1', '-2', '+2', 'miss', 'x2'],
+  // The Fate Deck, 20 cards. Two misses, and two each of +2 and -2 (2 January; it was one of each): a strong hero fails now
+  // and then, a weak one has a better chance of a lucky card. Skill 2 above the difficulty: 90%. Equal: 60%. 2 below: 15%.
+  deck: ['0', '0', '0', '0', '0', '+1', '+1', '+1', '+1', '-1', '-1', '-1', '-1', '+2', '+2', '-2', '-2', 'miss', 'miss', 'x2'],
 
   // Class cards: from skills that swap ordinary 0 cards for these. They count as 0 in every test, so you do not
   // hit more often, but in a fight they do something extra (see cardEffect in the engine).
@@ -80,7 +82,7 @@ window.RULES = {
     bulwark: { type: 'passive', fx: { maxhp: 5 } },
     brace: { type: 'action', fx: { action: 'brace' } },
     shield_slam: { type: 'card', fx: { deck: { swap: ['0', 'c_slam', 2] } } },
-    unbroken: { type: 'card', fx: { deck: { remove: ['-2'] } } },
+    unbroken: { type: 'card', fx: { deck: { remove: ['-2', '-2'] } } },
     stand_firm: { type: 'passive', fx: { passive: { dmgReduce: 1 } } },
     shield_wall: { type: 'action', fx: { passive: { shieldWall: true } } },
     last_stand: { type: 'action', fx: { passive: { lastStand: true } } },
@@ -321,17 +323,18 @@ window.RULES = {
   // level plus 1 for every 4 points your gear is better than your class's start (armour, and the weapon and
   // skill damage your class really fights with), whichever is higher; and every point of that gear gives enemies 3% more health (gearHp).
   // (2 January: it was 2 points, 6% and +1 damage every 2 levels. Simulated, that made you weaker with every level and every good sword.)
+  // tough: an ordinary enemy from this level on hits harder at once, so that a fight stays tense when you start to buy gear.
   // Per level above 1: +hp%, and +1 damage / difficulty every few levels.
   // threatEdge: dens and camps on the map (data/threats.js) fight this many levels above the place, and a pack
   // there is not weakened as a crowd (combat.crowd).
-  scale: { hp: 0.22, threatEdge: 1, gearEvery: 4, gearHp: 0.03, dmgEvery: 3, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
+  scale: { hp: 0.22, threatEdge: 1, gearEvery: 4, gearHp: 0.03, dmgEvery: 4, tough: { from: 4, dmg: 1 }, dcEvery: 3, allyCap: 0.4, chapter2: 4, chapter3: 6,
     places: { ysmund: 1, camp: 2, saltmere: 2, greyhold: 3, ruin: 3 } },
 
   // Turns. Initiative: a die of this size, minus your best skill of `you`, or minus `quick` for the kind of enemy.
   // The lowest number goes first (as in Gloomhaven), never below 1.
   // An enemy on its turn rolls the same die and hits when it rolls above your `defence` (5 on a die of 10 = half
   // the time); `safe` is added to it after a shot from a distance or a cut from the dark.
-  combat: { die: 10, reach: 2, /* no test, in a fight or in the story, above your skill +2 */ hitReach: 1, /* and no attack on an ordinary enemy above your skill +1 */ fleeReach: 1, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2, armourCap: 0.5,
+  combat: { die: 10, reach: 2, /* no test, in a fight or in the story, above your skill +2 */ hitReach: 1, /* and no attack on an ordinary enemy above your skill +1 */ fleeReach: 1, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2, armourCap: 0.5, hardBlow: 2, /* an enemy that rolls the highest number of the die hits this many times as hard */
     crowd: { from: 3, dmg: -1, hp: 0.8 } },   // three or more ordinary enemies: each −1 damage and 80% health
 
   packSize: 24,         // World Bible: a Pack holds 24

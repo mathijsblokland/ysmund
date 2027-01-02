@@ -6,7 +6,7 @@ const { game } = require('./game');
 function fight(cls, talents, foes = ['quay_thug'], opt = {}) {
   const g = game().start({ cls }), S = g.S, w = g.w;
   S.level = 20; S.baseHp = 60; S.perks.push(...talents); S.hp = opt.hp || w.H.maxhp(S); if (opt.setup) opt.setup(S);
-  w.Math.random = () => opt.dice == null ? 0.99 : opt.dice;                 // 0.99: every enemy blow lands
+  w.Math.random = () => opt.dice == null ? 0.89 : opt.dice;                 // 0.89: every enemy blow lands, none is a hard blow
   w.CHAPTERS[1].encounters.t = { enemies: foes, win: 'square', lose: 'square' };
   w.H.startFight('t'); S.fight.init = 1; S.fight.enemies.forEach((e, i) => { e.hp = e.max = 40; e.dmg = 6; e.dc = 1; e.init = 5 + i; delete e.v; });
   if (!opt.keepHp) S.hp = opt.hp || w.H.maxhp(S); S.fight.log = [];
@@ -61,10 +61,11 @@ test('talents: the tree shows forks, a choice on parchment, and the level-up sen
 });
 test('deck talents: cards out, in and swapped; class cards count as 0 and never change how many cards you have', () => {
   const g = game().start({ cls: 'fighter' }), S = g.S, n = c => g.w.H.baseDeck(S).filter(x => x === c).length;
-  S.perks.push('steady_hand', 'unbroken', 'war_drums', 'cleave'); assert.equal(n('-1'), 3); assert.equal(n('-2'), 0); assert.equal(n('c_cleave'), 2); assert.equal(n('c_drums'), 2); assert.equal(n('0'), 2);
-  assert.equal(g.w.H.baseDeck(S).length, 17);
-  const r = game().start({ cls: 'rogue' }); r.S.perks.push('loaded_dice'); assert.ok(!r.w.H.baseDeck(r.S).includes('miss'));
-  const m = game().start({ cls: 'mage' }); m.S.perks.push('rune_of_luck', 'kindle'); assert.equal(m.w.H.baseDeck(m.S).filter(x => x === '-1').length, 3); assert.equal(m.w.H.baseDeck(m.S).filter(x => x === '+1').length, 7);
+  S.perks.push('steady_hand', 'unbroken', 'war_drums', 'cleave'); assert.equal(n('-1'), 2); assert.equal(n('-2'), 0); assert.equal(n('c_cleave'), 2); assert.equal(n('c_drums'), 2); assert.equal(n('0'), 1);
+  assert.equal(g.w.H.baseDeck(S).length, 16);
+  S.perks.push('shield_slam'); assert.equal(n('c_slam'), 2, 'no 0 cards left: a -1 makes room'); assert.equal(g.w.H.baseDeck(S).length, 16); S.perks.pop();
+  const r = game().start({ cls: 'rogue' }); r.S.perks.push('loaded_dice'); assert.equal(r.w.H.baseDeck(r.S).filter(x => x === 'miss').length, 1);
+  const m = game().start({ cls: 'mage' }); m.S.perks.push('rune_of_luck', 'kindle'); assert.equal(m.w.H.baseDeck(m.S).filter(x => x === '-1').length, 2); assert.equal(m.w.H.baseDeck(m.S).filter(x => x === '+1').length, 6);
   g.w.H.learnTalent(S, 'x'); S.pile = g.w.H.baseDeck(S); g.q('[data-nav=deck]').click(); g.q('[data-sel="card:c_cleave"]').click(); assert.match(g.q('#pop').textContent, /counts as 0.*damage left over/);
 });
 test('class cards in a fight', () => {
@@ -86,7 +87,7 @@ test('attack talents: damage', () => {
   assert.equal(lost('mage', ['sparkrune'], '0', ['hollowed']), base('mage', '0', ['hollowed']) + 2); assert.equal(lost('alchemist', ['philosophers_spark'], '0', ['hollowed']), base('alchemist', '0', ['hollowed']) + 3);
   let g = fight('fighter', ['relentless'], two); g.foe(0).hp = 1; g.first('0'); g.first('0'); assert.equal(g.lost(1), base('fighter') + 2, 'relentless'); const h = g.foe(1).hp; g.first('0'); assert.equal(h - g.foe(1).hp, base('fighter'), 'once');
   g = fight('ranger', ['arrow_storm'], two).first('x2'); assert.ok(g.lost(1) > 0); g = fight('mage', ['wildfire'], two).first('x2'); assert.ok(g.lost(1) > 0);
-  for (const [c, id] of [['fighter', 'perfect_strike'], ['alchemist', 'chain_reaction']]) assert.equal(lost(c, [id], 'x2', two), base(c, 'x2') + base(c), id);
+  for (const [c, id] of [['fighter', 'perfect_strike'], ['alchemist', 'chain_reaction']]) assert.equal(lost(c, [id], 'x2', two, { dice: 0.99 }), base(c, 'x2') + base(c), id);   // 0.99: a fresh deck stays in order
   assert.ok(lost('rogue', ['unseen'], 'miss') > 0); assert.equal(lost('rogue', [], 'miss'), 0);
   g = fight('mage', ['shatter', 'frostbind']); g.foe().stun = true; g.act('Shatter'); assert.equal(g.lost(), 6 + 2 + 2, 'shatter on a frozen enemy');
 });
@@ -118,7 +119,7 @@ test('body talents: drinks, and the edge of the grave', () => {
   g = game().start({ cls: 'alchemist' }); g.S.perks.push('antivenom'); g.w.H.addCondition(g.S, 'poisoned'); assert.ok(!g.S.conditions.poisoned);
 });
 test('talents that change the card you drew, once a fight', () => {
-  const open = (c, id, ...cards) => { const g = fight(c, [id]); g.nextCards(...cards); g.q('#app [data-f="0"]').click(); return g; };
+  const open = (c, id, ...cards) => { const g = fight(c, [id], undefined, { dice: 0.99 }); g.nextCards(...cards); g.q('#app [data-f="0"]').click(); return g; };
   let g = open('rogue', 'sleight_of_hand', 'miss', '+2'); g.q('#flipcard').click(); g.q('#cswap').click(); assert.equal(g.q('#cswap'), null); g.settle(); assert.ok(g.lost() > 0); g.first('miss'); assert.equal(g.S.fight.swapped, true);
   g = open('alchemist', 'spark_core', 'miss'); g.q('#flipcard').click(); g.q('#cspark').click(); g.settle(); assert.ok(g.lost() > 0);
   g = open('mage', 'foresight', 'miss', '+1'); g.q('#cpeek').click(); assert.match(g.q('.main').textContent, /MISS/); g.q('#cthrow').click(); g.settle(); assert.ok(g.lost() > 0);

@@ -25,7 +25,7 @@
 
   // What each role brings: [icon, in bold, the rest, short for the tile]. The numbers come from the rules.
   function gives(m) {
-    const t = (icon, k, x) => [icon, ui(`give_${k}B`), ui(`give_${k}`, x), ui(`give_${k}S`, x)], cut = Math.round(CV().traderBonus * 50);
+    const t = (icon, k, x) => [icon, ui(`give_${k}B`), ui(`give_${k}`, x), ui(`give_${k}S`, x)], cut = Math.round(CV().traderBonus * 100);
     const safer = t('shield', 'road');
     return { guard: () => [t('swords', 'first', { n: m.lv }), safer], scout: () => [safer, t('moon', 'night')], trader: () => [t('cart', 'price', { n: cut })],
       gatherer: () => [t('leaf', 'find')], cook: () => [t('flame', 'meal'), t('flask', 'pot', { n: crewSkill(m, 'survival') })] }[m.role]();

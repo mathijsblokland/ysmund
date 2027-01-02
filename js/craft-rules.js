@@ -107,7 +107,7 @@
     const G = CR().gather[place]; const picks = [];
     const n = ok ? 3 : 1; for (let i = 0; i < n; i++) picks.push(pickOne(G.common));
     if (ok && (S_.items.hunters_snare || 0) > 0) picks.push(pickOne(G.common));
-    if (ok && (S_.crew || []).some(m => m.role === 'gatherer')) picks.push(pickOne(G.common));
+    if (ok && window.CARAVAN && crewWith(S_, 'gatherer')) picks.push(pickOne(G.common));
     if (ok && S_.perks && passive(S_, 'forage')) picks.push(pickOne(G.common));
     // Tools in your Pack (craften v3): { gather: { hvitmark: 1 } } or { gather: { all: 1 } }, one more find each.
     for (const k in S_.items) { const g = S_.items[k] > 0 && ((R.items[k] || {}).kind === 'tool') && R.items[k].gather; if (ok && g) for (let i = 0; i < (g[place] || 0) + (g.all || 0); i++) picks.push(pickOne(G.common)); }

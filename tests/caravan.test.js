@@ -58,6 +58,15 @@ test('a trader gets you better prices', () => {
   const T = H(g).trade, before = T.unitPrice('saltmere', 'furs', 'sell', 0);
   H(g).joinNamed(g.S, 'lies');
   assert.ok(T.unitPrice('saltmere', 'furs', 'sell', 0) > before);
+  g.S.crew[0].away = { site: 'salt_shoals', back: 99 };
+  assert.equal(T.unitPrice('saltmere', 'furs', 'sell', 0), before, 'away on a search party: no help at the market');
+});
+
+test('a gatherer who is away finds nothing extra for you', () => {
+  const g = inWorld(); g.w.Math.random = () => 0.9;
+  const finds = () => { g.S.mats = {}; H(g).gather(g.S, 'ysmund', true); return Object.values(g.S.mats).reduce((n, x) => n + x, 0); };
+  const alone = finds(); H(g).joinNamed(g.S, 'aslak'); g.S.crew[0].role = 'gatherer';
+  assert.equal(finds(), alone + 1); g.S.crew[0].away = { site: 'skerry_point', back: 99 }; assert.equal(finds(), alone);
 });
 
 test('a guard strikes first in a fight', () => {

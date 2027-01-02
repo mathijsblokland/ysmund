@@ -26,3 +26,26 @@ test('Private knowledge expires, revises prices, links conversations and disting
   assert.equal(see({ facts: { clock: '2 nights left' } }).remaining, 2);
   assert.equal(see({}, 1).notes.length, 0);
 });
+const { deliberate } = require('./apf/deliberate');
+test('Deadlines interrupt optional work and repeated failed actions temporarily park a plan', () => {
+  const think = deliberate('merchant'),
+    a = { label: 'Travel 3 days', type: 'choice' },
+    s = { actions: [a], facts: { clock: '2 nights left' } };
+  let t = think(s);
+  assert.equal(t.plan.aim, 'quest');
+  assert.ok(t.rate(a).bonus < 0);
+  t.select(a);
+  think(s).select(a);
+  assert.ok(think(s).plan.paused);
+  for (let i = 0; i < 7; i++) t = think(s);
+  assert.ok(!t.plan.paused);
+});
+test('Only remembered sale quotes in a different town support arbitrage', () => {
+  const think = deliberate('merchant'),
+    offer = { label: 'Tea', price: 8, type: 'trade' };
+  think({ facts: { city: 'Bay', side: 'Sell' }, actions: [offer] });
+  const buy = { ...offer, price: 4 };
+  const t = think({ facts: { city: 'Port', side: 'Buy', purse: '2' }, actions: [buy] });
+  assert.equal(t.rate(buy).factors.arbitrage, 5);
+  assert.ok(t.rate(buy).bonus < 0);
+});

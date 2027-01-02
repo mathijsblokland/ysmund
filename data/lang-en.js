@@ -18,6 +18,7 @@ window.LANG.en = {
     // caravan and crew (C1)
     caravanW: 'Caravan', cartW: 'Cart',
     // The storehouse (js/store-view.js)
+    helpLater: 'Later in the story, more opens here.', helpLaterShort: 'Later in the story',
     storehouseW: 'Storehouse', storeShutTitle: 'The doors are shut', storeShut: 'Word has gone round about you. Nobody here will rent you a room.', storeShutYours: 'Word has gone round about you. Your things are still inside, but the doors stay shut to you until the town thinks better of you.', storeShutShort: 'Shut to you, like the market. Win the town back to get in.', store_ysmund: 'The Harbour Stores', store_greyhold: 'Brenna’s Storehouse', store_camp: 'The Ice Cellar', store_saltmere: 'The Salt Vaults',
     storeIntro_ysmund: 'Old Tam keeps the stores behind the fish sheds. “Dry, locked, and the gulls cannot get in. Fifty days at a time.”',
     storeIntro_greyhold: 'Brenna leans on a stack of empty crates. “Room for a cart and a half, dry, and nobody touches it but you. Fifty days at a time.”',

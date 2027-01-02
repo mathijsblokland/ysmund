@@ -143,6 +143,12 @@
   // In a town, events are few: never more than two for as long as you stay (rules: cityEventsPerStay). A stay ends when you
   // travel on; in chapter 1, where every trip leads back to Ysmund, it lasts until the story moves on (act 1, 2, 3).
   const cityStay = () => { const k = E.S.world ? `${E.S.place}#${(E.S.stats || {}).journeys || 0}` : `act${E.S.act}`; if (!E.S.cityEv || E.S.cityEv.k !== k) E.S.cityEv = { k, n: 0 }; return E.S.cityEv; };
+  // Meeting the same event again is a new meeting: every choice is open, also the ones that are approaches (reach|: without this,
+  // whoever once beat the wolves could simply walk past them the next time), and there is something to learn again.
+  function newMeeting(id) {
+    const S = E.S; for (const k in S.mem || {}) if (k.startsWith(id + '#') || k.startsWith('reach|' + id + '|')) delete S.mem[k];
+    for (const k in S.tried || {}) if (k.startsWith(id + '#')) delete S.tried[k]; for (const k in S.lessons || {}) if (k.startsWith(id + '|')) delete S.lessons[k];
+  }
   function drawEvent(deck, after) {
     const S = E.S;
     const stay = /^city/.test(deck) ? cityStay() : null; if (stay && stay.n >= R.cityEventsPerStay) return null;
@@ -163,8 +169,7 @@
     for (let i = d.length - 1; i >= 0; i--) {
       const id = d[i], ev = sc[id];
       if (!ev || (ev.req && !ev.req(S))) continue;
-      d.splice(i, 1); for (const m in S.mem || {}) if (m.startsWith(id + '#')) delete S.mem[m];   // a new meeting: every choice is open again
-      for (const k in S.tried || {}) if (k.startsWith(id + '#')) delete S.tried[k]; for (const k in S.lessons || {}) if (k.startsWith(id + '|')) delete S.lessons[k];   // and there is something to learn again
+      d.splice(i, 1); newMeeting(id);
       if (stay) stay.n++;
       S.after = after; S.seenEvents = (S.seenEvents || 0) + 1; (S.lastEv = S.lastEv || {})[deck] = id; return id;
     }
@@ -172,9 +177,7 @@
   }
   // An event that comes for a reason of its own, not out of a deck (the cart breaks down). A new meeting, like above.
   function meetEvent(id, after) {
-    const S = E.S; for (const box of ['mem', 'tried']) for (const k in S[box] || {}) if (k.startsWith(id + '#')) delete S[box][k];
-    for (const k in S.lessons || {}) if (k.startsWith(id + '|')) delete S.lessons[k];
-    S.after = after; return id;
+    newMeeting(id); E.S.after = after; return id;
   }
   H.drawEvent = (S_, deck, after) => drawEvent(deck, after);
   H.deckAdd = (S_, deck, id) => { S_.decks = S_.decks || {}; S_.decks[deck] = S_.decks[deck] || []; if (!S_.decks[deck].includes(id)) { S_.decks[deck].push(id); shuffle(S_.decks[deck]); } };

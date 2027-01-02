@@ -47,7 +47,8 @@
     C.scenes['w_th_' + id] = { art: t.art, title: t.name,
       enter: S => { H.passTime(S, t.time); },
       text: () => `<p>${t.text}</p>`,
-      choices: [{ t: 'Attack', fight: 'th_' + id }, { t: S => `Back to ${window.WORLD.places[t.near].name}`, go: hub }] };
+      choices: [{ t: 'Attack', fight: 'th_' + id, repeat: true },   // repeat: it comes back after some days, so an old win must not close the fight
+        { t: S => `Back to ${window.WORLD.places[t.near].name}`, go: hub }] };
   }
   const words = S => { const t = T[S.lastThreat], r = t.reward, bits = [];
     if (r.gold) bits.push(`+${r.gold} crowns`);

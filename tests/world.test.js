@@ -176,6 +176,30 @@ test('threats on the map: pick a den, travel there, hunt it, win a reward; then 
   assert.match(g.q('.mapsheet button[disabled]').textContent, /Quiet until day/);
 });
 
+// Wins the fight that is open now.
+function winFight(g) { g.S.fight.enemies.forEach(e => { e.hp = 1; }); for (let i = 0; i < 12 && g.S.fight; i++) { g.S.hp = 40; g.nextCards('+2', '+2', '+2', '+2', '+2', '+2'); g.q('[data-f="0"]').click(); g.settle(); } assert.equal(g.S.fight, null, 'won'); }
+
+test('every den and camp can be fought again when it is back: no reward without a fight', () => {
+  const g = inWorld(), T = g.w.THREATS; g.w.RULES.variantChance = 0; g.w.Math.random = () => 0.99; Object.assign(g.S, { level: 5, baseHp: 40, hp: 40, pendingCity: false });
+  for (const id in T) for (const round of [1, 2]) {
+    Object.assign(g.S, { place: T[id].near, time: { day: round * 40, phase: 3 }, hp: 40 }); g.S.known[T[id].near] = 1;
+    openMap(g); g.q(`[data-sel="threat:${id}"]`).click(); g.q('#thgo').click(); assert.equal(g.S.scene, 'w_th_' + id);
+    const c = g.choices().join(' | '); assert.match(c, /Attack/, `${id}, time ${round}: ${c}`); assert.doesNotMatch(c, /Return to/, `${id}, time ${round}`);
+    const gold = g.S.gold; g.pick('Attack'); assert.equal(g.S.gold, gold, 'nothing yet'); winFight(g); assert.equal(g.S.scene, 'w_th_won'); assert.equal(g.S.gold, gold + T[id].reward.gold); assert.equal(g.S.threats[id].n, round);
+  }
+});
+
+test('an event with a fight that comes back is a new meeting: you do not walk past it because you won before', () => {
+  const g = inWorld(), C = g.w.CHAPTERS.world, D = C.decks; let seen = 0;
+  for (const deck in D) for (const id of D[deck]) {
+    const sc = C.scenes[id]; if (!sc || !Array.isArray(sc.choices) || !sc.choices.some(c => c.fight) || sc.req && !sc.req(g.S)) continue;
+    const look = () => { g.S.decks = { [deck]: [id] }; g.S.cityEv = null; assert.equal(g.w.H.drawEvent(g.S, deck, 'w_greyhold'), id); g.at(id); return g.choices(); };
+    g.S.mem = {}; const first = look(); g.S.mem['reach|' + id + '|w_greyhold'] = 1; for (const c of sc.choices) if (c.id) g.S.mem[id + '#' + c.id] = 1;
+    assert.deepEqual(look(), first, id); seen++;
+  }
+  assert.ok(seen >= 3, 'rovers, wolves and the night walker: ' + seen);
+});
+
 test('the barrow only stirs at night', () => {
   const g = inWorld(); g.S.time.phase = 0;
   openMap(g); g.q('[data-sel="threat:barrow"]').click();

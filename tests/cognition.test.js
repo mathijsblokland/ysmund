@@ -70,3 +70,83 @@ test('Inspector measures the executed choice, never the highest score by default
   assert.equal(report([e]).miss, 1);
   assert.equal(report([{}]), undefined);
 });
+const { quality } = require('./apf/quality');
+test('Holdout compares only paired seeds, detecting train leakage, duplicates and divergent effects', () => {
+  const rows = [];
+  for (let seed = 0; seed < 12; seed++)
+    for (const mode of ['baseline', 'reference'])
+      rows.push({
+        mode,
+        seed,
+        audit: { series: seed < 6 ? 'vast' : 'apart', h2Start: mode === 'baseline' && seed < 6 },
+      });
+  rows.push({ mode: 'train', seed: 0 }, rows.at(-1), { ...rows[2], fate: 12 });
+  const q = quality(rows);
+  assert.equal(q.excluded.overlap, 2);
+  assert.equal(q.excluded.duplicate, 1);
+  assert.equal(q.excluded.unpaired, 2);
+  assert.equal(q.comparisons[0].pairs, 5);
+  assert.match(q.warnings[0], /overfit/);
+});
+test('Name-blind public deliberation ignores hidden fields and preserves equivalent renamed clues', () => {
+  function trial(name) {
+    const a = { type: 'choice', label: 'Visit ' + name };
+    const guard = {
+      get state() {
+        throw Error('private');
+      },
+      get telemetry() {
+        throw Error('private');
+      },
+      get id() {
+        throw Error('private');
+      },
+    };
+    const think = deliberate('newcomer');
+    think(
+      Object.assign(Object.create(guard), {
+        goal: 'Find amber',
+        actions: [],
+        facts: { prose: name + ' says find amber.' },
+      }),
+    );
+    return think({ actions: [a], goal: 'Find amber' }).rate(a).bonus;
+  }
+  assert.equal(trial('Riva'), trial('Zuko'));
+  assert.ok(trial('Riva') > 0);
+});
+test('Reference stays on its frozen action sequence with no new deliberation', async () => {
+  const r = await require('./aiplay').play({ mode: 'reference', start: 'world', steps: 12, seed: 123 });
+  assert.deepEqual(
+    r.log.map((x) => x.i),
+    [3, 3, 8, 7, 5, 3, 4, 3, 4, 3, 4, 3],
+  );
+  assert.equal(r.audit.decisions, undefined);
+});
+test('Inspector compares two traces, supports old sessions and displays untrusted labels as text', async () => {
+  const fs = require('node:fs'),
+    { JSDOM } = require('jsdom');
+  const dom = new JSDOM(fs.readFileSync(require.resolve('./apf/inspect.html'), 'utf8'), {
+    runScripts: 'outside-only',
+  });
+  const w = dom.window;
+  try {
+    const rows = ['a', 'b'].map((task) => ({ task, mode: 'baseline', persona: 'example' }));
+    w.fetch = async (path) => ({
+      ok: true,
+      json: async () =>
+        path === '/nights'
+          ? ['night-1']
+          : path === '/night/night-1'
+            ? { rows, review: { quality: quality(rows) } }
+            : { log: [{ step: 1, action: '<img src=x>', screen: path }] },
+    });
+    w.eval(fs.readFileSync(require.resolve('./apf/inspect.js'), 'utf8'));
+    await new Promise((r) => setImmediate(r));
+    assert.equal(w.document.querySelectorAll('h2').length, 2);
+    assert.equal(w.document.querySelector('img'), null);
+    assert.match(w.document.body.textContent, /night-1\/b/);
+  } finally {
+    w.close();
+  }
+});

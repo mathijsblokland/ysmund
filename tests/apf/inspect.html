@@ -1,10 +1,83 @@
-<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Keuze-inspectie · Ysmund</title>
-<style>
-body{background:#111e29;color:#e9eee9;font:16px/1.5 system-ui;max-width:1250px;margin:auto;padding:3vw}a,h2{color:#efc888}h1{font:2.4em Georgia}select,button,input{font:inherit;color:inherit;background:#243849;border:1px solid #496375;border-radius:6px;padding:.4em;max-width:100%;margin:4px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));gap:16px}article{min-width:0;background:#192c39;padding:18px;border-radius:12px;overflow-wrap:anywhere}pre{white-space:pre-wrap;font:inherit;color:#b9d8d6}details{border-top:1px solid #446071;padding:.6em 0}summary,button{cursor:pointer}strong{color:#8fddc8}
-</style>
-<a href="/health">← Spelgezondheid</a><h1>Keuze-inspectie</h1>
-<label>Nachtrun <select id="night"></select></label>
-<p id="info" role="status"></p><details><summary>Onafhankelijke controle</summary><pre id="qc"></pre></details>
-<p>Vergelijk twee sessies. Een afwijking is een aanleiding om de stap te onderzoeken. De score omvat ook de bestaande strategie. Aandacht en frustratie zijn gesimuleerd.</p>
-<section><article></article><article></article></section>
-<script src="/inspect.js"></script></html>
+<!doctype html>
+<html lang="nl">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    Keuze-inspectie · Ysmund
+  </title>
+  <style>
+    body {
+      background: #111e29;
+      color: #e9eee9;
+      font: 16px/1.5 system-ui;
+      max-width: 1250px;
+      margin: auto;
+      padding: 3vw;
+    }
+    a,
+    h2 {
+      color: #efc888;
+    }
+    h1 {
+      font: 2.4em Georgia;
+    }
+    select,
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      background: #243849;
+      border: 1px solid #496375;
+      border-radius: 6px;
+      padding: 0.4em;
+      max-width: 100%;
+      margin: 4px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 450px), 1fr));
+      gap: 16px;
+    }
+    article {
+      min-width: 0;
+      background: #192c39;
+      padding: 18px;
+      border-radius: 12px;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      white-space: pre-wrap;
+      font: inherit;
+      color: #b9d8d6;
+    }
+    details {
+      border-top: 1px solid #446071;
+      padding: 0.6em 0;
+    }
+    summary,
+    button {
+      cursor: pointer;
+    }
+    strong {
+      color: #8fddc8;
+    }
+  </style>
+  <a href="/health">← Spelgezondheid</a>
+  <h1>Keuze-inspectie</h1>
+  <label
+    >Nachtrun
+    <select id="night"></select
+  ></label>
+  <p id="info" role="status"></p>
+  <details>
+    <summary>Onafhankelijke controle</summary>
+    <pre id="qc"></pre>
+  </details>
+  <p>
+    Vergelijk twee sessies. Een afwijking is een aanleiding om de stap te onderzoeken. De score omvat ook de
+    bestaande strategie. Aandacht en frustratie zijn gesimuleerd.
+  </p>
+  <section>
+    <article></article>
+    <article></article>
+  </section>
+  <script src="/inspect.js"></script>
+</html>

@@ -146,7 +146,46 @@ async function load() {
     .filter((r) => !['train', 'evolve'].includes(r.mode))
     .sort((a, b) => (b.audit?.decisions?.miss || 0) - (a.audit?.decisions?.miss || 0));
   el('info').textContent = rows.length + ' evaluaties · speler, modus, seed en aantal afwijkingen';
-  el('qc').textContent = JSON.stringify(data.review.quality || {}, null, 2);
+  const q = data.review.quality;
+  el('qc').textContent = !q?.comparisons.length
+    ? 'Geen gekoppelde auditresultaten. Gebruik --audit.'
+    : [
+        'Verschillen in aantallen sessies ten opzichte van de referentie, per gelijke seed en speler.',
+        ...q.comparisons.map(
+          (b) =>
+            b.mode +
+            ' · ' +
+            b.series +
+            ' · ' +
+            b.pairs +
+            ' paren / ' +
+            b.seeds +
+            ' seeds\nΔ H2 ' +
+            b.h2 +
+            ' · zijmissie ' +
+            b.side +
+            ' · winstgevende verkoop ' +
+            b.profit +
+            ' · crafting ' +
+            b.craft +
+            ' · stagnatie ' +
+            b.stall +
+            '\nAfwijkingen ' +
+            b.miss +
+            ' van ' +
+            b.tested +
+            ' · onbekend ' +
+            b.unknown +
+            ' · afgehaakt ' +
+            b.quit,
+        ),
+        ...q.warnings,
+        'Uitgesloten · ' +
+          Object.entries(q.excluded)
+            .map(([k, v]) => k + ' ' + v)
+            .join(' · '),
+        ...q.examples.map((e) => [e.task, e.cause, e.confidence, e.example].filter(Boolean).join(' · ')),
+      ].join('\n\n');
   document.querySelectorAll('article').forEach((root, i) => panel(root, rows, id, i));
 }
 function fail(e) {

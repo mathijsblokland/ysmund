@@ -152,7 +152,7 @@ ${window.ONLINE_API.on() ? `<li>With <b>an account</b>, in the menu, your heroes
 <li>Good standing gives better prices in their town and opens choices; bad standing closes doors.</li>
 <li>At <b>Hostile</b> their market is closed to you: the Quay for Ysmund, the clans for Hvitmark, the Guild for Greyhold, the merchants for Saltmere. Make your peace in that town, by day, with a puzzle. The Watch has no market.</li>
 <li>Falling costs reputation with the faction that patched you up.</li></ul>
-<p>See your standing in the journal under <b>Reputation</b>.</p>` }
+<p>See your standing in the journal under <b>Reputation</b>. A pale mark shows where you stood a few days ago, with the reason it moved. Tap a faction to see what they give you, what wins them and what costs you.</p>` }
   ],
   // The first time you see a screen: one short card. topic: the page "More" opens.
   tips: {

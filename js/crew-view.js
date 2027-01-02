@@ -81,15 +81,14 @@
   function crewSheet(m, sure) {
     const mk = moodKey(m.mood), M = CV().mood, soft = passive(E.S, 'cheapCrew') ? 1 : 0, [a, b] = goalProgress(m), least = CV().minDays, d = Math.max(0, day() - (m.since || 0)), sg = n => n > 0 ? '+' + n : '−' + Math.abs(n);
     const eff = (k, n) => `<span><span>${esc(ui(k))}</span><b style="color:${n > 0 ? '#27615F' : '#8E3524'}">${sg(n)}</b></span>`, row = (t, v) => `<span class="crtwo"><span>${esc(t)}</span><b>${esc(v)}</b></span>`;
-    return `<div class="csheet" role="dialog" aria-label="${esc(m.name)}"><button type="button" class="csheetbg" id="shclose" aria-label="${ui('close')}"></button>
-      <div class="csheetin crsheet"><span class="cgrip"></span>
+    return E.sheet({ label: m.name, cls: 'crsheet', body: `
       <div class="crtop">${face(m, 'crcard')}<span class="crname"><span>${esc(m.name)}</span><small>${whoLine(m)}</small><em>${esc(ui('withYouFor', { d: count(d, 'dayOne', 'dayMany') }))}</em></span></div>
       <section><div class="crtwo">${head(ui('moodW'))}<small style="color:${MOOD[mk][2]}">${esc(ui('mood_' + mk))} · ${m.mood} / ${M.max}</small></div>${moodBar(m, true)}
         <div class="creff">${eff('effMeal', M.meal)}${eff('effHungry', CV().rations.hungry)}${eff('effLost', M.lostFight)}${eff('effUnpaid', M.unpaid + soft)}</div><p class="crsoft">${esc(ui('leavesAt', { n: m.name, m: M.leaves }))}</p></section>
       <section>${head(ui('doesForYou', { n: m.name }))}${gives(m).map(g => `<span class="crrow">${ico(g[0], 18, '#8A5A1A')}<span><b>${esc(g[1])}</b> ${esc(g[2])}</span></span>`).join('')}<span class="crrow">${ico('flag', 18, '#8A5A1A')}<span><b>${esc(ui('give_searchB'))}</b> ${esc(skillsOf(m).join(', '))}</span></span></section>
       <section>${head(ui('costsYou'))}<span class="crrow">${ico('coin', 18, '#8A5A1A')}<span><b>${esc(ui('nCrownsADay', { c: count(m.wage, 'crownOne', 'crownMany') }))}</b> ${esc(ui('paidSoFar', { n: (m.prog || {}).earned || 0 }))}</span></span></section>
       <section class="mksofar">${head(ui('wantsW', { n: m.name }))}<p class="crquote">${esc(m.motto)}</p>${row(m.goalTxt, `${Math.min(a, b)} / ${b}`)}${bar(a / b, 'paper')}${row(ui('travelTogether'), `${Math.min(d, least)} / ${ui('dayMany', { n: least })}`)}${bar(d / least, 'paper')}<p class="crsoft">${esc(ui('friendsBoth', { n: m.name }))}</p></section>
-      ${m.away ? `<p class="crsoft" style="text-align:center">${esc(ui('awayAt', { s: siteName(m.away.site), d: m.away.back, p: W().places[m.away.from].name }))}</p>` : `<button class="crpart ${sure ? 'sure' : ''}" id="cvdismiss">${esc(ui(sure ? 'partSure' : 'partWays'))}</button>`}</div></div>`;
+      ${m.away ? `<p class="crsoft" style="text-align:center">${esc(ui('awayAt', { s: siteName(m.away.site), d: m.away.back, p: W().places[m.away.from].name }))}</p>` : `<button class="crpart ${sure ? 'sure' : ''}" id="cvdismiss">${esc(ui(sure ? 'partSure' : 'partWays'))}</button>`}` });
   }
 
   return { lookOver, innCard, crewSection, crewSheet };

@@ -122,11 +122,10 @@
   }
   // The card that slides up from the Caravan tab, built like the recipe card of Cook & Craft.
   function kvSheet(pic, crate, label, name, text, lines, btn) {
-    return `<div class="csheet" role="dialog" aria-label="${esc(name)}"><button type="button" class="csheetbg" id="shclose" aria-label="${ui('close')}"></button>
-    <div class="csheetin"><span class="cgrip"></span>
+    return E.sheet({ label: name, body: `
       <div style="display:flex;align-items:center;gap:12px"><span class="cslot cbig ${crate ? 'kcrate' : ''}">${pic}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(label)}</span><span style="font-family:var(--fell);font-size:23px;line-height:1.1;color:#231A12">${esc(name)}</span></span></div>
       <span style="font-size:15px;line-height:1.4;color:#3D2F22">${esc(text)}</span>
-      ${lines.map(l => `<span style="font-size:13.5px;line-height:1.35;color:#5A4632">${esc(l)}</span>`).join('')}${btn}</div></div>`;
+      ${lines.map(l => `<span style="font-size:13.5px;line-height:1.35;color:#5A4632">${esc(l)}</span>`).join('')}${btn}` });
   }
   function bindCaravan() {
     bindSheet(() => { E.SEL = null; DISMISS = null; heroView(); });

@@ -93,14 +93,17 @@
   function openStables() { ST_CART = null; ST_FIT = undefined; ST_MSG = ''; save(); stablesView(); }
   function stablesView() {
     ensureCaravan(E.S); E.SCREEN = 'stables'; E.VIEW = 'stables';
-    const c = E.S.cart, mine = c.kind, order = Object.keys(CV().carts);
+    // Not everything is for sale from the start: the covered wagon after Hallvard's errand in chapter 2 (flags.wagon_ok),
+    // the workshops after his errand in chapter 3 (flags.workshops_ok). What you already have stays.
+    const c = E.S.cart, mine = c.kind, order = Object.keys(CV().carts).filter(k => k === mine || !CV().carts[k].needs || E.S.flags[CV().carts[k].needs]);
+    const shop = !CV().fitNeeds || E.S.flags[CV().fitNeeds] || !!c.fit;
     if (!ST_CART) ST_CART = order.indexOf(mine) < order.length - 1 ? order[order.indexOf(mine) + 1] : mine;
     if (ST_FIT === undefined) ST_FIT = c.fit || null;
     const fitOk = CV().fitFrom.includes(ST_CART); if (!fitOk) ST_FIT = null;
     const pic = (img, alt) => { const src = (window.IMAGES || {})[img]; return src ? `<img src="${esc(src)}" alt="${esc(alt)}">` : `<span class="stnopic">${ico('cart', 28, '#7D8C97')}</span>`; };
     const carts = order.map(k => { const K = CV().carts[k], on = ST_CART === k, yours = k === mine, lower = order.indexOf(k) < order.indexOf(mine);
       return `<button class="strow ${on ? 'on' : ''}" data-cart="${k}" aria-pressed="${on}" ${lower ? 'disabled' : ''}>${pic(K.img, ui('cart_' + k))}<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="display:flex;align-items:baseline;justify-content:space-between;gap:6px"><span style="font-family:var(--fell);font-size:18px;line-height:1.1;color:#F3EBDA">${ui('cart_' + k)}</span><span class="lab" style="font-size:11px;color:${yours ? '#A9D6D2' : '#F2C46E'};white-space:nowrap">${yours ? ui('yoursW') : ui('crownsN', { n: K.price })}</span></span><span style="font-size:12.5px;line-height:1.3;color:#B9C6CF">${esc(ui('cartLine_' + k))}</span><span class="lab" style="font-size:11px;letter-spacing:0.04em;color:#E0C48A">${esc(ui('cartStats', { a: K.cap, b: K.stacks, s: K.seats }))}</span></span></button>`; }).join('');
-    const fits = [null].concat(Object.keys(CV().fittings)).map(f => { const F = f ? CV().fittings[f] : null, on = ST_FIT === f, locked = !!f && !fitOk;
+    const fits = [null].concat(Object.keys(CV().fittings).filter(f => shop && (E.S.flags[CV().fitNeeds] || f === c.fit))).map(f => { const F = f ? CV().fittings[f] : null, on = ST_FIT === f, locked = !!f && !fitOk;
       return `<button class="stfit ${on ? 'on' : ''}" data-fit="${f || 'none'}" aria-pressed="${on}" ${locked ? 'disabled' : ''}><span class="stfitpic">${f ? pic(F.img, ui('fit_' + f)) : ico('cart', 26, '#7D8C97')}</span><span style="font-family:var(--fell);font-size:16px;line-height:1.1;color:#F3EBDA">${f ? ui('fit_' + f) : ui('fitNone')}</span><span style="font-size:12px;line-height:1.3;color:#B9C6CF">${esc(locked ? ui('fitNeedsMule') : f ? ui('fitDesc_' + f) : ui('fitNoneDesc'))}</span><span class="lab" style="font-size:11px;color:#E0C48A">${esc(f ? ui('fitStats', { n: F.price, t: F.takes }) : ui('freeW'))}</span></button>`; }).join('');
     const K = CV().carts[ST_CART], F = ST_FIT ? CV().fittings[ST_FIT] : null;
     const cost = (ST_CART !== mine ? K.price : 0) + (ST_FIT && ST_FIT !== c.fit ? F.price : 0), change = ST_CART !== mine || (ST_FIT || null) !== (c.fit || null);
@@ -114,7 +117,7 @@
       <div style="display:flex;flex-direction:column;gap:2px"><span class="lab" style="font-size:11px;color:#C9A56A">${esc(ui('wrightPlace'))}</span><h1 class="h1" style="font-size:28px;color:#F3EBDA">${ui('cartsTitle')}</h1></div>
       ${ST_MSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(ST_MSG)}</span></div>` : ''}
       <span class="lab" style="font-size:11px;color:#C9A56A">${ui('stepCart')}</span>${carts}
-      <span class="lab" style="font-size:11px;color:#C9A56A">${ui('stepFit')}</span><div class="stfits">${fits}</div>
+      ${shop ? `<span class="lab" style="font-size:11px;color:#C9A56A">${ui('stepFit')}</span><div class="stfits">${fits}</div>` : ''}
       ${summary}
       <button class="btn-gold" id="stbuy" ${can ? '' : 'disabled style="opacity:0.55"'}>${ico('coin', 18, '#1B1208')}${esc(!change ? ui('thisYouHave') : !fitsLoad ? ui('loadTooBig') : cost > E.S.gold ? ui('notEnoughGold', { n: cost }) : cost ? ui('buyForN', { n: cost }) : ui('fitFree'))}</button>
       <button class="btn-dark" id="stleave" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui('backToWright')}</button></main>${nav()}`, 'radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%)');

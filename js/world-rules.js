@@ -30,7 +30,7 @@
   const site = (S, i) => H.sitesFrom(S, S.place)[i], hand = (S, i) => H.hires(S, S.place)[i];
   const siteText = (S, id) => { const out = H.partyAt(S, id); return `<p><b>${H.siteName(id)}.</b> ${H.siteDesc(id)}${out.length ? ` <i>${fill(out.length > 1 ? 'exOutMany' : 'exOutOne', { n: names(out) })}</i>` : H.pickedClean(S, id) ? ` <i>${fill('exClean', { d: H.cleanUntil(S, id) })}</i>` : ''}</p>`; };
   // Under the places: how long a search can take, and who is here to go (design V2 · S0).
-  const exInfo = S => { const here = H.present(S); return `<div class="exinfo"><p>${ico('clock', 16, '#8A5A1A')}<span>${U.exLengths}</span></p><p>${ico('party', 16, '#8A5A1A')}<span>${here.length ? fill(here.length > 1 ? 'exHereMany' : 'exHereOne', { n: names(here) }) : U.exAllOut}</span></p></div>`; };
+  const exInfo = S => { const here = H.present(S); return `<div class="exinfo"><p>${ico('clock', 16, '#8A5A1A')}<span>${U[H.lengthsOpen().includes('deep') ? 'exLengths' : 'exLengthsEarly']}</span></p><p>${ico('party', 16, '#8A5A1A')}<span>${here.length ? fill(here.length > 1 ? 'exHereMany' : 'exHereOne', { n: names(here) }) : U.exAllOut}</span></p></div>`; };
 
   const scenes = {
     w_travel: { art: 'scene_road_coast', title: U.onTheRoad, text: () => '', choices: [] },
@@ -54,8 +54,8 @@
     gather,
     hire: here => ({ t: U.hireLook, fx: S => { S.hireBack = here; }, go: 'w_hire' }),
     // From a town with a known site nearby, once you have crew.
-    // The storehouse of the town: rent a storeroom, or go to yours (js/store-view.js).
-    store: here => ({ t: S => U['store_' + S.place], day: true, go: '@store' }),
+    // The storehouse of the town: rent a storeroom, or go to yours (js/store-view.js). Only once the story opened it.
+    store: here => ({ t: S => U['store_' + S.place], show: S => H.storeKnown(S, S.place), day: true, go: '@store' }),
     search: () => ({ t: U.exLook, show: S => !!(S.crew || []).length && H.sitesFrom(S, S.place).length > 0, go: 'w_exped' })
   };
 

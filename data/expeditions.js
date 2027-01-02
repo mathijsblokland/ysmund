@@ -21,11 +21,11 @@
     },
     // How long they go (v2). common: handfuls of the common finds; rare: rare finds on a good search (a great one brings
     // one more of each); gold: share of the site's crowns; counts: how much of the site it uses up; hurt: chance that
-    // someone comes back hurt (more at a dangerous site, half with a guard).
+    // someone comes back hurt (more at a dangerous site, half with a guard); needs: a flag before you can choose it.
     lengths: {
       short: { days: 2, common: 2, rare: 0, gold: 0.5, counts: 1 },
       long: { days: 5, common: 3, rare: 0, gold: 1, counts: 1 },
-      deep: { days: 7, common: 4, rare: 1, gold: 1.5, counts: 2, hurt: 0.12 }
+      deep: { days: 7, common: 4, rare: 1, gold: 1.5, counts: 2, hurt: 0.12, needs: 'ch2_done' }   // after The Hollow Below
     },
     stack: 3,                  // one handful of a common find
     maxWait: 14,               // at most this many days of waiting in the purse, or sent by courier at once

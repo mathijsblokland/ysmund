@@ -18,6 +18,6 @@ function world() {
   return { language: w.STORY_LANGUAGE, scenes, quests, fights, ids, leads, flags, set, questStates: new Set(), code: keys(w.STORY_CODE), enemies: keys(R.enemies), shops: keys(w.SHOPS), services: keys(w.SERVICES), carts: keys(w.CARAVAN.carts), decks: new Set(Object.values(w.CHAPTERS).flatMap(C => [...Object.keys(C.decks || {}), ...Object.keys(C.deal || {})])),
     items: keys(R.items), materials: keys(w.CRAFT.mats), recipes: keys(w.CRAFT.recipes), crafts: keys(w.CRAFT.crafts), learned: keys(R.perks), skills: new Set(R.skills), factions: new Set(R.factions), conditions: keys(L.conditions), cards: keys(L.cards), places: keys(w.WORLD.places),
     crew: new Set([...Object.keys(w.CARAVAN.named), ...Object.keys(w.CARAVAN.roles)]), classes: keys(R.classes), races: keys(R.races), backgrounds: keys(R.backgrounds), art: new Set([...Object.keys(w.IMAGES), ...Object.keys(w.PICTURE_TEXT)]),
-    badges: new Set([...src.matchAll(/'(@[a-z]+)'/g)].map(m => m[1]).filter(b => b !== '@after')), pages: new Set(['@map', '@craft', '@market', '@wright', '@after', '@here', '@town']) };
+    badges: new Set([...src.matchAll(/'(@[a-z]+)'/g)].map(m => m[1]).filter(b => b !== '@after')), pages: new Set(['@map', '@craft', '@market', '@wright', '@store', '@search', '@after', '@here', '@town']) };
 }
 module.exports = { world, storyFiles, storyPaths };

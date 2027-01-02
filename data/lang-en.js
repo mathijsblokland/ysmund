@@ -18,7 +18,7 @@ window.LANG.en = {
     // caravan and crew (C1)
     caravanW: 'Caravan', cartW: 'Cart',
     // The storehouse (js/store-view.js)
-    storehouseW: 'Storehouse', store_ysmund: 'The Harbour Stores', store_greyhold: 'Brenna’s Storehouse', store_camp: 'The Ice Cellar', store_saltmere: 'The Salt Vaults',
+    storehouseW: 'Storehouse', storeShutTitle: 'The doors are shut', storeShut: 'Word has gone round about you. Nobody here will rent you a room.', storeShutYours: 'Word has gone round about you. Your things are still inside, but the doors stay shut to you until the town thinks better of you.', storeShutShort: 'Shut to you, like the market. Win the town back to get in.', store_ysmund: 'The Harbour Stores', store_greyhold: 'Brenna’s Storehouse', store_camp: 'The Ice Cellar', store_saltmere: 'The Salt Vaults',
     storeIntro_ysmund: 'Old Tam keeps the stores behind the fish sheds. “Dry, locked, and the gulls cannot get in. Fifty days at a time.”',
     storeIntro_greyhold: 'Brenna leans on a stack of empty crates. “Room for a cart and a half, dry, and nobody touches it but you. Fifty days at a time.”',
     storeIntro_camp: 'The clans keep a cellar dug into the ice. Nothing rots there, and nobody steals from the clans. You pay by the fifty days.',
@@ -35,7 +35,7 @@ window.LANG.en = {
     storeLockedTitle: 'Locked', storeLockedText: 'The rent ran out on day {d}. Your things are still inside, but the door stays locked until you pay a new contract and a fine of {n} crowns.',
     onYourCart: 'On your cart', inTheStore: 'In the storehouse', tapToStore: 'tap to store', tapToLoad: 'tap to load',
     storeThis: 'Store {i}', loadThis: 'Load {i} onto your cart', sellAtMarket: 'Sell at {m}', storeUntil: 'Rented until day {d}. At the market of this town you can sell from here without loading it first.',
-    leaveStore: 'Leave the storehouse', noStores: 'You rent no storeroom yet. Every town with a market has a storehouse.',
+    leaveStore: 'Leave the storehouse', noStores: 'You rent no storeroom yet.',
     storedInTowns: 'Stored in towns', lookOnly: 'look only', storesNote: 'You load, unload and sell in the town itself.', storeEmpty: 'Nothing in it yet.',
     lockedRent: 'Locked · rent due', storeLockedShort: 'The rent ran out on day {d}. Pay it and a fine at the storehouse to get in again.', storeFill: '{a} of {b} crates · {c} of {d} stacks',
     inStore: '{n} in your storehouse', storeNoCrates: 'No crates in your storehouse.', sellFromW: 'Sell from', fromCart: 'From your cart', fromStore: 'From the storehouse', cartPh_handcart: 'Watercolour: a two-wheeled handcart in the snow', cartPh_mule_cart: 'Watercolour: a mule cart with one grey mule', cartPh_covered_wagon: 'Watercolour: a covered wagon with oiled canvas and two mules', yourCart: 'Your cart', crewW: 'Crew', cargoW: 'Cargo', 
@@ -277,7 +277,7 @@ window.LANG.en = {
     hireNoSeat: 'No seat left on your cart',
     hireDone: '{n} throws a bag on your cart. <b>{n} joins your crew.</b> Wages are due every day, in town and on the road.',
     // Search parties v2 (js/search-view.js, js/caravan-rules.js)
-    exLengths: 'A short look, a long search or a deep one: <b>two to seven days</b>.', exHereOne: '{n} is with you. Nobody else is here to go.', exHereMany: '{n} are with you.',
+    exLengths: 'A short look, a long search or a deep one: <b>two to seven days</b>.', exLengthsEarly: 'A short look or a long search: <b>two to five days</b>.', exHereOne: '{n} is with you. Nobody else is here to go.', exHereMany: '{n} are with you.',
     planFrom: 'Search party · from {p}', howLong: 'How long', whoGoes: 'Who goes', len_short: 'Short', len_long: 'Long', len_deep: 'Deep', nDays: '{n} days',
     goingW: 'going', stayingW: 'staying', partyLedger: 'Party ledger', nobodyYet: 'Nobody yet',
     ledParty: 'Party', ledBring: 'They bring', ledSearch: 'Search', ledWait: 'Waiting', ledOdds: 'Odds', ledFind: 'Might find', ledPurse: 'Wage purse',

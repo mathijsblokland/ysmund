@@ -47,7 +47,7 @@ test('wages are paid at the end of a journey; unpaid crew get unhappy and walk a
   assert.equal(g.S.crew[0].mood, 8, 'paid and fed: a little happier');
   assert.equal(H(g).mat(g.S, 'cod'), 2, 'one cod for one day on the road');
   g.S.gold = 0; g.S.crew[0].mood = 6; delete g.S.mats.cod; delete g.S.mats.kelp; delete g.S.mats.snowberries; delete g.S.mats.whale_fat;
-  toPlace(g, 'ysmund'); assert.equal(g.S.crew[0].mood, 3, 'unpaid and hungry: one bad journey costs three, not six');
+  toPlace(g, 'ysmund'); assert.equal(g.S.crew[0].mood, 4, 'unpaid and hungry: one bad journey costs at most two');
   g.S.crew[0].mood = 4; toPlace(g, 'camp');
   assert.equal(g.S.crew.length, 0, 'Rurik stayed behind');
   assert.equal(g.S.flags.parted.rurik, 'left');
@@ -245,11 +245,11 @@ test('a workshop on your cart: crafting on the road, at the cost of crate room',
 test('the cart wears on the road: more by danger, night and load; the map warns before you go, without numbers', () => {
   const g = inWorld(100), S = g.S, road = (days, danger, night) => H(g).cartRoad(S, { days, danger }, night);
   H(g).trade.ensure(); H(g).repairCart(S); S.place = 'ysmund'; S.time.phase = 0;
-  assert.equal(road(3, 0).cost, 2); assert.equal(road(2, 2).cost, 3); assert.equal(road(2, 2, true).cost, 4);
-  S.cart.goods.salt = 4; assert.equal(road(2, 2).cost, 4, 'heavy'); assert.equal(road(2, 2).risk, 0, 'a sound cart never breaks');
+  assert.equal(road(3, 0).cost, 1); assert.equal(road(2, 2).cost, 2); assert.equal(road(2, 2, true).cost, 3);
+  S.cart.goods.salt = 4; assert.equal(road(2, 2).cost, 3, 'heavy'); assert.equal(road(2, 2).risk, 0, 'a sound cart never breaks');
   g.q('[data-nav=map]').click(); g.q('[data-sel="place:saltmere"]').click();
   assert.equal(g.q('.cartnote'), null, 'a sound cart: nothing to say');
-  g.q('#mapgo').click(); g.settle(); assert.equal(S.cart.hp, 28); assert.equal(S.cart.goods.salt, 4);
+  g.q('#mapgo').click(); g.settle(); assert.equal(S.cart.hp, 29); assert.equal(S.cart.goods.salt, 4);
   // A rickety cart: the map gives the risk. Grease helps a little, a repair makes it sound again.
   S.cart.hp = 10; g.q('[data-nav=map]').click(); g.q('[data-sel="place:ysmund"]').click(); assert.match(g.q('.cartnote').textContent, /may break down on your next journey/); assert.doesNotMatch(g.q('.cartnote').textContent, /\d/);
   H(g).giveMat(S, 'whale_fat', 1); assert.match(caravan(g), /Rickety/); g.q('#cvgrease').click(); assert.equal(S.cart.hp, 14); assert.equal(H(g).mat(S, 'whale_fat'), 0);
@@ -279,7 +279,7 @@ test('people for hire: a folk that fits the town, a name of that folk, a face of
   const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
   const w = g.w, HI = w.CARAVAN.hire, seen = new Set();
   assert.ok(HI.mottos.length >= 12, 'enough mottos');
-  for (let round = 0; round < 6; round++) {
+  for (let round = 0; round < 40; round++) {
     g.S.hires = {}; seen.clear();
     for (const place of Object.keys(HI.places)) for (const m of w.H.hires(g.S, place)) {
       assert.ok(HI.folks[place][m.folk], `${m.folk} belongs in ${place}`);

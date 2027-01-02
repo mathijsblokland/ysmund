@@ -20,11 +20,11 @@
     crate: 10,   // a crate of a trade good that is also a loose material (trade.js: opens) holds this many
     // Repairs: at Hallvard's in Ysmund for crowns, or yourself (Craft test) with materials.
     repair: { self: { iron_ore: 1, pine_resin: 1 }, dc: 3 },
-    // Wear (2 January: halved, it went far too fast): every journey costs the cart condition, `day` per day by the danger of the road (low, moderate, high), `night` more
+    // Wear (2 January: a third of what it was, it went far too fast): every journey costs the cart condition, `day` per day by the danger of the road (low, moderate, high), `night` more
     // when you set off in the dark, times `heavy` when it is loaded for `heavyFrom` of its room or more. The map warns first, without numbers.
     // Under `risk` of its toughness it may break down on the road: the emptier, the more likely, and at 0 for certain.
     // grease: a little work with a little fat, no test. A damaged cart that you drag along anyway loses something now and then.
-    wear: { day: [0.5, 1, 1.5], night: 1, heavy: 1.25, heavyFrom: 0.66, risk: 0.4, most: 0.8, worn: 0.75, patched: 0.5, grease: { needs: { whale_fat: 1 }, gives: 4 }, drag: { chance: 0.35, supplies: 4 }, crash: { crates: 1, supplies: 5 } },
+    wear: { day: [1 / 3, 2 / 3, 1], night: 1, heavy: 1.25, heavyFrom: 0.66, risk: 0.4, most: 0.8, worn: 0.75, patched: 0.5, grease: { needs: { whale_fat: 1 }, gives: 4 }, drag: { chance: 0.35, supplies: 4 }, crash: { crates: 1, supplies: 5 } },
 
     // What each role does. skill: what they use in a test they do for you.
     roles: {
@@ -39,7 +39,8 @@
 
     // Mood runs from 0 to 10. Below `leaves` they walk away when you next arrive somewhere.
     // Mood: paying wages keeps the crew with you, but it is food that keeps them happy (see rations).
-    mood: { start: 7, paid: 0, unpaid: -2, meal: 1, lostFight: -1, leaves: 2, max: 10 },
+    // One journey, however bad, costs at most `worstJourney`: no wages and no food together are two bad journeys to leave.
+    mood: { start: 7, paid: 0, unpaid: -2, meal: 1, lostFight: -1, leaves: 2, max: 10, worstJourney: -2 },
     // On the road the crew eat from your stores: one raw food a day for the whole crew, in this order.
     // A hungry day costs every crew member mood, but never more than `hungryMost` in one journey (2 January: one bad
     // journey no longer empties your cart of people). A journey with food every day cheers them (`fed`), a cook even more.

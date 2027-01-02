@@ -5,7 +5,7 @@ window.NEWS = [
   { v: 'cart-crew', version: '0.1.5', date: '2027-01-02', title: 'A sturdier cart, a patient crew',
     items: [
       'Your cart wears out much more slowly on the road, a handcart included.',
-      'Your crew are more patient: one journey without wages or food no longer makes them walk away, and a journey where they eat every day cheers them up.'
+      'Your crew are more patient: one bad journey, without wages or food, costs them only a little, and a journey where they eat every day cheers them up.'
     ] },
   { v: 'crew-look', version: '0.1.5', date: '2027-01-01', title: 'Know who you travel with',
     items: [

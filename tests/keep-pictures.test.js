@@ -14,7 +14,10 @@ test('fight, test card, fight: the same enemy pictures come back', () => {
 });
 test('to every tab and back: the same picture above the story', () => {
   const g = game().start().at('harbour'), art = g.q('#sceneart img'); assert.ok(art);
-  for (const t of ['quests', 'hero', 'skills', 'deck']) { g.q(`[data-nav=${t}]`).click(); g.q('[data-nav=story]').click(); assert.ok(g.q('#sceneart img') === art, t); }
+  const back = t => { g.q('[data-nav=story]').click(); assert.ok(g.q('#sceneart img') === art, t); };
+  const tabs = g.all('[data-nav]').map(b => b.dataset.nav).filter(t => t !== 'story'); assert.ok(tabs.length >= 3, tabs.join());
+  for (const t of tabs) { g.q(`[data-nav=${t}]`).click(); back(t); }
+  g.q('[data-nav=hero]').click(); g.q('[data-htab=skills]').click(); back('hero, skills');   // the skill tree is a tab of Hero
 });
 test('walking to another place and back: the picture of the first place is still the same one', () => {
   const g = game().start().at('harbour'), art = g.q('#sceneart img');

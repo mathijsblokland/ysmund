@@ -69,6 +69,17 @@ test('the purse: what is left comes back; unpaid, they sell common finds, sulk, 
   assert.ok(g2.S.rep.watch < rep || g2.S.repLog.some(x => x.k === 'crew'), 'Ysmund thinks less of you');
 });
 
+test('late in their own town: no letter, the report says what they sold and kept', () => {
+  const g = inWorld(200); hireOne(g); g.S.flags.spire_done = true;
+  const m = g.S.crew[0]; m.lv = 3; m.mood = 7;
+  assert.ok(H(g).sendParty(g.S, 'skerry_point', [m.id], 'short', 0));
+  g.S.place = 'saltmere'; g.S.time.day += 1; g.at('w_saltmere'); g.settle();   // still searching: nothing yet
+  g.S.place = 'ysmund'; g.S.time.day += 4; g.at('w_ysmund');                   // the purse ran dry on the way back
+  const t = g.q('#app').textContent;
+  assert.doesNotMatch(t, /A letter from/); assert.match(t, /Your search party is back/); assert.match(t, /sold \d+ of the common finds/);
+  g.settle(); assert.ok(!m.away);
+});
+
 test('send wages by courier: from any town, the purse is full again and their mood comes back', () => {
   const g = inWorld(200); hireOne(g); g.S.flags.spire_done = true;
   const m = g.S.crew[0]; m.lv = 3; m.mood = 6; m.wage = 2;

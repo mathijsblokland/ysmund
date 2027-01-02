@@ -11,8 +11,9 @@
   const MOOD = { content: ['#A9D6D2', '#3F7778', '#27615F'], restless: ['#F2C46E', '#B9791F', '#7A4E14'], unhappy: ['#F0A592', '#B04A34', '#8E3524'] };   // on dark, on paper, as text on paper
   // Their own portrait, or for someone from an inn the face that goes with their name. Without a picture their initial stands in its place.
   const pic = m => (window.IMAGES || {})['portrait_' + m.id] || (m.face && (window.IMAGES || {})[m.face]);
-  // The pictures of people from inns have a wide empty edge; `inn` makes them as large as the named ones (index.html).
-  const face = (m, cls) => `<span class="crpic ${cls}${(window.IMAGES || {})['portrait_' + m.id] ? '' : ' inn'}">${pic(m) ? `<img src="${esc(pic(m))}" alt="">` : `<b>${esc(m.name.charAt(0))}</b>`}</span>`;
+  // The pictures of people from inns have a wide empty edge; `inn` zooms in on them. Rurik, Lies and Aslak fill
+  // their picture to the edge, so `story` gives them room instead (both in index.html).
+  const face = (m, cls) => `<span class="crpic ${cls}${(window.IMAGES || {})['portrait_' + m.id] ? ' story' : ' inn'}">${pic(m) ? `<img src="${esc(pic(m))}" alt="">` : `<b>${esc(m.name.charAt(0))}</b>`}</span>`;
   const roleLine = m => `${esc(roleName(m.role))} · ${esc(ui('lvW'))} ${m.lv}`;
   const whoLine = m => (m.folk ? esc(L().races[m.folk].name) + ' · ' : '') + roleLine(m);   // where there is room: their folk too
   const seats = () => (CV().carts[E.S.cart.kind] || CV().carts.handcart).seats;

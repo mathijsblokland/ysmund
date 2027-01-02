@@ -33,7 +33,7 @@ test('a second save on the same day is the same player; a deleted account stays 
 
 test('the page: sign in, see the numbers, choose which heroes count', async () => {
   const p = page(s.opts); assert.match(p.text(), /Inloggen/); p.q('#f').value = 'geheim@example.com'; p.q('#go').click(); await until(() => p.q('#other')); p.q('#f').value = s.mails.at(-1).code; p.q('#go').click(); await until(() => /Hoe ver komen ze/.test(p.text()));
-  assert.match(p.text(), /Hieronder: 5 helden/); assert.doesNotMatch(p.text(), /undefined|NaN|\[object|Geheimnaam|verzonnen/); assert.equal(p.q('img[src="x"]'), null); p.q('[data-set="mine"]').click(); assert.match(p.text(), /Hieronder: 3 helden/); p.q('[data-set="since7"]').click(); assert.equal(p.q('[data-set="since7"]').getAttribute('aria-pressed'), 'true'); assert.deepEqual(p.errors, []);
+  assert.match(p.text(), /Hieronder: 3 helden/, 'your own heroes are left out at first'); assert.doesNotMatch(p.text(), /undefined|NaN|\[object|Geheimnaam|verzonnen/); assert.equal(p.q('img[src="x"]'), null); p.q('[data-set="mine"]').click(); assert.match(p.text(), /Hieronder: 5 helden/); p.q('[data-set="since7"]').click(); assert.equal(p.q('[data-set="since7"]').getAttribute('aria-pressed'), 'true'); assert.deepEqual(p.errors, []);
   const no = page(s.opts); no.q('#f').value = 'raar@example.com'; no.q('#go').click(); await until(() => no.q('#other')); no.q('#f').value = s.mails.at(-1).code; no.q('#go').click(); await until(() => /mag het logboek nog niet zien/.test(no.text())); assert.match(no.text(), /private\.admins/);
 });
 
@@ -71,4 +71,29 @@ test('the page says when the database is behind, and the makers do not count the
   const p = page(s.opts); p.q('#f').value = 'oud@example.com'; p.q('#go').click(); await until(() => p.q('#other')); p.q('#f').value = s.mails.at(-1).code; p.q('#go').click(); await until(() => p.q('#seek')); assert.match(p.text(), /database loopt achter/); await behind.close(); s = was;
   const maker = await player('eigen@example.com', [{ ...h, uid: game().w.SAVEFILE.newId() }]), id = (await s.db.query("select h.id from public.heroes h join auth.users u on u.id = h.user_id where u.email = 'eigen@example.com'")).rows[0].id; await s.db.query("insert into private.admins select id from auth.users where email = 'eigen@example.com'");
   const n = async () => (await s.db.query('select count(*)::int n from private.leftovers')).rows[0].n, before = await n(); await maker.run('delete_hero', { p_id: id, p_rev: 1 }); assert.equal(await n(), before);
+});
+
+test('the logbook: your own heroes are left out until you ask, and a star follows a hero at the bottom of the page', () => {
+  const p = page(), stored = () => JSON.parse(p.w.localStorage.getItem('ysmund-logboek'));
+  assert.equal(p.q('[data-set="mine"]').getAttribute('aria-pressed'), 'false', 'off at first');
+  assert.match(p.text(), /Je volgt nog geen helden/);
+  const star = p.q('[data-pin]'), code = star.dataset.pin; assert.match(code, /^[0-9a-f]{8}$/); star.click();
+  assert.deepEqual(stored().pins, [code]); assert.ok(stored().seen[code], 'how the hero stood when you started following');
+  const box = () => p.q('#pins').textContent.replace(/\s+/g, ' ');
+  assert.match(box(), new RegExp(code.slice(0, 4).toUpperCase() + '-' + code.slice(4).toUpperCase())); assert.match(box(), /level/);
+  assert.equal(p.q(`[data-pin="${code}"]`).getAttribute('aria-pressed'), 'true');
+  p.q('[data-set="mine"]').click(); assert.equal(stored().mine, true, 'the choice is remembered');
+  p.q(`#pins [data-pin="${code}"]`).click(); assert.deepEqual(stored().pins, []); assert.match(box(), /Je volgt nog geen helden/);
+  assert.doesNotMatch(p.text(), /undefined|NaN|\[object/); assert.deepEqual(p.errors, []);
+});
+
+test('a hero you follow tells what changed since your last visit', () => {
+  const first = page(), code = first.q('[data-pin]').dataset.pin;
+  // Make the last visit a little behind: one level lower and an hour less played.
+  first.q('[data-pin]').click(); const kept = JSON.parse(first.w.localStorage.getItem('ysmund-logboek'));
+  kept.seen[code] = { ...kept.seen[code], level: kept.seen[code].level - 1, played: kept.seen[code].played - 36e5 };
+  const html = fs.readFileSync(path.join(root, 'dashboard/index.html'), 'utf8');
+  const again = new JSDOM(html.replace(/<link[^>]+>/g, '').replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>${f === '../data/online.js' ? 'window.ONLINE = {}' : read(path.join('dashboard', f))}</script>`), { runScripts: 'dangerously', url: 'https://ysmund.test/dashboard/', beforeParse(x) { x.scrollTo = () => {}; x.localStorage.setItem('ysmund-logboek', JSON.stringify(kept)); } }).window;
+  const text = again.document.querySelector('#pins').textContent.replace(/\s+/g, ' ');
+  assert.match(text, /Sinds je vorige bezoek: level \d+ → \d+, 1 uur gespeeld\./);
 });

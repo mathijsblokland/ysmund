@@ -26,3 +26,10 @@ test('the version is on the title screen, in the menu, in the save and in the fi
   g.start(); g.q('#hMenu').click(); assert.ok(g.q('#app').textContent.includes('Version ' + v)); g.q('#menudone').click();
   assert.equal(g.S.version, v); assert.equal(JSON.parse(g.w.SAVEFILE.pack(g.S)).version, v);
 });
+
+test('an Alchemist from before the class got more health has as much as a new one; a Fighter stays the same', () => {
+  for (const [cls, less] of [['alchemist', 2], ['fighter', 0]]) {
+    const old = JSON.parse(JSON.stringify(game().start({ cls }).S)), full = old.baseHp; old.baseHp -= less; old.hp = old.baseHp - 3;
+    const g = game({ 0: old }); g.q('[data-load="0"]').click(); g.settle(); assert.equal(g.S.baseHp, full, cls); assert.equal(g.S.hp, full - 3, cls);
+  }
+});

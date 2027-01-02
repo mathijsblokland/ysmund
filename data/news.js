@@ -2,6 +2,15 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'fair-fights', version: '0.1.5', date: '2027-01-02', title: 'Every fight is a real fight',
+    items: [
+      'Growing stronger and wearing better gear now truly helps you, and a fight stays exciting at every level.',
+      'Your Fate Deck is wilder: two Misses, and more +2 and −2 cards. That counts for every test, also in stories and at the stove.',
+      'Now and then an enemy lands a hard blow, for double damage. Keep an eye on your health.',
+      'Intimidate now scares off one enemy at a time, the weakest, and Spark Core no longer helps with it.',
+      'A Mage and an Alchemist have a little more health, and an Alchemist throws harder. Aimed Shot is a little weaker. Heroes you already have get the extra health too.',
+      'A trader or a gatherer who is away on a search party no longer helps you, and a hunt changes your reputation by the same rules as everything else.'
+    ] },
   { v: 'reputation-sheet', version: '0.1.5', date: '2027-01-02', title: 'Know where you stand',
     items: [
       'Under Reputation you now see why a faction likes you more or less, and where you stood a few days ago.',

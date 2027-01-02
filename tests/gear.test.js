@@ -37,7 +37,7 @@ test('armour never takes off more than half a blow', () => {
   const g = inWorld({ cls: 'fighter' }); g.w.RULES.variantChance = 0;
   Object.assign(g.S.gear, { body: 'scale_mail', off: 'round_shield', head: 'iron_helm' });   // armour 4
   g.w.H.startFight('c3_wardens'); g.settle(); const F = g.S.fight;
-  F.enemies.forEach(e => { e.dmg = 6; e.hp = 99; }); g.S.baseHp = g.S.hp = 40; g.w.RULES.combat.defence = 0;
+  F.enemies.forEach(e => { e.dmg = 6; e.hp = 99; }); g.S.baseHp = g.S.hp = 40; g.w.RULES.combat.defence = 0; g.w.Math.random = () => 0.85;
   g.all('#app [data-f]')[0].click(); g.settle();
   assert.equal(40 - g.S.hp, 6, 'two blows of 6: each 3, not 2');
 });

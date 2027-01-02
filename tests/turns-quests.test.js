@@ -15,13 +15,13 @@ const at = (scene, act, setup) => game().start().at(scene, S => { S.act = act; S
 const quest = (S, id) => { S.quests = Object.assign({}, S.quests, { [id]: 'active' }); };
 
 test('a hit does not keep the turn: every living enemy acts each round, hit or miss', () => {
-  const g = fight('road_wolves', [1, 1, 1, 10]); g.S.fight.enemies.forEach(e => { e.hp = e.max = 40; e.init = 0; }); g.S.fight.init = 9;
+  const g = fight('road_wolves', [1, 1, 1, 9]); g.S.fight.enemies.forEach(e => { e.hp = e.max = 40; e.init = 0; }); g.S.fight.init = 9;
   let hp = g.S.hp; move(g, '+2'); assert.ok(log(g).some(t => /^Hit!/.test(t))); assert.equal(hp - g.S.hp, 4, 'two wolves, 2 each');
   hp = g.S.hp; move(g, 'miss'); assert.equal(hp - g.S.hp, 4); assert.equal(g.S.fight.round, 3);
   assert.equal(g.all('.foe.lunge').length, 2);
 });
 test('initiative: the quicker ones strike before your first move, the slower ones wait', () => {
-  let g = fight('road_wolves', [1, 1, 10, 1, 1, 10]); assert.ok(g.S.fight.init > g.S.fight.enemies[0].init, 'lowest goes first'); assert.equal(g.S.hp, 56); assert.equal(g.S.fight.round, 1);
+  let g = fight('road_wolves', [1, 1, 9, 1, 1, 9]); assert.ok(g.S.fight.init > g.S.fight.enemies[0].init, 'lowest goes first'); assert.equal(g.S.hp, 56); assert.equal(g.S.fight.round, 1);
   g = fight('road_wolves', [1, 1, 1, 10, 10, 1]); assert.equal(g.S.hp, 60);
   assert.match(g.q('.turns').textContent, /You/); assert.equal(g.all('.turn').length, 3); assert.match(log(g).join(' '), /Initiative: you \d+/);
 });

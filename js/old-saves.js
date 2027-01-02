@@ -51,6 +51,12 @@
     // Players who already travelled know the map: no 'New' mark for them.
     ['map seen', s => { if (s.flags && Object.keys(s.visited || {}).length > 1) s.flags.map_seen = true; }],
 
+    // A class can get more health in an update (2 January: Mage +1, Alchemist +2). Nobody has less than a new hero of that level.
+    ['health of the class', s => {
+      const c = R.classes[s.cls], least = c ? c.hp + ((R.races[s.race] || {}).hp || 0) + 2 * ((s.level || 1) - 1) : 0, more = least - s.baseHp;
+      if (more > 0) { s.baseHp += more; if (s.hp > 0) s.hp += more; }
+    }],
+
     ['cured', s => { s.cured = s.cured || []; }],
 
     // From before every choice had a name of its own (data/choice-names.js).

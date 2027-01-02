@@ -39,9 +39,9 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
       body: `<p>A fight goes in turns. At the start everybody rolls for <b>initiative</b>; Stealth and Survival help you go sooner. The <b>lowest goes first</b>, as in Gloomhaven. The turn order stands on one line at the top.</p>
 <ul><li>On your turn you choose one action. An attack is a test: your ability plus a card against the enemy's difficulty. Your <b>basic attack</b> you can use every turn; skills add stronger ones, some only once or twice a fight. Beat the difficulty well and you do more damage.</li>
 <li>A draught, a firepot or a smoke bomb from your <b>Pack</b> takes your turn, but needs no test. Smoke does not help against a boss. Food is for after the fight.</li>
-<li>You can also try to <b>scare them off</b> with Intimidation. It is hard, but it ends the fight at once. It does not work on a boss, or when only the Silence stands in front of you.</li>
+<li>You can also try to <b>scare them off</b> with Intimidation. It is hard, and harder for every extra enemy. When it works, the weakest of them runs. It does not work on a boss, or on the Silence.</li>
 <li>With more than one enemy you <b>tap the one you attack</b>.</li>
-<li>On its turn an enemy may hit you, or miss. A shot from a distance or a cut from the dark makes a hit less likely.</li>
+<li>On its turn an enemy may hit you, or miss. Now and then it lands a <b>hard blow</b>, for double damage: do not wait too long to heal. A shot from a distance or a cut from the dark makes a hit less likely.</li>
 <li><b>Armour</b> takes something off every blow.</li>
 <li>In a big group, ordinary enemies are each a little weaker. Bosses are not. A boss may gather itself halfway, and hit harder after that; but every boss has its own way past.</li>
 <li>No test is out of reach, in a fight or in the story: the best card always does it.</li>

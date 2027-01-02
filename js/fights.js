@@ -32,7 +32,7 @@
         // A crowd (rules: combat.crowd): three or more at once are each a little weaker, so a pack is hard, not hopeless.
         const crowd = enc.enemies.length >= R.combat.crowd.from && !E.boss ? R.combat.crowd : null;
         const hpC = crowd ? Math.max(2, Math.round(hp * crowd.hp)) : hp;
-        const e = { id, n: i, hp: hpC, max: hpC, dmg: Math.max(1, E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery) + (crowd ? crowd.dmg : 0)), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false, cond: {} };
+        const e = { id, n: i, hp: hpC, max: hpC, dmg: Math.max(1, E.dmg + Math.floor((lv - 1) / R.scale.dmgEvery) + (!E.boss && lv >= R.scale.tough.from ? R.scale.tough.dmg : 0) + (crowd ? crowd.dmg : 0)), dc: E.dc + Math.floor((lv - 1) / R.scale.dcEvery), stun: false, cond: {} };
         return withVariant(e, enc.enemies.slice(0, i), seen); }), log: [{ r: 1, t: ui('fightStart'), k: '' }], round: 1, uses: {}, guard: !!passive(S, 'shieldWall'), lastStand: false, hp0: S.hp, perks: {} };
     if (enc.start) { const r = enc.start(S); const b = S.fight.enemies[0]; b.hp -= Math.min(r.dmg, Math.floor(b.max * R.scale.allyCap)); /* allies weaken a boss, never most of it */ S.fight.log = r.log.map(t => ({ r: 1, t, k: 'good' })).concat(S.fight.log); }
     if (lv > 1) S.fight.log.unshift({ r: 1, t: ui('foesLevel', { n: lv }), k: 'bad' });
@@ -163,7 +163,7 @@
     const S = E.S;
     const F = S.fight, t = aimed(), sk = a.skill ? skill(S, a.skill, true) : 0;
     let dc = t ? eDc(t) : 3;
-    if (a.id === 'intimidate') dc = Math.max(...living().map(eDc)) + 2;
+    if (a.id === 'intimidate') dc = Math.max(...living().map(eDc)) + 2 + living().length - 1;   // the more there are, the braver they feel
     else if (a.id === 'flee') return Math.max(0, Math.min(Math.max(...living().map(eDc)) - 1, sk + R.combat.fleeReach) - (F.fleeTries || 0));
     else if (a.guard || a.inspire || a.heal) dc = a.dc != null && a.dc > 0 ? a.dc : 2;
     if ((a.dmg || a.execute) && a.id !== 'intimidate' && passive(S, 'sureHit')) dc = Math.max(0, dc - passive(S, 'sureHit'));   // a True weapon (trait)
@@ -249,10 +249,11 @@
       // Talents of the first round: Snow Ghost (nobody finds you), Calm the Wild (beasts hold back).
       const hush = F.round === 1 && (passive(S, 'snowGhost') ? 'snowGhost' : passive(S, 'calmBeasts') && R.enemies[e.id].type === 'beast' ? 'calmBeasts' : '');
       if (hush) { passiveFrom(S, hush).forEach(edge); log(ui('missesYou', { e: foeName(e) })); return foeTurnEnds(e); }
-      if (die() <= R.combat.defence + (passive(S, 'evasion') || 0) + (safe ? R.combat.safe : 0) + (C_.blinded ? FC.blinded.miss : 0)) { log(ui(C_.blinded ? 'missesBlind' : 'missesYou', { e: foeName(e) })); if (C_.disarmed) delete C_.disarmed; return foeTurnEnds(e); }
+      const roll = die(), hard = roll === R.combat.die;   // the highest roll is a hard blow (rules: combat.hardBlow)
+      if (roll <= R.combat.defence + (passive(S, 'evasion') || 0) + (safe ? R.combat.safe : 0) + (C_.blinded ? FC.blinded.miss : 0)) { log(ui(C_.blinded ? 'missesBlind' : 'missesYou', { e: foeName(e) })); if (C_.disarmed) delete C_.disarmed; return foeTurnEnds(e); }
       if (passive(S, 'leapClear') && !F.leapt) { F.leapt = true; passiveFrom(S, 'leapClear').forEach(edge); log(ui('leapt', { e: foeName(e) }), 'good'); return; }
       if (passive(S, 'ward') && !F.warded) { F.warded = true; passiveFrom(S, 'ward').forEach(edge); log(ui('warded', { e: foeName(e) }), 'good'); return; }
-      let d = eDmg(e) - (C_.frostbitten ? FC.frostbitten.weak : 0), red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
+      let d = eDmg(e) * (hard ? R.combat.hardBlow : 1) - (C_.frostbitten ? FC.frostbitten.weak : 0), red = passive(S, 'dmgReduce') || 0; if (red) passiveFrom(S, 'dmgReduce').forEach(edge);
       if (C_.disarmed) { d = Math.ceil(d / 2); delete C_.disarmed; }
       for (const slot in S.gear) { const ar = (R.items[S.gear[slot]] || {}).armour || 0; if (ar) { red += ar; edge(iname(S.gear[slot])); } }
       if (passive(S, 'stubborn') && S.hp < maxhp(S) / 2) { red += 1; passiveFrom(S, 'stubborn').forEach(edge); }
@@ -262,7 +263,7 @@
       // Armour takes off its points, but never more than half a blow (rules: combat.armourCap): it pays, it does not make you untouchable.
       d = Math.max(1, Math.ceil(d * (1 - R.combat.armourCap)), d - red); if (F.guard) d = Math.max(1, Math.floor(d / 2));
       if (S.conditions.wounded) d += R.conditions.wounded.hurt || 0;   // your wound: every blow hurts more
-      S.hp -= d; log(ui('hitsYou', { e: foeName(e), n: d }), 'bad');
+      S.hp -= d; log(ui(hard ? 'hitsHard' : 'hitsYou', { e: foeName(e), n: d }), 'bad');
       const fx = F.fx = F.fx || { foes: {} }; fx.hit = (fx.hit || 0) + d; (fx.by = fx.by || []).push(e.n);
       // What its blow can give you (data/enemies.js: causes), a chance, never every time.
       const hit = R.enemies[e.id].hit; if (hit) for (const c in hit) if (!S.conditions[c] && Math.random() < (FC.chance[hit[c]] || 0)) { H.addCondition(S, c); if (S.conditions[c]) log(ui('youNow', { c: cname(c) }), 'bad'); }
@@ -271,6 +272,8 @@
     });
   }
   const beastBite = () => { const d = passive(E.S, 'companion'); if (d && aimed()) damage(aimed(), d); };   // your beast bites whenever you hit
+  // The one that Intimidate scares off: the one with the least health left. The Silence fears nothing.
+  const weakest = () => living().filter(e => R.enemies[e.id].type !== 'silence').reduce((a, b) => b.hp < a.hp ? b : a);
   const leaves = t => { log(ui('flees', { e: foeName(t) }), 'good'); t.hp = 0; };   // an enemy walks away
   function fightAct(i) {
     const S = E.S;
@@ -316,7 +319,7 @@
     if (r.card === 'c_refresh') { const h = Math.min(2, maxhp(S) - S.hp); S.hp += h; log(ui('healed', { n: h }), 'good'); }
     if (r.card === 'c_drums') { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); }
     if (a.id === 'flee') { if (ok) return flee(); F.fleeTries = (F.fleeTries || 0) + 1; log(ui('stumbled'), 'bad'); return end(); }
-    if (a.id === 'intimidate') { if (ok) { living().forEach(leaves); return end(); } log(ui('laughed'), 'bad'); return end(); }
+    if (a.id === 'intimidate') { if (ok) { leaves(weakest()); return end(); } log(ui('laughed'), 'bad'); return end(); }
     if (!ok) { log(ui('youMiss'), 'bad'); (F.fx = F.fx || { foes: {} }).miss = aimed().n; return end(); }
     if (a.guard) { F.guard = true; log(ui('guard'), 'good'); return end(); }
     if (a.inspire) { S.conditions.inspired = true; log(ui('inspiredMsg'), 'good'); return end(); }

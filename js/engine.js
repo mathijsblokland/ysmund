@@ -377,7 +377,7 @@ function baseDeck(S) {
     if (!fx.deck) return;
     (fx.deck.remove || []).forEach(c => { const i = d.indexOf(c); if (i > -1) d.splice(i, 1); });
     if (fx.deck.add) d.push(...fx.deck.add);
-    if (fx.deck.swap) for (let n = 0; n < fx.deck.swap[2]; n++) { const i = d.indexOf(fx.deck.swap[0]); if (i > -1) d[i] = fx.deck.swap[1]; }
+    if (fx.deck.swap) for (let n = 0; n < fx.deck.swap[2]; n++) { const i = [fx.deck.swap[0], ...(fx.deck.swap[0] === '0' ? ['-1', '+1'] : [])].map(c => d.indexOf(c)).find(x => x > -1); if (i != null) d[i] = fx.deck.swap[1]; }   // three class cards in one deck: when the 0 cards are used up, a -1 makes room
   });
   return d;
 }
@@ -652,7 +652,7 @@ function showTest() {
   const F = inFight ? S.fight : null;
   const recard = c => { const was = r.ok; r.card = c; r.total = cardTotal(c, r.base); r.ok = r.total !== null && r.total >= dc; r.sure = null; certain(t);
     if (r.ok !== was) { S.stats.passed += r.ok ? 1 : -1; const p = (S.stats.passedBy = S.stats.passedBy || {}); p[t.k] = Math.max(0, (p[t.k] || 0) + (r.ok ? 1 : -1)); } save(); paint(); };
-  const cardMoves = () => !F ? '' : [flipped && passive(S, 'swapCard') && !F.swapped ? ['cswap', ui('swapCard')] : 0, flipped && passive(S, 'sparkCore') && !F.sparked && r.card !== 'x2' ? ['cspark', ui('sparkCard')] : 0,
+  const cardMoves = () => !F ? '' : [flipped && passive(S, 'swapCard') && !F.swapped ? ['cswap', ui('swapCard')] : 0, flipped && passive(S, 'sparkCore') && !F.sparked && r.card !== 'x2' && !(t.p.a && t.p.a.id === 'intimidate') ? ['cspark', ui('sparkCard')] : 0,
     !flipped && passive(S, 'foresight') && !F.foreseen ? ['cpeek', ui('peekCard')] : 0, !flipped && peek ? ['cthrow', ui('throwCard')] : 0].filter(Boolean).map(([id, t]) => `<button class="btn-line" id="${id}" style="flex:1">${ico('deck', 16, '#F2C46E')}${esc(t)}</button>`).join('');
   const paint = () => {
     t.flipped = flipped; t.peek = peek; VIEW = 'story'; RESUME = paint;

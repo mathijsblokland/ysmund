@@ -179,7 +179,7 @@ window.LANG.en = {
     skills: 'Abilities', talents: 'Skills', none: 'None yet.', equipment: 'Equipment', inventory: 'Pack', use: 'Use', equip: 'Equip',
     reputation: 'Reputation', repALittle: '{f} think a little better of you', clues: 'Clues', conditions: 'Conditions', nothingYet: 'Nothing discovered yet.',
     deckHelp: 'Every check draws a card and adds it to your ability. MISS always fails and ×2 doubles. After a MISS or ×2 the deck is reshuffled. Skills can improve your deck.',
-    fightStart: 'The fight begins!', youHit: 'Hit! {e} takes {n}.', youMiss: 'You miss.', hitsYou: '{e} hits you for {n}.', defeated: '{e} falls.',
+    fightStart: 'The fight begins!', youHit: 'Hit! {e} takes {n}.', youMiss: 'You miss.', hitsYou: '{e} hits you for {n}.', hitsHard: 'A hard blow! {e} hits you for {n}.', defeated: '{e} falls.',
     flees: '{e} flees!', laughed: 'They laugh at you.', escaped: 'You slip away and flee back to the square.', stumbled: 'You stumble as you try to run. The next try is easier.',
     stunned: '{e} is frozen in place.', guard: 'You raise your guard.', inspiredMsg: 'Your war cry fires you up.', healed: 'You recover {n} health.',
     hpCost: '(costs {n} health)', always: 'always', usesLeft: '{n} left', worthW: 'Sells for', whatIsThis: 'What is this?',
@@ -386,7 +386,7 @@ window.LANG.en = {
     bulwark: ["Bulwark", "+5 maximum health."],
     brace: ["Brace", "A move in a fight: halve every hit you take this round."],
     shield_slam: ["Shield Slam", "Two 0 cards become Shield Slam: the enemy loses its next turn."],
-    unbroken: ["Unbroken", "Remove the −2 card from your deck."],
+    unbroken: ["Unbroken", "Remove both −2 cards from your deck."],
     stand_firm: ["Stand Firm", "Take 1 less damage from every hit."],
     shield_wall: ["Shield Wall", "You start every fight braced: hits in the first round are halved."],
     last_stand: ["Last Stand", "Once per fight, survive a deadly blow with 1 health."],
@@ -443,7 +443,7 @@ window.LANG.en = {
     lucky_coin: ["Lucky Coin", "A Blessing joins your deck now, and at the start of every chapter."],
     marked_cards: ["Marked Cards", "After you draw a Miss, your next test gets +2."],
     fence: ["Fence", "What you made yourself sells for 10% more, and +1 on tests for a Rogue's own work."],
-    loaded_dice: ["Loaded Dice", "The Miss card becomes a 0."],
+    loaded_dice: ["Loaded Dice", "One of your Miss cards becomes a 0."],
     sleight_of_hand: ["Sleight of Hand", "Once per fight: swap the card you drew for the next one."],
     trade_empire: ["Trade Empire", "Trade goods bring in 10% more, and your cart holds one more crate."],
     golden_handshake: ["Golden Handshake", "Once per fight: pay 10 crowns, and one human enemy walks away. Not a boss."],
@@ -494,7 +494,7 @@ window.LANG.en = {
     silver_from_lead: ["Silver from Lead", "Loose materials sell for half as much again."],
     catalyst: ["Catalyst", "Craft +1."],
     philosophers_spark: ["Philosopher's Spark", "Your own Sparkstone: vials and bombs deal +3 to creatures of the Silence."],
-    spark_core: ["Spark Core", "Once per fight: turn the card you drew into a +2."],
+    spark_core: ["Spark Core", "Once per fight: turn the card you drew into a +2. Not when you Intimidate."],
     adaptable: ['Adaptable', "Costs one skill point and gives you two."],
     stubborn: ['Stubborn', 'Below half health, take 1 less damage.'],
     common_tongue: ['Common Tongue', "Every folk hears you out: Persuasion +1 outside fights."],
@@ -518,7 +518,7 @@ window.LANG.en = {
     old_blood: ['Old Blood', 'Nobles and officers listen to you.']
   },
   actions: {
-    attack: 'Strike with your weapon', attack_rogue: 'Cut from the shadows', attack_mage: 'Arcane bolt', attack_alchemist: 'Throw a stinging vial', climb_silence: 'Fight your way up to the bowl', climb_c3_lamplighter: 'Get past him to the black lamp', climb_any: 'Look for an opening', intimidate: 'Intimidate them into fleeing', flee: 'Run for it'
+    attack: 'Strike with your weapon', attack_rogue: 'Cut from the shadows', attack_mage: 'Arcane bolt', attack_alchemist: 'Throw a stinging vial', climb_silence: 'Fight your way up to the bowl', climb_c3_lamplighter: 'Get past him to the black lamp', climb_any: 'Look for an opening', intimidate: 'Intimidate the weakest into fleeing', flee: 'Run for it'
   },
   goods: {
     whale_oil: ['Whale oil', 'Thick, stinking and precious. Every lamp in the north burns it.'],

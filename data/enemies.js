@@ -103,7 +103,7 @@ ENEMIES({
   lamplighter: {
     name: 'The Lamplighter',
     kind: 'human', boss: true, unique: true,
-    health: 20, damage: 3, difficulty: 3,
+    health: 20, damage: 4, difficulty: 3,
     phase: { below: 0.5, heals: 4, damage: 1 } }
 });
 

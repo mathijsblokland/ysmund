@@ -4,7 +4,7 @@
 //
 // E is what the engine lends: E.S is the hero being played, E.CH takes the chapter that is on the page.
 (window.PARTS = window.PARTS || {}).scenes = function (E) {
-  const H = window.H, { R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, startFight, openView, openMarket, openCraft, openStables, showCheck, storyDc, choiceBonus, crewWith, lookOver } = E;
+  const H = window.H, { R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, startFight, openView, openMarket, openCraft, openStables, showCheck, storyDc, storyGrown, choiceBonus, crewWith, lookOver } = E;
 
   function chapter() { const S = E.S; return S && S.world ? window.CHAPTERS.world : window.CHAPTERS[S.chapter]; }
   // Is there a chapter with this number? The chapters in the open world say so themselves (part: 3 in a story file).
@@ -186,13 +186,19 @@
   // An attempt that ended with you running away or being knocked out did not settle anything: that choice is
   // offered again, so a story or a task never gets stuck on it. The second time it gives no test experience.
   function tryAgain() { const S = E.S; const k = S.lastTry; if (k && S.mem) { delete S.mem[k]; (S.tried = S.tried || {})[k] = 1; } S.lastTry = null; }
+  // A fall hurts more when you are stronger (rules: storyGrow), but the extra never knocks you down. Returns how much was added,
+  // so that the text of the story can say the same number.
+  function hurtMore(c, hp) {
+    const S = E.S; if (S.hp >= hp || S.hp <= 1 || c.repeat || c.cooldown) return 0;
+    const more = Math.min(storyGrown(), S.hp - 1); S.hp -= more; return more;
+  }
   // What a choice brings. part: 'ok' or 'fail' after a test, '' for the choice itself. S.step remembers it until you have gone on.
   function resolve(c, part, before) {
     const S = E.S;
     const o = part ? c[part] : c; S.step = c._i == null ? null : { at: placeOf(c), part };
-    S.blessFull = false; if (o.fx) o.fx(S);
+    S.blessFull = false; const hp = S.hp; if (o.fx) o.fx(S); const more = part === 'fail' ? hurtMore(c, hp) : 0;
     if (S.pendingCool) { const { key, days } = S.pendingCool, st = coolState(key); S.cool = S.cool || {}; S.cool[key] = { n: st.n + 1, until: st.until || nowDay() + days }; S.pendingCool = null; } if (o.xp) addXp(S, o.xp); clamp();
-    S.inter = o.txt ? val(o.txt, S) + (S.blessFull ? ' ' + ui('blessFull', { n: R.maxBlessings }) : '') : null; S.interChanges = o.txt && before ? changes(before) : [];
+    S.inter = o.txt ? val(o.txt, S).replace(/−(\d+) health/, (m, n) => `−${+n + more} health`) + (S.blessFull ? ' ' + ui('blessFull', { n: R.maxBlessings }) : '') : null; S.interChanges = o.txt && before ? changes(before) : [];
     save(); showStep(o);
   }
   // The outcome on the page (if there is a text), a new level, and then on.

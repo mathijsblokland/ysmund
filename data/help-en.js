@@ -28,7 +28,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>In town something may happen while you walk about. Travel on and come back for more.</li>
 <li>Your <b>achievements</b> and a look back at each finished chapter are in the journal too.</li></ul>` },
     { id: 'tests', icon: 'deck', title: 'Tests and the Fate Deck',
-      body: `<p>When something could go either way, you make a <b>test</b>: your ability against a difficulty. You draw a card from your <b>Fate Deck</b> and add it to your ability. Reach the difficulty and you succeed.</p>
+      body: `<p>When something could go either way, you make a <b>test</b>: your ability against a difficulty. You draw a card from your <b>Fate Deck</b> and add it to your ability. Reach the difficulty and you succeed. As you gain levels, stories ask a little more of what you are good at, and a failure can hurt more.</p>
 <ul><li>Most cards change your ability a little, up or down. A <b>Miss</b> fails, whatever your ability. A <b>×2</b> makes your ability count double.</li>
 <li>A <b>Curse</b> card makes a test fail; a <b>Blessing</b> works like a ×2. Both leave the deck once drawn.</li>
 <li>After a <b>Miss</b> or a <b>×2</b> all your cards are shuffled together again. Until then, what you drew stays out: after a run of bad cards, better ones are left. Some skills take bad cards out or add good ones. Others swap ordinary cards for <b>class cards</b>: they count as 0, but in a fight they do something extra.</li>

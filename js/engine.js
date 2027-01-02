@@ -521,7 +521,7 @@ const timeLabel = () => `${ui('dayN', { n: S.time.day })} · ${ui('ph_' + PHASES
 // ---------- the course of the story (js/scenes.js) ----------
 const { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, meetEvent, tryAgain, resolve, backToStep, isBack } = window.PARTS.scenes({
   get S() { return S; }, set CH(c) { CH = c; },
-  R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft: (...a) => openCraft(...a), openStables: () => openStables(), showCheck, storyDc, choiceBonus: c => choiceBonus(c),
+  R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft: (...a) => openCraft(...a), openStables: () => openStables(), showCheck, storyDc, storyGrown, choiceBonus: c => choiceBonus(c),
   crewWith: (S_, role) => crewWith(S_, role), startFight: (...a) => startFight(...a), openMarket: (...a) => openMarket(...a), lookOver: (...a) => lookOver(...a)   // these start later
 });
 // ---------- design tokens per skill ----------
@@ -882,7 +882,13 @@ function bindChrome() {
 function sceneKind(id, sc) { if (/^(ev|wv)_/.test(id) && /^(City|Road) Event/.test(sc.title || '')) return sc.title.startsWith('Road') ? 'road' : 'city'; return 'scene'; }
 // A test in the story is never out of reach either: never above your skill (with what the choice adds) +2 (rules: combat.reach).
 // A choice marked noReach keeps its difficulty: a game where you pick how high to aim (data/tavern.js).
-function storyDc(c) { if (c.noReach) return c.check[1]; return Math.min(c.check[1], skill(S, c.check[0]) + choiceBonus(c) + R.combat.reach); }
+// In the open world it grows with your level (rules: storyGrow) where you are good at it; work you can do again stays as it is.
+function storyGrown() { return S.world ? R.storyGrow.at.filter(l => S.level >= l).length : 0; }
+function storyDc(c) {
+  const base = c.check[1]; if (c.noReach) return base;
+  const mine = skill(S, c.check[0]) + choiceBonus(c), grown = c.repeat || c.cooldown ? base : Math.max(base, Math.min(base + storyGrown(), mine - R.storyGrow.under));
+  return Math.min(grown, mine + R.combat.reach);
+}
 function choiceParts(c) {
   const ok = meets(c); const chips = [];
   if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + choiceBonus(c), d: storyDc(c) }), 'skill:' + c.check[0], 'deck'));

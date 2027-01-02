@@ -203,8 +203,9 @@
     for (let d = 0; d < days; d++) { const m = RA.food.find(k => H.mat(E.S, k) > 0); if (m) { takeMat(E.S, m, 1); ate[m] = (ate[m] || 0) + 1; } else hungry++; }
     const out = [], cook = crewWith(E.S, 'cook'), list = Object.keys(ate).map(k => `${ate[k]} ${mname(k)}`).join(', ');
     if (list) out.push(ui(cook ? 'crewCooked' : 'crewAte', { c: cook ? cook.name : '', l: list }));
+    if (list && !hungry && RA.fed) moodAll(RA.fed);
     if (cook && list) moodAll(RA.cookCheer);
-    if (hungry) { moodAll(RA.hungry * hungry); out.push(ui('crewHungry', { n: hungry })); }
+    if (hungry) { moodAll(Math.max(RA.hungryMost ?? -Infinity, RA.hungry * hungry)); out.push(ui('crewHungry', { n: hungry })); }
     return out.join(' ');
   }
   // Crew members do tests for you in some choices (choice.crew = role): the test uses their skill.

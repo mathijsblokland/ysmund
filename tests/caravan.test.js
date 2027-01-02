@@ -44,10 +44,11 @@ test('wages are paid at the end of a journey; unpaid crew get unhappy and walk a
   const wage = g.S.crew[0].wage; H(g).giveMat(g.S, 'cod', 3);
   toPlace(g, 'camp');
   assert.equal(g.S.gold, 100 - wage);
-  assert.equal(g.S.crew[0].mood, 7, 'paid and fed: as happy as before');
+  assert.equal(g.S.crew[0].mood, 8, 'paid and fed: a little happier');
   assert.equal(H(g).mat(g.S, 'cod'), 2, 'one cod for one day on the road');
-  g.S.gold = 0; g.S.crew[0].mood = 4;
-  toPlace(g, 'ysmund');
+  g.S.gold = 0; g.S.crew[0].mood = 6; delete g.S.mats.cod; delete g.S.mats.kelp; delete g.S.mats.snowberries; delete g.S.mats.whale_fat;
+  toPlace(g, 'ysmund'); assert.equal(g.S.crew[0].mood, 3, 'unpaid and hungry: one bad journey costs three, not six');
+  g.S.crew[0].mood = 4; toPlace(g, 'camp');
   assert.equal(g.S.crew.length, 0, 'Rurik stayed behind');
   assert.equal(g.S.flags.parted.rurik, 'left');
 });
@@ -190,8 +191,9 @@ test('a new cart is the handcart from data/caravan.js', () => {
 test('on the road the crew eat your raw food; hungry days cost mood; a cook makes them happier', () => {
   let g = inWorld(100); H(g).joinNamed(g.S, 'rurik'); delete g.S.mats.cod; delete g.S.mats.kelp; delete g.S.mats.snowberries; delete g.S.mats.whale_fat;
   toPlace(g, 'camp'); assert.equal(g.S.crew[0].mood, 6, 'one hungry day');
+  g.S.crew[0].mood = 7; g.S.gold = 100; toPlace(g, 'ysmund'); g.S.crew[0].mood = 7; toPlace(g, 'saltmere'); assert.equal(g.S.crew[0].mood, 5, 'three hungry days cost two, not three');
   g = inWorld(100); H(g).joinNamed(g.S, 'rurik'); g.S.crew[0].role = 'cook'; H(g).giveMat(g.S, 'kelp', 2);
-  toPlace(g, 'camp'); assert.equal(g.S.crew[0].mood, 8, 'a cook along: they ate well'); assert.equal(H(g).mat(g.S, 'kelp'), 1);
+  toPlace(g, 'camp'); assert.equal(g.S.crew[0].mood, 9, 'a cook along: they ate well'); assert.equal(H(g).mat(g.S, 'kelp'), 1);
 });
 
 // Karavaan v2: one cart, two holds. Cargo is crates for the market, supplies are loose materials for crafting.
@@ -243,11 +245,11 @@ test('a workshop on your cart: crafting on the road, at the cost of crate room',
 test('the cart wears on the road: more by danger, night and load; the map warns before you go, without numbers', () => {
   const g = inWorld(100), S = g.S, road = (days, danger, night) => H(g).cartRoad(S, { days, danger }, night);
   H(g).trade.ensure(); H(g).repairCart(S); S.place = 'ysmund'; S.time.phase = 0;
-  assert.equal(road(3, 0).cost, 3); assert.equal(road(2, 2).cost, 6); assert.equal(road(2, 2, true).cost, 7);
-  S.cart.goods.salt = 4; assert.equal(road(2, 2).cost, 9, 'heavy'); assert.equal(road(2, 2).risk, 0, 'a sound cart never breaks');
+  assert.equal(road(3, 0).cost, 2); assert.equal(road(2, 2).cost, 3); assert.equal(road(2, 2, true).cost, 4);
+  S.cart.goods.salt = 4; assert.equal(road(2, 2).cost, 4, 'heavy'); assert.equal(road(2, 2).risk, 0, 'a sound cart never breaks');
   g.q('[data-nav=map]').click(); g.q('[data-sel="place:saltmere"]').click();
   assert.equal(g.q('.cartnote'), null, 'a sound cart: nothing to say');
-  g.q('#mapgo').click(); g.settle(); assert.equal(S.cart.hp, 27); assert.equal(S.cart.goods.salt, 4);
+  g.q('#mapgo').click(); g.settle(); assert.equal(S.cart.hp, 28); assert.equal(S.cart.goods.salt, 4);
   // A rickety cart: the map gives the risk. Grease helps a little, a repair makes it sound again.
   S.cart.hp = 10; g.q('[data-nav=map]').click(); g.q('[data-sel="place:ysmund"]').click(); assert.match(g.q('.cartnote').textContent, /may break down on your next journey/); assert.doesNotMatch(g.q('.cartnote').textContent, /\d/);
   H(g).giveMat(S, 'whale_fat', 1); assert.match(caravan(g), /Rickety/); g.q('#cvgrease').click(); assert.equal(S.cart.hp, 14); assert.equal(H(g).mat(S, 'whale_fat'), 0);

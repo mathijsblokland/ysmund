@@ -205,9 +205,10 @@
     if (r && (S.rep[r] || 0) > T().rivalFloor) { const w1 = H.repShown(S, r); S.rep[r] = (S.rep[r] || 0) - 1; REPNOTE.push([r, -1]); H.repNote(S, r, w1, 'rival', f); }
   }
   const repNoteText = () => REPNOTE.map(([f, d]) => `${d > 0 ? '+' : '−'}1 ${L().ui.factions[f].replace(/^The /, '')}`).join(', ');
-  function sellGoods(place, g, qty) {
+  // from: where the crates come from, your cart (default) or your storehouse in this town (S.stores[place]).
+  function sellGoods(place, g, qty, from) {
     const S = E.S;
-    const m = market(place), c = ensureTrade(S);
+    const m = market(place), c = from || ensureTrade(S);
     qty = Math.min(qty, c.goods[g] || 0); if (qty <= 0 || tradeClosed(place)) return 0;
     const total = dealTotal(place, g, 'sell', qty);
     const profit = total - Math.round((c.cost[g] || 0) * qty);
@@ -293,7 +294,12 @@
     E.SCREEN = 'market:' + mktTab; E.VIEW = 'market';
     const m = market(place), c = ensureTrade(S); remember(place);
     const side = mktTab === 'sell' ? 'sell' : 'buy', used = cartUsed();
-    const goods = mktTab === 'buy' ? Object.keys(M.makes) : mktTab === 'sell' ? Object.keys(c.goods) : [];
+    // Selling: from your cart, or from your storehouse in this town (js/store-view.js). The flow is the same.
+    const st = H.storeOf ? H.storeOf(S, place) : null, stOpen = !!st && !H.storeLocked(S, place) && (Object.keys(st.goods).length + Object.keys(st.mats).length > 0);
+    if (!stOpen || side !== 'sell') SELLFROM = 'cart';
+    const fromStore = SELLFROM === 'store', src = fromStore ? st : c;
+    const haveM = m => fromStore ? (st.mats[m] || 0) : H.mat(S, m);
+    const goods = mktTab === 'buy' ? Object.keys(M.makes) : mktTab === 'sell' ? Object.keys(src.goods) : [];
     // One market, two holds (Karavaan v2): crates go on your cargo, loose materials in your supplies.
     const isMat = k => k.startsWith('m:');
     const basketN = Object.values(BASKET).reduce((a, b) => a + b, 0), crateN = Object.keys(BASKET).filter(k => !isMat(k)).reduce((a, k) => a + BASKET[k], 0);
@@ -309,16 +315,16 @@
     const row = g => {
       const q = BASKET[g] || 0, price = unitPrice(place, g, side, q), allowed = side === 'sell' || goodAllowed(place, g);
       const free = capNow() - used - crateN;
-      const canMore = side === 'buy' ? allowed && q < (m.stock[g] || 0) && free > 0 && S.gold >= total + price : q < (c.goods[g] || 0);
+      const canMore = side === 'buy' ? allowed && q < (m.stock[g] || 0) && free > 0 && S.gold >= total + price : q < (src.goods[g] || 0);
       let line, col = '#6A5440', arrow = '';
       if (!allowed) { line = ui('friendsOnly'); col = '#8E3524'; }
       else if (side === 'buy') { const b = bestElsewhere(g, 'sell', place);
         if (b && b.v > price) { line = ui('fetchesIn', { n: b.v, p: W().places[b.p].name }); col = '#2E6566'; arrow = 'down'; }
         else if (b) line = ui('fetchesIn', { n: b.v, p: W().places[b.p].name });
         else line = ui('noBuyerKnown'); }
-      else { const cost = c.cost[g]; if (cost) { const d = price - Math.round(cost); line = ui('boughtFor', { n: Math.round(cost), d: (d >= 0 ? '+' : '−') + Math.abs(d) }); col = d >= 0 ? '#2E6566' : '#8E3524'; arrow = d >= 0 ? 'up' : 'down'; } else line = ui('noCostKnown'); }
+      else { const cost = src.cost[g]; if (cost) { const d = price - Math.round(cost); line = ui('boughtFor', { n: Math.round(cost), d: (d >= 0 ? '+' : '−') + Math.abs(d) }); col = d >= 0 ? '#2E6566' : '#8E3524'; arrow = d >= 0 ? 'up' : 'down'; } else line = ui('noCostKnown'); }
       const ev = evOf(place), hot = ev && ev.good === g;
-      const sub = side === 'buy' ? ((m.stock[g] || 0) ? ui('inStock', { n: m.stock[g] }) : ui('soldOut')) : ui('inCart', { n: c.goods[g] });
+      const sub = side === 'buy' ? ((m.stock[g] || 0) ? ui('inStock', { n: m.stock[g] }) : ui('soldOut')) : ui(fromStore ? 'inStore' : 'inCart', { n: src.goods[g] });
       const tags = [M.wants.includes(g) && side === 'sell' ? `<span class="mtag">${ui('wantedHere')}</span>` : '', hot ? `<span class="mtag hot">${ui('inTheNews')}</span>` : ''].join('');
       return `<div class="mrow"><button class="mgood" data-sel="good:${g}" aria-label="${esc(gname(g))}" style="border-color:${M.wants.includes(g) ? '#E0A040' : '#5E9A9B'}${E.SEL === 'good:' + g ? ';outline:2px solid #231A12;outline-offset:2px' : ''}">${goodPic(g)}</button>
         <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(gname(g))}</span>${tags}</span>
@@ -339,7 +345,7 @@
         <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${SUP[m]}</span>
           <span class="mstep"><button data-mq="m:${m}" data-d="-1" aria-label="${ui('less')} ${esc(mname(m))}" ${q ? '' : 'disabled'}>${ico('minus', 14, '#8A5A1A')}</button><span class="mqty">${q}</span><button class="mplus" data-mq="m:${m}" data-d="1" aria-label="${ui('more')} ${esc(mname(m))}" ${canMore ? '' : 'disabled'}>${ico('plus', 14, '#F2C46E')}</button></span></span></div>`; };
     // Selling loose materials: everything in your bag, at half what it is worth (matSalePrice).
-    const sellRow = m => { const q = BASKET['m:' + m] || 0, have = H.mat(S, m);
+    const sellRow = m => { const q = BASKET['m:' + m] || 0, have = haveM(m);
       return `<div class="mrow"><button type="button" class="mgood" data-info="mat:${m}" aria-label="${esc(mname(m))}" style="border-color:#A9894E">${matPic(m, 22)}</button>
         <span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:var(--fell);font-size:17px;line-height:1.1;color:#231A12">${esc(mname(m))}</span><span style="font-size:12.5px;color:#6A5440">${esc(ui('inSupplies', { n: have }))}</span></span>
         <span style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="mprice">${coinI(14)}${coins(matSalePrice(m))}</span>
@@ -355,15 +361,17 @@
         return `<div class="mjob"><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--fell);font-size:16px;color:#F3EBDA">${esc(ui('carryX', { n: x.qty, g: gname(x.good), p: W().places[x.to].name }))}</span><span style="font-size:13px;color:${late ? '#F0A592' : '#9FB0BC'}">${esc(late ? ui('jobLate', { n: Math.floor(x.pay / 2) }) : ui('jobDue', { d: x.due, n: x.pay }))}</span></span>${here ? `<button class="btn-gold" style="min-height:40px;width:auto;padding:0 14px" data-deliver="${i}">${ico('check', 16, '#1B1208')}${ui('deliver')}</button>` : ''}</div>`; }).join('') : `<p class="mempty" style="color:#7D8C97">${ui('noOrders')}</p>`;
       body = `${offerCard}${section(ui('yourOrders'), mineHtml)}`;
     } else {
-      const empty = mktTab === 'sell' && !goods.length ? `<p class="mempty" style="color:#5A4632">${esc(ui('cartEmpty', { g: M.wants.map(gname).join(', ') }))}</p>` : '';
+      const empty = mktTab === 'sell' && !goods.length ? `<p class="mempty" style="color:#5A4632">${esc(fromStore ? ui('storeNoCrates') : ui('cartEmpty', { g: M.wants.map(gname).join(', ') }))}</p>` : '';
+      const fromPick = side === 'sell' && stOpen ? `<div role="group" aria-label="${esc(ui('sellFromW'))}" class="sellfrom">${[['cart', 'fromCart', Object.values(c.goods).reduce((a, b) => a + b, 0)], ['store', 'fromStore', Object.values(st.goods).reduce((a, b) => a + b, 0)]].map(([k, t, n]) =>
+        `<button type="button" data-sfrom="${k}" aria-pressed="${SELLFROM === k}" class="${SELLFROM === k ? 'on' : ''}"><span class="lab">${esc(ui(t))}</span><small>${esc(ui('nCrates', { n }))}</small></button>`).join('')}</div>` : '';
       // Many crates of one good: every crate moves the price (trade.js: step). Say so, once it starts to bite.
       const many = Object.keys(BASKET).some(g => BASKET[g] >= 4);
       const mix = many ? `<p class="mempty" style="color:#5A4632;font-style:italic">${esc(ui(side === 'buy' ? 'mixBuy' : 'mixSell', { n: Math.round(T().step * 100) }))}</p>` : '';
-      const loose = side === 'buy' ? Object.keys(SUP) : (S.flags.craft_open ? Object.keys(CR().mats).filter(m => H.mat(S, m) > 0) : []);
+      const loose = side === 'buy' ? Object.keys(SUP) : (S.flags.craft_open ? Object.keys(CR().mats).filter(m => haveM(m) > 0) : []);
       const head = (t, sub) => `<div style="display:flex;align-items:baseline;gap:8px;padding-top:12px"><span class="lab" style="font-size:11px;color:#8A5A1A">${t}</span><span style="font-size:12px;color:#6A5440">${sub}</span></div>`;
       const pieces = basketN - crateN, totalLab = [crateN ? ui(crateN === 1 ? 'totalOne' : 'totalN', { n: crateN }).replace(/^[^·]*· /, '') : '', pieces ? ui('looseN', { n: pieces }) : ''].filter(Boolean).join(' + ') || ui('totalN', { n: 0 }).replace(/^[^·]*· /, '');
       const any = goods.length || loose.length;
-      body = `<div style="position:relative">${parchment(`<div style="position:relative;display:flex;flex-direction:column">${loose.length ? head(ui('byCrate'), ui(side === 'buy' ? 'goesCargo' : 'fromCargo')) : ''}${goods.map(row).join('')}${empty}${mix}
+      body = `${fromPick}<div style="position:relative">${parchment(`<div style="position:relative;display:flex;flex-direction:column">${loose.length ? head(ui('byCrate'), ui(side === 'buy' ? 'goesCargo' : 'fromCargo')) : ''}${goods.map(row).join('')}${empty}${mix}
           ${loose.length ? `${head(ui('looseW'), ui(side === 'buy' ? 'goesSupplies' : 'fromSupplies'))}${side === 'sell' ? `<span style="padding-top:4px;font-size:12.5px;line-height:1.35;color:#6A5440;font-style:italic">${ui('looseSellHelp')}</span>` : ''}${loose.map(side === 'buy' ? supRow : sellRow).join('')}` : ''}
           ${any ? `<div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(ui('totalW') + ' · ' + totalLab)}</span><span style="display:flex;align-items:center;gap:4px;font-family:var(--fell);font-size:22px;color:#231A12">${coinI(18)}${total}</span></div>` : ''}</div>`, 'padding:4px 14px 12px')}${tip}</div>
         ${any ? `<button class="btn-gold" id="mktok" ${basketN && (side === 'sell' || total <= S.gold) ? '' : 'disabled style="opacity:0.55"'}>${ico('coin', 18, '#1B1208')}${basketN ? ui(side === 'buy' ? 'buyFor' : 'sellFor', { n: total }) : ui(side === 'buy' ? 'pickToBuy' : 'pickToSell')}</button>` : ''}`;
@@ -384,14 +392,15 @@
         ${body}
         <button class="btn-dark" id="mktleave" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('goback', 16, '#B9C6CF')}${ui('leaveMarket')}</button></main>${nav()}`, 'radial-gradient(ellipse at 50% 20%,#1E2A35 0%,#141A22 60%)');
     document.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { mktTab = b.dataset.mtab; BASKET = {}; E.SEL = null; DEAL = ''; marketView(); });
+    document.querySelectorAll('[data-sfrom]').forEach(b => b.onclick = () => { SELLFROM = b.dataset.sfrom; BASKET = {}; DEAL = ''; marketView(); });
     document.querySelectorAll('[data-mq]').forEach(b => b.onclick = () => { const g = b.dataset.mq; BASKET[g] = Math.max(0, (BASKET[g] || 0) + Number(b.dataset.d)); if (!BASKET[g]) delete BASKET[g]; DEAL = ''; marketView(); });
     const ok = $('#mktok'); if (ok) ok.onclick = () => {
       let n = 0, sum = 0; const names = []; REPNOTE = [];
       for (const k in BASKET) { if (!isMat(k)) continue; const m = k.slice(2);
-        if (side === 'sell') { const q = Math.min(BASKET[k], H.mat(S, m)); if (q) { takeMat(S, m, q); const t = Math.floor(matSalePrice(m) * q); S.gold += t; n += q; sum += t; names.push(`${q} ${mname(m)}`); } }
+        if (side === 'sell') { const q = Math.min(BASKET[k], haveM(m)); if (q) { if (fromStore) { st.mats[m] -= q; if (!st.mats[m]) delete st.mats[m]; } else takeMat(S, m, q); const t = Math.floor(matSalePrice(m) * q); S.gold += t; n += q; sum += t; names.push(`${q} ${mname(m)}`); } }
         else { const got = giveMat(S, m, Math.min(BASKET[k], LO[m] ? LO[m].stock : 0)); if (got) { takeLoose(place, m, got); S.gold -= SUP[m] * got; n += got; sum += SUP[m] * got; names.push(`${got} ${mname(m)}`); } }
         delete BASKET[k]; }
-      for (const g in BASKET) { const q = BASKET[g], t = side === 'buy' ? buyGoods(place, g, q) : sellGoods(place, g, q); if (t) { n += q; sum += t; names.push(`${q} ${gname(g)}`); } }
+      for (const g in BASKET) { const q = BASKET[g], t = side === 'buy' ? buyGoods(place, g, q) : sellGoods(place, g, q, fromStore ? st : null); if (t) { n += q; sum += t; names.push(`${q} ${gname(g)}`); } }
       BASKET = {}; DEAL = n ? ui(side === 'buy' ? 'boughtDeal' : 'soldDeal', { g: names.join(', '), n: sum }) + (REPNOTE.length ? ' ' + repNoteText() + '.' : '') : '';
       save(); levelGate(marketView);
     };
@@ -400,7 +409,9 @@
     $('#mktleave').onclick = () => { BASKET = {}; DEAL = ''; E.SEL = null; E.VIEW = 'story'; render(); };
     bindSel(marketView); bindChrome();
   }
-  function openMarket() { mktTab = 'buy'; BASKET = {}; DEAL = ''; E.SEL = null; marketView(); save(); }
+  let SELLFROM = 'cart';
+  // toSell: straight to the Sell tab (from the storehouse: E.SELLFROM = 'store').
+  function openMarket(toSell) { mktTab = toSell === true ? 'sell' : 'buy'; SELLFROM = toSell === true && E.SELLFROM === 'store' ? 'store' : 'cart'; E.SELLFROM = null; BASKET = {}; DEAL = ''; E.SEL = null; marketView(); save(); }
 
   return { T, openMarket, marketView, today, shopPanel, bindShop, matSalePrice, gname, gdesc, packCap, tradeClosed,
     ensureTrade, pickOne, shopCost, goodPic, cartUsed };

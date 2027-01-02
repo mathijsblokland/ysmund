@@ -337,6 +337,12 @@ window.RULES = {
   combat: { die: 10, reach: 2, /* no test, in a fight or in the story, above your skill +2 */ hitReach: 1, /* and no attack on an ordinary enemy above your skill +1 */ fleeReach: 1, you: ['stealth', 'survival'], quick: { beast: 2, human: 1, silence: 0 }, bossQuick: 1, defence: 5, safe: 2, armourCap: 0.5, hardBlow: 2, /* an enemy that rolls the highest number of the die hits this many times as hard */
     crowd: { from: 3, dmg: -1, hp: 0.8 } },   // three or more ordinary enemies: each −1 damage and 80% health
 
+  // Stories grow with you, in the open world and the chapters told there (2 January). At each of these levels a test in a
+  // story gets 1 harder (storyDc), but never so that it comes closer to your ability than `under`: what you are good at goes
+  // from a 90% chance to 80%, and what you are weak at never gets worse. A failed test that hurts costs 1 more health at each
+  // of these levels. Not for work you can do again and again, nor for the games at an inn.
+  storyGrow: { at: [4, 7, 10], under: 1 },
+
   packSize: 24,         // World Bible: a Pack holds 24
   maxBlessings: 3,      // a deck never holds more; a good night's sleep only gives one when you have none left
 

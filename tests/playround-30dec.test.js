@@ -56,14 +56,6 @@ test("Dragon's Dice says the total and your bet when you lose", () => {
   assert.match(g.w.CHAPTERS.world.scenes.w_game_end.text(g.S), /5 and 5<\/b>: 10\. You bet on low \(2 to 6\)/);
 });
 
-test('Planning the Search does not repeat what the page before already said', () => {
-  const g = game().start(); const sc = g.w.CHAPTERS.world.scenes.w_exped_site;
-  g.S.exSite = 'salt_shoals';
-  const t = sc.text(g.S);
-  assert.match(t, /A search of <b>The Salt Shoals<\/b> takes/);
-  assert.doesNotMatch(t, /Sandbanks off Saltmere/);
-});
-
 test('a job that does not fit in the cart says so in a few words', () => {
   const g = game().start();
   assert.equal(g.w.LANG.en.ui.jobNoRoom, 'Not enough room in your cart');

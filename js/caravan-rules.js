@@ -226,14 +226,20 @@
     return c.bonus ? c.bonus(E.S) : 0;
   }
 
-  // ---------- search parties (phase C2) ----------
-  // Crew can be sent from a town to a nearby ruin, wreck or mine (data/expeditions.js). While they are
-  // away (m.away) they do not help on the road and do not count for roles, but they are still paid.
-  // They report back when you are in that town again after their return day.
+  // ---------- search parties (phase C2, v2) ----------
+  // Crew can be sent from a town to a nearby ruin, wreck or mine (data/expeditions.js), for a short, long or deep search.
+  // While they are away (m.away) they do not help on the road and do not count for roles. You pay a wage purse up front:
+  // the days of the search, plus the days they wait in town for you afterwards. What is left comes back to you.
+  // The party itself: S.parties[site] = { from, len, ids, per, back, until, found, lost, letter }.
+  // Their finds are counted on the day they come back (found); they report when you are in that town.
+  // The purse empty and you not there? A letter; they sell common finds to eat, then their mood sinks, then they sell
+  // the rare finds out of spite and walk out, and the town thinks less of you. Send wages by courier to stop it.
   const EX = () => window.EXPED;
   const siteName = id => (L().sites[id] || [id, ''])[0];
   const siteDesc = id => (L().sites[id] || ['', ''])[1];
   const present = (S_ = E.S) => (ensureCaravan(S_).crew || []).filter(m => !m.away);
+  const lenOf = k => EX().lengths[k] || EX().lengths.short;
+  const lenOpen = k => !EX().lengths[k].needs || !!E.S.flags[EX().lengths[k].needs];
   function siteState(id) {
     E.S.exped = E.S.exped || {}; const s = E.S.exped[id] = E.S.exped[id] || { n: 0, until: 0, unique: false };
     if (s.n >= EX().finds && today(E.S) >= s.until) s.n = 0;        // it has grown back
@@ -242,6 +248,7 @@
   const pickedClean = id => siteState(id).n >= EX().finds;
   const sitesFrom = place => Object.keys(EX().sites).filter(id => EX().sites[id].from === place && EX().sites[id].known(E.S));
   const partyAt = id => (ensureCaravan(E.S).crew || []).filter(m => m.away && m.away.site === id);
+  const partyOf = id => (E.S.parties || {})[id] || null;
   // How good a party is: its best member's skill, a hand for every extra member, and a bonus for a suitable role.
   function partyScore(id, party) {
     const X = EX(), site = X.sites[id]; if (!party.length) return 0;
@@ -249,14 +256,19 @@
   }
   // The search adds 0 to 3 (luck) to the score. The chance in percent that it reaches the difficulty.
   const partyChance = (id, party) => { const need = EX().sites[id].dc - partyScore(id, party); return Math.round(100 * Math.max(0, Math.min(4, 4 - need)) / 4); };
-  // They are paid up front for the days they are away.
-  const partyCost = (id, ids) => Math.ceil(present().filter(m => ids.includes(m.id)).reduce((n, m) => n + m.wage, 0) * EX().sites[id].days * (1 - (passive(E.S, 'cheapCrew') || 0)));
-  function sendParty(id, ids) {
+  const perDay = party => party.reduce((n, m) => n + m.wage, 0) * (1 - (passive(E.S, 'cheapCrew') || 0));
+  // The wage purse: their wages for the days of the search and the days they wait.
+  const partyCost = (id, ids, len, wait) => Math.ceil(perDay(present().filter(m => ids.includes(m.id))) * (lenOf(len).days + (wait || 0)));
+  function sendParty(id, ids, len, wait) {
+    len = EX().lengths[len] && lenOpen(len) ? len : 'short'; wait = Math.max(0, Math.min(EX().maxWait, wait || 0));
     const site = EX().sites[id]; if (!site || pickedClean(id) || partyAt(id).length) return false;
     const party = present().filter(m => ids.includes(m.id)); if (!party.length) return false;
-    const cost = partyCost(id, ids); if (E.S.gold < cost) return false;
+    const cost = partyCost(id, ids, len, wait); if (E.S.gold < cost) return false;
     E.S.gold -= cost;
-    party.forEach(m => { m.away = { site: id, back: today(E.S) + site.days, from: site.from }; });
+    const back = today(E.S) + lenOf(len).days;
+    party.forEach(m => { m.away = { site: id, back, from: site.from }; });
+    E.S.parties = E.S.parties || {};
+    E.S.parties[id] = { from: site.from, len, ids: party.map(m => m.id), per: perDay(party), out: today(E.S), back, until: back + wait, found: null, lost: 0, sold: 0, letter: false, paidTo: back + wait };
     return true;
   }
   const FIND = {
@@ -265,34 +277,106 @@
     ice_barrows: party => { learnRecipe(E.S, 'rune_of_light'); if (party.some(m => m.id === 'aslak')) { E.S.rep.rimeborn = (E.S.rep.rimeborn || 0) + 1; return ui('find_ice_barrows_aslak'); } return ui('find_ice_barrows'); },
     salt_shoals: () => { E.S.gold += 30; giveMat(E.S, 'spices', 2); return ui('find_salt_shoals'); }
   };
-  // Parties that are back report now, as notes on the story screen.
+  const addTo = (o, k, n) => { o[k] = (o[k] || 0) + n; };
+  // The search itself, on the day they come back: what they found and how it went. What they find fits the place and
+  // the length, and a site has only so much to give (a deep search counts for two), so waiting out a site pays nothing.
+  function searchDone(id) {
+    const P = partyOf(id), X = EX(), site = X.sites[id], L_ = lenOf(P.len), party = partyAt(id);
+    const score = partyScore(id, party) + Math.floor(Math.random() * 4);
+    const res = score >= site.dc + X.great ? 'great' : score >= site.dc ? 'ok' : 'failed';
+    const common = {}, rare = {}, n = res === 'failed' ? 1 : L_.common + (res === 'great' ? 1 : 0) + (party.some(m => m.role === 'gatherer') ? 1 : 0);
+    for (let i = 0; i < n; i++) addTo(common, pickOne(site.common), X.stack);
+    const r = res === 'failed' ? 0 : L_.rare + (res === 'great' ? 1 : 0);
+    for (let i = 0; i < r; i++) addTo(rare, pickOne(site.rare), 1);
+    const [lo, hi] = site.gold, gold = res === 'failed' ? 0 : Math.round((res === 'great' ? hi : (lo + hi) / 2) * L_.gold);
+    // A deep search is dangerous: someone may come back hurt. A guard makes it less likely.
+    const risk = (L_.hurt || 0) * (1 + (site.danger || 0)) * (party.some(m => m.role === 'guard') ? 0.5 : 1);
+    const hurt = party.length && Math.random() < risk ? pickOne(party).id : null;
+    if (hurt) { const m = party.find(x => x.id === hurt); m.mood = Math.max(0, m.mood - X.mood.hurt); }
+    P.found = { res, common, rare, gold, hurt };
+  }
+  const commonLeft = P => Object.keys(P.found.common).filter(k => P.found.common[k] > 0);
+  // One day the purse did not cover. They find a way, and it costs you.
+  function unpaidDay(id) {
+    const P = partyOf(id), party = partyAt(id), X = EX(), c = P.found.common, left = commonLeft(P);
+    if (left.length) { const k = left[0]; const q = Math.min(c[k], X.stack); c[k] -= q; if (!c[k]) delete c[k]; P.sold += q; return; }
+    party.forEach(m => { m.mood = Math.max(0, m.mood - X.mood.unpaidDay); }); P.lost += X.mood.unpaidDay;
+    if (party.some(m => m.mood <= CV().mood.leaves)) return spite(id);
+  }
+  // They sell the rest, take what they are owed and walk out, and tell the whole town why.
+  function spite(id) {
+    const P = partyOf(id), party = partyAt(id), names = party.map(m => m.name).join(` ${ui('and')} `), f = ((window.TRADE || {}).markets || {})[P.from] || {};
+    party.forEach(m => { delete m.away; leaveCrew(m.id); E.S.flags.parted = E.S.flags.parted || {}; E.S.flags.parted[m.id] = 'left'; });
+    if (f.faction) H.repChange(E.S, f.faction, -EX().spiteRep, { k: 'crew', w: ui('repWhySpite') });
+    delete E.S.parties[id];
+    E.S.notes.push(`<p><b>${esc(ui('spiteTitle', { p: W().places[P.from].name }))}</b></p><p>${esc(ui('spiteText', { n: names, p: W().places[P.from].name }))}</p>`);
+  }
+  // The days go by while they are away, wherever you are: the search ends, the purse runs dry, a letter comes.
+  function partiesTick() {
+    ensureCaravan(E.S); const now = today(E.S);
+    // Saves from before v2: a party without a purse waited as long as it took. Give it one.
+    E.S.crew.filter(m => m.away && !partyOf(m.away.site)).forEach(m => { const id = m.away.site, party = partyAt(id); E.S.parties = E.S.parties || {};
+      E.S.parties[id] = { from: m.away.from, len: 'short', ids: party.map(x => x.id), per: perDay(party), out: m.away.back - 2, back: m.away.back, until: m.away.back + EX().maxWait, found: null, lost: 0, sold: 0, letter: false, paidTo: m.away.back + EX().maxWait }; });
+    Object.keys(E.S.parties || {}).forEach(id => {
+      const P = partyOf(id); if (!partyAt(id).length) { delete E.S.parties[id]; return; }
+      if (!P.found && now >= P.back) searchDone(id);
+      if (!P.found || now <= P.until) return;
+      // A letter only where you can still do something about it: in their own town, the report says it all.
+      if (!P.letter && E.S.place !== P.from) { P.letter = true; E.S.notes.push(letter(id)); }
+      for (let d = P.paidTo + 1; d <= now && partyOf(id); d++) { P.paidTo = d; unpaidDay(id); }
+    });
+  }
+  // The letter when the purse is empty: what happens if no one pays, and that you can still send wages.
+  function letter(id) {
+    const P = partyOf(id), party = partyAt(id), first = party[0], town = W().places[P.from].name, steps = ['stepSell', 'stepMood', 'stepLeave'];
+    return `<p><b>${esc(ui('letterTitle', { p: town }))}</b></p><p class="letter"><i>${esc(ui('letterText'))}</i><br><span>— ${esc(ui('letterFrom', { n: first.name, p: town }))}</span></p>`
+      + `<ol class="letsteps">${steps.map(k => `<li><b>${esc(ui(k + 'B'))}</b> ${esc(ui(k, { p: town }))}</li>`).join('')}</ol><p>${esc(ui('letterPay'))}</p>`;
+  }
+  // Send wages by courier: from any town, it reaches them today. Their mood is back to what it was.
+  const wageCost = (id, days) => { const P = partyOf(id); return P ? Math.ceil(P.per * days) + EX().courier : 0; };
+  function sendWages(id, days) {
+    const P = partyOf(id); days = Math.max(1, Math.min(EX().maxWait, days | 0)); if (!P) return false;
+    const cost = wageCost(id, days); if (E.S.gold < cost) return false;
+    E.S.gold -= cost;
+    const from = Math.max(P.until, today(E.S)); P.until = from + days; P.paidTo = Math.max(P.paidTo, today(E.S));
+    if (P.lost) { partyAt(id).forEach(m => { m.mood = Math.min(CV().mood.max, m.mood + P.lost); }); P.lost = 0; }
+    P.letter = false;
+    return cost;
+  }
+  // Parties that are back report now, as notes on the story screen. What does not fit on your cart stays behind.
   function returnParties() {
-    ensureCaravan(E.S); const X = EX();
-    Object.keys(X.sites).forEach(id => {
-      const party = partyAt(id), site = X.sites[id];
-      if (!party.length || E.S.place !== site.from || today(E.S) < party[0].away.back) return;
-      const roll = Math.floor(Math.random() * 4), score = partyScore(id, party) + roll;
-      const res = score >= site.dc + X.great ? 'great' : score >= site.dc ? 'ok' : 'failed';
-      const st = siteState(id), picks = [], names = party.map(m => m.name).join(` ${ui('and')} `);
-      const n = res === 'great' ? 4 : res === 'ok' ? 3 : 1;
-      for (let i = 0; i < n; i++) picks.push(pickOne(site.common));
-      if (res === 'great') picks.push(pickOne(site.rare));
-      const got = foundMats(E.S, picks);
-      const [lo, hi] = site.gold, gold = res === 'failed' ? 0 : res === 'great' ? hi : Math.round((lo + hi) / 2);
-      E.S.gold += gold;
+    ensureCaravan(E.S); partiesTick(); const X = EX();
+    Object.keys(E.S.parties || {}).forEach(id => {
+      const P = partyOf(id), party = partyAt(id), L_ = lenOf(P.len);
+      if (!party.length || E.S.place !== P.from || !P.found) return;
+      const F = P.found, res = F.res, st = siteState(id), names = party.map(m => m.name).join(` ${ui('and')} `);
+      const all = Object.assign({}, F.common); Object.keys(F.rare).forEach(k => addTo(all, k, F.rare[k]));
+      const want = Object.values(all).reduce((a, b) => a + b, 0), got = Object.keys(all).map(k => [k, giveMat(E.S, k, all[k])]).filter(([, n]) => n > 0);
+      const kept = got.reduce((a, [, n]) => a + n, 0);
+      const back = Math.max(0, Math.floor(P.per * Math.max(0, P.until - today(E.S))));
+      E.S.gold += F.gold + back;
       let extra = '';
       if (res !== 'failed') {
-        st.n += 1; if (st.n >= X.finds) st.until = today(E.S) + X.regrow;
-        if (!st.unique) { st.unique = true; extra = FIND[site.unique] ? FIND[site.unique](party) : ''; }
+        st.n += L_.counts; if (st.n >= X.finds) st.until = today(E.S) + X.regrow;
+        if (!st.unique) { st.unique = true; extra = FIND[EX().sites[id].unique] ? FIND[EX().sites[id].unique](party) : ''; }
         // A great search can turn up a blueprint of a recipe you do not know yet (craften v3).
         const bps = Object.keys(CR().recipes).map(r => CR().recipes[r].blueprint).filter(b => b && !knows(E.S, R.items[b].blueprint) && !E.S.items[b]);
         if (res === 'great' && bps.length) { const b = pickOne(bps); H.give(E.S, b); extra += (extra ? ' ' : '') + esc(ui('partyBlueprint', { i: iname(b) })); }
+        party.forEach(m => { m.prog.sites = m.prog.sites || {}; m.prog.sites[id] = 1; m.prog.goodSearches = (m.prog.goodSearches || 0) + 1; });
       }
-      if (res !== 'failed') party.forEach(m => { m.prog.sites = m.prog.sites || {}; m.prog.sites[id] = 1; m.prog.goodSearches = (m.prog.goodSearches || 0) + 1; });
       party.forEach(m => { delete m.away; m.mood = Math.max(0, Math.min(CV().mood.max, m.mood + (res === 'failed' ? X.mood.failed : X.mood.back))); m.prog.searches = (m.prog.searches || 0) + 1; });
+      delete E.S.parties[id];
       E.S.stats = E.S.stats || {}; E.S.stats.searches = (E.S.stats.searches || 0) + 1;
-      addXp(E.S, res === 'failed' ? 1 : 2);
-      E.S.notes.push(`<p><b>${esc(ui('partyBack', { s: siteName(id) }))}</b></p><p>${esc(ui('party_' + res, { n: names }))}</p><p>${ui('partyFound', { g: got })}${gold ? ' ' + ui('partyGold', { n: gold }) : ''}</p>${extra ? `<p>${extra}</p>` : ''}${st.n >= X.finds ? `<p>${esc(ui('pickedCleanNow', { d: st.until }))}</p>` : ''}`);
+      addXp(E.S, res === 'failed' ? 1 : P.len === 'short' ? 2 : 3);
+      const list = got.map(([k, n]) => `${n}× ${esc(L().mats[k] ? L().mats[k][0] : k)}`).join(', ');
+      const hurt = F.hurt ? party.find(m => m.id === F.hurt) : null;
+      E.S.notes.push(`<div class="partyrep"><p><b>${esc(ui('partyBack', { s: siteName(id) }))}</b></p><p>${esc(ui('party_' + res, { n: names }).replace(party.length === 1 ? /^(\S+) come back/ : /^$/, '$1 comes back'))}</p>`
+        + (hurt ? `<p>${esc(ui('partyHurt', { n: hurt.name }))}</p>` : '')
+        + `<p>${list ? ui('partyFound', { g: list }) : esc(ui('partyNothing'))}${F.gold ? ' ' + ui('partyGold', { n: F.gold }) : ''}</p>`
+        + (kept < want ? `<p class="lost">${esc(ui(kept ? 'partyNoRoom' : 'partyNoRoomAll'))}</p>` : '')
+        + (P.sold ? `<p>${esc(ui('partySold', { n: P.sold }))}</p>` : '') + (P.lost ? `<p>${esc(ui('partySulk', { d: today(E.S) - P.until }))}</p>` : '')
+        + (back ? `<p>${ui('partyPurseBack', { n: back })}</p>` : '')
+        + (extra ? `<p>${extra}</p>` : '') + (st.n >= X.finds ? `<p>${esc(ui('pickedCleanNow', { d: st.until }))}</p>` : '') + '</div>');
     });
     checkGoals();
   }
@@ -301,9 +385,14 @@
   H.siteDesc = id => siteDesc(id);
   H.present = S_ => present(S_);
   H.partyAt = (S_, id) => partyAt(id);
+  H.partyOf = (S_, id) => partyOf(id);
+  H.lengthsOpen = () => Object.keys(EX().lengths).filter(lenOpen);
   H.partyChance = (S_, id, ids) => partyChance(id, present().filter(m => ids.includes(m.id)));
-  H.sendParty = (S_, id, ids) => sendParty(id, ids);
-  H.partyCost = (S_, id, ids) => partyCost(id, ids);
+  H.sendParty = (S_, id, ids, len, wait) => sendParty(id, ids, len, wait);
+  H.partyCost = (S_, id, ids, len, wait) => partyCost(id, ids, len, wait);
+  H.wageCost = (S_, id, days) => wageCost(id, days);
+  H.sendWages = (S_, id, days) => sendWages(id, days);
+  H.partiesTick = () => partiesTick();
   H.pickedClean = (S_, id) => pickedClean(id);
   H.cleanUntil = (S_, id) => siteState(id).until;
   H.awayFrom = (S_, place) => (ensureCaravan(S_).crew || []).filter(m => m.away && m.away.from === place);

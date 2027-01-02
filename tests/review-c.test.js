@@ -11,7 +11,7 @@ function inWorld(gold = 100) {
   return g;
 }
 const H = g => g.w.H;
-const caravan = g => { g.q('[data-nav=hero]').click(); g.q('[data-htab=caravan]').click(); return g.q('main').textContent.replace(/\s+/g, ' '); };
+const caravan = g => { g.q('[data-nav=caravan]').click(); g.q('[data-ctab=crew]').click(); const crew = g.q('main').textContent; g.q('[data-ctab=cart]').click(); return (crew + ' ' + g.q('main').textContent).replace(/\s+/g, ' '); }   // both tabs: crew, then cart (left open);
 const toPlace = (g, id) => { g.S.pendingCity = false; g.q('[data-nav=map]').click(); g.q(`[data-sel="place:${id}"]`).click(); g.q('#mapgo').click(); g.settle(); return g; };
 
 test('a save from before the caravan (no crew, the old cart) loads and plays on', () => {
@@ -39,7 +39,7 @@ test('two people for hire are two different people: other roles, other mottos', 
 test('you cannot part ways with someone who is away on a search party', () => {
   const g = inWorld(); g.S.flags.spire_done = true; H(g).joinNamed(g.S, 'rurik');
   H(g).sendParty(g.S, 'skerry_point', ['rurik']);
-  caravan(g); g.q('[data-sel="crew:rurik"]').click();
+  caravan(g); g.q('[data-ctab=crew]').click(); g.q('[data-sel="crew:rurik"]').click();
   assert.equal(g.q('#cvdismiss'), null);
 });
 

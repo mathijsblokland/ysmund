@@ -61,6 +61,8 @@ STORY({
           day: true,
           go: '@market' },
 
+        { id: 'storehouse', service: 'store' },
+
         { id: 'sleep',
           title: 'Sleep by the fire {bed_time}',
           need: 'rep.rimeborn >= 0', needText: 'The clans do not trust you',

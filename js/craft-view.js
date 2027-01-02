@@ -120,7 +120,7 @@
     document.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { CR_SHEET = b.dataset.rc; CR_MSG = ''; craftView(); });
     bindSheet(() => { CR_SHEET = null; craftView(); });
     const mk = $('#crmake'); if (mk) mk.onclick = () => { CR_MAKE = CR_SHEET; CR_SHEET = null; CR_RES = null; CR_MSG = ''; craftView(); };
-    $('#crleave').onclick = () => { CR_MSG = ''; CR_EXP = []; CR_SHEET = null; CR_MAKE = null; if (CR_CART) { CR_CART = false; E.heroTab = 'caravan'; return openView('hero'); } E.VIEW = 'story'; render(); };
+    $('#crleave').onclick = () => { CR_MSG = ''; CR_EXP = []; CR_SHEET = null; CR_MAKE = null; if (CR_CART) { CR_CART = false; E.caravanPart = 'cart'; return openView('caravan'); } E.VIEW = 'story'; render(); };
     bindChrome();
   }
   function bindCraftTop() {
@@ -350,7 +350,7 @@
     const rc = $('#rmclose'); if (rc) rc.onclick = () => { CR_RUMOUR = null; recipesView(); };
     const mk = $('#crmake'); if (mk) mk.onclick = () => { const r = CR_SHEET; CR_SHEET = null; CR_ST = stationOf(CR().recipes[r].craft); CR_MAKE = r; CR_RES = null; CR_MSG = ''; E.VIEW = 'craft'; craftView(); };
     const gt = $('#crgoto'); if (gt) gt.onclick = () => { const r = CR_SHEET; CR_SHEET = null; CR_ST = stationOf(CR().recipes[r].craft); openCraft(); };
-    $('#bkback').onclick = () => { CR_SHEET = null; if (E.CR_FROM === 'craft') { E.VIEW = 'craft'; craftView(); } else { E.heroTab = E.S.world ? 'caravan' : 'mats'; openView('hero'); } };
+    $('#bkback').onclick = () => { CR_SHEET = null; if (E.CR_FROM === 'craft') { E.VIEW = 'craft'; craftView(); } else if (E.S.world) { E.caravanPart = 'cart'; openView('caravan'); } else { E.heroTab = 'gear'; openView('hero'); } };
     bindChrome();
   }
 

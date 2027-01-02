@@ -36,7 +36,7 @@
     w.style.setProperty('--inv', Math.round(1000 * b.k / Math.max(v.z, TREE.min * b.k)) / 1000); m.classList.toggle('near', v.z >= TREE.near * b.k); TREELAST = v;
   }
   function treeView() {
-    E.VIEW = 'skills';
+    E.VIEW = 'hero'; E.heroTab = 'skills';
     E.SCREEN = 'skills';
     const who = E.S.slot + E.S.cls + E.S.name; if (TREEFOR !== who) { TREEFOR = who; TREEV = TREELAST = null; }
     const paths = R.classes[E.S.cls].branches, folk = R.races[E.S.race].branch, originId = R.backgrounds[E.S.bg].perk;
@@ -63,7 +63,7 @@
     const titles = paths.map((b, p) => `<button class="tpath ${p ? 'low' : ''}" data-path="${p}" style="left:${[0, 255, -255][p]}px"><span>${esc(L().branches[b])}</span><small>${esc(L().masteries[b])}</small></button>`).join('');
     const zbtn = (id, label, icon) => `<button class="tzoom" id="${id}" aria-label="${esc(label)}">${ico(icon, 20, '#F2C46E')}</button>`;
     const legend = [['deck', 'deck'], ['swords', 'attack'], ['shield', 'body'], ['compass', 'story']].map(([i, k]) => `<span>${ico(i, 14, '#C9A56A')}${esc(ui('kind_' + k))}</span>`).join('');
-    $('#app').innerHTML = screen(`${hud('solid')}<main class="main treemain" id="treemain">
+    $('#app').innerHTML = screen(`${hud('solid')}<div class="treetabs">${E.heroTabs()}</div><main class="main treemain" id="treemain">
     <div class="treepan" id="treepan"><div class="treeworld" id="treeworld">
       <span class="tstars" aria-hidden="true" style="box-shadow:${treeStars(E.S.cls)}"></span>
       <svg aria-hidden="true" width="1200" height="1200" viewBox="-600 -600 1200 1200" class="tlines">
@@ -75,7 +75,7 @@
     <div class="thead"><span>${ui('classTreeW')}</span><h1 class="h1">${esc(L().classes[E.S.cls].name)}</h1></div>
     <span class="ptspill treepts"><span></span>${E.S.talentPts === 1 ? ui('pointOne') : ui('pointsN', { n: E.S.talentPts })}</span>
     ${sel ? treeSheet(sel) : `<div class="tzooms">${zbtn('tzin', ui('zoomIn'), 'plus')}${zbtn('tzout', ui('zoomOut'), 'minus')}${zbtn('tzfit', ui('wholeTree'), 'fit')}</div>${E.S.treeNews ? `<section class="tsheet" id="treenews"><p>${esc(ui('treeNews', { n: E.S.talentPts }))}</p><button class="btn-dark" id="treeok">${ui('treeNewsOk')}</button></section>` : ''}<div class="tlegend">${legend}</div>`}</main>${nav()}`);
-    bindTree(sel); bindChrome();
+    bindTree(sel); E.bindHeroTabs(); bindChrome();
   }
   // The middle of the tree: the picture of your class on a dark stone; as long as it has none, its icon on a gold one.
   // CORE_FIT: how wide each picture is (in % of the middle), so that it stays inside the stone with room around it.

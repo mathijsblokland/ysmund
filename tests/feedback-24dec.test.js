@@ -29,5 +29,5 @@ test('an attack on an ordinary enemy is never harder than your ability +1', () =
 test('words: abilities (Arms, Stealth) and skills (the tree), and the two never mixed up', () => {
   const g = game(), bad = [], walk = (o, k) => { if (typeof o === 'string') { const t = o.replace(/<[^>]*>/g, ''); if (/\btalents?\b|your skill\b(?! point)|skill \+\d|\ba ability\b|\ban skill\b/i.test(t)) bad.push(k + ': ' + o.slice(0, 80)); } else if (o && typeof o === 'object') for (const x in o) walk(o[x], k + '.' + x); };
   walk(g.w.LANG.en, 'en'); walk(g.w.HELP, 'help'); walk(g.w.NEWS.map(n => ({ ...n, v: '' })), 'news'); assert.deepEqual(bad, []);
-  g.start().q('[data-nav=skills]').click(); assert.match(g.q('[data-nav=skills]').textContent, /Skills/); assert.doesNotMatch(g.q('#app').textContent, /[Tt]alent/);
+  g.start().q('[data-nav=hero]').click(); g.q('[data-htab=skills]').click(); assert.match(g.q('[data-htab=skills]').textContent, /Skills/); assert.doesNotMatch(g.q('#app').textContent, /[Tt]alent/);
 });

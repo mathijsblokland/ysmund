@@ -521,7 +521,7 @@ const timeLabel = () => `${ui('dayN', { n: S.time.day })} · ${ui('ph_' + PHASES
 // ---------- the course of the story (js/scenes.js) ----------
 const { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, meetEvent, tryAgain, resolve, backToStep, isBack } = window.PARTS.scenes({
   get S() { return S; }, set CH(c) { CH = c; },
-  R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft: (...a) => openCraft(...a), openStables: () => openStables(), showCheck, storyDc, choiceBonus: c => choiceBonus(c),
+  R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft: (...a) => openCraft(...a), openStore: () => openStore(), searchStop: () => searchStop(), openStables: () => openStables(), showCheck, storyDc, storyGrown, choiceBonus: c => choiceBonus(c),
   crewWith: (S_, role) => crewWith(S_, role), startFight: (...a) => startFight(...a), openMarket: (...a) => openMarket(...a), lookOver: (...a) => lookOver(...a)   // these start later
 });
 // ---------- design tokens per skill ----------
@@ -755,17 +755,25 @@ function helpTopicNow() {
   if (!S) return null;
   if (S.fight) return 'fights';
   if (VIEW === 'story' && /^w_(drink|eye|dice|arm|game_end)/.test(S.scene || '')) return 'tavern';
-  return ({ market: 'trade', craft: 'craft', recipes: 'craft', hero: heroTab === 'caravan' ? 'crew' : heroTab === 'gear' ? 'gear' : heroTab === 'pack' ? 'gear' : 'craft', story: 'choices', deck: 'tests', map: 'travel', skills: 'levels', quests: questTab === 'rep' ? 'reputation' : 'quests' })[VIEW] || null;
+  return ({ market: 'trade', craft: 'craft', recipes: 'craft', hero: heroTab === 'skills' ? 'levels' : heroTab === 'gear' ? 'gear' : heroTab === 'pack' ? 'gear' : 'craft', caravan: 'crew', store: 'trade', story: 'choices', deck: 'tests', map: 'travel', skills: 'levels', quests: questTab === 'rep' ? 'reputation' : 'quests' })[VIEW] || null;
 }
 // Back to where you were before the menu or a help page.
 function backFromMenu() { SCREEN = null; if (VIEW === 'story') { if (RESUME) RESUME(); else render(); } else openView(VIEW); }
 function helpTopic(id) { return ((window.HELP || {}).topics || []).find(t => t.id === id); }
+// What the story has not opened yet stays a hint (HELP.unlocks in data/help-en.js): a topic with when, or a line with data-when.
+const helpOpen = k => { const f = ((window.HELP || {}).unlocks || {})[k]; return !f || (!!S && !!f(S)); };
+const helpLater = h => `<span class="helplater">${ico('lock', 15, '#8A5A1A')}<span>${esc(h)}</span></span>`;
+function helpBody(t) {
+  if (t.when && !helpOpen(t.when)) return `<p>${helpLater(t.hint || ui('helpLater'))}</p>`;
+  const body = typeof t.body === 'function' ? t.body() : t.body;
+  return body.replace(/<li data-when="(\w+)" data-hint="([^"]*)">[\s\S]*?<\/li>/g, (m, k, h) => helpOpen(k) ? m.replace(/ data-when="\w+" data-hint="[^"]*"/, '') : `<li class="later">${helpLater(h)}</li>`);
+}
 function renderHelp(id, from) {
   const t = helpTopic(id); if (!t) return backFromMenu();
   SCREEN = 'help';
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="helpback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><span class="lab" style="color:#C9A56A">${ui('howToPlay')}</span></div>
-    ${parchment(`<div class="helpbody" style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px">${ico(t.icon, 22, '#8A5A1A')}<span style="font-family:var(--fell);font-size:24px;line-height:1.1;color:#231A12">${esc(t.title)}</span></span>${typeof t.body === 'function' ? t.body() : t.body}</div>`, 'padding:14px 16px 16px')}
+    ${parchment(`<div class="helpbody" style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px">${ico(t.icon, 22, '#8A5A1A')}<span style="font-family:var(--fell);font-size:24px;line-height:1.1;color:#231A12">${esc(t.title)}</span></span>${helpBody(t)}</div>`, 'padding:14px 16px 16px')}
     <button class="btn-dark" id="helpdone" style="margin-top:auto">${from === 'menu' ? ui('backToHow') : ui('backToGame')}</button></main>`);
   const back = () => from === 'menu' ? renderHow() : backFromMenu();
   $('#helpback').onclick = back; $('#helpdone').onclick = back;
@@ -773,7 +781,7 @@ function renderHelp(id, from) {
 // All pages of How to play, behind one button in the menu.
 function renderHow() {
   SCREEN = 'how';
-  const topics = ((window.HELP || {}).topics || []).map(t => `<button class="menurow" data-topic="${t.id}">${ico(t.icon, 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${esc(t.title)}</span>${ico('chev', 16, '#7D8C97')}</button>`).join('');
+  const topics = ((window.HELP || {}).topics || []).map(t => `<button class="menurow" data-topic="${t.id}">${ico(t.icon, 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(t.title)}</span>${t.when && !helpOpen(t.when) ? `<span style="font-size:12px;color:#7D8C97">${esc(ui('helpLaterShort'))}</span>` : ''}</span>${ico('chev', 16, '#7D8C97')}</button>`).join('');
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="howback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('howToPlay')}</h1></div>
     <div style="display:flex;flex-direction:column;gap:6px">${topics}</div>
@@ -852,9 +860,12 @@ function hud(variant) {
 }
 let VIEW = 'story';
 function nav() {
-  const items = [['story', 'book', ui('story2')], ...(S.world ? [['map', 'map', ui('map')]] : []), ['quests', 'quests', ui('quests')], ['hero', 'hero', ui('hero2')], ['skills', 'skills', ui('skills2')], ['deck', 'deck', ui('deck2')]];
-  return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id || (id === 'story' && (VIEW === 'market' || VIEW === 'craft' || VIEW === 'stables')) || (id === 'hero' && VIEW === 'recipes'); const col = on ? '#F2C46E' : '#9FB0BC';
-    const badge = id === 'skills' && S.talentPts ? S.talentPts : id === 'hero' && S.abilityPts ? S.abilityPts : id === 'quests' ? newQuests().length : 0;
+  // Caravan has a tab of its own in the open world (cart, crew); Skills is a tab under Hero (2 January 2027).
+  // Chapter 1: Story · Hero · Quests · Deck. The open world: Story · Map · Quests · Hero · Caravan · Deck.
+  const items = S.world ? [['story', 'book', ui('story2')], ['map', 'map', ui('map')], ['quests', 'quests', ui('quests')], ['hero', 'hero', ui('hero2')], ['caravan', 'cart', ui('caravanW')], ['deck', 'deck', ui('deck2')]]
+    : [['story', 'book', ui('story2')], ['hero', 'hero', ui('hero2')], ['quests', 'quests', ui('quests')], ['deck', 'deck', ui('deck2')]];
+  return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id || (id === 'story' && (VIEW === 'market' || VIEW === 'craft' || VIEW === 'stables' || VIEW === 'store')) || (id === 'hero' && (VIEW === 'recipes' || VIEW === 'skills') && !(VIEW === 'recipes' && S.world)) || (id === 'caravan' && VIEW === 'recipes' && S.world); const col = on ? '#F2C46E' : '#9FB0BC';
+    const badge = id === 'hero' ? (S.talentPts || 0) + (S.abilityPts || 0) : id === 'quests' ? newQuests().length : 0;
     const fresh = id === 'map' && !(S.flags || {}).map_seen && !on;   // the map is new: a dot until you open it
     return `<button class="navb" data-nav="${id}" style="color:${col}" ${on ? 'aria-current="page"' : ''}>${on ? '<span class="navdia"></span>' : ''}${badge ? `<span class="navbadge">${badge}</span>` : fresh ? `<span class="navnew" aria-label="${esc(ui('newW'))}">${esc(ui('newW'))}</span>` : ''}${ico(icon, 23, col)}<span class="navl">${label}</span></button>`; }).join('')}</nav>`;
 }
@@ -870,7 +881,9 @@ function openView(v) {
   if (VIEW === 'story') { const e = storyScroll(); LEFT = { screen: SCREEN, y: e ? e.scrollTop : 0 }; }
   if (v === 'map') S.flags.map_seen = true;
   if (v === 'quests') { questFresh = newQuests(); if (questFresh.length) { questTab = 'quests'; questOpen = questFresh[questFresh.length - 1]; } }
-  VIEW = v; ({ craft: craftView, recipes: recipesView, market: marketView, stables: stablesView, map: mapView, quests: questsView, hero: heroView, skills: treeView, deck: deckView })[v]();
+  if (v === 'skills') { heroTab = 'skills'; v = 'hero'; }
+  if (v === 'hero' && (heroTab === 'caravan' || heroTab === 'mats')) { v = S.world ? 'caravan' : 'hero'; heroTab = 'gear'; }
+  VIEW = v; ({ craft: craftView, recipes: recipesView, market: marketView, stables: stablesView, map: mapView, quests: questsView, hero: heroView, caravan: caravanView, store: storeView, deck: deckView })[v]();
 }
 function bindChrome() {
   document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => openView(b.dataset.nav));
@@ -882,7 +895,13 @@ function bindChrome() {
 function sceneKind(id, sc) { if (/^(ev|wv)_/.test(id) && /^(City|Road) Event/.test(sc.title || '')) return sc.title.startsWith('Road') ? 'road' : 'city'; return 'scene'; }
 // A test in the story is never out of reach either: never above your skill (with what the choice adds) +2 (rules: combat.reach).
 // A choice marked noReach keeps its difficulty: a game where you pick how high to aim (data/tavern.js).
-function storyDc(c) { if (c.noReach) return c.check[1]; return Math.min(c.check[1], skill(S, c.check[0]) + choiceBonus(c) + R.combat.reach); }
+// In the open world it grows with your level (rules: storyGrow) where you are good at it; work you can do again stays as it is.
+function storyGrown() { return S.world ? R.storyGrow.at.filter(l => S.level >= l).length : 0; }
+function storyDc(c) {
+  const base = c.check[1]; if (c.noReach) return base;
+  const mine = skill(S, c.check[0]) + choiceBonus(c), grown = c.repeat || c.cooldown ? base : Math.max(base, Math.min(base + storyGrown(), mine - R.storyGrow.under));
+  return Math.min(grown, mine + R.combat.reach);
+}
 function choiceParts(c) {
   const ok = meets(c); const chips = [];
   if (c.check) chips.push(chip(ui('testChip', { s: sname(c.check[0]), v: skill(S, c.check[0]) + choiceBonus(c), d: storyDc(c) }), 'skill:' + c.check[0], 'deck'));
@@ -913,6 +932,8 @@ function render() {
   // The travel log of a journey with a road event: shown once the event is over and you are in town.
   if (S.arrival && !S.fight && !/^(wv_|ev_)|^w_travel$/.test(S.scene || '')) { S.notes = S.notes || []; S.notes.unshift(S.arrival); S.arrival = null; }
   // A search party meets you when you arrive in town, so not on the road: the road event comes first.
+  // A search party: its days go by wherever you are (the purse, a letter), and it meets you when you arrive in its town.
+  // Not on the road: the road event comes first, and a letter finds you in the next town.
   if (S.world && window.EXPED && (S.crew || []).some(m => m.away) && !onTheRoad()) returnParties();
   // News of the night (wages, a wound) waits while you lie in the dark: you read it when you wake up.
   const dark = !!(CH.scenes[S.scene] || {}).dark;
@@ -1027,7 +1048,7 @@ function kindRows(rows) { return rows.map(([k, text]) => { const b = ACTION_BADG
   const badge = k === '@back' ? `<span class="backbadge" style="position:static">${ico('goback', 18, '#F2C46E', 2)}</span>` : k[0] === '#' ? `<span class="shield" style="width:30px;height:34px;flex-shrink:0">${shieldBadge(30, 34, k === '#fight' ? FIGHT_COLOUR : SKILL_STYLE.lore.badge)}<span class="shn">1</span></span>` : `<span class="backbadge actbadge" style="position:static;${badgeStyle(b)}">${ico(b[0], 18, b[1], 1.8)}</span>`;
   return `<div style="display:flex;align-items:center;gap:10px;margin:6px 0">${badge}<span>${text}</span></div>`; }).join(''); }
 // (H.kindNames, for the tests: every kind a badge exists for)
-const ACTION_BADGE = { '@chapter': ['book', '#A9E0DF', '#A9E0DF', 'actChapter'], '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@shop': ['coin', '#F2C46E', '#8A5A1A', 'actShop'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'] };
+const ACTION_BADGE = { '@chapter': ['book', '#A9E0DF', '#A9E0DF', 'actChapter'], '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@shop': ['coin', '#F2C46E', '#8A5A1A', 'actShop'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'], '@store': ['store', '#7FC0C1', '#2E6566', 'actVisit'] };
 function roman(n) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n] || String(n); }
 function renderEvent(sc, kind) {
   SCREEN = 'event:' + S.scene;
@@ -1196,15 +1217,22 @@ const itemPic = (k, size, col, pct) => { const src = refPic('item:' + k); return
 const matPic = (m, size, pct) => { const src = refPic('mat:' + m); return src ? picImg(src, pct || 86) : ico(CR().mats[m].icon, size || 26, '#EDE3CC'); };
 function itemColour(k) { const it = R.items[k] || {}; if (it.quality && window.CRAFT) return CR().quality.colour[it.quality]; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' || it.kind === 'tool' ? '#7D8C97' : '#8C7BB8'; }
 const itemKind = k => { const it = R.items[k] || {}; return (it.quality ? ui('q_' + it.quality) + ' ' : '') + ui('kind_' + (it.kind || 'key')); };
+// Hero: Gear, Skills and Pack. Materials are the supplies on your cart, under Caravan (there are none before the open world).
+function heroTabs() {
+  const pts = (S.talentPts || 0) || null;
+  return tabs([['gear', ui('gear'), null, 'armour'], ['skills', ui('skills2'), pts, 'skills'], ['pack', ui('pack'), null, 'pack']], heroTab, 'htab');
+}
+function bindHeroTabs() { document.querySelectorAll('[data-htab]').forEach(b => b.onclick = () => { heroTab = b.dataset.htab; SEL = null; VIEW = 'hero'; heroView(); }); }
 function heroView() {
-  if (S.world && heroTab === 'mats') heroTab = 'caravan';   // in the open world your materials are the supplies on your cart
+  if (heroTab === 'caravan' || heroTab === 'mats') { heroTab = 'gear'; if (S.world) { VIEW = 'caravan'; return caravanView(); } }
+  if (heroTab === 'skills') { VIEW = 'hero'; return treeView(); }
   SCREEN = 'hero:' + heroTab;
   VIEW = 'hero';
-  const head = tabs([['gear', ui('gear'), null, 'armour'], ['pack', ui('pack'), null, 'pack'], ...(S.world ? [['caravan', ui('caravanW'), null, 'cart']] : [['mats', ui('materials'), null, 'bag']])], heroTab, 'htab');
+  const head = heroTabs();
   KVSHEET = '';
-  const body = heroTab === 'gear' ? gearTab() : heroTab === 'mats' ? matsTab() : heroTab === 'caravan' ? caravanTab() : packTab();
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${heroTab === 'caravan' ? coach('caravan') : heroTab === 'gear' ? coach('gear') : ''}${body}</main>${KVSHEET}${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
-  document.querySelectorAll('[data-htab]').forEach(b => b.onclick = () => { heroTab = b.dataset.htab; SEL = null; heroView(); });
+  const body = heroTab === 'gear' ? gearTab() : packTab();
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${heroTab === 'gear' ? coach('gear') : ''}${body}</main>${KVSHEET}${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
+  bindHeroTabs();
   document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { packFilter = b.dataset.pf; SEL = null; heroView(); });
   const act = $('#tipact'); if (act) act.onclick = () => itemAction(act.dataset.act);
   const dr = $('#tipdrop'); if (dr) dr.onclick = () => itemAction('drop');
@@ -1213,6 +1241,20 @@ function heroView() {
   bindCaravan();
   const ob = $('#openbook'); if (ob) ob.onclick = () => { CR_FROM = 'hero'; BOOK_OPEN = null; openView('recipes'); };
   bindSel(heroView); bindChrome();
+}
+// Caravan (open world): Cart (your cart, cargo and supplies) and Crew (who travels with you).
+let caravanPart = 'cart';
+function caravanView() {
+  VIEW = 'caravan'; SCREEN = 'caravan:' + caravanPart;
+  if (SEL && SEL.startsWith('crew:')) caravanPart = 'crew';
+  const head = tabs([['cart', ui('cartW'), null, 'cart'], ['crew', ui('crewW'), (S.crew || []).length || null, 'party'], ['store', ui('storehouseW'), null, 'store']], caravanPart, 'ctab');
+  KVSHEET = '';
+  const body = caravanPart === 'store' ? storesTab() : caravanTab(caravanPart);
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${coach('caravan')}${body}</main>${KVSHEET}${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
+  document.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => { caravanPart = b.dataset.ctab; SEL = null; caravanView(); });
+  bindCaravan();
+  const ob = $('#openbook'); if (ob) ob.onclick = () => { CR_FROM = 'caravan'; BOOK_OPEN = null; openView('recipes'); };
+  bindSel(caravanView); bindChrome();
 }
 // Can this be thrown away? Story items (keep) never; others only when nothing in this chapter asks for them.
 let DROPPING = null;
@@ -1828,7 +1870,8 @@ const PART = {
   get VIEW() { return VIEW; }, set VIEW(v) { VIEW = v; },
   get SEL() { return SEL; }, set SEL(v) { SEL = v; },
   get RESUME() { return RESUME; }, set RESUME(v) { RESUME = v; },
-  get heroTab() { return heroTab; }, set heroTab(v) { heroTab = v; },
+  get heroTab() { return heroTab; }, set heroTab(v) { heroTab = v; }, heroTabs, bindHeroTabs, caravanView,
+  get caravanPart() { return caravanPart; }, set caravanPart(v) { caravanPart = v; },
   get CR_FROM() { return CR_FROM; }, set CR_FROM(v) { CR_FROM = v; },
   get BOOK_OPEN() { return BOOK_OPEN; }, set BOOK_OPEN(v) { BOOK_OPEN = v; },
   get PACKMSG() { return PACKMSG; }, set PACKMSG(v) { PACKMSG = v; },
@@ -1871,6 +1914,8 @@ const { startFight, landed, learnInFight, renderFight, renderReport, talentDmg, 
 const { T, openMarket, marketView, today, shopPanel, bindShop, matSalePrice, gname, gdesc, packCap, tradeClosed,
   ensureTrade, pickOne, shopCost, goodPic, cartUsed } = Object.assign(PART, window.PARTS.trade(PART));
 const { mapView, enterWorld, findRoute } = Object.assign(PART, window.PARTS.map(PART));
+const { openStore, storeView, storesTab } = Object.assign(PART, window.PARTS.storeView(PART));
+const { searchStop, partyCards, wageSheet, bindWages } = Object.assign(PART, window.PARTS.searchView(PART));
 H.shopCost = shopCost; H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 
 keepScrollOnRedraw($('#app'));

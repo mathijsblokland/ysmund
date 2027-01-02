@@ -2,6 +2,33 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'story-unlocks', version: '0.1.5', date: '2027-01-02', title: 'Earned along the way',
+    items: [
+      'Storehouses open with the story: Brenna in Greyhold has trouble in her storehouse, and the Salt Vaults in Saltmere want your name in their ledger. Other towns follow once they like you. A town that turns against you shuts its storehouse too.',
+      'Hallvard builds a covered wagon once you bring him Guild iron, and later workshops for your cart, if you can find the drawings.',
+      'The deep search opens after The Hollow Below.',
+      'What you already own stays yours.',
+      'How to play only gives a hint of what is still to come, until it is yours.'
+    ] },
+  { v: 'search-parties-v2', version: '0.1.5', date: '2027-01-02', title: 'Search parties, planned with care',
+    items: [
+      'Plan a search on one page: short, long or deep, who goes, and a party ledger with what they bring, the odds and what they might find.',
+      'You pay a wage purse for the search and the days they wait for you. What is left comes back when you meet them.',
+      'Late? A letter comes. Unpaid, they sell their finds, grow sullen, and at last walk out. Send wages by courier from Caravan → Crew.',
+      'While they are out, a card in Caravan → Crew shows how far along they are. What does not fit on your cart stays behind.'
+    ] },
+  { v: 'storehouse', version: '0.1.5', date: '2027-01-02', title: 'A storehouse in every market town',
+    items: [
+      'Rent a room in a storehouse for fifty days and choose how many crates and stacks it holds. Tap to move things between your cart and the storehouse.',
+      'At the market of that town you can sell straight from your storehouse, the same way as from your cart.',
+      'Friends of the town pay less. If the rent runs out, the door stays locked until you pay, with a fine. Food does not spoil there.',
+      'Caravan → Storehouse shows what you keep in each town.'
+    ] },
+  { v: 'caravan-tab', version: '0.1.5', date: '2027-01-02', title: 'Your caravan has a tab of its own',
+    items: [
+      'In the open world, Caravan sits in the bar at the bottom, with two tabs: Cart for your cart, cargo and supplies, and Crew for the people who travel with you.',
+      'Skills moved under Hero, next to Gear and Pack. Points to spend show on Hero.'
+    ] },
   { v: 'fair-fights', version: '0.1.5', date: '2027-01-02', title: 'Every fight is a real fight',
     items: [
       'Growing stronger and wearing better gear now truly helps you, and a fight stays exciting at every level.',

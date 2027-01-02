@@ -1,6 +1,10 @@
 // How to play: the help pages in the menu (topics), the "?" on a screen (it opens one topic), and the short
 // tips the first time you see a screen (tips). British English, short, and true to the rules in data/*.js:
 // when a rule changes there, change it here too. Tests check that every tip points to a topic that exists.
+//
+// What the story opens later stays a hint until you have it (unlocks, below): a topic with when: 'key' shows only its
+// hint, and a <li data-when="key" data-hint="..."> in a body shows only its hint. Keep a hint short and vague: that
+// there is more to come, not what or where.
 window.HELP = {
   topics: [
     { id: 'choices', icon: 'talk', title: 'Reading your choices',
@@ -28,7 +32,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>In town something may happen while you walk about. Travel on and come back for more.</li>
 <li>Your <b>achievements</b> and a look back at each finished chapter are in the journal too.</li></ul>` },
     { id: 'tests', icon: 'deck', title: 'Tests and the Fate Deck',
-      body: `<p>When something could go either way, you make a <b>test</b>: your ability against a difficulty. You draw a card from your <b>Fate Deck</b> and add it to your ability. Reach the difficulty and you succeed.</p>
+      body: `<p>When something could go either way, you make a <b>test</b>: your ability against a difficulty. You draw a card from your <b>Fate Deck</b> and add it to your ability. Reach the difficulty and you succeed. As you gain levels, stories ask a little more of what you are good at, and a failure can hurt more.</p>
 <ul><li>Most cards change your ability a little, up or down. A <b>Miss</b> fails, whatever your ability. A <b>×2</b> makes your ability count double.</li>
 <li>A <b>Curse</b> card makes a test fail; a <b>Blessing</b> works like a ×2. Both leave the deck once drawn.</li>
 <li>After a <b>Miss</b> or a <b>×2</b> all your cards are shuffled together again. Until then, what you drew stays out: after a run of bad cards, better ones are left. Some skills take bad cards out or add good ones. Others swap ordinary cards for <b>class cards</b>: they count as 0, but in a fight they do something extra.</li>
@@ -72,7 +76,7 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
       body: `<p>Xp comes from tests, fights, quests, orders you deliver on time, new recipes you discover and things you make for the first time. Each new <b>level</b> gives you:</p>
 <ul><li><b>More maximum health.</b></li>
 <li><b>An ability point</b> (Hero → Gear, under Abilities) to raise an ability. The ability you fight with makes your attacks land more often.</li>
-<li><b>A skill point</b> (Skills): a new action, a passive bonus or a better Fate Deck. The Skills page is one tree: the picture of your class in the middle and three paths outwards. Drag and pinch to look around. At every step of a path you choose <b>one of two</b> skills, and the other closes. Further steps open as you grow, and cost more; the last is your mastery, and you only get one.</li>
+<li><b>A skill point</b> (Hero → Skills): a new action, a passive bonus or a better Fate Deck. The Skills page is one tree: the picture of your class in the middle and three paths outwards. Drag and pinch to look around. At every step of a path you choose <b>one of two</b> skills, and the other closes. Further steps open as you grow, and cost more; the last is your mastery, and you only get one.</li>
 <li>Straight down runs the path of your <b>folk</b>, with the skill of your origin at the end.</li>
 <li>Changed your mind? There is one place where you can choose your class skills again: the pool under Saltmere Abbey. It costs some crowns.</li></ul>` },
     { id: 'travel', icon: 'map', title: 'Travel and the map',
@@ -88,18 +92,21 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <ul><li>A town sells what it makes cheaply and pays well for what it wants. Buy where a good is made, sell where it is wanted.</li>
 <li>Every crate of the same good costs a little more to buy and fetches a little less to sell. A mixed load pays better.</li>
 <li>Prices settle back over a few days. The map remembers what you saw at each market.</li>
+<li data-when="storehouse" data-hint="Later on, somebody may trust you with a place to keep your goods.">Towns have a <b>storehouse</b>, but each storekeeper has to trust you first. Rent a room for fifty days, with as many crates and stacks as you choose, and leave goods there. You can sell straight from it at the market of that town. Friends of the town pay less. Let the rent run out and the door stays locked until you pay, with a fine. When a town turns against you, its storehouse shuts its doors, like its market. Caravan → Storehouse shows what you keep where.</li>
 <li><b>Orders</b> ask you to deliver something somewhere, for crowns and reputation. The crates take room on your cart. Too late, and you get half the pay and lose some goodwill.</li>
 <li>What you cooked or made, you sell to a keeper in town: at the bar, the smith's, the hunters' fire. Some towns like a thing more and pay extra. Every piece you sell lowers the price there for a while.</li>
 <li>Under Buy, <b>Loose</b> materials for cooking and crafting go in your supplies. A market has only so much of each, and it refills every day. The news moves them too: when ice closes the harbour, there is no cod. Under Sell, the market buys them back, for less.</li>
 <li>Some crates open into loose materials (salt, wine, spices, iron ore, whale oil), and loose ones pack back into a crate. Tap a crate or a stack in the Caravan tab.</li>
 <li>Every journey <b>wears your cart</b>: more on a dangerous road, at night, and with a heavy load. The Caravan tab shows its condition, and the map warns you when it may not last the journey. A rickety cart can break down, and then you lose part of your load. Grease the wheels in the Caravan tab, repair it there with iron ore and pine resin, or have it mended by Hallvard in Ysmund or the smith in Greyhold.</li>
-<li>Hallvard the wainwright in Ysmund sells bigger carts: more crates, more stacks of supplies, more crew. From a mule cart on, he can also build a <b>workshop</b> on the back: a forge, an alchemist's chest or a workbench. It takes crate room, and lets you craft on the road. Cooking you can always do at your cart.</li></ul>` },
+<li>Hallvard the wainwright in Ysmund sells bigger carts: more crates, more stacks of supplies, more crew. Cooking you can always do at your cart.</li>
+<li data-when="wagon" data-hint="Hallvard has more in his shed than he shows you now.">Hallvard builds a <b>covered wagon</b> too: the most room, a third seat, and no weather spoils your load.</li>
+<li data-when="workshops" data-hint="One day, your cart may carry more than goods.">From a mule cart on, Hallvard can build a <b>workshop</b> on the back: a forge, an alchemist's chest or a workbench. It takes crate room, and lets you craft on the road.</li></ul>` },
     { id: 'crew', icon: 'party', title: 'Crew',
       body: `<p>Crew travel with you on your cart. Each has a <b>role</b>, a wage per day and a mood. Look for people at the inns: now and then there are new faces. You first see what someone does, costs and wants, and then decide. A bigger cart has seats for more.</p>
 <ul><li><b>Guard</b>: fewer road events, and strikes first in a fight. <b>Scout</b>: fewer road events, and the night is no worse. <b>Trader</b>: better prices. <b>Gatherer</b>: one more find on the road and when you gather. <b>Cook</b>: the crew eat well, and helps you cook.</li>
 <li>Wages are paid every day, in town or on the road. Not paying hurts their mood badly.</li>
 <li>On the road the crew eat one food a day from your stores. Road food you cooked goes first (trail bread, smoked cod, pemmican, ship biscuit and more), then raw cod, kelp, snowberries or whale fat. A hungry day makes everyone unhappier. With a cook along they eat well and are happier after every journey.</li>
-<li>Unhappy crew leave. Every crew member has a goal of their own. Help them reach it and they say goodbye as a friend. Nobody does that in the first weeks. Tap someone in the Caravan tab to see how far along they are, and what changes their mood.</li>
+<li>Unhappy crew leave. Every crew member has a goal of their own. Help them reach it and they say goodbye as a friend. Nobody does that in the first weeks. Tap someone under Caravan → Crew to see how far along they are, and what changes their mood.</li>
 <li>Crew can also go on <b>search parties</b> for you.</li></ul>` },
     { id: 'craft', icon: 'hammer', title: 'Cooking and crafting',
       body: `<p>Under <b>Cook &amp; Craft</b> you make food, remedies, gear and trade goods from <b>materials</b>.</p>
@@ -117,12 +124,14 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li>The more you make, the better you get: each craft has its own level, and some recipes need a higher one. As you grow, the tests get easier. The Recipe Book shows how far you are. At a new level you may choose one of two recipes; the other becomes a rumour you can still find.</li>
 <li><b>Your class's own craft</b> is tested with your class's ability: Fighter, Smithing with Arms; Mage, Runecraft with Arcana; Ranger, Leatherwork with Survival; Alchemist, Alchemy with Craft; Rogue, a few recipes with Stealth. Everyone can do every craft, but each class also makes <b>two pieces of gear</b> that no other class can. The Recipe Book shows them.</li>
 <li>Materials come from gathering, the road, the market and search parties. In the open world they are the supplies on your cart. You gather at the harbour in Ysmund, the hunters' fire at Hvitmark, the mine in Greyhold and the salt flats at Saltmere: it takes time, each place gives only so much a week, and a failed try finds nothing. With full supplies you cannot gather.</li></ul>` },
-    { id: 'search', icon: 'compass', title: 'Search parties',
-      body: `<p>From some towns you can send crew to search a ruin, a wreck or a deep mine. They are gone for a few days.</p>
-<ul><li>Pick crew with the right roles and ability for the site; a good search brings materials, crowns and sometimes something unique.</li>
-<li>Some sites are more dangerous than others: send the roles the site asks for.</li>
-<li>A site has only so much to give; after a few good searches it needs time to fill up again.</li>
-<li>When they are back, you hear their report the next time you are in that town.</li></ul>` },
+    { id: 'search', icon: 'compass', title: 'Search parties', when: 'search', hint: 'Once you have crew, they may go where you have no time to go yourself.',
+      body: `<p>From some towns you can send crew to search a ruin, a wreck or a deep mine: a <b>short</b> look of two days or a <b>long</b> search of five.</p>
+<ul><li>Pick who goes. The party ledger shows what each of them brings, the odds and what they might find. A longer search brings more.</li>
+<li data-when="deep" data-hint="Some places go deeper than a long search can reach. Not yet.">A <b>deep</b> search takes seven days: the rarest finds, but someone may come back hurt. A guard helps with that. It uses up more of a site.</li>
+<li>You pay a <b>wage purse</b> up front: their wages for the search, and for the days they wait in town afterwards. When you meet them, what is left comes back to you.</li>
+<li>Not back before the purse is empty? A letter comes. They sell the common finds to eat, then their mood sinks, and at last they sell the rare finds too and walk out, and the town thinks less of you. Send wages by courier from <b>Caravan → Crew</b> to stop it, from any town.</li>
+<li>What does not fit on your cart, they leave behind.</li>
+<li>A site has only so much to give; after a few good searches it needs time to fill up again.</li></ul>` },
     { id: 'tavern', icon: 'coin', title: 'Games at the inns',
       body: `<p>Some inns have a game for a few crowns. You play it with your <b>Fate Deck</b>, like any test, but it gives no experience.</p>
 <ul><li><b>The drinking contest</b> at the Frozen Kettle in Ysmund: a Survival test every round, and every round harder. The first one who cannot finish loses, and the winner takes both stakes. </li>
@@ -155,6 +164,14 @@ ${window.ONLINE_API.on() ? `<li>With <b>an account</b>, in the menu, your heroes
 <p>See your standing in the journal under <b>Reputation</b>. A pale mark shows where you stood a few days ago, with the reason it moved. Tap a faction to see what they give you, what wins them and what costs you.</p>` }
   ],
   // The first time you see a screen: one short card. topic: the page "More" opens.
+  // When a part of How to play is yours: what the story has opened for this hero (see the note at the top).
+  unlocks: {
+    storehouse: S => !!(S.flags.store_greyhold || S.flags.store_saltmere || Object.keys(S.stores || {}).length),
+    wagon: S => !!S.flags.wagon_ok || (S.cart || {}).kind === 'covered_wagon',
+    workshops: S => !!S.flags.workshops_ok || !!(S.cart || {}).fit,
+    deep: S => !!S.flags.ch2_done,
+    search: S => !!S.world && ((S.crew || []).length > 0 || !!(S.stats || {}).searches)
+  },
   tips: {
     fight: { title: 'Your first fight', text: 'Lowest initiative goes first. Pick an action; with more enemies, tap the one you attack. Your basic attack works every turn.', topic: 'fights' },
     market: { title: 'The market', text: 'Buy what this town makes, sell it where it is wanted. Goods go on your cart. A mixed load pays better than one kind.', topic: 'trade' },

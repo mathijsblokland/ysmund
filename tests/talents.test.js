@@ -37,7 +37,7 @@ test('talents: a save from before gets its class talents back as points, once; t
   S.level = 5; S.perks.push('rune_sight', 'firebolt', 'adaptable'); S.skills.lore = lore + 1; S.talentPts = 0; delete S.treeV;
   const g2 = g.reload(), s = g2.S;
   assert.ok(!s.perks.includes('firebolt') && s.perks.includes('adaptable')); assert.equal(s.skills.lore, lore);
-  assert.equal(s.talentPts, 5 + 1 + 2 - 1); g2.q('[data-nav=skills]').click(); assert.ok(g2.q('#treenews')); g2.q('#treeok').click(); assert.equal(g2.q('#treenews'), null);
+  assert.equal(s.talentPts, 5 + 1 + 2 - 1); (g2.q('[data-nav=hero]').click(), g2.q('[data-htab=skills]').click()); assert.ok(g2.q('#treenews')); g2.q('#treeok').click(); assert.equal(g2.q('#treenews'), null);
   s.perks.push('firebolt'); assert.ok(g2.reload().S.perks.includes('firebolt'), 'only once');
 });
 test('talents: choosing again is possible in one place, after a story and a page that names what you lose', () => {
@@ -51,7 +51,7 @@ test('talents: choosing again is possible in one place, after a story and a page
   assert.equal(S.gold, 80); assert.ok(!S.perks.includes('aimed_shot')); assert.equal(S.talentPts, 5); g.at('w_sm_abbey'); assert.ok(!g.has('Ask about the pool'));
 });
 test('talents: the tree shows forks, a choice on parchment, and the level-up sends you there and back', () => {
-  const g = game().start({ cls: 'rogue' }); g.q('[data-nav=skills]').click();
+  const g = game().start({ cls: 'rogue' }); (g.q('[data-nav=hero]').click(), g.q('[data-htab=skills]').click());
   assert.equal(g.all('.tn').length, 24 + 3 + 1); g.q('[data-sel="perk:backstab"]').click(); assert.equal(g.all('.tcard').length, 2);
   g.q('[data-learn="backstab"]').click(); assert.ok(g.S.perks.includes('backstab')); assert.match(g.q('[data-card="shadowstep"]').textContent, /Closed/);
   g.q('#popclose').click(); assert.equal(g.q('.tsheet'), null);

@@ -33,9 +33,9 @@ function hero(cls, lvl, seed, mode) {
   for (let k = 0; k < 30 && g.q('#lvok'); k++) g.q('#lvok').click();
   while (S.level < lvl) { S.level++; S.abilityPts++; S.talentPts++; S.baseHp += 2; }
   while (S.abilityPts > 0) { S.skills[MAIN[cls]] = (S.skills[MAIN[cls]] || 0) + 1; S.abilityPts--; }
-  g.q('[data-nav=skills]').click();
+  (g.q('[data-nav=hero]').click(), g.q('[data-htab=skills]').click());
   // Like a player who prepares for a fight: talents that do something in one first, story talents last.
-  for (let k = 0; k < 40; k++) { const c = g.all('.tn.can').map(b => b.dataset.sel.slice(5)).sort((a, b) => (R.perks[a].type === 'key') - (R.perks[b].type === 'key')); if (!c.length) break; g.w.H.learnTalent(S, c[0]); g.q('[data-nav=skills]').click(); }
+  for (let k = 0; k < 40; k++) { const c = g.all('.tn.can').map(b => b.dataset.sel.slice(5)).sort((a, b) => (R.perks[a].type === 'key') - (R.perks[b].type === 'key')); if (!c.length) break; g.w.H.learnTalent(S, c[0]); (g.q('[data-nav=hero]').click(), g.q('[data-htab=skills]').click()); }
   g.q('[data-nav=story]').click();
   if (process.env.GEAR) for (const k of KIT[cls]) S.gear[R.items[k].slot] = k;
   if (mode === 'wapen') S.gear.main = WEAPON[cls];

@@ -61,3 +61,17 @@ test('settings stay on this device: vibration and tips', () => {
   g.q('#prefvib').click(); assert.equal(JSON.parse(g.w.localStorage.getItem('ysmund_prefs')).vibrate, false);
   assert.equal(g.q('#prefvib').getAttribute('aria-checked'), 'false');
 });
+
+test('what the story has not opened yet is a short hint in How to play, until it is yours', () => {
+  const g = inWorld(); const S = g.S;
+  const page = id => { g.q('#hMenu').click(); g.q('#menuhow').click(); const row = g.q(`[data-topic="${id}"]`).textContent; g.q(`[data-topic="${id}"]`).click(); const t = text(g); g.q('#helpdone').click(); g.q('#howdone').click(); g.q('#menudone').click(); return { row, t }; };
+  let p = page('trade');
+  assert.doesNotMatch(p.t, /fifty days|covered wagon|workshop on the back/); assert.match(p.t, /a place to keep your goods/); assert.match(p.t, /more in his shed/);
+  p = page('search');
+  assert.match(p.row, /Later in the story/); assert.doesNotMatch(p.t, /wage purse/);
+  S.flags.store_greyhold = true; S.flags.wagon_ok = true; S.flags.workshops_ok = true; S.flags.ch2_done = true; g.w.H.joinNamed(S, 'rurik');
+  p = page('trade');
+  assert.match(p.t, /fifty days/); assert.match(p.t, /covered wagon/); assert.match(p.t, /workshop/); assert.doesNotMatch(p.t, /more in his shed/);
+  p = page('search');
+  assert.doesNotMatch(p.row, /Later in the story/); assert.match(p.t, /wage purse/); assert.match(p.t, /seven days/);
+});

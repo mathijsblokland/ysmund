@@ -49,7 +49,7 @@ test('hero: spending an ability point keeps the scroll position', () => {
 
 test('skills: selecting a skill in the tree keeps the scroll position', () => {
   const g = game(); startHero(g);
-  g.q('[data-nav=skills]').click(); g.scroll(200);
+  (g.q('[data-nav=hero]').click(), g.q('[data-htab=skills]').click()); g.scroll(200);
   g.q('[data-sel^="perk:"]').click();
   assert.equal(g.top(), 200);
 });

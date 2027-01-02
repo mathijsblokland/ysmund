@@ -86,6 +86,7 @@ function draw() {
       ]),
   );
   drawReview(data);
+  drawUnderstanding(data.review?.understanding);
   drawFarms(rows);
   drawAudit(data.benchmark);
   drawBenchmark(rows, s);
@@ -1091,4 +1092,115 @@ function drawReview({ review, status }) {
       b.quests.join(', '),
     ]),
   );
+}
+
+function drawUnderstanding(u) {
+  el('understanding').hidden = !u;
+  if (!u) return;
+  const names = {
+    recipe: 'Recepten',
+    station: 'Werkplaatsen',
+    make: 'Bereiden',
+    supplies: 'Voorraad',
+    caravan: 'Kar en uitrusting',
+    crate: 'Kratten',
+    trade: 'Handel',
+    journal: 'Dagboek',
+    combat: 'Gevecht',
+    steps: 'Stappen',
+  };
+  const labels = {
+    ready: 'Gereed recept gezien',
+    ingredients: 'Ingrediënten bekeken',
+    missing: 'Tekort gezien',
+    attempt: 'Bereiding gekozen',
+    draw: 'Kaart getrokken',
+    crafted: 'Gemaakt',
+    purchase: 'Ingekocht',
+    sale: 'Verkocht',
+    profit: 'Winstgevende verkoop',
+  };
+  el('recognition').textContent =
+    u.measured +
+    ' van ' +
+    u.total +
+    ' evaluaties gemeten · ' +
+    fmt(u.unclassified) +
+    ' van ' +
+    fmt(u.controls) +
+    ' getoonde opties zonder categorie';
+  const probes = Object.entries(u.checks || {});
+  if (probes.length)
+    el('recognition').textContent +=
+      ' · Voorcontrole ' + probes.filter(([, ok]) => ok).length + '/' + probes.length;
+  el('coverageWarnings').textContent = u.warnings.join(' · ') || 'Geen waarschuwingen voor schermherkenning';
+  el('coverageWarnings').style.color = u.warnings.length ? '#ffcd85' : '';
+  table(
+    'mechanics',
+    ['Onderdeel', 'Gezien', 'Gekozen', 'Resultaat'],
+    u.mechanics.map((x) => [names[x.type], x.seen, x.used, x.outcome ?? '–']),
+  );
+  el('stages').textContent = Object.entries(labels)
+    .map(([k, label]) => label + ' ' + (u.stages[k] || 0))
+    .join(' · ');
+  table(
+    'unknownActions',
+    ['Zichtbaar label', 'Gezien', 'Gekozen', 'Taak', 'Stap'],
+    u.unknown.map((x) => [x.label, x.count, x.chosen, x.task, x.step]),
+  );
+  el('changedSources').textContent =
+    u.changed === null
+      ? 'Voor deze vergelijking ontbreekt een eerdere bestandsmeting.'
+      : u.changed.length +
+        ' gewijzigde bronnen ten opzichte van de referentierun. De koppeling is een indicatie op basis van de bestandsnaam.';
+  table(
+    'sourceDiff',
+    ['Gewijzigd', 'Gerelateerde metingen', 'Gekozen in sessies'],
+    (u.changed || []).map((f) => {
+      const group = /craft|recip/i.test(f)
+        ? ['make', 'station', 'recipe']
+        : /trade|market|shop/i.test(f)
+          ? ['trade']
+          : /cart|caravan/i.test(f)
+            ? ['caravan', 'crate', 'supplies']
+            : /quest|story/i.test(f)
+              ? ['journal']
+              : /fight|enem/i.test(f)
+                ? ['combat']
+                : [];
+      return [
+        f,
+        group.map((k) => names[k]).join(', ') || 'Algemeen',
+        group.map((k) => u.mechanics.find((x) => x.type === k)?.used ?? '–').join(', ') || '–',
+      ];
+    }),
+  );
+  table(
+    'openGoals',
+    ['Doel bij limiet', 'Sessies', 'Langste duur', 'Taak', 'Laatste questwijziging', 'Herhaalde actie'],
+    u.objectives.map((x) => [
+      x.goal,
+      x.n,
+      x.age,
+      x.task,
+      x.progress || '–',
+      x.route ? x.route.join(' × ') : '–',
+    ]),
+  );
+  table(
+    'repeatIncome',
+    ['Taak', 'Scène', 'Keuze', 'Stappen', 'Aantal', 'Goud', 'XP'],
+    u.repeated.map((x) => [x.task, x.place, x.label, x.first + '–' + x.last, x.count, x.gold, x.xp]),
+  );
+  table(
+    'milestones',
+    ['Stap', 'Sessies', 'H3 voltooid', 'Gemaakt', 'Gem. goud'],
+    u.marks.map((x) => [x.step, x.n, x.h3, x.crafted, fmt(x.gold)]),
+  );
+  el('afterStory').textContent =
+    u.afterH3 +
+    ' sessies verder gespeeld na H3 · ' +
+    Object.entries(u.post)
+      .map(([k, v]) => names[k] + ' ' + fmt(v))
+      .join(' · ');
 }

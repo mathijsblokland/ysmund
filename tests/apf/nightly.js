@@ -197,6 +197,7 @@ function parse(args) {
 async function main(args, snapshot) {
   const o = parse(args);
   fs.mkdirSync(folder, { recursive: true });
+  const compatibility = require('./understanding').preflight();
   if (o.benchmark) return benchmark(o.workers === 'auto' ? presets[o.performance] : ceiling(o));
   const id = o.resume || 'night-' + Date.now();
   const root = path.join(folder, id),
@@ -215,6 +216,7 @@ async function main(args, snapshot) {
         arch: process.arch,
         created: new Date().toISOString(),
         catalog: catalog(),
+        compatibility,
         personas,
         ...snapshot,
       };

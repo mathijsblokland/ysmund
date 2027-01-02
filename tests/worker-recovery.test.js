@@ -16,6 +16,7 @@ function fixture(t) {
   write('../aiplay.js', 'exports.base = __dirname');
   write('metrics.js', 'module.exports = {build:"b", policy:"p"}');
   write('player.js', 'exports.profiles = {merchant:{}}');
+  write('understanding.js', 'exports.preflight = () => ({ checks:{}, warnings:[] })');
   write('finish.js', 'exports.finish = async () => {}');
   write('reproduce.js', 'exports.reproduce = async () => [{verified:true, farms:1, matched:1}]');
   write('../game.js', 'exports.game = () => ({w:{CHAPTERS:{}, CRAFT:{recipes:{}}, RULES:{}, WORLD:{places:{}}, close(){}}})');

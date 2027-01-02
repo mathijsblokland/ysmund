@@ -230,3 +230,39 @@ The list reports logical file sizes. The retention preview keeps the five most r
 Training runs serially within each profile. After all available profiles have finished training, workers share read-only evaluations, dispatching the profile with the most tasks left first. A deadline can still interrupt a set of four modes. Game Health shows usable versus planned sessions per incomplete round and evaluation counts including absent profiles. For eight profiles, eight training sessions, two generations and twenty audit pairs, expect 832 sessions including 80 evaluations per profile.
 
 The activity label uses the last 100 actions. Two productive non-looping detours are evidence of free play. Three sightings of the same blocked condition on one objective take precedence. Mixed activity retains the original stall evidence and remains visible in route comparisons. These observations cannot establish enjoyment or a broken quest.
+
+## Visible interpretation and coverage (APF 139–150)
+
+Use a fresh night after this change. The decision fingerprint now includes the screen reader and driver.
+The original reference policy skips the new interpretation bonuses and keeps its original menu ranking.
+Neither the game rules nor the rewards are modified. No API key, model or external service is needed.
+
+- APF 139/140: visible.js takes public DOM roles, visible text, quantities and accessible labels.
+  Modal dialogs take priority. It reports unfamiliar controls with bounded examples and steps.
+  The interpreter receives no save object, scene graph, quest flags, reward data or future outcomes.
+  The existing driver still takes separate game-state measurements for logs and replay.
+- APF 141–145: recipe rows differ from station tabs. Ingredients use the displayed have/need counts.
+  The player can prefer a ready recipe, finish its card draw, notice missing materials and use
+  visible cart, crate, workshop, trade and journal hints. Unknown prices remain unknown.
+  English labels and shared words are heuristics. A match does not establish a correct route.
+  Shortage reminders expire after 40 observations or are replaced by another ingredient list.
+- APF 146–148: in Game Health choose Uitgebreide nachtanalyse en export laden, then
+  Wat herkent de speler? Training, evolution and technical failures are excluded.
+  Seen, chosen and measured outcomes count sessions independently. A gain in supplies can also
+  come from a quest. Selected options or an open objective alone do not prove player understanding.
+  Warnings include unclassified options above 25%, a mechanic seen in at least ten sessions but
+  never selected, and crafting in fewer than 10% of at least ten ready-recipe sessions.
+  These thresholds flag manual review. They do not determine strategy promotion or test success.
+- APF 149/150: an isolated preflight checks the actual journal objective, caravan supplies,
+  market and recipe sheet before each night, performance benchmark and standalone batch.
+  It uses a disposable test hero. Neither inventory nor decisions transfer to real playthroughs.
+  A missing start prevents a valid run. Partial compatibility warnings are recorded.
+  Source hashes in manifest.compatibility let Game Health show changed scripts against the
+  selected compatible reference. File-to-mechanic links are filename heuristics, not proof of cause.
+  Older exports have no per-file comparison.
+
+The export includes audit.understanding per session. Its bounded examples cover frequently
+repeated routes since the last observed objective change, repeated positive rewards between
+quest changes, and activity after H3. Marks at 750, 1500 and 3000 steps include only sessions
+still running at each mark. The last quest change can refer to a side quest. The original stall
+flag, raw trace and farm checks remain separate. Look up task and step in the local inspector.

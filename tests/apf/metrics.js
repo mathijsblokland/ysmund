@@ -28,6 +28,8 @@ const policy = fingerprint([
   'tests/apf/performance.js',
   ...[
     'review',
+    'visible',
+    'understanding',
     'farms',
     'strategy',
     'motives',
@@ -227,6 +229,6 @@ function tracker(run, first) {
 }
 const decisions = fingerprint([
   'tests/personas.js',
-  ...['strategy', 'motives', 'planner', 'player', 'learning'].map((x) => 'tests/apf/' + x + '.js'),
+  ...['driver', 'visible', 'strategy', 'motives', 'planner', 'player', 'learning'].map((x) => 'tests/apf/' + x + '.js'),
 ]);
 module.exports = { tracker, build, policy, decisions };

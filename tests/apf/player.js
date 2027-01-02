@@ -96,7 +96,17 @@ function player(persona, rng, config = {}) {
                 : Object.keys(p)[0];
       const diversion = config.explore && rng() < 0.1 ? Math.floor(rng() * s.actions.length) : -1;
       const combat = s.actions.some((x) => /vs \d+ · \d+ damage/.test(x.label));
+      const meaning = config.reference ? null : s.visible?.meaning;
+      // Reference keeps the original interface interpretation.
+      if (meaning) {
+        const ui = s.visible;
+        ui.recipes = meaning.actions.flatMap((x, i) =>
+          x?.type === 'recipe' && !x.selected && !/recipe book/i.test(x.label) ? [i] : [],
+        );
+        ui.offers = meaning.actions.map((x, i) => (x?.price != null && ui.offers[i] ? x : null));
+      }
       observation = assess(s, { weak, combat, creating, peak });
+      const restrict = meaning?.actions.some(Boolean);
       const ranked = s.actions
         .map((a, i) => {
           const key = [s.place, a.id === 'cnext' ? s.body.slice(0, 90) : a.id, a.label].join('|'),
@@ -195,6 +205,11 @@ function player(persona, rng, config = {}) {
             reasoning.why.push('eerdere nederlaag');
           }
           score += reasoning.value;
+          if (meaning && !creating && !combat) {
+            const [bonus, reason] = require('./visible').advice(meaning.actions[i], persona, visits);
+            score += bonus;
+            if (bonus) reasoning.why.push(reason);
+          }
           if (avoid?.has(a.label)) score -= 250;
           return {
             i,
@@ -208,6 +223,7 @@ function player(persona, rng, config = {}) {
             reasons: reasoning.why,
           };
         })
+        .filter((x) => !restrict || meaning.actions[x.i])
         .sort((a, b) => b.score - a.score);
       return {
         ...ranked[0],

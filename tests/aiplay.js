@@ -95,6 +95,7 @@ async function play(input = {}, replay, config = {}) {
     const progress = require('./apf/journey').journey(run, driver.snapshot);
     const inspect = require('./apf/research').research(run, driver.snapshot);
     const evaluate = require('./apf/outcomes').outcomes(run, driver.snapshot);
+    const watch = require('./apf/understanding').watch(run);
     const flows = require('./apf/farms').observe(driver.snapshot);
     const track = tracker(run, driver.snapshot);
     run.score = 0;
@@ -158,6 +159,7 @@ async function play(input = {}, replay, config = {}) {
         });
       log.push(entry);
       const before = hash(s);
+      const observedBefore = driver.snapshot;
       await driver.click(i);
       const prior = s;
       const previousMissionCount = driver.missions.length;
@@ -173,6 +175,7 @@ async function play(input = {}, replay, config = {}) {
       inspect(driver.snapshot, entry);
       config.onStep?.(entry.step, driver.snapshot);
       evaluate(driver.snapshot, entry);
+      watch(prior.visible?.meaning, i, entry, observedBefore, driver.snapshot);
       if (entry.step === 750)
         run.audit.at750 = {
           gold: s.gold,
@@ -226,6 +229,7 @@ async function play(input = {}, replay, config = {}) {
     if (checkpoints.at(-1).step !== log.length) await checkpoint(log.length, s);
     const { body, actions, ...end } = s;
     run.end = end;
+    watch.finish();
     require('./apf/outcomes').diagnose(run);
     require('./apf/research').advise(run);
     require('./apf/evidence').annotate(run);
@@ -335,12 +339,14 @@ async function main(args) {
   }
   if (input.fork != null || input.index != null) throw Error('Gebruik --replay bij een vertakking');
   const o = options({ out: base, ...input });
+  const compatibility = require('./apf/understanding').preflight();
   fs.mkdirSync(o.out, { recursive: true });
   const { summary, report } = require('./apf/report');
   for (let n = 0; n < o.runs; n++) {
     const params = { ...o, seed: (o.seed + n) >>> 0 };
     const agent = o.mode === 'baseline' ? null : memory(params);
     const r = await play({ ...params, seed: agent?.seed ?? params.seed }, null, agent?.config);
+    r.compatibility = compatibility;
     agent?.finish(r);
     const file = path.join(o.out, r.id);
     fs.writeFileSync(file + '.md', report(r));

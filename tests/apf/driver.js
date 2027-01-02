@@ -1,8 +1,9 @@
+const { readScreen, interpret } = require('./visible');
 const { random, classify } = require('./player');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 // Identical observation for both drivers. Never expose the full save to the policy.
-function observe(w = window) {
+function observe(w = window, read = readScreen) {
   const d = w.document,
     S = w.__ysmund.S,
     app = d.querySelector('#app');
@@ -37,6 +38,7 @@ function observe(w = window) {
     .querySelector('#hMenu')
     ?.parentElement?.nextElementSibling?.textContent?.match(/(\d+) nights/i);
   const visible = {
+    screen: read(app, taps, objective),
     locks: Array.from(app.querySelectorAll('.choice.locked:disabled'))
       .filter(
         (e) =>
@@ -193,6 +195,7 @@ async function open(o, restore) {
       } else g.q('[data-new]').click();
     }
     let taps, known, telemetry;
+    const memory = {};
     const missions = [];
     return {
       missions,
@@ -214,7 +217,9 @@ async function open(o, restore) {
           s = await page.evaluate(
             '(()=>{document.querySelectorAll("[data-apf]").forEach(e=>delete e.dataset.apf);const {taps,...s}=(' +
               observe.toString() +
-              ')();taps.forEach((e,i)=>e.dataset.apf=i);return s})()',
+              ')(window,' +
+              readScreen.toString() +
+              ');taps.forEach((e,i)=>e.dataset.apf=i);return s})()',
           );
         } else {
           s = observe(g.w);
@@ -231,6 +236,9 @@ async function open(o, restore) {
         telemetry = structuredClone(s.telemetry);
         delete s.telemetry;
         delete s.completed;
+        const ui = s.visible;
+        ui.meaning = interpret(ui.screen, memory);
+        delete ui.screen;
         for (const a of s.actions) a.kind = classify(a);
         // Preserve the original replay hash. These hints come exclusively from rendered controls.
         Object.defineProperty(s, 'visible', { enumerable: false });
@@ -257,4 +265,4 @@ async function open(o, restore) {
     throw e;
   }
 }
-module.exports = { open };
+module.exports = { open, observe };

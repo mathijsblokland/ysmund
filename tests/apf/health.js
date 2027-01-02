@@ -159,6 +159,7 @@ function data(id, ref) {
   return {
     review: {
       ...review.summarize(rows),
+      understanding: require('./understanding').summarize(rows, manifest, prev),
       coverage: review.coverage(rows, manifest),
       version: version && { id: version.id, ...review.comparison(rows, before, manifest, version) },
       signals: signals.map((x) => [x.task, x.index, x.priority]),

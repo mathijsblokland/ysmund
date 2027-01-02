@@ -211,3 +211,11 @@ test('a road event comes first; the search party meets you when you reach the to
   g.at('w_ysmund'); g.settle();
   assert.ok(!m.away, 'back once you are in town');
 });
+
+test('a search party from a save before v2 gets a purse, but pays nothing back', () => {
+  const g = inWorld(100); g.S.flags.spire_done = true; H(g).joinNamed(g.S, 'rurik');
+  const m = g.S.crew[0]; m.away = { site: 'skerry_point', back: g.S.time.day + 2, from: 'ysmund' }; delete g.S.parties;
+  g.S.time.day += 3; g.at('w_ysmund');
+  assert.doesNotMatch(g.q('#app').textContent, /Left in the wage purse|A letter from/);
+  g.settle(); assert.ok(!m.away);
+});

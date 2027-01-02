@@ -314,9 +314,9 @@
   // The days go by while they are away, wherever you are: the search ends, the purse runs dry, a letter comes.
   function partiesTick() {
     ensureCaravan(E.S); const now = today(E.S);
-    // Saves from before v2: a party without a purse waited as long as it took. Give it one.
+    // Saves from before v2: a party without a purse waited as long as it took. Give it one; you paid nothing into it, so nothing comes back.
     E.S.crew.filter(m => m.away && !partyOf(m.away.site)).forEach(m => { const id = m.away.site, party = partyAt(id); E.S.parties = E.S.parties || {};
-      E.S.parties[id] = { from: m.away.from, len: 'short', ids: party.map(x => x.id), per: perDay(party), out: m.away.back - 2, back: m.away.back, until: m.away.back + EX().maxWait, found: null, lost: 0, sold: 0, letter: false, paidTo: m.away.back + EX().maxWait }; });
+      E.S.parties[id] = { from: m.away.from, len: 'short', ids: party.map(x => x.id), per: perDay(party), out: m.away.back - 2, back: m.away.back, until: m.away.back + EX().maxWait, found: null, lost: 0, sold: 0, letter: false, paidTo: m.away.back + EX().maxWait, old: true }; });
     Object.keys(E.S.parties || {}).forEach(id => {
       const P = partyOf(id); if (!partyAt(id).length) { delete E.S.parties[id]; return; }
       if (!P.found && now >= P.back) searchDone(id);
@@ -353,7 +353,7 @@
       const all = Object.assign({}, F.common); Object.keys(F.rare).forEach(k => addTo(all, k, F.rare[k]));
       const want = Object.values(all).reduce((a, b) => a + b, 0), got = Object.keys(all).map(k => [k, giveMat(E.S, k, all[k])]).filter(([, n]) => n > 0);
       const kept = got.reduce((a, [, n]) => a + n, 0);
-      const back = Math.max(0, Math.floor(P.per * Math.max(0, P.until - today(E.S))));
+      const back = P.old ? 0 : Math.max(0, Math.floor(P.per * Math.max(0, P.until - today(E.S))));
       E.S.gold += F.gold + back;
       let extra = '';
       if (res !== 'failed') {

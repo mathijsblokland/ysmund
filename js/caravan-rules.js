@@ -239,6 +239,7 @@
   const siteDesc = id => (L().sites[id] || ['', ''])[1];
   const present = (S_ = E.S) => (ensureCaravan(S_).crew || []).filter(m => !m.away);
   const lenOf = k => EX().lengths[k] || EX().lengths.short;
+  const lenOpen = k => !EX().lengths[k].needs || !!E.S.flags[EX().lengths[k].needs];
   function siteState(id) {
     E.S.exped = E.S.exped || {}; const s = E.S.exped[id] = E.S.exped[id] || { n: 0, until: 0, unique: false };
     if (s.n >= EX().finds && today(E.S) >= s.until) s.n = 0;        // it has grown back
@@ -259,7 +260,7 @@
   // The wage purse: their wages for the days of the search and the days they wait.
   const partyCost = (id, ids, len, wait) => Math.ceil(perDay(present().filter(m => ids.includes(m.id))) * (lenOf(len).days + (wait || 0)));
   function sendParty(id, ids, len, wait) {
-    len = EX().lengths[len] ? len : 'short'; wait = Math.max(0, Math.min(EX().maxWait, wait || 0));
+    len = EX().lengths[len] && lenOpen(len) ? len : 'short'; wait = Math.max(0, Math.min(EX().maxWait, wait || 0));
     const site = EX().sites[id]; if (!site || pickedClean(id) || partyAt(id).length) return false;
     const party = present().filter(m => ids.includes(m.id)); if (!party.length) return false;
     const cost = partyCost(id, ids, len, wait); if (E.S.gold < cost) return false;
@@ -385,6 +386,7 @@
   H.present = S_ => present(S_);
   H.partyAt = (S_, id) => partyAt(id);
   H.partyOf = (S_, id) => partyOf(id);
+  H.lengthsOpen = () => Object.keys(EX().lengths).filter(lenOpen);
   H.partyChance = (S_, id, ids) => partyChance(id, present().filter(m => ids.includes(m.id)));
   H.sendParty = (S_, id, ids, len, wait) => sendParty(id, ids, len, wait);
   H.partyCost = (S_, id, ids, len, wait) => partyCost(id, ids, len, wait);

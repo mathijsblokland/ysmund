@@ -7,7 +7,7 @@ const { game } = require('./game');
 function inGreyhold() {
   const g = game().start().at('chapter_end', S => { S.flags.outcome = 'The True Light'; }); g.q('#toworld').click(); g.settle();
   const S = g.S; S.place = 'greyhold'; S.gold = 200; S.flags.craft_open = true; S.time.phase = 1;
-  S.cart.goods = { iron_ore: 4, furs: 2 }; S.cart.cost = { iron_ore: 2, furs: 5 }; S.mats = { cod: 12, hide: 5 }; for (const f in S.rep) S.rep[f] = 0;
+  S.cart.goods = { iron_ore: 4, furs: 2 }; S.cart.cost = { iron_ore: 2, furs: 5 }; S.mats = { cod: 12, hide: 5 }; for (const f in S.rep) S.rep[f] = 0; S.flags.store_greyhold = true;
   return g;
 }
 const visit = g => { g.at('w_greyhold'); [...g.w.document.querySelectorAll('#app .choice')].find(b => /Storehouse/.test(b.textContent)).click(); };

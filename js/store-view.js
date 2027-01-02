@@ -18,7 +18,14 @@
   // ---------- the rules ----------
   const storeOf = (S_, p) => (S_.stores || {})[p] || null;
   const hasStore = p => !!(T().markets || {})[p];   // every town with a market has a storehouse
-  const locked = (S_, p) => { const s = storeOf(S_, p); return !!s && today(S_) > s.until; };
+  // But not every storehouse lets you in. Greyhold: Brenna, after her story in chapter 2. Saltmere: the Salt Vaults, in
+  // chapter 3. Ysmund and Hvitmark: once Brenna's is open and the town likes you. A room you rent stays yours.
+  const friendOf = (S_, p) => { const f = ((T().markets || {})[p] || {}).faction; return !!f && (S_.rep[f] || 0) >= ST().likes; };
+  const OPENS = { greyhold: S_ => !!S_.flags.store_greyhold, saltmere: S_ => !!S_.flags.store_saltmere };
+  const known = (S_, p) => hasStore(p) && (!!storeOf(S_, p) || (OPENS[p] ? OPENS[p](S_) : !!S_.flags.store_greyhold && friendOf(S_, p)));
+  // Like the market: when the town is hostile, the storehouse shuts its doors too.
+  const shut = (S_, p) => !!H.tradeClosed && H.tradeClosed(S_, p);
+  const locked = (S_, p) => { const s = storeOf(S_, p); return !!s && (today(S_) > s.until || shut(S_, p)); };
   const used = s => ({ crates: Object.values(s.goods).reduce((a, b) => a + b, 0), stacks: stacksOf(s.mats) });
   const friendly = (S_, p) => { const f = ((T().markets || {})[p] || {}).faction; return !!f && (S_.rep[f] || 0) >= 2; };
   // What room costs: per crate and stack per day, less for friends.
@@ -36,7 +43,7 @@
     return rentCost(S_, p, crates, stacks, R.days) + (s ? R.fine : 0);
   }
   function rent(S_, p, crates, stacks) {
-    const R = ST(); S_.stores = S_.stores || {};
+    const R = ST(); S_.stores = S_.stores || {}; if (shut(S_, p) || !known(S_, p)) return false;
     const s = storeOf(S_, p), u = s ? used(s) : { crates: 0, stacks: 0 };
     crates = Math.max(0, Math.min(R.max.crates, crates)); stacks = Math.max(0, Math.min(R.max.stacks, stacks));
     const active = s && !locked(S_, p);
@@ -72,7 +79,7 @@
     into[m] = (into[m] || 0) + n; from[m] -= n; if (!from[m]) delete from[m];
     return true;
   }
-  Object.assign(H, { storeOf, storeRent: (S_, p, c, s) => rent(S_, p, c, s), storeQuote: quote, storeLocked: locked,
+  Object.assign(H, { storeOf, storeKnown: known, storeShut: shut, storeRent: (S_, p, c, s) => rent(S_, p, c, s), storeQuote: quote, storeLocked: locked,
     storeCrate: moveCrate, storeStack: moveStack, storeUsed: (S_, p) => used(storeOf(S_, p)) });
 
   // ---------- the screens ----------
@@ -122,7 +129,9 @@
       ${s && !lock ? `<button type="button" class="btn-line" id="strent" style="min-height:40px">${ico('key', 16, '#C9D6DE')}${esc(ui('rentW'))}</button>` : ''}</div>`;
     const msg = MSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(MSG)}</span></div>` : ''; MSG = '';
     let body;
-    if (!s || lock) {
+    if (shut(S, p)) {
+      body = `${section(ui('storeShutTitle'), `<div class="cvcard" style="gap:8px;border-color:#6A4A28"><span style="font-size:14.5px;line-height:1.4;color:#F2C46E">${esc(ui(s ? 'storeShutYours' : 'storeShut'))}</span></div>`)}`;
+    } else if (!s || lock) {
       const cheapest = rentCost(S, p, 1, 0, R.days);
       const gives = [['cart', 'storeGive1'], ['coin', 'storeGive2'], ['key', 'storeGive3']].map(([i, k]) => `<div style="display:flex;gap:10px;align-items:flex-start">${ico(i, 18, '#C9A56A')}<span style="font-size:14.5px;line-height:1.35;color:#D7DEE3">${esc(ui(k))}</span></div>`).join('');
       const stored = s ? `${section(ui('storeLockedTitle'), `<div class="cvcard" style="gap:8px;border-color:#6A4A28"><span style="font-size:14.5px;line-height:1.4;color:#F2C46E">${esc(ui('storeLockedText', { d: s.until, n: R.fine }))}</span></div>`)}` : '';
@@ -165,7 +174,7 @@
       const chip = lock ? E.darkChip(ui('lockedRent'), '#F2C46E', 'rgba(224,160,64,0.12)', 'rgba(224,160,64,0.5)', 'key', 11) : E.darkChip(ui('untilDay', { n: s.until }), '#A9D6D2', 'rgba(14,19,26,0.6)', '#3F7778', 'key', 11);
       return `<div class="cvcard" style="gap:10px${lock ? ';border-color:#6A4A28' : ''}"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-family:var(--fell);font-size:20px;color:#F3EBDA">${esc(W().places[p].name)}</span>${chip}</div>
         ${crates.length + stacks.length ? `<div class="pgrid six stlook">${crates.join('')}${stacks.join('')}</div>` : `<span style="font-size:13.5px;color:#9FB0BC">${esc(ui('storeEmpty'))}</span>`}
-        <span style="font-size:13px;color:${lock ? '#F2C46E' : '#9FB0BC'}">${esc(lock ? ui('storeLockedShort', { d: s.until }) : ui('storeFill', { a: u.crates, b: s.crates, c: u.stacks, d: s.stacks }))}</span></div>`; }).join('');
+        <span style="font-size:13px;color:${lock ? '#F2C46E' : '#9FB0BC'}">${esc(shut(S, p) ? ui('storeShutShort') : lock ? ui('storeLockedShort', { d: s.until }) : ui('storeFill', { a: u.crates, b: s.crates, c: u.stacks, d: s.stacks }))}</span></div>`; }).join('');
     return `${section(ui('storedInTowns'), cards, `<span style="font-size:12px;color:#9FB0BC">${esc(ui('lookOnly'))}</span>`)}<p class="crnote">${esc(ui('storesNote'))}</p>`;
   }
   return { openStore, storeView, storesTab };

@@ -158,6 +158,9 @@ test('delivery jobs: take the crates, carry them, get paid and trusted; late pay
 test('the wainwright in Ysmund sells carts and workshops on one screen', () => {
   const g = inWorld(300);
   g.pick('Visit the wainwright'); g.pick('Look at his carts and workshops');
+  assert.equal(g.q('[data-cart=covered_wagon]'), null, 'the covered wagon after his errand in chapter 2');
+  assert.equal(g.q('[data-fit=forge]'), null, 'workshops after his errand in chapter 3');
+  g.S.flags.wagon_ok = true; g.S.flags.workshops_ok = true; g.q('#stleave').click(); g.pick('Look at his carts and workshops');
   assert.equal(g.S.cart.kind, 'handcart');
   assert.equal(g.q('[data-cart=mule_cart]').getAttribute('aria-pressed'), 'true', 'the next cart up is picked');
   assert.equal(g.q('[data-fit=forge]').disabled, false);

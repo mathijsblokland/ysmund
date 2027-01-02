@@ -40,7 +40,7 @@
     const common = uniq(site.common).slice(0, 2).map(k => matName(k).toLowerCase()).join(` ${ui('and')} `);
     const finds = ui('mightFind_' + P.len, { c: common });
     const can = who.length && S.gold >= total;
-    const lens = Object.keys(Ls).map(k => `<button type="button" data-exlen="${k}" aria-pressed="${k === P.len}" class="${k === P.len ? 'on' : ''}"><b>${esc(ui('len_' + k))}</b><small>${esc(ui('nDays', { n: Ls[k].days }))}</small></button>`).join('');
+    const open = H.lengthsOpen(), lens = open.map(k => `<button type="button" data-exlen="${k}" aria-pressed="${k === P.len}" class="${k === P.len ? 'on' : ''}"><b>${esc(ui('len_' + k))}</b><small>${esc(ui('nDays', { n: Ls[k].days }))}</small></button>`).join('');
     const crew = here.map(m => { const on = !!P.pick[m.id], good = site.roles.includes(m.role) || ['guard', 'gatherer'].includes(m.role);
       return `<button type="button" data-expick="${esc(m.id)}" aria-pressed="${on}" class="${on ? 'on' : ''}" aria-label="${esc(m.name)}, ${esc(H.roleName(m.role))}, ${esc(ui(on ? 'goingW' : 'stayingW'))}">
         <span class="exface">${face(m, 'exring')}${on ? `<span class="excheck" aria-hidden="true">${ico('check', 13, '#FFF8EA', 2.6)}</span>` : ''}</span>
@@ -49,7 +49,7 @@
     const stepper = `<span class="exstep"><button type="button" class="btn-paper" id="exless" aria-label="${esc(ui('fewerDays'))}" ${P.wait ? '' : 'disabled'}>${ico('minus', 13, '#2B2118', 2.2)}</button><button type="button" class="btn-paper" id="exmore" aria-label="${esc(ui('moreDays'))}" ${P.wait < X().maxWait ? '' : 'disabled'}>${ico('plus', 13, '#2B2118', 2.2)}</button></span>`;
     const bring = who.length ? uniq(who.map(m => brings(m, site))).concat(who.length > 1 ? [ui('bringHands')] : []).join(', ') : '—';
     return `<div><span class="lab" style="color:#8A5A1A">${esc(ui('planFrom', { p: town(site.from) }))}</span><h2 class="exh">${esc(H.siteName(P.id))}</h2></div>
-      <div role="group" aria-label="${esc(ui('howLong'))}" class="exlens">${lens}</div>
+      <div role="group" aria-label="${esc(ui('howLong'))}" class="exlens" style="grid-template-columns:repeat(${open.length},minmax(0,1fr))">${lens}</div>
       ${here.length ? `<div role="group" aria-label="${esc(ui('whoGoes'))}" class="excrew">${crew}</div>` : ''}
       <div class="exledger"><div class="exlhead">${ico('quill', 17, '#8A5A1A')}<span>${esc(ui('partyLedger'))}</span></div>
         ${row('ledParty', esc(who.length ? `${names(who)} · ${ui('nADay', { n: Math.ceil(per) })}` : ui('nobodyYet')))}

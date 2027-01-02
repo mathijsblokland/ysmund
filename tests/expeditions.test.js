@@ -28,8 +28,9 @@ test('planning a search: length, who goes, a purse for the search and the waitin
   const g = inWorld(100); hireOne(g); g.S.flags.spire_done = true; g.at('w_ysmund');
   const m = g.S.crew[0]; m.role = 'guard';
   g.pick('Send out a search party'); assert.match(g.q('#app').textContent, /Skerry Point/);
-  assert.match(g.q('.exinfo').textContent, /two to seven days/);
+  assert.match(g.q('.exinfo').textContent, /two to five days/, 'no deep search yet');
   g.pick('Plan a search of Skerry Point');
+  assert.equal(g.q('[data-exlen=deep]'), null, 'no deep search before The Hollow Below is done');
   assert.ok(g.q('#explan .csheet'), 'the plan comes over the page');
   assert.equal(g.q('[data-exlen=long]').getAttribute('aria-pressed'), 'true');
   assert.equal(g.q(`[data-expick="${m.id}"]`).getAttribute('aria-pressed'), 'true', 'a guard suits the wreck');
@@ -98,6 +99,8 @@ test('send wages by courier: from any town, the purse is full again and their mo
 test('a deep search uses up more of a site, and what does not fit on the cart stays behind', () => {
   const g = inWorld(300); hireOne(g); g.S.flags.spire_done = true;
   const m = g.S.crew[0]; m.lv = 3;
+  assert.equal(H(g).sendParty(g.S, 'skerry_point', [m.id], 'deep', 0) && g.S.parties.skerry_point.len, 'short', 'no deep search before The Hollow Below is done');
+  delete g.S.parties.skerry_point; delete m.away; g.S.flags.ch2_done = true;
   assert.ok(H(g).sendParty(g.S, 'skerry_point', [m.id], 'deep', 0));
   g.S.mats = {}; const cap = H(g).supplyCap ? H(g).supplyCap(g.S) : 0;
   for (const k of ['hide', 'bone', 'coal', 'iron_ore', 'frostcap', 'pine_resin', 'snowberries', 'silver', 'tin', 'flax', 'wool', 'amber']) g.S.mats[k] = 10;

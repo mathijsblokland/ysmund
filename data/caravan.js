@@ -6,13 +6,13 @@
     // A storeroom in a town (the storehouse): rented for `days` at a time, as many crates and stacks as you like.
     // Price per crate or stack per day; friends of the town's faction (Friendly or better) pay less. Unpaid when it ends:
     // locked until you pay a new contract and a fine. More room during a contract costs only the days that are left.
-    store: { days: 50, crate: 0.12, stack: 0.06, friend: 0.2, fine: 10, max: { crates: 24, stacks: 30 } },
+    store: { likes: 1, days: 50, crate: 0.12, stack: 0.06, friend: 0.2, fine: 10, max: { crates: 24, stacks: 30 } },
 
     carts: {
       // cap: crates of cargo. stacks: places for supplies, the loose materials (10 to a stack). tough: how much wear it takes.
       handcart: { cap: 6, stacks: 12, seats: 1, price: 0, tough: 30, img: 'cart_handcart' },
       mule_cart: { cap: 10, stacks: 18, seats: 2, price: 40, tough: 44, img: 'cart_mule' },
-      covered_wagon: { cap: 14, stacks: 24, seats: 3, price: 120, tough: 60, img: 'cart_covered', covered: true }  // weather cannot spoil the load
+      covered_wagon: { cap: 14, stacks: 24, seats: 3, price: 120, tough: 60, img: 'cart_covered', covered: true, needs: 'wagon_ok' }  // weather cannot spoil the load; Hallvard builds it after his errand (chapter 2)
     },
     // A workshop on the back of your cart: you craft that craft wherever you are, also on the road. It takes crates of
     // room. From a mule cart on; one at a time. Bought from Hallvard the wainwright in Ysmund (his carts and workshops).
@@ -22,6 +22,7 @@
       workbench: { station: 'workbench', price: 40, takes: 1, img: 'cart_workbench' }
     },
     fitFrom: ['mule_cart', 'covered_wagon'],
+    fitNeeds: 'workshops_ok',   // Hallvard sells workshops after his errand in chapter 3
     crate: 10,   // a crate of a trade good that is also a loose material (trade.js: opens) holds this many
     // Repairs: at Hallvard's in Ysmund for crowns, or yourself (Craft test) with materials.
     repair: { self: { iron_ore: 1, pine_resin: 1 }, dc: 3 },

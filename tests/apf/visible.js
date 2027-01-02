@@ -62,6 +62,17 @@ function readScreen(app, taps, objective) {
     capacities[label.toLowerCase()] = { used: +used, total: +total };
   const materials = Array.from(scope.querySelectorAll('.cbox'), text).filter(Boolean);
   return {
+    facts: {
+      heading: text(scope.querySelector('h1')),
+      prose: text(scope.querySelector('.prose'))
+        .replace(/^([A-Z]) ([a-z])/, '$1$2')
+        .slice(0, 900),
+      locks: Array.from(scope.querySelectorAll('.choice.locked:disabled'), text).filter(Boolean).slice(0, 8),
+      city: scope.querySelector('.mrow') ? text(scope.querySelector('main h1')?.previousElementSibling) : '',
+      side: text(scope.querySelector('[role=tab][aria-selected=true]')).split(' ')[0],
+      clock: text(scope.querySelector('#hMenu')?.parentElement?.nextElementSibling),
+      purse: text(scope.querySelector('#hMenu')?.nextElementSibling),
+    },
     controls,
     capacities,
     materials,
@@ -175,6 +186,7 @@ function interpret(screen, memory = {}) {
     };
   });
   return {
+    facts: screen.facts,
     actions,
     capacities: screen.capacities,
     ingredients,

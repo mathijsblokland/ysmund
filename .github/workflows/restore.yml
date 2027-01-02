@@ -50,11 +50,11 @@ jobs:
         run: |
           if [ "$WHAT" != "Alleen bekijken" ] && [ "$SURE" != "$PROJECT" ]; then echo "::error::Typ bij de laatste vraag '$PROJECT'. Er is niets veranderd."; exit 1; fi
           if [ -n "$BACKUP" ] && ! echo "$BACKUP" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}(-voor-herstel)?$'; then echo "::error::Schrijf de backup als 2026-12-29-0317."; exit 1; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.project == 'test' && 'develop' || 'main' }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund

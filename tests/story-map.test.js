@@ -53,3 +53,13 @@ test('what the map says about a condition is true', () => {
     let n = 0; for (const h of R.heroes(part.key, r.vary, bases, r.clicks)) { if (n++ > 400) break; st.put(R.heroJson(bases, h)); for (const [f, t, i] of ok) { let real; try { real = !!f(st.S); } catch (e) { continue; } if (truth(t)(st.S) !== real && !wrong.some(x => x.startsWith(`${part.key} choice ${i}:`))) wrong.push(`${part.key} choice ${i}: "${t}" is ${!real}, the game says ${real} with ${JSON.stringify(h.set).slice(0, 160)}`); } } }
   assert.deepEqual(wrong, []); assert.ok(checked / all > 0.7, `only ${checked} of ${all} conditions can be checked`);
 });
+
+test('the story map knows every effect word of the story language (it broke on crime)', () => {
+  const block = (file, start) => { const s = fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), i = s.indexOf(start), j = s.indexOf('\n  };', i); return new Set([...s.slice(i, j).matchAll(/^\s+(?:\/\/.*\n\s+)*([a-zA-Z]+): (?:x|\(\)|\(x\)) =>/gm)].map(m => m[1])); };
+  const story = block('js/story.js', 'const EFFECT = {'), map = block('tools/storymap/words.js', 'const DO = {');
+  // Words on one line in words.js
+  const line = fs.readFileSync(path.join(__dirname, '..', 'tools/storymap/words.js'), 'utf8').match(/const DO = \{([\s\S]*?)\n  \};/)[1];
+  for (const m of line.matchAll(/([a-zA-Z]+): (?:x|\(\)) =>/g)) map.add(m[1]);
+  assert.ok(story.size > 20, 'found the effect words of js/story.js');
+  assert.deepEqual([...story].filter(w => !map.has(w)), [], 'add these words to DO in tools/storymap/words.js');
+});

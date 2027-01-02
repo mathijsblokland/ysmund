@@ -73,9 +73,10 @@
         [`${ui('foundW')}: ${whereToGet(m) || '—'}`, used.length ? `${ui('usedIn')}: ${used.join(', ')}` : ui('usedInNone')],
         g ? (can ? `<button class="btn-gold" id="kvpack">${ico('pack', 18, '#1B1208')}${esc(ui('packCrate', { n: CV().crate }))}</button>` : `<button class="btn-gold" disabled style="opacity:0.55">${esc(n < CV().crate ? ui('packNeeds', { n: CV().crate, h: n }) : ui('noRoomCrate'))}</button>`) : '');
     }
+    if (E.SEL && E.SEL.startsWith('wages:') && E.wageSheet) sheet = E.wageSheet(E.SEL.slice(6));
     if (E.SEL && E.SEL.startsWith('crew:')) { const m = E.S.crew.find(x => x.id === E.SEL.slice(5)); if (m) sheet = crewSheet(m, DISMISS === m.id); }
     const msg = E.PACKMSG ? `<div class="mdeal">${ico('check', 16, '#A9D6D2')}<span>${esc(E.PACKMSG)}</span></div>` : ''; E.PACKMSG = '';
-    if (which === 'crew') return `${msg}${crewSection()}${(E.KVSHEET = sheet, '')}`;
+    if (which === 'crew') return `${msg}${E.partyCards ? E.partyCards() : ''}${crewSection()}${(E.KVSHEET = sheet, '')}`;
     return `${msg}${slot(K.img, 'height:170px;border-radius:12px;background:#22303C;font-size:12px', ui('cartPh_' + c.kind))}
     ${section(ui('yourCart'), cartCard)}
     ${section(`${ui('cargoW')} · ${cartUsed()}/${capNow()}`, cargo, `<span style="font-size:12px;color:#9FB0BC">${ui('forMarket')}</span>`)}
@@ -138,6 +139,7 @@
     const cc = $('#kvcraft'); if (cc) cc.onclick = () => openCraft({ cart: true });
     const gr = $('#cvgrease'); if (gr) gr.onclick = () => { const G = CV().wear.grease, c = E.S.cart; for (const m in G.needs) takeMat(E.S, m, G.needs[m]); c.hp = Math.min(toughOf(c), c.hp + G.gives); E.PACKMSG = ui('greased'); save(); redraw(); };
     const r = $('#cvrepair'); if (r) r.onclick = () => showCheck({ k: 'craft', dc: CV().repair.dc, bonus: 0, practice: true, label: ui('repairCart'), what: 'repair', p: {} });
+    if (E.bindWages) E.bindWages(redraw);
     const d = $('#cvdismiss'); if (d) d.onclick = () => { const id = E.SEL.slice(5); if (DISMISS === id) { leaveCrew(id); E.S.flags.parted = E.S.flags.parted || {}; E.S.flags.parted[id] = 'dismissed'; DISMISS = null; E.SEL = null; save(); } else DISMISS = id; redraw(); };
   }
 

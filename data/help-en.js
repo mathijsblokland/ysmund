@@ -119,11 +119,12 @@ ${kindRows([['@talk', '<b>Story and talk.</b> Speak to someone, act, move the st
 <li><b>Your class's own craft</b> is tested with your class's ability: Fighter, Smithing with Arms; Mage, Runecraft with Arcana; Ranger, Leatherwork with Survival; Alchemist, Alchemy with Craft; Rogue, a few recipes with Stealth. Everyone can do every craft, but each class also makes <b>two pieces of gear</b> that no other class can. The Recipe Book shows them.</li>
 <li>Materials come from gathering, the road, the market and search parties. In the open world they are the supplies on your cart. You gather at the harbour in Ysmund, the hunters' fire at Hvitmark, the mine in Greyhold and the salt flats at Saltmere: it takes time, each place gives only so much a week, and a failed try finds nothing. With full supplies you cannot gather.</li></ul>` },
     { id: 'search', icon: 'compass', title: 'Search parties',
-      body: `<p>From some towns you can send crew to search a ruin, a wreck or a deep mine. They are gone for a few days.</p>
-<ul><li>Pick crew with the right roles and ability for the site; a good search brings materials, crowns and sometimes something unique.</li>
-<li>Some sites are more dangerous than others: send the roles the site asks for.</li>
-<li>A site has only so much to give; after a few good searches it needs time to fill up again.</li>
-<li>When they are back, you hear their report the next time you are in that town.</li></ul>` },
+      body: `<p>From some towns you can send crew to search a ruin, a wreck or a deep mine: a <b>short</b>, <b>long</b> or <b>deep</b> search, from two to seven days.</p>
+<ul><li>Pick who goes. The party ledger shows what each of them brings, the odds and what they might find. A longer search brings more, a deep one the rarest finds, but someone may come back hurt. A guard helps with that.</li>
+<li>You pay a <b>wage purse</b> up front: their wages for the search, and for the days they wait in town afterwards. When you meet them, what is left comes back to you.</li>
+<li>Not back before the purse is empty? A letter comes. They sell the common finds to eat, then their mood sinks, and at last they sell the rare finds too and walk out, and the town thinks less of you. Send wages by courier from <b>Caravan → Crew</b> to stop it, from any town.</li>
+<li>What does not fit on your cart, they leave behind.</li>
+<li>A site has only so much to give; after a few good searches it needs time to fill up again. A deep search uses up more.</li></ul>` },
     { id: 'tavern', icon: 'coin', title: 'Games at the inns',
       body: `<p>Some inns have a game for a few crowns. You play it with your <b>Fate Deck</b>, like any test, but it gives no experience.</p>
 <ul><li><b>The drinking contest</b> at the Frozen Kettle in Ysmund: a Survival test every round, and every round harder. The first one who cannot finish loses, and the winner takes both stakes. </li>

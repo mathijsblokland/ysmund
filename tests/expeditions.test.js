@@ -24,25 +24,82 @@ test('no crew, or no known site: no search party', () => {
   assert.ok(g.choices().some(c => /Send out a search party/.test(c)));
 });
 
-test('sending a party: wages up front, they are away and do not help on the road', () => {
+test('planning a search: length, who goes, a purse for the search and the waiting', () => {
   const g = inWorld(100); hireOne(g); g.S.flags.spire_done = true; g.at('w_ysmund');
   const m = g.S.crew[0]; m.role = 'guard';
   g.pick('Send out a search party'); assert.match(g.q('#app').textContent, /Skerry Point/);
+  assert.match(g.q('.exinfo').textContent, /two to seven days/);
   g.pick('Plan a search of Skerry Point');
-  const c = g.choices().find(t => t.includes('Send ' + m.name));
-  assert.match(c, /% chance, \d+ crowns wages/);
+  assert.ok(g.q('#explan .csheet'), 'the plan comes over the page');
+  assert.equal(g.q('[data-exlen=long]').getAttribute('aria-pressed'), 'true');
+  assert.equal(g.q(`[data-expick="${m.id}"]`).getAttribute('aria-pressed'), 'true', 'a guard suits the wreck');
+  g.q('[data-exlen=short]').click(); g.q('#exless').click(); g.q('#exless').click();
+  assert.match(g.q('.exledger').textContent, /none: be there on day/);
+  assert.doesNotMatch(g.q('.exledger').textContent, /%/, 'odds in words');
+  g.q('#exmore').click();                                     // one day of waiting
   const gold = g.S.gold;
-  g.pick('Send ' + m.name);
-  assert.equal(g.S.gold, gold - m.wage * 2);
+  g.q('#exsend').click();
+  assert.equal(g.S.gold, gold - m.wage * 3, 'two days searching, one waiting');
   assert.ok(m.away && m.away.site === 'skerry_point' && m.away.back === g.S.time.day + 2);
+  assert.equal(g.S.parties.skerry_point.until, g.S.time.day + 3);
   assert.equal(H(g).crewWith(g.S, 'guard'), null, 'an away guard does not guard');
+  g.settle();
+  assert.match(caravan(g), /Out searching/);
   assert.match(caravan(g), /On a search party at Skerry Point/);
+});
+
+test('the purse: what is left comes back; unpaid, they sell common finds, sulk, and at last walk out', () => {
+  const g = inWorld(200); hireOne(g); g.S.flags.spire_done = true;
+  const m = g.S.crew[0]; m.lv = 3; m.mood = 7;
+  assert.ok(H(g).sendParty(g.S, 'skerry_point', [m.id], 'short', 4));
+  g.S.time.day += 3; g.at('w_ysmund'); g.settle();                   // back a day later than the search: three days back
+  assert.ok(!m.away);
+  const g2 = inWorld(200); hireOne(g2); g2.S.flags.spire_done = true;
+  const n = g2.S.crew[0]; n.lv = 3; n.mood = 5;
+  assert.ok(H(g2).sendParty(g2.S, 'skerry_point', [n.id], 'long', 0));
+  const P = g2.S.parties.skerry_point;
+  g2.S.place = 'saltmere'; g2.S.time.day += 6; g2.at('w_saltmere');
+  assert.match(g2.q('#app').textContent, /A letter from Ysmund/);
+  g2.settle();
+  assert.ok(P.sold > 0, 'they sold common finds'); assert.equal(n.mood, 5, 'not yet sulking');
+  const rep = g2.S.rep.watch || 0;
+  g2.S.time.day += 20; g2.at('w_saltmere'); g2.settle();
+  assert.ok(!g2.S.crew.includes(n), 'they walked out'); assert.equal(g2.S.flags.parted[n.id], 'left');
+  assert.ok(!g2.S.parties.skerry_point);
+  assert.ok(g2.S.rep.watch < rep || g2.S.repLog.some(x => x.k === 'crew'), 'Ysmund thinks less of you');
+});
+
+test('send wages by courier: from any town, the purse is full again and their mood comes back', () => {
+  const g = inWorld(200); hireOne(g); g.S.flags.spire_done = true;
+  const m = g.S.crew[0]; m.lv = 3; m.mood = 6; m.wage = 2;
+  assert.ok(H(g).sendParty(g.S, 'skerry_point', [m.id], 'short', 0));
+  const P = g.S.parties.skerry_point;
+  g.S.place = 'saltmere'; g.S.time.day += 7; g.at('w_saltmere'); g.settle();
+  assert.ok(m.mood < 6 && g.S.crew.includes(m), 'sulking, not gone yet');
+  g.q('[data-nav=caravan]').click(); g.q('[data-ctab=crew]').click();
+  assert.match(g.q('main').textContent, /Unpaid/);
+  g.q('[data-sel="wages:skerry_point"]').click();
+  const gold = g.S.gold; g.q('#wgsend').click();
+  assert.equal(g.S.gold, gold - (4 * 2 + 2), 'four days and the courier');
+  assert.equal(m.mood, 6); assert.equal(P.until, g.S.time.day + 4);
+});
+
+test('a deep search uses up more of a site, and what does not fit on the cart stays behind', () => {
+  const g = inWorld(300); hireOne(g); g.S.flags.spire_done = true;
+  const m = g.S.crew[0]; m.lv = 3;
+  assert.ok(H(g).sendParty(g.S, 'skerry_point', [m.id], 'deep', 0));
+  g.S.mats = {}; const cap = H(g).supplyCap ? H(g).supplyCap(g.S) : 0;
+  for (const k of ['hide', 'bone', 'coal', 'iron_ore', 'frostcap', 'pine_resin', 'snowberries', 'silver', 'tin', 'flax', 'wool', 'amber']) g.S.mats[k] = 10;
+  g.S.time.day += 7; g.at('w_ysmund');
+  assert.match(g.q('#app').textContent, /leave (it )?behind/);
+  g.settle();
+  assert.equal(g.S.exped.skerry_point.n, 2, 'a deep search counts twice');
 });
 
 test('they report when you are in town after their return day; the first good search finds the wreckers ledger', () => {
   const g = inWorld(100); hireOne(g); g.S.flags.spire_done = true; g.at('w_ysmund');
   g.S.crew[0].lv = 3;                                       // skill 4, dc 4: a sure thing with any luck
-  g.pick('Send out a search party'); g.pick('Plan a search of'); g.pick('Send ' + g.S.crew[0].name);
+  g.pick('Send out a search party'); g.pick('Plan a search of'); g.q('[data-exlen=short]').click(); g.q('#exsend').click(); g.settle();
   assert.ok(g.choices().some(c => /Wait in town until the search party is back/.test(c)));
   const day = g.S.time.day;
   g.pick('Wait in town'); g.settle();
@@ -114,7 +171,7 @@ test('the Ice Barrows need Rimeborn trust and teach the Rune of Light', () => {
   const g = inWorld(100); g.S.place = 'camp'; H(g).joinNamed(g.S, 'aslak');
   g.S.rep.rimeborn = 0; assert.equal(H(g).sitesFrom(g.S, 'camp').length, 0);
   g.S.rep.rimeborn = 1; assert.deepEqual(Array.from(H(g).sitesFrom(g.S, 'camp')), ['ice_barrows']);
-  H(g).sendParty(g.S, 'ice_barrows', ['aslak']); g.S.time.day += 1; g.at('w_camp'); g.settle();
+  H(g).sendParty(g.S, 'ice_barrows', ['aslak']); g.S.time.day += 2; g.at('w_camp'); g.settle();
   assert.ok(H(g).knows(g.S, 'rune_of_light'));
 });
 

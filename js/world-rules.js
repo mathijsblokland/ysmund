@@ -27,12 +27,10 @@
 
   // ---------- hiring and search parties: scenes that the rules fill in ----------
   const hubArt = S => (scenes[hub(S)] || {}).art || 'scene_frozen_kettle';
-  const partyChoice = ids => ({ repeat: true, t: S => { const p = ids(S); if (!p.length) return ''; const l = p.map(m => m.id); return fill('exSend', { n: names(p), c: H.partyChance(S, S.exSite, l), w: H.partyCost(S, S.exSite, l) }); },
-    show: S => ids(S).length > 0, need: S => S.gold >= H.partyCost(S, S.exSite, ids(S).map(m => m.id)), needTxt: U.exNoWages,
-    txt: S => fill('exGone', { n: S.lastParty, s: H.siteName(S.exSite), p: W.places[S.place].name, d: S.time.day + window.EXPED.sites[S.exSite].days }),
-    fx: S => { const p = ids(S); S.lastParty = names(p); H.sendParty(S, S.exSite, p.map(m => m.id)); }, go: 'w_exped' });
   const site = (S, i) => H.sitesFrom(S, S.place)[i], hand = (S, i) => H.hires(S, S.place)[i];
-  const siteText = (S, id) => { const out = H.partyAt(S, id); return `<p><b>${H.siteName(id)}</b> (${days(window.EXPED.sites[id].days)}). ${H.siteDesc(id)}${out.length ? ` <i>${fill(out.length > 1 ? 'exOutMany' : 'exOutOne', { n: names(out) })}</i>` : H.pickedClean(S, id) ? ` <i>${fill('exClean', { d: H.cleanUntil(S, id) })}</i>` : ''}</p>`; };
+  const siteText = (S, id) => { const out = H.partyAt(S, id); return `<p><b>${H.siteName(id)}.</b> ${H.siteDesc(id)}${out.length ? ` <i>${fill(out.length > 1 ? 'exOutMany' : 'exOutOne', { n: names(out) })}</i>` : H.pickedClean(S, id) ? ` <i>${fill('exClean', { d: H.cleanUntil(S, id) })}</i>` : ''}</p>`; };
+  // Under the places: how long a search can take, and who is here to go (design V2 · S0).
+  const exInfo = S => { const here = H.present(S); return `<div class="exinfo"><p>${ico('clock', 16, '#8A5A1A')}<span>${U.exLengths}</span></p><p>${ico('party', 16, '#8A5A1A')}<span>${here.length ? fill(here.length > 1 ? 'exHereMany' : 'exHereOne', { n: names(here) }) : U.exAllOut}</span></p></div>`; };
 
   const scenes = {
     w_travel: { art: 'scene_road_coast', title: U.onTheRoad, text: () => '', choices: [] },
@@ -42,18 +40,13 @@
         need: S => H.seatFree(S), needTxt: U.hireNoSeat, txt: S => fill('hireDone', { n: S.lastHire }),
         fx: S => { S.lastHire = hand(S, i).name; H.hire(S, i); }, go: 'w_hire' })).concat([{ t: U.goBack, go: S => S.hireBack || 'w_ysmund' }]) },
     w_exped: { art: hubArt, title: U.exTitle,
-      text: S => `<p>${fill('exIntro', { p: W.places[S.place].name })}</p>${H.sitesFrom(S, S.place).map(id => siteText(S, id)).join('')}${H.awayFrom(S, S.place).length || H.present(S).length ? '' : `<p>${U.exAllOut}</p>`}`,
+      text: S => `<p>${fill('exIntro', { p: W.places[S.place].name })}</p>${H.sitesFrom(S, S.place).map(id => siteText(S, id)).join('')}${exInfo(S)}`,
       choices: [0, 1, 2, 3].map(i => ({ repeat: true, t: S => { const id = site(S, i); return id ? fill('exPlan', { s: H.siteName(id) }) : ''; },
         show: S => { const id = site(S, i); return !!id && !H.partyAt(S, id).length && !H.pickedClean(S, id); }, need: S => H.present(S).length > 0, needTxt: U.exAway,
-        fx: S => { S.exSite = site(S, i); }, go: 'w_exped_site' })).concat([
+        fx: S => { S.exSite = site(S, i); }, go: '@search' })).concat([
         { t: S => fill('exWait', { d: Math.min(...H.awayFrom(S, S.place).map(m => m.away.back)) }), show: S => H.awayFrom(S, S.place).length > 0, repeat: true,
           txt: U.exWaited, fx: S => { H.waitForParty(S, S.place); }, go: S => W.places[S.place].hub },
-        { t: U.goBack, go: S => W.places[S.place].hub }]) },
-    w_exped_site: { art: S => (window.IMAGES || {})['scene_' + S.exSite] ? 'scene_' + S.exSite : hubArt(S), title: U.exSiteTitle,
-      // The place itself was described one page back (Search Parties): here only what the search asks of your crew.
-      text: S => { const x = window.EXPED.sites[S.exSite]; return `<p>${fill('exNeeds', { s: H.siteName(S.exSite), d: days(x.days), k: window.LANG.en.skills[x.skill] || x.skill, r: x.roles.map(r => H.roleName(r).toLowerCase()).join(U.orWord) })}</p>`; },
-      choices: [0, 1, 2].map(i => partyChoice(S => { const p = H.present(S)[i]; return p ? [p] : []; }))
-        .concat([partyChoice(S => H.present(S).length > 1 ? H.present(S) : []), { t: U.goBack, go: 'w_exped' }]) }
+        { t: U.goBack, go: S => W.places[S.place].hub }]) }
   };
 
   // Choices that the rules make, for the story files: { service: 'hire' }.

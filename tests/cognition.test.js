@@ -57,3 +57,16 @@ test('Attention varies reproducibly and repeated screens trigger boredom', () =>
   assert.ok(a.at(-1).bored && a.some((t) => !t.read) && a.some((t) => t.read));
   assert.ok(a[0].span < make('strategist', 8)({ actions: [] }).span);
 });
+test('Inspector measures the executed choice, never the highest score by default', () => {
+  const { measure, report } = require('./apf/inspection');
+  const e = {
+    step: 1,
+    i: 1,
+    gold: 9,
+    perspective: { plan: {} },
+    alternatives: ['gain', 'spend'].map((expect, index) => ({ index, assessment: { expect, evidence: [] } })),
+  };
+  measure(e, { gold: 10 });
+  assert.equal(report([e]).miss, 1);
+  assert.equal(report([{}]), undefined);
+});

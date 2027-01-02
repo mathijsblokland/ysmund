@@ -175,6 +175,12 @@ function data(id, ref) {
   };
 }
 function serve(url, res, send) {
+  if (url === '/inspect' || url === '/inspect.js') {
+    const html = url === '/inspect';
+    res.setHeader('Content-Type', html ? 'text/html; charset=utf-8' : 'application/javascript');
+    res.end(fs.readFileSync(path.join(__dirname, html ? 'inspect.html' : 'inspect.js')));
+    return true;
+  }
   if (['/health', '/health-ui.js'].includes(url)) {
     res.setHeader('Content-Type', url === '/health' ? 'text/html; charset=utf-8' : 'application/javascript');
     res.end(fs.readFileSync(path.join(__dirname, url === '/health' ? 'health.html' : 'health-ui.js')));

@@ -38,6 +38,7 @@ const policy = fingerprint([
     'deliberate',
     'temperament',
     'understanding',
+    'inspection',
     'farms',
     'strategy',
     'motives',

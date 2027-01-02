@@ -149,6 +149,9 @@ async function play(input = {}, replay, config = {}) {
       if (o.engine === 'utility')
         Object.assign(entry, {
           alternatives: decision.alternatives,
+          perspective: decision.perspective
+            ? { ...decision.perspective, overridden: i !== decision.i }
+            : undefined,
           intent: decision.intent,
           reasons: decision.alternatives.find((x) => x.index === i)?.reasons,
           state: decision.state,
@@ -170,6 +173,7 @@ async function play(input = {}, replay, config = {}) {
       const ending = progress(driver.snapshot, entry.step);
       entry.reward = track(entry, driver.snapshot, before === entry.after);
       entry.same = before === entry.after;
+      require('./apf/inspection').measure(entry, s);
       flows(driver.snapshot, entry);
       require('./apf/review').economy(run, driver.snapshot, entry, require('./apf/farms').worth);
       inspect(driver.snapshot, entry);
@@ -234,6 +238,7 @@ async function play(input = {}, replay, config = {}) {
     const { body, actions, ...end } = s;
     run.end = end;
     watch.finish();
+    run.audit.decisions = require('./apf/inspection').report(log);
     require('./apf/outcomes').diagnose(run);
     require('./apf/research').advise(run);
     require('./apf/evidence').annotate(run);

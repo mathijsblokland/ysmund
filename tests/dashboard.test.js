@@ -97,3 +97,23 @@ test('a hero you follow tells what changed since your last visit', () => {
   const text = again.document.querySelector('#pins').textContent.replace(/\s+/g, ' ');
   assert.match(text, /Sinds je vorige bezoek: level \d+ → \d+, 1 uur gespeeld\./);
 });
+
+test('more in the logbook: version, where heroes stop, lost fights, tests per ability, what they make, where trade pays', async () => {
+  const h = { ...old('fighter-world'), scene: 'w_ys_harbour', made: { fish_stew: 3, '<b>x': 9 }, stats: { ...old('fighter-world').stats, testsBy: { arms: 5, lore: 2, 'a b': 1 }, passedBy: { arms: 3 }, lostTo: { wolves: 2, bad: 'x' }, profitBy: { salt: 40 }, soldAt: { saltmere: 40 } } };
+  const A = await player('meer@example.com', [h]); await s.db.query("insert into private.admins select id from auth.users where email = 'meer@example.com'");
+  const mine = plain(await A.run('dashboard')).heroes.find(x => x.mine && x.scene === 'w_ys_harbour');
+  assert.ok(mine, 'the scene comes along'); assert.equal(mine.version, '0.1.3');
+  assert.deepEqual(mine.crafts, { fish_stew: 3 }, 'only game words as keys'); assert.deepEqual(mine.testsBy, { arms: 5, lore: 2 }); assert.deepEqual(mine.passedBy, { arms: 3 });
+  assert.deepEqual(mine.lostTo, { wolves: 2 }, 'only numbers as values'); assert.deepEqual(mine.profitBy, { salt: 40 }); assert.deepEqual(mine.soldAt, { saltmere: 40 });
+  // A deleted hero keeps only its rounded totals, none of these lists.
+  const id = (await s.db.query("select h.id from public.heroes h join auth.users u on u.id = h.user_id where u.email = 'meer@example.com'")).rows[0].id;
+  await s.db.query("delete from private.admins where user_id = (select id from auth.users where email = 'meer@example.com')");
+  await A.run('delete_hero', { p_id: id, p_rev: 1 }); const left = (await s.db.query('select numbers from private.leftovers order by id desc limit 1')).rows[0].numbers;
+  for (const k of ['scene', 'crafts', 'testsBy', 'passedBy', 'lostTo', 'profitBy', 'soldAt']) assert.ok(!(k in left), k);
+});
+
+test('the new cards show on the page, in Dutch, without loose ends', () => {
+  const p = page(), t = p.text();
+  for (const title of ['Welke versie spelen ze?', 'Waar haken ze af?', 'Welke gevechten verliezen ze?', 'Welke toetsen lukken niet?', 'Wat maken ze het meest?', 'Waar levert handel op?']) assert.ok(t.includes(title), title);
+  assert.match(t, /Versie 0\.1\.5/); assert.match(t, /mislukt/); assert.match(t, /Survival|Arms/); assert.doesNotMatch(t, /undefined|NaN|\[object/); assert.deepEqual(p.errors, []);
+});

@@ -213,6 +213,8 @@
     c.goods[g] -= qty; if (!c.goods[g]) { delete c.goods[g]; delete c.cost[g]; }
     m.p[g] = (m.p[g] || 0) - qty; if (m.stock[g] != null) m.stock[g] += qty;
     S.stats.tradeProfit = (S.stats.tradeProfit || 0) + profit; S.stats.deals = (S.stats.deals || 0) + 1;
+    // The logbook: profit per good, and per town where it was sold (a loss counts as nothing).
+    if (profit > 0) { const by = (n, k) => { const o = (S.stats[n] = S.stats[n] || {}); o[k] = (o[k] || 0) + profit; }; by('profitBy', g); by('soldAt', place); }
     if (profit > 0) { S.tradeXp = (S.tradeXp || 0) + profit; const n = Math.floor(S.tradeXp / T().xpPerProfit); if (n) { S.tradeXp -= n * T().xpPerProfit; addXp(S, n); } }
     const f = T().markets[place].faction;            // steady trade makes friends, up to Friendly
     m.vol = (m.vol || 0) + total;

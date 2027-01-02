@@ -444,7 +444,8 @@
     $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px;overflow-y:auto">${reportBlock()}</main>${nav()}`);
     bindReport(); bindChrome();
   }
-  function lose() { const S = E.S; keepLessons(); const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); tryAgain(); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
+  function lose() { const S = E.S; S.stats = S.stats || {}; (S.stats.lostTo = S.stats.lostTo || {})[S.fight.key] = (S.stats.lostTo[S.fight.key] || 0) + 1;   // the logbook: which fights players lose
+    keepLessons(); const enc = chapter().encounters[S.fight.key]; if (S.crew) moodAll(CV().mood.lostFight); tryAgain(); S.fight = null; S.via = null; go(val(enc.lose, S) || 'ko'); }
   function flee() { const S = E.S; keepLessons(); tryAgain(); S.fight = null; S.via = null; S.inter = ui('escaped'); S.interChanges = []; S.lastCheck = null; S.step = { home: true }; save(); backToStep(); }
 
   // The conditions on an enemy, as small marks under what it does next. Tap one to read what it does.

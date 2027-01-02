@@ -7,54 +7,54 @@ Daarnaast ontbraken nog een paar beelden: één algemene blauwdruk (alle blauwdr
 ## Nieuwe tabelrijen
 
 ```text
-| 559 | P4 | `portrait_hire_bjarni.png` | Portret | 3:4 | Te maken | 03, 21 |
-| 560 | P4 | `portrait_hire_odd.png` | Portret | 3:4 | Te maken | 03, 21 |
-| 561 | P4 | `portrait_hire_halvar.png` | Portret | 3:4 | Te maken | 03, 21 |
-| 562 | P4 | `portrait_hire_torstein.png` | Portret | 3:4 | Te maken | 03, 21 |
-| 563 | P4 | `portrait_hire_halla.png` | Portret | 3:4 | Te maken | 03, 21 |
-| 564 | P4 | `portrait_hire_sigrun.png` | Portret | 3:4 | Te maken | 03, 21 |
-| 565 | P4 | `portrait_hire_tova.png` | Portret | 3:4 | Te maken | 03, 21 |
-| 566 | P4 | `portrait_hire_ragna.png` | Portret | 3:4 | Te maken | 03, 21 |
-| 567 | P4 | `portrait_hire_toke.png` | Portret | 3:4 | Te maken | 14, 21 |
-| 568 | P4 | `portrait_hire_ingvi.png` | Portret | 3:4 | Te maken | 14, 21 |
-| 569 | P4 | `portrait_hire_eiri.png` | Portret | 3:4 | Te maken | 14, 21 |
-| 570 | P4 | `portrait_hire_solvar.png` | Portret | 3:4 | Te maken | 14, 21 |
-| 571 | P4 | `portrait_hire_ulla.png` | Portret | 3:4 | Te maken | 14, 21 |
-| 572 | P4 | `portrait_hire_kaari.png` | Portret | 3:4 | Te maken | 14, 21 |
-| 573 | P4 | `portrait_hire_sefa.png` | Portret | 3:4 | Te maken | 14, 21 |
-| 574 | P4 | `portrait_hire_isvi.png` | Portret | 3:4 | Te maken | 14, 21 |
-| 575 | P4 | `portrait_hire_burrok.png` | Portret | 3:4 | Te maken | 15, 21 |
-| 576 | P4 | `portrait_hire_fen.png` | Portret | 3:4 | Te maken | 15, 21 |
-| 577 | P4 | `portrait_hire_quill.png` | Portret | 3:4 | Te maken | 15, 21 |
-| 578 | P4 | `portrait_hire_mudd.png` | Portret | 3:4 | Te maken | 15, 21 |
+| 559 | P4 | `portrait_hire_bjarni.png` | Portret | 3:4 | In de game | 03, 21 |
+| 560 | P4 | `portrait_hire_odd.png` | Portret | 3:4 | In de game | 03, 21 |
+| 561 | P4 | `portrait_hire_halvar.png` | Portret | 3:4 | In de game | 03, 21 |
+| 562 | P4 | `portrait_hire_torstein.png` | Portret | 3:4 | In de game | 03, 21 |
+| 563 | P4 | `portrait_hire_halla.png` | Portret | 3:4 | In de game | 03, 21 |
+| 564 | P4 | `portrait_hire_sigrun.png` | Portret | 3:4 | In de game | 03, 21 |
+| 565 | P4 | `portrait_hire_tova.png` | Portret | 3:4 | In de game | 03, 21 |
+| 566 | P4 | `portrait_hire_ragna.png` | Portret | 3:4 | In de game | 03, 21 |
+| 567 | P4 | `portrait_hire_toke.png` | Portret | 3:4 | In de game | 14, 21 |
+| 568 | P4 | `portrait_hire_ingvi.png` | Portret | 3:4 | In de game | 14, 21 |
+| 569 | P4 | `portrait_hire_eiri.png` | Portret | 3:4 | In de game | 14, 21 |
+| 570 | P4 | `portrait_hire_solvar.png` | Portret | 3:4 | In de game | 14, 21 |
+| 571 | P4 | `portrait_hire_ulla.png` | Portret | 3:4 | In de game | 14, 21 |
+| 572 | P4 | `portrait_hire_kaari.png` | Portret | 3:4 | In de game | 14, 21 |
+| 573 | P4 | `portrait_hire_sefa.png` | Portret | 3:4 | In de game | 14, 21 |
+| 574 | P4 | `portrait_hire_isvi.png` | Portret | 3:4 | In de game | 14, 21 |
+| 575 | P4 | `portrait_hire_burrok.png` | Portret | 3:4 | In de game | 15, 21 |
+| 576 | P4 | `portrait_hire_fen.png` | Portret | 3:4 | In de game | 15, 21 |
+| 577 | P4 | `portrait_hire_quill.png` | Portret | 3:4 | In de game | 15, 21 |
+| 578 | P4 | `portrait_hire_mudd.png` | Portret | 3:4 | In de game | 15, 21 |
 | 579 | P4 | `portrait_hire_tamsin.png` | Portret | 3:4 | Te maken | 15, 21 |
 | 580 | P4 | `portrait_hire_lilka.png` | Portret | 3:4 | Te maken | 15, 21 |
-| 581 | P4 | `portrait_hire_reeda.png` | Portret | 3:4 | Te maken | 15, 21 |
+| 581 | P4 | `portrait_hire_reeda.png` | Portret | 3:4 | In de game | 15, 21 |
 | 582 | P4 | `portrait_hire_cressa.png` | Portret | 3:4 | Te maken | 15, 21 |
-| 583 | P4 | `portrait_hire_oriel.png` | Portret | 3:4 | Te maken | 16, 21 |
-| 584 | P4 | `portrait_hire_sarrin.png` | Portret | 3:4 | Te maken | 16, 21 |
-| 585 | P4 | `portrait_hire_tavish.png` | Portret | 3:4 | Te maken | 16, 21 |
-| 586 | P4 | `portrait_hire_kesh.png` | Portret | 3:4 | Te maken | 16, 21 |
-| 587 | P4 | `portrait_hire_mirelle.png` | Portret | 3:4 | Te maken | 16, 21 |
-| 588 | P4 | `portrait_hire_ashka.png` | Portret | 3:4 | Te maken | 16, 21 |
-| 589 | P4 | `portrait_hire_vessa.png` | Portret | 3:4 | Te maken | 16, 21 |
-| 590 | P4 | `portrait_hire_sulai.png` | Portret | 3:4 | Te maken | 16, 21 |
-| 591 | P4 | `portrait_hire_brakk.png` | Portret | 3:4 | Te maken | 17, 21 |
-| 592 | P4 | `portrait_hire_dunmar.png` | Portret | 3:4 | Te maken | 17, 21 |
-| 593 | P4 | `portrait_hire_torgar.png` | Portret | 3:4 | Te maken | 17, 21 |
-| 594 | P4 | `portrait_hire_vhorn.png` | Portret | 3:4 | Te maken | 17, 21 |
-| 595 | P4 | `portrait_hire_korra.png` | Portret | 3:4 | Te maken | 17, 21 |
-| 596 | P4 | `portrait_hire_rhazka.png` | Portret | 3:4 | Te maken | 17, 21 |
-| 597 | P4 | `portrait_hire_drava.png` | Portret | 3:4 | Te maken | 17, 21 |
-| 598 | P4 | `portrait_hire_skeld.png` | Portret | 3:4 | Te maken | 17, 21 |
-| 599 | P4 | `item_blueprint.png` | Voorwerp | 1:1 | Te maken | — |
-| 600 | P4 | `enemy_hollow_miner.png` | Vijand | 3:4 | Te maken | 30 |
-| 601 | P4 | `scene_smith_back_room.png` | Scène | 16:9 | Te maken | 100 |
-| 602 | P4 | `scene_greta_kitchen.png` | Scène | 16:9 | Te maken | 10 |
-| 603 | P4 | `scene_hakon_bowyer.png` | Scène | 16:9 | Te maken | 38 |
-| 604 | P4 | `scene_abbey_infirmary.png` | Scène | 16:9 | Te maken | 101 |
-| 605 | P4 | `scene_abbey_stones.png` | Scène | 16:9 | Te maken | 101 |
-| 606 | P4 | `scene_lanterns_lit.png` | Scène | 16:9 | Te maken | 08 |
+| 583 | P4 | `portrait_hire_oriel.png` | Portret | 3:4 | In de game | 16, 21 |
+| 584 | P4 | `portrait_hire_sarrin.png` | Portret | 3:4 | In de game | 16, 21 |
+| 585 | P4 | `portrait_hire_tavish.png` | Portret | 3:4 | In de game | 16, 21 |
+| 586 | P4 | `portrait_hire_kesh.png` | Portret | 3:4 | In de game | 16, 21 |
+| 587 | P4 | `portrait_hire_mirelle.png` | Portret | 3:4 | In de game | 16, 21 |
+| 588 | P4 | `portrait_hire_ashka.png` | Portret | 3:4 | In de game | 16, 21 |
+| 589 | P4 | `portrait_hire_vessa.png` | Portret | 3:4 | In de game | 16, 21 |
+| 590 | P4 | `portrait_hire_sulai.png` | Portret | 3:4 | In de game | 16, 21 |
+| 591 | P4 | `portrait_hire_brakk.png` | Portret | 3:4 | In de game | 17, 21 |
+| 592 | P4 | `portrait_hire_dunmar.png` | Portret | 3:4 | In de game | 17, 21 |
+| 593 | P4 | `portrait_hire_torgar.png` | Portret | 3:4 | In de game | 17, 21 |
+| 594 | P4 | `portrait_hire_vhorn.png` | Portret | 3:4 | In de game | 17, 21 |
+| 595 | P4 | `portrait_hire_korra.png` | Portret | 3:4 | In de game | 17, 21 |
+| 596 | P4 | `portrait_hire_rhazka.png` | Portret | 3:4 | In de game | 17, 21 |
+| 597 | P4 | `portrait_hire_drava.png` | Portret | 3:4 | In de game | 17, 21 |
+| 598 | P4 | `portrait_hire_skeld.png` | Portret | 3:4 | In de game | 17, 21 |
+| 599 | P4 | `item_blueprint.png` | Voorwerp | 1:1 | In de game | — |
+| 600 | P4 | `enemy_hollow_miner.png` | Vijand | 3:4 | In de game | 30 |
+| 601 | P4 | `scene_smith_back_room.png` | Scène | 16:9 | In de game | 100 |
+| 602 | P4 | `scene_greta_kitchen.png` | Scène | 16:9 | In de game | 10 |
+| 603 | P4 | `scene_hakon_bowyer.png` | Scène | 16:9 | In de game | 38 |
+| 604 | P4 | `scene_abbey_infirmary.png` | Scène | 16:9 | In de game | 101 |
+| 605 | P4 | `scene_abbey_stones.png` | Scène | 16:9 | In de game | 101 |
+| 606 | P4 | `scene_lanterns_lit.png` | Scène | 16:9 | In de game | 08 |
 ```
 
 ## Nieuwe opdrachten

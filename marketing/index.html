@@ -56,6 +56,7 @@ main.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:780px;
 #days button{display:block;width:100%;margin:5px 0;text-align:left;font-size:13px;padding:6px;border-left:3px solid #ebc687;overflow-wrap:anywhere;white-space:pre-line}
 #days button[data-state=Goedgekeurd]{border-left-color:#72e8be}
 @media(max-width:720px){#days{display:block}#days>div{min-height:0;margin:4px}}
+.knowledgeFact{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid #536167}.knowledgeFact small{overflow-wrap:anywhere;color:#bed3d9}
 #agentLog,.why{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
 .why{font-size:14px;color:#bed3d9;margin:14px 0}
 .why summary{cursor:pointer;color:#f3cb85}
@@ -84,6 +85,7 @@ main.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:780px;
 </div>
 <details><summary>Planning en tekstinstellingen</summary>
 <div class="commands">
+<label>Verhaallijn <select id="arc" aria-label="Verhaallijn"></select></label>
 <label>Per week <select id="weekly"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
 <label>Beeld herhalen na <select id="gap"><option value="14">14 dagen</option><option selected value="30">30 dagen</option><option value="60">60 dagen</option><option value="90">90 dagen</option></select></label>
 <label><input type="checkbox" id="stories" checked> Elke derde post als Story</label>
@@ -94,6 +96,9 @@ main.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:780px;
 <aside>Alleen vrijgegeven proefbeelden met spoilerniveau 0. De planning houdt rekening met eerdere lokale ZIP-exports. Handmatige goedkeuring blijft nodig.</aside>
 </details>
 <details><summary id="agentTitle">Agentcontrole</summary><div id="agentLog"></div></details>
+<details id="knowledgePanel"><summary id="knowledgeTitle">Kennisbank</summary>
+<div class="commands"><input id="knowledgeQuery" type="search" aria-label="Zoek kennisfeit" placeholder="Personage, locatie, item of bron"><label>Soort <select id="knowledgeKind"><option value="">Alle</option></select></label></div>
+<p id="knowledgeCount" aria-live="polite"></p><div id="knowledgeList"></div><aside id="knowledgeSkipped" hidden></aside></details>
 <div id="feedback" role="status"></div>
 <details><summary id="historyTitle">Exporthistorie</summary><div id="historyLog"></div></details>
 </section>
@@ -144,7 +149,7 @@ main.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:780px;
 <script type="module">
 const el = selector => document.querySelector(selector)
 const start = el('#start'), filter = el('#filter'), report = el('output')
-const {posts:original,reserve=[],total,catalog,localAI} = await fetch('/plan').then(r=>r.json())
+const {posts:original,reserve=[],total,catalog,localAI,knowledge={facts:[],entities:[],skipped:[]}} = await fetch('/plan').then(r=>r.json())
 for (const kind of [...new Set(catalog.map(a=>a.kind).filter(Boolean))].sort()) {
   el('#kind').add(new Option(kind,kind))
 }
@@ -213,6 +218,31 @@ const allowed = catalog.filter(a=>!a.reason && !seeds.get(a.id)?.reason)
 const options = new Map(allowed.map(a=>[a.id,a]))
 for (const a of allowed) art.add(new Option(a.number+' · '+a.id,a.id))
 const planner=window.ysmundPlanner
+const knowledgeEntities=new Map(knowledge.entities.map(e=>[e.id,e]))
+function knowledgeView(){
+  const q=el('#knowledgeQuery').value.trim().toLowerCase(), kind=el('#knowledgeKind').value
+  const matches=knowledge.facts.filter(f=>{
+    const entities=[f.relation[0],f.relation[2]].map(id=>knowledgeEntities.get(id))
+    return (!kind||entities.some(e=>e?.kind===kind))&&[f.statement,f.source.path,f.source.selector,...f.relation,...entities.map(e=>e?.label)].some(v=>v?.toLowerCase().includes(q))
+  })
+  el('#knowledgeTitle').textContent='Kennisbank · '+knowledge.entities.length+' entiteiten · '+knowledge.facts.length+' feiten'
+  el('#knowledgeCount').textContent=matches.length+' feiten zichtbaar · '+knowledge.skipped.length+' niet beschikbaar (bron gewijzigd of beeld niet vrijgegeven)'
+  el('#knowledgeSkipped').hidden=!knowledge.skipped.length
+  el('#knowledgeSkipped').textContent=knowledge.skipped.map(f=>f.id+' · '+f.reason).join(' / ')
+  el('#knowledgeList').replaceChildren(...matches.map(f=>{
+    const row=document.createElement('div'), title=document.createElement('strong'), source=document.createElement('small')
+    row.className='knowledgeFact';title.textContent=f.statement
+    const [a,verb,b]=f.relation
+    source.textContent=[knowledgeEntities.get(a)?.label,verb,knowledgeEntities.get(b)?.label].join(' ')+' · '+f.source.path+' #'+f.source.selector
+    row.append(title,source);return row
+  }))
+}
+const kinds={character:'Personages',location:'Locaties',item:'Items',landmark:'Bezienswaardigheden',mystery:'Mysteries',event:'Events',gameplay:'Gameplay',people:'Volkeren',class:'Klassen'}
+for(const kind of new Set(knowledge.entities.map(e=>e.kind))) el('#knowledgeKind').add(new Option(kinds[kind]||kind,kind))
+el('#knowledgeQuery').oninput=el('#knowledgeKind').onchange=knowledgeView
+knowledgeView()
+const composable=p=>Boolean(p?.facts?.length&&!p.layout?.event&&!p.reason&&p.version)
+
 const historyKey='yma:exports'
 const historyRows=()=>JSON.parse(localStorage.getItem(historyKey)||'[]')
 function historyView(){
@@ -239,19 +269,21 @@ function projects(){
   const prefix='yma:batch:'+start.value+':'
   for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort()){
     const data=JSON.parse(localStorage.getItem(key))
-    target.add(new Option('Plan '+target.length+' · '+data.length+' berichten',key))
+    target.add(new Option('Plan '+target.length+' · '+(data.find(p=>p.arc)?.arc.title||'Afwisselend')+' · '+data.length+' berichten',key))
   }
   target.value=localStorage.getItem('yma:active:'+start.value)||''
   if(target.selectedIndex<0) target.selectedIndex=0
 }
 function settings(){
-  return {weekly:Number(el('#weekly').value),gap:Number(el('#gap').value),stories:el('#stories').checked,
+  return {arc:el('#arc').value,weekly:Number(el('#weekly').value),gap:Number(el('#gap').value),stories:el('#stories').checked,
     carousel:el("#carousel").checked,limit:Number(el('#limit').value),topics:Array.from(document.querySelectorAll('#topics input:checked'),i=>i.value)}
 }
 function planInit(){
   if(!planner) return
   el('#planTools').hidden=false
   const saved=JSON.parse(localStorage.getItem('yma:settings')||'null')
+  for(const [id,arc] of Object.entries(planner.arcs)) el('#arc').add(new Option(arc.title,id))
+  el('#arc').value=Object.hasOwn(planner.arcs,saved?.arc)?saved.arc:'balanced'
   if(saved){
     for(const id of ['weekly','gap','limit']) el('#'+id).value=saved[id]
     el('#stories').checked=saved.stories
@@ -286,7 +318,8 @@ async function generate(simulate){
   const plans=planner.generate(sources,cfg,date,historyRows(),simulate?3:1)
   const summary=plans.map(({posts,counts,target,gaps},i)=>{
     const tally=Object.entries(counts).map(([id,n])=>planner.topics[id]+' '+n).join(' · ')
-    return iso(1+i*30)+' – '+iso(30+i*30)+'   '+posts.length+'/'+target+' gepland · '+(target-posts.length)+' open\n'+tally+(gaps.length?'\n'+[...new Set(gaps.map(g=>g.why))].join(' · '):'')
+    const beats=[...new Set(posts.map(p=>p.arc?.beat).filter(Boolean))]
+    return (beats.length?beats.join(' → ')+'\n':'')+iso(1+i*30)+' – '+iso(30+i*30)+'   '+posts.length+'/'+target+' gepland · '+(target-posts.length)+' open\n'+tally+(gaps.length?'\n'+[...new Set(gaps.map(g=>g.why))].join(' · '):'')
   }).join('\n')
   const batch=plans[0].posts
   if(simulate || !batch.length){
@@ -297,22 +330,27 @@ async function generate(simulate){
   lock.forEach(node=>node.disabled=true)
   try {
     let rewritten=0
-    const limit=localAI?Math.min(batch.filter(p=>!p.slides?.length).length,cfg.limit):0
+    const eligible=p=>!p.slides?.length&&composable(seeds.get(p.id))
+    const limit=localAI?Math.min(batch.filter(eligible).length,cfg.limit):0
     let attempted=0
     for(const p of batch){
-      if(attempted<limit && !p.slides?.length){
+      if(attempted<limit && eligible(p)){
         attempted++
         feedback.textContent='Lokale AI · tekst '+attempted+' van '+limit
         try {
           const res=await fetch('/suggest',{method:'POST',headers:{'X-Asset':p.id}})
           if(!res.ok) throw Error()
-          const {caption}=await res.json()
-          if(caption?.trim() && caption.length+p.suffix.length<=2200){
+          const {caption,agent}=await res.json()
+          const priorAgent=p.agent
+          p.agent=agent?.mode==='grounded'?agent:{...agent,factIds:priorAgent?.factIds||[]}
+          const duplicate=caption&&batch.some(other=>other!==p&&planner.captionKey(other.caption)===planner.captionKey(caption))
+          if(agent?.mode==='grounded'&&duplicate) p.agent={...agent,mode:'source',reason:'AI-tekst komt al voor in dit plan; lokale variant behouden',factIds:priorAgent?.factIds||[]}
+          if(agent?.mode==='grounded' && !duplicate && caption?.trim() && caption.length+p.suffix.length<=2200){
             p.caption=caption.trim()+p.suffix
             p.ai=true
             rewritten++
           }
-        } catch { /* Retain the curated English copy. */ }
+        } catch { p.agent={mode:'source',reason:'Server niet bereikbaar',attempted:true,usage:null,factIds:p.agent?.factIds||[]} } // Retain original.
       }
       delete p.suffix
     }
@@ -376,7 +414,7 @@ function drawCalendar(){
   }
 }
 const storage = ()=>'yma:projects:'+start.value+(el('#projects').value?':'+el('#projects').value:'')
-let records, posts, editing, sequence=0, variant=0
+let records, posts, editing, draftAgent, sequence=0, variant=0
 function iso(day) {
   const d = new Date(start.value+'T12:00Z')
   d.setUTCDate(d.getUTCDate()+day-1)
@@ -387,13 +425,14 @@ function rebuild() {
   const project=el('#projects').value
   const base=project?JSON.parse(localStorage.getItem(project)).map(item=>{
     const seed=seeds.get(item.id)
-    return {...seed,...item,reason:seed?.reason ?? 'Bron ontbreekt',version:project+':'+seed?.version}
+    return {...seed,...item,facts:seed?.facts,reason:seed?.reason ?? 'Bron ontbreekt',evidenceChanged:Boolean(item.knowledgeVersion&&item.knowledgeVersion!==seed?.knowledgeVersion),version:project+':'+seed?.version}
   }):original
   posts = base.map(p=>({...p,uid:p.id,format:p.format || 'feed'})).filter(p=>!records[p.uid])
   for (const [uid,history] of Object.entries(records)) {
     const item = history.at(-1), asset = options.get(item.id)
     const source = seeds.get(item.id)
-    posts.push({...item,uid,kind:asset?.kind,file:asset?.preview,story:source?.story,
+    posts.push({...item,uid,kind:asset?.kind,file:asset?.preview,story:source?.story,facts:source?.facts,
+      evidenceChanged:Boolean(item.knowledgeVersion&&item.knowledgeVersion!==source?.knowledgeVersion),
       reason:asset?'':'Beeld niet meer vrijgegeven',
       version:uid+':'+item.revision+':'+(source?.version || asset?.digest)})
   }
@@ -407,11 +446,12 @@ function rebuild() {
   posts.sort((a,b)=>a.day-b.day)
 }
 function fields(item) {
+  draftAgent=item.agent
   chooseStyle(item.style || 'poster')
   zoom.value=item.zoom || 100
   art.disabled=format.disabled=Boolean(item.slides?.length)
-  el('#ai').hidden=!localAI || art.disabled
-  el('#suggest').hidden=art.disabled
+  el('#ai').hidden=!localAI || art.disabled || !composable(seeds.get(item.id))
+  el('#suggest').hidden=art.disabled || !seeds.get(item.id)?.version
   el('#slideInfo').textContent=item.slides?.length?'Carrousel · vaste reeks · '+[item.id,...item.slides].map(id=>seeds.get(id)?.title).join(' / ')+' · PNG toont de omslag, ZIP bevat alle beelden.':''
   art.value=item.id
   headline.value=item.title
@@ -423,6 +463,7 @@ function fields(item) {
 }
 function edit(item,assetId) {
   editing=item
+  draftAgent=item?.agent
   note.textContent=''
   variant=0
   publish.min=iso(1)
@@ -454,10 +495,18 @@ el('#draft').onsubmit=e=>{
     note.textContent='Controleer het beeld, de datum, titel en tekst.'
     return
   }
-  if (editing && editing.showChoices===data.showChoices && Object.keys(data).every(k=>(editing[k] ?? ({zoom:100,style:'poster'})[k])===data[k])) return studio.close()
+  if (editing && !editing.evidenceChanged && draftAgent===editing.agent && editing.showChoices===data.showChoices && Object.keys(data).every(k=>(editing[k] ?? ({zoom:100,style:'poster'})[k])===data[k])) return studio.close()
   if(editing?.slides?.length) data.slides=editing.slides
   if(editing?.why && editing.id===data.id) data.why=editing.why
-  if(editing?.ai) data.ai=true
+  data.knowledgeVersion=seeds.get(data.id)?.knowledgeVersion
+  if(editing?.arc&&editing.id===data.id) data.arc=editing.arc
+  if(draftAgent&&(editing?.id===data.id||draftAgent.assetId===data.id)){
+    const originalCaption=draftAgent.generatedCaption??editing?.caption
+    data.agent={...draftAgent,edited:Boolean(draftAgent.edited||originalCaption!==data.caption)}
+    delete data.agent.generatedCaption
+    if(draftAgent.mode==='grounded')data.ai=true
+  }
+  else if(editing?.ai&&editing.id===data.id&&editing.caption===data.caption) data.ai=true
   const uid=editing?.uid || crypto.randomUUID()
   const history=records[uid] || (editing?[editing]:[])
   const next={...records,[uid]:[...history,{...data,revision:crypto.randomUUID(),saved:new Date().toLocaleString('nl-NL')}].slice(-20)}
@@ -475,16 +524,22 @@ el('#draft').onsubmit=e=>{
 }
 el('#suggest').onclick=()=>{
   const seed=seeds.get(art.value)
-  const topic=seed?.title || headline.value.trim() || 'Ysmund'
-  const choices=[seed?.caption,'What would you do first?\n\n'+(seed?.caption || topic),
-    topic+' · A glimpse of Ysmund: The Dark Beacon.\n\nTry the Sunken Quay scene at ysmund.app.'].filter(Boolean)
+  if(!seed?.version||seed.reason){note.textContent='Geen gecontroleerde brontekst voor dit beeld.';return}
+  const variants=[{caption:seed.caption},...(seed.facts||[]).map((_,i)=>planner.localCaption(seed,i)).filter(Boolean)]
+  const unique=variants.filter((v,i)=>variants.findIndex(u=>u.caption===v.caption)===i)
   const old=copy.value
-  do { copy.value=choices[variant++ % choices.length] } while(copy.value===old && choices.length>1)
-  note.textContent='Lokaal voorstel op basis van de campagne. Controleer de tekst voor je opslaat.'
+  let choice
+  for(let i=0;i<unique.length;i++){choice=unique[variant++%unique.length];if(choice.caption!==old)break}
+  copy.value=choice.caption
+  draftAgent=choice.agent?{...choice.agent,assetId:seed.id,generatedCaption:choice.caption}:undefined
+  note.textContent='Gecontroleerd lokaal tekstvoorstel. Beoordeel de tekst voor je opslaat.'
 }
 art.onchange=()=>{
   zoom.value=100
   const seed = seeds.get(art.value)
+  draftAgent=undefined
+  el('#ai').hidden=!localAI||!composable(seed)
+  el('#suggest').hidden=!seed?.version
   if (seed && (!headline.value || [...seeds.values()].some(s=>s.title===headline.value))) headline.value=seed.title
   if (seed && (!copy.value || [...seeds.values()].some(s=>s.caption===copy.value))) copy.value=seed.caption
   note.textContent='Controleer of titel en tekst bij het nieuwe beeld passen.'
@@ -571,8 +626,9 @@ el('#ai').onclick=async()=>{
     const result=await response.json()
     if(controller.signal.aborted) return
     if(id!==art.value || old!==copy.value) { note.textContent='Voorstel vervallen omdat het bericht is gewijzigd.'; return }
-    copy.value=result.caption
-    note.textContent='AI-concept. Controleer feiten en spoilers.'
+    draftAgent={...result.agent,assetId:id,generatedCaption:result.agent?.mode==='grounded'?result.caption:old}
+    if(result.agent?.mode==='grounded'){copy.value=result.caption;note.textContent='AI-concept uit gecontroleerde feiten. Beoordeel de tekst.'}
+    else note.textContent=result.agent?.reason||'Geen bruikbaar voorstel; tekst behouden.'
   } catch {
     if(!controller.signal.aborted) note.textContent='Lokale AI niet bereikbaar. Gebruik Tekstvoorstel.'
   }
@@ -580,6 +636,7 @@ el('#ai').onclick=async()=>{
 const key = p => (options.get(p.id)?.event?'yma:gamecard1:':'yma:layout2:')+start.value+':'+p.version
 function status(p) {
   if (p.reason) return 'Geblokkeerd'
+  if (p.evidenceChanged) return 'Concept'
   const value = localStorage.getItem(key(p))
   return ['Goedgekeurd','Afgewezen'].includes(value) ? value : 'Concept'
 }
@@ -610,9 +667,18 @@ function render() {
   const reviews=new Map(posts.map(p=>[p.uid,planner.review(p,posts,exported,planner.dayNumber(iso(p.day)),gap)]))
   const attention=posts.filter(p=>reviews.get(p.uid).length || p.reason)
   const usable=sources.filter(p=>p.version && !p.reason)
+  const calls=posts.map(p=>p.agent).filter(a=>a?.attempted)
+  const known=calls.filter(a=>Number.isFinite(a.usage?.input)&&Number.isFinite(a.usage?.output))
+  const inputTokens=known.reduce((sum,a)=>sum+a.usage.input,0), outputTokens=known.reduce((sum,a)=>sum+a.usage.output,0)
+  const narrative=posts.filter(p=>p.arc)
+  const matched=narrative.filter(p=>p.arc.matched).length
   el('#agentTitle').textContent='Agentcontrole · '+usable.length+' bruikbare bronnen · '+attention.length+' berichten met aandachtspunten'
   el('#agentLog').textContent=['Beschikbaar voor de generator: '+Object.entries(planner.topics).map(([id,title])=>title+' '+usable.filter(p=>planner.topic(p.id)===id).length).join(' · '),
-    'Lokale AI '+(localAI?'beschikbaar':'uit')+' · alleen proef · publicatie uit',
+    'Kennis: '+knowledge.facts.length+' feiten · '+knowledge.entities.length+' entiteiten · '+usable.filter(composable).length+' bronnen geschikt voor AI-compositie',
+    ...(narrative.length?[narrative[0].arc.title+' · '+matched+'/'+narrative.length+' posts passend bij fase']:[]),
+    'Lokale feitencomposities: '+posts.filter(p=>p.agent?.mode==='local-facts').length,
+    'Lokale AI '+(localAI?'beschikbaar':'uit')+' · '+calls.length+' aanvragen in dit plan · '+calls.filter(a=>a.mode==='grounded').length+' composities · '+calls.filter(a=>a.mode!=='grounded').length+' terugval',
+    'Tokens (gemeten voor '+known.length+'/'+calls.length+' aanvragen): '+inputTokens+' in / '+outputTokens+' uit · €0 cloud-API · lokale stroomkosten niet gemeten · publicatie uit',
     ...attention.map(p=>date(p)+' · '+p.title+' — '+(p.reason || reviews.get(p.uid).join(', ')))].join('\n')
   const visible=grid?posts.filter(p=>p.format==='feed' && !p.reason && status(p)!=='Afgewezen').reverse():posts
   for (const p of visible) {
@@ -663,7 +729,7 @@ function render() {
       summary.textContent=flags.length?'Controle · '+flags.length+' aandachtspunt(en)':'Waarom dit bericht?'
       const source=seeds.get(p.id)
       audit.append(summary,document.createTextNode([...(p.why||['Handmatig of voorbeeld']),p.story||options.get(p.id)?.source,
-        'Brontekst: '+(source?.caption||'Handmatig'),...flags].join('\n')))
+        'Brontekst: '+(source?.caption||'Handmatig'),...(source?.facts||[]).map(f=>f.statement+' · '+f.source.path+' #'+f.source.selector),...(p.agent?[p.agent.reason+' · '+(p.agent.factIds||[]).join(', ')]:[]),...flags].join('\n')))
       card.querySelector('section').append(audit)
       if(p.slides?.length) {
         const strip=document.createElement('div')
@@ -684,6 +750,7 @@ function render() {
         if (value==='Concept' && status(p)==='Concept') continue
         const button = document.createElement('button')
         button.textContent = label
+        button.disabled=Boolean(p.evidenceChanged&&value==='Goedgekeurd')
         button.setAttribute('aria-pressed',status(p)===value)
         button.onclick = () => { localStorage.setItem(key(p),value); render() }
         card.querySelector('footer').append(button)

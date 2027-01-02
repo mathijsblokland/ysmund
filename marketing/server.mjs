@@ -1,5 +1,5 @@
 import { gameCard } from './event-template.mjs'
-import { suggest } from './suggest.mjs'
+import { compose } from './suggest.mjs'
 import { createServer } from 'node:http'
 import { createReadStream, readFileSync } from 'node:fs'
 import { campaign } from './campaign.mjs'
@@ -45,8 +45,8 @@ if (process.argv.includes('--simulate')) {
       if (busy) return res.writeHead(429).end()
       busy = true
       try {
-        const caption = await suggest(model,seed)
-        res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({caption}))
+        const proposal = await compose(model,seed)
+        res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(proposal))
       } catch {
         res.writeHead(503).end()
       } finally { busy = false }

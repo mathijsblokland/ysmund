@@ -1,3 +1,4 @@
+import { knowledgeBank, factsFor, knowledgeVersion } from './knowledge.mjs'
 import { artwork, roadFile, roadDays } from './art.mjs'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -97,5 +98,12 @@ export function campaign(root, read = path => readFileSync(new URL(path, root), 
     }
     return post
   })
-  return {total:images.size,posts:all.filter(p=>p.day),reserve:all.filter(p=>!p.day),catalog}
+  const knowledge=knowledgeBank(all,read)
+  for(const post of all.filter(p=>p.version)){
+    const facts=factsFor(knowledge,post.id)
+    post.facts=facts
+    post.knowledgeVersion=knowledgeVersion(facts)
+    if(facts.length) post.version=createHash('sha256').update(post.version).update(post.knowledgeVersion).digest('hex')
+  }
+  return {total:images.size,posts:all.filter(p=>p.day),reserve:all.filter(p=>!p.day),catalog,knowledge}
 }

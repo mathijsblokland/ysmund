@@ -46,7 +46,7 @@ Gebruik `pilot` voor de interne campagne en reserveer `public` voor uitdrukkelij
 
 ### Optionele tekstvariant via Ollama
 
-Wie al een lokaal model in Ollama heeft kan op macOS starten met `MARKETING_MODEL=naam-van-je-lokale-model npm run marketing`. Gebruik de geïnstalleerde modelnaam. De knop **Lokale AI** stuurt uitsluitend de oorspronkelijke campagnetekst bij het beeld naar de lokale dienst op 127.0.0.1:11434. Alleen de 30 bronberichten hebben zo’n tekst. Eén aanvraag tegelijk, maximaal 60 seconden. Er is geen betaalde API of automatische terugval naar een cloudmodel ingebouwd. Bij fouten blijft de tekst staan. Controleer gegenereerde inhoud altijd zelf.
+Wie al een lokaal model in Ollama heeft kan op macOS starten met `MARKETING_MODEL=naam-van-je-lokale-model npm run marketing`. Gebruik de geïnstalleerde modelnaam. De knop **Lokale AI** stuurt de gecontroleerde campagnetekst en beschikbare kennisfeiten bij het beeld naar de lokale dienst op 127.0.0.1:11434 (zie YMA-14). Eén aanvraag tegelijk, maximaal 60 seconden. Er is geen betaalde API of automatische terugval naar een cloudmodel ingebouwd. Bij fouten blijft de tekst staan. Controleer gegenereerde inhoud altijd zelf.
 
 ## Volksportretten en Road Events
 
@@ -82,4 +82,31 @@ Voor andere afbeeldingen uit het register kun je in `marketing/rights.json` naas
 - **Agentcontrole** toont het aanbod en aandachtspunten. Open bij een bericht **Waarom dit bericht?** voor de bron, variatie en het aantal kandidaten bij de oorspronkelijke selectie.
 - Datumbotsingen, herhaald beeld, dezelfde tekst zonder hashtags, lange titels en mogelijke releaseclaims zijn waarschuwingen. Deze controle beoordeelt geen beeldkwaliteit of feitelijke juistheid. Vergelijk de inhoud altijd met de bron.
 - De planner probeert per periode één feedcarrousel met drie verschillende klassen of volkeren te maken. Hij reserveert de beelden alleen bij voldoende aanbod. Uitzetten kan onder de planninginstellingen. De vaste reeks is zichtbaar op de kaart. De editor toont het omslagbeeld. De ZIP bevat drie genummerde PNG’s en één caption. De herhaaltermijn geldt voor elk beeld apart.
-- De selectie gebruikt vaste regels. Het optionele lokale taalmodel herschrijft alleen afzonderlijke captions. Carrousels hebben een gezamenlijke tekst. Handmatige goedkeuring blijft nodig.
+- De selectie gebruikt vaste regels. Het optionele lokale taalmodel selecteert alleen feiten voor afzonderlijke captions (zie YMA-14). Carrousels hebben een gezamenlijke tekst. Handmatige goedkeuring blijft nodig.
+
+## YMA-12 · Brongebonden kennisbank
+
+Open **Kennisbank** in het atelier. Zoek bijvoorbeeld op `Rurik`, `Hvitmark`, `handcart`, `Greta` of op een bronbestand. Filter op personage, locatie, item, volk, klasse of andere categorieën. Iedere regel toont een gecontroleerd Engels feit, een relatie en de exacte bestand-/veldverwijzing.
+
+De eerste versie bevat 27 expliciet beoordeelde feiten en 35 entiteiten uit `data/intro-en.js`, `data/rules.js`, `data/caravan.js` en de twee openingsverhalen. `marketing/knowledge.mjs` leest alleen de aangegeven literals via Acorn; gamecode wordt nooit uitgevoerd. Er wordt geen verhaalbestand integraal naar het model gestuurd. De vingerafdruk van de volledige geselecteerde literal en de verwachte bewijswaarde moeten overeenkomen. Een ontbrekende/gewijzigde bron of een niet meer bruikbaar beeld laat het bijbehorende feit weg. Nieuwe feiten moeten eerst bewust worden toegevoegd en beoordeeld; het is geen automatische import van alle lore. Gebruik alleen spoilerveilige feiten en koppel ze aan proefbeelden die de bestaande rechtencontrole doorstaan. Werk de `reviewedDigests` uitsluitend bij na inhoudelijke controle van de betreffende literal; wijzig desnoods tegelijk de samenvatting en relaties. Na een bronwijziging moeten betrokken gegenereerde teksten opnieuw worden beoordeeld en opgeslagen voordat goedkeuring mogelijk is. De kennisbank bevat geen verborgen vertakkingen, flags, effecten of uitkomsten.
+
+## YMA-13 · Narratieve campagne
+
+Kies in **Planning en tekstinstellingen** een verhaallijn:
+
+- **The Journey North**: aankomst, haven, reizigers en de weg.
+- **Peoples of the North**: volkeren, klassen, het stadsleven en keuzes onderweg.
+- **Beyond the Harbour**: voorbereiding, natuur, ontmoetingen en mysteries.
+- **Afwisselend**: de oorspronkelijke planner (standaard, ook voor bestaande instellingen).
+
+Elke verhaallijn heeft vier redactionele fases. De planner geeft prioriteit aan beelden binnen de actuele fase, benut waar mogelijk relaties met het vorige bericht en bewaakt de bestaande rechten, onderwerpfilters, herhaaltermijn en carrouselreserveringen. Is geen fasebeeld beschikbaar, dan volgt een gemarkeerde uitwijkpost of een open plaats. Fases zijn een marketingvolgorde, niet de speelvolgorde. Bij grotere frequenties of strenge filters kan een fase dus gedeeltelijk gevuld zijn. **Test 90 dagen** is ook met een verhaallijn een prognose zonder opslag of modelaanroepen. De campagne en motivatie blijven in dezelfde browser opgeslagen. Keuzes zijn reproduceerbaar met dezelfde invoer.
+
+## YMA-14 · Gecontroleerde contentagent
+
+Bij narratieve campagnes kan de gratis lokale planner een caption samenstellen uit een gecontroleerd kennisfeit en een vraag. Ook **Tekstvoorstel** wisselt in de editor tussen de oorspronkelijke brontekst en dergelijke feitencomposities. De optionele Ollama-koppeling werkt nu anders dan de eerdere vrije herschrijffunctie: het model kiest maximaal twee beoordeelde feiten en een vraag uit een JSON-selectie. De server vormt de tekst zelf; vrije modeltekst, onbekende feit-ID's, dubbele ID's en ongeldige vragen worden verworpen. Alleen captions met beschikbare kennisfeiten komen in aanmerking voor modelaanroepen; Road Events behouden hun brontekst/keuzes en carrousels hun gezamenlijke tekst. Bij een fout blijft de bestaande lokale variant behouden. Er is geen cloudmodel of betaalde API.
+
+Agentcontrole toont het bruikbare aanbod, kennisfeiten, narratieve dekking, lokale composities, opgeslagen modelbeslissingen en terugval, en door Ollama gemelde input-/outputtokens. De cijfers hebben betrekking op de huidige opgeslagen berichten, niet op een complete historische modelboekhouding. Lokale stroomkosten worden niet gemeten. Bij iedere post staan bronverwijzingen en geselecteerde feit-ID's. Handmatige wijzigingen en langere captions/sterk ingezoomde portretten geven waar van toepassing extra aandachtspunten; daadwerkelijke beeldkwaliteit, leesbaarheid en vrije handmatige tekst blijven menselijke beoordeling. De afbeeldingen, kaartframes, PNG-/ZIP-export en goedkeuringsflow zijn ongewijzigd. Logo en publicatie vallen buiten deze fase.
+
+### Testen
+
+Na `npm ci`: `node --test tests/marketing*.test.js`. Probeer in het atelier achtereenvolgens kennis zoeken, een 90-dagenprognose, een nieuwe narratieve campagne genereren, een Road Event bewerken/PNG opslaan en goedgekeurde berichten als ZIP exporteren. Schakel desgewenst een lokaal model in met `MARKETING_MODEL=<modelnaam> npm run marketing` en stel een limiet in; controleer de token- en terugvaltelling. Gebruik nooit de simulatie als bewijs van publicatie.

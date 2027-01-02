@@ -81,7 +81,7 @@ Craften v3 (`docs/crafting-plan.md`, stap 8) vult Alchemie aan. De game toont nu
 | 409 | P3 | `item_elixir_of_vigor.png` | Voorwerp | 1:1 | In de game | 115 |
 | 410 | P3 | `item_mind_ward.png` | Voorwerp | 1:1 | In de game | 115 |
 | 411 | P3 | `item_rimewater.png` | Voorwerp | 1:1 | In de game | 115 |
-| 412 | P3 | `item_grand_firepot.png` | Voorwerp | 1:1 | Te maken | 115 |
+| 412 | P3 | `item_grand_firepot.png` | Voorwerp | 1:1 | In de game | 115 |
 | 413 | P3 | `item_bottled_fog.png` | Voorwerp | 1:1 | In de game | 115 |
 | 414 | P3 | `item_elixir_of_fortune.png` | Voorwerp | 1:1 | In de game | 115 |
 | 415 | P3 | `item_masters_alembic.png` | Voorwerp | 1:1 | In de game | 115 |

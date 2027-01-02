@@ -760,12 +760,20 @@ function helpTopicNow() {
 // Back to where you were before the menu or a help page.
 function backFromMenu() { SCREEN = null; if (VIEW === 'story') { if (RESUME) RESUME(); else render(); } else openView(VIEW); }
 function helpTopic(id) { return ((window.HELP || {}).topics || []).find(t => t.id === id); }
+// What the story has not opened yet stays a hint (HELP.unlocks in data/help-en.js): a topic with when, or a line with data-when.
+const helpOpen = k => { const f = ((window.HELP || {}).unlocks || {})[k]; return !f || (!!S && !!f(S)); };
+const helpLater = h => `<span class="helplater">${ico('lock', 15, '#8A5A1A')}<span>${esc(h)}</span></span>`;
+function helpBody(t) {
+  if (t.when && !helpOpen(t.when)) return `<p>${helpLater(t.hint || ui('helpLater'))}</p>`;
+  const body = typeof t.body === 'function' ? t.body() : t.body;
+  return body.replace(/<li data-when="(\w+)" data-hint="([^"]*)">[\s\S]*?<\/li>/g, (m, k, h) => helpOpen(k) ? m.replace(/ data-when="\w+" data-hint="[^"]*"/, '') : `<li class="later">${helpLater(h)}</li>`);
+}
 function renderHelp(id, from) {
   const t = helpTopic(id); if (!t) return backFromMenu();
   SCREEN = 'help';
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="helpback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><span class="lab" style="color:#C9A56A">${ui('howToPlay')}</span></div>
-    ${parchment(`<div class="helpbody" style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px">${ico(t.icon, 22, '#8A5A1A')}<span style="font-family:var(--fell);font-size:24px;line-height:1.1;color:#231A12">${esc(t.title)}</span></span>${typeof t.body === 'function' ? t.body() : t.body}</div>`, 'padding:14px 16px 16px')}
+    ${parchment(`<div class="helpbody" style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:center;gap:8px">${ico(t.icon, 22, '#8A5A1A')}<span style="font-family:var(--fell);font-size:24px;line-height:1.1;color:#231A12">${esc(t.title)}</span></span>${helpBody(t)}</div>`, 'padding:14px 16px 16px')}
     <button class="btn-dark" id="helpdone" style="margin-top:auto">${from === 'menu' ? ui('backToHow') : ui('backToGame')}</button></main>`);
   const back = () => from === 'menu' ? renderHow() : backFromMenu();
   $('#helpback').onclick = back; $('#helpdone').onclick = back;
@@ -773,7 +781,7 @@ function renderHelp(id, from) {
 // All pages of How to play, behind one button in the menu.
 function renderHow() {
   SCREEN = 'how';
-  const topics = ((window.HELP || {}).topics || []).map(t => `<button class="menurow" data-topic="${t.id}">${ico(t.icon, 18, '#F2C46E')}<span style="flex-grow:1;text-align:left">${esc(t.title)}</span>${ico('chev', 16, '#7D8C97')}</button>`).join('');
+  const topics = ((window.HELP || {}).topics || []).map(t => `<button class="menurow" data-topic="${t.id}">${ico(t.icon, 18, '#F2C46E')}<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px;text-align:left"><span>${esc(t.title)}</span>${t.when && !helpOpen(t.when) ? `<span style="font-size:12px;color:#7D8C97">${esc(ui('helpLaterShort'))}</span>` : ''}</span>${ico('chev', 16, '#7D8C97')}</button>`).join('');
   $('#app').innerHTML = screen(`<main class="main" style="gap:14px;overflow-y:auto;padding-top:calc(var(--top) + 14px)">
     <div style="display:flex;align-items:center;gap:10px"><button class="hbtn" id="howback" aria-label="${esc(ui('back'))}">${ico('back', 18, '#C9D6DE')}</button><h1 class="h1" style="font-size:26px;color:#F3EBDA">${ui('howToPlay')}</h1></div>
     <div style="display:flex;flex-direction:column;gap:6px">${topics}</div>

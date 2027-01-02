@@ -7,7 +7,8 @@ window.NEWS = [
       'Storehouses open with the story: Brenna in Greyhold has trouble in her storehouse, and the Salt Vaults in Saltmere want your name in their ledger. Other towns follow once they like you. A town that turns against you shuts its storehouse too.',
       'Hallvard builds a covered wagon once you bring him Guild iron, and later workshops for your cart, if you can find the drawings.',
       'The deep search opens after The Hollow Below.',
-      'What you already own stays yours.'
+      'What you already own stays yours.',
+      'How to play only gives a hint of what is still to come, until it is yours.'
     ] },
   { v: 'search-parties-v2', version: '0.1.5', date: '2027-01-02', title: 'Search parties, planned with care',
     items: [

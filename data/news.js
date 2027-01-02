@@ -2,6 +2,12 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'reputation-sheet', version: '0.1.5', date: '2027-01-02', title: 'Know where you stand',
+    items: [
+      'Under Reputation you now see why a faction likes you more or less, and where you stood a few days ago.',
+      'Tap a faction to see what they give you, what wins them and what costs you.',
+      'The Ysmund Watch has work again: stand a night watch on the walls, or bring Hedda the scarves of the road reavers you beat.'
+    ] },
   { v: 'cart-crew', version: '0.1.5', date: '2027-01-02', title: 'A sturdier cart, a patient crew',
     items: [
       'Your cart wears out much more slowly on the road, a handcart included.',

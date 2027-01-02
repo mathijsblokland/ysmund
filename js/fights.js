@@ -421,6 +421,7 @@
     // A battle report before the story goes on: who fell, what it cost, what you earned.
     const F = S.fight, dest = val(enc.win, S);
     const loot = spoils(F.enemies.map(e => e.id));
+    const reavers = F.enemies.filter(e => e.id === 'road_reaver').length; if (reavers && S.world) S.flags.reaver_bounty = (S.flags.reaver_bounty || 0) + reavers;   // Hedda pays for them (story-code: claim-reaver-bounty)
     S.report = { loot, foes: F.enemies.map(e => e.id), rounds: F.round, lost: Math.max(0, (F.hp0 != null ? F.hp0 : S.hp) - S.hp), xp: 3, boss: !!enc.boss,
       perks: Object.keys(F.perks || {}), crew: (S.crew || []).filter(m => !m.away).map(m => m.name), dest };
     // The fight stays on screen: the fallen, the whole log, and the victory where your moves were.

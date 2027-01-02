@@ -9,6 +9,7 @@ const { game } = require('./game');
 const ALLOWED = {
   'kettle|armwrestle': 'three tries a week, the stake doubles each try (10, 20, 40)',
   'w_sm_market|haggle-for-draught': 'costs gold',
+  'w_ys_watch|night-watch': 'a whole night, once every three days, a test, a few crowns: a way to win the Watch (data/reputation.js)',
   'w_ys_harbour|gather_ysmund': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
   'w_camp_fire|gather_camp': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',
   'w_gh_mine|gather_greyhold': 'materials only, half a day, three tries a week, nothing on a failure, no test experience',

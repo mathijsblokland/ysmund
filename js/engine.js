@@ -1136,6 +1136,23 @@ function infoText(ref) {
 }
 const refIcon = ref => { const [t, k] = ref.split(':'); return t === 'item' ? itemIcon(k) : (t === 'mat' ? CR().mats[k] : T().goods[k]).icon; };
 function closeInfo() { const o = $('#info'); if (!o) return false; const b = o.from; o.remove(); if (b && b.isConnected) b.focus({ preventScroll: true }); return true; }
+// ---------- the sheet ----------
+// The card that slides up from the bottom (Cook & Craft, the Caravan tab, your crew, Reputation): the same everywhere.
+// A grip and a close button on top; it closes with the button, a tap beside it, or by pulling it down (bindSheet).
+// o: { label: what a screen reader calls it, body, cls: an extra class for the inner card }.
+function sheet(o) {
+  return `<div class="csheet" role="dialog" aria-modal="true" aria-label="${esc(o.label || '')}"><button type="button" class="csheetbg" id="shclose" aria-label="${ui('close')}"></button>
+    <div class="csheetin ${o.cls || ''}"><div class="cstop"><span class="cgrip"></span><button type="button" class="csx" id="shx" aria-label="${ui('close')}">${ico('close', 16, '#7A4E14', 1.9)}</button></div>${o.body}</div></div>`;
+}
+function bindSheet(close) {
+  const bg = $('#shclose'); if (!bg) return; bg.onclick = close;
+  const x = $('#shx'); if (x) x.onclick = close;
+  const card = $('.csheetin'); let y0 = null, dy = 0;
+  card.addEventListener('touchstart', e => { y0 = card.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; card.style.transition = 'none'; }, { passive: true });
+  card.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 0) { card.style.transform = `translateY(${dy}px)`; if (e.cancelable) e.preventDefault(); } }, { passive: false });
+  card.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; card.style.transition = 'transform 0.2s ease';
+    if (dy > 90) { card.style.transform = 'translateY(100%)'; setTimeout(close, 180); } else card.style.transform = ''; });
+}
 function openInfo(ref, from) {
   closeInfo(); const host = document.querySelector('#app .screen') || $('#app'), src = refPic(ref), o = document.createElement('div');
   o.id = 'info'; o.className = 'infoback'; o.from = from;
@@ -1391,14 +1408,89 @@ function questsView() {
   // Active quests on top, finished ones below them in the same list.
   if (questTab === 'quests') body = [mainCard(C), ...active.map(k => questCard(k, Q[k]))].join('')
     + (doneQ.length ? `<div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span class="lab" style="color:#7D8C97">${ui('tabDone')} · ${doneQ.length}</span><span style="flex-grow:1;height:1px;background:#2A3440"></span></div>${doneQ.map(k => questCard(k, Q[k], true)).join('')}` : '');
-  if (questTab === 'rep') body = `<div style="display:flex;flex-direction:column;gap:16px;padding:4px 2px">${metFactions().map(f => { const v = S.rep[f]; const lbl = repLabel(v); const col = v < 0 ? '#F0A592' : v < 2 ? '#B9C6CF' : '#A9D6D2'; const pos = Math.max(4, Math.min(96, 50 + v * 8));
-    return `<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:var(--fell);font-size:18px;color:#F3EBDA">${esc(L().ui.factions[f])}</span><span style="font-family:var(--sc);font-weight:800;font-size:12px;color:${col}">${lbl}</span></div><span style="position:relative;display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#8E3524 0%,#3A4856 50%,#3F7778 100%)"><span style="position:absolute;left:50%;top:-2px;width:1px;height:12px;background:#C9D6DE"></span><span style="position:absolute;left:calc(${pos}% - 7px);top:-4px;width:14px;height:14px;transform:rotate(45deg);background:#F3EBDA;border:2px solid #141A22;box-sizing:border-box"></span></span><span style="font-size:13.5px;color:#9FB0BC">${esc((L().ui.factionDesc || {})[f] || '')}</span>${shutMarket(f)}</div>`; }).join('')}</div>`;
+  if (questTab === 'rep') body = repTab();
   if (questTab === 'achieve') body = achieveTab();
-  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px">${head}${body}</main>${nav()}`, 'radial-gradient(ellipse at 50% 0%,#1E2A35 0%,#141A22 55%)');
-  document.querySelectorAll('[data-qtab]').forEach(b => b.onclick = () => { questTab = b.dataset.qtab; questsView(); });
+  const open = questTab === 'rep' && repOpen && metFactions().includes(repOpen) ? repSheet(repOpen) : '';
+  $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:14px">${head}${body}</main>${open}${nav()}`, 'radial-gradient(ellipse at 50% 0%,#1E2A35 0%,#141A22 55%)');
+  document.querySelectorAll('[data-qtab]').forEach(b => b.onclick = () => { questTab = b.dataset.qtab; repOpen = null; questsView(); });
+  document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { repOpen = b.dataset.rep; questsView(); });
+  if (open) bindSheet(() => { repOpen = null; questsView(); });
   document.querySelectorAll('[data-qopen]').forEach(b => b.onclick = () => { questOpen = questOpen === b.dataset.qopen ? null : b.dataset.qopen; questsView(); });
   document.querySelectorAll('[data-recap]').forEach(b => b.onclick = () => renderRecap(+b.dataset.recap));
   bindChrome();
+}
+// ---------- reputation ----------
+// The list: every faction you met, with the bar from red to teal, the pale mark where you stood a few days ago
+// (data/reputation.js: lately), and why it moved. Tap one for its sheet: what they give, what wins them, what costs you.
+let repOpen = null;
+const REPC = () => window.REPUTATION || { lately: 3, factions: {} };
+const repPos = x => Math.max(4, Math.min(96, 50 + x * 8));
+const repInk = v => v < 0 ? '#F0A592' : v < 2 ? '#B9C6CF' : '#A9D6D2';
+// What moved the standing with f lately: the pale mark (from) and the newest reason (last).
+function repLately(f) {
+  const since = nowDayOf(S) - REPC().lately, l = (S.repLog || []).filter(e => e.f === f && e.day > since);
+  return { from: l.length ? l[0].from : null, last: l[l.length - 1] || null };
+}
+function repReason(e) {
+  const P = id => (W().places[id] || {}).name || id, M = id => ((window.TRADE && T().markets[id]) || {}).name || P(id), F = id => L().ui.factions[id] || id;
+  const t = e.k === 'story' ? e.w : ui('repWhy_' + e.k, { m: M(e.w), p: P(e.w), f: F(e.w) });
+  return t && !/^repWhy_/.test(t) ? t : ui('repWhy_none');
+}
+function repWhen(day) { const d = nowDayOf(S) - day; return d <= 0 ? ui('today') : d === 1 ? ui('yesterday') : ui('nDaysAgo', { n: d }); }
+// A bar, on the dark page or on the paper of the sheet.
+function repBar(f, paper) {
+  const now = H.repShown(S, f), { from } = repLately(f), a = from == null ? null : repPos(from), b = repPos(now);
+  const trail = a == null || a === b ? '' : `<span class="reptrail ${b > a ? 'up' : 'down'}" style="left:${Math.min(a, b)}%;width:${Math.abs(b - a)}%"></span>`;
+  const was = a == null || a === b ? '' : `<span class="repwas" style="left:${a}%"></span>`;
+  return `<span class="repbar ${paper ? 'paper' : ''}" aria-hidden="true"><span class="repmid"></span>${trail}${was}<span class="repdot" style="left:${b}%"></span></span>`;
+}
+function repWhyLine(f) {
+  const { last } = repLately(f);
+  if (!last) return `<span class="repwhy">${esc(ui('repNoChange'))}</span>`;
+  const up = last.to > last.from, little = up && Math.floor(last.to) === Math.floor(last.from);
+  return `<span class="repwhy ${up ? 'up' : 'down'}"><span class="reparrow" aria-hidden="true">${up ? '▲' : '▼'}</span><span><b>${esc(ui(little ? 'repLittle' : up ? 'repWarmer' : 'repColder'))}</b> ${esc(repReason(last))}</span></span>`;
+}
+function repTab() {
+  return `<p style="margin:-4px 2px 0;font-size:14px;line-height:1.35;color:#9FB0BC">${esc(ui('repTap'))}</p><div class="replist">${metFactions().map(f => { const v = S.rep[f] || 0;
+    return `<button type="button" class="reprow" data-rep="${f}" aria-label="${esc(L().ui.factions[f] + ', ' + repLabel(v))}">
+      <span class="reptop"><span class="repname">${esc(L().ui.factions[f])}</span><span class="replab" style="color:${repInk(v)}">${repLabel(v)}</span><span class="repgo">${ico('chev', 16, '#C9A56A', 2)}</span></span>
+      ${repBar(f)}${repWhyLine(f)}${shutMarket(f)}</button>`; }).join('')}</div>`;
+}
+// What wins them and what costs you: the ways in data/reputation.js, and what the rules say themselves.
+function repWays(f) {
+  const D = REPC().factions[f] || { win: [], lose: [], gives: [] }, Tr = window.TRADE ? T() : { rivals: {}, markets: {} }, RR = R.repRules || {};
+  const Q = (window.CHAPTERS.world || {}).quests || {}, v = S.rep[f] || 0;
+  const win = D.win.map(w => {
+    if (w.kind === 'quest') { const st = (S.quests || {})[w.q], title = (Q[w.q] || {}).title;
+      if (!st || !title) return { icon: 'help', bg: '#8C7A5C', t: ui('repSecret', { p: w.where }), where: ui('repNotFound'), dim: true };
+      return { icon: st === 'done' ? 'check' : 'quest', bg: st === 'done' ? '#9A8C73' : '#3F7F6E', t: title, where: st === 'done' ? ui('repDone') : w.where, dim: st === 'done' }; }
+    const done = w.kind === 'once' && w.done && w.done(S);
+    return { icon: done ? 'check' : w.kind === 'trade' ? 'coin' : 'up', bg: done ? '#9A8C73' : w.kind === 'trade' ? '#B8862F' : '#3F7F6E', t: w.t, where: done ? ui('repDone') : w.where, dim: done }; });
+  const seen = new Set(), ways = win.filter(x => { const k = x.t + '|' + x.where; if (seen.has(k)) return false; seen.add(k); return true; });   // two secrets in one town: one line
+  const market = Object.keys(Tr.markets).find(p => Tr.markets[p].faction === f), home = Object.keys(R.factionHome || {}).find(k => k === f);
+  const lose = Object.keys(Tr.rivals).filter(g => Tr.rivals[g] === f && g !== f).map(g => ({ t: ui('repLoseRival', { f: L().ui.factions[g] }), where: ui('repTheirRival') }));
+  lose.push({ t: ui('repLoseTheft'), where: f === 'watch' ? ui('repAnywhere') : home ? W().places[R.factionHome[f]].name : ui('repAnywhere') });
+  if (market) lose.push({ t: ui('repLoseLate'), where: Tr.markets[market].name });
+  (D.lose || []).forEach(l => lose.push(l));
+  if (RR.fade && v >= RR.fade.from) lose.push({ t: ui('repLoseFade'), where: ui('repFriendsForget') });
+  const next = (D.gives || []).find(g => g.at > v);
+  return { win: ways, lose, next, market: market ? Tr.markets[market].name : null, v };
+}
+function repSheet(f) {
+  const D = REPC().factions[f] || {}, w = repWays(f), v = w.v, log = (S.repLog || []).filter(e => e.f === f).slice(-5).reverse();
+  const k = v <= -3 ? '-2' : v < 0 ? '-1' : v < 2 ? '0' : v < 4 ? '1' : '2';
+  const row = (x, minus) => `<div class="repway ${x.dim ? 'dim' : ''}"><span class="repico" style="background:${minus ? '#A8452F' : x.bg}">${ico(minus ? 'minus' : x.icon, 14, '#FFF8EA', 2)}</span><span><span class="t">${esc(x.t)}</span><small>${esc(x.where)}</small></span></div>`;
+  const nextT = v <= (window.TRADE ? T().hostile : -3) && w.market ? ui('repMarketAgain', { m: w.market }) : w.next ? w.next.t : v >= 4 ? ui('repAllGiven') : w.market ? '' : ui('repAllGiven');
+  const prices = w.market && v < 4 && v > (window.TRADE ? T().hostile : -3) ? ui('repBetterPrices', { m: w.market }) : '';
+  return sheet({ label: L().ui.factions[f], cls: 'repsheet', body: `
+    <div><h2 class="repsh">${esc(L().ui.factions[f])}</h2><p class="repwho">${esc(D.who || (L().ui.factionDesc || {})[f] || '')}</p></div>
+    <div class="repbig">${repBar(f, true)}<div class="repsteps">${[['-2', 14], ['-1', 37], ['0', 54], ['1', 70], ['2', 88]].map(([k, x]) => `<span style="left:${x}%">${L().ui.rep[k]}</span>`).join('')}</div>
+      <p>${esc(ui('repNow_' + k))}</p></div>
+    ${nextT || prices ? `<div class="repnext">${nextT === ui('repAllGiven') && !prices ? '' : `<b>${esc(ui('repNext'))}</b>`}<span>${esc([nextT, prices].filter(Boolean).join(' '))}</span></div>` : ''}
+    <section><h3 class="win">${esc(ui('repWins'))}</h3>${w.win.map(x => row(x)).join('')}</section>
+    <section><h3 class="lose">${esc(ui('repCosts'))}</h3>${w.lose.map(x => row(x, true)).join('')}</section>
+    ${log.length ? `<section><h3>${esc(ui('repLately'))}</h3>${log.map(e => { const up = e.to > e.from; return `<div class="replog"><span class="${up ? 'up' : 'down'}" aria-hidden="true">${up ? '▲' : '▼'}</span><span>${esc(repReason(e))}<small> · ${esc(repWhen(e.day))}</small></span></div>`; }).join('')}</section>` : ''}
+    ${shutMarket(f)}` });
 }
 // Under Reputation: which market is closed to you, and where you open it again (data/peace.js).
 function shutMarket(f) {
@@ -1484,9 +1576,24 @@ function questCard(id, q, isDone) {
 // ---------- reputation (data/rules.js repRules) ----------
 // Every change of standing from the story goes through here: slow to win near the top, a rival that notices, a friend
 // who feels betrayed. S.repPart[f] holds the good turns towards the next point; S.repSeen[f] the day you last won some.
+// How far you stand with f, with the good turns towards the next point as a part of it (the diamond on the bar).
+H.repShown = (S_, f) => {
+  const v = S_.rep[f] || 0, need = ((R.repRules || {}).slow || []).reduce((m, [from, k]) => v >= from ? k : m, 1);
+  return v + (need > 1 ? Math.min(need - 1, (S_.repPart || {})[f] || 0) / need : 0);
+};
+// What moved your standing, for the pale mark and "Lately" under Reputation. k: what kind of reason, w: what about.
+// k: story (w: the choice you made), trade / order / late (w: the place), rival (w: the faction you grew closer to),
+// fade, crime (w: the place), fall (w: the place). H.repWhy: the choice being played (js/scenes.js).
+H.repNote = (S_, f, from, k, w) => {
+  const to = H.repShown(S_, f); if (to === from) return;
+  S_.repLog = S_.repLog || [];
+  S_.repLog.push({ f, from, to, k: k || 'story', w: w != null ? w : (k ? '' : H.repWhy || ''), day: nowDayOf(S_) });
+  if (S_.repLog.length > 60) S_.repLog.splice(0, S_.repLog.length - 60);
+};
 H.repChange = (S_, f, n, opt) => {
   const RR = R.repRules || {}, T = window.TRADE || {}; opt = opt || {};
   S_.repPart = S_.repPart || {}; S_.repSeen = S_.repSeen || {}; S_.repGrudge = S_.repGrudge || {};
+  const was = H.repShown(S_, f);
   if (n > 0) {
     S_.repSeen[f] = nowDayOf(S_);
     for (let i = 0; i < n; i++) {
@@ -1494,14 +1601,16 @@ H.repChange = (S_, f, n, opt) => {
       S_.repPart[f] = (S_.repPart[f] || 0) + 1;
       if (S_.repPart[f] >= need) { S_.rep[f] = v + 1; S_.repPart[f] = 0; }
     }
+    H.repNote(S_, f, was, opt.k, opt.w);
     const r = opt.rival === false || H.passive(S_, 'noRival') ? null : (T.rivals || {})[f];
     if (r && RR.rivalEvery) {
       S_.repGrudge[r] = (S_.repGrudge[r] || 0) + n;
-      while (S_.repGrudge[r] >= RR.rivalEvery) { S_.repGrudge[r] -= RR.rivalEvery; if ((S_.rep[r] || 0) > (T.rivalFloor ?? -2)) S_.rep[r] = (S_.rep[r] || 0) - 1; }
+      while (S_.repGrudge[r] >= RR.rivalEvery) { S_.repGrudge[r] -= RR.rivalEvery; if ((S_.rep[r] || 0) > (T.rivalFloor ?? -2)) { const w0 = H.repShown(S_, r); S_.rep[r] = (S_.rep[r] || 0) - 1; H.repNote(S_, r, w0, 'rival', f); } }
     }
   } else if (n < 0) {
     const v = S_.rep[f] || 0, B = RR.betrayed;
     S_.rep[f] = v + n - (B && v >= B.from ? B.extra : 0); S_.repPart[f] = 0;
+    H.repNote(S_, f, was, opt.k, opt.w);
   }
 };
 // A friend you do nothing for slips back, one point at a time (checked when you rest).
@@ -1511,20 +1620,20 @@ H.repFade = S_ => {
   for (const f of R.factions) {
     if ((S_.rep[f] || 0) < F.from) continue;
     if (S_.repSeen[f] == null) { S_.repSeen[f] = today; continue; }   // an old save: the clock starts now
-    if (today - S_.repSeen[f] >= F.days) { S_.rep[f] = Math.max(F.to, S_.rep[f] - 1); S_.repSeen[f] = today; (S_.repPart || {})[f] = 0; }
+    if (today - S_.repSeen[f] >= F.days) { const w0 = H.repShown(S_, f); S_.rep[f] = Math.max(F.to, S_.rep[f] - 1); S_.repSeen[f] = today; (S_.repPart || {})[f] = 0; H.repNote(S_, f, w0, 'fade'); }
   }
 };
 // A theft that is noticed: the Watch, and whoever holds the town where it happened.
 H.crime = S_ => {
   const C = (R.repRules || {}).crime || {}, home = S_.world && Object.keys(R.factionHome || {}).find(k => R.factionHome[k] === S_.place);
-  if (C.watch) H.repChange(S_, 'watch', C.watch);
-  if (C.home && home && home !== 'watch') H.repChange(S_, home, C.home);
+  if (C.watch) H.repChange(S_, 'watch', C.watch, { k: 'crime', w: S_.place });
+  if (C.home && home && home !== 'watch') H.repChange(S_, home, C.home, { k: 'crime', w: S_.place });
 };
 H.knockedOut = S_ => {
   const D = R.death; D.cures.forEach(c => { delete S_.conditions[c]; });
   H.addTimed(S_, 'near_death', D.days); S_.hp = maxhp(S_);
   const f = (S_.world && Object.keys(R.factionHome || {}).find(k => R.factionHome[k] === S_.place)) || 'watch';
-  const was = S_.rep[f] || 0; S_.rep[f] = Math.min(was, Math.max(D.floor, was + D.rep)); S_.lastPatched = f;   // bad luck alone never costs more than the floor
+  const was = S_.rep[f] || 0, w0 = H.repShown(S_, f); S_.rep[f] = Math.min(was, Math.max(D.floor, was + D.rep)); S_.lastPatched = f; H.repNote(S_, f, w0, 'fall', S_.place);   // bad luck alone never costs more than the floor
   S_.stats = S_.stats || {}; S_.stats.deaths = (S_.stats.deaths || 0) + 1;
 };
 // Timed conditions (a good meal lasts a few days).
@@ -1733,7 +1842,7 @@ const PART = {
   repLabel, metFactions, tabs, bindSel, deadlyRoad, condLossAhead, renderInter, passTime, drawEvent, PHASES, meetEvent,
   openView, shuffle, baseDeck, cardTotal, itemPic, cardSign, cardFaceBig, SKILL_STYLE, feel, hear, testDone, hub,
   infoText, heroView, picImg, canLearn, perkSource, perkIcon, pickAt, perkCost, pdesc, learn, NET, title, renderMenu,
-  load, openJournal, syncLine, SYNC, when, ui_, TALLY, notice, tell
+  load, openJournal, syncLine, SYNC, when, ui_, TALLY, notice, tell, sheet, bindSheet
 };
 const { create } = Object.assign(PART, window.PARTS.createView(PART));
 const {
@@ -1755,7 +1864,7 @@ const {
   craftQuestCheck, bagSlots, addMats, fitsAll
 } = Object.assign(PART, window.PARTS.craftRules(PART));
 const {
-  openCraft, cooked, craftTest, craftView, recipesView, matsTab, bindSheet
+  openCraft, cooked, craftTest, craftView, recipesView, matsTab
 } = Object.assign(PART, window.PARTS.craftView(PART));
 const { startFight, landed, learnInFight, renderFight, renderReport, talentDmg, hpCostOf, actionLabel, ACTION_ICON,
   threat, drinkUp, damage, attackDmg } = Object.assign(PART, window.PARTS.fights(PART));

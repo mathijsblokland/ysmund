@@ -120,6 +120,7 @@
     const sc = chapter().scenes[S.scene]; const c = visibleChoices(sc)[i]; if (!c || !meets(c)) return;
     if (c.meet && !sure) return lookOver(val(c.meet, S), () => choose(i, true));
     const before = snapshot();
+    H.repWhy = String(val(c.t, S) || '').replace(/<[^>]*>|\*\*?/g, '').replace(/\s*\(\d+ crowns?\)$/, '').trim();   // the reason under Reputation
     if (c.once) S.flags[c.once] = true;
     if (c.cooldown) S.pendingCool = { key: coolKey(c), days: c.cooldown };   // counted once the outcome is in
     S.mem = S.mem || {};

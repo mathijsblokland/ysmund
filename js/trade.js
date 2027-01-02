@@ -195,12 +195,14 @@
   }
   // Winning a friend: +1 with a faction (up to Friendly), and its rival trusts you a little less.
   let REPNOTE = [];
-  function befriend(f) {
+  function befriend(f, why) {
     const S = E.S;
     if (!f || (S.rep[f] || 0) >= 2) return;
+    const w0 = H.repShown(S, f);
     S.rep[f] = (S.rep[f] || 0) + 1; REPNOTE.push([f, 1]); S.repSeen = S.repSeen || {}; S.repSeen[f] = S.time ? S.time.day : (S.day || 1);   // a friend you trade with does not slip back
+    H.repNote(S, f, w0, why ? why[0] : 'trade', why ? why[1] : S.place);
     const r = passive(S, 'noRival') ? null : T().rivals[f];
-    if (r && (S.rep[r] || 0) > T().rivalFloor) { S.rep[r] = (S.rep[r] || 0) - 1; REPNOTE.push([r, -1]); }
+    if (r && (S.rep[r] || 0) > T().rivalFloor) { const w1 = H.repShown(S, r); S.rep[r] = (S.rep[r] || 0) - 1; REPNOTE.push([r, -1]); H.repNote(S, r, w1, 'rival', f); }
   }
   const repNoteText = () => REPNOTE.map(([f, d]) => `${d > 0 ? '+' : '−'}1 ${L().ui.factions[f].replace(/^The /, '')}`).join(', ');
   function sellGoods(place, g, qty) {
@@ -250,8 +252,8 @@
     const o = S.cart.orders[i]; if (!o || o.to !== S.place) return 0;
     const late = today(S) > o.due, pay = late ? Math.floor(o.pay / 2) : o.pay, f = T().markets[o.from].faction;
     S.gold += pay; S.cart.orders.splice(i, 1);
-    if (late) { if (f) S.rep[f] = (S.rep[f] || 0) + T().orders.lateRep; }
-    else { befriend(f); addXp(S, T().orders.xp); }
+    if (late) { if (f) { const w0 = H.repShown(S, f); S.rep[f] = (S.rep[f] || 0) + T().orders.lateRep; H.repNote(S, f, w0, 'late', o.from); } }
+    else { befriend(f, ['order', o.from]); addXp(S, T().orders.xp); }
     S.stats.orders = (S.stats.orders || 0) + 1; return pay;
   }
   // For story files: losing crates on the road, a bigger cart.

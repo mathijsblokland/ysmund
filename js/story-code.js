@@ -19,6 +19,9 @@ window.STORY_CODE = {
     S.hp = Math.min(H.maxhp(S), S.hp + 2);
     if (r) { H.hear(S, r, 'taste', S.place || 1); S.lastFind = `${H.recipeName(r)}. You eat slowly and try to name what is in it. <b>A rumour in your Recipe Book. +2 health.</b>`; }
     else S.lastFind = 'Good, plain food, and you know how it is made. <b>+2 health.</b>'; },
+  // Hedda pays a bounty for every road reaver you beat (counted in js/fights.js), and the Watch thinks a little better of you.
+  'claim-reaver-bounty': S => { const n = S.flags.reaver_bounty || 0; delete S.flags.reaver_bounty; S.gold += n * 4; window.H.repChange(S, 'watch', 1);
+    S.lastFind = `Hedda counts the scarves twice, then the coins. <b>+${n * 4} crowns.</b>`; },
   // An old camp on the road: a recipe that you do not know yet, or some salt. {found} says what it was.
   'find-a-recipe': S => { const H = window.H, r = H.unknownRecipe(S, ['fish_stew', 'healing_draught', 'firepot', 'hunters_snare', 'mulled_wine']);
     if (r) { H.learn(S, r); S.lastFind = `A recipe, written in a careful hand. <b>New recipe: ${H.recipeName(r)}.</b>`; } else { H.giveMat(S, 'salt', 2); S.lastFind = 'Only salt. Someone was saving it. <b>+2 Salt.</b>'; } }

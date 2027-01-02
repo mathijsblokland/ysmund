@@ -418,13 +418,15 @@ STORY({
           title: 'Ask for work on the roads',
           time: 1,
           text: `"Clear the rovers off the Greyhold pass and I'll pay. Bring proof." She does not
-                 say what proof. You decide not to ask.`,
+                 say what proof. You decide not to ask. "And the reavers who rob the ore carts: bring
+                 me their red scarves, and the Watch pays for every one."`,
           effect: { flag: 'hedda_rovers' },
           go: 'w_ys_watch' },
 
         { id: 'report-pass-clear',
           title: 'Report: the pass is clear of rovers',
           show: 'flag.hedda_rovers and flag.rovers_beaten',
+          once: 'hedda_paid',
           text: `Hedda counts the scarves you took from the rovers and pays without a word. Then,
                  almost, she smiles. **+15 crowns.**`,
           effect: { gold: 15, rep: { watch: 1 } },
@@ -441,6 +443,33 @@ STORY({
                  I want to know by whom." **+15 crowns.**`,
           effect: { gold: 15, rep: { watch: 2 }, flag: 'false_light' },
           xp: 3,
+          go: 'w_ys_watch' },
+
+        { id: 'night-watch',
+          title: 'Stand a night watch on the walls',
+          cooldown: 3,
+          check: { skill: 'survival', level: 2 },
+          success: {
+            text: `Wind off the ice, a brazier that will not stay lit, and a guard who tells the same
+                   story three times. You stay awake until the bells of morning. When Hedda walks the
+                   wall at dawn, she gives you a nod and a few coins. **+3 crowns.**`,
+            effect: { gold: 3, rep: { watch: 1 }, time: 'next morning' },
+            xp: 1,
+            go: 'w_ys_watch'
+          },
+          failure: {
+            text: `Somewhere after midnight the cold stops hurting, and then you are asleep against the
+                   battlements. The guard who wakes you does not say anything. He does not need to.`,
+            effect: { time: 'next morning' },
+            go: 'w_ys_watch'
+          } },
+
+        { id: 'claim-reaver-bounty',
+          title: 'Claim the bounty on road reavers',
+          show: 'flag.reaver_bounty >= 1',
+          text: `You lay the reavers' red scarves on Hedda's table. {found}`,
+          effect: { do: 'claim-reaver-bounty' },
+          xp: 1,
           go: 'w_ys_watch' },
 
         { id: 'ask-patrol-salve',

@@ -9,7 +9,7 @@
     save, bindChrome, ensureCraft, knows, coach, levelPct, openView, render, R, L, parchment, isHome, homeBonus,
     passiveFrom, darkChip, cardSign, cardFaceBig, SKILL_STYLE, feel, hear, testDone, missingFor, levelLocked, capNow,
     takeMat, giveMat, passTime, showCheck, cookHelp, craftBonusOf, toolBonus, craftXp, passive, qualityOf, usualPrice, addXp,
-    craftChoices, craftQuestCheck, levelGate, hub, rumourLines, heardOf, hearTowns, tipCard, infoText, bagSlots, iname
+    craftChoices, craftQuestCheck, levelGate, hub, rumourLines, heardOf, hearTowns, tipCard, infoText, bagSlots, iname, sheet, bindSheet
   } = E;
   // These come from a part that starts later.
   const goodPic = (...a) => E.goodPic(...a);
@@ -67,24 +67,14 @@
       : mode === 'go' ? `<button class="btn-gold" id="crgoto">${ico(CR().stations[sta].icon, 18, '#1B1208')}${esc(ui('goToStation', { s: ui('st_' + sta).toLowerCase() }))}</button>` : '';
     const foot = (mode === 'away' ? ui('makeItAt', { w: ui('stationFor_' + craft) }) + ' ' : '') + ui('testOdds', { s: sname(craftSkill(r)), a: craftBase(r), d: R_.dc, o: oddsText(craftBase(r), R_.dc) });
     const ref = madeOf(R_);
-    return `<div class="csheet" role="dialog" aria-label="${esc(recipeName(r))}"><button type="button" class="csheetbg" id="shclose" aria-label="${ui('close')}"></button>
-    <div class="csheetin"><span class="cgrip"></span>
+    return sheet({ label: recipeName(r), body: `
       <div style="display:flex;align-items:center;gap:12px"><${ref ? `button type="button" data-info="${ref}"` : 'span'} class="cslot cbig">${madePic(R_, 30)}</${ref ? 'button' : 'span'}>
         <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(ui('craft_' + craft) + ' · ' + ui('st_' + sta))}</span><span style="font-family:var(--fell);font-size:23px;line-height:1.1;color:#231A12">${esc(recipeName(r))}</span></span></div>
       <span style="font-size:15px;line-height:1.4;color:#3D2F22">${esc(madeEffect(R_))}</span>
       <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap">${Object.keys(R_.needs).map(box).join('')}</div>
       ${hint ? `<span style="font-size:14px;line-height:1.35;color:#8E3524">${esc(hint)}</span>` : ''}
       <div class="cfacts">${facts.map(([k, v]) => `<span><b>${esc(k)}</b>${esc(v)}</span>`).join('')}</div>
-      ${btn}<span style="text-align:center;font-size:13px;line-height:1.35;color:#6A5440">${esc(foot)}</span></div></div>`;
-  }
-  // The recipe card closes with a tap beside it, or by pulling it down by its grip or from the top of its content.
-  function bindSheet(close) {
-    const bg = $('#shclose'); if (!bg) return; bg.onclick = close;
-    const card = $('.csheetin'); let y0 = null, dy = 0;
-    card.addEventListener('touchstart', e => { y0 = card.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; card.style.transition = 'none'; }, { passive: true });
-    card.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 0) { card.style.transform = `translateY(${dy}px)`; if (e.cancelable) e.preventDefault(); } }, { passive: false });
-    card.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; card.style.transition = 'transform 0.2s ease';
-      if (dy > 90) { card.style.transform = 'translateY(100%)'; setTimeout(close, 180); } else card.style.transform = ''; });
+      ${btn}<span style="text-align:center;font-size:13px;line-height:1.35;color:#6A5440">${esc(foot)}</span>` });
   }
   // A craft level up with recipes a level can teach (craftChoices): pick one, the other becomes a rumour.
   let CR_CHOSE = null;   // { r, other }: what you just picked, shown once
@@ -308,14 +298,13 @@
   const RUM_ICON = { taste: 'mug', story: 'talk', apart: 'hammer', experiment: 'flask', level: 'star', master: 'eye', blueprint: 'scroll' };
   function rumourSheet(r) {
     const R_ = CR().recipes[r], hard = (R_.level || 1) > craftLevel(R_.craft), lines = rumourLines(r);
-    return `<div class="csheet" role="dialog" aria-label="${esc(recipeName(r))}"><button type="button" class="csheetbg" id="shclose" aria-label="${ui('close')}"></button>
-    <div class="csheetin"><span class="cgrip"></span>
+    return sheet({ label: recipeName(r), body: `
       <div style="display:flex;align-items:center;gap:12px"><span class="cslot cbig rumpic">${madePic(R_, 30)}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="lab" style="font-size:11px;color:#8A5A1A">${esc(ui('rumourW') + ' · ' + ui('craft_' + R_.craft))}</span><span style="font-family:var(--fell);font-size:24px;line-height:1.05;color:#231A12">${esc(recipeName(r))}</span><span style="font-size:13px;color:#6A5440">${esc(ui('rumourSub'))}</span></span></div>
       ${hard ? `<span class="rumhard">${esc(ui('rumHardLong', { n: R_.level }))}</span>` : ''}
       <span class="lab" style="font-size:11px;color:#8A5A1A">${esc(ui(lines.length > 1 ? 'rumHeardN' : 'rumHeardOne', { n: lines.length }))}</span>
       ${lines.map(l => `<div class="rumway"><span class="rumico">${ico(RUM_ICON[l.way] || 'help', 16, '#F2C46E')}</span><span style="display:flex;flex-direction:column;gap:3px"><span class="lab" style="font-size:11px;color:#5A4632">${esc(ui('rumWay_' + l.way))}</span><span style="font-size:14.5px;line-height:1.35;color:#231A12">${esc(l.text)}</span></span></div>`).join('')}
       <span style="font-size:13px;line-height:1.35;color:#6A5440;font-style:italic">${esc(ui('rumOther'))}</span>
-      <button type="button" class="btn-dark" id="rmclose" style="min-height:46px">${ui('close')}</button></div></div>`;
+      <button type="button" class="btn-dark" id="rmclose" style="min-height:46px">${ui('close')}</button>` });
   }
   // Your path in a craft (craften v3): how far to the next level, and what there is up to your level.
   function craftPath(cr, rs) {
@@ -386,6 +375,6 @@
   }
 
   return {
-    openCraft, cooked, craftTest, craftView, recipesView, matsTab, bindSheet
+    openCraft, cooked, craftTest, craftView, recipesView, matsTab
   };
 };

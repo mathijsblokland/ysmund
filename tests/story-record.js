@@ -50,7 +50,8 @@ function stage() {
   const g = game().start({ race: 'human', cls: 'fighter' }), w = g.w, S = g.S, errors = [];
   // A hero from a list can be one that cannot exist. What goes wrong then is an answer too, not something to print.
   g.d.defaultView.addEventListener('error', e => { errors.push(e.message); e.preventDefault(); });
-  const put = json => { for (const k of Object.keys(S)) delete S[k]; w.Object.assign(S, w.JSON.parse(json)); try { S.hp = Math.min(S.hp, w.H.maxhp(S)); } catch (e) { /* a hero that cannot exist */ }
+  const put = json => { for (const k of Object.keys(S)) delete S[k]; w.Object.assign(S, w.JSON.parse(json)); w.H.repWhy = '';   // no choice from an earlier hero as the reason for a change of reputation
+    try { S.hp = Math.min(S.hp, w.H.maxhp(S)); } catch (e) { /* a hero that cannot exist */ }
     // The game itself does this before anything happens: the cart and the crew are in order, and an event knows where you were going.
     S.after = S.after || (S.world ? 'w_ysmund' : 'square'); if (S.world || S.crew || S.cart) try { w.H.seatFree(S); } catch (e) { /* a hero that cannot exist */ } };   // never more health than the most you can have
   const most = v => { try { return Math.min(v, w.H.maxhp(S)); } catch (e) { return v; } };   // the game does this after every choice

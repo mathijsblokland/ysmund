@@ -224,7 +224,13 @@ async function play(input = {}, replay, config = {}) {
         run.stop = 'herhaling';
         break;
       }
-      if (o.engine === 'utility' && decision.perspective?.quit && !replay && entry.same) {
+      if (
+        o.engine === 'utility' &&
+        entry.same &&
+        (replay && !config.fork
+          ? replay.stop === 'vrijwillig gestopt' && entry.step === replay.log.length
+          : decision.perspective?.quit)
+      ) {
         run.stop = 'vrijwillig gestopt';
         break;
       }

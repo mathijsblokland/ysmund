@@ -6,9 +6,20 @@ function measure(entry, next) {
   const expect = chosen?.assessment?.expect;
   const gold = next.gold - entry.gold,
     days = next.day - entry.day;
-  const result = { gain: gold > 0, spend: gold < 0, time: days > 0, change: !entry.same };
+  const m = next.visible?.meaning;
+  const result = {
+    journal: m
+      ? !!(next.visible.objective || m.actions.some((a) => a?.type === 'journal' && a.selected))
+      : undefined,
+    workshop: m ? m.actions.some((a) => ['recipe', 'make', 'station'].includes(a?.type)) : undefined,
+    gain: gold > 0,
+    spend: gold < 0,
+    time: days > 0,
+    change: !entry.same,
+  };
   const hit =
-    expect === 'change' || (expect === 'time' ? Number.isFinite(days) : Number.isFinite(gold))
+    ['change', 'workshop', 'journal'].includes(expect) ||
+    (expect === 'time' ? Number.isFinite(days) : Number.isFinite(gold))
       ? result[expect]
       : undefined;
   d.actual = { gold, days, hp: next.hp - entry.hp, changed: !entry.same };

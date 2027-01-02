@@ -45,7 +45,7 @@ test('APF 119 voluntary activity needs evidence and cannot mask a stall', () => 
   assert.equal(r.audit.activity, 'Onbeslist');
 });
 test('APF 120 freeze pre-instrumentation decisions and repeat a genuine UI loop', async () => {
-  assert.equal(require('./apf/metrics').decisions, '8901f8bd5f47');
+  assert.equal(require('./apf/metrics').decisions, 'ba485b1705e1');
   const o = { start: 'world', steps: 12, seed: 123 };
   const r = await play(o);
   assert.deepEqual(

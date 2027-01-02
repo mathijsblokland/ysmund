@@ -266,3 +266,46 @@ repeated routes since the last observed objective change, repeated positive rewa
 quest changes, and activity after H3. Marks at 750, 1500 and 3000 steps include only sessions
 still running at each mark. The last quest change can refer to a side quest. The original stall
 flag, raw trace and farm checks remain separate. Look up task and step in the local inspector.
+
+## APF 151–200 · visible decisions and independent evaluation
+
+Run a fresh experiment after updating. A resumed snapshot deliberately keeps the previous policy.
+Restart `npm run dashboard` and open http://127.0.0.1:4178/inspect or use Keuze-inspectie
+in Game Health. No external model or API is used by the utility engine.
+
+    caffeinate -i npm run playtest:nightly -- --hours 0.5 --workers auto --performance max --steps 1500 --train 8 --generations 2 --pairs 20 --rounds 1 --seed 938472 --audit
+
+- **151–160**. Each playthrough starts with a blank notebook. It connects English dialogue
+  cues and locked requirements to the current objective using shared words. It records
+  visible headings, facilities, material sources, missing quantities, nights and quotes by
+  city and market side. Recent conflicting quotes replace previous ones. Quotes expire on
+  a visible day change, other observations expire by attention span. At most 96 notes survive.
+- **161–170**. A short plan favors optional trading, crafting, discovery or quest activity.
+  The visible clock can interrupt optional work. Costs, affordability, remembered prices,
+  risk and missing materials influence the ranking. A purchase is inferred from a visible
+  cash decrease after confirmation. A sale clears this estimate even if some goods remain.
+  Unchanged observations penalize a retry and can park a goal for five turns.
+- **171–180**. A separate seeded stream simulates attention, memory span, preference,
+  curiosity, risk and detours. Experience levels are persona presets. Repeated screens
+  can produce boredom and voluntary stops. These are behavioral proxies, not evidence of
+  enjoyment or human frustration. The reference skips this layer.
+- **181–190**. Select two completed nightly evaluations. Match seeds manually when comparing
+  players. Filter by mismatch, unknown choice or remembered evidence. The log preserves the
+  pre-click plan, alternatives, extra points and reasons. A forced choice is marked. The
+  observer checks the next step only. A changed state is a weak prediction, and a delayed
+  effect can look like a miss. The compact audit.decisions export includes counts and up
+  to four examples. Detailed evidence lives in the individual local traces. Older runs
+  cannot reconstruct missing explanations.
+- **191–200**. review.quality pairs each mode with reference within build, policy, seed,
+  Fate, start, persona, round and series. It reports H2, side activities, profitable sales,
+  recipes and stalls independently. Training overlaps, duplicate modes, missing references
+  and errors are excluded from paired estimates. The separate series is a diagnostic
+  holdout. A 15 percentage point drop in relative performance with at least five distinct
+  seeds per series prompts review. This is a heuristic, not a significance test.
+  Check suspected agent misunderstandings, shared obstacles and runtime errors by replay.
+  Existing legacy heuristics still use scene identifiers and named routes. The public
+  notebook and planning layer is isolated from saves. Renaming and hidden-field tests cover
+  that layer only. The reference fixture freezes a short trace on the current game build.
+
+Run `node --test tests/cognition.test.js tests/understanding.test.js tests/farms.test.js`
+for focused checks. Avoid tuning on the holdout or drawing conclusions from H3 alone.

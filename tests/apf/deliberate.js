@@ -3,7 +3,8 @@ function deliberate(persona) {
   const observe = notebook(),
     failures = new Map(),
     parked = new Map();
-  let previous,
+  let cargo,
+    previous,
     stalls = 0;
   return function think(screen, traits = { read: true, risk: 0, span: 80, curiosity: 0 }) {
     const k = observe(screen, traits.span, traits.read);
@@ -18,6 +19,10 @@ function deliberate(persona) {
       screen.facts?.prose,
     ]);
     if (previous) {
+      if (previous.cash != null && k.cash != null) {
+        if (previous.expect === 'spend' && k.cash < previous.cash && previous.city) cargo = previous.city;
+        if (previous.expect === 'gain' && k.cash > previous.cash) cargo = undefined;
+      }
       const failed = previous.signature === signature;
       stalls = failed ? stalls + 1 : Math.max(0, stalls - 1);
       const count = failed ? (failures.get(previous.key) || 0) + 1 : 0;
@@ -37,7 +42,7 @@ function deliberate(persona) {
     const target = urgent ? 'quest' : optional;
     const paused = parked.get(target) >= k.step;
     const aim = paused ? 'explore' : target;
-    const steps =
+    let steps =
       aim === 'craft'
         ? k.missing.length
           ? ['source', 'station', 'make']
@@ -47,7 +52,16 @@ function deliberate(persona) {
           : aim === 'quest'
             ? ['clue', 'choice']
             : ['discover'];
+    const has = (type) => screen.actions.some((a) => a?.type === type);
+    if (aim === 'craft') {
+      if (has('resolve')) steps = ['resolve'];
+      else if (has('make')) steps = ['make', 'resolve'];
+      else if (!k.missing.length && has('recipe')) steps = ['recipe', 'make'];
+    }
+    if (aim === 'trade' && cargo) steps = k.place === cargo ? ['travel', 'sell'] : ['sell'];
+    if (aim === 'quest' && screen.actions.some((a) => a?.match)) steps = ['choice'];
     const plan = {
+      cargoFrom: cargo,
       aim,
       steps,
       urgent,
@@ -65,6 +79,29 @@ function deliberate(persona) {
       const factors = {},
         evidence = [];
       const cost = Number(a.label.match(/(\d+) (?:nights?|days?)\b/i)?.[1] || 0);
+      const stage = steps[0];
+      if (
+        (stage === 'travel' && /^(travel|leave market)/i.test(a.label)) ||
+        (stage === 'sell' && /^sell/i.test(a.label)) ||
+        (stage === 'source' && a.type === 'supplies') ||
+        (stage === 'discover' && /explore|visit|search/i.test(a.label)) ||
+        (stage === 'recipe' && a.ready && !a.selected) ||
+        (['resolve', 'make'].includes(stage) && stage === a.type)
+      )
+        factors.next = 5;
+      if (aim === 'quest' && traits.read) {
+        const lock = k.notes.find(
+          (n) =>
+            n.kind === 'locked' &&
+            n.step < k.step &&
+            overlap(n.text, k.objective) &&
+            overlap(n.text, a.label),
+        );
+        if (lock) {
+          factors.unlock = 3;
+          evidence.push(lock);
+        }
+      }
       if (cost && k.remaining != null)
         factors.time = cost > k.remaining ? -18 : -Math.min(8, cost * (urgent ? 4 : 1));
       if ((failures.get(key) || 0) > 0) factors.retry = -12;
@@ -112,15 +149,19 @@ function deliberate(persona) {
           }
         }
       const expect =
-        /^(sell|buy)\b.+\d/i.test(a.label) && k.cash != null
-          ? /^sell/i.test(a.label)
-            ? 'gain'
-            : 'spend'
-          : cost
-            ? 'time'
-            : a.type === 'unknown'
-              ? null
-              : 'change';
+        a.type === 'journal'
+          ? 'journal'
+          : a.type === 'station'
+            ? 'workshop'
+            : /^(sell|buy)\b.+\d/i.test(a.label) && k.cash != null
+              ? /^sell/i.test(a.label)
+                ? 'gain'
+                : 'spend'
+              : cost
+                ? 'time'
+                : a.type === 'unknown'
+                  ? null
+                  : 'change';
       return {
         bonus: Object.values(factors).reduce((a, b) => a + b, 0),
         factors,
@@ -134,7 +175,15 @@ function deliberate(persona) {
       rate,
       stalls,
       select(a) {
-        if (a) previous = { signature, key: k.place + '|' + a.label, target: aim };
+        if (a)
+          previous = {
+            cash: k.cash,
+            city: screen.facts?.city,
+            expect: rate(a).expect,
+            signature,
+            key: k.place + '|' + a.label,
+            target: aim,
+          };
       },
     };
   };

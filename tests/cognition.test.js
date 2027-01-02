@@ -150,3 +150,15 @@ test('Inspector compares two traces, supports old sessions and displays untruste
     w.close();
   }
 });
+test('A confirmed purchase advances the plan, an unpaid basket does not', () => {
+  const a = { type: 'trade', label: 'Buy for 4' };
+  for (const paid of [true, false]) {
+    const think = deliberate('merchant');
+    const page = { actions: [a], facts: { city: 'Bay', side: 'Buy', purse: '8' } };
+    think(page).select(a);
+    page.facts.purse = paid ? '4' : '8';
+    const next = think(page);
+    assert.equal(next.plan.steps[0], paid ? 'travel' : 'quote');
+    assert.equal(!!next.rate({ label: 'Leave market' }).factors.next, paid);
+  }
+});

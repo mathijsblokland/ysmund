@@ -45,7 +45,7 @@
       winFx: S => { const st = state(S, id); st.n++; st.until = day(S) + t.respawn; S.lastThreat = id;
         const r = t.reward; S.gold += r.gold || 0; for (const m in r.mats || {}) H.giveMat(S, m, r.mats[m]);
         // Through the reputation rules, like every other change: slower near the top, and a rival that notices. What it really gave is what you read.
-        const had = Object.assign({}, S.rep); for (const f in r.rep || {}) H.repChange(S, f, r.rep[f]);
+        const had = Object.assign({}, S.rep); for (const f in r.rep || {}) H.repChange(S, f, r.rep[f], { k: 'story', w: `a hunt: ${t.name}` });
         S.lastThreatRep = {}; for (const f in S.rep) { const d = S.rep[f] - (had[f] || 0); if (d) S.lastThreatRep[f] = d; } } };
     C.scenes['w_th_' + id] = { art: t.art, title: t.name,
       enter: S => { H.passTime(S, t.time); },

@@ -181,6 +181,7 @@ test('the good name a hunt wins goes through the reputation rules, and you read 
   Object.assign(g.S.rep, { rimeborn: 0, guild: 0 }); g.S.repPart = {}; g.S.repGrudge = {};
   const said = () => g.w.CHAPTERS.world.scenes.w_th_won.text(g.S);
   win(g.S); assert.equal(g.S.rep.rimeborn, T.reward.rep.rimeborn); assert.match(said(), /\+1 [^<]*Rimeborn/);
+  assert.equal(g.S.repLog.find(x => x.f === 'rimeborn').w, 'a hunt: ' + T.name, 'the reason under Reputation');
   g.S.rep.rimeborn = 2; g.S.repPart = {}; g.S.repGrudge = {};
   win(g.S); assert.equal(g.S.rep.rimeborn, 2, 'near the top one good turn is half a point'); assert.ok(!/Rimeborn<|Rimeborn\./.test(said()));
   win(g.S); assert.equal(g.S.rep.rimeborn, 3);

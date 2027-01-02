@@ -623,6 +623,8 @@ const certain = t => { const r = t.r; if (r.ok) return; const lieCh = (S.chapter
 function showCheck(t) {
   t.r = doCheck(S, t.k, t.dc, t.bonus, t.inFight); certain(t);
   S.stats = S.stats || { tests: 0, passed: 0 }; S.stats.tests++; if (t.r.ok) S.stats.passed++;
+  // Per ability too, for the logbook (dashboard): which tests players fail most.
+  const by = n => (S.stats[n] = S.stats[n] || {}); by('testsBy')[t.k] = (by('testsBy')[t.k] || 0) + 1; if (t.r.ok) by('passedBy')[t.k] = (by('passedBy')[t.k] || 0) + 1;
   (S.tests = S.tests || []).push(t); save(); showTest();
 }
 const AFTER_TEST = {
@@ -649,7 +651,7 @@ function showTest() {
   // at it before you draw (Foresight).
   const F = inFight ? S.fight : null;
   const recard = c => { const was = r.ok; r.card = c; r.total = cardTotal(c, r.base); r.ok = r.total !== null && r.total >= dc; r.sure = null; certain(t);
-    if (r.ok !== was) S.stats.passed += r.ok ? 1 : -1; save(); paint(); };
+    if (r.ok !== was) { S.stats.passed += r.ok ? 1 : -1; const p = (S.stats.passedBy = S.stats.passedBy || {}); p[t.k] = Math.max(0, (p[t.k] || 0) + (r.ok ? 1 : -1)); } save(); paint(); };
   const cardMoves = () => !F ? '' : [flipped && passive(S, 'swapCard') && !F.swapped ? ['cswap', ui('swapCard')] : 0, flipped && passive(S, 'sparkCore') && !F.sparked && r.card !== 'x2' ? ['cspark', ui('sparkCard')] : 0,
     !flipped && passive(S, 'foresight') && !F.foreseen ? ['cpeek', ui('peekCard')] : 0, !flipped && peek ? ['cthrow', ui('throwCard')] : 0].filter(Boolean).map(([id, t]) => `<button class="btn-line" id="${id}" style="flex:1">${ico('deck', 16, '#F2C46E')}${esc(t)}</button>`).join('');
   const paint = () => {

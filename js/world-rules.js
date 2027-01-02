@@ -61,6 +61,8 @@
     gather,
     hire: here => ({ t: U.hireLook, fx: S => { S.hireBack = here; }, go: 'w_hire' }),
     // From a town with a known site nearby, once you have crew.
+    // The storehouse of the town: rent a storeroom, or go to yours (js/store-view.js).
+    store: here => ({ t: S => U['store_' + S.place], day: true, go: '@store' }),
     search: () => ({ t: U.exLook, show: S => !!(S.crew || []).length && H.sitesFrom(S, S.place).length > 0, go: 'w_exped' })
   };
 

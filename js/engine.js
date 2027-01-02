@@ -521,7 +521,7 @@ const timeLabel = () => `${ui('dayN', { n: S.time.day })} · ${ui('ph_' + PHASES
 // ---------- the course of the story (js/scenes.js) ----------
 const { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, meetEvent, tryAgain, resolve, backToStep, isBack } = window.PARTS.scenes({
   get S() { return S; }, set CH(c) { CH = c; },
-  R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft: (...a) => openCraft(...a), openStables: () => openStables(), showCheck, storyDc, storyGrown, choiceBonus: c => choiceBonus(c),
+  R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft: (...a) => openCraft(...a), openStore: () => openStore(), openStables: () => openStables(), showCheck, storyDc, storyGrown, choiceBonus: c => choiceBonus(c),
   crewWith: (S_, role) => crewWith(S_, role), startFight: (...a) => startFight(...a), openMarket: (...a) => openMarket(...a), lookOver: (...a) => lookOver(...a)   // these start later
 });
 // ---------- design tokens per skill ----------
@@ -755,7 +755,7 @@ function helpTopicNow() {
   if (!S) return null;
   if (S.fight) return 'fights';
   if (VIEW === 'story' && /^w_(drink|eye|dice|arm|game_end)/.test(S.scene || '')) return 'tavern';
-  return ({ market: 'trade', craft: 'craft', recipes: 'craft', hero: heroTab === 'skills' ? 'levels' : heroTab === 'gear' ? 'gear' : heroTab === 'pack' ? 'gear' : 'craft', caravan: 'crew', story: 'choices', deck: 'tests', map: 'travel', skills: 'levels', quests: questTab === 'rep' ? 'reputation' : 'quests' })[VIEW] || null;
+  return ({ market: 'trade', craft: 'craft', recipes: 'craft', hero: heroTab === 'skills' ? 'levels' : heroTab === 'gear' ? 'gear' : heroTab === 'pack' ? 'gear' : 'craft', caravan: 'crew', store: 'trade', story: 'choices', deck: 'tests', map: 'travel', skills: 'levels', quests: questTab === 'rep' ? 'reputation' : 'quests' })[VIEW] || null;
 }
 // Back to where you were before the menu or a help page.
 function backFromMenu() { SCREEN = null; if (VIEW === 'story') { if (RESUME) RESUME(); else render(); } else openView(VIEW); }
@@ -856,7 +856,7 @@ function nav() {
   // Chapter 1: Story · Hero · Quests · Deck. The open world: Story · Map · Quests · Hero · Caravan · Deck.
   const items = S.world ? [['story', 'book', ui('story2')], ['map', 'map', ui('map')], ['quests', 'quests', ui('quests')], ['hero', 'hero', ui('hero2')], ['caravan', 'cart', ui('caravanW')], ['deck', 'deck', ui('deck2')]]
     : [['story', 'book', ui('story2')], ['hero', 'hero', ui('hero2')], ['quests', 'quests', ui('quests')], ['deck', 'deck', ui('deck2')]];
-  return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id || (id === 'story' && (VIEW === 'market' || VIEW === 'craft' || VIEW === 'stables')) || (id === 'hero' && (VIEW === 'recipes' || VIEW === 'skills') && !(VIEW === 'recipes' && S.world)) || (id === 'caravan' && VIEW === 'recipes' && S.world); const col = on ? '#F2C46E' : '#9FB0BC';
+  return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id || (id === 'story' && (VIEW === 'market' || VIEW === 'craft' || VIEW === 'stables' || VIEW === 'store')) || (id === 'hero' && (VIEW === 'recipes' || VIEW === 'skills') && !(VIEW === 'recipes' && S.world)) || (id === 'caravan' && VIEW === 'recipes' && S.world); const col = on ? '#F2C46E' : '#9FB0BC';
     const badge = id === 'hero' ? (S.talentPts || 0) + (S.abilityPts || 0) : id === 'quests' ? newQuests().length : 0;
     const fresh = id === 'map' && !(S.flags || {}).map_seen && !on;   // the map is new: a dot until you open it
     return `<button class="navb" data-nav="${id}" style="color:${col}" ${on ? 'aria-current="page"' : ''}>${on ? '<span class="navdia"></span>' : ''}${badge ? `<span class="navbadge">${badge}</span>` : fresh ? `<span class="navnew" aria-label="${esc(ui('newW'))}">${esc(ui('newW'))}</span>` : ''}${ico(icon, 23, col)}<span class="navl">${label}</span></button>`; }).join('')}</nav>`;
@@ -875,7 +875,7 @@ function openView(v) {
   if (v === 'quests') { questFresh = newQuests(); if (questFresh.length) { questTab = 'quests'; questOpen = questFresh[questFresh.length - 1]; } }
   if (v === 'skills') { heroTab = 'skills'; v = 'hero'; }
   if (v === 'hero' && (heroTab === 'caravan' || heroTab === 'mats')) { v = S.world ? 'caravan' : 'hero'; heroTab = 'gear'; }
-  VIEW = v; ({ craft: craftView, recipes: recipesView, market: marketView, stables: stablesView, map: mapView, quests: questsView, hero: heroView, caravan: caravanView, deck: deckView })[v]();
+  VIEW = v; ({ craft: craftView, recipes: recipesView, market: marketView, stables: stablesView, map: mapView, quests: questsView, hero: heroView, caravan: caravanView, store: storeView, deck: deckView })[v]();
 }
 function bindChrome() {
   document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => openView(b.dataset.nav));
@@ -1038,7 +1038,7 @@ function kindRows(rows) { return rows.map(([k, text]) => { const b = ACTION_BADG
   const badge = k === '@back' ? `<span class="backbadge" style="position:static">${ico('goback', 18, '#F2C46E', 2)}</span>` : k[0] === '#' ? `<span class="shield" style="width:30px;height:34px;flex-shrink:0">${shieldBadge(30, 34, k === '#fight' ? FIGHT_COLOUR : SKILL_STYLE.lore.badge)}<span class="shn">1</span></span>` : `<span class="backbadge actbadge" style="position:static;${badgeStyle(b)}">${ico(b[0], 18, b[1], 1.8)}</span>`;
   return `<div style="display:flex;align-items:center;gap:10px;margin:6px 0">${badge}<span>${text}</span></div>`; }).join(''); }
 // (H.kindNames, for the tests: every kind a badge exists for)
-const ACTION_BADGE = { '@chapter': ['book', '#A9E0DF', '#A9E0DF', 'actChapter'], '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@shop': ['coin', '#F2C46E', '#8A5A1A', 'actShop'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'] };
+const ACTION_BADGE = { '@chapter': ['book', '#A9E0DF', '#A9E0DF', 'actChapter'], '@map': ['map', '#7FC0C1', '#2E6566', 'actTravel'], '@market': ['coin', '#F2C46E', '#8A5A1A', 'actTrade'], '@shop': ['coin', '#F2C46E', '#8A5A1A', 'actShop'], '@craft': ['flame', '#F0A592', '#8E3524', 'actCraft'], '@store': ['store', '#7FC0C1', '#2E6566', 'actVisit'] };
 function roman(n) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n] || String(n); }
 function renderEvent(sc, kind) {
   SCREEN = 'event:' + S.scene;
@@ -1237,9 +1237,9 @@ let caravanPart = 'cart';
 function caravanView() {
   VIEW = 'caravan'; SCREEN = 'caravan:' + caravanPart;
   if (SEL && SEL.startsWith('crew:')) caravanPart = 'crew';
-  const head = tabs([['cart', ui('cartW'), null, 'cart'], ['crew', ui('crewW'), (S.crew || []).length || null, 'party']], caravanPart, 'ctab');
+  const head = tabs([['cart', ui('cartW'), null, 'cart'], ['crew', ui('crewW'), (S.crew || []).length || null, 'party'], ['store', ui('storehouseW'), null, 'store']], caravanPart, 'ctab');
   KVSHEET = '';
-  const body = caravanTab(caravanPart);
+  const body = caravanPart === 'store' ? storesTab() : caravanTab(caravanPart);
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${coach('caravan')}${body}</main>${KVSHEET}${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
   document.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => { caravanPart = b.dataset.ctab; SEL = null; caravanView(); });
   bindCaravan();
@@ -1904,6 +1904,7 @@ const { startFight, landed, learnInFight, renderFight, renderReport, talentDmg, 
 const { T, openMarket, marketView, today, shopPanel, bindShop, matSalePrice, gname, gdesc, packCap, tradeClosed,
   ensureTrade, pickOne, shopCost, goodPic, cartUsed } = Object.assign(PART, window.PARTS.trade(PART));
 const { mapView, enterWorld, findRoute } = Object.assign(PART, window.PARTS.map(PART));
+const { openStore, storeView, storesTab } = Object.assign(PART, window.PARTS.storeView(PART));
 H.shopCost = shopCost; H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 
 keepScrollOnRedraw($('#app'));

@@ -2,6 +2,11 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'caravan-tab', version: '0.1.5', date: '2027-01-02', title: 'Your caravan has a tab of its own',
+    items: [
+      'In the open world, Caravan sits in the bar at the bottom, with two tabs: Cart for your cart, cargo and supplies, and Crew for the people who travel with you.',
+      'Skills moved under Hero, next to Gear and Pack. Points to spend show on Hero.'
+    ] },
   { v: 'fair-fights', version: '0.1.5', date: '2027-01-02', title: 'Every fight is a real fight',
     items: [
       'Growing stronger and wearing better gear now truly helps you, and a fight stays exciting at every level.',

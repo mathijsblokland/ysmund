@@ -12,7 +12,7 @@ const text = g => g.q('#app').textContent.replace(/\s+/g, ' ');
 
 // One game for every test here: a hero in the open world with cooking and crafting open. fresh() clears what a test left.
 const g = game().start({ cls: 'fighter' });
-const chapter1Tabs = (g.w.__ysmund.part.openView('hero'), g.all('[data-htab]').map(b => b.textContent.trim()));
+const chapter1Tabs = (g.w.__ysmund.part.openView('hero'), g.all('[data-htab]').map(b => b.textContent.replace(/\d+$/, '').trim()));
 g.q('[data-htab=mats]').click(); const chapter1Mats = text(g);
 g.at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.gold = 300; }); g.q('#toworld').click(); g.settle();
 const { w, S } = g, C = w.CRAFT, U = w.LANG.en.ui, part = w.__ysmund.part;
@@ -21,13 +21,14 @@ function fresh() { Object.assign(S, { place: 'ysmund', pendingCity: false, mats:
 const fill = (skip = []) => { S.mats = {}; Object.keys(C.mats).filter(m => !skip.includes(m)).slice(0, w.H.supplyCap(S)).forEach(m => { S.mats[m] = C.bag.stack; }); };
 const total = () => Object.values(S.mats).reduce((a, b) => a + b, 0);
 
-test('"Hero → X" and "Quests → X" name a tab that is there', () => {
-  fresh(); part.openView('hero'); const hero = g.all('[data-htab]').map(b => b.textContent.trim());
+test('"Hero → X", "Caravan → X" and "Quests → X" name a tab that is there', () => {
+  fresh(); part.openView('hero'); const hero = g.all('[data-htab]').map(b => b.textContent.replace(/\d+$/, '').trim());
+  part.openView('caravan'); const caravan = g.all('[data-ctab]').map(b => b.textContent.replace(/\d+$/, '').trim());
   part.openView('quests'); const quests = g.all('[role=tab]').map(b => b.textContent.replace(/\d+$/, '').trim());
   const strings = [...w.HELP.topics.map(t => ['help ' + t.id, topic(t.id)]), ...Object.keys(U).map(k => ['ui ' + k, plain(String(U[k]))]), ...storyFiles().map(f => [f, plain(fs.readFileSync(f, 'utf8'))])];
   let seen = 0;
-  for (const [where, s] of strings) for (const [, page, tab] of s.matchAll(/(Hero|Quests) → ([A-Z][a-z]+)/g)) {
-    seen++; const tabs = page === 'Quests' ? quests : /chapter-1/.test(where) ? chapter1Tabs : hero;
+  for (const [where, s] of strings) for (const [, page, tab] of s.matchAll(/(Hero|Quests|Caravan) → ([A-Z][a-z]+)/g)) {
+    seen++; const tabs = page === 'Quests' ? quests : page === 'Caravan' ? caravan : /chapter-1/.test(where) ? chapter1Tabs : hero;
     assert.ok(tabs.includes(tab), `${where}: "${page} → ${tab}", but the tabs are ${tabs.join(', ')}`);
   }
   assert.ok(seen >= 4, 'the check still finds something to check');
@@ -43,7 +44,7 @@ test('buttons that How to play names in bold are called that', () => {
 test('your materials are supplies on your cart: no text of the open world calls that a bag', () => {
   for (const k in U) if (!/^(hireDone)$/.test(k)) assert.doesNotMatch(String(U[k]), /\bbag\b/i, 'ui ' + k);
   for (const t of w.HELP.topics) assert.doesNotMatch(topic(t.id), /\bbag\b/i, 'help ' + t.id);
-  S.flags.craft_open = false; g.at('w_craft_intro'); assert.match(text(g), /supplies on your cart: Hero → Caravan/); assert.doesNotMatch(text(g), /bag/);
+  S.flags.craft_open = false; g.at('w_craft_intro'); assert.match(text(g), /supplies on your cart: Caravan → Cart/); assert.doesNotMatch(text(g), /bag/);
   assert.match(chapter1Mats, /Cooking and crafting begin when the road opens/, 'chapter 1 does not promise a market with supplies');
 });
 

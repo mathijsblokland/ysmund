@@ -52,9 +52,9 @@ test('creation: you cannot start without a name', () => {
   assert.equal(g.S.name, 'Ylva', 'spaces around the name are trimmed');
 });
 
-test('navigation: Story, Quests, Hero, Skills and Deck', () => {
+test('navigation: Story, Quests, Hero and Deck; Skills is a tab under Hero', () => {
   const g = game().start();
-  assert.deepEqual(g.all('[data-nav]').map(b => b.dataset.nav), ['story', 'quests', 'hero', 'skills', 'deck']);
+  assert.deepEqual(g.all('[data-nav]').map(b => b.dataset.nav), ['story', 'quests', 'hero', 'deck']);
   g.q('[data-nav=quests]').click(); assert.equal(g.q('h1').textContent, 'Quest Journal');
   g.q('[data-nav=story]').click(); assert.ok(g.q('#scroll'), 'back in the story');
 });
@@ -110,7 +110,7 @@ test('tooltips: abilities, skills, the origin skill and fate cards open a card u
   g.q('[data-nav=hero]').click(); g.q('[data-sel="abil:lore"]').click();
   assert.match(g.q('#pop').textContent, /Lore/); g.q('#tipact').click();
   assert.equal(g.S.abilityPts, 0, 'raise from the tooltip');
-  g.q('[data-nav=skills]').click();
+  (g.q('[data-nav=hero]').click(), g.q('[data-htab=skills]').click());
   g.q('[data-sel^="perk:"]').click(); assert.ok(g.q('#pop'), 'skill tooltip');
   g.q('[data-sel^="origin:"]').click(); assert.match(g.q('#pop').textContent, /Origin skill/i);
   g.q('[data-nav=deck]').click(); g.q('[data-sel="card:miss"]').click();
@@ -119,7 +119,7 @@ test('tooltips: abilities, skills, the origin skill and fate cards open a card u
 
 test('skill tree: one page with your three paths, your folk and your origin', () => {
   const g = game().start({ cls: 'mage', race: 'frogfolk', bg: 'acolyte' });
-  g.q('[data-nav=skills]').click();
+  (g.q('[data-nav=hero]').click(), g.q('[data-htab=skills]').click());
   assert.equal(g.q('[data-ttab]'), null, 'no tabs');
   const t = g.q('.main').textContent;
   for (const b of ['Flame', 'Frost', 'Runelore']) assert.match(t, new RegExp(b));

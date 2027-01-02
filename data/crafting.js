@@ -1,5 +1,5 @@
 // Gathering, cooking and crafting (phase B3). See "Verzamelen, craften en koken" in the World Bible.
-// Materials are the supplies on your cart (Hero → Caravan), not in the Pack. 'bag' below is the old name of that hold. Recipes are learned: bought, taught, tasted, taken apart,
+// Materials are the supplies on your cart (Caravan → Cart), not in the Pack. 'bag' below is the old name of that hold. Recipes are learned: bought, taught, tasted, taken apart,
 // found or discovered by experimenting. What you make is an item in your Pack.
 // The recipes stand in data/crafts/<craft>.js, the materials in data/crafts/materials.js (docs/crafting-plan.md).
 // This file keeps the rules of the workshop. npm run receptenkaart shows all of it on one page.

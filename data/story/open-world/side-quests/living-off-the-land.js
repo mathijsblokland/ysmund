@@ -94,7 +94,7 @@ STORY({
             `**Gather** in every town: at the harbour, the hunters' fire, the mine or the salt
              flats (half a day, three tries a week at each place), and find things on the road
              while you travel. Markets sell loose **Supplies** too.`,
-            'Materials go in the **supplies** on your cart: Hero → Caravan.',
+            'Materials go in the **supplies** on your cart: Caravan → Cart.',
             `**Cook and craft** at a station: a campfire anywhere, a forge, a workbench, an alchemy
              table, a runestone.`,
             `Learn **recipes** from people, by tasting food, by buying them, by taking things

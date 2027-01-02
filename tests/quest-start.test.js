@@ -61,8 +61,8 @@ test('How to play knows the quest mark, and the journal opens the page about que
 
 test('the skill tree shows the picture of your class, or its icon without one', () => {
   const g = world();
-  g.q('[data-nav=skills]').click();
+  (g.q('[data-nav=hero]').click(), g.q('[data-htab=skills]').click());
   assert.match(g.q('.tcore img').getAttribute('src'), /class_rogue/);
-  g.w.IMAGES.class_rogue = ''; g.q('[data-nav=story]').click(); g.q('[data-nav=skills]').click();
+  g.w.IMAGES.class_rogue = ''; g.q('[data-nav=story]').click(); (g.q('[data-nav=hero]').click(), g.q('[data-htab=skills]').click());
   assert.equal(g.q('.tcore img'), null); assert.ok(g.q('.tcore svg'));
 });

@@ -853,7 +853,9 @@ function hud(variant) {
 let VIEW = 'story';
 function nav() {
   // Caravan has a tab of its own in the open world (cart, crew); Skills is a tab under Hero (2 January 2027).
-  const items = [['story', 'book', ui('story2')], ...(S.world ? [['map', 'map', ui('map')]] : []), ['quests', 'quests', ui('quests')], ...(S.world ? [['caravan', 'cart', ui('caravanW')]] : []), ['hero', 'hero', ui('hero2')], ['deck', 'deck', ui('deck2')]];
+  // Chapter 1: Story · Hero · Quests · Deck. The open world: Story · Map · Quests · Hero · Caravan · Deck.
+  const items = S.world ? [['story', 'book', ui('story2')], ['map', 'map', ui('map')], ['quests', 'quests', ui('quests')], ['hero', 'hero', ui('hero2')], ['caravan', 'cart', ui('caravanW')], ['deck', 'deck', ui('deck2')]]
+    : [['story', 'book', ui('story2')], ['hero', 'hero', ui('hero2')], ['quests', 'quests', ui('quests')], ['deck', 'deck', ui('deck2')]];
   return `<nav class="nav">${items.map(([id, icon, label]) => { const on = VIEW === id || (id === 'story' && (VIEW === 'market' || VIEW === 'craft' || VIEW === 'stables')) || (id === 'hero' && (VIEW === 'recipes' || VIEW === 'skills') && !(VIEW === 'recipes' && S.world)) || (id === 'caravan' && VIEW === 'recipes' && S.world); const col = on ? '#F2C46E' : '#9FB0BC';
     const badge = id === 'hero' ? (S.talentPts || 0) + (S.abilityPts || 0) : id === 'quests' ? newQuests().length : 0;
     const fresh = id === 'map' && !(S.flags || {}).map_seen && !on;   // the map is new: a dot until you open it
@@ -872,7 +874,7 @@ function openView(v) {
   if (v === 'map') S.flags.map_seen = true;
   if (v === 'quests') { questFresh = newQuests(); if (questFresh.length) { questTab = 'quests'; questOpen = questFresh[questFresh.length - 1]; } }
   if (v === 'skills') { heroTab = 'skills'; v = 'hero'; }
-  if (v === 'hero' && heroTab === 'caravan') { v = S.world ? 'caravan' : 'hero'; heroTab = S.world ? 'gear' : 'mats'; }
+  if (v === 'hero' && (heroTab === 'caravan' || heroTab === 'mats')) { v = S.world ? 'caravan' : 'hero'; heroTab = 'gear'; }
   VIEW = v; ({ craft: craftView, recipes: recipesView, market: marketView, stables: stablesView, map: mapView, quests: questsView, hero: heroView, caravan: caravanView, deck: deckView })[v]();
 }
 function bindChrome() {
@@ -1199,21 +1201,20 @@ const itemPic = (k, size, col, pct) => { const src = refPic('item:' + k); return
 const matPic = (m, size, pct) => { const src = refPic('mat:' + m); return src ? picImg(src, pct || 86) : ico(CR().mats[m].icon, size || 26, '#EDE3CC'); };
 function itemColour(k) { const it = R.items[k] || {}; if (it.quality && window.CRAFT) return CR().quality.colour[it.quality]; return it.kind === 'use' ? '#5E9A9B' : it.kind === 'gear' || it.kind === 'tool' ? '#7D8C97' : '#8C7BB8'; }
 const itemKind = k => { const it = R.items[k] || {}; return (it.quality ? ui('q_' + it.quality) + ' ' : '') + ui('kind_' + (it.kind || 'key')); };
-// Hero: Gear, Pack, (Materials before the open world) and Skills. In the open world your materials are the supplies
-// on your cart, under Caravan.
+// Hero: Gear, Skills and Pack. Materials are the supplies on your cart, under Caravan (there are none before the open world).
 function heroTabs() {
   const pts = (S.talentPts || 0) || null;
-  return tabs([['gear', ui('gear'), null, 'armour'], ['pack', ui('pack'), null, 'pack'], ...(S.world ? [] : [['mats', ui('materials'), null, 'bag']]), ['skills', ui('skills2'), pts, 'skills']], heroTab, 'htab');
+  return tabs([['gear', ui('gear'), null, 'armour'], ['skills', ui('skills2'), pts, 'skills'], ['pack', ui('pack'), null, 'pack']], heroTab, 'htab');
 }
 function bindHeroTabs() { document.querySelectorAll('[data-htab]').forEach(b => b.onclick = () => { heroTab = b.dataset.htab; SEL = null; VIEW = 'hero'; heroView(); }); }
 function heroView() {
-  if (heroTab === 'caravan' || (S.world && heroTab === 'mats')) { heroTab = 'gear'; if (S.world) { VIEW = 'caravan'; return caravanView(); } }
+  if (heroTab === 'caravan' || heroTab === 'mats') { heroTab = 'gear'; if (S.world) { VIEW = 'caravan'; return caravanView(); } }
   if (heroTab === 'skills') { VIEW = 'hero'; return treeView(); }
   SCREEN = 'hero:' + heroTab;
   VIEW = 'hero';
   const head = heroTabs();
   KVSHEET = '';
-  const body = heroTab === 'gear' ? gearTab() : heroTab === 'mats' ? matsTab() : packTab();
+  const body = heroTab === 'gear' ? gearTab() : packTab();
   $('#app').innerHTML = screen(`${hud('solid')}<main class="main" style="gap:12px">${head}${heroTab === 'gear' ? coach('gear') : ''}${body}</main>${KVSHEET}${nav()}`, 'radial-gradient(ellipse at 50% 30%,#22303C 0%,#141A22 60%)');
   bindHeroTabs();
   document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { packFilter = b.dataset.pf; SEL = null; heroView(); });

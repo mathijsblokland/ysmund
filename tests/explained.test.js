@@ -13,7 +13,6 @@ const text = g => g.q('#app').textContent.replace(/\s+/g, ' ');
 // One game for every test here: a hero in the open world with cooking and crafting open. fresh() clears what a test left.
 const g = game().start({ cls: 'fighter' });
 const chapter1Tabs = (g.w.__ysmund.part.openView('hero'), g.all('[data-htab]').map(b => b.textContent.replace(/\d+$/, '').trim()));
-g.q('[data-htab=mats]').click(); const chapter1Mats = text(g);
 g.at('chapter_end', S => { S.flags.outcome = 'The True Light'; S.gold = 300; }); g.q('#toworld').click(); g.settle();
 const { w, S } = g, C = w.CRAFT, U = w.LANG.en.ui, part = w.__ysmund.part;
 const topic = id => { const t = w.HELP.topics.find(t => t.id === id); return plain(typeof t.body === 'function' ? t.body() : t.body); };
@@ -45,7 +44,6 @@ test('your materials are supplies on your cart: no text of the open world calls 
   for (const k in U) if (!/^(hireDone)$/.test(k)) assert.doesNotMatch(String(U[k]), /\bbag\b/i, 'ui ' + k);
   for (const t of w.HELP.topics) assert.doesNotMatch(topic(t.id), /\bbag\b/i, 'help ' + t.id);
   S.flags.craft_open = false; g.at('w_craft_intro'); assert.match(text(g), /supplies on your cart: Caravan → Cart/); assert.doesNotMatch(text(g), /bag/);
-  assert.match(chapter1Mats, /Cooking and crafting begin when the road opens/, 'chapter 1 does not promise a market with supplies');
 });
 
 test('How to play tells the rules of today: taking apart, wages, the cart, the workplaces', () => {

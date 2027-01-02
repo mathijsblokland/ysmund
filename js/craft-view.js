@@ -350,7 +350,7 @@
     const rc = $('#rmclose'); if (rc) rc.onclick = () => { CR_RUMOUR = null; recipesView(); };
     const mk = $('#crmake'); if (mk) mk.onclick = () => { const r = CR_SHEET; CR_SHEET = null; CR_ST = stationOf(CR().recipes[r].craft); CR_MAKE = r; CR_RES = null; CR_MSG = ''; E.VIEW = 'craft'; craftView(); };
     const gt = $('#crgoto'); if (gt) gt.onclick = () => { const r = CR_SHEET; CR_SHEET = null; CR_ST = stationOf(CR().recipes[r].craft); openCraft(); };
-    $('#bkback').onclick = () => { CR_SHEET = null; if (E.CR_FROM === 'craft') { E.VIEW = 'craft'; craftView(); } else if (E.S.world) { E.caravanPart = 'cart'; openView('caravan'); } else { E.heroTab = 'mats'; openView('hero'); } };
+    $('#bkback').onclick = () => { CR_SHEET = null; if (E.CR_FROM === 'craft') { E.VIEW = 'craft'; craftView(); } else if (E.S.world) { E.caravanPart = 'cart'; openView('caravan'); } else { E.heroTab = 'gear'; openView('hero'); } };
     bindChrome();
   }
 

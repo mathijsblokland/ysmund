@@ -25,7 +25,7 @@
   const openCraft = (...a) => E.openCraft(...a);
 
   // ---------- hero: the caravan tab ----------
-  // Redraw the page you are on: the Caravan view in the open world, Hero before it (the materials tab).
+  // Redraw the page you are on: the Caravan view, or Hero when a card was opened from there.
   const redraw = () => E.VIEW === 'caravan' ? E.caravanView() : heroView();
   // part: 'cart' (your cart, cargo and supplies) or 'crew' (who travels with you): the two tabs under Caravan.
   function caravanTab(which) {

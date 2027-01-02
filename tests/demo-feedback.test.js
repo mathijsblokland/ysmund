@@ -52,9 +52,10 @@ test('creation: you cannot start without a name', () => {
   assert.equal(g.S.name, 'Ylva', 'spaces around the name are trimmed');
 });
 
-test('navigation: Story, Quests, Hero and Deck; Skills is a tab under Hero', () => {
+test('navigation: Story, Hero, Quests and Deck; Skills is a tab under Hero (Gear, Skills, Pack)', () => {
   const g = game().start();
-  assert.deepEqual(g.all('[data-nav]').map(b => b.dataset.nav), ['story', 'quests', 'hero', 'deck']);
+  assert.deepEqual(g.all('[data-nav]').map(b => b.dataset.nav), ['story', 'hero', 'quests', 'deck']);
+  g.q('[data-nav=hero]').click(); assert.deepEqual(g.all('[data-htab]').map(b => b.dataset.htab), ['gear', 'skills', 'pack']);
   g.q('[data-nav=quests]').click(); assert.equal(g.q('h1').textContent, 'Quest Journal');
   g.q('[data-nav=story]').click(); assert.ok(g.q('#scroll'), 'back in the story');
 });

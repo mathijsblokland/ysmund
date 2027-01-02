@@ -33,7 +33,9 @@ function classify({ id, label, nav, choice }) {
 }
 function player(persona, rng, config = {}) {
   const assess = require('./planner').planner(persona, config);
-  let observation;
+  const think = require('./deliberate').deliberate(persona);
+  const temperament = require('./temperament').temperament(persona, config.seed);
+  let observation, current, options;
   let plan = 'buy',
     marketTurns = 0,
     stuck = 0,
@@ -97,6 +99,9 @@ function player(persona, rng, config = {}) {
       const diversion = config.explore && rng() < 0.1 ? Math.floor(rng() * s.actions.length) : -1;
       const combat = s.actions.some((x) => /vs \d+ · \d+ damage/.test(x.label));
       const meaning = config.reference ? null : s.visible?.meaning;
+      const traits = meaning && temperament(meaning);
+      current = meaning && think(meaning, traits);
+      options = meaning?.actions;
       // Reference keeps the original interface interpretation.
       if (meaning) {
         const ui = s.visible;
@@ -211,8 +216,16 @@ function player(persona, rng, config = {}) {
             if (bonus) reasoning.why.push(reason);
           }
           if (avoid?.has(a.label)) score -= 250;
+          const assessment = current?.rate(options[i]);
+          if (assessment?.factors) {
+            if (options[i].type === traits.preference) assessment.factors.preference = 2;
+            if (traits.bored && visits > 0) assessment.factors.boredom = -4;
+            assessment.bonus = Object.values(assessment.factors).reduce((a, b) => a + b, 0);
+            score += assessment.bonus;
+          }
           return {
             i,
+            assessment,
             key,
             state,
             learned,
@@ -227,8 +240,17 @@ function player(persona, rng, config = {}) {
         .sort((a, b) => b.score - a.score);
       return {
         ...ranked[0],
+        perspective: current
+          ? {
+              plan: current.plan,
+              traits,
+              frustration: current.stalls,
+              quit: traits.turn > 30 && current.stalls >= traits.patience && traits.bored,
+            }
+          : undefined,
         alternatives: ranked.map((x) => ({
           index: x.i,
+          assessment: x.assessment,
           reasons: x.reasons,
           label: s.actions[x.i].label,
           kind: s.actions[x.i].kind,
@@ -239,6 +261,7 @@ function player(persona, rng, config = {}) {
       };
     },
     remember(key, unchanged, a, s, entry) {
+      if (current) current.select(options[entry?.i]);
       if (a) observation?.record(a);
       if (a?.id === 'cnext') selected = false;
       else if (s?.actions?.some((x) => x.id === 'cnext') && a && !a.id) selected = true;

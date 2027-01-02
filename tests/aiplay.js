@@ -220,6 +220,10 @@ async function play(input = {}, replay, config = {}) {
         run.stop = 'herhaling';
         break;
       }
+      if (o.engine === 'utility' && decision.perspective?.quit && !replay && entry.same) {
+        run.stop = 'vrijwillig gestopt';
+        break;
+      }
       if (o.delay) await pause(o.delay);
     }
     if (driver.errors.length && run.stop !== 'fout') {

@@ -13,7 +13,12 @@ const build = fingerprint([
     fs
       .readdirSync(path.join(root, dir), { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
-      .map((entry) => path.relative(path.join(root, dir), path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
+      .map((entry) =>
+        path
+          .relative(path.join(root, dir), path.join(entry.parentPath, entry.name))
+          .split(path.sep)
+          .join('/'),
+      )
       .filter((x) => x.endsWith('.js'))
       .sort()
       .map((x) => dir + '/' + x),
@@ -29,6 +34,9 @@ const policy = fingerprint([
   ...[
     'review',
     'visible',
+    'notebook',
+    'deliberate',
+    'temperament',
     'understanding',
     'farms',
     'strategy',
@@ -229,6 +237,17 @@ function tracker(run, first) {
 }
 const decisions = fingerprint([
   'tests/personas.js',
-  ...['driver', 'visible', 'strategy', 'motives', 'planner', 'player', 'learning'].map((x) => 'tests/apf/' + x + '.js'),
+  ...[
+    'driver',
+    'visible',
+    'notebook',
+    'deliberate',
+    'temperament',
+    'strategy',
+    'motives',
+    'planner',
+    'player',
+    'learning',
+  ].map((x) => 'tests/apf/' + x + '.js'),
 ]);
 module.exports = { tracker, build, policy, decisions };

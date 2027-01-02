@@ -49,3 +49,11 @@ test('Only remembered sale quotes in a different town support arbitrage', () => 
   assert.equal(t.rate(buy).factors.arbitrage, 5);
   assert.ok(t.rate(buy).bonus < 0);
 });
+test('Attention varies reproducibly and repeated screens trigger boredom', () => {
+  const make = require('./apf/temperament').temperament;
+  const sample = (p) => Array.from({ length: 20 }, () => p({ actions: [] }));
+  const a = sample(make('hasty', 8));
+  assert.deepEqual(a, sample(make('hasty', 8)));
+  assert.ok(a.at(-1).bored && a.some((t) => !t.read) && a.some((t) => t.read));
+  assert.ok(a[0].span < make('strategist', 8)({ actions: [] }).span);
+});

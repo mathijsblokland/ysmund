@@ -2,6 +2,11 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'cart-crew', version: '0.1.5', date: '2027-01-02', title: 'A sturdier cart, a patient crew',
+    items: [
+      'Your cart wears out much more slowly on the road, a handcart included.',
+      'Your crew are more patient: one bad journey, without wages or food, costs them only a little, and a journey where they eat every day cheers them up.'
+    ] },
   { v: 'crew-look', version: '0.1.5', date: '2027-01-01', title: 'Know who you travel with',
     items: [
       'Ask Rurik, Lies, Aslak or someone at an inn to come along, and you first see what they do for you, what they cost and what they want. Then you decide.',

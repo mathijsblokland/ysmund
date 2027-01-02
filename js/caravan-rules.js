@@ -124,7 +124,11 @@
     const HI = CV().hire, W_ = HI.folks[place] || { human: 1 }, all = Object.entries(W_), sum = all.reduce((a, [, w]) => a + w, 0);
     let r = Math.random() * sum, folk = all[0][0];
     for (const [f, w] of all) { if (r < w) { folk = f; break; } r -= w; }
-    const kind = Math.random() < 0.5 ? 'm' : 'f', pool = HI.names[folk][kind].filter(n => !taken.has(n)), list = pool.length ? pool : HI.names[folk][kind];
+    // A free name: this folk and kind, else the other kind, else another folk of this town; only if all are taken, a name twice.
+    const free = (f, k) => HI.names[f][k].filter(n => !taken.has(n)), first = Math.random() < 0.5 ? 'm' : 'f', other = first === 'm' ? 'f' : 'm';
+    const tries = [[folk, first], [folk, other], ...all.map(([f]) => f).filter(f => f !== folk).flatMap(f => [[f, first], [f, other]])];
+    const hit = tries.find(([f, k]) => free(f, k).length) || [folk, first];
+    folk = hit[0]; const pool = free(folk, hit[1]), list = pool.length ? pool : HI.names[folk][hit[1]];
     const name = list[Math.floor(Math.random() * list.length)]; taken.add(name);
     return { name, folk, face: `portrait_hire_${name.toLowerCase()}` };   // one face per name: the same person always looks the same
   }
@@ -188,11 +192,19 @@
     if (!due) return '';
     if (E.S.gold >= due) { E.S.gold -= due; here.forEach(m => { m.prog.earned = (m.prog.earned || 0) + m.wage * days; }); moodAll(CV().mood.paid); out.push(ui('paidCrew', { n: due, d: days })); }
     else { const paid = E.S.gold; E.S.gold = 0; here.forEach(m => { m.prog.earned = (m.prog.earned || 0) + Math.floor(paid * m.wage / (due / days) / days); }); moodAll(CV().mood.unpaid); out.push(ui('unpaidCrew', { n: paid, d: due })); }
+    keepFloor();
     E.S.crew.filter(m => m.mood <= CV().mood.leaves && !m.away).forEach(m => { leaveCrew(m.id); E.S.flags.parted = E.S.flags.parted || {}; E.S.flags.parted[m.id] = 'left'; out.push(ui('crewLeft', { n: m.name, p: W().places[where || E.S.place].name })); });
     return out.join(' ');
   }
+  // One journey, however bad (no wages, no food), never costs anyone more than mood.worstJourney (2 January).
+  let journeyFloor = null;
+  const keepFloor = () => { if (journeyFloor) E.S.crew.forEach(m => { if (journeyFloor[m.id] != null) m.mood = Math.max(m.mood, journeyFloor[m.id]); }); };
   function crewTravel(days, to) {
     ensureCaravan(E.S); if (!E.S.crew.length) return '';
+    const worst = CV().mood.worstJourney; journeyFloor = worst == null ? null : Object.fromEntries(E.S.crew.map(m => [m.id, Math.max(0, m.mood + worst)]));
+    try { return travelled(days, to); } finally { keepFloor(); journeyFloor = null; }
+  }
+  function travelled(days, to) {
     E.S.crew.filter(m => !m.away).forEach(m => { m.prog.days = (m.prog.days || 0) + days; m.prog.places = m.prog.places || {}; m.prog.places[to] = 1; });
     const food = present().length ? crewRations(days) : '';
     return [food, settleWages(to)].filter(Boolean).join(' ');
@@ -203,8 +215,9 @@
     for (let d = 0; d < days; d++) { const m = RA.food.find(k => H.mat(E.S, k) > 0); if (m) { takeMat(E.S, m, 1); ate[m] = (ate[m] || 0) + 1; } else hungry++; }
     const out = [], cook = crewWith(E.S, 'cook'), list = Object.keys(ate).map(k => `${ate[k]} ${mname(k)}`).join(', ');
     if (list) out.push(ui(cook ? 'crewCooked' : 'crewAte', { c: cook ? cook.name : '', l: list }));
+    if (list && !hungry && RA.fed) moodAll(RA.fed);
     if (cook && list) moodAll(RA.cookCheer);
-    if (hungry) { moodAll(RA.hungry * hungry); out.push(ui('crewHungry', { n: hungry })); }
+    if (hungry) { moodAll(Math.max(RA.hungryMost ?? -Infinity, RA.hungry * hungry)); out.push(ui('crewHungry', { n: hungry })); }
     return out.join(' ');
   }
   // Crew members do tests for you in some choices (choice.crew = role): the test uses their skill.

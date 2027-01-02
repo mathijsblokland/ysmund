@@ -24,7 +24,11 @@
     "next": "node tools/next.mjs",
     "release-notes": "node tools/release-notes.mjs",
     "beelden": "node artwork/beelden-naar-pr.mjs",
-    "beelden:proef": "node artwork/beelden-naar-pr.mjs --proef"
+    "beelden:proef": "node artwork/beelden-naar-pr.mjs --proef",
+    "aiplay": "node tests/aiplay.js",
+    "playtest:nightly": "node tests/apf/nightly.js",
+    "playtest:archive": "node tests/apf/archive.js",
+    "dashboard": "node tests/apf/dashboard.js"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

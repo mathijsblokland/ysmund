@@ -15,11 +15,28 @@ const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
 // opts.news: the last 'what is new' entry this player saw (null: never saw that page). Default: nothing new.
 // opts.tips: true to show the first-time tips (most tests leave them off, so screens look as they did).
 // opts.online, opts.fetch: a database for accounts (tests/fake-supabase.js). Without them the game has none, whatever data/online.js says.
+// Compile the optional seeded deck once, separately from the normal game.
+let fateEngine;
+function deckScript() {
+  if (fateEngine) return fateEngine;
+  const filename = 'js/engine.js';
+  let code = fs.readFileSync(path.join(root, filename), 'utf8');
+  for (const call of ['shuffle(baseDeck(S).concat(S.extra || []))', 'shuffle(S.pile)']) {
+    if (!code.includes(call)) throw Error('Fate Deck instrumentation outdated');
+    code = code.replace(call, 'window.__withFate(() => ' + call + ')');
+  }
+  return fateEngine = new vm.Script(code, { filename });
+}
 function game(saves, opts = {}) {
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://ysmund.test/',
-    beforeParse(win) { if (opts.fetch) win.fetch = opts.fetch; if (!opts.tips) win.localStorage.setItem('ysmund_prefs', JSON.stringify({ tips: false })); for (const k in opts.store || {}) win.localStorage.setItem(k, opts.store[k]); if (opts.news !== null) win.localStorage.setItem('ysmund_news', opts.news || '__seen__'); for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
+    beforeParse(win) { if (opts.random) win.Math.random = opts.random; if (opts.fetch) win.fetch = opts.fetch; if (!opts.tips) win.localStorage.setItem('ysmund_prefs', JSON.stringify({ tips: false })); for (const k in opts.store || {}) win.localStorage.setItem(k, opts.store[k]); if (opts.news !== null) win.localStorage.setItem('ysmund_news', opts.news || '__seen__'); for (const k in saves || {}) win.localStorage.setItem('ysmund_slot_' + k, JSON.stringify(saves[k])); } });
   const inPage = dom.getInternalVMContext();
-  for (const x of scripts) { x.run.runInContext(inPage); if (x.src === 'data/online.js') dom.window.ONLINE = JSON.parse(JSON.stringify(opts.online || {})); }
+  if (opts.fate) dom.window.__withFate = fn => {
+    const rng = dom.window.Math.random;
+    try { dom.window.Math.random = opts.fate; return fn(); }
+    finally { dom.window.Math.random = rng; }
+  };
+  for (const x of scripts) { (opts.fate && x.src === 'js/engine.js' ? deckScript() : x.run).runInContext(inPage); if (x.src === 'data/online.js') dom.window.ONLINE = JSON.parse(JSON.stringify(opts.online || {})); }
   const w = dom.window; w.scrollTo = () => {}; w.setTimeout = opts.fetch ? () => 0 : f => f();
   if (w.WORLD && !opts.realStart) w.WORLD.start = { place: 'ysmund', day: 1 };   // most tests begin in Ysmund; the game itself begins in Greyhold
   const errors = []; w.console.error = (...a) => errors.push(a.join(' '));

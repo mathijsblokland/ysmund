@@ -31,12 +31,12 @@ jobs:
           DATABASE: ${{ matrix.project == 'test' && vars.DATABASE_TEST || vars.DATABASE_LIVE }}
         run: if [ -n "$DATABASE" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "No address for ${{ matrix.project }} yet, so there is nothing to do."; fi
       - if: steps.on.outputs.yes
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ matrix.project == 'test' && 'develop' || 'main' }}   # the tables of that version
           persist-credentials: false
       - if: steps.on.outputs.yes
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
       - if: steps.on.outputs.yes

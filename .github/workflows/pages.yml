@@ -33,21 +33,21 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Get main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ inputs.release || 'main' }}
           path: main
       - name: Get develop
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: develop
           path: develop
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       # Only new pictures have to be made smaller; the rest comes from the last run.
       - name: Get the small pictures of the last run
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             main/.cache/pictures
@@ -74,8 +74,8 @@ jobs:
           mkdir -p _site/verhaalkaart
           (cd develop && node tools/storymap/index.js ../_site/verhaalkaart/index.html) || { rm -rf _site/verhaalkaart; echo "::warning::The story map could not be made."; }
           touch _site/.nojekyll
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       # GitHub sometimes needs a moment before a fresh upload can be found; deploy-pages
@@ -97,4 +97,4 @@ jobs:
           echo "::error::The github-pages upload could still not be found after 2 minutes."
           exit 1
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

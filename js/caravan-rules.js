@@ -320,7 +320,8 @@
       const P = partyOf(id); if (!partyAt(id).length) { delete E.S.parties[id]; return; }
       if (!P.found && now >= P.back) searchDone(id);
       if (!P.found || now <= P.until) return;
-      if (!P.letter) { P.letter = true; E.S.notes.push(letter(id)); }
+      // A letter only where you can still do something about it: in their own town, the report says it all.
+      if (!P.letter && E.S.place !== P.from) { P.letter = true; E.S.notes.push(letter(id)); }
       for (let d = P.paidTo + 1; d <= now && partyOf(id); d++) { P.paidTo = d; unpaidDay(id); }
     });
   }
@@ -372,7 +373,7 @@
         + (hurt ? `<p>${esc(ui('partyHurt', { n: hurt.name }))}</p>` : '')
         + `<p>${list ? ui('partyFound', { g: list }) : esc(ui('partyNothing'))}${F.gold ? ' ' + ui('partyGold', { n: F.gold }) : ''}</p>`
         + (kept < want ? `<p class="lost">${esc(ui(kept ? 'partyNoRoom' : 'partyNoRoomAll'))}</p>` : '')
-        + (P.sold ? `<p>${esc(ui('partySold'))}</p>` : '')
+        + (P.sold ? `<p>${esc(ui('partySold', { n: P.sold }))}</p>` : '') + (P.lost ? `<p>${esc(ui('partySulk', { d: today(E.S) - P.until }))}</p>` : '')
         + (back ? `<p>${ui('partyPurseBack', { n: back })}</p>` : '')
         + (extra ? `<p>${extra}</p>` : '') + (st.n >= X.finds ? `<p>${esc(ui('pickedCleanNow', { d: st.until }))}</p>` : '') + '</div>');
     });

@@ -300,7 +300,7 @@ window.LANG.en = {
     spiteTitle: 'Your search party left you, in {p}', spiteText: '{n} waited, unpaid, until they had had enough. They sold what they found, took what they were owed and a little more, and walked out. {p} thinks less of you.',
     repWhySpite: 'Your search party walked out, unpaid',
     partyHurt: '{n} comes back hurt, and in a black mood.', partyNothing: 'They bring nothing back.', partyNoRoom: 'Not all of it fits on your cart. What does not fit, they leave behind.',
-    partyNoRoomAll: 'None of it fits on your cart, so they leave it behind.', partySold: 'Some of the finds went to pay for their bread while they waited.', partyPurseBack: 'Left in the wage purse: <b>+{n} crowns</b> back.',
+    partyNoRoomAll: 'None of it fits on your cart, so they leave it behind.', partySold: 'The purse ran dry, so they sold {n} of the common finds to pay for their bread. The rest they kept for you.', partySulk: 'Nobody paid them for {d} days, and it shows: they are sullen.', partyPurseBack: 'Left in the wage purse: <b>+{n} crowns</b> back.',
     exLook: 'Send out a search party', exTitle: 'Search Parties',
     exIntro: 'Your crew gathers round. There are places near {p} where nobody goes any more, and that is exactly why there may be something left to find.',
     exOutOne: '{n} is out there now.', exOutMany: '{n} are out there now.', exClean: 'Picked clean until day {d}.', exAllOut: 'Everyone in your crew is already out searching.',

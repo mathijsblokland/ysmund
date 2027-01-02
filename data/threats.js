@@ -43,7 +43,10 @@
     const t = T[id];
     C.encounters['th_' + id] = { enemies: t.enemies, title: t.name, win: 'w_th_won', edge: t.edge,
       winFx: S => { const st = state(S, id); st.n++; st.until = day(S) + t.respawn; S.lastThreat = id;
-        const r = t.reward; S.gold += r.gold || 0; for (const m in r.mats || {}) H.giveMat(S, m, r.mats[m]); for (const f in r.rep || {}) S.rep[f] = (S.rep[f] || 0) + r.rep[f]; } };
+        const r = t.reward; S.gold += r.gold || 0; for (const m in r.mats || {}) H.giveMat(S, m, r.mats[m]);
+        // Through the reputation rules, like every other change: slower near the top, and a rival that notices. What it really gave is what you read.
+        const had = Object.assign({}, S.rep); for (const f in r.rep || {}) H.repChange(S, f, r.rep[f], { k: 'story', w: `a hunt: ${t.name}` });
+        S.lastThreatRep = {}; for (const f in S.rep) { const d = S.rep[f] - (had[f] || 0); if (d) S.lastThreatRep[f] = d; } } };
     C.scenes['w_th_' + id] = { art: t.art, title: t.name,
       enter: S => { H.passTime(S, t.time); },
       text: () => `<p>${t.text}</p>`,
@@ -53,7 +56,7 @@
   const words = S => { const t = T[S.lastThreat], r = t.reward, bits = [];
     if (r.gold) bits.push(`+${r.gold} crowns`);
     for (const m in r.mats || {}) bits.push(`+${r.mats[m]} ${(window.LANG.en.mats[m] || [m])[0]}`);
-    for (const f in r.rep || {}) bits.push(`+${r.rep[f]} ${window.LANG.en.ui.factions[f]}`);
+    const rep = S.lastThreatRep || r.rep || {}; for (const f in rep) bits.push(`${rep[f] > 0 ? '+' : '−'}${Math.abs(rep[f])} ${window.LANG.en.ui.factions[f]}`);
     return bits.join(', '); };
   C.scenes.w_th_won = { art: S => T[S.lastThreat].art, title: 'The Way Is Clear',
     text: S => `<p>${T[S.lastThreat].won} <b>${words(S)}.</b></p><p><i>It will be quiet here until day ${state(S, S.lastThreat).until}.</i></p>`,

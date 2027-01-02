@@ -200,6 +200,17 @@ test('an event with a fight that comes back is a new meeting: you do not walk pa
   assert.ok(seen >= 3, 'rovers, wolves and the night walker: ' + seen);
 });
 
+test('the good name a hunt wins goes through the reputation rules, and you read what it really gave', () => {
+  const g = inWorld(), win = g.w.CHAPTERS.world.encounters.th_wolf_den.winFx, T = g.w.THREATS.wolf_den;
+  Object.assign(g.S.rep, { rimeborn: 0, guild: 0 }); g.S.repPart = {}; g.S.repGrudge = {};
+  const said = () => g.w.CHAPTERS.world.scenes.w_th_won.text(g.S);
+  win(g.S); assert.equal(g.S.rep.rimeborn, T.reward.rep.rimeborn); assert.match(said(), /\+1 [^<]*Rimeborn/);
+  assert.equal(g.S.repLog.find(x => x.f === 'rimeborn').w, 'a hunt: ' + T.name, 'the reason under Reputation');
+  g.S.rep.rimeborn = 2; g.S.repPart = {}; g.S.repGrudge = {};
+  win(g.S); assert.equal(g.S.rep.rimeborn, 2, 'near the top one good turn is half a point'); assert.ok(!/Rimeborn<|Rimeborn\./.test(said()));
+  win(g.S); assert.equal(g.S.rep.rimeborn, 3);
+});
+
 test('the barrow only stirs at night', () => {
   const g = inWorld(); g.S.time.phase = 0;
   openMap(g); g.q('[data-sel="threat:barrow"]').click();

@@ -147,7 +147,7 @@
   const modsOf = place => (T().mods || []).filter(x => x.place === place && (!x.when || x.when(E.S)));
   const modFactor = (place, g) => modsOf(place).filter(x => x.good === g).reduce((f, x) => f * x.factor, 1);
   function repOf(place) { const S = E.S; const f = T().markets[place].faction; return f ? (S.rep[f] || 0) : 0; }
-  function repAdj(place, side) { const S = E.S; const r = Math.max(-2, Math.min(4, repOf(place))); const t = (S.crew || []).some(m => m.role === 'trader') || (place === 'ysmund' && S.flags.rurik_harbourmaster) ? CV().traderBonus : 0;
+  function repAdj(place, side) { const S = E.S; const r = Math.max(-2, Math.min(4, repOf(place))); const t = H.crewWith(S, 'trader') || (place === 'ysmund' && S.flags.rurik_harbourmaster) ? CV().traderBonus : 0;
     const t2 = t + (passive(S, 'haggle') || 0) + (T().markets[place].faction === 'merchants' ? passive(S, 'houseHaggle') || 0 : 0) + (side === 'sell' ? passive(S, 'tradeSell') || 0 : 0);
     return side === 'buy' ? (1 - 0.04 * r) * (1 - t2) : (1 + 0.03 * r) * (1 + t2); }
   // One crate, after n crates already in the same deal.

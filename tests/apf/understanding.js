@@ -43,8 +43,8 @@ function preflight() {
     });
     probe('Karavaan', () => {
       town();
-      g.q('[data-nav=hero]').click();
-      g.q('[data-htab=caravan]').click();
+      g.q('[data-nav=caravan]').click();
+      g.q('[data-ctab=cart]').click();
       return !!scan().capacities.supplies;
     });
     probe('Marktprijzen', () => {

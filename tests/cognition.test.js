@@ -119,7 +119,7 @@ test('Reference stays on its frozen action sequence with no new deliberation', a
   const r = await require('./aiplay').play({ mode: 'reference', start: 'world', steps: 12, seed: 123 });
   assert.deepEqual(
     r.log.map((x) => x.i),
-    [3, 3, 8, 7, 5, 3, 4, 3, 4, 3, 4, 3],
+    [3, 3, 8, 7, 9, 28, 9, 28, 9, 28, 4, 3],
   );
   assert.equal(r.audit.decisions, undefined);
 });

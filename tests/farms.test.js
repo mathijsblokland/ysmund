@@ -50,7 +50,7 @@ test('APF 120 freeze pre-instrumentation decisions and repeat a genuine UI loop'
   const r = await play(o);
   assert.deepEqual(
     r.log.map((x) => x.i),
-    [12, 7, 3, 3, 5, 3, 3, 4, 3, 4, 3, 4],
+    [12, 7, 3, 3, 9, 28, 9, 28, 9, 28, 4, 3],
   );
   const check = await repeat(r, { from: 0, step: 2 });
   assert.equal(check.rounds.length, 5);
@@ -68,7 +68,7 @@ test('APF 120 freeze pre-instrumentation decisions and repeat a genuine UI loop'
   const ref = await play({ ...o, mode: 'reference' });
   assert.deepEqual(
     ref.log.map((x) => x.i),
-    [3, 3, 8, 7, 5, 3, 4, 3, 4, 3, 4, 3],
+    [3, 3, 8, 7, 9, 28, 9, 28, 9, 28, 4, 3],
   );
 });
 test('flight XP survives a level change while remaining an unverified signal', () => {

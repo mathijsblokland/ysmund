@@ -2,6 +2,13 @@
 // Newest first. Give every release a new v; players see the entries since the last one they saw.
 // version: the version of the game that brought it (data/version.js). It stands above the entry; entries from before 0.1.0 have none.
 window.NEWS = [
+  { v: 'search-parties-v2', version: '0.1.5', date: '2027-01-02', title: 'Search parties, planned with care',
+    items: [
+      'Plan a search on one page: short, long or deep, who goes, and a party ledger with what they bring, the odds and what they might find.',
+      'You pay a wage purse for the search and the days they wait for you. What is left comes back when you meet them.',
+      'Late? A letter comes. Unpaid, they sell their finds, grow sullen, and at last walk out. Send wages by courier from Caravan → Crew.',
+      'While they are out, a card in Caravan → Crew shows how far along they are. What does not fit on your cart stays behind.'
+    ] },
   { v: 'storehouse', version: '0.1.5', date: '2027-01-02', title: 'A storehouse in every market town',
     items: [
       'Rent a room in a storehouse for fifty days and choose how many crates and stacks it holds. Tap to move things between your cart and the storehouse.',

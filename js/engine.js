@@ -521,7 +521,7 @@ const timeLabel = () => `${ui('dayN', { n: S.time.day })} · ${ui('ph_' + PHASES
 // ---------- the course of the story (js/scenes.js) ----------
 const { chapter, go, resume, visibleChoices, meets, coolKey, coolState, cooling, choose, choiceAt, hub, drawEvent, meetEvent, tryAgain, resolve, backToStep, isBack } = window.PARTS.scenes({
   get S() { return S; }, set CH(c) { CH = c; },
-  R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft: (...a) => openCraft(...a), openStore: () => openStore(), openStables: () => openStables(), showCheck, storyDc, storyGrown, choiceBonus: c => choiceBonus(c),
+  R, ui, val, L, iname, shuffle, isNight, passTime, addXp, clamp, save, render, levelGate, renderInter, openView, openCraft: (...a) => openCraft(...a), openStore: () => openStore(), searchStop: () => searchStop(), openStables: () => openStables(), showCheck, storyDc, storyGrown, choiceBonus: c => choiceBonus(c),
   crewWith: (S_, role) => crewWith(S_, role), startFight: (...a) => startFight(...a), openMarket: (...a) => openMarket(...a), lookOver: (...a) => lookOver(...a)   // these start later
 });
 // ---------- design tokens per skill ----------
@@ -924,6 +924,8 @@ function render() {
   // The travel log of a journey with a road event: shown once the event is over and you are in town.
   if (S.arrival && !S.fight && !/^(wv_|ev_)|^w_travel$/.test(S.scene || '')) { S.notes = S.notes || []; S.notes.unshift(S.arrival); S.arrival = null; }
   // A search party meets you when you arrive in town, so not on the road: the road event comes first.
+  // A search party: its days go by wherever you are (the purse, a letter), and it meets you when you arrive in its town.
+  // Not on the road: the road event comes first, and a letter finds you in the next town.
   if (S.world && window.EXPED && (S.crew || []).some(m => m.away) && !onTheRoad()) returnParties();
   // News of the night (wages, a wound) waits while you lie in the dark: you read it when you wake up.
   const dark = !!(CH.scenes[S.scene] || {}).dark;
@@ -1905,6 +1907,7 @@ const { T, openMarket, marketView, today, shopPanel, bindShop, matSalePrice, gna
   ensureTrade, pickOne, shopCost, goodPic, cartUsed } = Object.assign(PART, window.PARTS.trade(PART));
 const { mapView, enterWorld, findRoute } = Object.assign(PART, window.PARTS.map(PART));
 const { openStore, storeView, storesTab } = Object.assign(PART, window.PARTS.storeView(PART));
+const { searchStop, partyCards, wageSheet, bindWages } = Object.assign(PART, window.PARTS.searchView(PART));
 H.shopCost = shopCost; H.startFight = k => startFight(k); H.hitEnemy = (i, d) => damage(S.fight.enemies[i], d);   // for tests and tools
 
 keepScrollOnRedraw($('#app'));
